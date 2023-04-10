@@ -15,6 +15,8 @@ import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
+import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -29,6 +31,7 @@ export class OrderDetailsComponent implements OnInit {
   @Output() detailsChanged = new EventEmitter();
   @Output() validationChanged = new EventEmitter<{ isFormValid: boolean }>();
   @Output() syncOrderValidationChnaged = new EventEmitter<boolean>();
+  @Output() deleteOrder = new EventEmitter();
 
   orderContacts$: Observable<Partial<Contact>[]>;
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
@@ -81,10 +84,12 @@ export class OrderDetailsComponent implements OnInit {
   isSyncSubmitted = false;
   isSendToERPEnabled$: Observable<boolean>;
   isDigitalOrdersEnabled$: Observable<boolean>;
+  ordersToolbarItems: MEPToolbarItem[];
 
   constructor(
     private formBuilder: FormBuilder,
     private ordersFacade: OrdersFacade,
+    private translocoService: TranslocoService,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private orderStatusService: OrderStatusService,
     private stateService: StateService,
@@ -125,6 +130,8 @@ export class OrderDetailsComponent implements OnInit {
       )
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
+        this.checkOrderRequiredByDate(this.order);
+
         this.stateService.getProject(this.order.projectId);
 
         this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
@@ -152,6 +159,7 @@ export class OrderDetailsComponent implements OnInit {
           },
           { emitEvent: false }
         );
+        this.setupToolbar();
       });
 
     const changeOrder$ = this.ordersFacade.order$.pipe(
@@ -185,6 +193,10 @@ export class OrderDetailsComponent implements OnInit {
 
     this.syncOrderValidationChnaged.emit(isOrderDetailFormValid && isOrderDeliveryFormValid);
     this.enableERPValidation = false;
+  }
+
+  onDelete(){
+    this.deleteOrder.emit();
   }
 
   onOrderDeliveryDetailsChanged(updatedOrder: OrderResponse) {
@@ -321,6 +333,19 @@ export class OrderDetailsComponent implements OnInit {
     });
   }
 
+  private setupToolbar(){
+    this.ordersToolbarItems = [
+      {
+        ...defaultDeleteToolbarItem,
+        id: 'deleteOrder',
+        tooltipText: this.translocoService.translate('orders.deleteOrderTooltip'),
+        itemClicked: () => {
+          this.onDelete()
+        },
+      }
+    ];
+  }
+
   private validateERPFields() {
     this.erpJobCodeControl.updateValueAndValidity();
     this.glCodeControl.updateValueAndValidity();
@@ -344,5 +369,18 @@ export class OrderDetailsComponent implements OnInit {
 
   private changeTab(isOrderDeliveryFormValid: boolean, isOrderDetailFormValid: boolean) {
     this.selectedTab = !isOrderDeliveryFormValid && isOrderDetailFormValid ? 1 : 0;
+  }
+
+  // the requiredByDate comes with a min value from the server
+  // we don't wnat to display that so we change the value to null
+  private checkOrderRequiredByDate(order: OrderResponse) {
+    if(order.requiredByDate != null) {
+      var orderDate = new Date(this.order.requiredByDate).toISOString();
+      var minDate = new Date('0001-01-01T00:00:00Z').toISOString();
+
+      if(orderDate === minDate){
+        order.requiredByDate = null;
+      }
+    }
   }
 }

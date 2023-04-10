@@ -502,6 +502,31 @@ export class OrchestrationEffects {
     )
   );
 
+  deleteTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
+      withLatestFrom(this.licenseFacade.featureDeleteTakeoffSaga$),
+      filter(([_, isDeleteTakeoffEnabled]) => isDeleteTakeoffEnabled),
+      map(([action, _]) => {
+        if (action.deleteInformation.annotationGroupId != null) {
+          return AnnotationsActions.deleteTakeoffSuccess(action.deleteInformation.annotationGroupId);
+        }
+        return TakeoffOrchestratorActions.deleteTakeoffCompleted();
+      })
+    )
+  );
+
+  deleteTakeoffCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.deleteTakeoffSuccess),
+      withLatestFrom(this.licenseFacade.featureDeleteTakeoffSaga$),
+      filter(([_, isDeleteTakeoffEnabled]) => isDeleteTakeoffEnabled),
+      map(() => {
+        return TakeoffOrchestratorActions.deleteTakeoffCompleted();
+      })
+    )
+  );
+
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });

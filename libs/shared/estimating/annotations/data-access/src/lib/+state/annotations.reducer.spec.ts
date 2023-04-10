@@ -2063,32 +2063,29 @@ describe('Annotations Reducer', () => {
 
   describe('setSelectedAnnotation', () => {
     it('should set selectedAnnotationGroupId', () => {
-      const action = annotationsActions.setSelectedAnnotation('id-123');
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.selectedAnnotationGroupId).toEqual('id-123');
+      const action = annotationsActions.setSelectedAnnotations('test-groupId', ['test-annotationId']);
+
+      const result = annotationsReducer(initialState, action);
+
+      expect(result.selectedAnnotationGroupId).toEqual('test-groupId');
+      expect(result.selectedAnnotationIds).toEqual(['test-annotationId']);
     });
   });
 
-  describe('clearSelectedAnnotation', () => {
+  describe('clearSelectedAnnotations', () => {
     it('should clear selectedAnnotationGroupId', () => {
-      const action = annotationsActions.clearSelectedAnnotation();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
+      const action = annotationsActions.clearSelectedAnnotations();
+
+      const result = annotationsReducer(
+        {
+          ...initialState,
+          selectedAnnotationGroupId: 'test-groupId',
+          selectedAnnotationIds: ['test-annotationId'],
+        },
+        action
+      );
+
       expect(result.selectedAnnotationGroupId).toBeNull();
-    });
-  });
-
-  describe('setSelectedAnnotationIds', () => {
-    it('should set setSelectedAnnotationIds', () => {
-      const action = annotationsActions.setSelectedAnnotationIds(['id-123']);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.selectedAnnotationIds).toEqual(['id-123']);
-    });
-  });
-
-  describe('clearSelectedAnnotationId', () => {
-    it('should clear clearSelectedAnnotationId', () => {
-      const action = annotationsActions.clearSelectedAnnotationIds();
-      const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result.selectedAnnotationIds).toEqual([]);
     });
   });
@@ -2306,7 +2303,11 @@ describe('Annotations Reducer', () => {
 
   describe('resetDrawingCompareMatrix', () => {
     it('should reset the DrawingCompareMatrix to null', () => {
-      const state = <any>{ ...initialState, currentDrawingCompareMatrix: { a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 }, isAutoAlignComplete: true };
+      const state = <any>{
+        ...initialState,
+        currentDrawingCompareMatrix: { a: 1, b: 2, c: 4, d: 5, tx: 3, ty: 6 },
+        isAutoAlignComplete: true,
+      };
       const action = annotationsActions.resetDrawingCompareMatrix();
       const result: AnnotationsState = annotationsReducer(state, action);
 
@@ -2620,6 +2621,49 @@ describe('Annotations Reducer', () => {
     const action = annotationsActions.getMeasurementReportDataSuccess('fileName');
     const result: AnnotationsState = annotationsReducer(initialState, action);
     expect(result.isMeasurementReportInProgress).toBe(false);
+  });
+
+  describe('deleteTakeoffSuccess', () => {
+    it('should remove the deleted annotation group with the passed in id and set selectedAnnotationGroupId to null', () => {
+      const deletedAnnotationGroupId = '156';
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+            measureType: 'count',
+          },
+          {
+            id: deletedAnnotationGroupId,
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+            measureType: 'count',
+          },
+        ],
+        selectedAnnotationGroupId: deletedAnnotationGroupId,
+      };
+
+      const action = annotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '999',
+          measureType: 'count',
+        },
+      ]);
+      expect(result.selectedAnnotationGroupId).toEqual(null);
+    });
   });
 
   /** Freezes given object and nested objects (useful in testing immutability). */

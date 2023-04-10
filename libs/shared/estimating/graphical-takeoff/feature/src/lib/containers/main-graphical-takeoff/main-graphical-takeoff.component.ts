@@ -158,6 +158,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   canRotate = true;
   showRenameCurrentDrawingForm = false;
   filterAndViewsPanelTitleText: string;
+  isReviewOnDrawing = false;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -206,6 +207,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
   public takeoffIdsToDelete: string[] = [];
+  public annotationGroupIdToDelete: string = null;
   public annotationGroups: AnnotationGroup[];
   public annotationUsers: AnnotationUser[] = [];
   public annotationLayers: LayerNode[] = [];
@@ -579,6 +581,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         if (isReviewOnDrawingInProgress) {
           this.isAutoCountPanelOpen = false;
         }
+        this.isReviewOnDrawing = isReviewOnDrawingInProgress;
         const isAutoCountTool = this.activeTool === TOOLS.autoCount;
         this.configAutoCountSnackbar(
           isAutoCountTool,
@@ -1149,21 +1152,17 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.objectsSelectedCallBack:
         let groupId = '';
-        let groupType = '';
-
         if (event.data?.targetObject?.groupId) {
           groupId = event.data.targetObject.groupId;
-          groupType = event.data.targetObject.groupType;
         } else if (event.data?.group?.length > 0) {
           groupId = event.data.group[0].groupId;
-          groupType = event.data.group[0].groupType;
         }
+
         const selectedGroupObjects = event.data?.targetObject?.group?._objects;
         const selectedAnnotationIds = (
           selectedGroupObjects ? selectedGroupObjects.map((x) => x.id) : [event.data?.targetObject?.id]
         ).filter((x) => x !== undefined);
-        this.annotationsFacade.setSelectedAnnotationGroup(groupId);
-        this.annotationsFacade.setSelectedAnnotationIds(selectedAnnotationIds);
+        this.annotationsFacade.setSelectedAnnotations(groupId, selectedAnnotationIds);
         break;
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
@@ -1172,8 +1171,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.toggleDebugToolsPanel();
         break;
       case CANVAS_CALLBACK_NAME.selectionClearedCallBack:
-        this.annotationsFacade.clearSelectedAnnotationGroup();
-        this.annotationsFacade.clearSelectedAnnotationIds();
+        this.annotationsFacade.clearSelectedAnnotations();
         break;
       case CANVAS_CALLBACK_NAME.patternSearchAreaCallBack:
         const url = this.activeDrawing?.pngPath;
@@ -1285,6 +1283,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (this.stateService.canDeleteLinkedAnnotations()) {
       this.takeoffIdToDelete = args.takeoffId;
       this.takeoffIdsToDelete = takeoffIds;
+      this.annotationGroupIdToDelete = args.groupId;
       this.isDeleteTakeoffDialogVisible = true;
     } else {
       this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
@@ -1401,6 +1400,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     const deleteTakeoff = <any>{
       itemId: this.takeoffIdToDelete,
       itemDescription: null,
+      annotationGroupIdToDelete: this.annotationGroupIdToDelete
     };
 
     if (this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {
@@ -1410,6 +1410,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.canvasAnnotationsDeleted.emit(deleteTakeoff);
     this.takeoffIdToDelete = null;
     this.takeoffIdsToDelete = [];
+    this.annotationGroupIdToDelete = null;
 
     this.hideDeleteTakeoffDialog();
   }

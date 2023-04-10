@@ -9,7 +9,7 @@ export interface Annotation {
   backgroundColor: string;
   baseFill?: string;
   baseStroke?: string;
-  baseStrokeDashArray: string;
+  baseStrokeDashArray: number[];
   baseVertexStroke?: string;
   clipTo: string;
   connectionIds: ObjectConnectionIds[];

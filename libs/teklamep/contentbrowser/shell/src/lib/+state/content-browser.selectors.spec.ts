@@ -2,49 +2,31 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { FilterProperties, SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
+import { SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
 import { EntityState, TreeViewState } from './content-browser.reducer';
 import { contentBrowserSelectors } from './content-browser.selectors';
+import { testHelperUtil } from './test-constants.helper';
 
 describe('Content Browser Selectors', () => {
   const newArrayValue = ['test_id'];
-  const newValue = 'test_value';
 
   let storeState: {
     TreeView: TreeViewState;
     Entity: EntityState;
   };
 
-  const testSearchFilterCategory: SearchFilterCategory = {
-    id: 'test_id',
-    filterKey: undefined,
-    filterHeading: undefined,
-    filterValue: undefined,
-    expanded: false,
-    hasChildren: false,
-    children: [],
-  };
-
-  const testFilterProperties: FilterProperties = {
-    manufacturers: [],
-    discipline: undefined,
-    componentGroup: undefined,
-    productType: undefined,
-    additionalFilters: [],
-  };
-
   beforeEach(() => {
     storeState = {
       TreeView: {
         isLoadingFilters: false,
-        filterCategories: [testSearchFilterCategory],
+        filterCategories: [testHelperUtil.testSearchFilterCategory],
         selectedFilterKeys: [],
       },
       Entity: {
         editEntity: undefined,
         selectedEntity: undefined,
         isViewCreated: false,
-        filters: testFilterProperties,
+        filters: testHelperUtil.testFilterProperties,
       },
     };
   });
@@ -53,7 +35,7 @@ describe('Content Browser Selectors', () => {
     it(' should getFilterCategories', () => {
       const result = contentBrowserSelectors.getFilterCategories(storeState);
 
-      expect(result[0]).toBe(testSearchFilterCategory);
+      expect(result[0]).toBe(testHelperUtil.testSearchFilterCategory);
     });
 
     it(' should getLoadingState', () => {
@@ -104,12 +86,12 @@ describe('Content Browser Selectors', () => {
     it(' should getSelectedEntity', () => {
       storeState.Entity = {
         ...storeState.Entity,
-        selectedEntity: newValue,
+        selectedEntity: testHelperUtil.newValue,
       };
 
       const result = contentBrowserSelectors.getSelectedEntity(storeState);
 
-      expect(result).toEqual(newValue);
+      expect(result).toEqual(testHelperUtil.newValue);
     });
 
     it(' should getViewCreatedStatus', () => {
@@ -126,18 +108,18 @@ describe('Content Browser Selectors', () => {
     it(' should getFilters', () => {
       const result = contentBrowserSelectors.getFilters(storeState);
 
-      expect(result).toEqual(testFilterProperties);
+      expect(result).toEqual(testHelperUtil.testFilterProperties);
     });
 
     it(' should getEditEntity', () => {
       storeState.Entity = {
         ...storeState.Entity,
-        editEntity: newValue,
+        editEntity: testHelperUtil.newValue,
       };
 
       const result = contentBrowserSelectors.getEditEntity(storeState);
 
-      expect(result).toEqual(newValue);
+      expect(result).toEqual(testHelperUtil.newValue);
     });
   });
 });
