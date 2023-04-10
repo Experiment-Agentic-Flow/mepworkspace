@@ -108,5 +108,6 @@
   "complete": "Complete",
   "attributeValueMapping": "Attribute Value Mapping",
   "providedValue": "Provided Value",
-  "coreValueMapping": "Core Value Mapping"
+  "coreValueMapping": "Core Value Mapping",
+  "filter": "Filter"
 }
