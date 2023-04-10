@@ -5,7 +5,7 @@ import { ProjectNameBreadcrumbResolver  } from './project-name-breadcrumb.resolv
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { ProjectsFacade } from '../+state/projects.facade';
+import { ProjectsFacade } from '../../../../data-access/src/lib/+state/projects.facade';
 
 describe('ProjectNameBreadcrumbResolver', () => {
   let subject: ProjectNameBreadcrumbResolver ;
