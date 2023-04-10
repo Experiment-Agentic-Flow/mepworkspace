@@ -116,8 +116,10 @@ describe('PropertyValueMappingComponent', () => {
       it('should return filtered data', ()=>{
         component.propertyMappingValues = data.propertyData;
         component.newPropertyMappingArray = data.propertyData;
+        component.filteredValue = data.newValue;
+        component.dataGridInstance = [{filter: jasmine.createSpy('filter')}]
         spyOn(component, 'filterPropertyMappingData').and.callThrough();
-        component.filterPropertyMappingData(data.newValue);
+        component.filterPropertyMappingData();
         expect(component.filterPropertyMappingData).toHaveBeenCalled();
       })
     })
@@ -140,6 +142,22 @@ describe('PropertyValueMappingComponent', () => {
     spyOn(component, 'isToastVisible').and.callThrough();
     component.isToastVisible(data);
     expect(component.isToastVisible).toHaveBeenCalled();
+  });
+
+  it('should push instance of datagrid', () => {
+    let event = {component: {instance: {filter: jasmine.createSpy('filter')}}}
+    spyOn(component, 'saveGridInstance').and.callThrough();
+    component.saveGridInstance(event);
+    expect(component.saveGridInstance).toHaveBeenCalled();
+    expect(component.dataGridInstance.length).toEqual(1);
+  });
+
+  it('should emit the mappedTo value', () => {
+    const spy = spyOn(component.emitMappedToValue, 'emit');
+    spyOn(component, 'receiveMappedToColumn').and.callThrough();
+    component.receiveMappedToColumn();
+    expect(spy).toHaveBeenCalled();
+    expect(component.receiveMappedToColumn).toHaveBeenCalled();
   });
 
 });

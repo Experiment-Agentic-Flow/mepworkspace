@@ -863,7 +863,7 @@ export class EstimateChangeHelper extends ChangeHelper {
 
         const fromPaths = FieldPath.getPropertyPathsFromObject(tcu.fromValues, maxPathDepth);
         const toPaths = FieldPath.getPropertyPathsFromObject(tcu.toValues, maxPathDepth);
-        const paths = FieldUtils.combinePathArrays(fromPaths, toPaths);
+        const paths = FieldPath.combinePathArrays(fromPaths, toPaths);
 
         paths.forEach(path => {
           if (path != baseFieldName) {

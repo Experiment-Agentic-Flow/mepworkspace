@@ -5,7 +5,7 @@ import { WbsItem } from './WbsItem';
 import { CostType } from './CostType';
 import { CostCenter } from './CostCenter';
 import { TypeId } from './TypeId';
-import { Enumerable, FlagField, RepositoryById, RepositoryByKey, RepositoryByKeys, TwineException, Undefined } from "@hcworkspace/ecui/utils-common";;
+import { Enumerable, FieldPath, FlagField, RepositoryById, RepositoryByKey, RepositoryByKeys, TwineException, Undefined } from "@hcworkspace/ecui/utils-common";;
 import { Guid } from 'guid-typescript';
 import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ChangeMethod, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
@@ -330,6 +330,15 @@ export class CostItem extends CostItemBase {
     defaultObjectKeys(): string[] {
         return CostItem.defaultObjectKeys();
     }
+
+    public getDefaultValueByFieldName(fieldName: string): any {
+      let value;
+      if (FieldPath.countPathParts(fieldName) === 1)
+        value = CostItem.defaultObject[fieldName];
+
+      return value;
+    }
+
 
     clone(copyTo?: CostItem): CostItem {
       const defaultCostItemKeys = this.defaultObjectKeys();
