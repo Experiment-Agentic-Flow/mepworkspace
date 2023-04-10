@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Observable, of, Subject } from 'rxjs';
 import { map, takeUntil, tap } from 'rxjs/operators';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -14,7 +14,7 @@ import { StateService } from '../../application-services/state.service';
 export class OrderListComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
-  orderSummaries$: Observable<OrderSummary[]>;
+  orderSummaries$: Observable<OrderSummaryResponse[]>;
   breadCrumbs$: Observable<Breadcrumb[]>;
   readonly translationBaseSelector = 'orders';
 
@@ -31,7 +31,7 @@ export class OrderListComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$)
     );
 
-    let results: OrderSummary[] = [];
+    let results: OrderSummaryResponse[] = [];
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
       this.ordersFacade.loadOrderSummariesByProjectId(selectedProject?.id);
@@ -46,10 +46,10 @@ export class OrderListComponent implements OnInit, OnDestroy {
           this.orderSerice.getOrderSummaries(index, 100, selectedProject?.id).pipe(
             map(
               (pageResult) =>
-                <Paginated<OrderSummary>>{
+                <Paginated<OrderSummaryResponse>>{
                   ...pageResult,
                   items: [...pageResult?.items].map(
-                    (orderSummaries) => <OrderSummary>{ ...orderSummaries }
+                    (orderSummaries) => <OrderSummaryResponse>{ ...orderSummaries }
                   ),
                 }
             )).subscribe((order) => {
