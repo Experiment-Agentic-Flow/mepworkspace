@@ -1,5 +1,6 @@
 using liveCount_e2e.TestData;
 using MEP.automation.drawingUpload.Helper;
+using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using Newtonsoft.Json;
@@ -20,7 +21,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private GraphicalTakeoffRepeatAutoCountHelper _graphicalTakeoffRepeatAutoCountHelper;
 
-
     public RepeatPrimaryAutoCountFeatureSteps
       (
       CanvasDrawingDropdownHelper canvasDrawingDropdownHelper,
@@ -28,7 +28,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       DrawingsHelper drawingsHelper,
       GraphicalTakeoffRepeatAutoCountHelper graphicalTakeoffRepeatAutoCountHelper,
       GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage
-  
       )
     {
       _canvasDrawingDropdownHelper = canvasDrawingDropdownHelper;
@@ -41,7 +40,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
     [Given(@"the estimator uploads a multi page auto count drawing and sets ""([^""]*)"" scale")]
     public void GivenTheEstimatorUploadsAMultiPageAutoCountDrawingAndSetsScale(string unitOfMeasure)
     {
-      _drawingsHelper.UploadAnyPdfDrawing(canvasDrawings.autoCountDrawings);
+      _drawingsHelper.UploadAnyDrawing(canvasDrawings.autoCountDrawings, FileExtension.Pdf);
       _drawingsHelper.WaitForAllDrawingsToBeUploaded("AutoCountDrawings");
 
       switch (unitOfMeasure)

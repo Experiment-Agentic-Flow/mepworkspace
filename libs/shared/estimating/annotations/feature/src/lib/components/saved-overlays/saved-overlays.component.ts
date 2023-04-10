@@ -7,7 +7,7 @@ import { SavedOverlaysService } from '../../services/saved-overlays.service';
   styleUrls: ['./saved-overlays.component.scss'],
 })
 export class SavedOverlaysComponent {
-  @Input() savedOverlays: any[];
+  @Input() overlaysForDrawing: any[];
 
   @Output() compareDrawingClicked = new EventEmitter();
   @Output() deleteClicked = new EventEmitter();
@@ -15,13 +15,13 @@ export class SavedOverlaysComponent {
     show: boolean;
     overlayId: string;
   }>();
+  @Output() exportOverlayClicked = new EventEmitter();
 
   selectedItem;
   selectedKeys = [];
   toggleInProgress = false;
   currentOverlay;
   lastItemClicked;
-  isExportOverlayPopupOpen = false;
   
   constructor(private savedOverlaysService: SavedOverlaysService) {
     this.savedOverlaysService.notifyOverlayClosed$.subscribe(x => {
@@ -81,11 +81,7 @@ export class SavedOverlaysComponent {
   }
 
   onExportOverlayClicked() {
-    this.isExportOverlayPopupOpen = true;
-  }
-
-  onCloseExportOverlayClicked() {
-    this.isExportOverlayPopupOpen = false;
+    this.exportOverlayClicked.emit();
   }
 
   onCompareDrawingsButtonClicked() {

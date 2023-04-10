@@ -11,8 +11,7 @@ import {
   cancelRun,
   cancelTakeoff,
   clearActiveCanvasCommand,
-  clearSelectedAnnotation,
-  clearSelectedAnnotationIds,
+  clearSelectedAnnotations,
   cloneAndUnlinkAnnotations,
   cloneAndUnlinkAnnotationsError,
   cloneAndUnlinkAnnotationsSuccess,
@@ -24,6 +23,7 @@ import {
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
   deleteLinkedViewAnnotationsSuccess,
+  deleteTakeoffSuccess,
   getMeasurementReportData,
   getMeasurementReportDataError,
   getMeasurementReportDataSuccess,
@@ -42,8 +42,7 @@ import {
   setActiveCanvasCommand,
   setAnnotationsVisibilityByGroupIdsSuccess,
   setAnnotationsVisibilityByTakeoffIdSuccess,
-  setSelectedAnnotation,
-  setSelectedAnnotationIds,
+  setSelectedAnnotations,
   splitSaveAnnotationGroupsSuccess,
   toggleAnnotationDetailsPanel,
   toggleEstimatingFilters,
@@ -316,7 +315,6 @@ export function annotationsReducer(
         return true;
       });
 
-
       const drawingId = undefined; // deleting linked views may be also deleting a linked view on a different drawing
       const annotationsDeleted = buildAnnotationsDeleted(drawingId, annotationGroups);
 
@@ -502,30 +500,18 @@ export function annotationsReducer(
       };
       break;
     }
-    case setSelectedAnnotation.type: {
+    case setSelectedAnnotations.type: {
       state = {
         ...state,
         selectedAnnotationGroupId: action.annotationGroupId,
-      };
-      break;
-    }
-    case clearSelectedAnnotation.type: {
-      state = {
-        ...state,
-        selectedAnnotationGroupId: null,
-      };
-      break;
-    }
-    case setSelectedAnnotationIds.type: {
-      state = {
-        ...state,
         selectedAnnotationIds: [...action.annotationIds],
       };
       break;
     }
-    case clearSelectedAnnotationIds.type: {
+    case clearSelectedAnnotations.type: {
       state = {
         ...state,
+        selectedAnnotationGroupId: null,
         selectedAnnotationIds: [],
       };
       break;
@@ -773,6 +759,21 @@ export function annotationsReducer(
       state = {
         ...state,
         currentAdderOrElevationValue: action.currentAdderOrElevationValue,
+      };
+      break;
+    }
+    case deleteTakeoffSuccess.type: {
+      const annotationGroups = state.annotationGroups.filter((group) => {
+        if (group.id === action.deletedAnnotationGroupId) {
+          return false;
+        }
+        return true;
+      });
+
+      state = {
+        ...state,
+        annotationGroups,
+        selectedAnnotationGroupId: null,
       };
       break;
     }

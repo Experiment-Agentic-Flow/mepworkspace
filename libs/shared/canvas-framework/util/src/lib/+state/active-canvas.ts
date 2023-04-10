@@ -2,6 +2,7 @@ import { CalibrationKnownLength, ManualAlignStep } from '@hcworkspace/shared/est
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { BehaviorSubject } from 'rxjs';
 import Config from '../config/config';
 import Calculate from '../core/calculate';
 import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
@@ -11,10 +12,12 @@ export default class ActiveCanvas {
   static canvas: AnnotationCanvas;
   static foregroundCanvas: AnnotationCanvas;
 
+  private static zoomSubject = new BehaviorSubject(1);
+  static zoom$ = this.zoomSubject.asObservable();
+
   static setPosition(settings: PositionSettings) {
     ActiveCanvas.backgroundCanvas.setPosition(settings);
-    ActiveCanvas.canvas.requestSetPosition(settings);
-    ActiveCanvas.foregroundCanvas.setPosition(settings);
+    ActiveCanvas.setPositionFromBackground();
   }
 
   private static setPositionFromBackground() {
@@ -26,6 +29,8 @@ export default class ActiveCanvas {
     };
     ActiveCanvas.canvas.requestSetPosition(backgroundPosition);
     ActiveCanvas.foregroundCanvas.setPosition(backgroundPosition);
+
+    this.zoomSubject.next(backgroundPosition.scale);
 
     ActiveCanvas.requestRenderAll();
   }
@@ -111,18 +116,26 @@ export default class ActiveCanvas {
     return zoom;
   }
 
+  static invertTransformMatrix(transformMatrix: TransformMatrix) {
+    const overlayMatrixArray = fabric.util.invertTransform(ActiveCanvas.getTransformMatrixAsArray(transformMatrix));
+    return ActiveCanvas.getTransformMatrixFromArray(overlayMatrixArray);
+  }
+
   private static getTransformMatrixAsArray(transformMatrix: TransformMatrix) {
     const { a, b, c, d, tx, ty } = transformMatrix;
-
     return [a, b, c, d, tx, ty];
+  }
+
+  private static getTransformMatrixFromArray(t: number[]): TransformMatrix {
+    return { a: t[0], b: t[1], c: t[2], d: t[3], tx: t[4], ty: t[5] };
   }
 
   static getCalculatedTransformMatrixOptions(image: fabric.Image, transformMatrix: number[]) {
     // using default scale in image transform matrix, as images that are result of pdf rendering are scaled and introduce translation errors
     const defaultScale = 1;
     let imageTransformMatrix = image.calcTransformMatrix();
-    imageTransformMatrix[0]= defaultScale;
-    imageTransformMatrix[3]= defaultScale;
+    imageTransformMatrix[0] = defaultScale;
+    imageTransformMatrix[3] = defaultScale;
 
     // multiply the matrices together to get the combined transform
     const multipliedTransformMatrix = fabric.util.multiplyTransformMatrices(imageTransformMatrix, transformMatrix);
@@ -178,15 +191,58 @@ export default class ActiveCanvas {
   }
 
   static setBackgroundImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
-    return new Promise<void>((resolve) => {
+    const oldImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
+    return new Promise<void>((resolve, reject) => {
       ActiveCanvas.backgroundCanvas.setBackgroundImage(
         imageOrImageUrl,
-        () => {
-          resolve();
+        (_newImage, isError) => {
+          if (oldImage) {
+            this.removeImageTextures(oldImage);
+          }
+
+          if (isError) {
+            reject();
+          } else {
+            resolve();
+          }
         },
         options
       );
     });
+  }
+
+  /**
+   * Performs partial disposing of a fabric image to just remove textures created by applying filters.
+   *
+   * It is required to manually dispose of a fabric image even if it is no longer referenced in javascript
+   * because GPU memory would not be freed otherwise. (see notes on GPU memory here http://fabricjs.com/fabric-filters)
+   *
+   * Use this method when you still want to reuse the image, but the filters applied are no longer required.
+   *
+   * @notes See full dispose implementation here: https://github.com/fabricjs/fabric.js/blob/v5.3.0/src/shapes/image.class.ts#L194
+   */
+  private static removeImageTextures(image: fabric.Image) {
+    image.removeTexture(image.cacheKey);
+    image.removeTexture(image.cacheKey + '_filtered');
+  }
+
+  /**
+   * Disposes of `fabric.filterBackend` if it exists.
+   * Removes the WebGL canvas context created when applying filters and so all cached filters.
+   *
+   * Use this method when all images with filters can be disposed.
+   */
+  static disposeFilterBackend() {
+    if (!fabric.filterBackend) {
+      return;
+    }
+
+    fabric.filterBackend.dispose();
+
+    // need to reset fabric.filterBackend, otherwise code that uses filters in the future
+    // will not generate another backend, and just throw because the backend is disposed
+    delete fabric.filterBackend;
   }
 
   static applyOverlayImageOptions(
@@ -248,11 +304,15 @@ export default class ActiveCanvas {
   }
 
   static setOverlayImageAsync(imageOrImageUrl: fabric.Image | string, options?: fabric.IImageOptions) {
-    return new Promise<void>((resolve) => {
+    return new Promise<void>((resolve, reject) => {
       ActiveCanvas.backgroundCanvas.setOverlayImage(
         imageOrImageUrl,
-        () => {
-          resolve();
+        (_img, isError) => {
+          if (isError) {
+            reject();
+          } else {
+            resolve();
+          }
         },
         options
       );

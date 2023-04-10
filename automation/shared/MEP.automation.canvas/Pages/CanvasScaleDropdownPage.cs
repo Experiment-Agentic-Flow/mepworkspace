@@ -1,0 +1,27 @@
+using MEP.automation.core;
+using MEP.automation.core.Helpers;
+using OpenQA.Selenium;
+
+namespace MEP.automation.graphicalTakeoff.Pages
+{
+  public class CanvasScaleDropdownPage : BasePageModel
+  {
+    private WebDriverManager _webDriverManager;
+    public CanvasScaleDropdownPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
+    { _webDriverManager = WebDriverManager; }
+
+  #region By Locators
+
+  private By _byCanvasScaleDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
+  private By _byExpandedScaleListCanvas = By.CssSelector("[class=\"ng-option-label\"]");
+
+    #endregion
+
+    #region Methods
+
+    public void ClickSpecificScaleInCanvasDropdown(string drawingScale) => ActionsHelper.ClickOnEqualText(_byExpandedScaleListCanvas, drawingScale);
+    public void ClickCanvasScaleDropdown() => ActionsHelper.Click(_byCanvasScaleDropdown, index: 1);
+
+    #endregion
+  }
+}

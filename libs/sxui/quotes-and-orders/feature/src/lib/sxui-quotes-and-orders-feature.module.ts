@@ -4,13 +4,25 @@ import { QuotesAndOrdersListGridComponent } from './components/quotes-and-orders
 import { Route, RouterModule } from '@angular/router';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { featureScopeName, featureScopeLoader } from './transloco.scope';
+import { DxDataGridModule, DxDropDownButtonModule } from 'devextreme-angular';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
+import { QuotesAndOrdersStatusCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-status-cell-template.component';
+import { QuotesAndOrdersActionsCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-actions-cell-template.component';
+import { QuotesAndOrdersCustomCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-custom-cell-template.component';
+import { QuotesAndOrdersHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-header-custom-cell-template';
+import { QuotesAndOrdersDateCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-date-cell-template.component';
+import { QuotesAndOrdersDetailsComponent } from './components/quotes-and-orders-details/quotes-and-orders-details.component';
 
 export const QuoteAndOrdersFeatureRoute: Route[] = [
   {
     path: '',
     component: QuotesAndOrdersListGridComponent,
-  }
+  },
+  {
+    path: 'details',
+    component: QuotesAndOrdersDetailsComponent,
+  },
 ];
 
 @NgModule({
@@ -19,9 +31,17 @@ export const QuoteAndOrdersFeatureRoute: Route[] = [
     RouterModule.forChild(QuoteAndOrdersFeatureRoute),
     TranslocoModule,
     TranslocoLocaleModule,
+    DxDataGridModule,
+    SharedUserInterfaceMepChipsModule,
+    DxDropDownButtonModule
   ],
   declarations: [
-    QuotesAndOrdersListGridComponent
+    QuotesAndOrdersListGridComponent,
+    QuotesAndOrdersStatusCellTemplateComponent,
+    QuotesAndOrdersActionsCellTemplateComponent,
+    QuotesAndOrdersCustomCellTemplateComponent,
+    QuotesAndOrdersHeaderCustomCellTemplateComponent,
+    QuotesAndOrdersDateCellTemplateComponent
   ],
   providers: [
     {

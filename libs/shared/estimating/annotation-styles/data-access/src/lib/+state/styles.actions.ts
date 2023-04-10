@@ -13,13 +13,21 @@ export enum StylesActionTypes {
   toggleCreateStyleDialog = '[Styles] Toggle Create Style Dialog',
   toggleCreateStyleForLayerDialog = '[Styles] Toggle Create Style Dialog For Layer',
 
-  createStyleForNewLayer = '[Styles] Create Style For New Layer',
-  createStyleForNewLayerSuccess = '[Styles] Create Style For New Layer Success',
-  createStyleForNewLayerError = '[Styles] Create Style For New Layer Failure',
+  createCompanyStyleForNewLayer = '[Styles] Create Company Style For New Layer',
+  createCompanyStyleForNewLayerSuccess = '[Styles] Create Company Style For New Layer Success',
+  createCompanyStyleForNewLayerError = '[Styles] Create Company Style For New Layer Failure',
 
-  createStyle = '[Styles] Create Style',
-  createStyleSuccess = '[Styles] Create Style Success',
-  createStyleError = '[Styles] Create Style Failure',
+  createJobStyleForNewLayer = '[Styles] Create Job Style For New Layer',
+  createJobStyleForNewLayerSuccess = '[Styles] Create Job Style For New Layer Success',
+  createJobStyleForNewLayerError = '[Styles] Create Job Style For New Layer Failure',
+
+  createCompanyStyle = '[Styles] Create Company Style',
+  createCompanyStyleSuccess = '[Styles] Create Company Style Success',
+  createCompanyStyleError = '[Styles] Create Company Style Failure',
+
+  createJobStyle = '[Styles] Create Job Style',
+  createJobStyleSuccess = '[Styles] Create Job Style Success',
+  createJobStyleError = '[Styles] Create Job Style Failure',
 
   setSelectedStyle = '[Styles] Set Selected Style',
   clearSelectedStyle = '[Styles] Clear Selected Style',
@@ -29,13 +37,21 @@ export enum StylesActionTypes {
 
   clearJobStyles = '[Styles] Clear Job Styles',
 
-  editStyle = '[Styles] Edit Style',
-  editStyleSuccess = '[Styles] Edit Style Success',
-  editStyleError = '[Styles] Edit Style Failure',
+  editCompanyStyle = '[Styles] Edit Company Style',
+  editCompanyStyleSuccess = '[Styles] Edit Company Style Success',
+  editCompanyStyleError = '[Styles] Edit Company Style Failure',
 
-  deleteStyle = '[Style] Delete Style',
-  deleteStyleSuccess = '[Style] Delete Style Success',
-  deleteStyleError = '[Style] Delete Style Failure',
+  editJobStyle = '[Styles] Edit Job Style',
+  editJobStyleSuccess = '[Styles] Edit Job Style Success',
+  editJobStyleError = '[Styles] Edit Job Style Failure',
+
+  deleteCompanyStyle = '[Style] Delete Company Style',
+  deleteCompanyStyleSuccess = '[Style] Delete Company Style Success',
+  deleteCompanyStyleError = '[Style] Delete Company Style Failure',
+
+  deleteJobStyle = '[Style] Delete Job Style',
+  deleteJobStyleSuccess = '[Style] Delete Job Style Success',
+  deleteJobStyleError = '[Style] Delete Job Style Failure',
 }
 
 export const loadCompanyStyles = createAction(StylesActionTypes.loadCompanyStyles);
@@ -63,23 +79,41 @@ export const toggleCreateStyleForLayerDialog = createAction(
   props<{ toggleDialog: boolean; layerId: string; layerName: string }>()
 );
 
-export const createStyle = createAction(StylesActionTypes.createStyle, props<{ style: Style }>());
+export const createCompanyStyle = createAction(StylesActionTypes.createCompanyStyle, props<{ style: Style }>());
 
-export const createStyleSuccess = createAction(StylesActionTypes.createStyleSuccess, props<{ style: Style }>());
+export const createCompanyStyleSuccess = createAction(StylesActionTypes.createCompanyStyleSuccess, props<{ style: Style }>());
 
-export const createStyleError = createAction(StylesActionTypes.createStyleError);
+export const createCompanyStyleError = createAction(StylesActionTypes.createCompanyStyleError);
 
-export const createStyleForNewLayer = createAction(
-  StylesActionTypes.createStyleForNewLayer,
+export const createJobStyle = createAction(StylesActionTypes.createJobStyle, props<{ style: Style }>());
+
+export const createJobStyleSuccess = createAction(StylesActionTypes.createJobStyleSuccess, props<{ style: Style }>());
+
+export const createJobStyleError = createAction(StylesActionTypes.createJobStyleError);
+
+export const createCompanyStyleForNewLayer = createAction(
+  StylesActionTypes.createCompanyStyleForNewLayer,
   props<{ style: Style; layerId: string; layerName: string }>()
 );
 
-export const createStyleForNewLayerSuccess = createAction(
-  StylesActionTypes.createStyleForNewLayerSuccess,
+export const createCompanyStyleForNewLayerSuccess = createAction(
+  StylesActionTypes.createCompanyStyleForNewLayerSuccess,
   props<{ style: Style; layerId: string; layerName: string }>()
 );
 
-export const createStyleForNewLayerError = createAction(StylesActionTypes.createStyleForNewLayerError);
+export const createCompanyStyleForNewLayerError = createAction(StylesActionTypes.createCompanyStyleForNewLayerError);
+
+export const createJobStyleForNewLayer = createAction(
+  StylesActionTypes.createJobStyleForNewLayer,
+  props<{ style: Style; layerId: string; layerName: string }>()
+);
+
+export const createJobStyleForNewLayerSuccess = createAction(
+  StylesActionTypes.createJobStyleForNewLayerSuccess,
+  props<{ style: Style; layerId: string; layerName: string }>()
+);
+
+export const createJobStyleForNewLayerError = createAction(StylesActionTypes.createJobStyleForNewLayerError);
 
 export const setActiveStyle = createAction(StylesActionTypes.setActiveStyle, props<{ styleId: string }>());
 
@@ -91,14 +125,26 @@ export const clearSelectedStyle = createAction(StylesActionTypes.clearSelectedSt
 
 export const clearJobStyles = createAction(StylesActionTypes.clearJobStyles);
 
-export const editStyle = createAction(StylesActionTypes.editStyle, props<{ style: Style }>());
+export const editCompanyStyle = createAction(StylesActionTypes.editCompanyStyle, props<{ style: Style }>());
 
-export const editStyleSuccess = createAction(StylesActionTypes.editStyleSuccess, props<{ style: Style }>());
+export const editCompanyStyleSuccess = createAction(StylesActionTypes.editCompanyStyleSuccess, props<{ style: Style }>());
 
-export const editStyleError = createAction(StylesActionTypes.editStyleError);
+export const editCompanyStyleError = createAction(StylesActionTypes.editCompanyStyleError);
 
-export const deleteStyle = createAction(StylesActionTypes.deleteStyle);
+export const editJobStyle = createAction(StylesActionTypes.editJobStyle, props<{ style: Style }>());
 
-export const deleteStyleSuccess = createAction(StylesActionTypes.deleteStyleSuccess, props<{ styleId: string }>());
+export const editJobStyleSuccess = createAction(StylesActionTypes.editJobStyleSuccess, props<{ style: Style }>());
 
-export const deleteStyleError = createAction(StylesActionTypes.deleteStyleError);
+export const editJobStyleError = createAction(StylesActionTypes.editJobStyleError);
+
+export const deleteCompanyStyle = createAction(StylesActionTypes.deleteCompanyStyle);
+
+export const deleteCompanyStyleSuccess = createAction(StylesActionTypes.deleteCompanyStyleSuccess, props<{ styleId: string }>());
+
+export const deleteCompanyStyleError = createAction(StylesActionTypes.deleteCompanyStyleError);
+
+export const deleteJobStyle = createAction(StylesActionTypes.deleteJobStyle);
+
+export const deleteJobStyleSuccess = createAction(StylesActionTypes.deleteJobStyleSuccess, props<{ styleId: string }>());
+
+export const deleteJobStyleError = createAction(StylesActionTypes.deleteJobStyleError);

@@ -205,12 +205,12 @@ export const sharedTakeoffReducer = createReducer(
       },
     };
   }),
-  on(takeoffFinished, (state, action) => ({
+  on(takeoffFinished, () => ({
     ...initialState,
   }))
 );
 
-const clearStateActions = [takeoffPanelDestroyed.type] as string[];
+const clearStateActions = [takeoffPanelDestroyed.type, takeoffPanelCancelled.type] as string[];
 export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
   return (state: T, action: Action) => {
     if (clearStateActions.includes(action?.type)) {

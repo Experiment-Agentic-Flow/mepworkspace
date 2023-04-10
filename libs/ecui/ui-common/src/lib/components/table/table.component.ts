@@ -552,7 +552,11 @@ export class TableComponent implements OnInit {
     let placeholder = "";
     if (this.translation && this.columnInfos) {
       let columnInfo = this.columnInfos[columnIndex];
-      placeholder = this.translation.translate("enterFieldDisplayNamePlaceholder", columnInfo);
+      if (columnInfo.placeholder == undefined)
+        placeholder = this.translation.translate("enterFieldDisplayNamePlaceholder", columnInfo);
+      else 
+        placeholder = columnInfo.placeholder;
+        
     }
     return placeholder;
   }

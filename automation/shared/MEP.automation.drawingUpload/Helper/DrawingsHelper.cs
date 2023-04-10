@@ -24,9 +24,9 @@ namespace MEP.automation.drawingUpload.Helper
       _waitHelper = new WaitHelper(webDriverManager); 
     }
 
-    public void UploadAnyPdfDrawing(string drawing)
+    public void UploadAnyDrawing(string drawingFileName, FileExtension fileExtension)
     {
-      _drawingsPage.UploadPdfDrawing(drawing);
+      _drawingsPage.UploadDrawing(drawingFileName, fileExtension);
     }
 
     public void WaitForAllDrawingsToBeUploaded(string drawing)
@@ -116,6 +116,15 @@ namespace MEP.automation.drawingUpload.Helper
       _actionsHelper.PressPageDownKey();
       _actionsHelper.PressPageDownKey();
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
+    }
+
+    public void ClickStatusDropdownSelectStatus(int index, string drawingStatus)
+    {
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickNonActivatedStatusComboBox();
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _drawingsPage.ClickSpecificStatusInDropdown(drawingStatus);
     }
 
     public void SetSingleScaleMultipleDrawings(int index)
