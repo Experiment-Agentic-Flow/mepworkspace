@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CanvasStyleMapper } from './canvas-style-mapper';
+import { LinePattern } from '@hcworkspace/shared/estimating/annotations/util';
 
 describe('CanvasStyleMapper', () => {
   let canvasStyleMapper: CanvasStyleMapper;
@@ -40,7 +41,7 @@ describe('CanvasStyleMapper', () => {
       baseVertexStroke: 'green',
       highlighterColor: 'yellow',
       highlighterWidth: 2,
-      linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+      linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3], label: "style.dashDot",  linePatternType: LinePatternType.DashDot } as LinePattern,
       styleId: '1',
       circleStyle: 'arrow',
       radius: 3,

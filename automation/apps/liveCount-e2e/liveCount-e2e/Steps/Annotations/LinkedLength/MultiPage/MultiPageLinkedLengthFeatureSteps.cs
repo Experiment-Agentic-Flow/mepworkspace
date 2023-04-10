@@ -17,6 +17,7 @@ using TechTalk.SpecFlow;
 using Xunit;
 using liveCount_e2e.TestData.GeneralDrawData;
 using liveCount_e2e.TestData.LinkedLength.MultiPage;
+using MEP.automation.drawingUpload.Pages;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
 {
@@ -84,12 +85,12 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _settingsStyleHelper = settingsStyleHelper;
       _waitHelper = waitHelper;
-      }
+  }
 
     [Given(@"the estimator uploads a multi page drawing and sets (.*) scale")]
     public void GivenTheEstimatorUploadsAMultiPageDrawingAndSetsScale(string unitOfMeasure)
     {
-      _drawingsHelper.UploadAnyPdfDrawing(canvasDrawings.fourPageDrawing);
+      _drawingsHelper.UploadAnyDrawing(canvasDrawings.fourPageDrawing, FileExtension.Pdf);
       _drawingsHelper.WaitForAllDrawingsToBeUploaded("4Page");
 
       switch (unitOfMeasure)

@@ -11,7 +11,7 @@ import { ContentBrowserFacade } from './content-browser.facade';
 import { EntityState, TreeViewState } from './content-browser.reducer';
 import { ContentBrowserEffects } from './content-browser.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import * as CBActions from './content-browser.actions';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -170,14 +170,18 @@ describe('Content Browser Effects', () => {
     );
   });
 
-  it('loadFilterCategories$ and return EMPTY', () => {
+  it('loadFilterCategories$ and return undefined', () => {
     actions$ = hot('-a', {
       a: CBActions.updateSelectedFilters({
         selection: testHelperUtil.newValue,
       }),
     });
 
-    expect(cbEffects.loadFilterCategories$).toBeObservable(hot(''));
+    expect(cbEffects.loadFilterCategories$).toBeObservable(
+      hot('-a', {
+        undefined,
+      })
+    );
   });
 
   it('loadFilterCategories$ when the child has also have a child', () => {

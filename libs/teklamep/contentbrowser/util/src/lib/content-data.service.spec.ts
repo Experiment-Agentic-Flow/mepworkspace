@@ -1050,7 +1050,7 @@ describe('ContentDataService', () => {
     ContentDataService.components.items = [{}];
 
     spyOn(service as any, 'createViewFilters').and.returnValue(expectedBodyFilters);
-    spyOn(service as any, 'areFilterPropertiesEqual').and.returnValue(false);
+    spyOn(service, 'areFilterPropertiesEqual').and.returnValue(false);
     spyOn((service as any).contentService, 'getAllComponents').and.returnValue(of(testData));
     spyOn((service as any).componentsSubject, 'next');
 
@@ -1094,7 +1094,7 @@ describe('ContentDataService', () => {
     ContentDataService.components.items = testData;
 
     spyOn(service as any, 'createViewFilters').and.returnValue(expectedBodyFilters);
-    spyOn(service as any, 'areFilterPropertiesEqual').and.returnValue(true);
+    spyOn(service, 'areFilterPropertiesEqual').and.returnValue(true);
     spyOn((service as any).contentService, 'getAllComponents').and.callFake(() => {});
     spyOn((service as any).componentsSubject, 'next');
 
@@ -1691,7 +1691,7 @@ describe('ContentDataService', () => {
       ]
     )
     .it('areFilterPropertiesEqual', (firstFilter, secondFilter, expectedResult) => {
-      const result = (service as any).areFilterPropertiesEqual(firstFilter, secondFilter);
+      const result = service.areFilterPropertiesEqual(firstFilter, secondFilter);
 
       expect(result).toEqual(expectedResult);
     });
