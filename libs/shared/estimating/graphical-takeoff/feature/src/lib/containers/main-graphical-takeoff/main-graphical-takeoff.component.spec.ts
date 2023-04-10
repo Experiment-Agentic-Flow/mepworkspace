@@ -3484,26 +3484,30 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('deleteTakeoff()', () => {
-    it('should emit canvasAnnotationsDeleted with takeoff id to delete', () => {
-      component.takeoffIdToDelete = '123';
-      spyOn(component.canvasAnnotationsDeleted, 'emit');
+    it('should emit canvasAnnotationsDeleted with takeoff id to delete and annotationGroupIdToDelete', () => {
+      const expectedAnnotationGroupIdToDelete = 'annotationGroup_id1';
+      const expectedTakeoffIdToDelete = '123';
+      component.takeoffIdToDelete = expectedTakeoffIdToDelete;
+      component.annotationGroupIdToDelete = expectedAnnotationGroupIdToDelete;
+      const canvasAnnotationsDeletedSpy = spyOn(component.canvasAnnotationsDeleted, 'emit');
 
       component.deleteTakeoff();
-      fixture.detectChanges();
 
-      expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
-        itemId: '123',
+      expect(canvasAnnotationsDeletedSpy).toHaveBeenCalledWith({
+        itemId: expectedTakeoffIdToDelete,
         itemDescription: null,
+        annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete
       });
     });
 
-    it('should reset the takeoff id to delete and takeoff ids to delete', () => {
+    it('should reset the takeoff id to delete, takeoff ids to delete and annotationGroupIdToDelete', () => {
       component.takeoffIdToDelete = '123';
       component.takeoffIdsToDelete = ['123', '456'];
 
       component.deleteTakeoff();
       expect(component.takeoffIdToDelete).toBeFalsy();
       expect(component.takeoffIdsToDelete).toEqual([]);
+      expect(component.annotationGroupIdToDelete).toBeNull();
     });
 
     it('should emit canvasAnnotationsDeleted with itemId and takeoffIdsToDelete to delete', () => {
@@ -3518,6 +3522,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         itemId: '123',
         itemDescription: null,
         takeoffIdsToDelete: ['123', '456'],
+        annotationGroupIdToDelete: null
       });
     });
   });
@@ -4421,6 +4426,16 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(component.isAutoCountPanelOpen).toEqual(false);
+    });
+
+    it('should disable toolbar when review on drawing is in progress', () => {
+      component.isReviewOnDrawing = false;
+      activeCanvasService.reviewOnDrawingInProgress$ = of(true);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.isReviewOnDrawing).toEqual(true);
     });
   });
 

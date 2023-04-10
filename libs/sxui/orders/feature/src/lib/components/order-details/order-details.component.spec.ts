@@ -16,6 +16,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
+import { emit } from 'process';
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('OrderDetailsComponent', () => {
@@ -1904,4 +1905,33 @@ describe('OrderDetailsComponent', () => {
       expect(component.sameAddressIsCheck).toEqual(true);
     });
   });
+
+  describe('onDelete', () => {
+    it('should emit a delete event on click', () => {
+      var deleteSpy = spyOn(component.deleteOrder, 'emit');
+      component.onDelete();
+
+      expect(deleteSpy).toHaveBeenCalled();
+    });
+  });
+  describe('Order RequiredByDate', () => {
+
+    [
+      {requiredDate: new Date('0001-01-01T00:00:00Z'), result: null},
+      {requiredDate: new Date(), result: new Date()}
+    ].forEach((data) => {
+      it(`should display ${data.result} for order requiredByDate field if it has the value ${data.requiredDate}`, () => {
+        const fixture = TestBed.createComponent(OrderDetailsComponent);
+        const component = fixture.componentInstance;
+
+        fixture.detectChanges();
+
+        mockOrder.requiredByDate = data.requiredDate;
+        orderBehaviorSubject$.next(mockOrder);
+
+        expect(component.order.requiredByDate).toEqual(data.result);
+      })
+
+    });
+  })
 });
