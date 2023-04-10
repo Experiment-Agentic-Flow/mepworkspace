@@ -1,5 +1,4 @@
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { MEPColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
