@@ -24,7 +24,7 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     private By _bySaveAssemblyButton = By.Id("saveAssemblyButton");
     private By _bySearchItemButton = By.Id("btnSearch");
     private By _byQuantityInput = By.CssSelector("[data-test-field='quantity.value']");
-    private By _byQuantityInputSelected = By.ClassName("dx-texteditor-input");
+    private By _byQuantityInputSelected = By.CssSelector(".dx-texteditor-input");
 
     #endregion
 

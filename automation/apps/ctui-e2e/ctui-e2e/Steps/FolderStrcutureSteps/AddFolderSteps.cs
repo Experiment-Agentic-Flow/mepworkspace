@@ -14,7 +14,7 @@ namespace ctui_e2e
     {
       private WebDriverManager _webDriverManager;
       private AssembliesHelper _assembliesHelper;
-      public string folderName = "FolderNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHH");
+      public string folderName = "FolderNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
       AssembliesData _assembliesData = JsonConvert.DeserializeObject<AssembliesData>(File.ReadAllText(@"../../../TestData/Assemblies/AssembliesData.json"));
     
     public AddFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssembliesPage assembliesPage)
