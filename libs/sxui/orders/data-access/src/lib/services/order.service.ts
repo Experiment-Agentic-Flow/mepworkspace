@@ -65,10 +65,7 @@ export class OrderService {
     return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/saveorder`, saveOrderRequest);
   }
 
-  sendOrder(orderResponse: OrderResponse, orderLineResponse: Paginated<OrderLineResponse>, emailRequest: OrderEmailRequestModel) {
-    let order = this.mapOrderToOldDto(orderResponse);
-    let orderLines = this.mapOrderLinesToOldDto(orderLineResponse);
-
+  sendOrder(order: OrderResponse, orderLines: OrderLineResponse[], emailRequest: OrderEmailRequestModel) {
     const sendOrderRequest = {
       order,
       orderLines,

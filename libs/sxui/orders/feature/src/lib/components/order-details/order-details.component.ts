@@ -42,9 +42,9 @@ export class OrderDetailsComponent implements OnInit {
   sameAddressIsCheck: boolean;
   selectedProject: ProcurementProjectResponse;
 
-
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+  isEmailToSupplierEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   get isEmailToSupplierControl() {
     return this.orderForm?.get('isEmailToSupplier');
@@ -71,7 +71,7 @@ export class OrderDetailsComponent implements OnInit {
     return this.orderForm?.get('status');
   }
 
-  isSubmitted = false;
+  isSendSubmitted = false;
   isSyncSubmitted = false;
   isSendToERPEnabled$: Observable<boolean>;
   isDigitalOrdersEnabled$: Observable<boolean>;
@@ -100,7 +100,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   submit() {
-    this.isSubmitted = true;
+    this.isSendSubmitted = true;
     this.validate();
   }
 
@@ -157,7 +157,7 @@ export class OrderDetailsComponent implements OnInit {
     merge(changeOrder$, saveOrderSuccess$, sendOrderSuccess$)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(() => {
-        this.isSubmitted = false;
+        this.isSendSubmitted = false;
         this.orderForm.markAsPristine();
       });
 
@@ -195,7 +195,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onStatusChanged(_: any) {
-    this.isSubmitted = false;
+    this.isSendSubmitted = false;
     this.isSyncSubmitted = false;
     this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
     this.syncOrderValidationChnaged.emit(false);
@@ -211,7 +211,8 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {
-    this.isSubmitted = false;
+    this.isEmailToSupplierEvent.emit(e.value);
+    this.isSendSubmitted = false;
     this.validate();
   }
 
@@ -220,7 +221,7 @@ export class OrderDetailsComponent implements OnInit {
     const isEmpty = value.length === 0;
 
     if (
-      this.isSubmitted &&
+      this.isSendSubmitted &&
       isEmpty &&
       this.isEmailToSupplierControl?.value &&
       !this.contactSelectComponent?.validateSelectedContacts()

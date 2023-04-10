@@ -153,7 +153,7 @@ export class OrdersEffects {
       ofType(OrdersActions.sendOrder),
       withLatestFrom(this.ordersFacade.order$, this.ordersFacade.orderLines$),
       switchMap(([action, order, orderLines]) => {
-        const response = this.orderService.sendOrder(order, orderLines, action.emailRequest);
+        const response = this.orderService.sendOrder(order, orderLines.items, action.emailRequest);
         return response.pipe(
           map((isSaved) => {
             if (isSaved) {
