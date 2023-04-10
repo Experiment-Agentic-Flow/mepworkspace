@@ -2,7 +2,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from "@angular/core";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
-import { CivicAddress, OrderResponse } from "@hcworkspace/sxui/orders/model";
+import { CivicAddress, OrderResponse, OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
 import { Subject } from "rxjs";
 import { filter, takeUntil } from "rxjs/operators";
 import cloneDeep from 'lodash/cloneDeep';
@@ -17,16 +17,22 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   @Output() deliveryDetailsChanged = new EventEmitter();
 
   @Input() syncOrderEnabled: boolean;
+  @Input() isSyncSubmitted: boolean;
   @Input() isShippingForm: boolean;
+  @Input() isSendSubmitted: boolean;
   @Input() sameAddressEvent: EventEmitter<boolean>;
+  @Input() isEmailToSupplierEvent: EventEmitter<boolean>;
 
   orderDeliveryForm: FormGroup;
-  isSyncSubmitted = false;
   tooltipText: string;
   states: string[];
   countries: string[];
   order: OrderResponse;
   shippingFormHasValues = false;
+  isEmailToSupplierCheck = false;
+  isOrderReadonly = false;
+  isDraft = false;
+  isOrdered = false;
 
   private unsubscribe$ = new Subject();
 
@@ -62,6 +68,9 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   ngOnInit(): void {
     this.ordersFacade.order$.pipe(filter((order) => !!order), takeUntil(this.unsubscribe$)).subscribe((order) => {
       this.order = cloneDeep(order);
+      this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
+      this.isOrdered = this.order.status.value === OrderStatusEnum.Ordered;
+      this.isOrderReadonly = this.order.isDigital && (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
     });
 
     this.setupOrderDeliveryForm();
@@ -70,6 +79,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
 
   ngOnChanges(): void {
     this.setupFormStatus();
+    this.isEmailToSupplier();
   }
 
   ngOnDestroy(): void {
@@ -81,7 +91,6 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   }
 
   public submitSyncRequest() {
-    this.isSyncSubmitted = true;
     this.validateERPFields();
   }
 
@@ -95,7 +104,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     this.orderDeliveryForm = this.formBuilder.group({
       country: [null, [Validators.required, Validators.maxLength(128)]],
       addressLine1: [null, [Validators.required, Validators.maxLength(55)]],
-      addressLine2: [null, [Validators.maxLength(55)]],
+      addressLine2: [null, [Validators.required, Validators.maxLength(55)]],
       city: [null, [Validators.required, Validators.minLength(2), Validators.maxLength(30)]],
       state: [null, [Validators.required]],
       postalCode: [null, [Validators.required, Validators.minLength(5), Validators.maxLength(15)]],
@@ -141,6 +150,14 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     }
   }
 
+  isEmailToSupplier() {
+    if(this.isEmailToSupplierEvent) {
+      this.isEmailToSupplierEvent.subscribe((event) => {
+        this.isEmailToSupplierCheck = event;
+      });
+    }
+  }
+
   private loadInformations() {
     if(this.order) {
       this.orderDeliveryForm.patchValue({
@@ -165,5 +182,13 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
 
   private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
     return Object.values(obj).every((val) => val === '' || val === null);
+  }
+
+  isFieldValid() {
+    if(this.isOrdered) {
+      return this.syncOrderEnabled || this.shippingFormHasValues;
+    }
+
+    return this.order.isDigital || !this.isDraft || this.isEmailToSupplierCheck;
   }
 }

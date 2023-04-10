@@ -4,11 +4,12 @@
       <div class="form-group fx-flex-50">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="!orderDeliveryForm.get('country').value && syncOrderEnabled || shippingFormHasValues">
+          [class.theme-input-required-asterisk]="isFieldValid()">
             {{t('country')}}
         </label>
 
         <dx-select-box
+          [disabled]="isOrderReadonly"
           [elementAttr]="{id: isShippingForm ? 'dropDownShippingCountry' : 'dropDownBillingCountry'}"
           [inputAttr]="{id: isShippingForm ? 'inputShippingCountry' : 'inputBillingCountry'}"
           [placeholder]="t('countryPlaceholder')"
@@ -23,11 +24,11 @@
         </dx-select-box>
 
         <label
-          *ngIf="orderDeliveryForm.get('country').errors?.required && isSyncSubmitted"
+          *ngIf="orderDeliveryForm.get('country').errors?.required && (isSendSubmitted || isSyncSubmitted)"
           class="t-input-error-message"
           data-test-error="country"
           >
-          {{ t('orderItems.requiredWarning') }}
+          {{ t('countryWarning') }}
         </label>
 
         <label
@@ -42,7 +43,7 @@
       <div class="form-group">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="!orderDeliveryForm.get('addressLine1').value && syncOrderEnabled || shippingFormHasValues">
+          [class.theme-input-required-asterisk]="isFieldValid()">
             {{ t('addressLine1') }}
         </label>
 
@@ -52,6 +53,7 @@
           class="theme-input input-with-clear border-radius-2"
           name="addressLine1"
           formControlName="addressLine1"
+          [attr.disabled]="isOrderReadonly ? true : undefined"
           [placeholder]="t('adr1Placeholder')"/>
 
           <dx-tooltip *ngIf="syncOrderEnabled" [target]="addressLine1" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
@@ -61,11 +63,11 @@
           </dx-tooltip>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine1').errors?.required && isSyncSubmitted"
+            *ngIf="orderDeliveryForm.get('addressLine1').errors?.required && (isSendSubmitted || isSyncSubmitted)"
             class="t-input-error-message"
             data-test-error="addressLine1"
             >
-              {{ t('orderItems.requiredWarning') }}
+              {{ t('addressLine1Warning') }}
           </label>
 
           <label
@@ -77,8 +79,12 @@
           </label>
       </div>
 
-      <div class="form-group  fx-flex-50">
-        <label class="theme-input-label">{{ t('addressLine2') }}</label>
+      <div class="form-group fx-flex-50">
+        <label
+          class="theme-input-label"
+          [class.theme-input-required-asterisk]="!this.isOrdered">
+            {{ t('addressLine2') }}
+        </label>
 
         <input
           #addressLine2
@@ -86,7 +92,16 @@
           class="theme-input input-with-clear border-radius-2"
           name="addressLine2"
           formControlName="addressLine2"
+          [attr.disabled]="isOrderReadonly ? true : undefined"
           [placeholder]="t('adr2Placeholder')"/>
+
+          <label
+            *ngIf="orderDeliveryForm.get('addressLine2').errors?.required && isSendSubmitted"
+            class="t-input-error-message"
+            data-test-error="addressLine2"
+            >
+              {{ t('addressLine2Warning') }}
+          </label>
 
           <label
             *ngIf="orderDeliveryForm.get('addressLine2').errors?.maxlength && (isSyncSubmitted || isShippingForm)"
@@ -103,7 +118,7 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('city').value && syncOrderEnabled || shippingFormHasValues">
+                [class.theme-input-required-asterisk]="isFieldValid()">
                   {{ t('city') }}
                 </label>
 
@@ -113,6 +128,7 @@
                   class="theme-input input-with-clear border-radius-2"
                   name="city"
                   formControlName="city"
+                  [attr.disabled]="isOrderReadonly ? true : undefined"
                   [placeholder]="t('cityPlaceholder')"/>
 
                 <dx-tooltip *ngIf="syncOrderEnabled" [target]="city" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
@@ -122,11 +138,11 @@
                 </dx-tooltip>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('city').errors?.required && isSyncSubmitted"
+                  *ngIf="orderDeliveryForm.get('city').errors?.required && (isSendSubmitted || isSyncSubmitted)"
                   class="t-input-error-message"
                   data-test-error="city"
-                >
-                  {{ t('orderItems.requiredWarning') }}
+                  >
+                    {{ t('cityWarning') }}
                 </label>
 
                 <label
@@ -143,11 +159,12 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('state').value && syncOrderEnabled || shippingFormHasValues">
+                [class.theme-input-required-asterisk]="isFieldValid()">
                   {{ t('stateProvince') }}
                 </label>
 
                 <dx-select-box
+                  [disabled]="isOrderReadonly"
                   [elementAttr]="{id: isShippingForm ? 'dropDownShippingState' : 'dropDownBillingState'}"
                   [inputAttr]="{id: isShippingForm ? 'inputShippingState' : 'inputBillingState'}"
                   [placeholder]="t('statePlaceholder')"
@@ -162,12 +179,13 @@
                     <div class="state-item" title="{{data}}" [attr.data-test-assign-project-select-item]="data">{{data}}</div>
                   </div>
                 </dx-select-box>
+
                 <label
-                  *ngIf="orderDeliveryForm.get('state').errors?.required && isSyncSubmitted"
+                  *ngIf="orderDeliveryForm.get('state').errors?.required && (isSendSubmitted || isSyncSubmitted)"
                   class="t-input-error-message"
                   data-test-error="state"
-                >
-                  {{ t('orderItems.requiredWarning') }}
+                  >
+                    {{ t('stateWarning') }}
                 </label>
             </div>
           </div>
@@ -176,7 +194,7 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('postalCode').value && syncOrderEnabled || shippingFormHasValues">
+                [class.theme-input-required-asterisk]="isFieldValid()">
                   {{ t('postalCode') }}
               </label>
 
@@ -186,6 +204,7 @@
                 class="theme-input input-with-clear border-radius-2 truncate"
                 name="postalCode"
                 formControlName="postalCode"
+                [attr.disabled]="isOrderReadonly ? true : undefined"
                 [placeholder]="t('postalCodePlaceholder')"/>
 
                 <dx-tooltip *ngIf="syncOrderEnabled" [target]="postalCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
@@ -195,11 +214,11 @@
                 </dx-tooltip>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('postalCode').errors?.required && isSyncSubmitted"
+                  *ngIf="orderDeliveryForm.get('postalCode').errors?.required && (isSendSubmitted || isSyncSubmitted)"
                   class="t-input-error-message"
-                  data-test-error="postalCode"
-                >
-                  {{ t('orderItems.requiredWarning') }}
+                  data-test-error="shipping-address"
+                  >
+                    {{ t('postalCodeWarning') }}
                 </label>
 
                 <label

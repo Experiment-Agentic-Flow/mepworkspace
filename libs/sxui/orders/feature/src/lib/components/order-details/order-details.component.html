@@ -247,7 +247,7 @@
                 </dx-date-box>
 
                 <label
-                  *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted"
+                  *ngIf="orderForm.get('requiredByDate').errors?.required && (isSubmitted || isSyncSubmitted)"
                   class="t-input-error-message"
                   data-test-error="required-date"
                 >
@@ -264,7 +264,10 @@
                   </mat-expansion-panel-header>
 
                   <mep-sxui-order-delivery-details
+                    [isSyncSubmitted]="isSyncSubmitted"
+                    [isSendSubmitted]="isSendSubmitted"
                     [syncOrderEnabled]="syncOrderEnabled"
+                    [isEmailToSupplierEvent]="isEmailToSupplierEvent"
                     (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
                   </mep-sxui-order-delivery-details>
                 </mat-expansion-panel>
@@ -291,8 +294,10 @@
                   </mat-expansion-panel-header>
 
                   <mep-sxui-order-delivery-details
-                    [isShippingForm] = "true"
+                    [isShippingForm]="true"
+                    [isSendSubmitted]="isSendSubmitted"
                     [sameAddressEvent]="sameAddressEvent"
+                    [isEmailToSupplierEvent]="isEmailToSupplierEvent"
                     (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
                   </mep-sxui-order-delivery-details>
 
