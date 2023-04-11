@@ -75,17 +75,48 @@ export interface CanvasObject {
   subJobId?: string;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 export enum CANVAS_OBJECT_TYPE {
   amorphousVertex = 'amorphousVertex',
   line = 'line',
   rect = 'rect',
   circle = 'circle',
+  triangle = 'triangle',
+  rectangleWorkspace = "rectangleWorkspace",
+  polygonWorkspace = "polygonWorkspace",
+  polygon = "polygon",
+  stickyNote = "stickyNote"
 }
-
-// export enum AUDIT_DATA_TYPE {
-//   takeoff = 'takeoff',
-//   auditTrail = 'auditTrail'
-// }
 
 export enum CANVAS_OBJECT_GROUP_TYPE {
   connectedLine = 'connectedLine',

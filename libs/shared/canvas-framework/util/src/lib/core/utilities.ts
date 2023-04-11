@@ -85,7 +85,7 @@ export default class Utilities implements OnDestroy {
       case 'circle': {
         if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
           object.hasControls = !object.locked;
-          object.hasRotatingPoint = Boolean(object.locked);
+          object.hasRotatingPoint = !object.locked;
           object.lockRotation = Boolean(object.locked);
           object.lockScalingX = Boolean(object.locked);
           object.lockScalingY = Boolean(object.locked);
@@ -147,18 +147,18 @@ export default class Utilities implements OnDestroy {
         object.perPixelTargetFind = true;
         break;
       }
-      case 'rectangleWorkspace': {
+      case 'stickyNote': {
         object.hasControls = object.hasBorders = !object.locked;
-        object.objectCaching = false;
-        object.hasRotatingPoint = !object.locked;
         object.lockScalingX = Boolean(object.locked);
         object.lockScalingY = Boolean(object.locked);
         object.lockMovementX = Boolean(object.locked);
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case 'stickyNote': {
+      case 'rectangleWorkspace': {
         object.hasControls = object.hasBorders = !object.locked;
+        object.objectCaching = false;
+        object.hasRotatingPoint = !object.locked;
         object.lockScalingX = Boolean(object.locked);
         object.lockScalingY = Boolean(object.locked);
         object.lockMovementX = Boolean(object.locked);
