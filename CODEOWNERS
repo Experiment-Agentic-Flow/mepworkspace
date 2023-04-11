@@ -17,6 +17,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Atom                   sergiu_solomon@trimble.com christopher_s_johnson@trimble.com rich_olson@trimble.com
 @@@Clams                  gabriel_dianu@trimble.com florin_minecuta@trimble.com ana_pantelemon@trimble.com mike_riley@trimble.com paul_walton@trimble.com kim_leach@trimble.com
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
+@@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
 CODEOWNERS               @@OwnersGroup
 *               		 @@OwnersGroup
 
@@ -47,6 +48,7 @@ apps/sxui/                           @@Beethoven
 apps/sxui-e2e/                       @@EstimationQAGroup
 apps/systemmanager/			         @@TeklaMEP
 apps/systemmanager-e2e/		         @@TeklaMEP
+apps/fmsconnect/                     @@A-Team
 libs/teklamep/				         @@TeklaMEP
 
 automation/                          @@EstimationQAGroup
@@ -59,7 +61,6 @@ libs/data-models/                                                   @@Estimation
 libs/ecui/                                                          @@Twine
 
 libs/construction-content-portal/                                   @@Clams
-
 libs/electricaldomain/                                              @@Rocket
 
 libs/hcui/	                                                        @@EstimationGroup
@@ -96,7 +97,7 @@ libs/hcui/summary/	                                                @@Willow
 libs/hcui/takeoff/	                                                @@EstimationGroup
 libs/hcui/takeoff/orchestrator                                      @@Quantum
 libs/hcui/wbs/	                                                    @@Quantum
-
+libs/fmsconnect/                                                    @@A-Team
 libs/livecount/	                                                    @@Panthers @@Phoenix @@Galaxy
 
 libs/shared/	                                                    @@EstimationGroup

@@ -23,6 +23,7 @@ import {
   deleteAnnotationGroupByIdError,
   deleteAnnotationGroupByIdSuccess,
   deleteLinkedViewAnnotationsSuccess,
+  deleteTakeoffSuccess,
   getMeasurementReportData,
   getMeasurementReportDataError,
   getMeasurementReportDataSuccess,
@@ -313,7 +314,6 @@ export function annotationsReducer(
         }
         return true;
       });
-
 
       const drawingId = undefined; // deleting linked views may be also deleting a linked view on a different drawing
       const annotationsDeleted = buildAnnotationsDeleted(drawingId, annotationGroups);
@@ -759,6 +759,21 @@ export function annotationsReducer(
       state = {
         ...state,
         currentAdderOrElevationValue: action.currentAdderOrElevationValue,
+      };
+      break;
+    }
+    case deleteTakeoffSuccess.type: {
+      const annotationGroups = state.annotationGroups.filter((group) => {
+        if (group.id === action.deletedAnnotationGroupId) {
+          return false;
+        }
+        return true;
+      });
+
+      state = {
+        ...state,
+        annotationGroups,
+        selectedAnnotationGroupId: null,
       };
       break;
     }

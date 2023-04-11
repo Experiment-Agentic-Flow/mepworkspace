@@ -11,3 +11,4 @@ export * from './lib/config/style-constants';
 export * from './lib/utilities.object';
 export * from './lib/annotation-object.loader';
 export * from './lib/application-services/state-service';
+export * from './lib/styles/line-pattern-provider';

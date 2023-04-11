@@ -3,17 +3,20 @@ import { Router } from '@angular/router';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { AddNewHeaderDialog, JobConfigurationModel, NewPropertyDialog, JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
 import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
+import { custom } from 'devextreme/ui/dialog';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 @Component({
   selector: 'mep-job-configuration',
   templateUrl: './job-configuration.component.html',
   styleUrls: ['./job-configuration.component.scss']
 })
 
-export class JobConfigurationComponent implements OnInit {
+export class JobConfigurationComponent implements OnInit, CanComponentDeactivate {
 
   readonly translationBaseSelector = 'jobManagement';
   public importedFileHeaders: JobConfigurationModel[];
@@ -42,6 +45,7 @@ export class JobConfigurationComponent implements OnInit {
     mapStatus: null,
     approvalStatus: null,
   };
+  public dialogFns: DialogFnsType = { alert, custom };
 
   constructor(private jobManagamentFacade: JobManagementFacade, private router: Router, private translocoService: TranslocoService ) { }
 
@@ -149,5 +153,33 @@ export class JobConfigurationComponent implements OnInit {
             break;
         }
       })
+  }
+
+  public canDeactivate() {
+    const result = this.dialogFns
+      .custom({
+        title: this.translocoService.translate(`jobManagement.confirmation`),
+        messageHtml: this.translocoService.translate(`jobManagement.exitScreenConfirmMessage`),
+        buttons: [
+          {
+            text: this.translocoService.translate(`jobManagement.no`),
+            onClick: () => {
+              return false;
+            },
+          },
+          {
+            text: this.translocoService.translate(`jobManagement.yes`),
+            elementAttr: { class: 'modal-delete-button' },
+            onClick: () => {
+              return true;
+            },
+          },
+        ],
+        showTitle: true,
+      })
+      .show();
+    return result.then((dialogResult) => {
+      return dialogResult;
+    });
   }
 }

@@ -1,40 +1,13 @@
 import { createAction, props } from '@ngrx/store';
 import { Phase, TnEarthingSettings, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyResponse, SupplyEntity, ViewSupply } from './supply.models';
-import { getSupplyEntities } from './supply.selectors';
 
-export const initSupply = createAction('[Supply Page] Init');
-
-export const loadSupplySuccess = createAction('[Supply/API] Load Supply Success', props<{ supply: SupplyEntity[] }>());
-
-export const loadSupplyFailure = createAction('[Supply/API] Load Supply Failure', props<{ error: any }>());
-
-export const addSupply = createAction('[Supply Page] Add', props<{ supply: SupplyEntity }>());
-export const deleteSupply = createAction('[Supply Page] Delete', props<{ supply: SupplyEntity }>());
-
-export const addSupplySuccess = createAction('[Supply/API] Add Supply Success', props<{ supply: SupplyEntity }>());
-
-export const addSupplyFailure = createAction('[Supply/API] Add Supply Failure', props<{ error: any }>());
-
-export const deleteSupplySuccess = createAction('[Supply/API] Delete Supply Success', props<{ supply: SupplyEntity }>());
-
-export const deleteSupplyFailure = createAction('[Supply/API] Delete Supply Failure', props<{ error: any }>());
-
-export const selectSupply = createAction('[Supply Page] Select', props<{ supplyId: string | number }>());
-
-export const selectSupplySuccess = createAction('[Supply/API] Select Supply Success', props<{ supplyId: string | number }>());
-
-export const selectSupplyFailure = createAction('[Supply/API] Select Supply Failure', props<{ error: any }>());
-
-
-//Actual actions
+export const initPage = createAction('[Supply Page] Init'); //TODO: Check if this can be removed too.
 export const initializeSupply = createAction('[Initialize Supply Options] Initialize', props<{projectId: string, supplyId: string}>());
-// export const initializeSupplySuccess = createAction('[Supply/GetSupplyOptions] Init Success', props<{projectId: string, supplyId: string}>());
 export const initializeSupplySuccess = createAction('[Supply/GetSupplyOptions] Init Success', props<{supply: SupplyEntity}>());
 export const initializeSupplyFailure = createAction('[Supply/GetSupplyOptions] Init Failure', props<{error: any}>());
 
 export const updateSupplyOptions = createAction('[Update Supply Options] Initialize', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
-// export const updateSupplySuccess = createAction('[Supply/GetSupplyOptionsWithCurrentState] Update Success', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
 export const updateSupplyOptionsSuccess = createAction('[Supply/GetSupplyOptionsWithCurrentState] Update Success', props<{supply: SupplyEntity}>());
 export const updateSupplyOptionsFailure = createAction('[Supply/GetSupplyOptionsWithCurrentState] Update Failure', props<{error: any}>());
 

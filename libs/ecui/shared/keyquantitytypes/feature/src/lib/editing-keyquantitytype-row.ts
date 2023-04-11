@@ -26,7 +26,7 @@ export class KeyQuantityTypeRow {
   get name(): string {return this.keyQuantityType.name;}
   set name(value: string) { this.keyQuantityType.name = value;}
   get id(): string {return this.keyQuantityType.id;}
-  set id(value: string) { this.keyQuantityType.name = value;}
+  set id(value: string) { this.keyQuantityType.id = value;}
   get lastModified(): Date {return this.keyQuantityType.lastModified;}
   set lastModified(value: Date) { this.keyQuantityType.lastModified = value;}
 

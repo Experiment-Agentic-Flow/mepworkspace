@@ -1,0 +1,16 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#selectStandardMaterial {
+  width: 250px;
+}
+
+.select-label {
+  font-weight: 600;
+  color: $col_gray_6;
+  font-size: $font-size-xsmall;
+  line-height: 15px;
+  margin-bottom: 3px;
+  height: 16px;
+  width: 100%;
+  text-align: left;
+}
