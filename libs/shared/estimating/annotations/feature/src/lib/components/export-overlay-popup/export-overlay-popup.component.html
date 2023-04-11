@@ -25,12 +25,12 @@
         </div>
       </div>
       <div id="cancelExportOverlayDialogButton" class="dialog-buttons">
-        <button id="buttonCancel" class="theme-button-secondary --small" (click)="cancel()">
+        <button id="buttonCancel" class="theme-button-secondary" (click)="cancel()">
           {{ d('cancelButton') }}
         </button>
         <button
           id="exportOverlayButton"
-          class="theme-button-primary --small"
+          class="theme-button-primary"
           (click)="exportOverlay()"
           [disabled]="selectedOverlays.size < 1 || exportInProgress"
         >

@@ -1,19 +1,14 @@
 .btn {
   font-size: 14px;
   font-weight: 600;
-  height: 40px;
+  height: 32px;
+  line-height: 16px;
   padding: $space $space * 2;
   border: none;
   border-radius: 2px;
 
   &:disabled {
     opacity: 0.5;
-  }
-
-  &.--small {
-    font-size: 12px;
-    height: 32px;
-    line-height: 1;
   }
 }
 
