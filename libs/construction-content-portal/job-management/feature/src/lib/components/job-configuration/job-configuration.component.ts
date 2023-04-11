@@ -162,16 +162,16 @@ export class JobConfigurationComponent implements OnInit, CanComponentDeactivate
         messageHtml: this.translocoService.translate(`jobManagement.exitScreenConfirmMessage`),
         buttons: [
           {
-            text: this.translocoService.translate(`jobManagement.no`),
+            text: this.translocoService.translate(`jobManagement.yes`),
+            elementAttr: { class: 'modal-blue-button' },
             onClick: () => {
-              return false;
+              return true;
             },
           },
           {
-            text: this.translocoService.translate(`jobManagement.yes`),
-            elementAttr: { class: 'modal-delete-button' },
+            text: this.translocoService.translate(`jobManagement.no`),
             onClick: () => {
-              return true;
+              return false;
             },
           },
         ],
