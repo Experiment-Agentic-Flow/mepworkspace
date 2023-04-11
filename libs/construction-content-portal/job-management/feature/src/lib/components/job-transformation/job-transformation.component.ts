@@ -1,9 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { JobTransformationDerivedHeaderModel, JobTransformationDerivedUomModel, JobTransformationDerivedValueModel, JobTransformationModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import jobTransformMockData from './../../assets/json/jobTransformationMock1.json';
+import { custom } from 'devextreme/ui/dialog';
+import { TranslocoService } from '@ngneat/transloco';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
   selector: 'mep-job-transformation',
@@ -11,7 +14,7 @@ import jobTransformMockData from './../../assets/json/jobTransformationMock1.jso
   styleUrls: ['./job-transformation.component.scss']
 })
 
-export class JobTransformationComponent implements OnInit {
+export class JobTransformationComponent implements OnInit, CanComponentDeactivate {
 
   readonly translationBaseSelector = 'jobManagement';
   public jobTransformData: JobTransformationModel[];
@@ -19,8 +22,9 @@ export class JobTransformationComponent implements OnInit {
   public derivedValue: JobTransformationDerivedValueModel[];
   public derivedUom: JobTransformationDerivedUomModel[];
   public breadcrumbList: Breadcrumb[] = [];
+  public dialogFns: DialogFnsType = { alert, custom };
 
-  constructor(private router: Router) { }
+  constructor(private router: Router, private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
     this.getJobTransformDataAndSplit();
@@ -56,5 +60,32 @@ export class JobTransformationComponent implements OnInit {
     document.body.appendChild(link);
     link.click();
     link.remove();
+  }
+  public canDeactivate() {
+    const result = this.dialogFns
+      .custom({
+        title: this.translocoService.translate(`jobManagement.confirmation`),
+        messageHtml: this.translocoService.translate(`jobManagement.confirmDialogMessage`),
+        buttons: [
+          {
+            text: this.translocoService.translate(`jobManagement.no`),
+            onClick: () => {
+              return false;
+            },
+          },
+          {
+            text: this.translocoService.translate(`jobManagement.yes`),
+            elementAttr: { class: 'modal-delete-button' },
+            onClick: () => {
+              return true;
+            },
+          },
+        ],
+        showTitle: true,
+      })
+      .show();
+    return result.then((dialogResult) => {
+      return dialogResult;
+    });
   }
 }

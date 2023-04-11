@@ -1,8 +1,7 @@
 import {
   NewPropertyDialog,
   NewPropertyValueDialog,
-  AddNewHeaderDialog,
-  ConfirmationDialog,
+  AddNewHeaderDialog
 } from '@hcworkspace/construction-content-portal/job-management/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as JobManagementActions from './job-management.actions';
@@ -18,7 +17,6 @@ export interface JobManagementState {
   addNewHeaderDialog: AddNewHeaderDialog;
   addNewPropertyDialog: NewPropertyDialog;
   addNewPropertyValueDialog: NewPropertyValueDialog;
-  confirmationDialog: ConfirmationDialog;
 }
 export interface JobManagementPartialState {
   readonly [JOB_MANAGEMENT_FEATURE_KEY]: JobManagementState;
@@ -48,10 +46,6 @@ export const initialJobManagementState: JobManagementState = {
     flag: false,
     jobConfigData: jobConfigurationData,
   },
-  confirmationDialog: {
-    flag: false,
-    parentName: null,
-  },
   addNewPropertyValueDialog: {
     flag: false,
     propertyValueData:{
@@ -78,10 +72,6 @@ const reducer = createReducer(
   on(JobManagementActions.handleAddNewPropertyValueDialog, (state, action) => ({
     ...state,
     addNewPropertyValueDialog: action.NewPropertyValueDialog,
-  })),
-  on(JobManagementActions.handleConfirmationDialog, (state, action) => ({
-    ...state,
-    confirmationDialog: action.ConfirmationDialog,
   })),
 );
 

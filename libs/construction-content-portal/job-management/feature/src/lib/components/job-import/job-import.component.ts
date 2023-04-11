@@ -8,6 +8,9 @@ import columnOptionsMock from './../../assets/json/columnOptions.json';
 import rowOptionsMock from './../../assets/json/rowOptions.json';
 import rowDelimiterOptionsMock from './../../assets/json/rowDelimiterList.json';
 import columnDelimiterOptionsMock from './../../assets/json/columnDelimiterList.json';
+import { custom } from 'devextreme/ui/dialog';
+import { TranslocoService } from '@ngneat/transloco';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
   selector: 'mep-job-import',
@@ -34,8 +37,13 @@ export class JobImportComponent implements OnInit {
   public countryList = ['USA'];
   public isAddNewMfrDialogVisible$: Observable<boolean>;
   public closeDropdown = null;
+  public dialogFns: DialogFnsType = { alert, custom };
 
-  constructor(private fb: FormBuilder, private jobManagamentFacade: JobManagementFacade) {}
+  constructor(
+    private fb: FormBuilder,
+    private jobManagamentFacade: JobManagementFacade,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit(): void {
     this.manufacturersList = manufacturersList;
@@ -135,11 +143,32 @@ export class JobImportComponent implements OnInit {
   }
 
   public onJobImportDialogClose(): void {
-    let confirmDialogObj = {
-      flag: true,
-      parentName: DialogNameEnum.JobImport
-    }
-    this.jobManagamentFacade.handleConfirmationDialog(confirmDialogObj);
+    const result = this.dialogFns
+      .custom({
+        title: this.translocoService.translate(`jobManagement.confirmation`),
+        messageHtml: this.translocoService.translate(`jobManagement.confirmDialogMessage`),
+        buttons: [
+          {
+            text: this.translocoService.translate(`jobManagement.no`),
+            onClick: () => {
+              return false;
+            },
+          },
+          {
+            text: this.translocoService.translate(`jobManagement.yes`),
+            elementAttr: { class: 'modal-delete-button' },
+            onClick: () => {
+              return true;
+            },
+          },
+        ],
+        showTitle: true,
+      })
+      .show();
+
+    result.then((dialogResult: any) => {
+      this.jobManagamentFacade.handleJobImportDialog(!dialogResult);
+    });
   }
 
   public mousewheel(event: any) {
