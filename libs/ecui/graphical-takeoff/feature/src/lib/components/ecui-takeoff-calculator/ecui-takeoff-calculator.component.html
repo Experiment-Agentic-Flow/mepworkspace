@@ -4,7 +4,7 @@
       <h3 id="item-calculator-title">{{ tl('itemDetails') }}</h3>
     </div>
     <div id="item-calculator-header" *ngIf="!showItemPicker">
-      <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
+      <h3 id="item-calculator-title">{{ itemCalculatorHeaderPrefix + tl('itemCalculator') }}</h3>
     </div>
     <div class="row">
       <div *ngIf="showItemPicker" class="col-10" style="margin-bottom: 6px; padding-left: 15px">
@@ -31,9 +31,14 @@
         [showAddSubButtons]="true" [unitByCodeRepository]="unitByCodeRepository"
         [selectedAnnotationGroup]="selectedAnnotationGroup" 
         (isInvalidLink)="setInvalidLink($event)" 
-        [estimateItem]="selectedEstimateItem" [itemPickerVisible]="showItemPicker" [itemTitleVisible]="!showItemPicker"
+        [estimateItem]="selectedEstimateItem" 
+        [passes]="passes" 
+        [itemPickerVisible]="showItemPicker" [itemTitleVisible]="!showItemPicker"
+        (selectAnnotationGroup)="onSelectAnnotationGroup($event)"
         (onAdd)="onAdd($event)" (onSubtract)="onSubtract($event)"
         (onReplacePass)="onReplacePass($event)" (onRemovePass)="onRemovePass($event)"
+        (updatePass)="onUpdatePass($event)" 
+        (reviewPass)="onReviewPass($event)" 
       >
       </twineworkspace-takeoff-calculator>
 

@@ -140,7 +140,7 @@ describe('OrderService', () => {
     });
   });
 
-  describe('deleteOrder', () => {
+  describe('Delete Order', () => {
     it('should delete order', () => {
       const config = TestBed.inject(OrdersDataAccessConfig);
       config.procurementOrderURI = 'http://procurementorderuri';
@@ -157,6 +157,26 @@ describe('OrderService', () => {
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('DELETE');
       expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/1`);
+    });
+  });
+
+  describe('Delete Order Line', () => {
+    it('should delete order line', () => {
+      const config = TestBed.inject(OrdersDataAccessConfig);
+      config.procurementOrderURI = 'http://procurementorderuri';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(OrderService);
+
+      const results = [];
+      subject.deleteOrderLine('1').subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orderLines/1`);
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('DELETE');
+      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orderLines/1`);
     });
   });
 

@@ -75,10 +75,11 @@ describe('Service: TakeoffOrchestrator', () => {
       url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
-    expect(hub.off).toHaveBeenCalledTimes(3);
+    expect(hub.off).toHaveBeenCalledTimes(4);
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationCompleted');
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationError');
     expect(hub.off).toHaveBeenCalledWith('UnlinkAnnotationCompleted');
+    expect(hub.off).toHaveBeenCalledWith('DeleteTakeoffCompleted');
   });
 
   it('saveTakeoff() should dispatch an saveTakeoff() action with the line items and annotation group', () => {
@@ -127,5 +128,18 @@ describe('Service: TakeoffOrchestrator', () => {
     subject.isUnlinkedSuccessfully$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toBeTruthy();
+  });
+
+  it('startDeleteTakeoff() should dispatch a startDeleteTakeoff() action with the line item id, estimate id and annotationGroup id', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const item = { estimateLineItemId: 'estimateLineItemId1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+
+    subject.startDeleteTakeoff(item);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: item })
+    );
   });
 });

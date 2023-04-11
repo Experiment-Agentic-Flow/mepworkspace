@@ -99,6 +99,7 @@
       "cancel": "Cancel"
     },
     "deleteSuccess": "Successfully removed the item from the order",
+    "deleteFailure": "The item could not be removed from the order",
     "syncConfirmation": {
       "title": "Sync to your ERP?",
       "message": "Are you sure you want to sync to ERP? Once synced, you will no longer be able to make changes to this purchase order.",

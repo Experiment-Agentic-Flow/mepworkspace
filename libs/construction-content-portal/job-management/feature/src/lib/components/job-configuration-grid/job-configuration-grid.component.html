@@ -9,6 +9,7 @@
     [showRowLines]="false"
     [showColumnLines]="false"
     [hoverStateEnabled]="true"
+    [columnWidth]="200"
   >
     <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
     <dxo-scrolling mode="infinite"></dxo-scrolling>
@@ -41,6 +42,7 @@
       cellTemplate="mapStatusTemplate"
     ></dxi-column>
     <dxi-column
+      [width]="220"
       caption="{{ t('approvalStatus') }}"
       dataField="approvalStatus"
       cellTemplate="approvalStatusTemplate"

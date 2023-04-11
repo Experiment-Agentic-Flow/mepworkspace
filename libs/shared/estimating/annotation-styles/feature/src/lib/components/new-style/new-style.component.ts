@@ -1,23 +1,22 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import {
-  LinePatternType,
-  CIRCLE_STYLES,
-  Style,
-  IndustryType,
-  StyleLevel,
-} from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import {
+  CIRCLE_STYLES,
+  IndustryType,
+  Style,
+  StyleLevel
+} from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePattern, LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 import ArrayStore from 'devextreme/data/array_store';
-import { scopeName } from '../../transloco.scope';
-import { StateService } from '../../application-services/state.service';
 import DataSource from 'devextreme/data/data_source';
 import { baseZIndex } from 'devextreme/ui/overlay';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { scopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-new-style',
@@ -57,12 +56,7 @@ export class NewStyleComponent implements OnInit {
     '#f0f',
   ];
 
-  linePatterns = [
-    { label: this.transloco.translate(`${scopeName}.style.solid`), name: LinePatternType.Solid },
-    { label: this.transloco.translate(`${scopeName}.style.dashed`), name: LinePatternType.Dashed },
-    { label: this.transloco.translate(`${scopeName}.style.dotted`), name: LinePatternType.Dotted },
-    { label: this.transloco.translate(`${scopeName}.style.dashDot`), name: LinePatternType.DashDot },
-  ];
+  linePatterns: LinePattern[];
 
   pointStyles$: Observable<any>;
   isIndustrySelectionEnabled$: Observable<boolean>;
@@ -121,7 +115,8 @@ export class NewStyleComponent implements OnInit {
     private transloco: TranslocoService,
     private stylesFacade: StylesFacade,
     private symbolPointsFacade: SymbolPointsFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private linePatternOptions: LinePatternProvider
   ) {
     //Join the default points styles with the selected symbol points, used on the template as the data source.
     this.pointStyles$ = this.symbolPointsFacade.selectedSymbolPoints$.pipe(
@@ -155,6 +150,8 @@ export class NewStyleComponent implements OnInit {
     );
 
     this.stateService.estimateId$.subscribe((estimateId) => (this.estimateId = estimateId));
+
+    this.linePatterns = this.linePatternOptions.getLinePatterns(scopeName);
   }
 
   ngOnInit(): void {
@@ -349,7 +346,7 @@ export class NewStyleComponent implements OnInit {
     return this.styleForm.get('pointSize').value;
   }
   get linePattern() {
-    return linePatternMap[this.styleForm.get('linePattern').value];
+    return LinePatternProvider.getLinePatternFromLinePatternType(this.styleForm.get('linePattern').value);
   }
   get industries() {
     return this.styleForm.get('industries').value;

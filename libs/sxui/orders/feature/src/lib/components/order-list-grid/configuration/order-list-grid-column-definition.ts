@@ -18,15 +18,11 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.po#`),
       dataField: 'number',
       name: 'number',
-      sortOrder: 'asc',
       minWidth: 50,
       allowSearch: true,
       customCellTemplate: {
         templateName: 'purchaseOrderTemplate',
         component: PurchaseOrderCellTemplateComponent
-      },
-      calculateSortValue: (rowData) => {
-        rowData.number.replace(/\D/g, '')
       }
     });
   }

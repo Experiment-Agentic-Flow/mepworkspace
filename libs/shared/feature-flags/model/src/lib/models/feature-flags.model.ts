@@ -68,6 +68,7 @@ export interface IFeatureToggle {
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LinkUnlinkAnnotation: boolean;
   TruEst_DEV_ShowV1Estimates: boolean;
+  TruEst_Dev_DeleteTakeoff_Saga: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -148,6 +149,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LinkUnlinkAnnotation: boolean;
   TruEst_DEV_ShowV1Estimates: boolean;
+  TruEst_Dev_DeleteTakeoff_Saga: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -228,4 +230,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_TopazDiscoveryNAMech: false,
   TruEst_LinkUnlinkAnnotation: false,
   TruEst_DEV_ShowV1Estimates: false,
+  TruEst_Dev_DeleteTakeoff_Saga: false
 };

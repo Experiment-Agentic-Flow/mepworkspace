@@ -15,6 +15,8 @@ import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
+import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -29,6 +31,7 @@ export class OrderDetailsComponent implements OnInit {
   @Output() detailsChanged = new EventEmitter();
   @Output() validationChanged = new EventEmitter<{ isFormValid: boolean }>();
   @Output() syncOrderValidationChnaged = new EventEmitter<boolean>();
+  @Output() deleteOrder = new EventEmitter();
 
   orderContacts$: Observable<Partial<Contact>[]>;
   orderStatuses: { key: OrderStatusEnum; translation: any }[];
@@ -76,10 +79,12 @@ export class OrderDetailsComponent implements OnInit {
   isSendToERPEnabled$: Observable<boolean>;
   isDigitalOrdersEnabled$: Observable<boolean>;
   areOrderDeliveryFormsValid: boolean;
+  ordersToolbarItems: MEPToolbarItem[];
 
   constructor(
     private formBuilder: FormBuilder,
     private ordersFacade: OrdersFacade,
+    private translocoService: TranslocoService,
     private ordersTranslocoLoadService: OrdersTranslocoLoadService,
     private orderStatusService: OrderStatusService,
     private stateService: StateService,
@@ -153,6 +158,7 @@ export class OrderDetailsComponent implements OnInit {
           },
           { emitEvent: false }
         );
+        this.setupToolbar();
       });
 
     const changeOrder$ = this.ordersFacade.order$.pipe(
@@ -187,7 +193,11 @@ export class OrderDetailsComponent implements OnInit {
     this.enableERPValidation = false;
   }
 
-  onOrderDeliveryDetailsChanged(event: any) {
+  onDelete(){
+    this.deleteOrder.emit();
+  }
+
+  onOrderDeliveryDetailsChanged(updatedOrder: OrderResponse) {
     if(this.sameAddressIsCheck) {
       this.order.billing = this.order.delivery = event.updatedOrder.billing;
     } else {
@@ -317,6 +327,19 @@ export class OrderDetailsComponent implements OnInit {
     this.orderForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
       this.validationChanged.emit({ isFormValid: this.orderForm.valid });
     });
+  }
+
+  private setupToolbar(){
+    this.ordersToolbarItems = [
+      {
+        ...defaultDeleteToolbarItem,
+        id: 'deleteOrder',
+        tooltipText: this.translocoService.translate('orders.deleteOrderTooltip'),
+        itemClicked: () => {
+          this.onDelete()
+        },
+      }
+    ];
   }
 
   private validateERPFields() {

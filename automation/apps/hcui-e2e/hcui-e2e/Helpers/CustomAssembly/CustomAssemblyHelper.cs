@@ -1,11 +1,6 @@
-using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomAssembly;
-using hcui_e2e.Pages.CustomItem;
-using hcui_e2e.Pages.Takeoff;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using System.Runtime.CompilerServices;
 
 namespace hcui_e2e.Helpers.CustomAssembly
 {
@@ -13,9 +8,9 @@ namespace hcui_e2e.Helpers.CustomAssembly
   {
     private AddAssemblyPage _addAssemblyPage;
 
-    private WaitHelper _waitHelper;
-
     private Spinners _spinner;
+
+    private WaitHelper _waitHelper;
 
     public CustomAssemblyHelper(AddAssemblyPage addAssemblyPage, Spinners spinner, WaitHelper waitHelper)
     {

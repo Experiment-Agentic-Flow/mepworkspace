@@ -63,4 +63,46 @@ describe('TakeoffOrchestrator Actions', () => {
       '[TakeoffOrchestrator] Unlink Annotation Completed'
     );
   });
+
+  it('should return startDeleteTakeoff action', () => {
+    expect(
+      TakeoffOrchestratorActions.startDeleteTakeoff({
+        deleteItem: {
+          estimateLineItemId: 'estimateLineItemId',
+          annotationGroupId: 'annotationGroupId',
+          estimateId: 'estimateId',
+        },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Start Delete Takeoff');
+  });
+
+  it('should return deleteTakeoff action', () => {
+    expect(
+      TakeoffOrchestratorActions.deleteTakeoff({
+        deleteItem: {
+          estimateLineItemIdList: ['estimateLineItemId'],
+          annotationGroupId: 'annoationGroupId',
+          estimateId: 'estimateId',
+        },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Delete Takeoff');
+  });
+
+  it('should return deleteTakeoffSuccess action', () => {
+    expect(
+      TakeoffOrchestratorActions.deleteTakeoffSuccess({
+        deleteInformation: { success: true, annotationGroupId: 'test_id1' },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Delete Takeoff Success');
+  });
+
+  it('should return deleteTakeoffFailed action', () => {
+    expect(TakeoffOrchestratorActions.deleteTakeoffFailed().type).toBe('[TakeoffOrchestrator] Delete Takeoff Failed');
+  });
+
+  it('should return deleteTakeoffCompleted action', () => {
+    expect(TakeoffOrchestratorActions.deleteTakeoffCompleted().type).toBe(
+      '[TakeoffOrchestrator] Delete Takeoff Completed'
+    );
+  });
 });
