@@ -16,7 +16,7 @@
 * Trimble Inc.
 */
 
-import { OrderLineResponse, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
+import { Paginated } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
