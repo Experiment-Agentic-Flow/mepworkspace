@@ -16,6 +16,7 @@
 * Trimble Inc.
 */
 
+import { OrderLineResponse, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -144,6 +145,19 @@ export class ReportsService {
 
     return this.http
       .post<EmbedReportViewModel>(url, forecastReq)
+      .pipe(catchError(ErrorService.handleHttpErrorResponse));
+  }
+
+  public getCommodities(pageNumber = 1, pageSize = 100, filter = ''): Observable<Paginated<string>> {
+    const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
+    const searchParams = new URLSearchParams(paramsObj);
+
+    var url = `${environment.reportServiceUrl}Forecast/Commodities?${searchParams.toString()}`;
+    if (filter != null && filter != '') {
+      url += '&FilterText=' + filter;
+    }
+
+    return this.http.get<Paginated<string>>(url)
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
   }
 
