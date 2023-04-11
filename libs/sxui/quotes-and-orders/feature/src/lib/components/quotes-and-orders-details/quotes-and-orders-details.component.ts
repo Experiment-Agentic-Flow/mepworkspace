@@ -12,41 +12,32 @@ import { QuoteAndOrder } from '@hcworkspace/sxui/quotes-and-orders/model';
   templateUrl: './quotes-and-orders-details.component.html',
   styleUrls: ['./quotes-and-orders-details.component.scss'],
 })
-export class QuotesAndOrdersDetailsComponent implements OnInit {
-
-  ordersDetailsListDataSource: DataSource;
-  ordersDetailsList: any[] = mockData.orderDetailsTableMockData;
+export class QuotesAndOrdersDetailsComponent implements OnInit { 
   breadcrumbList: Breadcrumb[] = [];
   isDrawerOpen: Boolean = false;
-  detailsObj: QuoteAndOrder;
+  orderOrQuoteDetails: QuoteAndOrder;
   basePath: string = '/assets/images/';
 
   ngOnInit(): void {
   }
 
   constructor(private router: Router, private translocoService: TranslocoService) {
-    this.ordersDetailsListDataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'upc',
-        data: this.ordersDetailsList,
-      }),
-      requireTotalCount: true,
-    });
+
     this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
 
     if (!this.breadcrumbList) {
       this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
     }
 
-    this.detailsObj = this.router.getCurrentNavigation()?.extras?.state?.data;
+    this.orderOrQuoteDetails = this.router.getCurrentNavigation()?.extras?.state?.data;
 
-    if(!this.detailsObj){
-      this.detailsObj=JSON.parse(localStorage.getItem('detailsObj'));
+    if(!this.orderOrQuoteDetails){
+      this.orderOrQuoteDetails=JSON.parse(localStorage.getItem('orderOrQuoteDetails'));
     }
   }
 
   getDetailsViewTitle() {
-    const requestType: string=this.detailsObj.requestType;
+    const requestType: string=this.orderOrQuoteDetails.requestType;
     if (requestType === 'Order') {
       return this.translocoService?.translate(`quotesAndOrders.quotesAndOrdersListGrid.orderDetails`);
     } else {
@@ -68,5 +59,9 @@ export class QuotesAndOrdersDetailsComponent implements OnInit {
 
   onDetailsDrawerIconClick() {
     this.isDrawerOpen = !this.isDrawerOpen
+  }
+
+  getContractorNotesLength() {
+    return `${this.orderOrQuoteDetails?.contractorDetails.notes.length}/500`
   }
 }
