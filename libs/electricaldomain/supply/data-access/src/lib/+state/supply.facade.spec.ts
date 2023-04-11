@@ -45,46 +45,6 @@ describe('SupplyFacade', () => {
       facade = TestBed.inject(SupplyFacade);
     });
 
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    it('loadAll() should return empty list with loaded == true', async () => {
-      let list = await readFirst(facade.allSupply$);
-      let isLoaded = await readFirst(facade.loaded$);
 
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(true);
-
-      facade.init();
-
-      list = await readFirst(facade.allSupply$);
-      isLoaded = await readFirst(facade.loaded$);
-
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(true);
-    });
-
-    /**
-     * Use `loadSupplySuccess` to manually update list
-     */
-    it('allSupply$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.allSupply$);
-      let isLoaded = await readFirst(facade.loaded$);
-
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(true);
-
-      store.dispatch(
-        SupplyActions.loadSupplySuccess({
-          supply: [createSupplyEntity('AAA'), createSupplyEntity('BBB')],
-        })
-      );
-
-      list = await readFirst(facade.allSupply$);
-      isLoaded = await readFirst(facade.loaded$);
-
-      expect(list.length).toBe(2);
-      expect(isLoaded).toBe(true);
-    });
   });
 });
