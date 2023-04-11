@@ -196,7 +196,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     }
   }
 
-  private validateERPFields() {
+  validateERPFields() {
     this.countryControl.updateValueAndValidity();
     this.addressLine1Control.updateValueAndValidity();
     this.addressLine2Control.updateValueAndValidity();
