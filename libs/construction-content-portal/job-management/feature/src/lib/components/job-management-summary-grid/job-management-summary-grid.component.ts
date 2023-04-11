@@ -1,15 +1,12 @@
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import {
   AssigneeListModel,
   JobsModel,
-  ConfirmationDialog,
   JobManagementStatus,
-  DialogNameEnum,
   JobConfigurationModel,
 } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
 import { Router } from '@angular/router';
@@ -26,16 +23,10 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public jobs: JobsModel[];
   public isJobImportDialogVisible$: Observable<boolean>;
   public isAddNewMfrDialogVisible$: Observable<boolean>;
-  public isConfirmationDialogVisible$: Observable<ConfirmationDialog>;
   public isConfigExistsFlag = false;
   public manufacturerName: string;
   private unsubscribe = new Subject<void>();
   public parentDialogName: string;
-
-  public confirmDialogObj: ConfirmationDialog = {
-    flag: false,
-    parentName: '',
-  };
   public jobConfigData: JobConfigurationModel = {
     id: null,
     importedFileHeader: null,
@@ -53,7 +44,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.getJobs();
     this.isJobImportDialogVisible$ = this.jobManagamentFacade.isJobImportDialogVisible$;
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
-    this.isConfirmationDialogVisible$ = this.jobManagamentFacade.isConfirmationDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -186,27 +176,6 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         breadCrumbs: breadCrumbs,
       },
     })
-  }
-
-  public onConfirmDialogYes() {
-    this.isConfirmationDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe((res) => {
-      this.parentDialogName = res.parentName;
-    });
-
-    switch (this.parentDialogName) {
-      case DialogNameEnum.JobImport:
-        this.jobManagamentFacade.handleJobImportDialog(false);
-      case DialogNameEnum.AddNewMfr:
-        this.jobManagamentFacade.handleAddNewMfrDialog(false);
-    }
-
-    setTimeout(() => {
-      this.jobManagamentFacade.handleConfirmationDialog(this.confirmDialogObj);
-    }, 100);
-  }
-
-  public onConfirmDialogNo() {
-    this.jobManagamentFacade.handleConfirmationDialog(this.confirmDialogObj);
   }
 
   public ngOnDestroy(): void {

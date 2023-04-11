@@ -3,16 +3,19 @@ import { Router } from '@angular/router';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { JobConfigurationModel, AddNewHeaderDialog, ApprovalStatusEnum, JobManagamentTabs, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import jobConfigReWorkMock1 from './../../assets/json/jobConfigurationReworkMock1.json';
+import { custom } from 'devextreme/ui/dialog';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 
 @Component({
   selector: 'mep-job-configuration-rework',
   templateUrl: './job-configuration-rework.component.html',
   styleUrls: ['./job-configuration-rework.component.scss'],
 })
-export class JobConfigurationReworkComponent implements OnInit {
+export class JobConfigurationReworkComponent implements OnInit, CanComponentDeactivate {
   readonly translationBaseSelector = 'jobManagement';
   public importedHeadersCount: number;
   public jobConfigReworkData: JobConfigurationModel[];
@@ -35,7 +38,13 @@ export class JobConfigurationReworkComponent implements OnInit {
     mapStatus: null,
     approvalStatus: null,
   };
-  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router, private translocoService: TranslocoService ) {}
+  public dialogFns: DialogFnsType = { alert, custom };
+
+  constructor(
+    private jobManagamentFacade: JobManagementFacade,
+    private router: Router,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit(): void {
     this.assignDefaultData();
@@ -130,5 +139,32 @@ export class JobConfigurationReworkComponent implements OnInit {
 
   private onJobConfigReworkPopulateData() {
     this.jobConfigReworkData = jobConfigReWorkMock1;
+  }
+  public canDeactivate() {
+    const result = this.dialogFns
+      .custom({
+        title: this.translocoService.translate(`jobManagement.confirmation`),
+        messageHtml: this.translocoService.translate(`jobManagement.exitScreenConfirmMessage`),
+        buttons: [
+          {
+            text: this.translocoService.translate(`jobManagement.no`),
+            onClick: () => {
+              return false;
+            },
+          },
+          {
+            text: this.translocoService.translate(`jobManagement.yes`),
+            elementAttr: { class: 'modal-delete-button' },
+            onClick: () => {
+              return true;
+            },
+          },
+        ],
+        showTitle: true,
+      })
+      .show();
+    return result.then((dialogResult) => {
+      return dialogResult;
+    });
   }
 }
