@@ -9,7 +9,7 @@ The access token and Trimble Connect Project Id will be provided in the query pa
 In order to run the app on your local machine:
 Run `npx nx run fmsconnect:serve`.
 
-!!! Note: this web app is unable to run on Chrome browser, please use Edge instead.
+**NOTE:** This web app is unable to run in Google Chrome, so please use Microsoft Edge instead.
 
 Enter the url: `http://localhost:4200/?accesstoken=<YOUR_ACCESS_TOKEN>&projectid=<YOUR_PROJECT_ID>` 
 
