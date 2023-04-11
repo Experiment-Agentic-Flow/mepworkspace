@@ -3,6 +3,10 @@ import { Router } from '@angular/router';
 import { PropertyValueMappingAccordion } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import coreValueMappingMock from '../../assets/json/coreValueMappingMock.json';
+import { TranslocoService } from '@ngneat/transloco';
+import { custom } from 'devextreme/ui/dialog';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
+
 @Component({
   selector: 'mep-core-value-mapping',
   templateUrl: './core-value-mapping.component.html',
@@ -16,8 +20,9 @@ export class CoreValueMappingComponent implements OnInit {
   public filteredValue: string = "Filter";
   public breadcrumbList: Breadcrumb[] = [];
   public disabledCompleteFlag: boolean = true;
+  public dialogFns: DialogFnsType = { alert, custom };
 
-  constructor(private router: Router) { }
+  constructor(private router: Router, private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
     this.loadJobsData();
@@ -62,6 +67,34 @@ export class CoreValueMappingComponent implements OnInit {
 
   private loadJobsData(): void {
     this.propertyMappingValues = coreValueMappingMock;
+  }
+
+  public canDeactivate() {
+    const result = this.dialogFns
+      .custom({
+        title: this.translocoService.translate(`jobManagement.confirmation`),
+        messageHtml: this.translocoService.translate(`jobManagement.exitScreenConfirmMessage`),
+        buttons: [
+          {
+            text: this.translocoService.translate(`jobManagement.no`),
+            onClick: () => {
+              return false;
+            },
+          },
+          {
+            text: this.translocoService.translate(`jobManagement.yes`),
+            elementAttr: { class: 'modal-delete-button' },
+            onClick: () => {
+              return true;
+            },
+          },
+        ],
+        showTitle: true,
+      })
+      .show();
+    return result.then((dialogResult) => {
+      return dialogResult;
+    });
   }
 
 }
