@@ -106,6 +106,17 @@ export class CostHistoryItem {
     recommendation: number;
 }
 
+export class PassAndPassNumberKey {
+  pass: Pass | undefined;
+  key: string;
+
+  constructor(pass: Pass | undefined, key: string) {
+      this.pass = pass;
+      this.key = key;
+  }
+}
+
+
 export class CostItemAndFieldName {
     costItem: CostItem | undefined;
     fieldName: string;
@@ -174,7 +185,7 @@ export class EstimateItem extends EstimateItemBase {
 
     get isLinkedToCanvas(): boolean {
         //return (this.canvasLinks && Object.keys(this.canvasLinks).length) ? true : false;
-        return this.passTable.passes.any(pass => {
+        return Object.values(this.passesByNumber).any(pass => {
             return pass.values.any(pv => { return !!pv.annotationId; });    
         });
     }
@@ -185,52 +196,22 @@ export class EstimateItem extends EstimateItemBase {
 
     get numberOfPasses(): number { 
       return this.passesByNumber ? Object.keys(this.passesByNumber).length : 0;
-    }    
-    get nextPassNumber(): number {
-      return this.passTable.nextPassNumber;
-    }
-
-    private _passTable: PassTable;
-    get passTable(): PassTable {
-      if ( ! this._passTable) {
-        this._passTable = new PassTable();
-        this._passTable.passes = PassTable.loadPassesByNumber(this.passesByNumber);
-      }
-
-      return this._passTable;
     }
 
     public addEditPass(oldTakeoffQty: number, oldTakeoffUnit: string, newTakeoffQty: number, newTakeoffUnit: string): Pass {
+      const passTable = new PassTable(this.passesByNumber);
       const passResult = new PassValue("", newTakeoffUnit, newTakeoffQty);
 
-      const pass = this.passTable.createNewPass(PassType.Edit, "", [], passResult);
+      const pass = passTable.createNewPass(PassType.Edit, "", [], passResult);
       const passKey = Pass.composePassNumberFieldName(pass.passNumber);
       this.passesByNumber[passKey] = pass; 
-      this.passTable.passes = PassTable.loadPassesByNumber(this.passesByNumber);
-      return pass;
-    }
-
-    public addPass(passType: PassType, passRemark: string, values: {name: string, unit: string, value: number, valueName?: string, drawingId?: string, annotationId?: string}[], result: {name: string, unit: string, value: number}): Pass {
-      const pass = this.passTable.createNewPass(passType, passRemark, values, result);
-      const passKey = Pass.composePassNumberFieldName(pass.passNumber);
-      this.passesByNumber[passKey] = pass;      
       this.passesByNumber = { ... this.passesByNumber }; // for when angular is listening     
-      this.passTable.passes = PassTable.loadPassesByNumber(this.passesByNumber);
+      //passTable.passes = PassTable.loadPassesByNumber(this.passesByNumber);
+
       return pass;
     }
 
-    public replacePass(passNumber: number, passType: PassType, passRemark: string, values: {name: string, unit: string, value: number, drawingId?: string, annotationId?: string}[], result: {name: string, unit: string, value: number}): Pass {
-      const pass = new Pass(passType, passNumber);
-      pass.remark = passRemark;
-      pass.values = values;
-      pass.result = result;
 
-      const passKey = Pass.composePassNumberFieldName(pass.passNumber);
-      this.passesByNumber[passKey] = pass;
-      this.passesByNumber = { ... this.passesByNumber }; // for when angular is listening     
-      this.passTable.passes = PassTable.loadPassesByNumber(this.passesByNumber);
-      return pass;
-    }
 
     //costCentersByCode: object;
     //private _costItems: CostItem[];
@@ -823,6 +804,20 @@ export class EstimateItem extends EstimateItemBase {
                 costItem.unitCostAdjusted = costItem.calculateAdjustedCostFromBase(costItem.unitCost);
             }
         });
+    }
+
+    public getDefaultValueByFieldName(fieldName: string): any {
+      let value;
+      if (FieldPath.countPathParts(fieldName) === 1)
+        value = EstimateItem.defaultObject[fieldName];
+      else {
+        const cifn = this.getCostItemAndFieldName(fieldName);
+        if (cifn) {
+          value = cifn.costItem.getDefaultValueByFieldName(fieldName);
+        }
+      }
+
+      return value;
     }
 
     // I think we will need an item code field at some point separate from the "code" field, but for now they are the same
@@ -1654,6 +1649,30 @@ export class EstimateItem extends EstimateItemBase {
 
     //     return true;
     // }
+
+    static isPassFieldName(fieldName: string): boolean {
+      if (fieldName && fieldName.startsWith(EstimateItem.nameof("passesByNumber") + "."))
+         return true;
+      
+      return false;
+    }
+
+    public getPassAndKeyFromFieldName(fieldName: string): PassAndPassNumberKey {
+        const passesPropName = EstimateItem.nameof("passesByNumber");
+
+        const parts = fieldName.split(".");
+
+        if (parts.length < 2)
+            return undefined;
+
+        if (parts[0] !== passesPropName)
+            return undefined;
+
+        const passNumberKey = parts[1];
+        const pass = this.passesByNumber[passNumberKey];
+
+        return new PassAndPassNumberKey(pass, passNumberKey);
+    }
 
     forceTakeoffQuantityToOne(/*changeMethod: string*/): TrackableChangeUpdate {
         const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId, EstimateItem.nameof("takeoffQuantity"));
@@ -2697,6 +2716,16 @@ export class EstimateItem extends EstimateItemBase {
 
             if ( !cict.costItem)
                 estimateItem.createCostItem(cict.costType);
+        } else {
+          const ppk = estimateItem.getPassAndKeyFromFieldName(fieldName);
+          if (ppk && ppk.key) {
+            if ( ! ppk.pass)
+              estimateItem.passesByNumber[ppk.key] = new Pass();
+            
+            if (FieldPath.getObjectPathLength(fieldName) == 2 && value && ! (value instanceof Pass)) {
+              estimateItem.passesByNumber[ppk.key] = Pass.clone(value as Pass);
+            }
+          }
         }
 
         return FieldPath.setValueFromPropertyPath(estimateItem, fieldName, value);

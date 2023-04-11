@@ -104,6 +104,7 @@ export class AppComponent implements OnInit {
   allEstimates: MEPEstimateDto[];
   activeEstimate: MEPEstimateDto;
   disableApplication = false;
+  isTranslationLoaded = false;
 
   dropPanelLabelNavigateBack = "";
   dropPanelLabelNumberOfItems = "";
@@ -310,6 +311,10 @@ export class AppComponent implements OnInit {
       .pipe(filter((e) => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
+        this.isTranslationLoaded = true;
+        if (this.disableApplication) {
+          this.showAlert('app.alertMessage');
+        }
         FormatParse.translationLoaded(this.translation);
         this.loadMenuItems();
         document.title = this.translation.translate('appName');
@@ -442,12 +447,18 @@ export class AppComponent implements OnInit {
     this.multiWindowService.onWindows().subscribe((knownWindows) => {
       this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
       if (this.isTakeoffPage()) {
-        if (this.activeEstimate) {
-          let parentTabId = localStorage.getItem(this.activeEstimate.id + "-parentTabId");
-          if (parentTabId === "undefined" && !this.disableApplication) {
-            this.disableApplication = true;
-            let message = this.translation.translate('app.alertMessage');
-            alert(message);
+        if (!this.activeEstimate) {
+          if (this.location.path().includes(this.drawingsURL)) {
+            this.estimateId = this.location.path().split('=')[1];
+          }
+          this.activeEstimate = this.allEstimates.find((estimate) => estimate.id === this.estimateId);
+        }
+
+        let parentTabId = localStorage.getItem(this.activeEstimate.id + "-parentTabId");
+        if (parentTabId === "undefined" && !this.disableApplication) {
+          this.disableApplication = true;
+          if (this.isTranslationLoaded) {
+            this.showAlert('app.alertMessage');
           }
         }
       } else if (this.location.path().match(this.estimateURL)) {
@@ -471,6 +482,11 @@ export class AppComponent implements OnInit {
         }
       });
   }
+
+  private showAlert(key: string) {
+    let message = this.translation.translate(key);
+    alert(message);
+  }
   
   isTakeoffPage(): boolean {
     if (
@@ -483,14 +499,33 @@ export class AppComponent implements OnInit {
     return false;
   }
 
-  onLoadingEstimates(){
+  onLoadingEstimates() {
     let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
     let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
     if (childWindow.length <= 0 && drawingsMenu) {
       drawingsMenu.selected = false;
     } else if (drawingsMenu) {
       drawingsMenu.selected = true;
-    } else if (childWindow.length > 0) {
+    }
+
+    // For Estimate grid page
+    if (this.location.path().split(this.estimateOpenedURL)[1]?.isGuid()) {
+      let estimateId = this.getEstimateIdByWindowId();
+
+      // Handled multiple estimates opened scenarios
+      // For example, Estimates A and B are opened with 2d takeoff pages
+
+      // Switch Estimate B to A
+      if (this.estimateId && this.estimateId !== this.location.path().split(this.estimateOpenedURL)[1]) {
+        this.resetParentTabId(this.location.path().split(this.estimateOpenedURL)[1]);
+      }
+      // Switch Estimate A to B
+      else if (estimateId && this.estimateId !== estimateId) {
+        this.resetParentTabId(estimateId);
+      }
+    }
+    // For Estimates list page
+    else if (childWindow.length > 0) {
       this.resetParentTabId(this.getEstimateIdByWindowId());
     }
   }

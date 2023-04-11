@@ -192,6 +192,21 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('isDownloadDrawingOverlayInProgress$', () => {
+    it('should provide the current status of the process to export the selected overlay', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getIsDownloadDrawingOverlayInProgress, true);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      let result;
+      subject.isDownloadDrawingOverlayInProgress$.subscribe((complete) => (result = complete));
+
+      expect(result).toEqual(true);
+    });
+  });
+
+
   describe('isDrawingSwapComplete$', () => {
     it('should provide the completion status of the drawing compare swap drawings process', () => {
       const store = TestBed.inject(MockStore);

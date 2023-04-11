@@ -23,6 +23,9 @@ export class PrimaryButtonComponent extends TextButton {
     @Input() charIcon: string;
     // Put icon on right or left
     @Input() rightIcon = true;
+
+    @Input() icon: string;
+
     // onButton won't fire if routerLink is set
     @Input() routerLink: string;
     @Input() isColorChanged = false;

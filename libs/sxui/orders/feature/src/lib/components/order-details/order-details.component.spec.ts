@@ -16,6 +16,7 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
+import { emit } from 'process';
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('OrderDetailsComponent', () => {
@@ -1905,6 +1906,14 @@ describe('OrderDetailsComponent', () => {
     });
   });
 
+  describe('onDelete', () => {
+    it('should emit a delete event on click', () => {
+      var deleteSpy = spyOn(component.deleteOrder, 'emit');
+      component.onDelete();
+
+      expect(deleteSpy).toHaveBeenCalled();
+    });
+  });
   describe('Order RequiredByDate', () => {
 
     [

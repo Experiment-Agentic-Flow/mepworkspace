@@ -89,6 +89,9 @@ describe('Orchestration effects', () => {
       },
       get featureLinkUnlinkAnnotation$() {
         return EMPTY;
+      },
+      get featureDeleteTakeoffSaga$() {
+        return EMPTY;
       }
     };
 
@@ -1163,6 +1166,63 @@ describe('Orchestration effects', () => {
     expect(effect.unlinkAnnotationCompleted$).toBeObservable(
       hot('a', {
         a: TakeoffOrchestratorActions.unlinkAnnotationCompleted(),
+      })
+    );
+  });
+
+  it('should return AnnotationsActions.deleteTakeoffSuccess when annotationGroupId is set on action payload for TakeoffOrchestratorActions.deleteTakeoffSuccess', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(true));
+
+    const deletedAnnotationGroupId = 'testid1';
+    actions$ = hot('a', {
+      a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
+        deleteInformation: { success: true, annotationGroupId: deletedAnnotationGroupId },
+      }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.deleteTakeoff$).toBeObservable(
+      hot('a', {
+        a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
+      })
+    );
+  });
+
+  it('should return TakeoffOrchestratorActions.deleteTakeoffCompleted() when annotationGroupId is not set on action payload for TakeoffOrchestratorActions.deleteTakeoffSuccess', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(true));
+
+    actions$ = hot('a', {
+      a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
+        deleteInformation: { success: true, annotationGroupId: null },
+      }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.deleteTakeoff$).toBeObservable(
+      hot('a', {
+        a: TakeoffOrchestratorActions.deleteTakeoffCompleted(),
+      })
+    );
+  });
+
+  it('should return TakeoffOrchestratorActions.deleteTakeoffCompleted on AnnotationsActions.deleteTakeoffSuccess', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(true));
+
+    const deletedAnnotationGroupId = 'testid1';
+    actions$ = hot('a', {
+      a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.deleteTakeoffCompleted$).toBeObservable(
+      hot('a', {
+        a: TakeoffOrchestratorActions.deleteTakeoffCompleted(),
       })
     );
   });

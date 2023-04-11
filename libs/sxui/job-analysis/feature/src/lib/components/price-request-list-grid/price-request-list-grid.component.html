@@ -1,7 +1,7 @@
 <div *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'" class="price-request-outer-wrapper">
   <div class="fx-layout-row header-row">
     <div class="fx-flex-50 fx-layout-align-start">
-      <div class="header">{{ t('jobAnalysis') }}</div>
+      <div id="jobAnalysisHeaderTitle" class="header">{{ t('jobAnalysis') }}</div>
     </div>
   </div>
 
@@ -31,7 +31,7 @@
           name="columnChooserButton"
           [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
         ></dxi-item>
-        <dxi-item location="before" cssClass="list-count" name="listCount">
+        <dxi-item id="jobsListCount" location="before" cssClass="list-count" name="listCount">
           {{ priceRequestListDataSource.totalCount() }} {{ t(getTranslation(priceRequestListDataSource.totalCount())) }}
         </dxi-item>
         <dxi-item location="after">
@@ -47,6 +47,8 @@
           [allowHeaderFiltering]="false"
           filterType="exclude"
           [minWidth]="100"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="branch"
@@ -54,12 +56,16 @@
           [allowHeaderFiltering]="true"
           caption="{{ t('branch') }}"
           [minWidth]="120"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="requestType"
           caption="{{ t('requestType') }}"
           filterType="exclude"
           [minWidth]="150"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="requested"
@@ -68,6 +74,7 @@
           [minWidth]="150"
           cellTemplate="requestedDateTemplate"
           dataType="date"
+          headerCellTemplate="headerCustomCellTemplate"
         >
         </dxi-column>
         <dxi-column
@@ -75,6 +82,8 @@
           caption="{{ t('contractor') }}"
           filterType="exclude"
           [minWidth]="150"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="requestedBy"
@@ -82,12 +91,16 @@
           filterType="exclude"
           [minWidth]="150"
           [allowHeaderFiltering]="false"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="priceColumn"
           caption="{{ t('priceColumn') }}"
           filterType="exclude"
           [minWidth]="150"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="items"
@@ -97,6 +110,8 @@
           [alignment]="'left'"
           cssClass="align-content-right"
           [allowHeaderFiltering]="false"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
       </dxi-column>
       <dxi-column caption="{{ t('distributorPrice') }}">
@@ -108,6 +123,7 @@
           cellTemplate="distributorPriceItemTemplate"
           [minWidth]="120"
           [alignment]="'left'"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="altOnly"
@@ -117,6 +133,7 @@
           cellTemplate="distributorPriceItemTemplate"
           [minWidth]="120"
           [alignment]="'left'"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="noPrice"
@@ -126,6 +143,7 @@
           cellTemplate="distributorPriceItemTemplate"
           [minWidth]="120"
           [alignment]="'left'"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="noMatch"
@@ -135,6 +153,7 @@
           cellTemplate="distributorPriceItemTemplate"
           [minWidth]="120"
           [alignment]="'left'"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="alt"
@@ -144,6 +163,7 @@
           [alignment]="'left'"
           [allowHeaderFiltering]="false"
           [allowSorting]="false"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
       </dxi-column>
       <dxo-summary>
@@ -162,7 +182,7 @@
           displayFormat="{0}"
           [alignByColumn]="true"
           alignment="right"
-          cssClass="column-total-items"
+          cssClass="column-total-items itmes-field-count"
         >
         </dxi-total-item>
         <dxi-total-item
@@ -171,7 +191,7 @@
           displayFormat="{0}"
           [alignByColumn]="true"
           alignment="right"
-          cssClass="column-total-items"
+          cssClass="column-total-items mainItem-field-count"
         >
         </dxi-total-item>
         <dxi-total-item
@@ -180,7 +200,7 @@
           displayFormat="{0}"
           [alignByColumn]="true"
           alignment="right"
-          cssClass="column-total-items"
+          cssClass="column-total-items altOnly-field-count"
         >
         </dxi-total-item>
         <dxi-total-item
@@ -189,7 +209,7 @@
           displayFormat="{0}"
           [alignByColumn]="true"
           alignment="right"
-          cssClass="column-total-items"
+          cssClass="column-total-items noPrice-field-count"
         >
         </dxi-total-item>
         <dxi-total-item
@@ -198,11 +218,17 @@
           displayFormat="{0}"
           [alignByColumn]="true"
           alignment="right"
-          cssClass="column-total-items"
+          cssClass="column-total-items noMatch-field-count"
         >
         </dxi-total-item>
       </dxo-summary>
-      <div *dxTemplate="let cell of 'requestedDateTemplate'">{{ cell.data.requested | translocoDate }}</div>
+      <div *dxTemplate="let cell of 'headerCustomCellTemplate'" [attr.data-test-field]="cell.column.name + 'Header'">
+        {{ cell.column.caption }}
+      </div>
+      <div *dxTemplate="let cell of 'customCellTemplate'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
+        {{ cell.data[cell.column.dataField] }}
+      </div>
+      <div *dxTemplate="let cell of 'requestedDateTemplate'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">{{ cell.data.requested | translocoDate }}</div>
       <mep-distributor-price-item-cell-template></mep-distributor-price-item-cell-template>
       <mep-distributor-price-alt-cell-template></mep-distributor-price-alt-cell-template>
       <dxo-scrolling columnRenderingMode="standard"></dxo-scrolling>
