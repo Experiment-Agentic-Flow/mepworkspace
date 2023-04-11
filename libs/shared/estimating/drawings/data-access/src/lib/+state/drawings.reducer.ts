@@ -757,7 +757,8 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.DownloadDrawingOverlay: {
+    case DrawingsActionTypes.DownloadDrawingOverlay:
+    case DrawingsActionTypes.DownloadMultipleDrawingOverlays: {
       state = {
         ...state,
         isDownloadDrawingOverlayInProgress: true
@@ -765,7 +766,9 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.DownloadDrawingOverlayError:
-    case DrawingsActionTypes.DownloadDrawingOverlaySuccess: {
+    case DrawingsActionTypes.DownloadDrawingOverlaySuccess:
+    case DrawingsActionTypes.DownloadMultipleDrawingOverlaysError:
+    case DrawingsActionTypes.DownloadMultipleDrawingOverlaysSuccess:   {
       state = {
         ...state,
         isDownloadDrawingOverlayInProgress: false
