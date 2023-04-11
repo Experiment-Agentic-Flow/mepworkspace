@@ -3,7 +3,6 @@ using ctui_e2e.Helpers.AssemblyBuilder;
 using ctui_e2e.TestData.AssemblyBuilder;
 using MEP.automation.core;
 using Newtonsoft.Json;
-using System;
 using System.IO;
 using TechTalk.SpecFlow;
 
@@ -16,15 +15,15 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     private WebDriverManager _webDriverManager;
     private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssembliesHelper _assembliesHelper;
+    private AssemblyBuilderData _assemblyBuilderDataNames;
     AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
-    public string assemblyName = "AssemblyNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-    public string assemblyNameEdited = "AssemblyNameBDDEdited" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
-
-    public EditAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper)
+    
+    public EditAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper, AssemblyBuilderData assemblyBuilderDataNames)
     {
       _webDriverManager = webDriverManager;
       _assemblyBuilderHelper = assemblyBuilderHelper;
       _assembliesHelper = assembliesHelper;
+      _assemblyBuilderDataNames = assemblyBuilderDataNames;
     }
 
     [Given(@"the estimator clicks on save button")]
@@ -54,7 +53,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [When(@"the estimator changes the name of the assembly")]
     public void WhenTheEstimatorChangesTheNameOfTheAssembly()
     {
-      _assemblyBuilderHelper.EditAssemblyName(assemblyNameEdited);
+      _assemblyBuilderHelper.EditAssemblyName(_assemblyBuilderDataNames.assemblyNameEdited);
     }
 
     [When(@"the estimator adds an item")]
@@ -72,7 +71,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Then(@"the assembly is saved successfully with the new name")]
     public void ThenTheAssemblyIsSavedSuccessfullyWithTheNewName()
     {
-      _assembliesHelper.AssemblyIsPresent(assemblyNameEdited);
+      _assembliesHelper.AssemblyIsPresent(_assemblyBuilderDataNames.assemblyNameEdited);
       _assembliesHelper.DeleteFolder();
     }
   }
