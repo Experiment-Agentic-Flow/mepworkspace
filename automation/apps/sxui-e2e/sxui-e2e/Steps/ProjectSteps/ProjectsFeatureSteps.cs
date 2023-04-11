@@ -1,12 +1,11 @@
+using System.Collections.Generic;
+using System.IO;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using sxui_e2e.Pages;
 using sxui_e2e.TestData;
-using System;
-using System.Collections.Generic;
-using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -15,25 +14,20 @@ namespace sxui_e2e.Steps.ProjectSteps
   [Binding]
   public sealed class ProjectsFeatureSteps
   {    
-    private EditProjectPopUpPage _editProjectPopUpPage;
     private ProjectDetailPage _projectDetailPage;
     private ProjectFields _projectFields;
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
     private Spinners _spinner;
+    
+    public string CreateProjectName = "CreateProject";
+    public string DeleteProjectName = "DeleteProject";
+    public string EditProjectName = "EditProject";
+    public string NewEditProjectName = "NewEditProject";
 
-    private static string _timeStamp = DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
-    public string CreateProjectName = $"CreateProject_{_timeStamp}";
-    public string DeleteProjectName = $"DeleteProject_{_timeStamp}";
-    public string EditProjectName = $"EditProject_{_timeStamp}";
-    public string NewEditProjectName = $"NewEditProject_{_timeStamp}";
-
-    public ProjectsFeatureSteps(EditProjectPopUpPage editProjectPopUpPage, ProjectDetailPage projectDetailPage, ProjectFields projectFields,
-      ProjectHelper projectHelper, ProjectsPage projectsPage, Spinners spinner)
-    {     
-      _editProjectPopUpPage = editProjectPopUpPage;
+    public ProjectsFeatureSteps(ProjectDetailPage projectDetailPage, ProjectHelper projectHelper, ProjectsPage projectsPage, Spinners spinner)
+    {      
       _projectDetailPage = projectDetailPage;
-      _projectFields = projectFields;
       _projectHelper = projectHelper;
       _projectsPage = projectsPage;
       _spinner = spinner;
@@ -45,14 +39,14 @@ namespace sxui_e2e.Steps.ProjectSteps
     {
       SetUpProject(CreateProjectName, _projectFields);
       _projectDetailPage.ClickEditIcon();
-      _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
+      _projectsPage.WaitUntilInviteEmailIsVisible();
     }    
 
     [Then(@"the project is created")]
     public void ThenTheProjectIsCreated()
     {
       AssertProject(CreateProjectName);
-      _editProjectPopUpPage.ClickCancelButton();
+      _projectsPage.ClickCancelButton();
       _projectDetailPage.WaitUntilFeatureCardsIsVisible();
       _projectHelper.DeleteAllProjects();
     }
@@ -82,45 +76,35 @@ namespace sxui_e2e.Steps.ProjectSteps
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _projectsPage.ClickOnProjectName(NewEditProjectName);
       _projectsPage.ClickEditIcon();
-      _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
+      _projectsPage.WaitUntilInviteEmailIsVisible();
     }
 
     [Then(@"the project is edited")]
     public void ThenTheProjectIsEdited()
     {
       AssertProject(NewEditProjectName);
-      _editProjectPopUpPage.ClickCancelButton();      
+      _projectsPage.ClickCancelButton();      
       _projectHelper.DeleteAllProjects();
     }
 
     private void AssertProject(string projectName)
     {
       var attributeValue = "value";
-      Assert.Equal(projectName, _editProjectPopUpPage.ReturnName(attributeValue));
-      Assert.Equal(_projectFields.Description, _editProjectPopUpPage.ReturnDescription(attributeValue));
-      Assert.Equal(_projectFields.StartDate, _editProjectPopUpPage.ReturnStartDate(attributeValue));
-      Assert.Equal(_projectFields.EndDate, _editProjectPopUpPage.ReturnEndDate(attributeValue));
-      Assert.Equal(_projectFields.Address, _editProjectPopUpPage.ReturnAddress(attributeValue));
-      Assert.Equal(_projectFields.Estimator, _editProjectPopUpPage.ReturnEstimator(attributeValue));
-      Assert.Equal(_projectFields.ProjectManager, _editProjectPopUpPage.ReturnProjectManager(attributeValue));
-      Assert.Equal(_projectFields.InternalId, _editProjectPopUpPage.ReturnInternalProjectId(attributeValue));
-      Assert.Equal(_projectFields.AccountId, _editProjectPopUpPage.ReturnAccountId(attributeValue));
-      Assert.Equal(_projectFields.InviteEmail, _editProjectPopUpPage.ReturnInviteEmail());        
+      Assert.Equal(projectName, _projectsPage.ReturnName(attributeValue));
+      Assert.Equal(_projectFields.Description, _projectsPage.ReturnDescription(attributeValue));
+      Assert.Equal(_projectFields.StartDate, _projectsPage.ReturnStartDate(attributeValue));
+      Assert.Equal(_projectFields.EndDate, _projectsPage.ReturnEndDate(attributeValue));
+      Assert.Equal(_projectFields.Address, _projectsPage.ReturnAddress(attributeValue));
+      Assert.Equal(_projectFields.Estimator, _projectsPage.ReturnEstimator(attributeValue));
+      Assert.Equal(_projectFields.ProjectManager, _projectsPage.ReturnProjectManager(attributeValue));
+      Assert.Equal(_projectFields.InternalId, _projectsPage.ReturnInternalProjectId(attributeValue));
+      Assert.Equal(_projectFields.AccountId, _projectsPage.ReturnAccountId(attributeValue));
+      Assert.Equal(_projectFields.InviteEmail, _projectsPage.ReturnInviteEmail());        
     }
    
     private void InitializeProjectClass(int index)
     {
-      ProjectFieldsData projectFieldsData = JsonConvert.DeserializeObject<List<ProjectFieldsData>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[index];
-      _projectFields.Name = projectFieldsData.Name;
-      _projectFields.Description = projectFieldsData.Description;
-      _projectFields.StartDate = projectFieldsData.StartDate;
-      _projectFields.EndDate = projectFieldsData.EndDate;
-      _projectFields.InviteEmail = projectFieldsData.InviteEmail;
-      _projectFields.Address = projectFieldsData.Address;
-      _projectFields.Estimator = projectFieldsData.Estimator;
-      _projectFields.ProjectManager = projectFieldsData.ProjectManager;
-      _projectFields.InternalId = projectFieldsData.InternalId;
-      _projectFields.AccountId = projectFieldsData.AccountId;
+      _projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"TestData/ProjectFieldsData.json"))[index];      
     }
    
     private void SetUpProject(string projectName, ProjectFields projectFields)

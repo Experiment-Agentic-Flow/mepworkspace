@@ -9,7 +9,8 @@
     "Estimator": "Eddie the electrician",
     "ProjectManager": "Marty the manager",
     "InternalId": "D112233",
-    "AccountId": "Acct123"
+    "AccountId": "Acct123",
+    "ERPJobCode": "CTP001"
   },
   {
     "Name": "NewProject",
@@ -21,6 +22,7 @@
     "Estimator": "Eddie the electrician2",
     "ProjectManager": "Marty the manager2",
     "InternalId": "D445566",
-    "AccountId": "Acct456"
+    "AccountId": "Acct456",
+    "ERPJobCode": "CTP002"
   }
 ]
