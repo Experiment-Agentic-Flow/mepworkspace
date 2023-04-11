@@ -120,7 +120,7 @@ describe('ResultsGridComponent', () => {
         expect(grid.gridOptions.headerFilter.visible).toBeTruthy();
       });
 
-      it('should show header filter if enableColumnFilter is true', () => {
+      it('should not show header filter if enableColumnFilter is false', () => {
         const fixture = TestBed.createComponent(ResultsGridComponent);
         const component = fixture.componentInstance;
         component.config = {
@@ -199,6 +199,40 @@ describe('ResultsGridComponent', () => {
 
         const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
         expect(grid.gridOptions.remoteOperations).toBeFalsy();
+      });
+    });
+
+    describe('Sorting', () => {
+      it('should not enable sorting if pagination mode is server', () => {
+        const fixture = TestBed.createComponent(ResultsGridComponent);
+        const component = fixture.componentInstance;
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{}],
+          }),
+        };
+        component.showBeginYourSearchImage = false;
+        component.paginationMode = 'server';
+        fixture.detectChanges();
+
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(grid.gridOptions.sorting.mode).toEqual('none');
+      });
+
+      it('should enable sorting if pagination mode is client', () => {
+        const fixture = TestBed.createComponent(ResultsGridComponent);
+        const component = fixture.componentInstance;
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{}],
+          }),
+        };
+        component.showBeginYourSearchImage = false;
+        component.paginationMode = 'client';
+        fixture.detectChanges();
+
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(grid.gridOptions.sorting.mode).toEqual('single');
       });
     });
   });

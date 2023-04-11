@@ -106,6 +106,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.config.gridOptions.paging.enabled = true;
     this.config.gridOptions.pager = { visible: 'auto', showInfo: false, showNavigationButtons: false };
     this.config.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.config.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
     this.config.gridOptions.onContentReady = (e) => this.gridContentReady(e);
     this.config.gridOptions.onRowDblClick = () => this.onRowDblClicked();
     this.config.gridOptions.onSelectionChanged = (e) => this.selectedRowChanged(e);
