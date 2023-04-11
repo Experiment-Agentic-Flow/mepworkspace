@@ -2,35 +2,99 @@ import { Action } from '@ngrx/store';
 import exp from 'constants';
 
 import * as SupplyActions from './supply.actions';
-import { SupplyEntity } from './supply.models';
+import { ApplyResponse, SupplyEntity } from './supply.models';
 import { SupplyState, initialSupplyState, supplyReducer } from './supply.reducer';
 
 describe('Supply Reducer', () => {
-  const supplyEntity = createSupplyEntity('PRJ01', 'SUPP-1');
+  const supplyState = createSupplyState('PRJ01', 'SUPP-1');
+  const supplyEntity = supplyState.supplyEntity ?? createSupplyEntity('PRJ01', 'SUPP-1');
 
   describe('unknown action', () => {
     it('should return the previous state', () => {
       const action = {} as Action;
-
       const result = supplyReducer(initialSupplyState, action);
-
       expect(result).toBe(initialSupplyState);
     });
   });
 
+  describe('Initialize Action', () => {
+
+  it('initPage action', () => {
+    const initPageState: SupplyState = { loaded: false, error: null  }
+    const result = supplyReducer(initialSupplyState, SupplyActions.initPage());
+    expect(result).toEqual(initPageState);
+  })
+  }
+  );
+
+  describe('Initialize Supply Actions', () => {
+
   it('initializeSupply should return a Supply', () => {
-
-    const result = supplyReducer(initialSupplyState, SupplyActions.initializeSupplySuccess({ supply: supplyEntity}));
-
-    expect(result.projectId == supplyEntity.projectId).toBeTrue();
-    expect(result.loaded == true).toBeTrue();
+    const supplyStateLocal = supplyState;
+    supplyStateLocal.loaded = true;
+    const result = supplyReducer(supplyState, SupplyActions.initializeSupplySuccess({ supply: supplyEntity}));
+    expect(result).toEqual(supplyStateLocal);
     });
-    
+
+    it('initializeSupply should have an error if failed', () => {
+      const errorText = 'An error occurred!!!'
+      const error: any = {errorText};
+      const result = supplyReducer(initialSupplyState, SupplyActions.initializeSupplyFailure({ error: errorText }));
+      expect(result.error?.toString()).toBe(error.errorText);
+      expect(result.loaded).toBeTruthy();
+    });
   }
   )
-//});
 
+  describe('Update Supply', () => {
+    it('updateSupply should execute successfully ', () => {
+      
+      //Arrange
+      const supplyStateLocal = supplyState;
+      const applyResponse: ApplyResponse = {success: true, errors: []}
+      supplyStateLocal.applyErrors = applyResponse.errors;
+      supplyStateLocal.applySuccess = applyResponse.success;
+      supplyStateLocal.loaded = true;
+
+      //Act
+      const result = supplyReducer(supplyState, SupplyActions.updateSupplySuccess({ applyResponse: applyResponse }));
+
+      //Assert
+      expect(result).toEqual(supplyStateLocal);
+
+    });
+
+    it('updateSupply should have an error when failed ', () => {
+      
+      //Arrange
+      const supplyStateLocal = supplyState;
+      supplyStateLocal.loaded = true;
+      const errorText = 'An error occurred!!!'
+      const error: any = {errorText};
+      supplyStateLocal.error = error;
+
+      //Act
+      const result = supplyReducer(supplyState, SupplyActions.updateSupplyFailure({ error : error }));
+
+      //Assert
+      expect(result).toEqual(supplyStateLocal);
+
+    });
+  }
+  )
+  }
+
+);
+ 
 //Factory method to create a SupplyEntity
 function createSupplyEntity(projectId: string, supplyId: string) : SupplyEntity{
   return {supplyId: supplyId, projectId: projectId }
+}
+
+function createSupplyState(projectId: string, supplyId: string) : SupplyState{
+  return {supplyId: supplyId,
+    projectId: projectId,
+    supplyEntity : createSupplyEntity(projectId, supplyId),
+    loaded : false,
+  }
 }
