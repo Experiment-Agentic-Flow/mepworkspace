@@ -71,6 +71,14 @@
       </dx-slider>
     </div>
 
+    <div id="autoCountLayer">
+      <label id="layerLabel" class="theme-input-label">{{ t('layerLabel') }}</label>
+      <mep-layer-selector
+        [selectedLayer]="selectedAutoCountLayer?.id"
+        (layerSelectionChanged)="onSelectedAutoCountLayerChanged($event)"
+      ></mep-layer-selector>
+    </div>
+
     <div id="autoCountStyle">
       <label id="styleLabel" class="theme-input-label">{{ t('styleLabel') }}</label>
       <mep-style-selector
@@ -85,7 +93,12 @@
     <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-outline" (click)="onClose()">
       {{ t('closeButton') }}
     </button>
-    <button id="autoCountSearchResultDrawAndContinueButton" type="button" class="theme-button-secondary" (click)="onDrawAndContinueSearchResults()">
+    <button
+      id="autoCountSearchResultDrawAndContinueButton"
+      type="button"
+      class="theme-button-secondary"
+      (click)="onDrawAndContinueSearchResults()"
+    >
       {{ t('drawAndContinue') }}
     </button>
     <button
