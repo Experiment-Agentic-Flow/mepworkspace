@@ -194,21 +194,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.estimateLineItem = cloneDeep(lineItem);
       });
 
-    combineLatest([
-      this.stateService.isDevAddTakeoffSagaEnabled$,
-      this.stateService.selectedEstimateId$,
-      this.stateService.userId$,
-      this.stateService.username$
-    ])
-      .pipe(
-        take(1),
-        filter(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId,username]) => isDevAddTakeoffSagaEnabled)
-      )
-      .subscribe(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId, username]) => {
-        this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSagaEnabled;
+    combineLatest([this.stateService.userId$, this.stateService.username$])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([userId, username]) => {       
         this.userId = userId;
-        this.username = username;
-        this.takeoffOrchestratorFacade.createTakeoffHubConnection(selectedEstimateId, userId);
+        this.username = username;       
       });
 
     this.stateService.featureDevBreadcrumbs$

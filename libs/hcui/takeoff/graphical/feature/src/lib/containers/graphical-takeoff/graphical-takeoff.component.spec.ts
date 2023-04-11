@@ -208,6 +208,8 @@ describe('GraphicalTakeoffComponent', () => {
       it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group', fakeAsync(() => {
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
+        stateService.userId$ = of("user123");
+        stateService.username$ = of("Test user");
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
@@ -219,8 +221,7 @@ describe('GraphicalTakeoffComponent', () => {
           id: 'Draw1',
           isDigitalDrawing: true,
         };
-        component.userId = "user123";
-        component.username = "Test user"
+      
         fixture.detectChanges();
 
         takeoffSubject.next(<any>{
@@ -2088,7 +2089,7 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.annotationGroups).toEqual(expectedAnnotationGroups);
   });
 
-  it('should call createTakeoffHubConnection with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
+  it('should set the userid and username for the current user', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isDevAddTakeoffSagaEnabled$ = of(true);
     const selectedEstimateId = 'estimate112';
@@ -2098,35 +2099,12 @@ describe('GraphicalTakeoffComponent', () => {
     stateService.userId$ = of(userId);
     stateService.username$ = of(username);
 
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    const createTakeoffHubConnectionSpy = spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
-
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
-    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledTimes(1);
-    expect(component.isDevAddTakeoffSagaEnabled).toEqual(true);
     expect(component.username).toEqual("user test");
     expect(component.userId).toEqual("userId1");
-  });
-
-  it('should not call createTakeoffHubConnection when isDevAddTakeoffSagaEnabled is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isDevAddTakeoffSagaEnabled$ = of(false);
-    stateService.selectedEstimateId$ = of('estimate112');
-    stateService.userId$ = of('userId1');
-
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    const createTakeoffHubConnectionSpy = spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(createTakeoffHubConnectionSpy).not.toHaveBeenCalled();
-    expect(component.isDevAddTakeoffSagaEnabled).toEqual(false);
   });
 
   [true, false].forEach((testcase) => {

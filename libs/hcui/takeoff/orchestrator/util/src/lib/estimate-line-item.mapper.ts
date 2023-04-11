@@ -4,6 +4,7 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 const mapToEstimateLineItem = (takeoff: ActiveTakeoff): Partial<EstimateLineItem> => {
   return {
+    id: takeoff.id,
     catalog: takeoff.catalog as any,
     catalogNumber: takeoff.catalogNumber,
     discountMultiplier: 1,
