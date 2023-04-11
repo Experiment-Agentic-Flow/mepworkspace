@@ -10,7 +10,7 @@ import {
   OrderEmailRequestModel,
   CreateOrderResponse,
   OrderStatusEnum,
-  OrderSummary,
+  OrderSummaryResponse,
   Paginated,
   OrderResponse,
   CivicAddress,
@@ -67,7 +67,7 @@ describe('OrdersEffects', () => {
     totalCost: 1,
     totalQuantity: 1,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
     id: 'id-2',
@@ -82,7 +82,7 @@ describe('OrdersEffects', () => {
     totalCost: 2,
     totalQuantity: 2,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
     items: [mockOrderSummary1, mockOrderSummary2],
@@ -91,7 +91,7 @@ describe('OrdersEffects', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 2
-  } as Paginated<OrderSummary>
+  } as Paginated<OrderSummaryResponse>
 
   const mockOrderLine = {
       bomLineId: 'bom-line-id-1',
