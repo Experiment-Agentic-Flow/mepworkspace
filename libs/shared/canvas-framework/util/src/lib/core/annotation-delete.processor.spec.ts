@@ -116,6 +116,14 @@ describe('AnnotationDeleteProcessor', () => {
 
       expect(annotationDeleteProcessor.deleteObjects).not.toHaveBeenCalled();
     });
+    it('should not delete the sticky note if the active object is in editing text mode', () => {
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
+        { groupType: 'stickyNote', isEditing: true }
+      ]);
+      annotationDeleteProcessor.deleteActiveObjects();
+
+      expect(annotationDeleteProcessor.deleteObjects).not.toHaveBeenCalled();
+    });
 
     it('should delete the polygon if the active object is a circle of a polygon', () => {
       const polygon = { type: 'polygon' };
