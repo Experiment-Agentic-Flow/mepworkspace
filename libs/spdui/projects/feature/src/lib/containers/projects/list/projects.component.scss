@@ -2,6 +2,14 @@
   height: 100%;
 }
 
+::ng-deep mep-spdui-projects {
+  height: 100%;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+}
+
 ::ng-deep .dx-datagrid-columns-separator-transparent.dx-datagrid-columns-separator,
 ::ng-deep .dx-datagrid-tracker.dx-state-invisible,
 ::ng-deep .settings-popover#userSettingsPopover,

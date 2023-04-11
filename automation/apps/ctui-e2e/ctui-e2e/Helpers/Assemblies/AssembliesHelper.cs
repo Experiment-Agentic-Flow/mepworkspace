@@ -1,43 +1,31 @@
-using ctui_e2e.Helpers.AssemblyBuilder;
 using ctui_e2e.Pages.Assemblies;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
-using System.Reflection;
-using System.Threading;
 using Xunit;
 
 namespace ctui_e2e.Helpers.Assemblies
 {
-  public class AssembliesHelper : BasePageModel
+  public class AssembliesHelper
   {
     private WebDriverManager _webDriverManager;
-    private WaitHelper _waitHelper;
-    private Spinners _spinner;
     private AssembliesPage _assembliesPage;
-    private AssemblyBuilderHelper _assemblyBuilderHelper;
+    private Spinners _spinner;
+    private WaitHelper _waitHelper;
 
-    public AssembliesHelper(WebDriverManager webDriverManager, Spinners spinner, AssembliesPage assembliesPage, AssemblyBuilderHelper assemblyBuilderHelper) : base(webDriverManager)
+    public AssembliesHelper(WebDriverManager webDriverManager, Spinners spinner)
     {
       _webDriverManager = webDriverManager;
-      _waitHelper = new WaitHelper(_webDriverManager);
+      _assembliesPage = new AssembliesPage (webDriverManager);
       _spinner = spinner;
-      _assembliesPage = assembliesPage;
-      _assemblyBuilderHelper = assemblyBuilderHelper;
+      _waitHelper = new WaitHelper(_webDriverManager);
     }
 
-    public string GetUrl()
+    public void AddAssembly(int index)
     {
-      return _webDriverManager.WebDriver.Url;
-    }
-
-    public void CreateAssembly(string assemblyName, string itemName)
-    {
-      AddAssembly(0);
-      _assemblyBuilderHelper.AddAssemblyName(assemblyName);
-      _assemblyBuilderHelper.AddItem(itemName);
-      _assemblyBuilderHelper.SaveAssembly();
-      _assemblyBuilderHelper.CloseAssembly();
+      _assembliesPage.SelectFolderByIndex(index);
+      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
+      _assembliesPage.ClickCreateAssembly();
     }
 
     public void AddFolder(string folderName)
@@ -50,57 +38,26 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.WaitUntilNoSelectedFolderCardIsVisible();
     }
 
-    public void CancelAddFolder(string folderName)
+    public void AssemblyIsPresent(string assemblyName)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      Assert.Equal(assemblyName, _assembliesPage.ReturnTextForAssemblyName());
+    }
+
+    public void CancelAddFolder(string folderName)
+    {
       _assembliesPage.ClickAddButton();
       _assembliesPage.InsertNameFolder(folderName);
       _assembliesPage.ClickCancelCreateFolder();
       _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
     }
 
-    public void FolderIsPresent(string folderName, int index)
+    public void CancelDeletingFolder()
     {
-      _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
-      Assert.Equal(folderName, _assembliesPage.ReturnTextForFolderName(index));
-    }
-
-    public void FolderIsNotPresent(string folderName, int index)
-    {
-      _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
-      Assert.NotEqual(folderName, _assembliesPage.ReturnTextForFolderName(index));
-    }
-
-    public void MoveAssemblyIntoAnotherFolder()
-    {
-      _assembliesPage.DragAndDropAssemblyIntoFolder();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
-    public void MoveFolderIntoAnotherFolder()
-    {
-      _assembliesPage.DragAndDropFolderIntoAnotherFolder();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
-    public void SelectFolder(int index)
-    {
-      _assembliesPage.SelectFolderByIndex(index);
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-    public void SelectAssembly(int index)
-    {
-      _assembliesPage.ClickFirstAssembly(index);
-    }
-
-    public void EditFolder(string folderNameEdited)
-    {
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.ClickEditButton();
-      _assembliesPage.ClearInput();
-      _assembliesPage.InsertNameFolder(folderNameEdited);
-      _assembliesPage.ClickCreateFolder();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _assembliesPage.ClickDeleteButton();
+      _assembliesPage.ClickCancelDeleteFolder();
+      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
     }
 
     public void CancelEditingFolder(string folderNameEdited)
@@ -110,14 +67,6 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.ClearInput();
       _assembliesPage.InsertNameFolder(folderNameEdited);
       _assembliesPage.ClickCancelCreateFolder();
-    }
-
-    public void DeleteFolder()
-    {
-      _assembliesPage.ClickDeleteButton();
-      _assembliesPage.ClickDeleteFolder();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.WaitUntilNoDataMessageIsVisible();
     }
 
     public void DeleteAllFolders()
@@ -134,31 +83,57 @@ namespace ctui_e2e.Helpers.Assemblies
         _waitHelper.PowerNap("large");
       }
     }
-
-    public void CancelDeletingFolder()
+    public void DeleteFolder()
     {
       _assembliesPage.ClickDeleteButton();
-      _assembliesPage.ClickCancelDeleteFolder();
-      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
+      _assembliesPage.ClickDeleteFolder();
+      _assembliesPage.WaitUntilNoDataMessageIsVisible();
     }
 
-    public void AddAssembly(int index)
-    {
-      _assembliesPage.SelectFolderByIndex(index);
-      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
-      _assembliesPage.ClickCreateAssembly();
-    }
-
-    public void AssemblyIsPresent(string assemblyName)
+    public void EditFolder(string folderNameEdited)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      Assert.Equal(assemblyName, _assembliesPage.ReturnTextForAssemblyName());
+      _assembliesPage.ClickEditButton();
+      _assembliesPage.ClearInput();
+      _assembliesPage.InsertNameFolder(folderNameEdited);
+      _assembliesPage.ClickCreateFolder();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void FolderIsPresent(string folderName, int index)
+    {
+      _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
+      Assert.Equal(folderName, _assembliesPage.ReturnTextForFolderName(index));
+    }
+
+    public void FolderIsNotPresent(string folderName, int index)
+    {
+      _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
+      Assert.NotEqual(folderName, _assembliesPage.ReturnTextForFolderName(index));
+    }
+
+    public string GetUrl()
+    {
+      return _webDriverManager.WebDriver.Url;
     }
 
     public void NoDataInFolderStructure(string noData)
     {
       Assert.Equal(noData, _assembliesPage.ReturnTextForNoDataMessage());
+    }
+
+    public void OpenAssembly()
+    {
+      _assembliesPage.DoubleClickAssemblyDescription();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void SelectFolder(int index)
+    {
+      _assembliesPage.SelectFolderByIndex(index);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
     }
   }
 }

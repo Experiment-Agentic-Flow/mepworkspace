@@ -58,13 +58,23 @@
 
     <div class="form-group">
       <label class="theme-input-label theme-input-required-asterisk">{{ t('pointSize') }}</label>
-      <input id="point-size-input" type="number" class="theme-input" formControlName="radius" placeholder="" min="1"
-        max="200" onkeydown="return event.keyCode !== 190" />
+      <input
+        id="point-size-input"
+        type="number"
+        class="theme-input"
+        formControlName="radius"
+        placeholder=""
+        min="1"
+        max="200"
+        onkeydown="return event.keyCode !== 190"
+      />
       <label class="theme-input-error-message" *ngIf="this.formControls.radius.errors?.required">
         {{ t('pointSizeRequired') }}
       </label>
-      <label class="theme-input-error-message"
-        *ngIf="this.formControls.radius.errors?.min || this.formControls.radius.errors?.max">
+      <label
+        class="theme-input-error-message"
+        *ngIf="this.formControls.radius.errors?.min || this.formControls.radius.errors?.max"
+      >
         {{ t('pointSizeValidation') }}
       </label>
     </div>
@@ -73,26 +83,17 @@
   <div class="properties-container" *ngIf="canApplyFontFamily$ | async">
     <div class="form-group">
       <label class="theme-input-label">{{ t('fontStyle') }}</label>
-      <dx-select-box 
-        [items]="fontFamilyList" 
-        formControlName="fontFamily">
-      </dx-select-box>
+      <dx-select-box [items]="fontFamilyList" formControlName="fontFamily"> </dx-select-box>
     </div>
   </div>
-  <div class="properties-container" *ngIf="(canApplyFontSize$ | async) || (canApplyFontWeight| async)">
+  <div class="properties-container" *ngIf="(canApplyFontSize$ | async) || (canApplyFontWeight | async)">
     <div class="form-group" *ngIf="canApplyFontSize$ | async">
       <label class="theme-input-label">{{ t('fontSize') }}</label>
-      <dx-select-box 
-        [items]="fontSizeList"  
-        formControlName="fontSize">
-      </dx-select-box>
+      <dx-select-box [items]="fontSizeList" formControlName="fontSize"> </dx-select-box>
     </div>
     <div class="form-group" *ngIf="canApplyFontWeight$ | async">
       <label class="theme-input-label">{{ t('fontWeight') }}</label>
-      <dx-select-box 
-        [items]="fontWeightList"  
-        formControlName="fontWeight"
-        displayExpr="label" valueExpr="value">
+      <dx-select-box [items]="fontWeightList" formControlName="fontWeight" displayExpr="label" valueExpr="value">
       </dx-select-box>
     </div>
   </div>
@@ -106,21 +107,34 @@
   <div class="properties-container" *ngIf="canApplyLinePattern$ | async">
     <div class="form-group">
       <label class="theme-input-label">{{ t('linePattern') }}</label>
-      <dx-select-box [items]="linePatterns" formControlName="linePattern" displayExpr="label" valueExpr="name">
+      <dx-select-box
+        [items]="linePatterns"
+        formControlName="linePattern"
+        displayExpr="label"
+        valueExpr="linePatternType"
+      >
       </dx-select-box>
     </div>
   </div>
   <div class="properties-container" *ngIf="canApplyStrokeWidth$ | async">
     <div class="form-group">
       <label class="theme-input-label theme-input-required-asterisk">{{ getWidthLabel$ | async }}</label>
-      <input type="number" class="theme-input" placeholder="" formControlName="strokeWidth" min="1" max="50"
-        onkeydown="return event.keyCode !== 190" />
+      <input
+        type="number"
+        class="theme-input"
+        placeholder=""
+        formControlName="strokeWidth"
+        min="1"
+        max="50"
+        onkeydown="return event.keyCode !== 190"
+      />
       <label class="theme-input-error-message" *ngIf="this.formControls.strokeWidth.errors?.required">
         {{ getStrokeWidthRequiredMessage$ | async }}
       </label>
-      <label class="theme-input-error-message"
-        *ngIf="(this.formControls.strokeWidth.errors?.min) || this.formControls.strokeWidth.errors?.max
-              ">
+      <label
+        class="theme-input-error-message"
+        *ngIf="this.formControls.strokeWidth.errors?.min || this.formControls.strokeWidth.errors?.max"
+      >
         {{ getStrokeWidthValidationMessage$ | async }}
       </label>
     </div>

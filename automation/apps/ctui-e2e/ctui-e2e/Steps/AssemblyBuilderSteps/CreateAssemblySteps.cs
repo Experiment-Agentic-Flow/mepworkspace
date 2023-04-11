@@ -3,7 +3,6 @@ using ctui_e2e.Helpers.AssemblyBuilder;
 using ctui_e2e.TestData.AssemblyBuilder;
 using MEP.automation.core;
 using Newtonsoft.Json;
-using System;
 using System.IO;
 using TechTalk.SpecFlow;
 
@@ -15,14 +14,16 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     private WebDriverManager _webDriverManager;
     private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssembliesHelper _assembliesHelper;
+    private AssemblyBuilderData _assemblyBuilderDataNames;
     AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
-    public string assemblyName = "AssemblyNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHH");
 
-    public CreateAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper)
+    public CreateAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper, AssemblyBuilderData assemblyBuilderDataNames)
     {
       _webDriverManager = webDriverManager;
       _assemblyBuilderHelper = assemblyBuilderHelper;
       _assembliesHelper = assembliesHelper;
+      _assemblyBuilderDataNames = assemblyBuilderDataNames;
+      
     }
 
     [Given(@"the estimator clicks on create assembly button")]
@@ -40,7 +41,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Given(@"the estimator enters a name for the assembly")]
     public void GivenTheEstimatorEntersANameForTheAssembly()
     {
-      _assemblyBuilderHelper.AddAssemblyName(assemblyName);
+      _assemblyBuilderHelper.AddAssemblyName(_assemblyBuilderDataNames.assemblyName);
     }
 
     [When(@"the estimator clicks on save button")]
@@ -58,8 +59,8 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Then(@"the assembly is saved successfully")]
     public void ThenTheAssemblyIsSavedSuccessfully()
     {
-      _assembliesHelper.AssemblyIsPresent(assemblyName);
-      _assembliesHelper.DeleteFolder();
+      _assembliesHelper.AssemblyIsPresent(_assemblyBuilderDataNames.assemblyName);
+      _assembliesHelper.DeleteAllFolders();
     }
   }
 }
