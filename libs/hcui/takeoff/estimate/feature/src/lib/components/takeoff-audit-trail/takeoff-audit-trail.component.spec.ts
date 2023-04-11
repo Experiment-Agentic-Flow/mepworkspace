@@ -29,15 +29,7 @@ describe('TakeoffAuditTrailComponent', () => {
     },
     get estimateWbsTrees$() {
       return of(<any>[]);
-    },
-    get isDevAddTakeoffSagaEnabled$() {
-      return EMPTY;
-    },
-    get userId$() {
-      return EMPTY;
-    },
-    createTakeoffHubConnection: () => {},
-    disconnectTakeoffHub: () => {}
+    }
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
@@ -452,75 +444,5 @@ describe('TakeoffAuditTrailComponent', () => {
     fixture.detectChanges();
 
     expect(selectedItemId).toHaveBeenCalledWith(eventMock);
-  });
-
-  it('should call createTakeoffHubConnection with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const selectedEstimateId = 'estimate112';
-    const userId = 'userId1';
-    spyOnProperty(stateService, 'isDevAddTakeoffSagaEnabled$').and.returnValue(of(true));
-    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(selectedEstimateId));
-    spyOnProperty(stateService, 'userId$').and.returnValue(of(userId));
-    const createTakeoffHubConnectionSpy = spyOn(stateService, 'createTakeoffHubConnection');
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
-    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledTimes(1);
-    expect(component.isDevAddTakeoffSagaEnabled).toEqual(true);
-  });
-
-  it('should not call createTakeoffHubConnection when isDevAddTakeoffSagaEnabled is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isDevAddTakeoffSagaEnabled$').and.returnValue(of(false));
-    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate112'));
-    spyOnProperty(stateService, 'userId$').and.returnValue(of('userId1'));
-    const createTakeoffHubConnectionSpy = spyOn(stateService, 'createTakeoffHubConnection');
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(createTakeoffHubConnectionSpy).not.toHaveBeenCalled();
-    expect(component.isDevAddTakeoffSagaEnabled).toEqual(false);
-  });
-
-  describe('onDestroy', () => {
-    it('should call disconnectTakeoffHub with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      const selectedEstimateId = 'estimate112';
-      const userId = 'userId1';
-      spyOnProperty(stateService, 'isDevAddTakeoffSagaEnabled$').and.returnValue(of(true));
-      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(selectedEstimateId));
-      spyOnProperty(stateService, 'userId$').and.returnValue(of(userId));
-      const disconnectTakeoffHubSpy = spyOn(stateService, 'disconnectTakeoffHub');
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.ngOnDestroy();
-
-      expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
-      expect(disconnectTakeoffHubSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not call disconnectTakeoffHub when isDevAddTakeoffSagaEnabled is false', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'isDevAddTakeoffSagaEnabled$').and.returnValue(of(false));
-      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate112'));
-      spyOnProperty(stateService, 'userId$').and.returnValue(of('userId1'));
-      const disconnectTakeoffHubSpy = spyOn(stateService, 'disconnectTakeoffHub');
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.ngOnDestroy();
-
-      expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
-    });
   });
 });

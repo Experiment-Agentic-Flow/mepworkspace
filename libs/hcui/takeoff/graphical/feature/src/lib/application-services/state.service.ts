@@ -32,4 +32,6 @@ export abstract class StateService {
   abstract updateSelectedLineItemQuantity(quantity: number);
   abstract updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number);
   abstract startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string });
+  abstract createTakeoffHubConnection(estimateId: string, userId: string);
+  abstract disconnectTakeoffHub(estimateId: string, userId: string);
 }
