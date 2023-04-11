@@ -15,7 +15,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { AdditionalFilter, ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { HttpClient } from '@angular/common/http';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { FilterManager } from './filter-manager';
 import { FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
@@ -240,7 +240,7 @@ describe('DetailsComponent', () => {
       },
     });
 
-    expect(component.resetEntityList).toHaveBeenCalledTimes(2);
+    expect(component.resetEntityList).toHaveBeenCalledTimes(3);
     expect(component.initializeFilters).toHaveBeenCalledTimes(2);
   });
 
@@ -382,7 +382,7 @@ describe('DetailsComponent', () => {
       component.viewCreationEmitter.complete();
       component.firstTimeEdit = false;
       component.filterProperties = DetailComponentMocks.mockedFilterProperties;
-      spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(data));
+      spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(of(data));
       const result = await component.loadCallback();
       expect(result).toEqual(expectedResult);
     });
@@ -404,7 +404,7 @@ describe('DetailsComponent', () => {
     component.firstTimeEdit = false;
     component.filterProperties = DetailComponentMocks.mockedFilterProperties;
     spyOn(component.viewCreationEmitter, 'toPromise').and.returnValue(Promise.resolve());
-    spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(data));
+    spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(of(data));
     const result = await component.loadCallback();
     expect(result).toEqual(expectedResult);
     expect(component.viewCreationEmitter.toPromise).toHaveBeenCalledTimes(1);
@@ -463,7 +463,7 @@ describe('DetailsComponent', () => {
       component.firstTimeEdit = true;
       component.editProduct = args.editEntity;
       component.filterProperties = DetailComponentMocks.mockedFilterProperties;
-      spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve(args.data));
+      spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(of(args.data));
       const result = await component.loadCallback();
       expect(result).toEqual(args.expectedResult);
     });
@@ -477,7 +477,7 @@ describe('DetailsComponent', () => {
 
   it('loadCallBack Get data error', async () => {
     component.viewCreationEmitter.complete();
-    spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.reject('error'));
+    spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(throwError('error'));
     spyOn((component as any).contentBrowserFacade, 'displayError');
     const result = await component.loadCallback();
     expect(result).toBeUndefined();
@@ -486,7 +486,7 @@ describe('DetailsComponent', () => {
 
   it('loadCallBack No data warning', async () => {
     component.viewCreationEmitter.complete();
-    spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(Promise.resolve({ data: [] }));
+    spyOn((component as any).dataService, 'getPaginatedDataByFilters').and.returnValue(of({ data: [] }));
     spyOn((component as any).contentBrowserFacade, 'displayWarning');
     const result = await component.loadCallback();
     expect(result.entitiesResulted).toEqual([]);

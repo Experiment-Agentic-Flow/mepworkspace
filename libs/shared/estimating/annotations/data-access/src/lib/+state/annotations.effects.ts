@@ -1,11 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CanvasCommand,
-  CanvasCommandRequest,
-  COMMAND,
-  linePatternMap,
-} from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
   AnnotationGroup,
@@ -13,32 +8,22 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { format } from 'date-fns';
 import cloneDeep from 'lodash/cloneDeep';
-import { combineLatest, EMPTY, of, throwError } from 'rxjs';
-import {
-  catchError,
-  concatMap,
-  delay,
-  filter,
-  map,
-  mergeMap,
-  retryWhen,
-  switchMap,
-  take,
-  withLatestFrom,
-} from 'rxjs/operators';
+import { combineLatest, EMPTY, of } from 'rxjs';
+import { catchError, concatMap, filter, map, mergeMap, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
-import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -531,7 +516,9 @@ export class AnnotationsEffects {
           opacity,
         } = selectedStyle;
 
-        const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
+        const baseStrokeDashArray = LinePatternProvider.getStrokeDashArrayFromLinePatternType(
+          selectedStyle.linePattern
+        );
         const commandArgs: AnnotationPropertiesToUpdate = {
           groupId: selectedAnnotation.id,
           strokeWidth,
@@ -553,42 +540,44 @@ export class AnnotationsEffects {
   );
 
   annotationJobStyleChanged$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(AnnotationActions.annotationJobStyleChanged),
-    withLatestFrom(this.stylesFacade.jobStyles$, this.annotationsFacade.selectedAnnotationGroup$),
-    concatMap(([action, styles, selectedAnnotation]) => {
-      const selectedStyle = styles.find((s) => s.id === action.selectedStyleId);
-      const {
-        lineColor: baseStroke,
-        fillColor: baseFill,
-        strokeWidth,
-        pointStyle: circleStyle,
-        pointColor: baseVertexStroke,
-        pointSize: radius,
-        pointText,
-        opacity,
-      } = selectedStyle;
+    this.actions$.pipe(
+      ofType(AnnotationActions.annotationJobStyleChanged),
+      withLatestFrom(this.stylesFacade.jobStyles$, this.annotationsFacade.selectedAnnotationGroup$),
+      concatMap(([action, styles, selectedAnnotation]) => {
+        const selectedStyle = styles.find((s) => s.id === action.selectedStyleId);
+        const {
+          lineColor: baseStroke,
+          fillColor: baseFill,
+          strokeWidth,
+          pointStyle: circleStyle,
+          pointColor: baseVertexStroke,
+          pointSize: radius,
+          pointText,
+          opacity,
+        } = selectedStyle;
 
-      const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
-      const commandArgs: AnnotationPropertiesToUpdate = {
-        groupId: selectedAnnotation.id,
-        strokeWidth,
-        baseVertexStroke,
-        baseFill,
-        baseStrokeDashArray,
-        baseStroke,
-        styleId: action.selectedStyleId,
-        circleStyle,
-        radius,
-        opacity,
-        pointText,
-        symbolPointId: selectedStyle.symbolPointId,
-      };
+        const baseStrokeDashArray = LinePatternProvider.getStrokeDashArrayFromLinePatternType(
+          selectedStyle.linePattern
+        );
+        const commandArgs: AnnotationPropertiesToUpdate = {
+          groupId: selectedAnnotation.id,
+          strokeWidth,
+          baseVertexStroke,
+          baseFill,
+          baseStrokeDashArray,
+          baseStroke,
+          styleId: action.selectedStyleId,
+          circleStyle,
+          radius,
+          opacity,
+          pointText,
+          symbolPointId: selectedStyle.symbolPointId,
+        };
 
-      return of(AnnotationActions.updateAnnotationProperties(commandArgs));
-    })
-  )
-);
+        return of(AnnotationActions.updateAnnotationProperties(commandArgs));
+      })
+    )
+  );
 
   annotationWorkspaceLabelChanged$ = createEffect(() =>
     this.actions$.pipe(

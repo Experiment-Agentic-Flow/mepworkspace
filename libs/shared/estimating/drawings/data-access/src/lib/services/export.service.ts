@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
+import { ExportProcessor } from '@hcworkspace/shared/canvas-framework/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { combineLatest, forkJoin, from, Observable, throwError } from 'rxjs';
+import { saveAs } from 'file-saver';
+import jsPDF from 'jspdf';
+import JSZip from 'jszip';
+import { Observable, combineLatest, forkJoin, from, throwError } from 'rxjs';
 import { catchError, map, switchMap, take } from 'rxjs/operators';
 import { DrawingsFacade } from '../+state/drawings.facade';
-import { ExportProcessor } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '../application-services/state.service';
-import { saveAs } from 'file-saver';
-import JSZip from 'jszip';
-import jsPDF from 'jspdf';
 
 export const libs = {
   JSZip,
@@ -53,9 +53,9 @@ export class ExportService {
     return this.exportDrawing(drawingIds[0]);
   }
 
-  exportDrawingWithAnnotations(drawingId: string, annotations: AnnotationGroup[]): Observable<any> {
+  exportDrawingWithAnnotations(drawingId: string, annotations: AnnotationGroup[]) {
     return this.getDrawing(drawingId).pipe(
-      map(drawing => {
+      switchMap((drawing) => {
         return from(
           (async () => {
             await this.processFile(drawing, annotations, undefined);
@@ -65,7 +65,7 @@ export class ExportService {
     );
   }
 
-  private exportDrawing(drawingId: string, zipFile: JSZip = undefined): Observable<any> {
+  private exportDrawing(drawingId: string, zipFile: JSZip = undefined) {
     return this.getDrawingWithAnnotations(drawingId).pipe(
       switchMap(({ drawing, annotations }) => {
         return from(
@@ -77,7 +77,7 @@ export class ExportService {
     );
   }
 
-  exportOverlay(overlay: DrawingOverlay): Observable<any> {
+  exportOverlay(overlay: DrawingOverlay) {
     return from(
       (async () => {
         await this.processOverlay(overlay);
@@ -87,14 +87,24 @@ export class ExportService {
 
   private async processFile(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
     const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
-    const doc = this.exportProcessor.exportCanvasToPdf(canvas);
+    const doc = this.exportCanvasToPdfAndDispose(canvas);
     this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
   }
 
   private async processOverlay(overlay: DrawingOverlay) {
     const canvas = await this.exportProcessor.createCanvasForOverlayExport(overlay);
-    const doc = this.exportProcessor.exportCanvasToPdf(canvas);
+    const doc = this.exportCanvasToPdfAndDispose(canvas);
     this.saveOrZipDoc(doc, `${overlay.name}.pdf`, undefined);
+  }
+
+  private exportCanvasToPdfAndDispose(canvas: fabric.Canvas) {
+    let doc: jsPDF;
+    try {
+      doc = this.exportProcessor.exportCanvasToPdf(canvas);
+    } finally {
+      canvas.dispose();
+    }
+    return doc;
   }
 
   private saveOrZipDoc(doc: jsPDF, fileName: string, zipFile: JSZip) {
@@ -118,7 +128,7 @@ export class ExportService {
     }
   }
 
-  private getDrawing(drawingId: string){
+  private getDrawing(drawingId: string) {
     return this.drawingsFacade.allDrawings$.pipe(
       take(1),
       map((drawings) => drawings.find((d) => d.id === drawingId) || null)
