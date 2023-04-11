@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderSummary, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import { OrderSummaryResponse, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../../application-services/state.service';
 
 @Component({
@@ -23,7 +23,7 @@ export class BomCellTemplateComponent {
     private stateService: StateService,
     private router: Router,) {}
 
-  public getProjectInfo(orderSummary: OrderSummary)
+  public getProjectInfo(orderSummary: OrderSummaryResponse)
   {
     let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
     let previousRoute = { route: route };
