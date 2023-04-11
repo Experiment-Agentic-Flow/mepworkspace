@@ -23,7 +23,6 @@ import { ForecastRequestModel } from "../../models/requests/forecast-request";
 import { ErrorService } from "../../services/error.service";
 import { ReportsService } from "../../services/reports.service";
 import { StateService } from "../../services/state.service";
-import { CommodityList } from "./temp-commodity-list";
 
 @Component({
     selector: 'app-forecast-selection',
@@ -118,10 +117,6 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
      * @memberof ForecastSelectionComponent
      */
     onScroll({ end }) {
-        if (this.loading || this.maxItems <= this.totalItems) {
-            return;
-        }
-
         if(end + 20 >= this.totalItems) {
             this.loadMore();
         }
