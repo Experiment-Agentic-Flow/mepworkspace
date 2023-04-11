@@ -96,6 +96,7 @@
   "startMapping": "Start Mapping",
   "confirmation": "Confirmation",
   "confirmDialogMessage": "You have selected 'Cancel', Please note, Your inputs will not be saved. Do you wish to exit without saving? Please Confirm!",
+  "exitScreenConfirmMessage": "You have selected to exit the screen, Please note, Your inputs will not be saved. Do you wish to exit without saving? Please Confirm!",
   "jobConfigurationReview":"Configuration Review",
   "reWork": "Re-Work",
   "approve": "Approve",
