@@ -1092,7 +1092,7 @@ describe('ConnectedLineTool', () => {
 
         const lastLine = {
           baseStroke: 'lastLine.baseStroke',
-          baseStrokeDashArray: 'lastLine.baseStrokeDashArray',
+          baseStrokeDashArray: [10,3],
           customDescription: 'last.customDescription',
           description: 'last.description',
           detailScaleMultiplier: 2.3,
@@ -1105,7 +1105,7 @@ describe('ConnectedLineTool', () => {
           opacity: 0.7,
           ordinal: 2,
           stroke: 'lastLine.baseStroke',
-          strokeDashArray: 'lastLine.baseStrokeDashArray',
+          strokeDashArray: [10,3],
           strokeWidth: 2,
           styleId: 'last.styleId',
           takeoffId: 'last.takeoffId',
@@ -1169,7 +1169,7 @@ describe('ConnectedLineTool', () => {
           isNew: true,
           additionOptions: {
             baseStroke: 'lastLine.baseStroke',
-            baseStrokeDashArray: 'lastLine.baseStrokeDashArray',
+            baseStrokeDashArray: [10,3],
             circleStyle: 'lastCircle.circleStyle',
             customDescription: 'last.customDescription',
             description: 'last.description',
@@ -1183,7 +1183,7 @@ describe('ConnectedLineTool', () => {
             opacity: 0.7,
             radius: 11,
             stroke: 'lastLine.baseStroke',
-            strokeDashArray: 'lastLine.baseStrokeDashArray',
+            strokeDashArray: [10,3],
             strokeWidth: 2,
             styleId: 'last.styleId',
             symbolPointId: 'lastCircle.symbolPointId',

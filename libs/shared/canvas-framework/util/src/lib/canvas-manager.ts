@@ -457,6 +457,8 @@ export class CanvasManager {
   }
 
   teardown() {
+    ActiveCanvas.disposeFilterBackend();
+
     this.activeCanvasService.toggleIsCanvasViewportSet(false);
     this.activeCanvasService.resetInitializedCanvasManager();
     this.loadedDrawingIdBehaviorSubject.next(null);
@@ -1939,6 +1941,7 @@ export class CanvasManager {
       ? ActiveCanvas.invertTransformMatrix(options.overlayMatrix)
       : options.overlayMatrix;
 
+    ActiveCanvas.backgroundCanvas.overlayImage?.dispose();
     // if setOverlayImageAsync rejects, then setOverlayImage rejects, and is the
     // responsibility of the caller to catch the error
     await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, { crossOrigin: 'anonymous' });
@@ -1958,7 +1961,8 @@ export class CanvasManager {
   }
 
   async removeOverlayImage() {
-    if (ActiveCanvas.backgroundCanvas) {
+    if (ActiveCanvas.backgroundCanvas?.overlayImage) {
+      ActiveCanvas.backgroundCanvas.overlayImage.dispose();
       ActiveCanvas.backgroundCanvas.overlayImage = null;
     }
     this.activeOverlayColorSubject$.next(null);

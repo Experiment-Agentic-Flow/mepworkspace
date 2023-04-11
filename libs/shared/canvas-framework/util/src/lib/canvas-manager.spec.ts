@@ -228,6 +228,7 @@ describe('CanvasManager', () => {
     spyOn(ActiveCanvas, 'applyOverlayImageOptions').and.returnValue(undefined);
     spyOn(ActiveCanvas, 'resetTransform');
     spyOn(ActiveCanvas, 'invertTransformMatrix');
+    spyOn(ActiveCanvas, 'disposeFilterBackend');
 
     spyOn(ActiveTool, 'changeProperties');
     spyOn(ActiveTool, 'setDefaultTool');
@@ -1324,6 +1325,7 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
+        dispose: jasmine.createSpy('overlayImage.dispose') as any,
       } as fabric.Image;
 
       canvasManager.init(initOptions);
@@ -1372,6 +1374,7 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
+        dispose: jasmine.createSpy('overlayImage.dispose') as any,
       } as fabric.Image;
 
       (ActiveCanvas.invertTransformMatrix as jasmine.Spy).and.callFake((m: TransformMatrix) => ({
@@ -1395,6 +1398,7 @@ describe('CanvasManager', () => {
         overlayColor: '#rd1234',
       });
 
+      expect(overlayImage.dispose).toHaveBeenCalledBefore(ActiveCanvas.setOverlayImageAsync);
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous' });
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
       expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
@@ -1429,6 +1433,7 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
+        dispose: jasmine.createSpy('overlayImage.dispose') as any,
       } as fabric.Image;
 
       canvasManager.init(initOptions);
@@ -1458,20 +1463,15 @@ describe('CanvasManager', () => {
 
   describe('removeOverlayImage', () => {
     it('should remove the overlay image from the background canvas and reset background manager observables', async () => {
-      const backgroundImage = {
+      const overlayImage = {
         left: 150,
         top: 75,
         width: 4032,
         height: 2880,
         originX: 'center',
         originY: 'center',
+        dispose: jasmine.createSpy('overlayImage.dispose') as any,
       } as fabric.Image;
-
-      const activeDrawing = <any>{
-        id: 'original_1234',
-        transformMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
-        rotation: 25,
-      };
 
       spyOn(canvasManager, 'loadDrawing').and.callFake(() => {
         return new Promise((resolve) => {
@@ -1479,13 +1479,14 @@ describe('CanvasManager', () => {
         });
       });
       spyOn(canvasManager, 'fitToViewport');
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       ActiveCanvas.zoom$ = of(5); // zoom > 1, should prefer pdf if overlay is off
-
       canvasManager.init(initOptions);
+
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
       await canvasManager.removeOverlayImage();
 
+      expect(overlayImage.dispose).toHaveBeenCalled();
       expect(ActiveCanvas.backgroundCanvas.overlayImage).toBeNull();
 
       const preferredRenderingMode = await canvasBackgroundManager.preferredRenderingMode$.pipe(take(1)).toPromise();
@@ -1599,6 +1600,12 @@ describe('CanvasManager', () => {
   });
 
   describe('tearDown()', () => {
+    it('should dispose of fabric filter backend', () => {
+      canvasManager.teardown();
+
+      expect(ActiveCanvas.disposeFilterBackend).toHaveBeenCalled();
+    });
+
     it('should unbind from document events', () => {
       canvasManager.teardown();
 
