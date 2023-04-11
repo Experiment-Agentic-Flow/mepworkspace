@@ -10,8 +10,18 @@
             "lineCount": "20",
             "totalCost": "$3463.75",
             "submittedOn": "2020-05-30T02:15:12.356Z",
+            "statusDate": "2013-04-30T02:15:12.356Z",
             "submittedBy": "Melisa Glundberg",
-            "status": "Approved"
+            "status": "Approved",
+            "contractorEmail":"innomindsdistr@tradeservice.com",
+            "priceColumnCode":"Price",
+            "contractorDetails": {
+              "contractorName":"Trade Service Distributor-1",
+              "createdBy":"Contractor PD",
+              "paymentTerms":"",
+              "billToAddress":"Main Str 3412, San Diego, CA 92103, USA",
+              "notes":"Test Note"
+            }
         },
         {
             "requestId": "SX 762",
@@ -23,8 +33,18 @@
             "lineCount": "21",
             "totalCost": "$3470.75",
             "submittedOn": "2021-05-30T02:15:12.356Z",
+            "statusDate": "2013-04-30T02:15:12.356Z",
             "submittedBy": "Glundberg",
-            "status": "Canceled"
+            "status": "Canceled",
+            "contractorEmail":"innomindsdistr@tradeservice.com",
+            "priceColumnCode":"Price",
+            "contractorDetails": {
+              "contractorName":"Trade Service Distributor-2",
+              "createdBy":"Contractor PD",
+              "paymentTerms":"",
+              "billToAddress":"Main Str 3412, San Diego, CA 92103, USA",
+              "notes":"Test Note"
+            }
         },
         {
             "requestId": "SX 763",
@@ -36,8 +56,18 @@
             "lineCount": "22",
             "totalCost": "$3475.75",
             "submittedOn": "2022-05-30T02:15:12.356Z",
+            "statusDate": "2013-04-30T02:15:12.356Z",
             "submittedBy": "Melisa",
-            "status": "Pending"
+            "status": "Pending",
+            "contractorEmail":"innomindsdistr@tradeservice.com",
+            "priceColumnCode":"Price",
+            "contractorDetails": {
+              "contractorName":"Trade Service Distributor-3",
+              "createdBy":"Contractor PD",
+              "paymentTerms":"",
+              "billToAddress":"Main Str 3412, San Diego, CA 92103, USA",
+              "notes":"Test Note"
+            }
         },
         {
             "requestId": "SX 764",
@@ -49,8 +79,18 @@
             "lineCount": "23",
             "totalCost": "$3480.75",
             "submittedOn": "2023-07-30T02:15:12.356Z",
+            "statusDate": "2013-04-30T02:15:12.356Z",
             "submittedBy": "Melisa berg",
-            "status": "Declined"
+            "status": "Declined",
+            "contractorEmail":"innomindsdistr@tradeservice.com",
+            "priceColumnCode":"Price",
+            "contractorDetails": {
+              "contractorName":"Trade Service Distributor-4",
+              "createdBy":"Contractor PD",
+              "paymentTerms":"",
+              "billToAddress":"Main Str 3412, San Diego, CA 92103, USA",
+              "notes":"Test Note"
+            }
         },
         {
             "requestId": "SX 765",
@@ -62,8 +102,18 @@
             "lineCount": "25",
             "totalCost": "$3485.75",
             "submittedOn": "2019-04-25T02:15:12.356Z",
+            "statusDate": "2013-04-30T02:15:12.356Z",
             "submittedBy": "Melisa Glundberg-1",
-            "status": "Approved"
+            "status": "Approved",
+            "contractorEmail":"innomindsdistr@tradeservice.com",
+            "priceColumnCode":"Price",
+            "contractorDetails": {
+              "contractorName":"Trade Service Distributor-5",
+              "createdBy":"Contractor PD",
+              "paymentTerms":"",
+              "billToAddress":"Main Str 3412, San Diego, CA 92103, USA",
+              "notes":"Test Note"
+            }
         },
         {
             "requestId": "SX 766",
@@ -75,8 +125,18 @@
             "lineCount": "30",
             "totalCost": "$3490.75",
             "submittedOn": "2018-04-05T02:15:12.356Z",
+            "statusDate": "2013-04-30T02:15:12.356Z",
             "submittedBy": "Melisa Glundberg-2",
-            "status": "Approved"
+            "status": "Approved",
+            "contractorEmail":"innomindsdistr@tradeservice.com",
+            "priceColumnCode":"Price",
+            "contractorDetails": {
+              "contractorName":"Trade Service Distributor-6",
+              "createdBy":"Contractor PD",
+              "paymentTerms":"",
+              "billToAddress":"Main Str 3412, San Diego, CA 92103, USA",
+              "notes":"Test Note"
+            }
         },
         {
             "requestId": "SX 772",
@@ -88,8 +148,18 @@
             "lineCount": "35",
             "totalCost": "$3495.75",
             "submittedOn": "2019-01-12T02:15:12.356Z",
+            "statusDate": "2013-04-30T02:15:12.356Z",
             "submittedBy": "lisa berg",
-            "status": "Declined"
+            "status": "Declined",
+            "contractorEmail":"innomindsdistr@tradeservice.com",
+            "priceColumnCode":"Price",
+            "contractorDetails": {
+              "contractorName":"Trade Service Distributor-7",
+              "createdBy":"Contractor PD",
+              "paymentTerms":"",
+              "billToAddress":"Main Str 3412, San Diego, CA 92103, USA",
+              "notes":"Test Note"
+            }
         },
         {
             "requestId": "SX 768",
@@ -101,8 +171,18 @@
             "lineCount": "40",
             "totalCost": "$3500.75",
             "submittedOn": "2012-03-06T02:15:12.356Z",
+            "statusDate": "2013-04-30T02:15:12.356Z",
             "submittedBy": "Melisa Glundberg-10",
-            "status": "Pending"
+            "status": "Pending",
+            "contractorEmail":"innomindsdistr@tradeservice.com",
+            "priceColumnCode":"Price",
+            "contractorDetails": {
+              "contractorName":"Trade Service Distributor-8",
+              "createdBy":"Contractor PD",
+              "paymentTerms":"",
+              "billToAddress":"Main Str 3412, San Diego, CA 92103, USA",
+              "notes":"Test Note"
+            }
         },
         {
             "requestId": "SX 769",
@@ -114,8 +194,18 @@
             "lineCount": "50",
             "totalCost": "$3505.75",
             "submittedOn": "2020-06-30T02:15:12.356Z",
+            "statusDate": "2013-04-30T02:15:12.356Z",
             "submittedBy": "Melisa Glundberg-9",
-            "status": "Approved"
+            "status": "Approved",
+            "contractorEmail":"innomindsdistr@tradeservice.com",
+            "priceColumnCode":"Price",
+            "contractorDetails": {
+              "contractorName":"Trade Service Distributor-9",
+              "createdBy":"Contractor PD",
+              "paymentTerms":"",
+              "billToAddress":"Main Str 3412, San Diego, CA 92103, USA",
+              "notes":"Test Note"
+            }
         },
         {
             "requestId": "SX 770",
@@ -127,8 +217,146 @@
             "lineCount": "60",
             "totalCost": "$3510.75",
             "submittedOn": "2023-05-13T02:15:12.356Z",
+            "statusDate": "2013-04-30T02:15:12.356Z",
             "submittedBy": "lisa Glundberg",
-            "status": "Canceled"
+            "status": "Canceled",
+            "contractorEmail":"innomindsdistr@tradeservice.com",
+            "priceColumnCode":"Price",
+            "contractorDetails": {
+              "contractorName":"Trade Service Distributor-10",
+              "createdBy":"Contractor PD",
+              "paymentTerms":"",
+              "billToAddress":"Main Str 3412, San Diego, CA 92103, USA",
+              "notes":"Test Note"
+            }
+        }
+    ],
+    "orderDetailsTableMockData":[
+        {
+            "manufacturer":"Ideal industries -1",
+            "catalogNumber":"30-651",
+            "upc":"30212121651",
+            "description":"Yel Wing Nut-1",
+            "requestQty":"10",
+            "requestUom":"M",
+            "requestPrice":"$100.79",
+            "responseQty":10,
+            "responseUom":"M",
+            "responsePrice":100.79,
+            "availableDate":"01/11/2023",
+            "distributorUpc":"12341"
+        },
+        {
+            "manufacturer":"Ideal industries -2",
+            "catalogNumber":"32-651",
+            "upc":"30212121652",
+            "description":"Yel Wing Nut-2",
+            "requestQty":"12",
+            "requestUom":"N",
+            "requestPrice":"$101.79",
+            "responseQty":11,
+            "responseUom":"N",
+            "responsePrice":102.79,
+            "availableDate":"01/12/2023",
+            "distributorUpc":"12342"
+        },
+        {
+            "manufacturer":"Ideal industries -3",
+            "catalogNumber":"30-653",
+            "upc":"30212121653",
+            "description":"Yel Wing Nut-3",
+            "requestQty":"13",
+            "requestUom":"O",
+            "requestPrice":"$103.79",
+            "responseQty":13,
+            "responseUom":"O",
+            "responsePrice":104.79,
+            "availableDate":"01/13/2023",
+            "distributorUpc":"12343"
+        },
+        {
+            "manufacturer":"Ideal industries -4",
+            "catalogNumber":"30-654",
+            "upc":"30212121654",
+            "description":"Yel Wing Nut-4",
+            "requestQty":"14",
+            "requestUom":"P",
+            "requestPrice":"$104.79",
+            "responseQty":14,
+            "responseUom":"P",
+            "responsePrice":104.79,
+            "availableDate":"01/14/2023",
+            "distributorUpc":"12344"
+        },
+        {
+            "manufacturer":"Ideal industries -5",
+            "catalogNumber":"30-655",
+            "upc":"30212121655",
+            "description":"Yel Wing Nut-5",
+            "requestQty":"15",
+            "requestUom":"Q",
+            "requestPrice":"$105.79",
+            "responseQty":15,
+            "responseUom":"Q",
+            "responsePrice":105.79,
+            "availableDate":"01/15/2023",
+            "distributorUpc":"12345"
+        },
+        {
+            "manufacturer":"Ideal industries -6",
+            "catalogNumber":"30-656",
+            "upc":"30212121656",
+            "description":"Yel Wing Nut-1",
+            "requestQty":"10",
+            "requestUom":"M",
+            "requestPrice":"$100.79",
+            "responseQty":10,
+            "responseUom":"M",
+            "responsePrice":100.79,
+            "availableDate":"01/16/2023",
+            "distributorUpc":"12346"
+        },
+        {
+            "manufacturer":"Ideal industries -7",
+            "catalogNumber":"32-657",
+            "upc":"30212121657",
+            "description":"Yel Wing Nut-2",
+            "requestQty":"12",
+            "requestUom":"N",
+            "requestPrice":"$101.79",
+            "responseQty":11,
+            "responseUom":"N",
+            "responsePrice":102.79,
+            "availableDate":"01/17/2023",
+            "distributorUpc":"12347"
+        },
+        {
+            "manufacturer":"Ideal industries -8",
+            "catalogNumber":"30-658",
+            "upc":"30212121658",
+            "description":"Yel Wing Nut-3",
+            "requestQty":"13",
+            "requestUom":"O",
+            "requestPrice":"$103.79",
+            "responseQty":13,
+            "responseUom":"O",
+            "responsePrice":104.79,
+            "availableDate":"01/18/2023",
+            "distributorUpc":"12348"
+        },
+        {
+            "manufacturer":"Ideal industries -1",
+            "catalogNumber":"30-651",
+            "upc":"30212121651",
+            "description":"Yel Wing Nut-1",
+            "requestQty":"10",
+            "requestUom":"M",
+            "requestPrice":"$100.79",
+            "responseQty":10,
+            "responseUom":"M",
+            "responsePrice":100.79,
+            "availableDate":"01/19/2023",
+            "distributorUpc":"12349"
         }
     ]
 }
