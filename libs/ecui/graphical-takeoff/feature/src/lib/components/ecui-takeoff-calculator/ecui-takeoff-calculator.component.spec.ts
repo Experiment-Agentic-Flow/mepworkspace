@@ -92,8 +92,18 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     spyOnAllFunctions(takeoffCalculatorService);
     multiWindowService = MockService(MultiWindowService);
     let estimate = new Estimate('1');
-    const message = { messageId: '1', sendTime: 1, senderId: '', event: 'estimateItemSelected',recipientId: '12', type: 0,data: {estimate}}
+    const message = { messageId: '1', sendTime: 1, senderId: '', event: 'estimateItemSelected', recipientId: '12', type: 0, data: { estimateId: estimate.id }}
     messageSpy = spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
+    const windows = [
+      {
+        heartbeat: 1652242443509,
+        id: 'h61y4r1zgorse',
+        name: '1',
+        self: false,
+        stalled: false,
+      },
+    ];
+    spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
 
     canvasManager = MockService(CanvasManager);
     //spyOnAllFunctions(canvasManager);
@@ -287,10 +297,12 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
     expect(component.parentTabId).toEqual('parent Id 1');
 
-    const message = { messageId: '1', sendTime: 1, senderId: '2', event: 'estimateItemSelected',recipientId: '12', type: 0, data: {estimate}}
+    const setParentTabIdSpy = spyOn(component, 'setParentTabId');
+
+    const message = { messageId: '1', sendTime: 1, senderId: '2', event: 'estimateItemSelected', recipientId: '12', type: 0, data: estimate }
     component.onEmptyEstimateItemSelected(message);
     expect(component.parentTabId).toEqual('2');
-
+    expect(setParentTabIdSpy).toHaveBeenCalledWith(estimate.id);
   })
 
   it("should show Add Item Popup, on clicking item picker",()=>{
