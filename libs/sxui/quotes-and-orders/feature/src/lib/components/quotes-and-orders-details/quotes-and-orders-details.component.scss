@@ -1,0 +1,293 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+//BreadCrumbs
+::ng-deep #QuoteAndOrderDetailsBreadcrumbs {
+    height: 49px;
+    padding: 12px 24px;
+    font-size: 16px;
+    background-color: $col-white;
+
+    .breadcrumb .breadcrumb-inactive {
+        color: #0063a3;
+        cursor: pointer;
+    }
+}
+
+//HeaderWrapper
+:host ::ng-deep #ordersAndQuoteDetailsHeaderWrapper {
+    padding: 24px 5px;
+    margin-top: 10px;
+    margin-bottom: 15px;
+    background-color: $col-white;
+
+    .dx-button {
+        margin-right: 10px;
+        font-weight: 500;
+    }
+
+    .dx-button-has-text .dx-button-content {
+        padding: 6px 18px;
+    }
+
+    .dx-button-normal {
+        background-color: $col-white;
+    }
+}
+
+.fx-flex-15 {
+    @include fx-flex-width(15%);
+}
+
+.fx-flex-20 {
+    @include fx-flex-width(20%);
+}
+
+.fx-flex-50 {
+    @include fx-flex-width(50%);
+}
+
+.fx-flex-80 {
+    @include fx-flex-width(80%);
+}
+
+.fx-flex-85 {
+    @include fx-flex-width(85%);
+}
+
+.margin-right-30 {
+    margin-right: 30px;
+}
+:host ::ng-deep .dx-drawer-content{
+    background-color: $col-white;
+}
+:host ::ng-deep .drawer-open .dx-drawer-panel-content {
+    width: 450px !important;
+    margin-left: 10px !important;
+    margin-right: 10px;
+    background-color: $col-white;
+
+}
+
+:host ::ng-deep .drawer-close .dx-drawer-panel-content {
+    width: 210px !important;
+    margin-left: 10px !important;
+    margin-right: 10px;
+    background-color: $col-white;
+
+}
+
+//DrawerContent
+:host ::ng-deep #ordersAndQuoteDetailsSideDrawer {
+    .side-drawer-template.dx-template-wrapper {
+        .details-header {
+            font-size: $font-size-18;
+            font-weight: $font-weight-semi-bold;
+            color: $col_gray_13;
+            font-family: $sans-serif;
+        }
+
+        .icon {
+            cursor: pointer;
+        }
+
+        .side-drawer-header {
+            padding: 22px 16px;
+            border-bottom: 1px solid #CBCDD6;
+        }
+    }
+
+}
+
+:host ::ng-deep #ordersAndQuoteDetailsDrawerContent {
+
+    .details-header {
+        font-size: $font-size-18;
+        font-weight: $font-weight-semi-bold;
+        color: $col_gray_13;
+        font-family: $sans-serif;
+    }
+
+    .content-wrapper {
+        margin-bottom: 18px;
+    }
+
+    .order-detail-label {
+        font-size: $font-size-12;
+        font-family: $sans-serif;
+        font-weight: $font-weight-semi-bold;
+        margin-bottom: 5px !important;
+    }
+
+    .order-detail-value {
+        font-size: $font-size-16;
+        font-weight: $font-weight-semi-bold;
+        font-family: $sans-serif;
+        word-break: break-all;
+    }
+
+    .order-details {
+        margin: 18px;
+        border-bottom: 1px solid #CBCDD6;
+    }
+
+    .contractor-details {
+        margin: 18px;
+
+        .contractor-details-header {
+            font-size: $font-size-18;
+            font-weight: $font-weight-semi-bold;
+            color: $col_gray_13;
+            font-family: $sans-serif;
+            padding-bottom: 12px;
+        }
+    }
+
+}
+
+
+//GridTable
+
+
+:host ::ng-deep #ordersDetailsListGrid {
+    .dx-datagrid-text-content {
+        font-family: $sans-serif;
+        font-style: normal !important;
+        font-size: $font-size-14;
+        font-weight: $font-weight-semi-bold;
+        line-height: 20px !important;
+        color: $col_gray_14 !important;
+    }
+
+    .header-row {
+        padding: 24px 32px;
+        background-color: #f1f1f6;
+    }
+
+    .list-count {
+        padding: 16px 24px;
+        background-color: $col-white;
+        font-family: $sans-serif;
+    }
+
+
+    .dx-header-row td {
+        background-color: $col_gray_12;
+    }
+
+    .dx-datagrid-text-content {
+        background-color: $col_gray_12;
+        color: #464b52;
+    }
+
+    .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+        text-align: left !important;
+    }
+
+    .dx-datagrid-text-content {
+        font-family: $sans-serif;
+        font-style: normal !important;
+        font-size: $font-size-14;
+        font-weight: $font-weight-semi-bold;
+        line-height: 20px !important;
+        color: $col_gray_14 !important;
+    }
+
+    .dx-datagrid .dx-datagrid-headers {
+        // border-bottom: none;
+        border-top: none;
+
+        tr:nth-child(1).dx-column-lines>td {
+            border-right: 1px solid $col_gray_11;
+        }
+
+        tr:nth-child(2).dx-column-lines {
+            border-top: 1px solid $col_gray_11;
+        }
+
+        tr:nth-child(2).dx-column-lines>td {
+            border-right: 1px solid $col_gray_11;
+        }
+
+        td {
+            font-family: $sans-serif !important;
+        }
+    }
+
+    .dx-datagrid-focus-overlay {
+        border: none;
+    }
+
+    // .dx-datagrid .dx-datagrid-total-footer {
+    //     .dx-datagrid-content {
+    //         padding: 0px;
+    //     }
+
+    //     td {
+    //         font-family: $sans-serif !important;
+
+    //         .column-total-items {
+    //             box-sizing: border-box;
+    //             border-right: 1px solid $col_gray_11;
+    //             padding: 7px 10px;
+    //         }
+    //     }
+
+    //     td>.dx-datagrid-summary-item {
+    //         background: $col-white;
+    //         font-family: 'Open Sans';
+    //         font-style: normal;
+    //         font-weight: 700;
+    //         font-size: 14px;
+    //     }
+    // }
+
+}
+
+:host ::ng-deep .dx-editor-cell .dx-texteditor .dx-texteditor-input {
+    border: 1px solid $col_gray_11;
+    text-align: left;
+}
+
+:host ::ng-deep #ordersAndQuoteDetailsTotalFooter {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: end;
+    margin-right: 100px;
+
+    .footer-total-wrapper {
+        display: flex;
+        width: fit-content;
+        border-bottom: 1px solid $col_gray_11;
+
+        .total-wrapper {
+            align-items: center;
+
+            .footer-total-lable {
+                font-size: $font-size-14;
+                font-family: $sans-serif;
+            }
+
+            .footer-total-value {
+                margin: 30px;
+                width: 100px !important;
+
+            }
+        }
+    }
+
+    .order-total-wrapper {
+        display: flex;
+        align-items: center;
+
+        .footer-total-lable {
+            font-size: $font-size-14;
+            font-family: $sans-serif;
+        }
+
+        .footer-total-value {
+            margin: 30px;
+            width: 100px !important;
+        }
+    }
+}
