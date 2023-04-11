@@ -210,6 +210,38 @@ describe('AnnotationObjectInfo', () => {
     );
   });
 
+  describe('supportsLock()', () => {
+    [
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.areaAnnotation },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.arrow },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.circle },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.highlighter },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.linkedView },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.rectangle },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.rectangleWorkspace },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.searchResults },
+      { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.stickyNote },
+
+      { expected: false, groupType: null },
+      { expected: false, groupType: undefined },
+      { expected: false, groupType: '' },
+    ].forEach((testCase) =>
+      it(`should return ${testCase.expected} for group type ${testCase.groupType}`, function () {
+        const testObject = { groupType: testCase.groupType };
+
+        const result = annotationObjectInfo.supportsLock(testObject);
+
+        expect(result).toBe(testCase.expected);
+      })
+    );
+  });
+
   describe('supportAddToRun()', () => {
     [
       { expected: true, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
