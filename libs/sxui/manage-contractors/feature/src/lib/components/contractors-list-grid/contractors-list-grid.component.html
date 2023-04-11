@@ -1,4 +1,8 @@
-<div id="manageContractorsHeaderPanel" class="fx-layout-row" *transloco="let t; read: 'manageContractors.contractorsListGrid'">
+<div
+  id="manageContractorsHeaderPanel"
+  class="fx-layout-row"
+  *transloco="let t; read: 'manageContractors.contractorsListGrid'"
+>
   <div class="fx-flex-80 fx-layout-align-start">
     <div class="header">{{ t('manageContractors') }}</div>
   </div>
@@ -30,12 +34,14 @@
       <div *ngIf="isDrawerOpen">
         <div class="side-drawer-header fx-layout-row">
           <div class="fx-flex-85 margin-right-13 fx-layout-align-start">
-            <span class="header">
+            <span id="relationshipDetailsHeader" class="header">
               {{ t('relationshipDetails') }}
             </span>
           </div>
           <div class="fx-flex-15 fx-layout-align-end">
-            <a class="close-icon" id="relationshipDetailsCloseIcon" (click)="isDrawerOpen = false"><img src="/assets/images/close.svg" /></a>
+            <a id="relationshipDetailsCloseIcon" class="close-icon" (click)="isDrawerOpen = false"
+              ><img src="/assets/images/close.svg"
+            /></a>
           </div>
         </div>
         <mep-sxui-contractors-relationship-details
@@ -76,58 +82,85 @@
               {{ contractorsDataSource.totalCount() }} {{ t(getTranslation(contractorsDataSource.totalCount())) }}
             </dxi-item>
           </dxo-toolbar>
-          <dxi-column caption="{{ t('supplier') }}">
+          <dxi-column name="groupHeaderSupplier" caption="{{ t('supplier') }}" headerCellTemplate="customGroupHeaderCellTemplate">
             <dxi-column
               dataField="branch"
               caption="{{ t('branch') }}"
               sortOrder="asc"
               filterType="exclude"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
             ></dxi-column>
             <dxi-column
               dataField="address"
               caption="{{ t('address') }}"
               filterType="exclude"
               [allowHeaderFiltering]="false"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
             ></dxi-column>
           </dxi-column>
-          <dxi-column caption="{{ t('contractor') }}">
+          <dxi-column name="groupHeaderContractor" caption="{{ t('contractor') }}" headerCellTemplate="customGroupHeaderCellTemplate">
             <dxi-column
               dataField="contractorName"
               caption="{{ t('contractorName') }}"
               filterType="exclude"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
             ></dxi-column>
             <dxi-column
               dataField="user"
               caption="{{ t('user') }}"
               filterType="exclude"
               [allowHeaderFiltering]="false"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
             ></dxi-column>
             <dxi-column
               dataField="companyAddress"
               caption="{{ t('companyAddress') }}"
               filterType="exclude"
               [allowHeaderFiltering]="false"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
             ></dxi-column>
           </dxi-column>
-          <dxi-column caption="{{ t('relationship') }}">
+          <dxi-column name="groupHeaderRelationship" caption="{{ t('relationship') }}" headerCellTemplate="customGroupHeaderCellTemplate">
             <dxi-column
               dataField="status"
               caption="{{ t('status') }}"
-              cellTemplate="statusTemplate"
               filterType="exclude"
+              cellTemplate="statusTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
             ></dxi-column>
             <dxi-column
               dataField="statusDate"
               caption="{{ t('statusDate') }}"
-              cellTemplate="statusDateTemplate"
               filterType="exclude"
               [allowHeaderFiltering]="false"
               [sortingMethod]="onSortingMethod"
+              cellTemplate="statusDateTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
             ></dxi-column>
-            <dxi-column dataField="priceColumn" caption="{{ t('priceColumn') }}" filterType="exclude"></dxi-column>
-            <dxi-column caption="{{ t('actions') }}" cellTemplate="actionsTemplate" [allowHeaderFiltering]="false">
+            <dxi-column
+              dataField="priceColumn"
+              caption="{{ t('priceColumn') }}"
+              filterType="exclude"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            ></dxi-column>
+            <dxi-column
+              dataField="actions"
+              caption="{{ t('actions') }}"
+              [allowHeaderFiltering]="false"
+              cellTemplate="actionsTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            >
             </dxi-column>
           </dxi-column>
+          <mep-contractor-custom-cell-template></mep-contractor-custom-cell-template>
+          <mep-contractor-group-header-custom-cell-template></mep-contractor-group-header-custom-cell-template>
+          <mep-contractor-header-custom-cell-template></mep-contractor-header-custom-cell-template>
           <mep-contractor-status-date-cell-template></mep-contractor-status-date-cell-template>
           <mep-contractor-status-cell-template></mep-contractor-status-cell-template>
           <mep-contractor-actions-cell-template></mep-contractor-actions-cell-template>

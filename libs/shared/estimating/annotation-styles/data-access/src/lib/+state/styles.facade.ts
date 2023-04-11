@@ -35,8 +35,12 @@ export class StylesFacade {
     this.store.dispatch(StylesActions.loadJobStyles({ jobId }));
   }
 
-  createStyle(style: Style) {
-    this.store.dispatch(StylesActions.createStyle({ style }));
+  createCompanyStyle(style: Style) {
+    this.store.dispatch(StylesActions.createCompanyStyle({ style }));
+  }
+
+  createJobStyle(style: Style) {
+    this.store.dispatch(StylesActions.createJobStyle({ style }));
   }
 
   createCompanyStyleForNewLayer(style: Style, layerId: string, layerName: string) {
@@ -67,11 +71,19 @@ export class StylesFacade {
     this.store.dispatch(StylesActions.clearJobStyles());
   }
 
-  editStyle(style: Style) {
-    this.store.dispatch(StylesActions.editStyle({ style }));
+  editCompanyStyle(style: Style) {
+    this.store.dispatch(StylesActions.editCompanyStyle({ style }));
   }
 
-  deleteStyle() {
-    this.store.dispatch(StylesActions.deleteStyle());
+  editJobStyle(style: Style) {
+    this.store.dispatch(StylesActions.editJobStyle({ style }));
+  }
+
+  deleteCompanyStyle() {
+    this.store.dispatch(StylesActions.deleteCompanyStyle());
+  }
+
+  deleteJobStyle() {
+    this.store.dispatch(StylesActions.deleteJobStyle());
   }
 }

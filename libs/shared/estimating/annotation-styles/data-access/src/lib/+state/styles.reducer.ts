@@ -117,28 +117,34 @@ const stylesReducer = createReducer(
     };
   }),
 
-  on(stylesActions.createStyle, (state) => {
+  on(stylesActions.createCompanyStyle, stylesActions.createJobStyle, (state) => {
     return {
       ...state,
       isStyleSaving: true,
     };
   }),
 
-  on(stylesActions.createStyleSuccess, (state, action) => {
+  on(stylesActions.createCompanyStyleSuccess, (state, action) => {
     action.style.opacity = transparencyToOpacity(action.style.transparency);
-    const isJobStylesActive = isJobStyle(action.style);
-    const isCompanyStylesActive = !isJobStylesActive;
-
     return {
       ...state,
-      companyStyles: isCompanyStylesActive ? [...state.companyStyles, action.style] : state.companyStyles,
-      jobStyles: isJobStylesActive ? [...state.jobStyles, action.style] : state.jobStyles,
+      companyStyles: [...state.companyStyles, action.style],
       popupVisible: false,
       isStyleSaving: false,
     };
   }),
 
-  on(stylesActions.createStyleError, (state) => {
+  on(stylesActions.createJobStyleSuccess, (state, action) => {
+    action.style.opacity = transparencyToOpacity(action.style.transparency);
+    return {
+      ...state,
+      jobStyles: [...state.jobStyles, action.style],
+      popupVisible: false,
+      isStyleSaving: false,
+    };
+  }),
+
+  on(stylesActions.createCompanyStyleError, stylesActions.createJobStyleError, (state) => {
     return {
       ...state,
       isStyleSaving: false,
@@ -208,27 +214,28 @@ const stylesReducer = createReducer(
     };
   }),
 
-  on(stylesActions.deleteStyleSuccess, (state, action) => {
-    const deletedStyleId = action.styleId;
-    const isDeletedCompanyStyle = !!state.companyStyles.find((style) => style.id === deletedStyleId);
-    const isDeletedJobStyle = !isDeletedCompanyStyle;
-
+  on(stylesActions.deleteCompanyStyleSuccess, (state, action) => {
     return {
       ...state,
-      companyStyles: isDeletedCompanyStyle
-        ? state.companyStyles.filter((style) => style.id !== deletedStyleId)
-        : state.companyStyles,
-      jobStyles: isDeletedJobStyle ? state.jobStyles.filter((style) => style.id !== deletedStyleId) : state.jobStyles,
+      companyStyles: state.companyStyles.filter((style) => style.id !== action.styleId),
       selectedStyleId: null,
     };
   }),
 
-  on(stylesActions.editStyle, (state) => ({
+  on(stylesActions.deleteJobStyleSuccess, (state, action) => {
+    return {
+      ...state,
+      jobStyles: state.jobStyles.filter((style) => style.id !== action.styleId),
+      selectedStyleId: null,
+    };
+  }),
+
+  on(stylesActions.editCompanyStyle, stylesActions.editJobStyle, (state) => ({
     ...state,
     isStyleSaving: true,
   })),
 
-  on(stylesActions.editStyleSuccess, (state, action) => {
+  on(stylesActions.editCompanyStyleSuccess, (state, action) => {
     const targetStyleIndex = state.companyStyles.findIndex((x) => x.id === action.style.id);
     const style = state.companyStyles[targetStyleIndex];
     const updatedStyle = {
@@ -248,7 +255,27 @@ const stylesReducer = createReducer(
     };
   }),
 
-  on(stylesActions.editStyleError, (state) => ({
+  on(stylesActions.editJobStyleSuccess, (state, action) => {
+    const targetStyleIndex = state.jobStyles.findIndex((x) => x.id === action.style.id);
+    const style = state.jobStyles[targetStyleIndex];
+    const updatedStyle = {
+      ...style,
+      ...action.style,
+    };
+    updatedStyle.opacity = transparencyToOpacity(updatedStyle.transparency);
+
+    const stylesList = [...state.jobStyles];
+    stylesList[targetStyleIndex] = updatedStyle;
+
+    return {
+      ...state,
+      jobStyles: stylesList,
+      popupVisible: false,
+      isStyleSaving: false,
+    };
+  }),
+
+  on(stylesActions.editCompanyStyleError, stylesActions.editJobStyleSuccess, (state) => ({
     ...state,
     isStyleSaving: false,
   }))

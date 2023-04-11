@@ -52,6 +52,7 @@ export class LicenseFacade {
   );
   featureLinkUnlinkAnnotation$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LinkUnlinkAnnotation));
   featureDevDiffLevelsStyles$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_DEV_DiffLevelsStyles));
+  featureDeleteTakeoffSaga$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_DeleteTakeoff_Saga));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) { }
 

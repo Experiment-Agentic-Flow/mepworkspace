@@ -17,6 +17,6 @@
   "resultFilters": {
     "componentName": "Abmessung",
     "manufacturerName": "Hersteller",
-    "productClass": "Elementtyp"
+    "productType": "Elementtyp"
   }
 }
