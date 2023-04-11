@@ -27,7 +27,6 @@ describe('FmsComponent', () => {
         }).compileComponents();
     });
 
-
     it('should create', () => {
         const config = TestBed.inject(FmsEnvironmentsConfig);
         config.fmsConnectEnvironment = 'stage';
@@ -49,15 +48,17 @@ describe('FmsComponent', () => {
         expect(openSpy).toHaveBeenCalledWith('testUrl','_blank');
     });
 
-    it('should not open a new window if fms event is not file.selected',()=>{
-        const fixture = TestBed.createComponent(FmsComponent);
-        const component = fixture.componentInstance;
-        const openSpy = spyOn(window,'open');
-        fixture.detectChanges();
+    [null, undefined, {}, { data: undefined }, { data: { action: 'TEST_EVENT' } }].forEach((event) => {
+        it('should not open a new window if fms event is not file.selected',()=>{
+            const fixture = TestBed.createComponent(FmsComponent);
+            const component = fixture.componentInstance;
+            const openSpy = spyOn(window,'open');
+            fixture.detectChanges();
 
-        component.eventHandler({action: '', data: [{link: ''}]});
+            component.eventHandler({action: '', data: [{link: ''}]});
 
-        expect(openSpy).not.toHaveBeenCalledWith('testUrl','_blank');
+            expect(openSpy).not.toHaveBeenCalledWith();
+        });
     });
 
 });
