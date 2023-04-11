@@ -261,7 +261,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
       this.estimate = value.data;
       this.parentTabId = value.senderId;
 
-      if (this.estimateHasChildWindow(value.data?.id)) {
+      if (this.estimateHasChildWindow(this.estimate?.id)) {
         this.setParentTabId(this.estimate?.id);
       }
     }
