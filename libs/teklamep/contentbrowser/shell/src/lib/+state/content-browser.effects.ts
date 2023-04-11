@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { combineLatest, forkJoin, Observable, of } from 'rxjs';
+import { forkJoin, Observable, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
@@ -239,7 +239,7 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.loadPreselectedProductTypeForDirectRouting),
       switchMap((action) => {
-        return combineLatest([
+        return forkJoin([
           this.contentDataService.getDisciplinesByProductType(action.productType),
           this.contentDataService.getComponentGroupsByProductType(action.productType),
         ]).pipe(
