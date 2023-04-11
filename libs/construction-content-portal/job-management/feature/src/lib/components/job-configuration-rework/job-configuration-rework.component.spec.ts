@@ -10,10 +10,12 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { JobConfigurationReworkComponent } from './job-configuration-rework.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
+import { custom } from 'devextreme/ui/dialog';
 
 describe('JobConfigurationReworkComponent', () => {
   let component: JobConfigurationReworkComponent;
   let fixture: ComponentFixture<JobConfigurationReworkComponent>;
+  let confirmDialog = custom;
 
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
@@ -92,5 +94,59 @@ describe('JobConfigurationReworkComponent', () => {
     spyOn(component, 'onAddNewPropertyDialogClose').and.callThrough();
     component.onAddNewPropertyDialogClose();
     expect(component.onAddNewPropertyDialogClose).toHaveBeenCalled();
+  });
+
+  describe('canDeactivate Confirmation', () => {
+    it('should close popup with confrimation Yes', () => {
+      const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
+        return {
+          show: () => {
+            return Promise.resolve(true);
+          },
+        };
+      }));
+      fixture.detectChanges();
+      component.canDeactivate();
+
+      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(dialogButtons[0].onClick(null)).toBeFalsy();
+      expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-delete-button' });
+      expect(dialogButtons[1].onClick(null)).toBeTruthy();
+
+      const showFunc = {
+        show: (): Promise<boolean> => {
+          return Promise.resolve(true);
+        },
+      };
+      confirmSpy.and.returnValue(showFunc);
+      expect(component.canDeactivate).toBeTruthy();
+    });
+
+    it('should close popup with confrimation No', () => {
+      const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
+        return {
+          show: () => {
+            return Promise.resolve(false);
+          },
+        };
+      }));
+      fixture.detectChanges();
+      component.canDeactivate();
+
+      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(dialogButtons[0].onClick(null)).toBeFalsy();
+      expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-delete-button' });
+      expect(dialogButtons[1].onClick(null)).toBeTruthy();
+
+      const showFunc = {
+        show: (): Promise<boolean> => {
+          return Promise.resolve(false);
+        },
+      };
+      confirmSpy.and.returnValue(showFunc);
+      expect(component.canDeactivate).toBeTruthy();
+    });
   });
 });
