@@ -127,61 +127,59 @@
       </div>
     </div>
 
-    <div *ngIf="enableSelectionOutlineFeature$ | async">
-      <h3 class="selection-outline-header">{{ t('selectionOutlineSettings.selectionOutline') }}</h3>
-      <div class="form-group">
-        <label>{{ t('selectionOutlineSettings.showOutline') }}</label>
-        <mep-toggle-button
-          id="showOutlineToggle"
-          class="toggle-button"
-          [value]="canvasSettingsViewModel.showOutline"
-          (valueChanged)="setIsShowOutlineToggled($event)"
+    <h3 class="selection-outline-header">{{ t('selectionOutlineSettings.selectionOutline') }}</h3>
+    <div class="form-group">
+      <label>{{ t('selectionOutlineSettings.showOutline') }}</label>
+      <mep-toggle-button
+        id="showOutlineToggle"
+        class="toggle-button"
+        [value]="canvasSettingsViewModel.showOutline"
+        (valueChanged)="setIsShowOutlineToggled($event)"
+      >
+      </mep-toggle-button>
+      <div class="margin-top">
+        <label>{{ t('selectionOutlineSettings.outlineColor') }}</label>
+        <input
+          type="text"
+          class="colorPicker color-picker-box color-picker-text"
+          formControlName="outlineColor"
+          readonly
+          [colorPicker]="canvasSettingsForm.get('outlineColor').value"
+          [cpPresetColors]="presetColors"
+          [value]="canvasSettingsForm.get('outlineColor').value"
+          (colorPickerChange)="canvasSettingsForm.get('outlineColor').setValue($event)"
+          [style.background]="canvasSettingsForm.get('outlineColor').value"
+          cpPosition="top-right"
+          [cpDisabled]="!canvasSettingsViewModel.showOutline"
+        />
+      </div>
+      <div class="margin-top">
+        <label>{{ t('selectionOutlineSettings.strokeWidth') }}</label>
+        <input
+          type="number"
+          class="form-control stroke-width theme-input"
+          formControlName="strokeWidth"
+          placeholder="{{ t('selectionOutlineSettings.strokeWidthPlaceholderText') }}"
+          min="1"
+          max="50"
+          [ngClass]="{ 'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.get('strokeWidth').errors }"
+          [attr.disabled]="!canvasSettingsViewModel.showOutline ? '' : null"
+        />
+        <div
+          *ngIf="!canvasSettingsForm.pristine && canvasSettingsForm.get('strokeWidth').errors"
+          class="invalid-feedback"
         >
-        </mep-toggle-button>
-        <div class="margin-top">
-          <label>{{ t('selectionOutlineSettings.outlineColor') }}</label>
-          <input
-            type="text"
-            class="colorPicker color-picker-box color-picker-text"
-            formControlName="outlineColor"
-            readonly
-            [colorPicker]="canvasSettingsForm.get('outlineColor').value"
-            [cpPresetColors]="presetColors"
-            [value]="canvasSettingsForm.get('outlineColor').value"
-            (colorPickerChange)="canvasSettingsForm.get('outlineColor').setValue($event)"
-            [style.background]="canvasSettingsForm.get('outlineColor').value"
-            cpPosition="top-right"
-            [cpDisabled]="!canvasSettingsViewModel.showOutline"
-          />
-        </div>
-        <div class="margin-top">
-          <label>{{ t('selectionOutlineSettings.strokeWidth') }}</label>
-          <input
-            type="number"
-            class="form-control stroke-width theme-input"
-            formControlName="strokeWidth"
-            placeholder="{{ t('selectionOutlineSettings.strokeWidthPlaceholderText') }}"
-            min="1"
-            max="50"
-            [ngClass]="{ 'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.get('strokeWidth').errors }"
-            [attr.disabled]="!canvasSettingsViewModel.showOutline ? '' : null"
-          />
+          <div *ngIf="canvasSettingsForm.get('strokeWidth').errors.required">
+            {{ t('selectionOutlineSettings.strokeWidthRequired') }}
+          </div>
           <div
-            *ngIf="!canvasSettingsForm.pristine && canvasSettingsForm.get('strokeWidth').errors"
-            class="invalid-feedback"
+            *ngIf="
+              canvasSettingsForm.get('strokeWidth').errors.pattern ||
+              canvasSettingsForm.get('strokeWidth').errors.min ||
+              canvasSettingsForm.get('strokeWidth').errors.max
+            "
           >
-            <div *ngIf="canvasSettingsForm.get('strokeWidth').errors.required">
-              {{ t('selectionOutlineSettings.strokeWidthRequired') }}
-            </div>
-            <div
-              *ngIf="
-                canvasSettingsForm.get('strokeWidth').errors.pattern ||
-                canvasSettingsForm.get('strokeWidth').errors.min ||
-                canvasSettingsForm.get('strokeWidth').errors.max
-              "
-            >
-              {{ t('selectionOutlineSettings.strokeWidthValidation') }}
-            </div>
+            {{ t('selectionOutlineSettings.strokeWidthValidation') }}
           </div>
         </div>
       </div>
