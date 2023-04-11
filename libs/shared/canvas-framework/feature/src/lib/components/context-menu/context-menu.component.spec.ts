@@ -530,11 +530,11 @@ describe('ContextMenuComponent', () => {
             [true, false].forEach((selectable) => {
               it(`should show ${locked ? 'Lock' : 'Unlock'} if the annotation is ${
                 selectable ? '' : 'not'
-              } selectable, ${locked ? 'locked' : 'unlocked'} and can toogle workspace`, () => {
+              } selectable, ${locked ? 'locked' : 'unlocked'} and can toggle lock`, () => {
                 selectedObject.selectable = selectable;
                 selectedObject.locked = locked;
 
-                (contextProcessor.canToggleLockWorkspace as any).and.returnValue(true);
+                (contextProcessor.canToggleLock as any).and.returnValue(true);
 
                 component.onShowing(e);
 
@@ -545,11 +545,7 @@ describe('ContextMenuComponent', () => {
 
                 item.callback();
 
-                expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(
-                  selectedObject,
-                  selectable ? 'back' : 'front'
-                );
-                expect(canvasManager.toggleAnnotationLock).toHaveBeenCalledWith(selectedObject);
+                expect(canvasManager.toggleLockAndSaveGroup).toHaveBeenCalledWith(selectedObject);
               });
             });
           });
