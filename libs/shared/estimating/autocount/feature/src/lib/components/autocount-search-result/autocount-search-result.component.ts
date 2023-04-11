@@ -1,4 +1,5 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
@@ -13,7 +14,7 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
+import { Observable, Subject, of } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
@@ -38,6 +39,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   isAnyMatchSelected = false;
   allResultsSelected = false;
   selectedAutoCountStyleId: string;
+  selectedAutoCountLayer: LayerNode;
   searchResult: SearchResult;
   currentSearchConfidence = 1;
   currentConfidence = 1;
@@ -51,6 +53,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     private mepDialogService: MepDialogService,
     private searchResultService: SearchResultService,
     private stylesFacade: StylesFacade,
+    private layersFacade: LayersFacade,
     private translocoService: TranslocoService
   ) {
     this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
@@ -95,6 +98,10 @@ export class AutoCountSearchResultComponent implements OnDestroy {
         if (!initialized) {
           this.stylesFacade.activeStyleId$.pipe(take(1)).subscribe((value) => {
             this.selectedAutoCountStyleId = value;
+          });
+
+          this.layersFacade.activeLayer$.pipe(take(1)).subscribe((layer) => {
+            this.selectedAutoCountLayer = layer;
           });
 
           this.initializeSelectedMatches();
@@ -196,39 +203,51 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   }
 
   onDrawAndContinueSearchResults() {
-    this.drawSelectedMatches();
+    this.drawSelectedMatches().subscribe();
   }
 
   onDrawAndCloseSearchResults() {
-    if (this.drawSelectedMatches()) {
-      this.close.emit();
-    }
+    this.drawSelectedMatches().subscribe((success) => {
+      if (success) this.close.emit();
+    });
   }
 
-  private drawSelectedMatches(): boolean {
+  private drawSelectedMatches(): Observable<boolean> {
     const selectedMatches = this.filteredMatches.filter((match) => match.selected);
     if (!Array.isArray(selectedMatches) || !selectedMatches.length) {
-      return false;
+      return of(false);
     }
+    return this.getActiveStyle(this.selectedAutoCountStyleId).pipe(
+      take(1),
+      map((style) => {
+        const resultsToDraw: ResultsToDraw = {
+          searchId: this.searchResult.searchId,
+          matches: selectedMatches,
+          style: style,
+          layer: this.selectedAutoCountLayer,
+        };
+        this.drawAutoCountResults.emit(resultsToDraw);
 
-    const resultsToDraw: ResultsToDraw = {
-      searchId: this.searchResult.searchId,
-      matches: selectedMatches,
-      style: this.getActiveStyle(this.selectedAutoCountStyleId),
-    };
-    this.drawAutoCountResults.emit(resultsToDraw);
+        // optimistically remove the selected matches from the UI
+        this.filteredMatches = this.filteredMatches.filter((match) => !match.selected);
 
-    // optimistically remove the selected matches from the UI
-    this.filteredMatches = this.filteredMatches.filter((match) => !match.selected);
-
-    // we make sure that the results are deselected after drawing
-    this.selectAll(false);
-
-    return true;
+        // we make sure that the results are deselected after drawing
+        this.selectAll(false);
+        return true;
+      })
+    );
   }
 
   onSelectedAutoCountStyleChanged(styleId: string) {
     this.selectedAutoCountStyleId = styleId;
+  }
+
+  onSelectedAutoCountLayerChanged(layer: LayerNode) {
+    this.selectedAutoCountLayer = layer;
+
+    if (layer.metadata?.styleReferenceId) {
+      this.selectedAutoCountStyleId = layer.metadata.styleReferenceId;
+    }
   }
 
   onDefineSecondarySearchArea(match: Match) {
@@ -269,13 +288,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     this.editSearch.emit();
   }
 
-  private getActiveStyle(activeStyleId: string): Style {
-    let selectedStyle: Style;
-
-    this.stylesFacade.companyStyles$
-      .pipe(map((styles) => styles.find((style) => style.id === activeStyleId)))
-      .subscribe((value) => (selectedStyle = value));
-
-    return selectedStyle;
+  private getActiveStyle(activeStyleId: string): Observable<Style> {
+    return this.stylesFacade.companyStyles$.pipe(map((styles) => styles.find((style) => style.id === activeStyleId)));
   }
 }
