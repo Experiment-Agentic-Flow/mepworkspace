@@ -23,7 +23,25 @@ export class QuotesAndOrdersListGridComponent {
     });
   }
 
-  onRowDoubleClick() {
-    this.router.navigate(['/quotesAndOrders/details']);
+  onRowDoubleClick(event) {
+    console.log(event)
+    const breadCrumbs = [
+      {
+        name: 'Quotes & Orders',
+        path: '/quotesAndOrders',
+      },
+      {
+        name: `${event.data.requestType} ${event.data.requestId}`,
+        path: '',
+      },
+    ]
+    localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+    localStorage.setItem('detailsObj', JSON.stringify(event.data))
+    this.router.navigate(['/quotesAndOrders/details'], {
+      state: {
+        breadCrumbs: breadCrumbs,
+        data:event.data
+      },
+    });
   }
 }
