@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  AnnotationObjectInfo,
   AnnotationObjectStyler,
   AnnotationsConstants,
   ObjectUtils,
@@ -26,6 +27,7 @@ import Selector from './selector';
 import Utilities from './utilities';
 
 describe('Utilities', () => {
+  let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
   let decoration: Decoration;
   let connection: Connection;
@@ -33,6 +35,9 @@ describe('Utilities', () => {
   let stateService: StateService;
 
   beforeEach(() => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
 
@@ -342,7 +347,11 @@ describe('Utilities', () => {
 
   describe('setObjectSelectionBehavior()', () => {
     it(`should set behavior for circle`, () => {
-      const object = { type: 'circle', set: jasmine.createSpy('object.set') } as any;
+      const object = {
+        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+        type: 'circle',
+        set: jasmine.createSpy('object.set'),
+      } as any;
 
       utilities.setObjectSelectionBehavior(object);
 
@@ -412,7 +421,7 @@ describe('Utilities', () => {
         }),
       } as any;
       stateService.canvasSettings$ = of({ showOutline: true, outlineColor: 'red', strokeWidth: 3 } as CanvasSettings);
-      utilities = new Utilities(annotationObjectStyler, connection, decoration, stateService);
+      utilities = new Utilities(annotationObjectInfo, annotationObjectStyler, connection, decoration, stateService);
 
       utilities.setObjectSelectionBehavior(object);
 
@@ -429,7 +438,7 @@ describe('Utilities', () => {
         }),
       } as any;
       stateService.canvasSettings$ = of(null);
-      utilities = new Utilities(annotationObjectStyler, connection, decoration, stateService);
+      utilities = new Utilities(annotationObjectInfo, annotationObjectStyler, connection, decoration, stateService);
 
       utilities.setObjectSelectionBehavior(object);
 
@@ -451,7 +460,7 @@ describe('Utilities', () => {
         strokeWidth: 4,
       } as CanvasSettings);
       const yellowCode = 'rgba(255, 190, 0, 0.8)';
-      utilities = new Utilities(annotationObjectStyler, connection, decoration, stateService);
+      utilities = new Utilities(annotationObjectInfo, annotationObjectStyler, connection, decoration, stateService);
 
       utilities.setObjectSelectionBehavior(object);
 
