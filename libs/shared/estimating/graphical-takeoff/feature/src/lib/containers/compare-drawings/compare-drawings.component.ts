@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, CANVAS_CALLBACK_NAME, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_CALLBACK_NAME, COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -10,20 +10,20 @@ import {
   ManualAlignStep,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { defaultDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
-import { combineLatest, Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { filter, skip, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 
 @Component({
-  selector: 'mep-compare-drawings-base',
-  templateUrl: './compare-drawings-base.component.html',
-  styleUrls: ['./compare-drawings-base.component.scss'],
+  selector: 'mep-compare-drawings',
+  templateUrl: './compare-drawings.component.html',
+  styleUrls: ['./compare-drawings.component.scss'],
 })
-export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
+export class CompareDrawingsComponent implements OnInit, OnDestroy {
   @ViewChild('saveOverlayModal') modal: DxPopupComponent;
 
   @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
@@ -128,9 +128,9 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     let message = null;
 
     if (success) {
-      message = this.translocoService.translate('sharedAnnotations.drawingCompare.completeMsg');
+      message = this.translocoService.translate(`sharedAnnotations.drawingCompare.completeMsg`);
     } else if (success === false) {
-      message = this.translocoService.translate('sharedAnnotations.drawingCompare.failedMsg');
+      message = this.translocoService.translate(`sharedAnnotations.drawingCompare.failedMsg`);
     }
 
     this.deactivateDrawingCompare.emit({ success, message });
@@ -152,7 +152,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
     //Append _OLD to original drawing name
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
     const originalDrawingNewName = `${originalDrawing.name}_${this.translocoService.translate(
-      'sharedAnnotations.drawingCompare.old'
+      `sharedAnnotations.drawingCompare.old`
     )}`;
 
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
@@ -166,8 +166,7 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
       else {
         this.copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName);
       }
-    }
-    else{
+    } else {
       this.deactivateDrawingCompareMode(false);
     }
   }
@@ -206,14 +205,15 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
           ...defaultDialogOptions,
           dialogWidth: '400px',
           message: `${this.translocoService.translate(
-            'sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1'
+            `sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1`
           )} "${revisedDrawing.name}" ${this.translocoService.translate(
-              'sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2')}`,
+            `sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2`
+          )}`,
           primaryButtonText: this.translocoService.translate(
-            'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton'
+            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton`
           ),
           secondaryButtonText: this.translocoService.translate(
-            'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton'
+            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton`
           ),
         });
         confirmDialog.afterClosed$.subscribe((confirmed) => {
@@ -276,10 +276,10 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
 
   onSaveOverlay() {
     this.modalParameters = {
-      title: this.translocoService.translate('sharedAnnotations.drawingCompare.saveOverlay'),
-      label: this.translocoService.translate('sharedAnnotations.drawingCompare.name'),
-      cancel: this.translocoService.translate('sharedAnnotations.drawingCompare.cancelButton'),
-      submit: this.translocoService.translate('sharedAnnotations.drawingCompare.saveButton'),
+      title: this.translocoService.translate(`sharedAnnotations.drawingCompare.saveOverlay`),
+      label: this.translocoService.translate(`sharedAnnotations.drawingCompare.name`),
+      cancel: this.translocoService.translate(`sharedAnnotations.drawingCompare.cancelButton`),
+      submit: this.translocoService.translate(`sharedAnnotations.drawingCompare.saveButton`),
       submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
@@ -311,14 +311,15 @@ export class CompareDrawingsBaseComponent implements OnInit, OnDestroy {
         this.modal.instance.hide();
         const confirmDialog = this.dialogService.customDialog({
           ...defaultDialogOptions,
-          message: this.translocoService.translate('sharedAnnotations.drawingCompare.deleteExistingOverlayMessage'),
+          message: this.translocoService.translate(`sharedAnnotations.drawingCompare.deleteExistingOverlayMessage`),
           primaryButtonText: this.translocoService.translate(
-            'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton'
+            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton`
           ),
           secondaryButtonText: this.translocoService.translate(
-            'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton'
+            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton`
           ),
         });
+
         confirmDialog.afterClosed$.subscribe((confirmed) => {
           if (confirmed) {
             this.stateService.replaceDrawingOverlay(newOverlay);

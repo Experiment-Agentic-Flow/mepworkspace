@@ -1,7 +1,7 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   OrderStatusEnum,
-  OrderSummary,
+  OrderSummaryResponse,
   Paginated,
   ProjectInfo,
   OrderResponse,
@@ -18,7 +18,7 @@ export const ORDERS_FEATURE_KEY = 'orders';
 export interface OrdersState {
   orderIds: string[];
   order: OrderResponse;
-  orderSummaries: Paginated<OrderSummary>;
+  orderSummaries: Paginated<OrderSummaryResponse>;
   orderLines: Paginated<OrderLineResponse>;
   ordersBreadcrumbs: Breadcrumb[];
   projectInfo: ProjectInfo;
