@@ -312,14 +312,16 @@ describe('OrderDeliveryDetails', () => {
     expect(component.order).toEqual(mockOrder);
   });
 
-  it('should set isSyncSubmitted to true when submitSyncRequest was called', () => {
+  it('should called the validateERPFields function when submitSyncRequest was called', () => {
     const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
     const component = fixture.componentInstance;
     component.order = mockOrder;
 
     fixture.detectChanges();
+    const result = spyOn(component, 'validateERPFields').and.callThrough();
+
     component.submitSyncRequest();
 
-    expect(component.isSyncSubmitted).toEqual(true);
+    expect(result).toHaveBeenCalled();
   });
 });
