@@ -95,7 +95,10 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
         this.showItemPicker = false;
         this.keepAnnotationSelected = false;
         this.parentTabId = value.senderId;
-        localStorage.setItem(value.data?.estimateId + "-parentTabId", this.parentTabId);
+
+        if (this.estimateHasChildWindow(value.data?.estimateId)) {
+          this.setParentTabId(value.data?.estimateId);
+        }
       }
       if (value.event === "emptyItemSelected") {
         this.keepAnnotationSelected = false;
@@ -257,7 +260,10 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     if (value) {
       this.estimate = value.data;
       this.parentTabId = value.senderId;
-      localStorage.setItem(this.estimate?.id + "-parentTabId", this.parentTabId);
+
+      if (this.estimateHasChildWindow(value.data?.id)) {
+        this.setParentTabId(this.estimate?.id);
+      }
     }
     else {
       // TODO: Fix - you canot just pass around a whole estimate as JSON!
@@ -284,5 +290,14 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     const annotationGroupId = event;
     this.canvasManager.selectObjectsByGroupId(annotationGroupId, true);
     this.stateService.setSelectedAnnotations(annotationGroupId, []); //Is annotationIds required here?
+  }
+
+  estimateHasChildWindow(estimateId: string): boolean {
+    let childWindow = this.multiWindowService.getKnownWindows().find((window) => window.name === estimateId);
+    return !!childWindow;
+  }
+  
+  setParentTabId(estimateId: string) {
+    localStorage.setItem(estimateId + '-parentTabId', this.parentTabId);
   }
 }
