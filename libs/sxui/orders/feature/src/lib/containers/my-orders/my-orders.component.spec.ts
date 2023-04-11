@@ -1,4 +1,4 @@
-import { OrderStatusEnum, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -64,7 +64,7 @@ describe('MyOrdersComponent', () => {
         totalCost: 1,
         totalQuantity: 1,
         status: OrderStatusEnum.Draft
-      } as OrderSummary;
+      } as OrderSummaryResponse;
 
       const mockOrderSummary2 = {
         id: 'id-2',
@@ -79,7 +79,7 @@ describe('MyOrdersComponent', () => {
         totalCost: 2,
         totalQuantity: 2,
         status: OrderStatusEnum.Draft
-      } as OrderSummary;
+      } as OrderSummaryResponse;
 
       const mockOrderSummaries1 = {
         items: [mockOrderSummary1, mockOrderSummary2],
@@ -88,7 +88,7 @@ describe('MyOrdersComponent', () => {
         totalItems: 2,
         pageNumber: 1,
         pageSize: 2
-      } as Paginated<OrderSummary>
+      } as Paginated<OrderSummaryResponse>
 
       const mockOrderSummaries2 = {
         items: [mockOrderSummary1],
@@ -97,11 +97,11 @@ describe('MyOrdersComponent', () => {
         totalItems: 1,
         pageNumber: 2,
         pageSize: 2
-      } as Paginated<OrderSummary>
+      } as Paginated<OrderSummaryResponse>
 
       const mockOrderSummaries3 = {
         items: [mockOrderSummary1, mockOrderSummary2, mockOrderSummary1],
-      } as Paginated<OrderSummary>
+      } as Paginated<OrderSummaryResponse>
 
       const ordersFcade = TestBed.inject(OrdersFacade);
       const orderService = TestBed.inject(OrderService);

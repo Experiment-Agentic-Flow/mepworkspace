@@ -7,7 +7,6 @@
 
 .attribute-value {
   background-color: $col_white;
-
   &-header {
     margin: 10px;
     .filter-btn {
@@ -20,6 +19,9 @@
         height: 35px;
         width: 160px;
       }
+    }
+    .dx-button {
+      font-weight: 600;
     }
   }
 
@@ -60,5 +62,16 @@
   .breadcrumb .breadcrumb-inactive {
     color: $col_blue_light_1;
     cursor: pointer;
+  }
+}
+
+::ng-deep #attributeFilter{
+  .dx-button-content {
+    font-size: 14px;
+    font-weight: 600;
+    background-color: $col-white;
+  }
+  .dx-button-mode-outlined .dx-icon {
+    color: $col_neutral_gray_6;
   }
 }

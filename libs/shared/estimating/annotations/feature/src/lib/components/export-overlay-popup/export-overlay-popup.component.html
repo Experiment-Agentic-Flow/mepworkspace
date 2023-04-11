@@ -1,4 +1,4 @@
-
+<div [mepSpinner]="exportInProgress" mepSpinnerSize="medium">
   <dx-popup
     #exportOverlayDialog
     [height]="'464px'"
@@ -32,10 +32,11 @@
           id="exportOverlayButton"
           class="theme-button-primary --small"
           (click)="exportOverlay()"
-          [disabled]="selectedOverlays.size < 1"
+          [disabled]="selectedOverlays.size < 1 || exportInProgress"
         >
           {{ d('exportButton') }}
         </button>
       </div>
     </div>
   </dx-popup>
+</div>
