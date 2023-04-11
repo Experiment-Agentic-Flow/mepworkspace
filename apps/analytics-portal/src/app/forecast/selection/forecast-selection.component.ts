@@ -143,8 +143,6 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
             this.currentPage = x.pageNumber;
             this.maxPage = x.totalPages;
 
-            console.log(this.maxItems, this.maxPage);
-
             if (this.itemList.length > 0) {
                 this.itemList = [...this.itemList, ...x.items];
             }
