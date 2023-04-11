@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { SupplyComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply/supply.component';
+import { SupplyComponent } from '@hcworkspace/electricaldomain/supply/feature';
 
 export const appRoutes: Route[] = [
     {
