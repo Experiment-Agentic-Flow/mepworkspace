@@ -1,9 +1,9 @@
 .t-button {
   font-size: 14px;
   font-weight: 600;
-  height: 40px;
-  line-height: 40px;
-  padding: 0 16px;
+  height: 32px;
+  line-height: 16px;
+  padding: 0 16px 0 16px;
   border: none;
   border-radius: 2px;
 
@@ -49,11 +49,5 @@
     &:focus {
       background-color: #cfe1ee;
     }
-  }
-
-  &.--small {
-    font-size: 12px;
-    height: 32px;
-    line-height: 32px;
   }
 }

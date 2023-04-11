@@ -1,24 +1,24 @@
 .content-sizing-limit {
-    min-width: 820px;
-    max-width: 820px;
-    padding-top: 24px!important;
-    margin-bottom: 95px;
+  min-width: 820px;
+  max-width: 820px;
+  padding-top: 24px !important;
+  margin-bottom: 95px;
 }
 
-button.theme-button-secondary.--small {
-    width: 100%;
-    padding: 0px;
+button.theme-button-secondary {
+  width: 100%;
+  padding: 0px;
 }
 
 .center-content {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .breakmaster-container {
-    height: calc(100% - 57px);
-    margin: 0 -15px;
+  height: calc(100% - 57px);
+  margin: 0 -15px;
 }
 
 .V2-breakdown-container {
@@ -26,54 +26,54 @@ button.theme-button-secondary.--small {
 }
 
 .closeout-footer {
-    width: 100%;
-    display: flex;
-    justify-content: flex-end;
-    padding: 0 24px;
-    border-top: 1px solid #DADADC;
-    box-shadow: 0 1px 0 0 #E2E2E7;
-    height: 72px;
-    margin: 0 -15px;
-    position: absolute;
-    bottom: 0;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 24px;
+  border-top: 1px solid #dadadc;
+  box-shadow: 0 1px 0 0 #e2e2e7;
+  height: 72px;
+  margin: 0 -15px;
+  position: absolute;
+  bottom: 0;
 }
 
 .closeout-footer > div {
-    text-align: right;
+  text-align: right;
 }
 
 .closeout-footer-hours,
 .closeout-footer-labor {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .closeout-footer-title {
-    font-size: 10px;
-	color: #1B1A26;
+  font-size: 10px;
+  color: #1b1a26;
 }
 
 .closeout-footer-value {
-    font-size: 18px;
-    font-weight: 600;
-    color: #1B1A26;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1b1a26;
 }
 
 .closeout-footer-labor {
-    margin-left: 24px;
+  margin-left: 24px;
 }
 
 .labor-section-complete {
-    border-top:3px solid #00437B;
+  border-top: 3px solid #00437b;
 }
 
 .labor-section-incomplete {
-    border-top:3px solid rgba(0,67,123,0.3);
+  border-top: 3px solid rgba(0, 67, 123, 0.3);
 }
 
 .bottom-margin-footer {
-    margin-bottom: 72px;
+  margin-bottom: 72px;
 }
 
 #btnBackToLabor.ticons-chevron_left {
