@@ -105,7 +105,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     this.orderDeliveryForm = this.formBuilder.group({
       country: [null, [Validators.required, Validators.maxLength(128)]],
       addressLine1: [null, [Validators.required, Validators.maxLength(55)]],
-      addressLine2: [null, [Validators.required, Validators.maxLength(55)]],
+      addressLine2: [null, [Validators.maxLength(55)]],
       city: [null, [Validators.required, Validators.minLength(2), Validators.maxLength(30)]],
       state: [null, [Validators.required]],
       postalCode: [null, [Validators.required, Validators.minLength(5), Validators.maxLength(15)]],
@@ -134,7 +134,21 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
         postalCode: this.postalCodeControl.value
       } as CivicAddress;
 
-      this.deliveryDetailsChanged.emit(this.order);
+      if(this.isShippingForm) {
+        if(this.isEmailToSupplierCheck || this.shippingFormHasValues) {
+          let isShippingFormValid = this.orderDeliveryForm.status === "DISABLED" || this.orderDeliveryForm.status !== "INVALID";
+          sessionStorage.setItem('isShippingFormValid', JSON.stringify(isShippingFormValid));
+        } else {
+          sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
+        }
+      }
+
+      let isBillingFormValid = this.orderDeliveryForm.status !== "INVALID";
+      sessionStorage.setItem('isBillingFormValid', JSON.stringify(isBillingFormValid));
+
+      let areFormsValid = JSON.parse(sessionStorage.getItem('isShippingFormValid')) && JSON.parse(sessionStorage.getItem('isBillingFormValid'));
+
+      this.deliveryDetailsChanged.emit({updatedOrder: this.order, areFormsValid: areFormsValid});
     });
   }
 
@@ -155,6 +169,8 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     if(this.isEmailToSupplierEvent) {
       this.isEmailToSupplierEvent.subscribe((event) => {
         this.isEmailToSupplierCheck = event;
+        this.addressLine2Control.addValidators([Validators.required]);
+        this.addressLine2Control.updateValueAndValidity();
       });
     }
   }
@@ -198,6 +214,6 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   }
 
   private submittedValidation() {
-    return this.order.isDigital || !this.isDraft || this.isEmailToSupplierCheck;
+    return this.order?.isDigital || !this.isDraft || this.isEmailToSupplierCheck;
   }
 }

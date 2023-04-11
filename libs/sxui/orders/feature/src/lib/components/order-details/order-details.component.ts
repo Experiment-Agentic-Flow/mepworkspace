@@ -75,6 +75,7 @@ export class OrderDetailsComponent implements OnInit {
   isSyncSubmitted = false;
   isSendToERPEnabled$: Observable<boolean>;
   isDigitalOrdersEnabled$: Observable<boolean>;
+  areOrderDeliveryFormsValid: boolean;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -102,6 +103,12 @@ export class OrderDetailsComponent implements OnInit {
   submit() {
     this.isSendSubmitted = true;
     this.validate();
+
+    let isOrderDetailFormValid = this.contactEmailsControl.valid;
+
+    if(!isOrderDetailFormValid || !this.areOrderDeliveryFormsValid) {
+      this.changeTab(this.areOrderDeliveryFormsValid, isOrderDetailFormValid);
+    }
   }
 
   ngOnInit(): void {
@@ -170,27 +177,27 @@ export class OrderDetailsComponent implements OnInit {
     this.validateERPFields();
     this.orderDeliveryDetailsComponent.submitSyncRequest();
 
-    let isOrderDeliveryFormValid = this.orderDeliveryDetailsComponent.orderDeliveryForm?.valid;
     let isOrderDetailFormValid = this.erpJobCodeControl.valid && this.glCodeControl.valid && this.vendorCodeControl.valid;
 
-    if(!isOrderDetailFormValid || !isOrderDeliveryFormValid) {
-      this.changeTab(isOrderDeliveryFormValid, isOrderDetailFormValid);
+    if(!isOrderDetailFormValid || !this.areOrderDeliveryFormsValid) {
+      this.changeTab(this.areOrderDeliveryFormsValid, isOrderDetailFormValid);
     }
 
-    this.syncOrderValidationChnaged.emit(isOrderDetailFormValid && isOrderDeliveryFormValid);
+    this.syncOrderValidationChnaged.emit(isOrderDetailFormValid && this.areOrderDeliveryFormsValid);
     this.enableERPValidation = false;
   }
 
-  onOrderDeliveryDetailsChanged(updatedOrder: OrderResponse) {
+  onOrderDeliveryDetailsChanged(event: any) {
     if(this.sameAddressIsCheck) {
-      this.order.billing = this.order.delivery = updatedOrder.billing;
+      this.order.billing = this.order.delivery = event.updatedOrder.billing;
     } else {
       this.order = {
-        billing: updatedOrder.billing,
-        delivery: updatedOrder.delivery
+        billing: event.updatedOrder.billing,
+        delivery: event.updatedOrder.delivery
       } as OrderResponse;
     }
 
+    this.areOrderDeliveryFormsValid = event.areFormsValid;
     this.ordersFacade.orderDetailsChanged(this.order);
   }
 
