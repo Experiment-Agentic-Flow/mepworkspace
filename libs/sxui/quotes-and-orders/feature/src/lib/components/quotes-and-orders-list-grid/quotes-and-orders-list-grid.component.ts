@@ -24,7 +24,6 @@ export class QuotesAndOrdersListGridComponent {
   }
 
   onRowDoubleClick(event) {
-    console.log(event)
     const breadCrumbs = [
       {
         name: 'Quotes & Orders',

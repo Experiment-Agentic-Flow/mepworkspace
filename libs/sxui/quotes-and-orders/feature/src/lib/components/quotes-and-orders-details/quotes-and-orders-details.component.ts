@@ -5,6 +5,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import mockData from '../../assets/json/mockdata.json'
+import { QuoteAndOrder } from '@hcworkspace/sxui/quotes-and-orders/model';
 
 @Component({
   selector: 'mep-quotes-and-orders-details',
@@ -16,12 +17,11 @@ export class QuotesAndOrdersDetailsComponent implements OnInit {
   ordersDetailsListDataSource: DataSource;
   ordersDetailsList: any[] = mockData.orderDetailsTableMockData;
   breadcrumbList: Breadcrumb[] = [];
-  isDrawerOpen: Boolean;
-  detailsObj: any;
+  isDrawerOpen: Boolean = false;
+  detailsObj: QuoteAndOrder;
+  basePath: string = '/assets/images/';
 
   ngOnInit(): void {
-    this.isDrawerOpen = true;
-    console.log(this.detailsObj);
   }
 
   constructor(private router: Router, private translocoService: TranslocoService) {
@@ -44,7 +44,8 @@ export class QuotesAndOrdersDetailsComponent implements OnInit {
       this.detailsObj=JSON.parse(localStorage.getItem('detailsObj'));
     }
   }
-  getDrawerTitle() {
+
+  getDetailsViewTitle() {
     const requestType: string=this.detailsObj.requestType;
     if (requestType === 'Order') {
       return this.translocoService?.translate(`quotesAndOrders.quotesAndOrdersListGrid.orderDetails`);
@@ -52,7 +53,20 @@ export class QuotesAndOrdersDetailsComponent implements OnInit {
       return this.translocoService?.translate(`quotesAndOrders.quotesAndOrdersListGrid.quoteDetails`);
     }
   }
-  NavigateBack() {
+
+  NavigateToQuotesAndOrdersGrid() {
     this.router.navigate(['/quotesAndOrders']);
+  } 
+
+  getDetailsDrawerImg() {
+    if (this.isDrawerOpen) {
+      return this.basePath + 'drawer-close.svg';
+    } else {
+      return this.basePath + 'drawer-open.svg';
+    }
+  }
+
+  onDetailsDrawerIconClick() {
+    this.isDrawerOpen = !this.isDrawerOpen
   }
 }

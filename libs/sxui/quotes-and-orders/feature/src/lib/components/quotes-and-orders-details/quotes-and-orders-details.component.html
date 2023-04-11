@@ -2,39 +2,42 @@
   <div id="QuoteAndOrderDetailsBreadcrumbs" *ngIf="breadcrumbList?.length">
     <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
   </div>
-
   <div class="fx-layout-row" id="ordersAndQuoteDetailsHeaderWrapper">
     <div class="fx-flex-80 fx-layout-align-start">
-      <dx-button id="backButton" icon="back" class="header" stylingMode="text" type="normal" height="32px" text="{{ t('back') }}"
-        (onClick)="NavigateBack()"></dx-button>
-    </div>
-    <div class="fx-flex-20 fx-layout-align-end">
-      <dx-button id="respondButton" stylingMode="contained" text="{{t('respond')}}" type="default" height="32px">
-      </dx-button>
-      <dx-button id="declineButton" stylingMode="contained" text="{{t('decline')}}" type="default" height="32px">
-      </dx-button>
-      <dx-button id="respondWithChangesButton" stylingMode="contained" text="{{t('respondWithChanges')}}" type="default" height="32px">
-      </dx-button>
-      <dx-button id="confirmAllPricesButton" stylingMode="contained" text="{{t('confirmAllPrices')}}" type="default" height="32px">
-      </dx-button>
+      <dx-button
+        id="backButton"
+        icon="back"
+        class="header"
+        stylingMode="text"
+        type="normal"
+        height="32px"
+        text="{{ t('back') }}"
+        (onClick)="NavigateToQuotesAndOrdersGrid()"
+      ></dx-button>
     </div>
   </div>
 
-
-  <dx-drawer openedStateMode="shrink" position="left" revealMode="slide" template="template" [(opened)]="isDrawerOpen"
-    [closeOnOutsideClick]="false" id="ordersAndQuoteDetailsSideDrawer" [ngClass]="isDrawerOpen ? 'drawer-open':'drawer-close'">
+  <dx-drawer
+    openedStateMode="shrink"
+    position="left"
+    revealMode="slide"
+    template="template"
+    [(opened)]="isDrawerOpen"
+    [closeOnOutsideClick]="false"
+    id="ordersAndQuoteDetailsSideDrawer"
+    [ngClass]="isDrawerOpen ? 'drawer-open' : 'drawer-close'"
+  >
     <div *dxTemplate="let data of 'template'" class="side-drawer-template">
       <div id="ordersAndQuoteDetailsDrawerHeader" class="side-drawer-header fx-layout-row">
         <div class="fx-flex-85 margin-right-13 fx-layout-align-start">
           <span id="ordersAndQuoteDetailsDrawerHeaderTitle" class="details-header">
-            {{getDrawerTitle()}}
+            {{ getDetailsViewTitle() }}
           </span>
         </div>
-        <div class="fx-flex-15 fx-layout-align-end" *ngIf="!isDrawerOpen">
-          <a class="icon" (click)="isDrawerOpen = true"><img id="detailsDrawerOpen" src="/assets/images/drawer-cose.svg" /></a>
-        </div>
-        <div class="fx-flex-15 fx-layout-align-end" *ngIf="isDrawerOpen">
-          <a class="icon" (click)="isDrawerOpen = false"><img id="detailsDrawerClose" src="/assets/images/drawer-cose.svg" /></a>
+        <div class="fx-flex-15 fx-layout-align-end">
+          <a id="detailsDrawerIconDiv" class="icon" (click)="onDetailsDrawerIconClick()"
+            ><img id="detailsDrawerIcon" [src]="getDetailsDrawerImg()"
+          /></a>
         </div>
       </div>
       <div *ngIf="isDrawerOpen" id="ordersAndQuoteDetailsDrawerContent">
@@ -42,106 +45,128 @@
           <div class="fx-layout-row">
             <div class="fx-flex-50 fx-layout-align-start margin-right-30">
               <div class="content-wrapper">
-                <label id="detailsTypeLabel" class="order-detail-label">{{t('type')}}</label>
-                <div id="detailsTypeValue" class="order-detail-value">{{detailsObj.requestType}} {{detailsObj.requestId}}</div>
+                <label id="detailsTypeLabel" class="order-detail-label">{{ t('type') }}</label>
+                <div id="detailsTypeValue" class="order-detail-value">
+                  {{ detailsObj.requestType }} {{ detailsObj.requestId }}
+                </div>
               </div>
             </div>
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="content-wrapper">
-                <label id="detailsStatusDateLabel" class="order-detail-label">{{t('statusDate')}}</label>
-                <div id="detailsStatusDateValue" class="order-detail-value">{{detailsObj.statusDate | translocoDate}}</div>
+                <label id="detailsStatusDateLabel" class="order-detail-label">{{ t('statusDate') }}</label>
+                <div id="detailsStatusDateValue" class="order-detail-value">
+                  {{ detailsObj.statusDate | translocoDate }}
+                </div>
               </div>
             </div>
           </div>
           <div class="fx-layout-row">
             <div class="fx-flex-50 fx-layout-align-start margin-right-30">
               <div class="content-wrapper">
-                <label id="detailsStatusLabel" class="order-detail-label">{{t('status')}}</label>
-                <div id="detailsStatusValue" class="order-detail-value">{{detailsObj.status}}</div>
+                <label id="detailsStatusLabel" class="order-detail-label">{{ t('status') }}</label>
+                <div id="detailsStatusValue" class="order-detail-value">{{ detailsObj.status }}</div>
               </div>
             </div>
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="content-wrapper">
-                <label id="detailsBranchLabel" class="order-detail-label">{{t('branch')}}</label>
-                <div id="detailsBranchValue" class="order-detail-value">{{detailsObj.distributorBranch}}</div>
+                <label id="detailsBranchLabel" class="order-detail-label">{{ t('branch') }}</label>
+                <div id="detailsBranchValue" class="order-detail-value">{{ detailsObj.distributorBranch }}</div>
               </div>
             </div>
           </div>
           <div class="fx-layout-row">
             <div class="fx-flex-50 fx-layout-align-start margin-right-30">
               <div class="content-wrapper">
-                <label id="detailsEmailLabel" class="order-detail-label">{{t('email')}}</label>
-                <div id="detailsEmailValue" class="order-detail-value">{{detailsObj.contractorEmail}}</div>
+                <label id="detailsEmailLabel" class="order-detail-label">{{ t('email') }}</label>
+                <div id="detailsEmailValue" class="order-detail-value">{{ detailsObj.contractorEmail }}</div>
               </div>
             </div>
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="content-wrapper">
-                <label id="deliveryNeedByDateLabel" class="order-detail-label">{{t('deliveryNeedByDate')}}</label>
-                <div id="deliveryNeedByDateValue" class="order-detail-value">{{detailsObj.needByDate}}</div>
+                <label id="deliveryNeedByDateLabel" class="order-detail-label">{{ t('deliveryNeedByDate') }}</label>
+                <div id="deliveryNeedByDateValue" class="order-detail-value">{{ detailsObj.needByDate }}</div>
               </div>
             </div>
           </div>
           <div class="fx-layout-row">
             <div class="fx-flex-50 fx-layout-align-start margin-right-30">
               <div class="content-wrapper">
-                <label id="shipToAddressLabel" class="order-detail-label">{{t('shipToAddress')}}</label>
-                <div id="shipToAddressValue" class="order-detail-value">{{detailsObj.shipTo}}</div>
+                <label id="shipToAddressLabel" class="order-detail-label">{{ t('shipToAddress') }}</label>
+                <div id="shipToAddressValue" class="order-detail-value">{{ detailsObj.shipTo }}</div>
               </div>
             </div>
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="details-wrapper">
-                <label id="priceColumnCodeLabel" class="order-detail-label">{{t('priceColumnCode')}}</label>
-                <div id="priceColumnCodeValue" class="order-detail-value">{{detailsObj.priceColumnCode}}</div>
+                <label id="priceColumnCodeLabel" class="order-detail-label">{{ t('priceColumnCode') }}</label>
+                <div id="priceColumnCodeValue" class="order-detail-value">{{ detailsObj.priceColumnCode }}</div>
               </div>
             </div>
           </div>
         </div>
         <div id="contractorDetailsWrapper" class="contractor-details">
           <div id="contractorDetailsHeaderTitle" class="contractor-details-header">
-            {{t('contractorDetails')}}
+            {{ t('contractorDetails') }}
           </div>
           <div class="fx-layout-row">
             <div class="fx-flex-50 fx-layout-align-start margin-right-30">
               <div class="content-wrapper">
-                <label id="contractorLabel" class="order-detail-label">{{t('contractor')}}</label>
-                <div id="contractorValue" class="order-detail-value">{{detailsObj?.contractor}}</div>
+                <label id="contractorLabel" class="order-detail-label">{{ t('contractor') }}</label>
+                <div id="contractorValue" class="order-detail-value">{{ detailsObj?.contractor }}</div>
               </div>
             </div>
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="details-wrapper">
-                <label id="createdByLabel" class="order-detail-label">{{t('createdBy')}}</label>
-                <div id="createdByValue" class="order-detail-value">{{detailsObj?.contractorDetails.createdBy}}</div>
+                <label id="createdByLabel" class="order-detail-label">{{ t('createdBy') }}</label>
+                <div id="createdByValue" class="order-detail-value">{{ detailsObj?.contractorDetails.createdBy }}</div>
               </div>
             </div>
           </div>
           <div class="fx-layout-row">
             <div class="fx-flex-50 fx-layout-align-start margin-right-30">
               <div class="content-wrapper">
-                <label id="paymentTermsLabel" class="order-detail-label">{{t('paymentTerms')}}</label>
-                <div id="paymentTermsValue" class="order-detail-value">-</div>
+                <label id="paymentTermsLabel" class="order-detail-label">{{ t('paymentTerms') }}</label>
+                <div class="order-detail-value">
+                  <input
+                    id="paymentTermsValue"
+                    class="theme-input"
+                    maxLength="50"
+                    [(ngModel)]="detailsObj?.contractorDetails.paymentTerms"
+                  />
+                </div>
               </div>
             </div>
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="content-wrapper">
-                <label id="billToAddressLabel" class="order-detail-label">{{t('billToAddress')}}</label>
-                <div id="billToAddressValue" class="order-detail-value">{{detailsObj?.contractorDetails.billToAddress}}</div>
+                <label id="billToAddressLabel" class="order-detail-label">{{ t('billToAddress') }}</label>
+                <div id="billToAddressValue" class="order-detail-value">
+                  {{ detailsObj?.contractorDetails.billToAddress }}
+                </div>
               </div>
             </div>
           </div>
           <div class="fx-layout-row">
             <div class="fx-flex-85 fx-layout-align-start">
               <div class="content-wrapper">
-                <label id="contractorNotesLabel" class="order-detail-label">{{t('contractorNotes')}}</label>
+                <label id="contractorNotesLabel" class="order-detail-label">{{ t('contractorNotes') }}</label>
               </div>
             </div>
             <div class="fx-flex-15 fx-layout-align-end">
               <div class="content-wrapper">
-                <label id="contractorNotesCountLable" class="order-detail-label">1/500</label>
+                <label id="contractorNotesCountLable" class="order-detail-label"
+                  >{{ detailsObj?.contractorDetails.notes.length }}/500</label
+                >
               </div>
             </div>
           </div>
           <div class="content-wrapper">
-            <dx-text-area id="contractorNotesValue" #contractorNotes height="100" maxLength="500" [value]="detailsObj?.contractorDetails.notes" [autoResizeEnabled]="true">
+            <dx-text-area
+              id="contractorNotesValue"
+              valueChangeEvent="keyup"
+              height="100"
+              maxLength="500"
+              [(value)]="detailsObj?.contractorDetails.notes"
+              [autoResizeEnabled]="true"
+            >
             </dx-text-area>
           </div>
         </div>
