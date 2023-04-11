@@ -72,30 +72,21 @@ describe('GaugesGridColumnDefinition', () => {
         event = {event: {target: {value: undefined}}};
       });
 
-      it('should truncate the whole number portion if it exceeds 6 digits', () => {
-        event.event.target.value = '1234567';
+      [
+        { input: '1234567', output: '123456' },
+        { input: '123', output: '123' },
+        { input: '1234567.1234', output: '123456.1234' },
+        { input: '123,456.789', output: '123456.789' },
+        { input: '123,123,123.123', output: '123123.123' },
+      ].forEach((testCase) => {
+        it(`should return ${testCase.output} given ${testCase.input}`, () => {
+          event.event.target.value = testCase.input;
 
-        definitions.truncateValue(event);
+          definitions.truncateValue(event);
 
-        expect(event.event.target.value).toEqual('123456');
+          expect(event.event.target.value).toEqual(testCase.output);
+        });
       });
-
-      it('should not truncate the whole number portion if it does not exceed 6 digits', () => {
-        event.event.target.value = '123';
-
-        definitions.truncateValue(event);
-
-        expect(event.event.target.value).toEqual('123');
-      });
-
-      it('should truncate only the whole number portion if it exceeds 6 digits and there is a fractional part', () => {
-        event.event.target.value = '1234567.1234';
-
-        definitions.truncateValue(event);
-
-        expect(event.event.target.value).toEqual('123456.1234');
-      });
-
     });
   })
 });
