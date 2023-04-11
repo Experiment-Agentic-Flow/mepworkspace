@@ -13,6 +13,7 @@ namespace sxui_e2e.Helper
   {
     private WaitHelper _waitHelper;
     private BOMDetailPage _bOMDetailPage;
+    private BOMHelper _bOMHelper;
     private BOMListPage _bOMListPage;
     private MyOrdersPage _myOrdersPage;
     private OrderDetailPage _orderDetailPage;
@@ -21,17 +22,17 @@ namespace sxui_e2e.Helper
     private PricingResultsPage _pricingResultsPage;
     private ProjectDetailPage _projectDetailPage;
     private ProjectsPage _projectsPage;
-    private Spinners _spinner;    
+    private Spinners _spinner;
 
-    public OrderHelper(BOMDetailPage bOMDetailPage, BOMListPage bOMListPage, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderFieldsData orderFieldsData,
-    PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage, ProjectDetailPage projectDetailPage,
+    public OrderHelper(BOMDetailPage bOMDetailPage, BOMHelper bOMHelper, BOMListPage bOMListPage, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage,
+                      PickSuppliersPage pickSuppliersPage, PricingResultsPage pricingResultsPage, ProjectDetailPage projectDetailPage,
                       ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
     {
       _bOMDetailPage = bOMDetailPage;
+      _bOMHelper = bOMHelper;
       _bOMListPage = bOMListPage;
       _myOrdersPage = myOrdersPage;
       _orderDetailPage = orderDetailPage;
-      _orderFieldsData = orderFieldsData;
       _pickSuppliersPage = pickSuppliersPage;
       _pricingResultsPage = pricingResultsPage;
       _projectDetailPage = projectDetailPage;
@@ -46,20 +47,9 @@ namespace sxui_e2e.Helper
       _projectsPage.DoubleClickFirstProject();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectDetailPage.WaitUntilFeatureCardsIsVisible();
-      _projectDetailPage.WaitUntilBOMCountIsVisible();      
-      _projectDetailPage.ClickBOMCard();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _bOMListPage.ClickCreateNewBOMButton();
-      _bOMListPage.WaitUntilCreateBOMPopUpVisible();
-      _bOMListPage.EnterBOMName(_orderFieldsData.BOMName);
-      _bOMListPage.ClickAssignToProjectDropDown();
-      _bOMListPage.EnterAssignToProjectText("test2");
-      _bOMListPage.ClickAssignToProjectValue();
-      _bOMListPage.ClickBOMFormatDropDown();
-      _bOMListPage.ClickBOMFormatValue();
-      _bOMListPage.ClickCostCodeDropDown();
-      _bOMListPage.ClickCostCodeValue();
-      _bOMListPage.EnterBOMDescription(_orderFieldsData.BOMDescription);
+      _projectDetailPage.WaitUntilBOMCountIsVisible();
+      _bOMHelper.CreateBOM(_orderFieldsData);
+      
       _bOMListPage.ClickBOMCancelButton();
       _bOMListPage.DoubleClickFirstBOM();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();

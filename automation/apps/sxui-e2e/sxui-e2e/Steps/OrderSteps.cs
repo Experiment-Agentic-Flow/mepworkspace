@@ -19,17 +19,15 @@ namespace sxui_e2e.Steps
     private OrderDetailPage _orderDetailPage;
     private OrderHelper _orderHelper;
     private Spinners _spinner;
-    private OrderFieldsData _orderFieldsData;
 
     public string actualDate;
     public string expectedOrder;
     public int numberOfOrders;
 
-    public OrderSteps(ITestOutputHelper outputHelper, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderFieldsData orderFieldsData, OrderHelper orderHelper, Spinners spinner)
+    public OrderSteps(ITestOutputHelper outputHelper, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, Spinners spinner)
     {
       _myOrdersPage = myOrdersPage;
       _orderDetailPage = orderDetailPage;
-      _orderFieldsData = orderFieldsData;
       _orderHelper = orderHelper;
       _outputHelper = outputHelper;
       _spinner = spinner;
@@ -118,8 +116,8 @@ namespace sxui_e2e.Steps
       var attributeValue = "value";
       actualDate = _orderDetailPage.ReturnRequiredByDate(attributeValue);
       _outputHelper.WriteLine("Actual Date = " + actualDate);      
-      _orderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[1];
-      Assert.Equal(_orderFieldsData.RequiredDate, actualDate);
+      var OrderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[1];
+      Assert.Equal(OrderFieldsData.RequiredDate, actualDate);
       _orderHelper.DeleteAllOrders();
     }
   }
