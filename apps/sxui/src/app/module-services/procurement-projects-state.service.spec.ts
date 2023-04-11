@@ -8,7 +8,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CreateOrdersRequest, ErpSync, OrderStatusEnum, OrderSummary, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, ErpSync, OrderStatusEnum, OrderSummaryResponse, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ProcurementProjectsStateService } from './procurement-projects-state.service';
@@ -28,7 +28,7 @@ describe('Service: ProjectsSharedStateService', () => {
     totalCost: 1,
     totalQuantity: 1,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
     id: 'id-2',
@@ -43,7 +43,7 @@ describe('Service: ProjectsSharedStateService', () => {
     totalCost: 2,
     totalQuantity: 2,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
     items: [mockOrderSummary1, mockOrderSummary2],
@@ -52,7 +52,7 @@ describe('Service: ProjectsSharedStateService', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 2
-  } as Paginated<OrderSummary>
+  } as Paginated<OrderSummaryResponse>
 
   const mockProjectInfo = {
     id: 'id-test',

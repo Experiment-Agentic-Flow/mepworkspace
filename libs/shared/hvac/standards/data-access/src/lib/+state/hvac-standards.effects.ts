@@ -131,7 +131,25 @@ export class HvacStandardsEffects {
     )
   );
 
-  // Whenever a material is selected, retrieve the corresponding gauges 
+  loadStandard$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.loadStandard),
+      switchMap((action) => {
+        return this.hvacShopDataService.getStandard(action.standardId).pipe(
+          map((standard) => {
+            return hvacStandardsActions.loadStandardSuccess({ standard });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.loadStandardError', error);
+            this.showApiError(innerError);
+            return of(hvacStandardsActions.loadStandardFailure());
+          })
+        );
+      })
+    )
+  );
+
+  // Whenever a material is selected, retrieve the corresponding gauges
   setSelectedMaterial$ = createEffect(() =>
     this.actions$.pipe(
       ofType(hvacStandardsActions.setSelectedMaterial),

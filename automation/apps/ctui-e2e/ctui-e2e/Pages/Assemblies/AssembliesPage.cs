@@ -50,6 +50,8 @@ namespace ctui_e2e.Pages.Assemblies
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
     public void ClickDeleteFolder() => ActionsHelper.Click(_byDeleteFolderButton);
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
+    public void DoubleClickAssemblyDescription() => ActionsHelper.DoubleClick(_byAssemblyDescription);
+   
     public void ClickFirstAssembly(int index) => ActionsHelper.Click(_byAllAssembliesDisplayed, index: index);
 
     public void DragAndDropAssemblyIntoFolder()
@@ -67,7 +69,6 @@ namespace ctui_e2e.Pages.Assemblies
       ActionsHelper.Click(_byInputField);
       ActionsHelper.SendKeys(_byInputField, folderName);
     }
-
     public int ReturnNumberOfFolders() => ActionsHelper.ReturnCount(_byFolderName);
     public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyDescription);
     public string ReturnTextForFolderName(int index) => ActionsHelper.ReturnText(_byFolderName, index: index);
