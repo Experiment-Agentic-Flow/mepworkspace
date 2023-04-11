@@ -91,23 +91,25 @@ describe('QuotesAndOrdersDetailComponent', () => {
   describe('getDetailsViewTitle', () => {
     it('should get Order Details title', () => {
       const transloco = TestBed.inject(TranslocoService);
+      let detailsTitle = transloco.translate('quotesAndOrders.quotesAndOrdersListGrid.orderDetails');
       fixture = TestBed.createComponent(QuotesAndOrdersDetailsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.detailsObj = quotesAndOrdersSummaryMockData[0]
+      component.orderOrQuoteDetails = quotesAndOrdersSummaryMockData[0]
       spyOn(component, 'getDetailsViewTitle').and.callThrough();
       const result = component.getDetailsViewTitle();
-      expect(result).toEqual("en.quotesAndOrders.quotesAndOrdersListGrid.orderDetails");
+      expect(result).toEqual(detailsTitle);
     });
     it('should get Quote Details title', () => {
       const transloco = TestBed.inject(TranslocoService);
       fixture = TestBed.createComponent(QuotesAndOrdersDetailsComponent);
       component = fixture.componentInstance;
+      let detailsTitle = transloco.translate('quotesAndOrders.quotesAndOrdersListGrid.quoteDetails');
       fixture.detectChanges();
-      component.detailsObj = quotesAndOrdersSummaryMockData[1]
+      component.orderOrQuoteDetails = quotesAndOrdersSummaryMockData[1]
       spyOn(component, 'getDetailsViewTitle').and.callThrough();
       const result = component.getDetailsViewTitle();
-      expect(result).toEqual("en.quotesAndOrders.quotesAndOrdersListGrid.quoteDetails");
+      expect(result).toEqual(detailsTitle);
     });
   })
 
@@ -135,4 +137,17 @@ describe('QuotesAndOrdersDetailComponent', () => {
       });
     });
   });
+  
+  describe('getContractorNotesLength', () => {
+    it('should get contractor notes length', () => {
+      fixture = TestBed.createComponent(QuotesAndOrdersDetailsComponent);
+      component = fixture.componentInstance;
+      component.orderOrQuoteDetails = quotesAndOrdersSummaryMockData[0];
+      let expectedText = `${quotesAndOrdersSummaryMockData[0]?.contractorDetails.notes.length}/500`
+      fixture.detectChanges();
+      spyOn(component, 'getContractorNotesLength').and.callThrough();
+      const result = component.getContractorNotesLength();
+      expect(result).toEqual(expectedText)
+    });
+  })
 });
