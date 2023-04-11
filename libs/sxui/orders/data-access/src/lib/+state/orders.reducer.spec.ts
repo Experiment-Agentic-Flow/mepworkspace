@@ -4,7 +4,7 @@ import {
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
-  OrderSummary,
+  OrderSummaryResponse,
   Paginated,
   ProgressStatusEnum,
   ProjectInfo,
@@ -74,7 +74,7 @@ describe('Orders Reducer', () => {
     totalCost: 1,
     totalQuantity: 1,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
     id: 'id-2',
@@ -89,7 +89,7 @@ describe('Orders Reducer', () => {
     totalCost: 2,
     totalQuantity: 2,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
     items: [mockOrderSummary1, mockOrderSummary2],
@@ -98,7 +98,7 @@ describe('Orders Reducer', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 2
-  } as Paginated<OrderSummary>
+  } as Paginated<OrderSummaryResponse>
 
   const mockOrderLine = [
     {

@@ -76,15 +76,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
         hideItem$: of(false),
         id: 'selectStandard',
       }),
-      // createToolbarItem({
-      //   ...defaultEditToolbarItem,
-      //   disableItem$: this.isEditDisabled$,
-      //   tooltipText: this.getEditItemTooltip(),
-      //   location: 'after',
-      //   itemClicked: (action: MEPToolbarItem) => {
-      //     this.openEditDialog();
-      //   },
-      // }),
+      createToolbarItem({
+        ...defaultEditToolbarItem,
+        disableItem$: this.isEditDisabled$,
+        tooltipText: this.getEditItemTooltip(),
+        location: 'after',
+        itemClicked: (action: MEPToolbarItem) => {
+          this.openEditDialog();
+        },
+      }),
     ] as MEPToolbarItem[];
   }
 
@@ -139,9 +139,9 @@ export class StandardsComponent implements OnInit, OnDestroy {
     this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, standardReplaceRequest);
   }
 
-  // getEditItemTooltip(): string {
-  //   return this.translocoService.translate('hvacStandards.standards.editStandardTooltip');
-  // }
+  getEditItemTooltip(): string {
+    return this.translocoService.translate('hvacStandards.standards.editStandardTooltip');
+  }
 
   // officially recommended solution to disallow deselect:
   // https://supportcenter.devexpress.com/ticket/details/t846469/treeview-how-to-prevent-unselect-for-current-selected-item

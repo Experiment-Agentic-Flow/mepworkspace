@@ -125,8 +125,8 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.TakeoffCustomAssembly(naElecLnCAssembliesContent, quantity, true);
     }
 
-    [When(@"the estimator choose to Take off a length and count Custom Assembly")]
-    public void WhenTheEstimatorChooseToTakeOffALengthAndCountCustomAssembly()
+    [When(@"the estimator choose to Take off a length based Assembly")]
+    public void WhenTheEstimatorChooseToTakeOffALengthBasedAssembly()
     {
       _contentSearchHelper.SearchForAssemblyFromCustomItem(naElecLnCAssemblies.Source, naElecLnCAssemblies.SearchString);
 

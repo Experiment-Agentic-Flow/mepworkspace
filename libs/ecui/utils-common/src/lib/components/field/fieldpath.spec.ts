@@ -115,6 +115,23 @@ describe('FieldPath', () => {
       expect(result).toBe("");
       result = FieldPath.getPartialObjectPath(undefined, 2);
       expect(result).toBe("");
-  });
+    });
 
+
+    it("combinePathArrays", () => {
+      let result: string[];
+
+      result = FieldPath.combinePathArrays(["A"], ["A"]);
+      expect(result.length).toEqual(1);
+
+      result = FieldPath.combinePathArrays(["A"], ["B"]);
+      expect(result.length).toEqual(2);
+
+      result = FieldPath.combinePathArrays("A" as unknown as string[], "A" as unknown as string[]);
+      expect(result.length).toEqual(0);
+
+      result = FieldPath.combinePathArrays(undefined, undefined);
+      expect(result.length).toEqual(0);
+
+    });  
   });
