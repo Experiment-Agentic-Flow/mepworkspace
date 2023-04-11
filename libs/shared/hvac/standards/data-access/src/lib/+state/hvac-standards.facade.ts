@@ -36,6 +36,10 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.loadStandards({ shopId }));
   }
 
+  loadStandard(standardId: string) {
+    this.store.dispatch(hvacStandardsActions.loadStandard({ standardId }));
+  }
+
   setGauges(gauges: Gauge[]) {
     this.store.dispatch(hvacStandardsActions.setGauges({ gauges }));
   }
