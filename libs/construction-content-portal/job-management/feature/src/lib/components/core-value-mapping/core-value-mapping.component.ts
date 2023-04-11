@@ -73,7 +73,7 @@ export class CoreValueMappingComponent implements OnInit {
     const result = this.dialogFns
       .custom({
         title: this.translocoService.translate(`jobManagement.confirmation`),
-        messageHtml: this.translocoService.translate(`jobManagement.confirmDialogMessage`),
+        messageHtml: this.translocoService.translate(`jobManagement.exitScreenConfirmMessage`),
         buttons: [
           {
             text: this.translocoService.translate(`jobManagement.no`),

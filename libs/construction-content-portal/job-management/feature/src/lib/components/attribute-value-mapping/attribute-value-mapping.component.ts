@@ -71,7 +71,7 @@ export class AttributeValueMappingComponent implements OnInit, CanComponentDeact
     const result = this.dialogFns
       .custom({
         title: this.translocoService.translate(`jobManagement.confirmation`),
-        messageHtml: this.translocoService.translate(`jobManagement.confirmDialogMessage`),
+        messageHtml: this.translocoService.translate(`jobManagement.exitScreenConfirmMessage`),
         buttons: [
           {
             text: this.translocoService.translate(`jobManagement.no`),
