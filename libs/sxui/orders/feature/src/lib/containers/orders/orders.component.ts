@@ -174,11 +174,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.hasUnsavedChanges$.next(true);
   }
 
-  onOrderLineDeleted() {
-    this.isOrderSaved = false;
-    this.hasUnsavedChanges$.next(true);
-  }
-
   onOrderSelected(orderId: string) {
     this.canDeactivate()
       .pipe(take(1))
@@ -281,14 +276,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       //  },
       //},
       {
-        ...defaultDeleteToolbarItem,
-        id: 'deleteOrder',
-        tooltipText: this.translocoService.translateObject('orders.deleteOrderTooltip'),
-        itemClicked: () => {
-          this.confirmDeleteOrder();
-        },
-      },
-      {
         ...defaultCustomButtonToolbarItem,
         templateCssClass: 'theme-button-outline',
         id: 'cancelOrderButton',
@@ -357,6 +344,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         },
       },
     ] as MEPToolbarItem[];
+
   }
 
   private showZeroQuantityItemsErrorDialog() {
@@ -401,6 +389,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         }
         this.deleteOrder(this.order.id, nextSelectionOrderId);
       });
+  }
+
+  public deleteFromOrderDetailsPage(){
+    this.confirmDeleteOrder();
   }
 
   private deleteOrder(selectedOrderId: string, nextSelectionOrderId: string) {

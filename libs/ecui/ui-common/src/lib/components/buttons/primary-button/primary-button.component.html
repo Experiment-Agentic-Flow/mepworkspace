@@ -3,17 +3,23 @@
   id="{{id}}Button" [disabled]="disabled" [title]="title" [style.width]="width" [style.height]="height"
   [style.border-radius]="borderRadius" [style.padding-left]="padding" [style.padding-right]="padding"
   (click)="buttonClicked()" (keypress)="onKeyPress($event)" (keyup)="onKeyUp($event)">
-  <div *ngIf="(svgIcon || charIcon) && !rightIcon" style="padding-right: 0.5em">
+  <div *ngIf="(svgIcon || charIcon || icon) && !rightIcon" style="padding-right: 0.5em">
     <div *ngIf="svgIcon" class="svg-size">
       <img src="{{'../assets/images/' + svgIcon}}"/>
     </div>
+    <div *ngIf="icon" [style.font-size]="'30px'" class="centerVertical">
+      <i [ngClass]="'ticons ticons-' + icon"></i>
+    </div>    
     <span *ngIf="charIcon" class="char-icon" id="{{id}}Left">{{charIcon}}</span>
   </div>
   <span class="flex-Fill">{{text}}</span>
-  <div *ngIf="(svgIcon || charIcon) && rightIcon" style="padding-left: 0.7em">
+  <div *ngIf="(svgIcon || charIcon || icon) && rightIcon" style="padding-left: 0.7em">
     <div *ngIf="svgIcon" class="svg-size">
       <img src="{{'../assets/images/' + svgIcon}}"/>
     </div>
+    <div *ngIf="icon" [style.font-size]="'30px'" class="centerVertical">
+      <i [ngClass]="'ticons ticons-' + icon"></i>
+    </div>       
     <span *ngIf="charIcon" class="char-icon" id="{{id}}Right">{{charIcon}}</span>
   </div>
 </button>

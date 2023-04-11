@@ -4,7 +4,7 @@ import {
   OrderLineResponse,
   OrderResponse,
   OrderStatusEnum,
-  OrderSummary,
+  OrderSummaryResponse,
   Paginated,
   ProgressStatusEnum,
   ProjectInfo,
@@ -74,7 +74,7 @@ describe('Orders Reducer', () => {
     totalCost: 1,
     totalQuantity: 1,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
     id: 'id-2',
@@ -89,7 +89,7 @@ describe('Orders Reducer', () => {
     totalCost: 2,
     totalQuantity: 2,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
     items: [mockOrderSummary1, mockOrderSummary2],
@@ -98,7 +98,7 @@ describe('Orders Reducer', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 2
-  } as Paginated<OrderSummary>
+  } as Paginated<OrderSummaryResponse>
 
   const mockOrderLine = [
     {
@@ -214,7 +214,7 @@ describe('Orders Reducer', () => {
 
   describe('Delete order line', () => {
     it('should delete order line by order line id', () => {
-      const action = OrdersActions.deleteOrderLine({ id: '1' });
+      const action = OrdersActions.deleteOrderLine({ orderLineId: '1' });
 
       const result = reducer(
         {
@@ -222,9 +222,11 @@ describe('Orders Reducer', () => {
             items: [
               {
                 id: '1',
+                componentName: 'orderLine1'
               },
               {
-                id: '2'
+                id: '2',
+                componentName: 'orderLine2'
               },
             ]
           } as Paginated<OrderLineResponse>
@@ -233,11 +235,7 @@ describe('Orders Reducer', () => {
       );
 
       expect(result.orderLines.items).toEqual([
-        {
-          id: '1',
-          isDeleted: true,
-        },
-        { id: '2' },
+        { id: '2', componentName: 'orderLine2' },
       ] as OrderLineResponse[]);
     });
   });

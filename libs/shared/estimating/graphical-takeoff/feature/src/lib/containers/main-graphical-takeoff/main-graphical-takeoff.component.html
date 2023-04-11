@@ -19,7 +19,7 @@
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
-    [disabled]="isNoDrawing"
+    [disabled]="isNoDrawing || isReviewOnDrawing"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"

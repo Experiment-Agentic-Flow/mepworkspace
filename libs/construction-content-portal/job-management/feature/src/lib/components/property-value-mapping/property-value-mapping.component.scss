@@ -4,6 +4,9 @@
   overflow-y: scroll;
   max-height: calc(100vh - 199px) !important;
 }
+#propertyValueMappingGrid{
+   max-height: calc(100vh - 300px) !important;
+}
 
 .status-count {
   justify-content: flex-end;
@@ -220,6 +223,9 @@
 
   .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
     border-top: none !important;
+  }
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
+    border: 1px solid #ddd !important;
   }
 }
 

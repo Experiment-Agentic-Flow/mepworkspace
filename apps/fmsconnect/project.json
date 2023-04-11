@@ -1,0 +1,177 @@
+{
+  "name": "fmsconnect",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/fmsconnect/src",
+  "prefix": "mep",
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/fmsconnect",
+        "index": "apps/fmsconnect/src/index.html",
+        "main": "apps/fmsconnect/src/main.ts",
+        "polyfills": "apps/fmsconnect/src/polyfills.ts",
+        "tsConfig": "apps/fmsconnect/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": ["apps/fmsconnect/src/favicon.ico", "apps/fmsconnect/src/assets"],
+        "styles": ["apps/fmsconnect/src/styles.scss"],
+        "scripts": []
+      },
+      "configurations": {
+        "prod": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "999kb",
+              "maximumError": "2mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "index": {
+            "input": "apps/fmsconnect/src/index/prod/index.prod.html",
+            "output": "index.html"
+          },
+          "fileReplacements": [
+            {
+              "replace": "apps/fmsconnect/src/environments/environment.ts",
+              "with": "apps/fmsconnect/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod-eu": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "999kb",
+              "maximumError": "2mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "index": {
+            "input": "apps/fmsconnect/src/index/prod-eu/index.prod-eu.html",
+            "output": "index.html"
+          },
+          "fileReplacements": [
+            {
+              "replace": "apps/fmsconnect/src/environments/environment.ts",
+              "with": "apps/fmsconnect/src/environments/environment.prod-eu.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "index": {
+            "input": "apps/fmsconnect/src/index/stg/index.stg.html",
+            "output": "index.html"
+          },
+          "fileReplacements": [
+            {
+              "replace": "apps/fmsconnect/src/environments/environment.ts",
+              "with": "apps/fmsconnect/src/environments/environment.stg.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/fmsconnect/src/environments/environment.ts",
+              "with": "apps/fmsconnect/src/environments/environment.dev.ts"
+            }
+          ],
+          "index": {
+            "input": "apps/fmsconnect/src/index/dev/index.dev.html",
+            "output": "index.html"
+          },
+          "buildOptimizer": false,
+          "optimization": false,
+          "vendorChunk": true,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "namedChunks": true
+        }
+      },
+      "defaultConfiguration": "dev"
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "configurations": {
+        "prod-eu": {
+          "browserTarget": "fmsconnect:build:prod-eu"
+        },
+        "prod": {
+          "browserTarget": "fmsconnect:build:prod"
+        },
+        "stg": {
+          "browserTarget": "fmsconnect:build:stg"
+        },
+        "dev": {
+          "browserTarget": "fmsconnect:build:dev"
+        }
+      },
+      "defaultConfiguration": "dev"
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "browserTarget": "fmsconnect:build"
+      }
+    },
+    "test": {
+      "outputs": ["{workspaceRoot}/testreports/fmsconnect"],
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "apps/fmsconnect/src/test.ts",
+        "tsConfig": "apps/fmsconnect/tsconfig.spec.json",
+        "karmaConfig": "apps/fmsconnect/karma.conf.js",
+        "polyfills": "apps/fmsconnect/src/polyfills.ts",
+        "styles": [],
+        "scripts": [],
+        "assets": []
+      }
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["apps/fmsconnect/**/*.ts", "apps/fmsconnect/**/*.html"]
+      }
+    }
+  },
+  "tags": []
+}

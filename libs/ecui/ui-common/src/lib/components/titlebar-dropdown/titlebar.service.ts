@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { NameAndId } from "@hcworkspace/ecui/utils-common";
 import { BehaviorSubject, Subject } from 'rxjs';
 
 export enum TitleBarMode {
@@ -7,11 +8,6 @@ export enum TitleBarMode {
   Estimate = "estimate",
   LabEqRateTable = "labEqRateTable",
   LabEqDatabase = "labEqLabEqDatabase"
-}
-
-export interface NameAndId {
-  id: string;
-  name: string;
 }
 
 // Access to the TitleBar is through this service

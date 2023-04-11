@@ -1,8 +1,7 @@
-import { Component, Input, OnInit, OnChanges } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, EventEmitter, Output } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { FilterStatusEnum, NewPropertyValueDialog, PropertyValueMappingAccordion } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable } from 'rxjs';
-
 @Component({
   selector: 'mep-property-value-mapping',
   templateUrl: './property-value-mapping.component.html',
@@ -11,51 +10,48 @@ import { Observable } from 'rxjs';
 export class PropertyValueMappingComponent implements OnInit, OnChanges {
   readonly translationBaseSelector = 'jobManagement';
   @Input() propertyMappingValues: PropertyValueMappingAccordion[];
+  @Output() emitMappedToValue: EventEmitter<any> = new EventEmitter();
   @Input() filteredValue: string;
   public newPropertyMappingArray: PropertyValueMappingAccordion[];
   public isAddNewPropertyValueDialogVisible$: Observable<NewPropertyValueDialog>
+  public isToastVisibleFlag = false;
+  public dataGridInstance = [];
 
   constructor(private jobManagamentFacade: JobManagementFacade) { }
 
   ngOnInit(): void {
-    this.newPropertyMappingArray = JSON.parse(JSON.stringify(this.propertyMappingValues));
+    this.newPropertyMappingArray = this.propertyMappingValues;
     this.isAddNewPropertyValueDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyValueDialogVisible$;
   }
 
   ngOnChanges(): void {
-    this.filterPropertyMappingData(this.filteredValue);
+    this.filterPropertyMappingData();
   }
 
-  public filterPropertyMappingData(newValue: string): void {
-    let gridDataValues = [];
+  public saveGridInstance(event): void {
+    this.dataGridInstance.push(event.component);
+    this.filterPropertyMappingData();
+  }
 
-    switch (newValue) {
-      case FilterStatusEnum.ShowAll:
-        this.newPropertyMappingArray = JSON.parse(JSON.stringify(this.propertyMappingValues));
-        break;
-      case FilterStatusEnum.Mapped:
-        this.propertyMappingValues.map((mappingValues, i) => {
-          gridDataValues = mappingValues.propertyValueGridData.map((mappedValue, i) => {
-            if (mappedValue && mappedValue.mappedTo) {
-              return mappedValue
-            }
-          });
-          gridDataValues = gridDataValues.filter(item => item);
-          this.newPropertyMappingArray[i].propertyValueGridData = JSON.parse(JSON.stringify(gridDataValues));
-        });
-        break;
-      case FilterStatusEnum.NotMapped:
-        this.propertyMappingValues.map((mappingValues, i) => {
-          gridDataValues = mappingValues.propertyValueGridData.map((mappedValue, i) => {
-            if (mappedValue && !mappedValue.mappedTo) {
-              return mappedValue
-            }
-          });
-          gridDataValues = gridDataValues.filter(item => item);
-          this.newPropertyMappingArray[i].propertyValueGridData = JSON.parse(JSON.stringify(gridDataValues));
-        });
-        break;
-    }
+  public receiveMappedToColumn(): void {
+    this.emitMappedToValue.emit();
+  }
+
+  public filterPropertyMappingData(): void {
+    this.dataGridInstance.forEach(inst=>{
+      switch(this.filteredValue){
+        case FilterStatusEnum.ShowAll:
+          inst.filter(['id', '>', '0']);
+          break
+        case FilterStatusEnum.Mapped:
+          inst.filter(["!", ['mappedTo', "=", null]]);
+          break
+        case FilterStatusEnum.NotMapped:
+          inst.filter(['mappedTo', '=', null]);
+          break
+      }
+      inst.repaint;
+    })
   }
 
   public onAddNewPropertyValueDialogClose() {
@@ -70,4 +66,10 @@ export class PropertyValueMappingComponent implements OnInit, OnChanges {
     };
     this.jobManagamentFacade.handleAddNewPropertyValueDialog(newPropertyValueDialog);
   }
+
+  // Using static toaster until API's are ready
+  public isToastVisible(eve: boolean) {
+    this.isToastVisibleFlag = eve;
+  }
+
 }
