@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
 import { CivicAddress, OrderResponse, OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
 import { Subject } from "rxjs";
-import { filter, takeUntil } from "rxjs/operators";
+import { filter, take, takeUntil } from "rxjs/operators";
 import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
@@ -66,15 +66,16 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     private ordersFacade: OrdersFacade) { }
 
   ngOnInit(): void {
-    this.ordersFacade.order$.pipe(filter((order) => !!order), takeUntil(this.unsubscribe$)).subscribe((order) => {
-      this.order = cloneDeep(order);
-      this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
-      this.isOrdered = this.order.status.value === OrderStatusEnum.Ordered;
-      this.isOrderReadonly = this.order.isDigital && (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
-    });
-
     this.setupOrderDeliveryForm();
-    this.loadInformations();
+
+    this.ordersFacade.order$.pipe(filter((order) => !!order), takeUntil(this.unsubscribe$), take(1)).subscribe((order) => {
+      this.order = cloneDeep(order);
+
+      this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
+      this.isOrderReadonly = this.order.isDigital && (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
+
+      this.loadInformations();
+    });
   }
 
   ngOnChanges(): void {
@@ -158,6 +159,14 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     }
   }
 
+  setupRequiredField() {
+    if(this.syncOrderEnabled) {
+      return this.syncValidation();
+    }
+
+    return this.submittedValidation();
+  }
+
   private loadInformations() {
     if(this.order) {
       this.orderDeliveryForm.patchValue({
@@ -184,11 +193,11 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     return Object.values(obj).every((val) => val === '' || val === null);
   }
 
-  isFieldValid() {
-    if(this.isOrdered) {
-      return this.syncOrderEnabled || this.shippingFormHasValues;
-    }
+  private syncValidation() {
+    return this.syncOrderEnabled || this.shippingFormHasValues;
+  }
 
+  private submittedValidation() {
     return this.order.isDigital || !this.isDraft || this.isEmailToSupplierCheck;
   }
 }
