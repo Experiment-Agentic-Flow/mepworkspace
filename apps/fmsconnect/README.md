@@ -14,7 +14,7 @@ Run `npx nx run fmsconnect:serve`.
 Enter the url: `http://localhost:4200/?accesstoken=<YOUR_ACCESS_TOKEN>&projectid=<YOUR_PROJECT_ID>` 
 
 The UI when the app is successfully loaded:
-![](../../apps/fmsconnect/images/trimbleConnectFmsIntegration.png)
+![](../../apps/fmsconnect/images/trimble-connect-fms-integration.png)
 
 
 ## Running unit tests
