@@ -9,7 +9,6 @@ export * from './lib/models/new-property-dialog.model';
 export * from './lib/models/add-new-header-dialog.model';
 export * from './lib/models/job-transform-model';
 export * from './lib/models/job-management-status.model';
-export * from './lib/models/confirmation-dialog.model';
 export * from './lib/models/dialog-name.model';
 export * from './lib/models/job-config-review-model';
 export * from './lib/models/job-transform-derived-header-model';

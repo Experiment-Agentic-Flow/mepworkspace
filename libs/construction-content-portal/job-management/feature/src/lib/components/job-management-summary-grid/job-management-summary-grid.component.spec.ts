@@ -1,11 +1,10 @@
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementSummaryGridComponent } from './job-management-summary-grid.component';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
@@ -20,11 +19,6 @@ describe('JobManagementSummaryGridComponent', () => {
       handleAddNewHeaderDialog: () => {},
       handleAddNewPropertyDialog: () => {},
       handleAddNewPropertyValueDialog: () => {},
-      handleConfirmationDialog: () => {},
-      isConfirmationDialogVisible$: of({
-        flag: true,
-        parentName: 'Job Import',
-      }),
     });
 
     TestBed.configureTestingModule({
@@ -174,34 +168,5 @@ describe('JobManagementSummaryGridComponent', () => {
     component.onConfigExistsDialogClose();
     expect(component.isConfigExistsFlag).toBeFalsy();
   });
-
-  it('handle confirmation dialog on button click no', () => {
-    spyOn(component, 'onConfirmDialogNo').and.callThrough();
-    component.onConfirmDialogNo();
-    expect(component.onConfirmDialogNo).toHaveBeenCalled();
-  });
-
-  describe('handle confirmation dialog on button click yes', () => {
-    const cases: any = [
-      {
-        flag: true,
-        parentName: 'Job Import',
-      },
-      {
-        flag: true,
-        parentName: 'Add New MFR',
-      }
-    ];
-
-    cases.forEach((data: any) => {
-      it('should close respective parent dialog', fakeAsync(() => {
-        component.isConfirmationDialogVisible$ = of(data);
-        spyOn(component, 'onConfirmDialogYes').and.callThrough();
-        component.onConfirmDialogYes();
-        tick(100);
-        expect(component.onConfirmDialogYes).toHaveBeenCalled();
-        discardPeriodicTasks();
-      }));
-    });
-  });
+  
 });

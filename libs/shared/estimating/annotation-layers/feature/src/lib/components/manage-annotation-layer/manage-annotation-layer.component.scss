@@ -11,6 +11,10 @@
 
 .manage-layer-grid-container {
   overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  flex-direction: column;
 
   ::ng-deep {
     .mep-toolbar-compact .dx-toolbar-after {
@@ -37,5 +41,9 @@
         }
       }
     }
+  }
+
+  #manageLayerGrid{
+    overflow: hidden;
   }
 }

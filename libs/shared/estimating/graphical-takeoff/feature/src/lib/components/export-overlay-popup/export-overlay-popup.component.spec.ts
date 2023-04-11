@@ -1,29 +1,31 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
-import { StateService } from '../../application-services/state.service';
-
-import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
-import { of } from 'rxjs/internal/observable/of';
-import { hot } from 'jasmine-marbles';
-import { StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
+import {
+  DxPopupTestDoubleComponent,
+  DxTemplateTestDoubleDirective,
+} from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs/internal/observable/of';
+import { StateService } from '../../application-services/state.service';
+import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
 
 describe('ExportOverlayDialogComponent', () => {
   let component: ExportOverlayPopupComponent;
   let fixture: ComponentFixture<ExportOverlayPopupComponent>;
 
   beforeEach(async () => {
-    const stateServiceMock = MockService(StateService, {
+    const stateService = MockService(StateService, {
       downloadDrawingOverlay: () => {},
-      isDownloadDrawingOverlayInProgress$: of(false)
+      isDownloadDrawingOverlayInProgress$: of(false),
     });
+    spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ExportOverlayPopupComponent],
+      declarations: [ExportOverlayPopupComponent, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective],
       providers: [
+        { provide: StateService, useValue: stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceMock },
       ],
     }).compileComponents();
 
@@ -35,14 +37,14 @@ describe('ExportOverlayDialogComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-  
+
   describe('ngOnInit', () => {
     it('should subscribe to isDownloadDrawingOverlayInProgress$ and set the exportInProgress property to its value', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDownloadDrawingOverlayInProgress$ = of(true);
 
       component.ngOnInit();
-      
+
       expect(component.exportInProgress).toBe(true);
     });
   });
@@ -51,14 +53,14 @@ describe('ExportOverlayDialogComponent', () => {
     it('should remove the overlay id from the list if it exists', () => {
       component.selectedOverlays.add('123');
       component.selectedOverlays.add('456');
-      component.onClickOverlay({ id: '123'});
+      component.onClickOverlay({ id: '123' });
       expect(component.selectedOverlays.size).toEqual(1);
     });
 
     it('should add the overlay id from the list if it does not exist', () => {
       component.selectedOverlays.clear();
-      component.onClickOverlay({ id: '123'});
-      component.onClickOverlay({ id: '456'});
+      component.onClickOverlay({ id: '123' });
+      component.onClickOverlay({ id: '456' });
       expect(component.selectedOverlays.size).toEqual(2);
     });
   });
@@ -85,13 +87,12 @@ describe('ExportOverlayDialogComponent', () => {
   describe('exportOverlay', () => {
     it('should download the current selected overlay', () => {
       const stateService = TestBed.inject(StateService);
-      spyOn(stateService, "downloadDrawingOverlay");
-      component.selectedOverlays = new Set(["5678"]);
-      component.overlays = [<any>{id: "1234"}, {id: "5678"}]
-    
+      component.selectedOverlays = new Set(['5678']);
+      component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
+
       component.exportOverlay();
 
-      expect(stateService.downloadDrawingOverlay).toHaveBeenCalledWith(<any>{id: "5678"});
+      expect(stateService.downloadDrawingOverlay).toHaveBeenCalledWith(<any>{ id: '5678' });
     });
   });
 });
