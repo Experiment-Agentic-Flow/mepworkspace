@@ -7,7 +7,10 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import {
+  CompareDrawingsComponent,
+  MainGraphicalTakeoffComponent,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -19,10 +22,8 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { StateService } from '@hcworkspace/takeoff/graphical/feature';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import { CompareDrawingsBaseComponent } from 'libs/shared/estimating/annotations/feature/src/lib/containers/compare-drawings-base/compare-drawings-base.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -42,8 +43,7 @@ describe('GraphicalTakeoffComponent', () => {
     const navigationFacadeStub = MockService(NavigationFacade);
     const localStorageServiceStub = MockService(LocalStorageService);
     const toastServiceStub = MockService(ToastService);
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade,
-    {
+    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, {
       activeTakeoff$: takeoffSubject.asObservable(),
       takeoffStarted$: takeoffSubject.asObservable(),
       isTakeoffLoaded$: of(false),
@@ -72,12 +72,14 @@ describe('GraphicalTakeoffComponent', () => {
       featureDevBreadcrumbs$: of(false),
       featureDevRefactorTakeoff$: of(false),
       featureDevRefactorAssemblyTakeoff$: of(false),
+      isDeleteTakeoffSagaEnabled$: of(false),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
       resetCurrentTakeoff: () => {},
       updateSelectedLineItemQuantity: () => {},
       updateSelectedAssemblyQuantities: () => {},
+      startDeleteTakeoff: () => {},
     });
 
     const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
@@ -91,16 +93,12 @@ describe('GraphicalTakeoffComponent', () => {
       deleteLineItemsByAnnotations: () => {},
     });
 
-    const takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
-      createTakeoffHubConnection: () => {},
-    });
-
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         GraphicalTakeoffComponent,
         MockComponent(MainGraphicalTakeoffComponent),
-        MockComponent(CompareDrawingsBaseComponent),
+        MockComponent(CompareDrawingsComponent),
         MockComponent(TakeoffToolbarComponent),
         MockComponent(TakeoffBottomPanelComponent),
         MockComponent(SplitComponent),
@@ -113,7 +111,6 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacadeStub },
         { provide: NavigationFacade, useValue: navigationFacadeStub },
         { provide: ToastService, useValue: toastServiceStub },
-        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: LocalStorageService, useValue: localStorageServiceStub },
       ],
@@ -153,10 +150,10 @@ describe('GraphicalTakeoffComponent', () => {
       it('should reset takeoff and create a new annotation group', fakeAsync(() => {
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
-        
+
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
-        
+
         spyOn(stateService, 'resetCurrentTakeoff');
         spyOn(stateService, 'createAnnotationGroup');
         component.activeDrawing = {
@@ -164,25 +161,25 @@ describe('GraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
         };
         fixture.detectChanges();
-  
+
         takeoffSubject.next(<any>{
           id: '12345',
           measureType: ItemMeasureType.Count,
         });
         measureTypeChangedSubject.next({ measureType: ItemMeasureType.Length });
-  
+
         tick();
-  
+
         expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
         expect(stateService.createAnnotationGroup).toHaveBeenCalled();
       }));
     });
-  
+
     describe('takeoffQuantityCleared$', () => {
       it('should reset takeoff and create a new annotation group', fakeAsync(() => {
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
-  
+
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
         spyOn(stateService, 'resetCurrentTakeoff');
@@ -192,25 +189,25 @@ describe('GraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
         };
         fixture.detectChanges();
-  
+
         takeoffSubject.next(<any>{
           id: '12345',
           measureType: ItemMeasureType.Count,
         });
         takeoffQtyClearedSubject.next();
-  
+
         tick();
-  
+
         expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
         expect(stateService.createAnnotationGroup).toHaveBeenCalled();
       }));
     });
-  
+
     describe('takeoffStarted$', () => {
       it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group', fakeAsync(() => {
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
-  
+
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
         stateService.selectedEstimateId$ = of('EST_123');
@@ -222,15 +219,15 @@ describe('GraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
         };
         fixture.detectChanges();
-  
+
         takeoffSubject.next(<any>{
           id: '12345',
           measureType: ItemMeasureType.Count,
         });
-  
+
         //Create annotation group is called from a setTimeout
         tick();
-  
+
         expect(component.closeBottomPanel).toHaveBeenCalled();
         expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
         expect(stateService.createAnnotationGroup).toHaveBeenCalledWith({
@@ -240,11 +237,11 @@ describe('GraphicalTakeoffComponent', () => {
           estimateLineItemId: '12345',
         });
       }));
-  
+
       it(`for non digital drawing - should close the bottom panel and reset takeoff but not create a new annotation group`, fakeAsync(() => {
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
-  
+
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
         stateService.selectedEstimateId$ = of('EST_123');
@@ -256,15 +253,15 @@ describe('GraphicalTakeoffComponent', () => {
           isDigitalDrawing: false,
         };
         fixture.detectChanges();
-  
+
         takeoffSubject.next(<any>{
           id: '12345',
           measureType: ItemMeasureType.Count,
         });
-  
+
         //Create annotation group is called from a setTimeout
         tick();
-  
+
         expect(component.closeBottomPanel).toHaveBeenCalled();
         expect(stateService.resetCurrentTakeoff).toHaveBeenCalled();
         expect(stateService.createAnnotationGroup).not.toHaveBeenCalled();
@@ -275,16 +272,16 @@ describe('GraphicalTakeoffComponent', () => {
       it('should open the bottom panel and call the cancelCurrentTakeoff service to reset annotation state', fakeAsync(() => {
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
-  
+
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
-        
+
         spyOn(stateService, 'cancelCurrentTakeoff');
         spyOn(component, 'openBottomPanel');
         fixture.detectChanges();
-  
+
         takeoffFinishedSubject.next();
-  
+
         expect(component.openBottomPanel).toHaveBeenCalled();
         expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       }));
@@ -301,17 +298,17 @@ describe('GraphicalTakeoffComponent', () => {
 
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         const updateCountSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffCount');
-    
+
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
         quantitySubject.next({ countedCount: 0 });
-        quantitySubject.next({ countedCount: 1 });        
+        quantitySubject.next({ countedCount: 1 });
 
         expect(updateCountSpy).toHaveBeenCalledOnceWith(1);
       });
 
       it('should update the takeoff count when a count annotation is drawn', () => {
-        const quantitySubject = new BehaviorSubject<any>({ countedCount: 0});
+        const quantitySubject = new BehaviorSubject<any>({ countedCount: 0 });
 
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
@@ -320,7 +317,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         const updateCountSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffCount');
-    
+
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
 
@@ -343,7 +340,7 @@ describe('GraphicalTakeoffComponent', () => {
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
 
-        annotationsSubject.next({ id: 'annotation-group-B' });      
+        annotationsSubject.next({ id: 'annotation-group-B' });
 
         expect(quantitySubject.observers.length).toEqual(2);
       });
@@ -360,18 +357,18 @@ describe('GraphicalTakeoffComponent', () => {
 
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         const updateLengthSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffLength');
-    
+
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
-        
+
         quantitySubject.next({ countedLength: 0 });
-        quantitySubject.next({ countedLength: 1 });        
+        quantitySubject.next({ countedLength: 1 });
 
         expect(updateLengthSpy).toHaveBeenCalledOnceWith(1);
       });
 
       it('should update the takeoff length when a length annotation is drawn', () => {
-        const quantitySubject = new BehaviorSubject<any>({ countedLength: 0});
+        const quantitySubject = new BehaviorSubject<any>({ countedLength: 0 });
 
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
@@ -380,7 +377,7 @@ describe('GraphicalTakeoffComponent', () => {
 
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         const updateLengthSpy = spyOn(sharedTakeoffFacade, 'updateTakeoffLength');
-    
+
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
 
@@ -403,7 +400,7 @@ describe('GraphicalTakeoffComponent', () => {
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         fixture.detectChanges();
 
-        annotationsSubject.next({ id: 'annotation-group-B' });      
+        annotationsSubject.next({ id: 'annotation-group-B' });
 
         expect(quantitySubject.observers.length).toEqual(2);
       });
@@ -1701,8 +1698,11 @@ describe('GraphicalTakeoffComponent', () => {
         };
         component.isNewTakeoffInProgress = true;
 
-        canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: { isExternal: undefined, groupId: 'group-id' } });
-        
+        canvasPanel.canvasCallback.emit({
+          name: CANVAS_CALLBACK_NAME.cancelRunCallBack,
+          data: { isExternal: undefined, groupId: 'group-id' },
+        });
+
         expect(takeoffAddItemComponentReadyEventArgs.api.closeTakeoffPanel).not.toHaveBeenCalled();
         expect(sharedTakeoffFacade.cancelTakeoff).toHaveBeenCalled();
       });
@@ -2058,43 +2058,6 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.annotationGroups).toEqual(expectedAnnotationGroups);
   });
 
-  it('should call createTakeoffHubConnection with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isDevAddTakeoffSagaEnabled$ = of(true);
-    const selectedEstimateId = 'estimate112';
-    stateService.selectedEstimateId$ = of(selectedEstimateId);
-    const userId = 'userId1';
-    stateService.userId$ = of(userId);
-
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    const createTakeoffHubConnectionSpy = spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
-    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledTimes(1);
-    expect(component.isDevAddTakeoffSagaEnabled).toEqual(true);
-  });
-
-  it('should not call createTakeoffHubConnection when isDevAddTakeoffSagaEnabled is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isDevAddTakeoffSagaEnabled$ = of(false);
-    stateService.selectedEstimateId$ = of('estimate112');
-    stateService.userId$ = of('userId1');
-
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    const createTakeoffHubConnectionSpy = spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
-
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(createTakeoffHubConnectionSpy).not.toHaveBeenCalled();
-    expect(component.isDevAddTakeoffSagaEnabled).toEqual(false);
-  });
-
   [true, false].forEach((testcase) => {
     it('should set featureDevBreadcrumbs$ with stateService.featureDevBreadcrumbs$', () => {
       const stateService = TestBed.inject(StateService);
@@ -2108,50 +2071,43 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onDestroy', () => {
-    it('should call disconnectTakeoffHub with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
+  [true, false].forEach((flagValue) => {
+    it('should set isDeleteTakeoffSagaEnabled with the value of isDeleteTakeoffSagaEnabled$ from state', () => {
       const stateService: StateService = TestBed.inject(StateService);
-      stateService.isDevAddTakeoffSagaEnabled$ = of(true);
-      const selectedEstimateId = 'estimate112';
-      stateService.selectedEstimateId$ = of(selectedEstimateId);
-      const userId = 'userId1';
-      stateService.userId$ = of(userId);
-
-      const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
-      spyOn(stateService, 'clearSelectedLineItem');
-      spyOn(stateService, 'cancelCurrentTakeoff');
+      stateService.isDeleteTakeoffSagaEnabled$ = of(flagValue);
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
-      spyOn(component.unsubscribe$, 'next');
       fixture.detectChanges();
 
-      component.ngOnDestroy();
+      expect(component.isDeleteTakeoffSagaEnabled).toEqual(flagValue);
+    });
+  });
 
-      expect(disconnectTakeoffHubSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
-      expect(disconnectTakeoffHubSpy).toHaveBeenCalledTimes(1);
-      expect(stateService.clearSelectedLineItem).toHaveBeenCalled();
-      expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
-      expect(component.unsubscribe$.next).toHaveBeenCalled();
+  it('should call startDeleteTakeoff when isDeleteTakeoffSagaEnabled is true on onCanvasAnnotationsDeleted', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isDeleteTakeoffSagaEnabled$ = of(true);
+    const expectedEstimateId = 'est_id1';
+    stateService.selectedEstimateId$ = of(expectedEstimateId);
+    const startDeleteTakeoffSpy = spyOn(stateService, 'startDeleteTakeoff');
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const expectedItemId = 'eli_id1';
+    const expectedAnnotationGroupIdToDelete = 'aG_id1';
+    component.onCanvasAnnotationsDeleted({
+      itemId: expectedItemId,
+      itemDescription: null,
+      takeoffIdsToDelete: [expectedItemId],
+      annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete,
     });
 
-    it('should not call disconnectTakeoffHub when isDevAddTakeoffSagaEnabled is false', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.isDevAddTakeoffSagaEnabled$ = of(false);
-      stateService.selectedEstimateId$ = of('estimate112');
-      stateService.userId$ = of('userId1');
-
-      const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.ngOnDestroy();
-
-      expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
+    expect(startDeleteTakeoffSpy).toHaveBeenCalledOnceWith({
+      estimateLineItemId: expectedItemId,
+      estimateId: expectedEstimateId,
+      annotationGroupId: expectedAnnotationGroupIdToDelete,
     });
   });
 });

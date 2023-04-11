@@ -2623,6 +2623,49 @@ describe('Annotations Reducer', () => {
     expect(result.isMeasurementReportInProgress).toBe(false);
   });
 
+  describe('deleteTakeoffSuccess', () => {
+    it('should remove the deleted annotation group with the passed in id and set selectedAnnotationGroupId to null', () => {
+      const deletedAnnotationGroupId = '156';
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+            measureType: 'count',
+          },
+          {
+            id: deletedAnnotationGroupId,
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+            measureType: 'count',
+          },
+        ],
+        selectedAnnotationGroupId: deletedAnnotationGroupId,
+      };
+
+      const action = annotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '999',
+          measureType: 'count',
+        },
+      ]);
+      expect(result.selectedAnnotationGroupId).toEqual(null);
+    });
+  });
+
   /** Freezes given object and nested objects (useful in testing immutability). */
   function deepFreeze<T>(obj: T) {
     Object.values(obj).forEach((value) => Object.isFrozen(value) || deepFreeze(value));

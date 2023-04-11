@@ -176,11 +176,19 @@ export class TextInputLogic extends BaseInputLogic {
   }
 
   get hasValue(): boolean {
-    return this.value != undefined && this.value.trim().length > 0;
+    const isText = this.logicMode === TextInputLogicMode.Text;
+    if (isText)
+      return this.value != undefined && this.value.trim().length > 0;
+
+    const undefinedAllowed = this.logicMode === TextInputLogicMode.FloatingPointOrUndefined || this.logicMode === TextInputLogicMode.IntegerOrUndefined;
+      
+    return undefinedAllowed ? true :  this.value != undefined;
   }
-  get hasOptionFieldValue(): boolean {
-    return this.value != undefined && this.value.trim().length >= 0;
-  }
+
+  // get hasOptionFieldValue(): boolean {
+  //   const isText = this.logicMode === TextInputLogicMode.Text;
+  //   return this.value != undefined && this.value.trim().length >= 0;
+  // }
 
   validateKey(): boolean {
     let isValid = true;
@@ -343,7 +351,7 @@ export interface NumberFormatterParser {
 export class TextInputValidator {
   // 2nd param must match ErrorMessagesComponent's
   static validateMinLength(logic: TextInputLogic, minLength: number) {
-    if (logic.hasValue && logic.value.length > 0 && logic.value.length < minLength) {
+    if (logic.logicMode === TextInputLogicMode.Text && logic.hasValue && logic.value.length > 0 && logic.value.length < minLength) {
       logic.errorCode = TextInputErrorCodes.FieldMustBeMoreChars;
       logic.errorArgs = { minLength: minLength };
       return false;
@@ -353,7 +361,7 @@ export class TextInputValidator {
 
   // Ditto
   static validateMaxLength(logic: TextInputLogic, maxLength: number) {
-    if (logic.hasValue && logic.value.length > maxLength) {
+    if (logic.logicMode === TextInputLogicMode.Text && logic.hasValue && logic.value.length > maxLength) {
       logic.errorCode = TextInputErrorCodes.FieldMustBeFewerChars;
       logic.errorArgs = { maxLength: maxLength };
       return false;
@@ -362,7 +370,7 @@ export class TextInputValidator {
   }
 
   static validateRequired(logic: TextInputLogic) {
-    if (!logic.hasValue || logic.value.trim() === '') {
+    if (logic.logicMode === TextInputLogicMode.Text && (!logic.hasValue || logic.value.trim() === '')) {
       logic.errorCode = TextInputErrorCodes.FieldIsRequired;
       return false;
     }
