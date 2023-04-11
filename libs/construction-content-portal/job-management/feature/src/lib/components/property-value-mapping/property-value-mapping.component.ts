@@ -28,30 +28,28 @@ export class PropertyValueMappingComponent implements OnInit, OnChanges {
     this.filterPropertyMappingData();
   }
 
-  public saveGridInstance(event): void {
-    this.dataGridInstance.push(event.component);
-    this.filterPropertyMappingData();
-  }
-
   public receiveMappedToColumn(): void {
     this.emitMappedToValue.emit();
   }
 
   public filterPropertyMappingData(): void {
-    this.dataGridInstance.forEach(inst=>{
-      switch(this.filteredValue){
+    this.newPropertyMappingArray = this.propertyMappingValues.filter(res => {
+      switch (this.filteredValue) {
         case FilterStatusEnum.ShowAll:
-          inst.filter(['id', '>', '0']);
+          return this.propertyMappingValues;
           break
         case FilterStatusEnum.Mapped:
-          inst.filter(["!", ['mappedTo', "=", null]]);
+          if (res.mappedStatus) {
+            return res
+          }
           break
         case FilterStatusEnum.NotMapped:
-          inst.filter(['mappedTo', '=', null]);
+          if (!res.mappedStatus) {
+            return res
+          }
           break
       }
-      inst.repaint;
-    })
+    });
   }
 
   public onAddNewPropertyValueDialogClose() {

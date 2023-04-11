@@ -1,0 +1,48 @@
+[
+  {
+    "id": 1,
+    "propertyName": "Weight",
+    "suggestedMapValue": "2",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "specificationPropertyValueGridData": [
+      {
+        "id": 1,
+        "sourceSpecificationValue": "Pound",
+        "specificationValue": "Steel",
+        "specificationUOM": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "sourceSpecificationValue": "Ounce",
+        "specificationValue": "Steel",
+        "specificationUOM": "Steel",
+        "mapStatus": "Suggested Map"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "propertyName": "Length",
+    "suggestedMapValue": "2",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "specificationPropertyValueGridData": [
+      {
+        "id": 1,
+        "sourceSpecificationValue": "Mile",
+        "specificationValue": "Kilometer",
+        "specificationUOM": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "sourceSpecificationValue": "Inch",
+        "specificationValue": "In.",
+        "specificationUOM": null,
+        "mapStatus": "Suggested Map"
+      }      
+    ]
+  }
+]

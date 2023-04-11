@@ -49,6 +49,7 @@ import { JobConfigurationReworkComponent } from './components/job-configuration-
 import { JobsPreviewGridComponent } from './components/jobs-preview-grid/jobs-preview-grid.component';
 import { AttributeValueMappingComponent } from './components/attribute-value-mapping/attribute-value-mapping.component';
 import { CoreValueMappingComponent } from './components/core-value-mapping/core-value-mapping.component';
+import { SpecificationValueMappingComponent } from './components/specification-value-mapping/specification-value-mapping.component';
 import { PropertyValueMappingComponent } from './components/property-value-mapping/property-value-mapping.component';
 import { AddNewHeaderMapComponent } from './components/add-new-header-map/add-new-header-map.component';
 import { AddNewPropertyValueComponent } from './components/add-new-property-value/add-new-property-value.component';
@@ -82,6 +83,10 @@ export const jobManagementFeatureRoutes: Route[] = [
   {
     path: 'coreValueMapping',
     component: CoreValueMappingComponent
+  },
+  {
+    path: 'specificationValueMapping',
+    component: SpecificationValueMappingComponent
   }
 ];
 
@@ -137,6 +142,7 @@ export const jobManagementFeatureRoutes: Route[] = [
     JobConfigurationReworkComponent,
     AttributeValueMappingComponent,
     CoreValueMappingComponent,
+    SpecificationValueMappingComponent,
     PropertyValueMappingComponent,
     AddNewHeaderMapComponent,
     AddNewPropertyValueComponent
