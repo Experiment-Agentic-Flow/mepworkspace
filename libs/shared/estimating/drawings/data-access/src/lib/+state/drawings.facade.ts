@@ -115,6 +115,8 @@ export class DrawingsFacade {
 
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
 
+  isDownloadDrawingOverlayInProgress$ = this.store.select(drawingsQuery.getIsDownloadDrawingOverlayInProgress);
+
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: File[], estimateId: string) {
     return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId) => {

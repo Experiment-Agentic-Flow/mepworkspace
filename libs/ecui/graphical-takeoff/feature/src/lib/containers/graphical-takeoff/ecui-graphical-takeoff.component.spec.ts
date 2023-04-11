@@ -90,6 +90,12 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       getUnits: () => {
         return of([]);
       },
+      getBaseLengthUnit: () => { 
+        return "ft";
+      },
+      getBaseAreaUnit: () => { 
+        return "sqft";
+      },
     };
 
     await TestBed.configureTestingModule({

@@ -21,15 +21,15 @@ describe('ResultFilterFactory', () => {
   [
     {
       provider: TopazComponentProvider.ElectricalNA,
-      expectedFilterProperties: ['manufacturerName', 'productClass', 'componentName'],
+      expectedFilterProperties: ['manufacturerName', 'productType', 'componentName'],
     },
     {
       provider: TopazComponentProvider.ElectricalUK,
-      expectedFilterProperties: ['manufacturerName', 'productClass'],
+      expectedFilterProperties: ['manufacturerName', 'productType'],
     },
     {
       provider: TopazComponentProvider.MechanicalUK,
-      expectedFilterProperties: ['manufacturerName', 'productClass'],
+      expectedFilterProperties: ['manufacturerName', 'productType'],
     },
   ].forEach((testCase) => {
     it(`should return the filter properties for provider: ${testCase.provider} `, () => {
@@ -56,7 +56,7 @@ describe('ResultFilterFactory', () => {
       filterProperty: 'manufacturerName',
       expectedHeading: 'heading-a',
     },
-    { provider: TopazComponentProvider.ElectricalNA, filterProperty: 'productClass', expectedHeading: 'heading-b' },
+    { provider: TopazComponentProvider.ElectricalNA, filterProperty: 'productType', expectedHeading: 'heading-b' },
     { provider: TopazComponentProvider.ElectricalNA, filterProperty: 'componentName', expectedHeading: 'heading-c' },
   ].forEach((testCase) => {
     it(`should return a translated filter heading for result filter: ${testCase.filterProperty} `, () => {
