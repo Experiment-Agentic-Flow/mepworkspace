@@ -775,13 +775,13 @@ export class CanvasManager {
 
       if (ActiveCanvas.detached) {
         if (ActiveCanvas.detachedWindowSelect) {
-          this.disableAllTakeoff();
-          this.temporaryLockByGroupType('linkedView', false);
+          this.disableAllTakeoffSelection();
+          this.disableSelectionByGroupType('linkedView');
         } else {
           Utilities.disableAll();
         }
       } else if (!this.activeCanvasService.takeoffEditingEnabled) {
-        this.disableAllTakeoff();
+        this.disableAllTakeoffSelection();
       }
 
       enlivenedObjects.forEach((obj) => {
@@ -1636,21 +1636,20 @@ export class CanvasManager {
     }
   }
 
-  temporaryLockByGroupType(groupType: any, renderCanvas: any) {
+  disableSelectionByGroupType(groupType: string) {
     this.forEachObject((obj) => {
       if (obj.groupType === groupType) {
         obj.set({
           selectable: false,
           hasControls: false,
           hasBorders: false,
-          locked: true,
         });
       }
     });
-    if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
-  temporaryDisableAll() {
+  disableAllObjectsSelection() {
     this.forEachObject((obj) => {
       obj.set({
         selectable: false,
@@ -1667,7 +1666,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.getObjects().forEach(func);
   }
 
-  disableAllTakeoff() {
+  disableAllTakeoffSelection() {
     this.clearSelection();
     this.forEachObject((obj) => {
       if (this.annotationObjectInfo.isLinked(obj)) {
@@ -1675,34 +1674,16 @@ export class CanvasManager {
           selectable: false,
           hasControls: false,
           hasBorders: false,
-          locked: true,
         });
       }
     });
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  enableAllTakeoff() {
+  resetTakeoffSelectionBehavior() {
     this.forEachObject((obj) => {
       if (this.annotationObjectInfo.isLinked(obj)) {
-        obj.set({
-          locked: false,
-        });
         this.utilities.setObjectSelectionBehavior(obj);
-      }
-    });
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  disableAllExcept(groupId: string) {
-    this.forEachObject((obj) => {
-      if (obj.groupId && obj.groupId.toLowerCase() !== groupId.toLowerCase()) {
-        obj.set({
-          selectable: false,
-          hasControls: false,
-          hasBorders: false,
-          locked: true,
-        });
       }
     });
     ActiveCanvas.canvas.requestRenderAll();
@@ -2110,7 +2091,7 @@ export class CanvasManager {
       reviewAnnotations.push(newShape);
     });
 
-    this.temporaryDisableAll();
+    this.disableAllObjectsSelection();
 
     this.utilities.hideAnnotations([
       AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
@@ -2173,12 +2154,16 @@ export class CanvasManager {
     this.dataSerializer.saveObjects(objectsToSave, options);
   }
 
-  toggleAnnotationLock(obj) {
-    obj.selectable = !obj.selectable;
-    obj.locked = !obj.selectable;
-    obj.hoverCursor = obj.locked ? 'default' : 'move';
+  toggleLockAndSaveGroup(objToLock) {
+    const locked = !objToLock.locked;
 
-    this.saveObjects([obj], {});
+    const group = Selector.getGroupByObject(objToLock);
+    group.forEach((obj) => {
+      obj.locked = locked;
+      this.utilities.setObjectSelectionBehavior(obj);
+    });
+
+    this.saveObjects(group, {});
   }
 
   connectObject(object: any, connections: ObjectConnection[]) {

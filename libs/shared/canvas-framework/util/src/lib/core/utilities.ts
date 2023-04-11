@@ -34,6 +34,7 @@ export default class Utilities implements OnDestroy {
   private static borderOverride: { color: string; scaleFactor: number };
 
   constructor(
+    private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
     private decoration: Decoration,
@@ -70,7 +71,9 @@ export default class Utilities implements OnDestroy {
   setObjectSelectionBehavior(object) {
     object.perPixelTargetFind = true;
     object.hasControls = object.hasBorders = true;
-    object.selectable = !Boolean(object.locked);
+
+    // locked objects that can be unlocked should still be selectable per HON-20144
+    object.selectable = !object.locked || this.annotationObjectInfo.supportsLock(object);
 
     if (object.specialType) {
       object.selectable = false;
@@ -79,63 +82,90 @@ export default class Utilities implements OnDestroy {
     this.setObjectSelectionStyle(object);
 
     switch (object.type) {
-      case 'circle':
-      case 'amorphousVertex':
-      case 'rect':
-        if (
-          object.groupType !== AnnotationsConstants.GROUP_TYPE.connectedLine &&
-          object.groupType !== AnnotationsConstants.GROUP_TYPE.dimensionLine &&
-          object.groupType !== AnnotationsConstants.GROUP_TYPE.pointGroup &&
-          object.groupType !== AnnotationsConstants.GROUP_TYPE.searchResults &&
-          object.groupType !== AnnotationsConstants.GROUP_TYPE.highlighterLine
-        ) {
-          object.hasControls = object.hasBorders = true;
-          object.lockScalingX = false;
-          object.lockScalingY = false;
+      case 'circle': {
+        if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
+          object.hasControls = !object.locked;
+          object.hasRotatingPoint = Boolean(object.locked);
+          object.lockRotation = Boolean(object.locked);
+          object.lockScalingX = Boolean(object.locked);
+          object.lockScalingY = Boolean(object.locked);
         } else {
           object.hasControls = false;
+          object.hasRotatingPoint = false;
           object.lockRotation = true;
           object.lockScalingX = true;
           object.lockScalingY = true;
-          object.hasRotatingPoint = false;
         }
+        object.lockMovementX = Boolean(object.locked);
+        object.lockMovementY = Boolean(object.locked);
         break;
-      case 'group':
-        object.hasControls = object.hasBorders = true;
-        object.perPixelTargetFind = false;
-        object.lockScalingX = false;
-        object.lockScalingY = false;
-        break;
-      case 'triangle':
-      case 'polyVertex':
+      }
+      case 'amorphousVertex': {
+        object.hasBorders = true;
         object.hasControls = false;
         object.lockRotation = true;
         object.lockScalingX = true;
         object.lockScalingY = true;
         object.hasRotatingPoint = false;
+        object.lockMovementX = Boolean(object.locked);
+        object.lockMovementY = Boolean(object.locked);
         break;
-      case 'line':
+      }
+      case 'rect': {
+        object.hasControls = object.hasBorders = !object.locked;
+        object.lockScalingX = Boolean(object.locked);
+        object.lockScalingY = Boolean(object.locked);
+        object.lockMovementX = Boolean(object.locked);
+        object.lockMovementY = Boolean(object.locked);
+        break;
+      }
+      case 'group': {
+        object.hasControls = object.hasBorders = true;
+        object.perPixelTargetFind = false;
+        object.lockScalingX = false;
+        object.lockScalingY = false;
+        break;
+      }
+      case 'triangle':
+      case 'polyVertex': {
+        object.hasControls = false;
+        object.lockRotation = true;
+        object.lockScalingX = true;
+        object.lockScalingY = true;
+        object.hasRotatingPoint = false;
+        object.lockMovementX = Boolean(object.locked);
+        object.lockMovementY = Boolean(object.locked);
+        break;
+      }
+      case 'line': {
         object.lockRotation = true;
         object.lockScalingX = true;
         object.lockScalingY = true;
         object.hasRotatingPoint = false;
         object.lockMovementY = object.lockMovementX = true;
         object.hasControls = object.hasBorders = false;
-        object.perPixelTargetFind = true; //this could be problematic
+        object.perPixelTargetFind = true;
         break;
-      case 'rectangleWorkspace':
-        object.hasControls = object.hasBorders = Boolean(object.selectable);
+      }
+      case 'rectangleWorkspace': {
+        object.hasControls = object.hasBorders = !object.locked;
         object.objectCaching = false;
-        object.hasRotatingPoint = Boolean(object.selectable);
+        object.hasRotatingPoint = !object.locked;
         object.lockScalingX = Boolean(object.locked);
         object.lockScalingY = Boolean(object.locked);
         object.lockMovementX = Boolean(object.locked);
         object.lockMovementY = Boolean(object.locked);
         break;
-      case 'stickyNote':
-        object.hasControls = object.hasBorders = true;
+      }
+      case 'stickyNote': {
+        object.hasControls = object.hasBorders = !object.locked;
+        object.lockScalingX = Boolean(object.locked);
+        object.lockScalingY = Boolean(object.locked);
+        object.lockMovementX = Boolean(object.locked);
+        object.lockMovementY = Boolean(object.locked);
         break;
-      case 'polygonWorkspace':
+      }
+      case 'polygonWorkspace': {
         object.hasControls = object.hasBorders = false;
         object.objectCaching = false;
         object.hasRotatingPoint = false;
@@ -144,43 +174,37 @@ export default class Utilities implements OnDestroy {
         object.lockMovementX = Boolean(object.locked);
         object.lockMovementY = Boolean(object.locked);
         break;
-      case 'polygon':
+      }
+      case 'polygon': {
         object.hasControls = object.hasBorders = false;
         object.objectCaching = false;
         object.hasRotatingPoint = false;
         object.lockScalingX = true;
         object.lockScalingY = true;
+        object.lockMovementX = Boolean(object.locked);
+        object.lockMovementY = Boolean(object.locked);
         object.lockRotation = true;
         break;
-      default:
+      }
+      default: {
         object.hasControls = object.hasBorders = false;
         break;
+      }
     }
     if (object.reviewCircle) {
       object.lockMovementY = object.lockMovementX = true;
       object.selectable = false;
     }
 
-    if (
-      object.type === 'circle' &&
-      (object.groupType === AnnotationsConstants.GROUP_TYPE.arrow ||
-        object.groupType === AnnotationsConstants.GROUP_TYPE.calibrationLine)
-    ) {
-      object.lockRotation = true;
-      object.lockScalingX = true;
-      object.lockScalingY = true;
-      object.hasRotatingPoint = false;
-      object.hasControls = false;
-    }
-
+    // TODO: verify linked view by type?
     if (object.groupType === AnnotationsConstants.GROUP_TYPE.linkedView) {
       object.lockRotation = true;
       object.lockScalingX = true;
       object.lockScalingY = true;
       object.hasRotatingPoint = false;
       object.hasControls = false;
-      object.lockMovementX = false;
-      object.lockMovementY = false;
+      object.lockMovementX = Boolean(object.locked);
+      object.lockMovementY = Boolean(object.locked);
     }
   }
 
@@ -302,22 +326,6 @@ export default class Utilities implements OnDestroy {
         }
       }
     });
-
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  /**
-   * set hover cursor for each controls of canvas;
-   * @param tool - the 'tool' property from tools of the toolbar; if the 'tool' param is null or undefine then the value of hoverCursor property for each control
-   * of canvas is the value of hoverCursor canvas property
-   */
-  static setHoverCursor(tool: any) {
-    var objects = ActiveCanvas.canvas.getObjects();
-    var hoverCursor = tool && tool.hoverCursor ? tool.hoverCursor : ActiveCanvas.canvas.hoverCursor;
-
-    for (var i = 0; i < objects.length; i++) {
-      objects[i].hoverCursor = hoverCursor;
-    }
 
     ActiveCanvas.canvas.requestRenderAll();
   }

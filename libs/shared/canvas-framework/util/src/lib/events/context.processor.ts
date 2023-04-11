@@ -33,7 +33,7 @@ export class ContextProcessor {
     const group = [];
     let selectedObject;
 
-    if (!activeRun){ 
+    if (!activeRun) {
       const object = this.findSelectionObj(pointer, canvas);
       if (object) {
         if (!this.objectAllowsContextMenu(object)) {
@@ -112,17 +112,17 @@ export class ContextProcessor {
     }
   }
 
-  canNextInDrawingCompare(contextInfo: ContextInfo){
+  canNextInDrawingCompare(contextInfo: ContextInfo) {
     if (!contextInfo.activeRun) {
       return false;
     }
-    
+
     return contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare;
   }
 
-  nextDisabledInDrawingCompare(contextInfo: ContextInfo){
+  nextDisabledInDrawingCompare(contextInfo: ContextInfo) {
     if (contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare) {
-     return contextInfo.runLength < 2
+      return contextInfo.runLength < 2;
     }
     return true;
   }
@@ -165,7 +165,7 @@ export class ContextProcessor {
 
   undoDisabled(contextInfo: ContextInfo) {
     if (contextInfo.runType === GROUP_TYPE.pointGroupDrawingCompare) {
-      return contextInfo.runLength < 1
+      return contextInfo.runLength < 1;
     }
 
     return false;
@@ -187,10 +187,9 @@ export class ContextProcessor {
     }
   }
 
-  canToggleLockWorkspace(contextInfo: ContextInfo) {
+  canToggleLock(contextInfo: ContextInfo) {
     const { selectedObject } = contextInfo;
-
-    return this.annotationObjectInfo.isWorkspace(selectedObject);
+    return this.annotationObjectInfo.supportsLock(selectedObject);
   }
 
   canAddToRun(contextInfo: ContextInfo) {
@@ -308,11 +307,7 @@ export class ContextProcessor {
       return false;
     }
 
-    if (!obj.selectable && !this.annotationObjectInfo.isWorkspace(obj)) {
-      return false;
-    }
-
-    if (obj.locked && !this.annotationObjectInfo.isWorkspace(obj)) {
+    if (!obj.selectable) {
       return false;
     }
 

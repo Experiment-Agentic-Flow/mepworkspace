@@ -170,9 +170,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         }
 
         if ((nextTakeOff && nextTakeOff.isLinkToEstimatingStep) || takeoffToolsDisabled) {
-          this.canvasManager.disableAllTakeoff();
+          this.canvasManager.disableAllTakeoffSelection();
         } else {
-          this.canvasManager.enableAllTakeoff();
+          this.canvasManager.resetTakeoffSelectionBehavior();
         }
       });
   }

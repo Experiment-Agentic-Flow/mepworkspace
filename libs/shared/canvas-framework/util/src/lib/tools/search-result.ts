@@ -103,6 +103,7 @@ export default class SearchResultsTool extends AnnotationTool {
     this.options.jobId = lastPoint.jobId;
     this.options.jobName = lastPoint.jobName;
     this.options.layerId = lastPoint.layerId;
+    this.options.locked = Boolean(lastPoint.locked);
     this.options.multiPageId = lastPoint.multiPageId;
     this.options.opacity = lastPoint.opacity;
     this.options.ordinal = lastPoint.ordinal;
@@ -160,6 +161,7 @@ export default class SearchResultsTool extends AnnotationTool {
       groupType: 'searchResults',
       ordinal: 0,
       counted: true,
+      locked: false,
       decorationText: '',
       pointText: null,
       fill: '',
