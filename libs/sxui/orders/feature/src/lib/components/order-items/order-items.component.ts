@@ -113,9 +113,15 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.setGridColumnVisibility(order);
         this.setGridColumnCaption(order);
         this.mepGrid.dxGrid.instance.endUpdate();
-        if(order.erpSync.status !== null){
-          this.initializeERPStatus(order);
-        }
+      });
+
+      combineLatest([this.ordersFacade.order$])
+      .pipe(
+        filter(([order]) => !!order),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([order]) => {
+        this.initializeERPStatus(order);
       });
   }
 
@@ -355,7 +361,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     ];
   }
 
-  private initializeERPStatus(order: OrderResponse){   
+  initializeERPStatus(order: OrderResponse){   
     switch (order.erpSync.status.value) {
       case ProgressStatusEnum.Completed:
         this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedCompleted`);
@@ -370,7 +376,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedFailed`);
         this.erpStatusColor = '#da212c';
         this.erpStatusFailed = true;
-        this.erpStatusTooltip = this.order.erpSync.status.reason;
+        this.erpStatusTooltip = order.erpSync.status.reason;
         break;
       default:
         break;
@@ -452,6 +458,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
             this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedFailed`);
             this.erpStatusColor = '#da212c';
             this.erpStatusFailed = true;
+            this.erpStatusTooltip = this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber });
 
             this.toastService.error(
               this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })
