@@ -75,47 +75,16 @@ export interface CanvasObject {
   subJobId?: string;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 export enum CANVAS_OBJECT_TYPE {
   amorphousVertex = 'amorphousVertex',
-  line = 'line',
-  rect = 'rect',
   circle = 'circle',
+  line = 'line',
+  polygon = 'polygon',
+  polygonWorkspace = 'polygonWorkspace',
+  rect = 'rect',
+  rectangleWorkspace = 'rectangleWorkspace',
+  stickyNote = 'stickyNote',
   triangle = 'triangle',
-  rectangleWorkspace = "rectangleWorkspace",
-  polygonWorkspace = "polygonWorkspace",
-  polygon = "polygon",
-  stickyNote = "stickyNote"
 }
 
 export enum CANVAS_OBJECT_GROUP_TYPE {
