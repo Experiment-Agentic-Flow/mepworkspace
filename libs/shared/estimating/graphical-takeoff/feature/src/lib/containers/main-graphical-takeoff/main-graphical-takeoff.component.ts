@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
-  CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
+  CanvasCallback,
+  CanvasCommand,
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
@@ -26,22 +26,21 @@ import {
   CanvasToolbarComponent,
   CreateWorkspacePopupComponent,
   DrawingViewToolbarComponent,
-  SavedOverlaysService,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
   Annotation,
   AnnotationGroup,
   AnnotationUser,
-  defaultKnownLength,
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
+  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationsConstants,
   AnnotationSerializer,
+  AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutoCountSearchPopupComponent,
@@ -55,10 +54,10 @@ import {
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import {
-  getDefaultScale,
   NOT_SET_SCALE_ID,
   Scale,
   ScaleType,
+  getDefaultScale,
 } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -69,12 +68,13 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
+import { SavedOverlaysService } from '../../services/saved-overlays.service';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',

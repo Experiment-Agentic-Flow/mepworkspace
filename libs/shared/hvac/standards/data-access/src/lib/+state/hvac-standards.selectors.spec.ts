@@ -12,7 +12,7 @@ describe('Hvac standards Selectors', () => {
             selectedShopId: expectedResult
           }
         };
-        const result : string = hvacStandardsQuery.getSelectedShopId(storeState);
+        const result: string = hvacStandardsQuery.getSelectedShopId(storeState);
         expect(result).toEqual(expectedResult);
       });
   });
@@ -26,7 +26,7 @@ describe('Hvac standards Selectors', () => {
             selectedMaterialId: expectedResult
           }
         };
-        const result : string = hvacStandardsQuery.getSelectedMaterialId(storeState);
+        const result: string = hvacStandardsQuery.getSelectedMaterialId(storeState);
         expect(result).toEqual(expectedResult);
       });
   });
@@ -40,14 +40,14 @@ describe('Hvac standards Selectors', () => {
             selectedStandardId: expectedResult
           }
         };
-        const result : string = hvacStandardsQuery.getSelectedStandardId(storeState);
+        const result: string = hvacStandardsQuery.getSelectedStandardId(storeState);
         expect(result).toEqual(expectedResult);
       });
   });
 
   describe('getGauges', () => {
     it('should return the gauges', () => {
-      const gauges : Gauge[] = [
+      const gauges: Gauge[] = [
         { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
         { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
       ];
@@ -64,8 +64,8 @@ describe('Hvac standards Selectors', () => {
   describe('getMetals', () => {
     it('should return the metals', () => {
       const metals: Metal[] = [
-        { metalId: 'metalId1', name: 'Metal 1'},
-        { metalId: 'metalId2', name: 'Metal 2'},
+        { metalId: 'metalId1', name: 'Metal 1' },
+        { metalId: 'metalId2', name: 'Metal 2' },
       ];
       const storeState = {
         'hvac-standards': {
@@ -80,8 +80,8 @@ describe('Hvac standards Selectors', () => {
   describe('getStandards', () => {
     it('should return the standards', () => {
       const standards: Standard[] = [
-        { standardId: 'standardId1', name: 'Standard 1'},
-        { standardId: 'standardId2', name: 'Standard 2'},
+        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
+        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
       ];
       const storeState = {
         'hvac-standards': {
