@@ -2,22 +2,22 @@
   {
     "id": 1,
     "propertyName": "Weight",
-    "suggestedMapValue": "2",
+    "suggestedMapValue": "1",
     "userInputValue": "1",
     "mappedStatus": true,
     "specificationPropertyValueGridData": [
       {
         "id": 1,
         "sourceSpecificationValue": "Pound",
-        "specificationValue": "Steel",
+        "specificationValue": null,
         "specificationUOM": null,
         "mapStatus": "User Input"
       },
       {
         "id": 2,
         "sourceSpecificationValue": "Ounce",
-        "specificationValue": "Steel",
-        "specificationUOM": "Steel",
+        "specificationValue": "Oz",
+        "specificationUOM": null,
         "mapStatus": "Suggested Map"
       }
     ]
@@ -25,7 +25,7 @@
   {
     "id": 2,
     "propertyName": "Length",
-    "suggestedMapValue": "2",
+    "suggestedMapValue": "1",
     "userInputValue": "1",
     "mappedStatus": true,
     "specificationPropertyValueGridData": [
@@ -33,14 +33,198 @@
         "id": 1,
         "sourceSpecificationValue": "Mile",
         "specificationValue": "Kilometer",
-        "specificationUOM": null,
+        "specificationUOM": "Km",
         "mapStatus": "User Input"
       },
       {
         "id": 2,
         "sourceSpecificationValue": "Inch",
         "specificationValue": "In.",
+        "specificationUOM": "inch",
+        "mapStatus": "Suggested Map"
+      }      
+    ]
+  },
+  {
+    "id": 3,
+    "propertyName": "Volume",
+    "suggestedMapValue": "1",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "specificationPropertyValueGridData": [
+      {
+        "id": 1,
+        "sourceSpecificationValue": "Liter",
+        "specificationValue": null,
         "specificationUOM": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "sourceSpecificationValue": "Milliliter",
+        "specificationValue": "ml.",
+        "specificationUOM": null,
+        "mapStatus": "Suggested Map"
+      }      
+    ]
+  },
+  {
+    "id": 4,
+    "propertyName": "Specification",
+    "suggestedMapValue": "1",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "specificationPropertyValueGridData": [
+      {
+        "id": 1,
+        "sourceSpecificationValue": "Liter",
+        "specificationValue": "Li",
+        "specificationUOM": "liter",
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "sourceSpecificationValue": "Milliliter",
+        "specificationValue": "ml.",
+        "specificationUOM": "milliliter",
+        "mapStatus": "Suggested Map"
+      }      
+    ]
+  },
+  {
+    "id": 5,
+    "propertyName": "Specification",
+    "suggestedMapValue": "1",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "specificationPropertyValueGridData": [
+      {
+        "id": 1,
+        "sourceSpecificationValue": "Liter",
+        "specificationValue": null,
+        "specificationUOM": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "sourceSpecificationValue": "Milliliter",
+        "specificationValue": "ml.",
+        "specificationUOM": null,
+        "mapStatus": "Suggested Map"
+      }      
+    ]
+  },
+  {
+    "id": 6,
+    "propertyName": "Specification",
+    "suggestedMapValue": "1",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "specificationPropertyValueGridData": [
+      {
+        "id": 1,
+        "sourceSpecificationValue": "Liter",
+        "specificationValue": null,
+        "specificationUOM": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "sourceSpecificationValue": "Milliliter",
+        "specificationValue": "ml.",
+        "specificationUOM": null,
+        "mapStatus": "Suggested Map"
+      }      
+    ]
+  },
+  {
+    "id": 7,
+    "propertyName": "Specification",
+    "suggestedMapValue": "1",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "specificationPropertyValueGridData": [
+      {
+        "id": 1,
+        "sourceSpecificationValue": "Liter",
+        "specificationValue": null,
+        "specificationUOM": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "sourceSpecificationValue": "Milliliter",
+        "specificationValue": "ml.",
+        "specificationUOM": null,
+        "mapStatus": "Suggested Map"
+      }      
+    ]
+  },
+  {
+    "id": 8,
+    "propertyName": "Specification",
+    "suggestedMapValue": "1",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "specificationPropertyValueGridData": [
+      {
+        "id": 1,
+        "sourceSpecificationValue": "Liter",
+        "specificationValue": null,
+        "specificationUOM": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "sourceSpecificationValue": "Milliliter",
+        "specificationValue": "ml.",
+        "specificationUOM": null,
+        "mapStatus": "Suggested Map"
+      }      
+    ]
+  },
+  {
+    "id": 9,
+    "propertyName": "Specification",
+    "suggestedMapValue": "1",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "specificationPropertyValueGridData": [
+      {
+        "id": 1,
+        "sourceSpecificationValue": "Liter",
+        "specificationValue": null,
+        "specificationUOM": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "sourceSpecificationValue": "Milliliter",
+        "specificationValue": "ml.",
+        "specificationUOM": null,
+        "mapStatus": "Suggested Map"
+      }      
+    ]
+  },
+  {
+    "id": 10,
+    "propertyName": "Specification",
+    "suggestedMapValue": "1",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "specificationPropertyValueGridData": [
+      {
+        "id": 1,
+        "sourceSpecificationValue": "Liter",
+        "specificationValue": "li.",
+        "specificationUOM": "liter",
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "sourceSpecificationValue": "Milliliter",
+        "specificationValue": "ml.",
+        "specificationUOM": "milliliter",
         "mapStatus": "Suggested Map"
       }      
     ]
