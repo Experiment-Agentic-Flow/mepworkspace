@@ -9,12 +9,12 @@
 
   & .standards-dx-toolbar {
     height: 36px;
-    background: #f3f3f7;
+    background: $col_gray_half;
     border: 1px solid $col_neutral_gray_3;
     border-top: none;
 
     &.dx-toolbar {
-      background: #f3f3f7;
+      background: $col_gray_half;
       border-right: none;
       & ::ng-deep .dx-toolbar-items-container {
         height: 36px;

@@ -1,6 +1,6 @@
 <div id="standardProperties" *transloco="let t; read: 'hvacStandards.standards.properties'">
 
-  <div id="propertiesViewContainer" *ngIf="isPropertiesViewVisible$ | async; else noPropertiesAvailable">
+  <div id="propertiesViewContainer" *ngIf="isPropertiesViewVisible$ | async">
 
     <as-split direction="vertical" unit="pixel" gutterSize="0">
       <as-split-area size="40" id="standardsToolbarArea">
@@ -29,10 +29,4 @@
       </as-split-area>
     </as-split>
   </div>
-
-  <ng-template #noPropertiesAvailable>
-    <div id="noPropertiesAvailableContainer">
-      <!--Just empty-->
-    </div>
-  </ng-template>
 </div>

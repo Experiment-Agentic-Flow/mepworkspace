@@ -33,7 +33,7 @@ export class GeneralPropertiesComponent implements OnInit, OnDestroy {
     this.hvacStandardsFacade.standards$
       // skip is used to ensure data is up to date
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.metals$), skip(1))
-      .subscribe(([standards, metals]) => {
+        .subscribe(([standards, metals]) => {
         if (metals && standards) {
           this.isSpinnerVisible = false;
           this.selectedMetal = standards.find(s => s.standardId == this.selectedStandardId).metalId;

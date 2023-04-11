@@ -23,7 +23,8 @@ export class StandardPropertiesComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedShopId$))
       .subscribe(([selectedStandardId, shopId]) => {
         if (selectedStandardId && shopId) {
-          this.hvacStandardsFacade.loadStandards(shopId);
+          this.hvacStandardsFacade.loadMetals(shopId);
+          this.hvacStandardsFacade.loadStandard(selectedStandardId);
           this.isPropertiesViewVisible$.next(true);
         }
       });
