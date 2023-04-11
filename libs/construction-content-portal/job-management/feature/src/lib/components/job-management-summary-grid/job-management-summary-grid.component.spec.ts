@@ -134,6 +134,17 @@ describe('JobManagementSummaryGridComponent', () => {
         assignee: 'John Doe',
         lastUpdated: '01/01/2023',
       },
+      {
+        id: 6,
+        Head_ID: 2,
+        name: 'Eaton',
+        parentName: 'Signify',
+        mfrName: 'Signify',
+        status: 'Specification Value Mapping',
+        priority: 'High',
+        assignee: 'John Doe',
+        lastUpdated: '01/01/2023',
+      },
     ];
     cases.forEach((data) => {
       it('should on Job Name Click', () => {
@@ -152,7 +163,8 @@ describe('JobManagementSummaryGridComponent', () => {
       'Configuration Approval Pending',
       'Job Configuration Re-Work Required',
       'Attribute Value Mapping',
-      'Core Value Mapping'
+      'Core Value Mapping',
+      'Specification Value Mapping'
     ];
     cases.forEach((data) => {
       it('should return true/false based on status', () => {

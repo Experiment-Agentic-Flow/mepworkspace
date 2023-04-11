@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SpecificationValueMappingComponent } from './specification-value-mapping.component';
@@ -7,6 +7,69 @@ import { SpecificationValueMappingComponent } from './specification-value-mappin
 describe('specificationValueMappingComponent', () => {
   let component: SpecificationValueMappingComponent;
   let fixture: ComponentFixture<SpecificationValueMappingComponent>;
+
+  const specificationValueData = [
+    {
+      id: 1,
+      propertyName: 'Material 1',
+      suggestedMapValue: '2',
+      userInputValue: '1',
+      mappedStatus: true,
+      specificationPropertyValueGridData: [
+        {
+          id: 1,
+          sourceSpecificationValue: 'Stainless Steel',
+          specificationValue: 'Steel',
+          specificationUOM: 'Steel',
+          mapStatus: 'User Input',
+        },
+        {
+          id: 2,
+          sourceSpecificationValue: 'Stainless Steel',
+          specificationValue: 'Steel',
+          specificationUOM: 'Steel',
+          mapStatus: 'User Input',
+        },
+        {
+          id: 3,
+          sourceSpecificationValue: 'Stainless Steel',
+          specificationValue: 'Steel',
+          specificationUOM: 'Steel',
+          mapStatus: 'User Input',
+        },
+      ],
+    },
+    {
+      id: 2,
+      propertyName: 'Material 1',
+      suggestedMapValue: '2',
+      userInputValue: '1',
+      mappedStatus: false,
+      specificationPropertyValueGridData: [
+        {
+          id: 1,
+          sourceSpecificationValue: 'Stainless Steel',
+          specificationValue: 'Steel',
+          specificationUOM: 'Steel',
+          mapStatus: 'User Input',
+        },
+        {
+          id: 2,
+          sourceSpecificationValue: 'Stainless Steel',
+          specificationValue: 'Steel',
+          specificationUOM: '',
+          mapStatus: 'User Input',
+        },
+        {
+          id: 3,
+          sourceSpecificationValue: 'Stainless Steel',
+          specificationValue: 'Steel',
+          specificationUOM: '',
+          mapStatus: 'User Input',
+        },
+      ],
+    },
+  ]
 
   beforeEach(waitForAsync(() => {
 
@@ -62,24 +125,27 @@ describe('specificationValueMappingComponent', () => {
             suggestedMapValue: '2',
             userInputValue: '1',
             mappedStatus: true,
-            propertyValueGridData: [
+            specificationPropertyValueGridData: [
               {
                 id: 1,
-                providedName: 'Stainless Steel',
-                mappedTo: 'Steel',
+                sourceSpecificationValue: 'Stainless Steel',
+                specificationValue: 'Steel',
+                specificationUOM: 'Steel',
                 mapStatus: 'User Input',
               },
               {
                 id: 2,
-                providedName: 'Brass Steel',
-                mappedTo: 'Brass',
-                mapStatus: 'Suggested Map',
+                sourceSpecificationValue: 'Stainless Steel',
+                specificationValue: 'Steel',
+                specificationUOM: 'Steel',
+                mapStatus: 'User Input',
               },
               {
                 id: 3,
-                providedName: 'Stainless Steel 2',
-                mappedTo: 'Steel 2',
-                mapStatus: 'Suggested Map',
+                sourceSpecificationValue: 'Stainless Steel',
+                specificationValue: 'Steel',
+                specificationUOM: 'Steel',
+                mapStatus: 'User Input',
               },
             ],
           },
@@ -94,24 +160,27 @@ describe('specificationValueMappingComponent', () => {
             suggestedMapValue: '2',
             userInputValue: '1',
             mappedStatus: false,
-            propertyValueGridData: [
+            specificationPropertyValueGridData: [
               {
                 id: 1,
-                providedName: 'Stainless Steel',
-                mappedTo: null,
+                sourceSpecificationValue: 'Stainless Steel',
+                specificationValue: 'Steel',
+                specificationUOM: '',
                 mapStatus: 'User Input',
               },
               {
                 id: 2,
-                providedName: 'Brass Steel',
-                mappedTo: 'Brass',
-                mapStatus: 'Suggested Map',
+                sourceSpecificationValue: 'Stainless Steel',
+                specificationValue: 'Steel',
+                specificationUOM: '',
+                mapStatus: 'User Input',
               },
               {
                 id: 3,
-                providedName: 'Stainless Steel 2',
-                mappedTo: null,
-                mapStatus: 'Suggested Map',
+                sourceSpecificationValue: 'Stainless Steel',
+                specificationValue: 'Steel',
+                specificationUOM: '',
+                mapStatus: 'User Input',
               },
             ],
           },
@@ -120,11 +189,12 @@ describe('specificationValueMappingComponent', () => {
     ];
     cases.forEach(data=>{
       it('should enable/disable complete button', () => {
-        component.propertyMappingValues = data.propertyValueData;
-        spyOn(component, 'receiveMappedToColumn').and.callThrough();
-        component.receiveMappedToColumn();
+        component.specificationPropertyMappingValues = data.propertyValueData;
+        component.newSpecificationPropertyMappingArray = data.propertyValueData;
+        spyOn(component, 'updateMappedStatus').and.callThrough();
+        component.updateMappedStatus();
         expect(component.disabledCompleteFlag).toEqual(data.buttonFlag);
-        expect(component.receiveMappedToColumn).toHaveBeenCalled();
+        expect(component.updateMappedStatus).toHaveBeenCalled();
       });
     });
   });
@@ -139,6 +209,87 @@ describe('specificationValueMappingComponent', () => {
         expect(component.filteredValue).toEqual(data.itemData);
       });
     });
+  });
+
+  it('should display toaster message', () => {
+    let data = true;
+    spyOn(component, 'isToastVisible').and.callThrough();
+    component.isToastVisible(data);
+    expect(component.isToastVisible).toHaveBeenCalled();
+  });
+
+  describe('submit button behaviour', () => {
+    const cases: any = [
+      {
+        uomValue: "Group 1",
+        uomDescription: "Header",
+        expected: false
+      },
+      {
+        uomValue: "",
+        uomDescription: "",
+        expected: true
+      }
+    ]
+
+    cases.forEach(data => {
+      it('should disable/enable submit button', () => {
+        component.uomValue = data.uomValue;
+        component.uomDescription = data.uomDescription;
+        spyOn(component, 'disabledSubmitButton').and.callThrough();
+        const result = component.disabledSubmitButton();
+        expect(result).toEqual(data.expected);
+      });
+    });
+  });
+
+  it('should close add new UOM dialog on submit', () => {
+    component.isUOMDialogVisible = true;
+    spyOn(component, 'onSubmitNewPropertyValue').and.callThrough();
+    component.onSubmitNewPropertyValue();
+    expect(component.isUOMDialogVisible).toBeFalsy();
+  });
+
+  it('should open add new UOM dialog', fakeAsync(() => {
+    let data = {
+      id: 1,
+      sourceSpecificationValue: 'Stainless Steel',
+      specificationValue: 'Steel',
+      specificationUOM: '',
+      mapStatus: 'User Input',
+    }
+    spyOn(component, 'onAddNewUOMDialogOpen').and.callThrough();
+    component.onAddNewUOMDialogOpen(data);
+    tick(500);
+    expect(component.onAddNewUOMDialogOpen).toHaveBeenCalled();
+    discardPeriodicTasks();
+  }));
+
+  describe('should filter data based on filtered value', () => {
+    const cases = [
+      {
+        newValue: "Show All",
+        propertyValueData: specificationValueData,
+      },
+      {
+        newValue: "Mapped",
+        propertyValueData: specificationValueData,
+      },
+      {
+        newValue: "Not Mapped",
+        propertyValueData: specificationValueData,
+      },
+    ];
+    cases.forEach(data=>{
+      it('should return filtered data', ()=>{
+        component.newSpecificationPropertyMappingArray = data.propertyValueData;
+        component.specificationPropertyMappingValues = data.propertyValueData;
+        component.filteredValue = data.newValue;
+        spyOn(component, 'filterPropertyMappingData').and.callThrough();
+        component.filterPropertyMappingData();
+        expect(component.filterPropertyMappingData).toHaveBeenCalled();
+      })
+    })
   });
 
 });

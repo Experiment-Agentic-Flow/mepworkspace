@@ -10,6 +10,39 @@ describe('PropertyValueMappingComponent', () => {
   let component: PropertyValueMappingComponent;
   let fixture: ComponentFixture<PropertyValueMappingComponent>;
 
+  const propertyValueData = [
+    {
+      id: 1,
+      propertyName: "Material",
+      suggestedMapValue: "2",
+      userInputValue: "1",
+      mappedStatus: true,
+      propertyValueGridData: [
+        {
+          id: 1,
+          providedName: "Steel",
+          mappedTo: "SS",
+          mapStatus: "User Input",
+        },
+      ]
+    },
+    {
+      id: 1,
+      propertyName: "Material",
+      suggestedMapValue: "2",
+      userInputValue: "1",
+      mappedStatus: false,
+      propertyValueGridData: [
+        {
+          id: 1,
+          providedName: "Brass",
+          mappedTo: null,
+          mapStatus: "Suggested Map",
+        },
+      ]
+    },
+  ]
+
   beforeEach(waitForAsync(() => {
 
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
@@ -25,23 +58,7 @@ describe('PropertyValueMappingComponent', () => {
 
     fixture = TestBed.createComponent(PropertyValueMappingComponent);
     component = fixture.componentInstance;
-    component.propertyMappingValues = [
-      {
-        id: 1,
-        propertyName: "Material",
-        suggestedMapValue: "2",
-        userInputValue: "1",
-        mappedStatus: true,
-        propertyValueGridData: [
-          {
-            id: 1,
-            providedName: "Steel",
-            mappedTo: null,
-            mapStatus: "User Input",
-          },
-        ]
-      },
-    ];
+    component.propertyMappingValues = propertyValueData;
     fixture.detectChanges();
   }));
 
@@ -53,63 +70,15 @@ describe('PropertyValueMappingComponent', () => {
     const cases = [
       {
         newValue: "Show All",
-        propertyData : [
-          {
-            id: 1,
-            propertyName: "Material",
-            suggestedMapValue: "2",
-            userInputValue: "1",
-            mappedStatus: true,
-            propertyValueGridData: [
-              {
-                id: 1,
-                providedName: "Steel",
-                mappedTo: "SS",
-                mapStatus: "User Input",
-              },
-            ]
-          },
-        ]
+        propertyData : propertyValueData
       },
       {
         newValue: "Mapped",
-        propertyData : [
-          {
-            id: 1,
-            propertyName: "Material",
-            suggestedMapValue: "2",
-            userInputValue: "1",
-            mappedStatus: true,
-            propertyValueGridData: [
-              {
-                id: 1,
-                providedName: "Steel",
-                mappedTo: "SS",
-                mapStatus: "User Input",
-              },
-            ]
-          },
-        ]
+        propertyData : propertyValueData
       },
       {
         newValue: "Not Mapped",
-        propertyData : [
-          {
-            id: 1,
-            propertyName: "Material",
-            suggestedMapValue: "2",
-            userInputValue: "1",
-            mappedStatus: true,
-            propertyValueGridData: [
-              {
-                id: 1,
-                providedName: "Steel",
-                mappedTo: null,
-                mapStatus: "User Input",
-              },
-            ]
-          },
-        ]
+        propertyData : propertyValueData
       }
     ]
     cases.forEach(data=>{
@@ -117,7 +86,6 @@ describe('PropertyValueMappingComponent', () => {
         component.propertyMappingValues = data.propertyData;
         component.newPropertyMappingArray = data.propertyData;
         component.filteredValue = data.newValue;
-        component.dataGridInstance = [{filter: jasmine.createSpy('filter')}]
         spyOn(component, 'filterPropertyMappingData').and.callThrough();
         component.filterPropertyMappingData();
         expect(component.filterPropertyMappingData).toHaveBeenCalled();
@@ -142,14 +110,6 @@ describe('PropertyValueMappingComponent', () => {
     spyOn(component, 'isToastVisible').and.callThrough();
     component.isToastVisible(data);
     expect(component.isToastVisible).toHaveBeenCalled();
-  });
-
-  it('should push instance of datagrid', () => {
-    let event = {component: {instance: {filter: jasmine.createSpy('filter')}}}
-    spyOn(component, 'saveGridInstance').and.callThrough();
-    component.saveGridInstance(event);
-    expect(component.saveGridInstance).toHaveBeenCalled();
-    expect(component.dataGridInstance.length).toEqual(1);
   });
 
   it('should emit the mappedTo value', () => {
