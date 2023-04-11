@@ -2,7 +2,7 @@ import { Observable } from 'rxjs';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CreateOrdersRequest, OrderSummary, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, OrderSummaryResponse, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 
 export abstract class StateService {
   abstract applicationName: string;
@@ -16,7 +16,7 @@ export abstract class StateService {
   abstract isCreateOrdersSuccess$: Observable<any>;
   abstract isCreateOrdersFailure$: Observable<any>;
   abstract isDigitalOrdersEnabled$: Observable<boolean>;
-  abstract orderSummaries$: Observable<Paginated<OrderSummary>>;
+  abstract orderSummaries$: Observable<Paginated<OrderSummaryResponse>>;
   abstract isCreateBomEnabled$: Observable<boolean>;
   abstract projectInfo$: Observable<ProjectInfo>;
 

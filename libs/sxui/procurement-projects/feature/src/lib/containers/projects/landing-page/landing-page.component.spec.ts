@@ -13,7 +13,7 @@ import { ManageProcurementProjectComponent } from '../../../components/manage-pr
 import { ProjectDetailsComponent } from '../../../components/project-details/project-details.component';
 import { LandingPageComponent } from './landing-page.component';
 import { StateService } from '../../../application-services/state.service';
-import { OrderStatusEnum, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
@@ -52,7 +52,7 @@ describe('LandingPageComponent', () => {
     totalCost: 1,
     totalQuantity: 1,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
     id: 'id-2',
@@ -67,7 +67,7 @@ describe('LandingPageComponent', () => {
     totalCost: 2,
     totalQuantity: 2,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
     items: [mockOrderSummary1, mockOrderSummary2],
@@ -76,7 +76,7 @@ describe('LandingPageComponent', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 2
-  } as Paginated<OrderSummary>
+  } as Paginated<OrderSummaryResponse>
 
   beforeEach(
     waitForAsync(() => {
