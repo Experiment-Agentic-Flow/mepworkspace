@@ -296,7 +296,7 @@ describe('AutocountSearchPopupComponent', () => {
         url: 'test-url',
         name: 'My Fixture',
         points: undefined,
-        delta: 100,
+        delta: 50,
       });
     });
 
@@ -333,14 +333,14 @@ describe('AutocountSearchPopupComponent', () => {
         url: 'test-url',
         name: 'My Fixture',
         points: workspacePoint,
-        delta: 100,
+        delta: 50,
       });
     });
 
     [
-      { height: 15, width: 20, expectedDelta: 100 },
-      { height: 55, width: 20, expectedDelta: 110 },
-      { height: 15, width: 60, expectedDelta: 120 },
+      { height: 15, width: 20, expectedDelta: 50 },
+      { height: 55, width: 20, expectedDelta: 55 },
+      { height: 15, width: 60, expectedDelta: 60 },
     ].forEach((testDouble) =>
       it('should create secondary pattern search and set delta correctly', () => {
         component.searchName = 'My Fixture';
