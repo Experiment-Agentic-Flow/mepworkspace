@@ -11,6 +11,12 @@ describe('UnitsResolver', () => {
       getUnits: () => {
         return of([]);
       },
+      getBaseLengthUnit: () => { 
+        return "ft";
+      },
+      getBaseAreaUnit: () => { 
+        return "sqft";
+      },      
     };
 
     TestBed.configureTestingModule({
