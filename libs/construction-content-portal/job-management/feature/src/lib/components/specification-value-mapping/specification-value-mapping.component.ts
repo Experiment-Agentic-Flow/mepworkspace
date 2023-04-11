@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { FilterStatusEnum, SpecificationPropertyValueMappingAccordion, NewPropertyValueDialog } from '@hcworkspace/construction-content-portal/job-management/model';
-import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MappedToModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import specificationValueMappingMock from '../../assets/json/specificationValueMappingMock.json';
@@ -20,17 +19,16 @@ export class SpecificationValueMappingComponent implements OnInit {
   public specificationPropertyMappingValues: SpecificationPropertyValueMappingAccordion[];
   public newSpecificationPropertyMappingArray: SpecificationPropertyValueMappingAccordion[];
   public filteredValue: string = "Filter";
-  public dataGridInstance = [];
   public breadcrumbList: Breadcrumb[] = [];
   public disabledCompleteFlag: boolean = true;
-  public isAddNewPropertyValueDialogVisible$: Observable<NewPropertyValueDialog>
   public isToastVisibleFlag = false;
   public mappedTo: MappedToModel[];
   public closeDropdown = null;
   public isUOMDialogVisible: boolean = false;
   public uomDescription: string = "";
   public uomValue: string = "";
-  constructor(private router: Router, private jobManagamentFacade: JobManagementFacade) { }
+
+  constructor(private router: Router) { }
 
   ngOnInit(): void {
     this.loadJobsData();
@@ -79,17 +77,16 @@ export class SpecificationValueMappingComponent implements OnInit {
       switch (this.filteredValue) {
         case FilterStatusEnum.ShowAll:
           return this.specificationPropertyMappingValues;
-          break
         case FilterStatusEnum.Mapped:
           if (res.mappedStatus) {
             return res
           }
-          break
+          break;
         case FilterStatusEnum.NotMapped:
           if (!res.mappedStatus) {
             return res
           }
-          break
+          break;
       }
     });
   }
@@ -124,7 +121,6 @@ export class SpecificationValueMappingComponent implements OnInit {
   private loadJobsData(): void {
     this.specificationPropertyMappingValues = specificationValueMappingMock;
     this.newSpecificationPropertyMappingArray = this.specificationPropertyMappingValues;
-    this.isAddNewPropertyValueDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyValueDialogVisible$;
     this.mappedTo = mappedToMock;
   }
 

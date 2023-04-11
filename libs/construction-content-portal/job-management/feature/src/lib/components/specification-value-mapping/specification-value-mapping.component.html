@@ -81,7 +81,7 @@
                 >
                 <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
                 <dxo-scrolling mode="infinite"></dxo-scrolling>
-        
+
                 <dxi-column
                   [minWidth]="290"
                   caption="{{ t('sourceSpecificationValue') }}"
@@ -102,33 +102,33 @@
                   caption="{{ t('mapStatus') }}"
                   dataField="mapStatus"
                   cellTemplate="mapStatusTemplate"
-                ></dxi-column> 
-        
+                ></dxi-column>
+
                 <div *dxTemplate="let cell of 'sourceSpecificationValueTemplate'">
                   <div class="provided-name-column">{{cell.data.sourceSpecificationValue}}</div>
                 </div>
-                
+
                 <div *dxTemplate="let cell of 'specificationValueTemplate'">
                   <div class="specification-value-column dx-field">
                     <dx-text-box [(ngModel)]="cell.data.specificationValue" (change)="updateMappedStatus()" placeholder="{{ t('enter')}}"></dx-text-box>
                   </div>
                 </div>
-                
+
                 <div *dxTemplate="let cell of 'specificationUOMTemplate'">
                   <div class="mapped-to">
                     <ng-select
-                    class="mapped-to-dropdown"
-                    [items]="mappedTo"
-                    [multiple]="false"
-                    bindLabel="name"
-                    bindValue="name"
-                    [clearable]="false"
-                    [searchable]="true"
-                    [appendTo]="'body'"
-                    [isOpen]="closeDropdown"
-                    [(ngModel)]="cell.data.specificationUOM"
-                    (change)="updateMappedStatus()"
-                    placeholder="{{t('select')}}"
+                      class="mapped-to-dropdown"
+                      [items]="mappedTo"
+                      [multiple]="false"
+                      bindLabel="name"
+                      bindValue="name"
+                      [clearable]="false"
+                      [searchable]="true"
+                      [appendTo]="'body'"
+                      [isOpen]="closeDropdown"
+                      [(ngModel)]="cell.data.specificationUOM"
+                      (change)="updateMappedStatus()"
+                      placeholder="{{t('select')}}"
                     >
                     <ng-template ng-footer-tmp>
                       <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewUOMDialogOpen(cell)">
@@ -170,67 +170,68 @@
       </div>
     </div>
   </div>
-  
+
   <!-- Add New UOM Dialog -->
-  <dx-popup 
-        *ngIf="isUOMDialogVisible" 
-        [position]="'top'" 
-        [width]="360"
-        [height]="'auto'" 
-        [dragEnabled]="false" 
-        [showTitle]="true" 
-        [title]="t('addNewUOM')"
-        [visible]="isUOMDialogVisible" 
-        (onHiding)="onAddNewUOMDialogClose()">
-        <dx-scroll-view class="scroll-view">
-          <div class="add-new-property">
-            <div class="add-new-property-body">
-              <div class="header-name">
-                <label>{{t('uom')}}<span class="mandatory-span">*</span></label>
-                <div class="dx-field">
-                  <div class="dx-field-value">
-                    <dx-text-box placeholder="{{t('enter')}}" [(ngModel)]="uomValue"></dx-text-box>
-                  </div>
-                </div>
-              </div>
-              <div class="header-name">
-                <label>{{t('description')}}<span class="mandatory-span">*</span></label>
-                <div class="dx-field">
-                  <div class="dx-field-value">
-                    <dx-text-area placeholder="{{t('enter')}}" [(ngModel)]="uomDescription"></dx-text-area>
-                  </div>
+  <dx-popup
+    id="newUomDialog"
+    *ngIf="isUOMDialogVisible"
+    [position]="'top'"
+    [width]="360"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('addNewUOM')"
+    [visible]="isUOMDialogVisible"
+    (onHiding)="onAddNewUOMDialogClose()">
+      <dx-scroll-view class="scroll-view">
+        <div class="add-new-property">
+          <div class="add-new-property-body">
+            <div class="header-name">
+              <label>{{t('uom')}}<span class="mandatory-span">*</span></label>
+              <div class="dx-field">
+                <div class="dx-field-value">
+                  <dx-text-box placeholder="{{t('enter')}}" [(ngModel)]="uomValue"></dx-text-box>
                 </div>
               </div>
             </div>
-
-            <div class="add-new-property-footer">
-              <div>
-                <dx-button
-                  id="propertyCancelBtn"
-                  class="cancel-btn"
-                  stylingMode="outlined"
-                  type="default"
-                  text="{{t('cancel')}}"
-                  (click)="onAddNewUOMDialogClose()"
-                >
-                </dx-button>
-              </div>
-              <div>
-                <dx-button
-                  id="propertySubmitBtn"
-                  class="submit-btn"
-                  stylingMode="contained"
-                  type="default"
-                  text="{{t('submitRequest')}}"
-                  [disabled]="disabledSubmitButton()"
-                  (click)="onSubmitNewPropertyValue()"
-                >
-                </dx-button>
+            <div class="header-name">
+              <label>{{t('description')}}<span class="mandatory-span">*</span></label>
+              <div class="dx-field">
+                <div class="dx-field-value">
+                  <dx-text-area placeholder="{{t('enter')}}" [(ngModel)]="uomDescription"></dx-text-area>
+                </div>
               </div>
             </div>
           </div>
-          
-        </dx-scroll-view>
+
+          <div class="add-new-property-footer">
+            <div>
+              <dx-button
+                id="propertyCancelBtn"
+                class="cancel-btn"
+                stylingMode="outlined"
+                type="default"
+                text="{{t('cancel')}}"
+                (click)="onAddNewUOMDialogClose()"
+              >
+              </dx-button>
+            </div>
+            <div>
+              <dx-button
+                id="propertySubmitBtn"
+                class="submit-btn"
+                stylingMode="contained"
+                type="default"
+                text="{{t('submitRequest')}}"
+                [disabled]="disabledSubmitButton()"
+                (click)="onSubmitNewPropertyValue()"
+              >
+              </dx-button>
+            </div>
+          </div>
+        </div>
+
+      </dx-scroll-view>
   </dx-popup>
 </div>
 
