@@ -2,6 +2,7 @@
 
 #jobConfig{
   max-height: calc(100vh - 276px) !important;
+  min-width: 100%;
 }
 
 :host ::ng-deep #jobConfig {
