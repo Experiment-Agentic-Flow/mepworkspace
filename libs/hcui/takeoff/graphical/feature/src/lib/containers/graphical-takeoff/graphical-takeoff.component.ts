@@ -79,6 +79,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isNewTakeoffInProgress = false;
   unsubscribe$ = new Subject();
   isDeleteTakeoffSagaEnabled = false;
+  isDevAddTakeoffSagaEnabled: boolean = false;
+  userId: string;
 
   constructor(
     private stateService: StateService,
@@ -199,6 +201,21 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.isDeleteTakeoffSagaEnabled$
       .pipe(take(1))
       .subscribe((result) => (this.isDeleteTakeoffSagaEnabled = result));
+
+    combineLatest([
+      this.stateService.isDevAddTakeoffSagaEnabled$,
+      this.stateService.selectedEstimateId$,
+      this.stateService.userId$,
+    ])
+      .pipe(
+        take(1),
+        filter(([isDevAddTakeoffSagaEnabled, , ]) => isDevAddTakeoffSagaEnabled)
+      )
+      .subscribe(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => {
+        this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSagaEnabled;
+        this.userId = userId;
+        this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
+      });
   }
 
   private setupSaveAnnotations() {
@@ -672,6 +689,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.isDevAddTakeoffSagaEnabled) {
+      this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
+    }
+
     this.unsubscribe$.next();
 
     /*
