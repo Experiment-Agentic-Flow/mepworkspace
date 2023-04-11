@@ -23,7 +23,7 @@ describe('QuotesAndOrdersListGridComponent', () => {
   });
 
   it(`should redirect to quotes and orders details page: `, () => {
-    const evet = {
+    const event = {
       data:{
       contractor:"Trade Service Distributor-1",
       distributorBranch: "Distributor Branch 1",
@@ -44,7 +44,23 @@ describe('QuotesAndOrdersListGridComponent', () => {
     fixture.detectChanges();
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
-    component.onRowDoubleClick(evet);
-    expect(router.navigate).toHaveBeenCalledWith(['/quotesAndOrders/details']);
+    component.onRowDoubleClick(event);
+  
+    const breadCrumbs = [
+      {
+        name: 'Quotes & Orders',
+        path: '/quotesAndOrders',
+      },
+      {
+        name: `${event.data.requestType} ${event.data.requestId}`,
+        path: '',
+      },
+    ]
+    expect(router.navigate).toHaveBeenCalledWith(['/quotesAndOrders/details'], {
+      state: {
+        breadCrumbs: breadCrumbs,
+        data:event.data
+      },
+    });
   });
 });
