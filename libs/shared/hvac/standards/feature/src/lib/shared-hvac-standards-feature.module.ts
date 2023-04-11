@@ -14,7 +14,7 @@ import { UnderConstructionComponent } from './components/under-construction/unde
 import { SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import { MaterialsComponent } from './components/materials/materials.component';
 import { AngularSplitModule } from 'angular-split';
-import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
+import { DxPopupModule, DxTemplateModule, DxToolbarModule } from 'devextreme-angular';
 import { EditDialogComponent } from './components/edit-dialog/edit-dialog.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
@@ -22,14 +22,22 @@ import { MaterialDetailsComponent } from './components/material-details/material
 import { SharedHvacSettingsFeatureModule } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { FlatSheetPriceCellTemplateComponent } from './components/material-details/templates/flat-sheet-price-cell-template.component';
 import { StandardsComponent } from './components/standards/standards.component';
+import { StandardPropertiesComponent } from './components/standard-properties/standard-properties.component';
+import { GeneralPropertiesComponent } from './components/standard-properties/general-properties/general-properties.component';
+import { SharedHvacStandardsModelModule } from '@hcworkspace/shared/hvac/standards/model';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 @NgModule({
   imports: [
     CommonModule,
     AngularSplitModule,
+    AngularSvgIconModule,
     SharedPlatformProjectsFeatureModule,
     DxPopupModule,
     DxTemplateModule,
+    DxToolbarModule,
+    NgSelectModule,
     FormsModule,
     ReactiveFormsModule,
     TranslocoModule,
@@ -40,7 +48,8 @@ import { StandardsComponent } from './components/standards/standards.component';
     SharedLegacyUtilsCommonModule,
     SharedUserInterfaceMepCardModule,
     SharedUserInterfaceMepTreeModule,
-    SharedHvacSettingsFeatureModule
+    SharedHvacSettingsFeatureModule,
+    SharedHvacStandardsModelModule
   ],
   declarations: [
     ShellComponent,
@@ -50,7 +59,9 @@ import { StandardsComponent } from './components/standards/standards.component';
     WeightCellTemplateComponent,
     FlatSheetPriceCellTemplateComponent,
     UnderConstructionComponent,
-    StandardsComponent
+    StandardsComponent,
+    StandardPropertiesComponent,
+    GeneralPropertiesComponent,
   ],
   providers: [
     DatePipe,

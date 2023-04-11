@@ -8,7 +8,7 @@ import { of, EMPTY } from 'rxjs';
 import { Gauge, Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandardsFacade', () => {
-  const gauges : Gauge[] = [
+  const gauges: Gauge[] = [
     { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
     { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
   ];
@@ -139,12 +139,23 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandards({ shopId }));
   });
 
+  it('should dispatch an action to load the standard', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const standardId = 'standardId';
+
+    subject.loadStandard(standardId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandard({ standardId }));
+  });
+
   it('should dispatch an action to edit the metals', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const metalId = 'metalId';
-    const request = { name: 'Metal name'};
+    const request = { name: 'Metal name' };
 
     subject.editMetal(metalId, request);
 
@@ -156,7 +167,7 @@ describe('HvacStandardsFacade', () => {
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const standardId = 'standardId';
-    const request = { name: 'Standard name'};
+    const request = { name: 'Standard name', metalId: 'MetalId1', metalName: 'Metal 1' };
 
     subject.editStandard(standardId, request);
 
@@ -204,8 +215,8 @@ describe('HvacStandardsFacade', () => {
   it('should return the standards', () => {
     const mockStore = TestBed.inject(Store);
     const standards: Standard[] = [
-      { standardId: 'standardId1', name: 'Standard 1' },
-      { standardId: 'standardId2', name: 'Standard 2' },
+      { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
+      { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
     ];
 
     spyOn(mockStore, 'select').and.callFake((selector) => {

@@ -231,8 +231,11 @@ describe('StandardsComponent', () => {
       it('should call editStandard on the facade with the standardId and a standardReplaceRequest', () => {
         const standardId = 'standardId';
         const standardName = 'standardName';
-        const request = { name: standardName };
+        const metalId = 'metalId';
+        const metalName = 'metalName';
+        const request = { name: standardName, metalId: metalId, metalName: metalName };
         component.selectedStandardItem = { standardId: standardId };
+        component.standardsDataSource = [{standardId, name: standardName, metalId, metalName}];
 
         component.editStandard(standardName);
 
