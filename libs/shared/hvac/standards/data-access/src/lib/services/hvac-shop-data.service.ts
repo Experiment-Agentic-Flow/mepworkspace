@@ -194,6 +194,10 @@ export class HvacShopDataService {
     return standards;
   }
 
+  getMockStandard(standardId: string): Standard {
+    return this.getMockStandards().filter(s => s.standardId == standardId)[0];
+  }
+
   createShop(shopCreateRequest: CreateShopRequest): Observable<string> {
     console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'createShop start'); // TODO remove logging
 
@@ -266,7 +270,7 @@ export class HvacShopDataService {
   }
 
   getStandards(shopId: string): Observable<Standard[]> {
-    //return this.httpClient.get<Metal[]>(`${this.config.hvacShopDataURI}/standards/${shopId}`);
+    //return this.httpClient.get<Standard[]>(`${this.config.hvacShopDataURI}/standards/${shopId}`);
 
     const mockStandards = this.getMockStandards();
 
@@ -275,6 +279,20 @@ export class HvacShopDataService {
       concatMap( standards => {
         console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Standards loaded:', mockStandards); // TODO remove logging
         return of(standards);
+      })
+    );
+  }
+
+  getStandard(standardId: string): Observable<Standard> {
+    //return this.httpClient.get<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`);
+
+    const mockStandard = this.getMockStandard(standardId);
+
+    return of(mockStandard).pipe(
+      delay(1500),
+      concatMap( standard => {
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Standard loaded:', mockStandard); // TODO remove logging
+        return of(standard);
       })
     );
   }

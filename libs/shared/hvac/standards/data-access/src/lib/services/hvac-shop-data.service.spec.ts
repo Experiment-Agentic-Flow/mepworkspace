@@ -250,6 +250,23 @@ describe('HvacShopDataService', () => {
     }));
   });
 
+  describe('getStandard', () => {
+    it('should get a single standard', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      // mock the results so that we can test what we get back
+      const testStandard: Standard = { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", "metalId": "Aluminum", "metalName": "Aluminum (Mock)"};
+      const getStandardSpy = spyOn(service, 'getMockStandard').and.returnValue(testStandard);
+      const emissions = [];
+      service.getStandard(null).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(getStandardSpy).toHaveBeenCalledTimes(1);
+      expect(emissions[0]).toEqual(testStandard);
+    }));
+  });
+
   describe('getMockStandards', () => {
     it('should get standards', () => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
@@ -257,6 +274,15 @@ describe('HvacShopDataService', () => {
       expect(standards[0].standardId).toBe("Aluminum SMACNA Low Pressure");
       expect(standards[0].name).toBe("Aluminum SMACNA Low Pressure (Mock)");
       expect(standards.length).toBe(37);
+    });
+  });
+
+  describe('getMockStandard', () => {
+    it('should get a single standard', () => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const standard = service.getMockStandard('Aluminum SMACNA Low Pressure');
+      expect(standard.standardId).toBe('Aluminum SMACNA Low Pressure');
+      expect(standard.name).toBe('Aluminum SMACNA Low Pressure (Mock)');
     });
   });
 

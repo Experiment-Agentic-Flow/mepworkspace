@@ -30,6 +30,7 @@ describe('HvacStandardsEffects', () => {
       editMetal() { },
       getGauges() { },
       getStandards() { },
+      getStandard() { },
       editStandard() { },
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
@@ -338,6 +339,47 @@ describe('HvacStandardsEffects', () => {
       expect(hvacStandardsEffects.loadStandards$).toBeObservable(
         hot('(a)', {
           a: hvacStandardsActions.loadStandardsFailure(),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
+  describe('loadStandard$', () => {
+    it('should return loadStandardSuccess action when it is called', () => {
+      const standardId = 'standardId';
+      const standard: Standard = { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' };
+      actions$ = hot('a', { a: hvacStandardsActions.loadStandard({ standardId }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'getStandard').and.returnValue(of(standard));
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.loadStandard$).toBeObservable(hot('a', { a: hvacStandardsActions.loadStandardSuccess({ standard }) }));
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should redirect to /apiError when an error occurs on getStandard', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('a', { a: hvacStandardsActions.loadStandard({ standardId: 'standardId' }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'getStandard').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'en.en.hvacStandards.standards.loadStandardError', error: 'error!' };
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+      expect(hvacStandardsEffects.loadStandard$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.loadStandardFailure(),
         })
       );
 

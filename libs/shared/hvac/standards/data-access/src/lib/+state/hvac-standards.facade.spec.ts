@@ -139,6 +139,17 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandards({ shopId }));
   });
 
+  it('should dispatch an action to load the standard', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const standardId = 'standardId';
+
+    subject.loadStandard(standardId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandard({ standardId }));
+  });
+
   it('should dispatch an action to edit the metals', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');

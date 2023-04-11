@@ -13,6 +13,7 @@
     "selectAStandard": "Select a Standard",
     "noItemsBody": "Select a standard in the left panel to see its settings.",
     "loadStandardsError": "Failed to load standards.",
+    "loadStandardError": "Failed to load standard.",
     "editStandardError": "Failed to edit standard.",
     "editStandardTooltip": "Edit Standard",
     "editStandardDialog": {
