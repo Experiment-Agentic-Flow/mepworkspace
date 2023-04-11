@@ -46,56 +46,31 @@ describe('AddNewManufacturerComponent', () => {
   });
 
   describe('onAddNewMfrDialogClose Confirmation', () => {
-    it('should close popup with confrimation Yes', () => {
-      const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
-        return {
-          show: () => {
-            return Promise.resolve(true);
+    it('should close popup with confrimation Yes / No', () => {
+      [true, false].forEach((flag) => {
+        const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
+          return {
+            show: () => {
+              return Promise.resolve(flag);
+            },
+          };
+        }));
+        fixture.detectChanges();
+        component.onAddNewMfrDialogClose();
+        const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+        expect(confirmSpy).toHaveBeenCalled();
+        expect(dialogButtons[0].onClick(null)).toBeFalsy();
+        expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-delete-button' });
+        expect(dialogButtons[1].onClick(null)).toBeTruthy();
+  
+        const showFunc = {
+          show: (): Promise<boolean> => {
+            return Promise.resolve(flag);
           },
         };
-      }));
-      fixture.detectChanges();
-      component.onAddNewMfrDialogClose();
-
-      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(confirmSpy).toHaveBeenCalled();
-      expect(dialogButtons[0].onClick(null)).toBeFalsy();
-      expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-delete-button' });
-      expect(dialogButtons[1].onClick(null)).toBeTruthy();
-
-      const showFunc = {
-        show: (): Promise<boolean> => {
-          return Promise.resolve(true);
-        },
-      };
-      confirmSpy.and.returnValue(showFunc);
-      expect(component.onAddNewMfrDialogClose).toBeTruthy();
-    });
-
-    it('should close popup with confrimation No', () => {
-      const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
-        return {
-          show: () => {
-            return Promise.resolve(false);
-          },
-        };
-      }));
-      fixture.detectChanges();
-      component.onAddNewMfrDialogClose();
-
-      const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-      expect(confirmSpy).toHaveBeenCalled();
-      expect(dialogButtons[0].onClick(null)).toBeFalsy();
-      expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-delete-button' });
-      expect(dialogButtons[1].onClick(null)).toBeTruthy();
-
-      const showFunc = {
-        show: (): Promise<boolean> => {
-          return Promise.resolve(false);
-        },
-      };
-      confirmSpy.and.returnValue(showFunc);
-      expect(component.onAddNewMfrDialogClose).toBeTruthy();
+        confirmSpy.and.returnValue(showFunc);
+        expect(component.onAddNewMfrDialogClose).toBeTruthy();
+      });
     });
   });
 });
