@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import { CanvasStyle, linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CanvasStyleMapper {
   public mapToCanvasProperties(style: Style): CanvasStyle {
@@ -14,7 +15,7 @@ export class CanvasStyleMapper {
       baseVertexStroke: style.pointColor,
       highlighterColor: style.highlighterColor,
       highlighterWidth: style.highlighterWidth,
-      linePattern: linePatternMap[style.linePattern],
+      linePattern: LinePatternProvider.getLinePatternFromLinePatternType(style.linePattern),
       styleId: style.id,
       circleStyle: style.pointStyle,
       radius: style.pointSize,

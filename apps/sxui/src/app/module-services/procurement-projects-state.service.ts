@@ -8,7 +8,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CreateOrdersRequest, OrderSummary, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, OrderSummaryResponse, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '@hcworkspace/sxui/procurement-projects/feature';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -29,7 +29,7 @@ export class ProcurementProjectsStateService extends StateService {
   isCreateOrdersSuccess$: Observable<any>;
   isCreateOrdersFailure$: Observable<any>;
   isDigitalOrdersEnabled$: Observable<boolean>;
-  orderSummaries$: Observable<Paginated<OrderSummary>>;
+  orderSummaries$: Observable<Paginated<OrderSummaryResponse>>;
   isCreateBomEnabled$: Observable<boolean>;
   projectInfo$: Observable<ProjectInfo>;
 

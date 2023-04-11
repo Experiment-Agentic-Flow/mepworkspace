@@ -3,7 +3,7 @@ import { Component } from "@angular/core";
 import { Router } from '@angular/router';
 import { map, take} from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { OrderSummary } from '@hcworkspace/sxui/orders/model';
+import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   selector: 'mep-purchase-order-cell-template',
@@ -23,7 +23,7 @@ export class PurchaseOrderCellTemplateComponent{
   constructor(private router: Router, private stateService: StateService, private translocoService: TranslocoService){
   }
 
-  public navigateToOrders(orderSummary: OrderSummary) {
+  public navigateToOrders(orderSummary: OrderSummaryResponse) {
     this.stateService.selectProject(orderSummary.projectId);
 
     this.stateService.selectedProject$.pipe(
