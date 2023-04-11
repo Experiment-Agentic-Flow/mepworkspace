@@ -114,14 +114,13 @@ describe('StandardsComponent', () => {
   describe('setToolbarItems', () => {
     describe('edit', () => {
       it('should call openEditDialog on item clicked', () => {
-        //TODO - Uncomment when the edit is added
-        //const openDialogSpy = spyOn(component, 'openEditDialog');
+        const openDialogSpy = spyOn(component, 'openEditDialog');
         component.setToolbarItems();
         fixture.detectChanges();
 
-        //component.toolbarItems.find((t) => t.template === 'editAction').itemClicked();
-        expect(component.toolbarItems.length).toBe(1);
-        //expect(openDialogSpy).toHaveBeenCalled();
+        component.toolbarItems.find((t) => t.template === 'editAction').itemClicked();
+        expect(component.toolbarItems.length).toBe(2);
+        expect(openDialogSpy).toHaveBeenCalled();
       });
     });
   });
@@ -232,8 +231,11 @@ describe('StandardsComponent', () => {
       it('should call editStandard on the facade with the standardId and a standardReplaceRequest', () => {
         const standardId = 'standardId';
         const standardName = 'standardName';
-        const request = { name: standardName };
+        const metalId = 'metalId';
+        const metalName = 'metalName';
+        const request = { name: standardName, metalId: metalId, metalName: metalName };
         component.selectedStandardItem = { standardId: standardId };
+        component.standardsDataSource = [{standardId, name: standardName, metalId, metalName}];
 
         component.editStandard(standardName);
 

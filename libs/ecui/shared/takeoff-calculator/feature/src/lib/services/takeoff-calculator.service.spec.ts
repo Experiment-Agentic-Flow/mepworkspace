@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TakeoffQuantityResultKey } from "../components/takeoff-calculator/takeoff-calculator.component";
+import { TakeoffCalculatorMessageKey } from "../components/takeoff-calculator/takeoff-calculator.component";
 
 import { TakeoffCalculatorService } from './takeoff-calculator.service';
 
@@ -37,7 +37,7 @@ describe('TakeoffCalculatorService', () => {
   });
 
   it('should store value with key to storage and emit the same to subject', () => {
-    const key = TakeoffQuantityResultKey.Add;
+    const key = TakeoffCalculatorMessageKey.Add;
     const data = { value: { id: '1' } };
     const expectedData = JSON.stringify(data);
 
@@ -49,7 +49,7 @@ describe('TakeoffCalculatorService', () => {
   });
 
   it('should clear value by key from storage and emit the same to subject', () => {
-    const key = TakeoffQuantityResultKey.Add;
+    const key = TakeoffCalculatorMessageKey.Add;
     const expectedData = null;
 
     service = TestBed.inject(TakeoffCalculatorService);
@@ -62,9 +62,9 @@ describe('TakeoffCalculatorService', () => {
   it('should call back storageEventListener with takeoffQuantity result key and value', () => {
     const data = { value: { id: '1' } };
     const value = JSON.stringify(data);
-    const expectedData = { key: TakeoffQuantityResultKey.Add, value: JSON.stringify({ id: '1' }) };
+    const expectedData = { key: TakeoffCalculatorMessageKey.Add, value: JSON.stringify({ id: '1' }) };
 
-    service.storageEventListener({ key: TakeoffQuantityResultKey.Add, newValue: value });
+    service.storageEventListener({ key: TakeoffCalculatorMessageKey.Add, newValue: value });
 
     service.changes$.subscribe((changes) => {
       expect(changes).toBe(expectedData);

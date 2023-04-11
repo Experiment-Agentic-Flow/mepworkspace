@@ -1,10 +1,12 @@
 [
   {
     // Imperial Drawing Scales
-    "oneEighthToOne": "1/8\" = 1'"
+    "oneEighthToOne": "1/8\" = 1'",
+    "threeSixteenthToOne":  "1/16\" = 1'"
   },
   {
     // Metric Drawing Scales
-    "oneTo500": "1 : 500"
+    "oneTo500": "1 : 500",
+    "oneTo75": "1 : 75"
   }
 ]

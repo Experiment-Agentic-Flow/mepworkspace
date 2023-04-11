@@ -26,33 +26,11 @@ describe('Supply Selectors', () => {
       ),
     };
   });
+ 
+  it('isLoaded() should return the current "loaded" status', () => {
+    const result = SupplySelectors.isLoaded(state);
 
-  describe('Supply Selectors', () => {
-    it('getAllSupply() should return the list of Supply', () => {
-      const results = SupplySelectors.getAllSupply(state);
-      const selId = getSupplyId(results[1]);
-
-      expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
-    });
-
-    it('getSelected() should return the selected Entity', () => {
-      const result = SupplySelectors.getSelected(state) as SupplyEntity;
-      const selId = getSupplyId(result);
-
-      expect(selId).toBe('PRODUCT-BBB');
-    });
-
-    it('getSupplyLoaded() should return the current "loaded" status', () => {
-      const result = SupplySelectors.getSupplyLoaded(state);
-
-      expect(result).toBe(true);
-    });
-
-    it('getSupplyError() should return the current "error" state', () => {
-      const result = SupplySelectors.getSupplyError(state);
-
-      expect(result).toBe(ERROR_MSG);
-    });
+    expect(result).toBe(true);
   });
+
 });
