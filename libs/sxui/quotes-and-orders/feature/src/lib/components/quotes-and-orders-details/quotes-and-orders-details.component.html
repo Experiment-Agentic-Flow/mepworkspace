@@ -1,11 +1,11 @@
 <div id="QuoteAndOrderDetailsWrapper" *transloco="let t; read: 'quotesAndOrders.quotesAndOrdersListGrid'">
   <div id="QuoteAndOrderDetailsBreadcrumbs" *ngIf="breadcrumbList?.length">
-    <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
+    <mep-breadcrumb id="breadCrumbList" [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
   </div>
   <div class="fx-layout-row" id="ordersAndQuoteDetailsHeaderWrapper">
     <div class="fx-flex-80 fx-layout-align-start">
       <dx-button
-        id="backButton"
+        id="NavigateToQuotesAndOrdersBtn"
         icon="back"
         class="header"
         stylingMode="text"
@@ -47,7 +47,7 @@
               <div class="content-wrapper">
                 <label id="detailsTypeLabel" class="order-detail-label">{{ t('type') }}</label>
                 <div id="detailsTypeValue" class="order-detail-value">
-                  {{ detailsObj.requestType }} {{ detailsObj.requestId }}
+                  {{ orderOrQuoteDetails.requestType }} {{ orderOrQuoteDetails.requestId }}
                 </div>
               </div>
             </div>
@@ -55,7 +55,7 @@
               <div class="content-wrapper">
                 <label id="detailsStatusDateLabel" class="order-detail-label">{{ t('statusDate') }}</label>
                 <div id="detailsStatusDateValue" class="order-detail-value">
-                  {{ detailsObj.statusDate | translocoDate }}
+                  {{ orderOrQuoteDetails.statusDate | translocoDate }}
                 </div>
               </div>
             </div>
@@ -64,13 +64,13 @@
             <div class="fx-flex-50 fx-layout-align-start margin-right-30">
               <div class="content-wrapper">
                 <label id="detailsStatusLabel" class="order-detail-label">{{ t('status') }}</label>
-                <div id="detailsStatusValue" class="order-detail-value">{{ detailsObj.status }}</div>
+                <div id="detailsStatusValue" class="order-detail-value">{{ orderOrQuoteDetails.status }}</div>
               </div>
             </div>
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="content-wrapper">
                 <label id="detailsBranchLabel" class="order-detail-label">{{ t('branch') }}</label>
-                <div id="detailsBranchValue" class="order-detail-value">{{ detailsObj.distributorBranch }}</div>
+                <div id="detailsBranchValue" class="order-detail-value">{{ orderOrQuoteDetails.distributorBranch }}</div>
               </div>
             </div>
           </div>
@@ -78,13 +78,13 @@
             <div class="fx-flex-50 fx-layout-align-start margin-right-30">
               <div class="content-wrapper">
                 <label id="detailsEmailLabel" class="order-detail-label">{{ t('email') }}</label>
-                <div id="detailsEmailValue" class="order-detail-value">{{ detailsObj.contractorEmail }}</div>
+                <div id="detailsEmailValue" class="order-detail-value">{{ orderOrQuoteDetails.contractorEmail }}</div>
               </div>
             </div>
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="content-wrapper">
                 <label id="deliveryNeedByDateLabel" class="order-detail-label">{{ t('deliveryNeedByDate') }}</label>
-                <div id="deliveryNeedByDateValue" class="order-detail-value">{{ detailsObj.needByDate }}</div>
+                <div id="deliveryNeedByDateValue" class="order-detail-value">{{ orderOrQuoteDetails.needByDate }}</div>
               </div>
             </div>
           </div>
@@ -92,13 +92,13 @@
             <div class="fx-flex-50 fx-layout-align-start margin-right-30">
               <div class="content-wrapper">
                 <label id="shipToAddressLabel" class="order-detail-label">{{ t('shipToAddress') }}</label>
-                <div id="shipToAddressValue" class="order-detail-value">{{ detailsObj.shipTo }}</div>
+                <div id="shipToAddressValue" class="order-detail-value">{{ orderOrQuoteDetails.shipTo }}</div>
               </div>
             </div>
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="details-wrapper">
                 <label id="priceColumnCodeLabel" class="order-detail-label">{{ t('priceColumnCode') }}</label>
-                <div id="priceColumnCodeValue" class="order-detail-value">{{ detailsObj.priceColumnCode }}</div>
+                <div id="priceColumnCodeValue" class="order-detail-value">{{ orderOrQuoteDetails.priceColumnCode }}</div>
               </div>
             </div>
           </div>
@@ -111,13 +111,13 @@
             <div class="fx-flex-50 fx-layout-align-start margin-right-30">
               <div class="content-wrapper">
                 <label id="contractorLabel" class="order-detail-label">{{ t('contractor') }}</label>
-                <div id="contractorValue" class="order-detail-value">{{ detailsObj?.contractor }}</div>
+                <div id="contractorValue" class="order-detail-value">{{ orderOrQuoteDetails?.contractor }}</div>
               </div>
             </div>
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="details-wrapper">
                 <label id="createdByLabel" class="order-detail-label">{{ t('createdBy') }}</label>
-                <div id="createdByValue" class="order-detail-value">{{ detailsObj?.contractorDetails.createdBy }}</div>
+                <div id="createdByValue" class="order-detail-value">{{ orderOrQuoteDetails?.contractorDetails.createdBy }}</div>
               </div>
             </div>
           </div>
@@ -130,7 +130,7 @@
                     id="paymentTermsValue"
                     class="theme-input"
                     maxLength="50"
-                    [(ngModel)]="detailsObj?.contractorDetails.paymentTerms"
+                    [(ngModel)]="orderOrQuoteDetails?.contractorDetails.paymentTerms"
                   />
                 </div>
               </div>
@@ -139,7 +139,7 @@
               <div class="content-wrapper">
                 <label id="billToAddressLabel" class="order-detail-label">{{ t('billToAddress') }}</label>
                 <div id="billToAddressValue" class="order-detail-value">
-                  {{ detailsObj?.contractorDetails.billToAddress }}
+                  {{ orderOrQuoteDetails?.contractorDetails.billToAddress }}
                 </div>
               </div>
             </div>
@@ -153,7 +153,7 @@
             <div class="fx-flex-15 fx-layout-align-end">
               <div class="content-wrapper">
                 <label id="contractorNotesCountLable" class="order-detail-label"
-                  >{{ detailsObj?.contractorDetails.notes.length }}/500</label
+                  >{{getContractorNotesLength()}}</label
                 >
               </div>
             </div>
@@ -164,7 +164,7 @@
               valueChangeEvent="keyup"
               height="100"
               maxLength="500"
-              [(value)]="detailsObj?.contractorDetails.notes"
+              [(value)]="orderOrQuoteDetails?.contractorDetails.notes"
               [autoResizeEnabled]="true"
             >
             </dx-text-area>
