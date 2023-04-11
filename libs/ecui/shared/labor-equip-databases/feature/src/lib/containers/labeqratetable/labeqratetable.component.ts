@@ -159,6 +159,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   setActiveTabIndex = -1;
   backgroundColor = "#FFFFFF";
   uniqueNames = [];
+  isAddedOrDeleted: boolean;
 
   // keep track of what needs to be updated
   updatesRequired = {
@@ -665,15 +666,25 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       defaultName = this.translation
         .translate('fieldDisplayNames.labEqRateTable.' + translocoKey)
         .replace('[[index]]', count.toString());
-      if (translocoKey === 'baseRate') {
-        if (!this.labEqRateTable.baseRateColumns?.any((baserate) => baserate.name.toLowerCase() === defaultName.toLowerCase())) {
-          break;
+        const br = [];
+        if (translocoKey === 'baseRate') {
+          br.push(this.baseRateColumnRows);
+          const errorRows = this.baseRateColumnRows.filter(br => br.nameLogic.errorCode === "nameAlreadyExists2")
+          if(errorRows.length > 0) {
+          if (!br[0]?.any((baserate) => baserate.nameLogic._valueOriginal.toLowerCase() === defaultName.toLowerCase())) {
+            break;
+          }}
+          else {
+            if (!this.labEqRateTable.baseRateColumns?.any((baserate) => baserate.name.toLowerCase() === defaultName.toLowerCase())) {
+              break;
+            }
+          }
+        } else if (translocoKey === 'userRate') {
+          br.push(this.userRateColumnRows);
+          if (!br[0]?.any((userrate) => userrate.nameLogic._valueOriginal.toLowerCase() === defaultName.toLowerCase())) {
+            break;
+          }
         }
-      } else if (translocoKey === 'userRate') {
-        if (!this.labEqRateTable.userRateColumns?.any((userrate) => userrate.name.toLowerCase() === defaultName.toLowerCase())) {
-          break;
-        }
-      }
     }
     return defaultName;
   }
@@ -754,19 +765,26 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   initializePanelRows(labEqRateTable: LabEqRateTable) {
+    if(!this.isAddedOrDeleted){
     this.baseRateColumnRows = [];
     if (this.labEqRateTable.baseRateColumns) {
       labEqRateTable.baseRateColumns.forEach((br) => {
         this.baseRateColumnRows.push(new BaseRateColumnRow(br));
       });
+      
+    this.isAddedOrDeleted = false;
     }
+  }
 
+  if(!this.isAddedOrDeleted){
     this.userRateColumnRows = [];
     if (this.labEqRateTable.userRateColumns) {
       labEqRateTable.userRateColumns.forEach((ur) => {
         this.userRateColumnRows.push(new UserRateColumnRow(ur));
       });
+      this.isAddedOrDeleted = false;
     }
+  }
   }
 
   ngOnDestroy() {
@@ -1386,13 +1404,12 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   addBaseRateColumn() {
+    this.isAddedOrDeleted = true;
     if (!this.labEqRateTable.baseRateColumns) 
       this.labEqRateTable.baseRateColumns = [];
 
     if (!this.labEqRateTable.userRateColumns) 
       this.labEqRateTable.userRateColumns = [];
-
-    this.revertToOriginal(this.baseRateColumnRows);
     const baseRate = new BaseRateColumn();
     const index = this.labEqRateTable.baseRateColumns.length;
     baseRate.id = FieldUtils.createGuidString();
@@ -1408,8 +1425,9 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.viewInfo.columns.push(colInfoBaseRate);
     }
 
+    this.baseRateColumnRows.push(new BaseRateColumnRow(baseRate))
     this.viewState.columnsChanged(true);
-    this.initializePanelRows(this.labEqRateTable);
+    //this.initializePanelRows(this.labEqRateTable);
     this.labEqDbsFacade.addBaseRate(this.labEqRateTable.id, baseRate);
   }
 
@@ -1419,6 +1437,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   addUserRateColumn() {
+    this.isAddedOrDeleted = true;
     const userRate = new UserRateColumn();
     userRate.id = FieldUtils.createGuidString();
     if (!this.labEqRateTable.userRateColumns) 
@@ -1426,8 +1445,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
       if (!this.labEqRateTable.baseRateColumns) 
       this.labEqRateTable.baseRateColumns = [];
-
-    this.revertToOriginal(this.userRateColumnRows);
     const index = this.labEqRateTable.userRateColumns.length;
     userRate.name = this.defaultUserRateColumnDisplayName();
     userRate.valueType = LabEqUserRateColumnType.Amount;
@@ -1437,9 +1454,10 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     let column = this.createUserRateColumnInfo(index);
     this.viewInfo.columns.push(column);
+    this.userRateColumnRows.push(new UserRateColumnRow(userRate))
 
     this.viewState.columnsChanged(true);
-    this.initializePanelRows(this.labEqRateTable);
+    //this.initializePanelRows(this.labEqRateTable);
 
     this.labEqDbsFacade.addUserRate(this.labEqRateTable.id, userRate);
   }
@@ -1886,7 +1904,9 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     baseRateColumnRow.isDeleted = true;
     this.baseRateColumnRows = this.baseRateColumnRows.filter((ur) => !ur.isDeleted);
 
-    this.revertToOriginal(this.baseRateColumnRows);
+    const errorRows = this.baseRateColumnRows.filter(br => br.nameLogic.errorCode === "nameAlreadyExists2" && baseRateColumnRow.name.toLowerCase() === br.name.toLowerCase())
+
+    this.checkDuplicateOnDelete(errorRows);
 
     this.labEqDbsFacade.removeBaseRate(this.labEqRateTable.id, this.labEqRateTable.baseRateColumns[index]);
 
@@ -1904,6 +1924,23 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     // point the index at the first column to delete
     const columnIndex = this.numberOfTradeColumns + index * 2;
     this.viewState.viewStateColumns.removeColumns([columnIndex, columnIndex + 1]);
+  }
+
+  checkDuplicateOnDelete(errorRows) {
+    if (errorRows.length > 0) {
+      errorRows[0].nameLogic.errorCode = '';
+      const index = this.baseRateColumnRows.indexOf(errorRows[0]);
+       let ciNewName = this.createBaseRateColumnInfo(index, errorRows[0].name);
+       this.updateColumns(ciNewName);
+       ciNewName = this.createTotalRateColumnInfo(index, errorRows[0].name);
+       this.updateColumns(ciNewName);
+      let i = 1;
+      for (; i < errorRows.length; i++) {
+        errorRows[i].nameLogic.errorCode = 'nameAlreadyExists2';
+      }
+      //this.viewState.updateColumns(this.viewState.columns);
+      this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+    }
   }
 
   fieldName(translocoKey: string, index: number) {
@@ -2057,7 +2094,9 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     let index = this.userRateColumnRows.indexOf(userRateColumnRow);
     userRateColumnRow.isDeleted = true;
     this.userRateColumnRows = this.userRateColumnRows.filter((ur) => !ur.isDeleted);
-    this.revertToOriginal(this.userRateColumnRows);
+    const errorRows = this.userRateColumnRows.filter(br => br.nameLogic.errorCode === "nameAlreadyExists2" && userRateColumnRow.name.toLowerCase() === br.name.toLowerCase())
+
+    this.checkDuplicateOnDelete(errorRows);
 
     this.labEqDbsFacade.removeUserRate(this.labEqRateTable.id, this.labEqRateTable.userRateColumns[index]);
 
