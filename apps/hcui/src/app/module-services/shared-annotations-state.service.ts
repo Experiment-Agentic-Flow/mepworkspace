@@ -11,13 +11,13 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { combineLatest, Observable, of } from 'rxjs';
+import { Observable, combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -45,14 +45,11 @@ export class SharedAnnotationStateService extends StateService {
   activeLayerId$: Observable<string>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
-  isDrawingsLoaded$: Observable<boolean>;
   enableDetachedWindowSelect$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(false);
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  drawingOverlays$: Observable<DrawingOverlay[]>;
   isIndustrySelectionEnabled$: Observable<boolean>;
-
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
@@ -144,13 +141,11 @@ export class SharedAnnotationStateService extends StateService {
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
     );
-    this.isDrawingsLoaded$ = this.drawingsFacade.loaded$;
 
     this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );
 
-    this.drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
     this.isIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
     //end of constructor
   }
@@ -163,10 +158,6 @@ export class SharedAnnotationStateService extends StateService {
 
   public canDeleteLinkedAnnotations() {
     return true;
-  }
-
-  public swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) {
-    this.drawingsFacade.swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
   }
 
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
@@ -194,29 +185,5 @@ export class SharedAnnotationStateService extends StateService {
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
-  }
-
-  setDrawingsListFilterText(filteredText: string) {
-    this.drawingsFacade.setDrawingsListFilterText(filteredText);
-  }
-
-  saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
-    this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
-  }
-
-  replaceDrawingOverlay(overlay: DrawingOverlay) {
-    this.drawingsFacade.replaceDrawingOverlay(overlay);
-  }
-
-  getDrawingOverlays(estimateId: string) {
-    this.drawingsFacade.getDrawingOverlays(estimateId);
-  }
-
-  deleteDrawingOverlay(drawingOverlayId: string) {
-    this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
-  }
-
-  downloadDrawingOverlay(overlay: DrawingOverlay) {
-    this.drawingsFacade.downloadDrawingOverlay(overlay);
   }
 }

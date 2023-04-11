@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angul
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { PriceRequestDetailsListGridComponent } from './price-request-details-list-grid.component';
-import { DxTemplateModule, DxTreeListComponent } from 'devextreme-angular';
+import { DxTreeListComponent } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { using } from 'jasmine-test-cases';
@@ -31,8 +31,8 @@ describe('PriceRequestDetailsListGridComponent', () => {
       isCrossReferencePopUpVisible$: of(false),
     });
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxTemplateModule],
-      declarations: [PriceRequestDetailsListGridComponent],
+      imports: [TranslocoTestingModule],
+      declarations: [PriceRequestDetailsListGridComponent ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: JobAnalysisFacade, useFactory: () => jobAnalysisFacadeStub },
