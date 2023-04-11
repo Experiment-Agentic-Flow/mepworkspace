@@ -652,9 +652,9 @@ describe('styles Reducer', () => {
     });
   });
 
-  describe('createStyle', () => {
+  describe('createCompanyStyle', () => {
     it('should set isStyleSaving to true', () => {
-      const action = stylesActions.createStyle({ style: COMPANY_STYLES_MOCK[0] });
+      const action = stylesActions.createCompanyStyle({ style: COMPANY_STYLES_MOCK[0] });
 
       const result: StylesState = reducer(initialState, action);
 
@@ -663,54 +663,93 @@ describe('styles Reducer', () => {
     });
   });
 
-  describe('createStyleSuccess', () => {
-    [
-      { style: COMPANY_STYLES_MOCK[0], companyStyles: COMPANY_STYLES_MOCK, jobStyles: [] },
-      { style: JOB_STYLES_MOCK[0], jobStyles: JOB_STYLES_MOCK, companyStyles: [] },
-    ].forEach((createStyleTestCase) =>
-      it('should set company/job styles payload and isStyleSaving to true', () => {
-        const action = stylesActions.createStyleSuccess({ style: createStyleTestCase.style });
+  describe('createJobStyle', () => {
+    it('should set isStyleSaving to true', () => {
+      const action = stylesActions.createJobStyle({ style: JOB_STYLES_MOCK[0] });
 
-        const result: StylesState = reducer(initialState, action);
+      const result: StylesState = reducer(initialState, action);
 
-        expect(result).toBeDefined();
-        expect(result.companyStyles).toEqual(createStyleTestCase.companyStyles);
-        expect(result.jobStyles).toEqual(createStyleTestCase.jobStyles);
-        expect(result.popupVisible).toBeFalsy();
-        expect(result.isStyleSaving).toBeFalsy();
-      })
-    );
-
-    [
-      {
-        style: <any>{ id: 'style-id', name: 'name', transparency: 20, opacity: 0.8 },
-        companyStylesOutput: [<any>{ id: 'style-id', name: 'name', transparency: 20, opacity: 0.8 }],
-        jobStylesOutput: [],
-      },
-      {
-        style: <any>{ id: 'style-id', jobId: 'job-id', name: 'name', transparency: 20, opacity: 0.8 },
-        jobStylesOutput: [<any>{ id: 'style-id', jobId: 'job-id', name: 'name', transparency: 20, opacity: 0.8 }],
-        companyStylesOutput: [],
-      },
-    ].forEach((createStyleTestCase) =>
-      it('should set opacity for new company/job style', () => {
-        const action = stylesActions.createStyleSuccess({ style: createStyleTestCase.style });
-        const result: StylesState = reducer(initialState, action);
-
-        expect(result).toBeDefined();
-        expect(result.companyStyles).toEqual(createStyleTestCase.companyStylesOutput);
-        expect(result.jobStyles).toEqual(createStyleTestCase.jobStylesOutput);
-      })
-    );
+      expect(result).toBeDefined();
+      expect(result.isStyleSaving).toBeTruthy();
+    });
   });
 
-  describe('createStylesError', () => {
-    it('should set isStyleSaving to false when creation of company/job styles has errors', () => {
-      const action = stylesActions.createStyleError();
+  describe('createCompanyStyleSuccess', () => {
+    it('should set company styles payload and isStyleSaving to true', () => {
+      const action = stylesActions.createCompanyStyleSuccess({ style: COMPANY_STYLES_MOCK[0] });
+
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.companyStyles).toEqual(COMPANY_STYLES_MOCK);
+      expect(result.jobStyles).toEqual([]);
+      expect(result.popupVisible).toBeFalsy();
+      expect(result.isStyleSaving).toBeFalsy();
+    });
+
+    it('should set opacity for new company style', () => {
+      const mockPayload: Style = <any>{
+        id: 'style-id',
+        name: 'name',
+        transparency: 20,
+        opacity: 0.8,
+      };
+      const action = stylesActions.createCompanyStyleSuccess({ style: mockPayload });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.companyStyles).toEqual([mockPayload]);
+      expect(result.jobStyles).toEqual([]);
+    });
+  });
+
+  describe('createJobStyleSuccess', () => {
+    it('should set job styles payload and isStyleSaving to true', () => {
+      const action = stylesActions.createJobStyleSuccess({ style: JOB_STYLES_MOCK[0] });
+
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.jobStyles).toEqual(JOB_STYLES_MOCK);
+      expect(result.companyStyles).toEqual([]);
+      expect(result.popupVisible).toBeFalsy();
+      expect(result.isStyleSaving).toBeFalsy();
+    });
+
+    it('should set opacity for new job style', () => {
+      const mockPayload: Style = <any>{
+        id: 'style-id',
+        jobId: 'job-id',
+        name: 'name',
+        transparency: 20,
+        opacity: 0.8,
+      };
+      const action = stylesActions.createJobStyleSuccess({ style: mockPayload });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.jobStyles).toEqual([mockPayload]);
+      expect(result.companyStyles).toEqual([]);
+    });
+  });
+
+  describe('createCompanyStylesError', () => {
+    it('should set isStyleSaving to false when creation of company styles has errors', () => {
+      const action = stylesActions.createCompanyStyleError();
       const result: StylesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
       expect(result.companyStyles).toEqual([]);
+      expect(result.isStyleSaving).toBeFalsy();
+    });
+  });
+
+  describe('createJobStylesError', () => {
+    it('should set isStyleSaving to false when creation of job styles has errors', () => {
+      const action = stylesActions.createJobStyleError();
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
       expect(result.jobStyles).toEqual([]);
       expect(result.isStyleSaving).toBeFalsy();
     });
@@ -826,10 +865,10 @@ describe('styles Reducer', () => {
     });
   });
 
-  describe('editStyle', () => {
+  describe('editCompanyStyle', () => {
     it('should set isStyleSaving to true', () => {
       const mockPayload: Style = <any>{ id: 'Test12', name: 'Test' };
-      const action = stylesActions.editStyle({ style: mockPayload });
+      const action = stylesActions.editCompanyStyle({ style: mockPayload });
       const result: StylesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
@@ -837,7 +876,18 @@ describe('styles Reducer', () => {
     });
   });
 
-  describe('editStyleSuccess', () => {
+  describe('editJobStyle', () => {
+    it('should set isStyleSaving to true', () => {
+      const mockPayload: Style = <any>{ id: 'id', jobId: 'job-id', name: 'Test' };
+      const action = stylesActions.editJobStyle({ style: mockPayload });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isStyleSaving).toBeTruthy();
+    });
+  });
+
+  describe('editCompanyStyleSuccess', () => {
     it('should set styles payload and isStyleSaving to true', () => {
       const state = {
         companyStyles: [
@@ -846,7 +896,7 @@ describe('styles Reducer', () => {
         ],
       };
       const mockPayload: Style = <any>{ style: { id: 132557, name: 'Test' } };
-      const result = reducer(<any>state, stylesActions.editStyleSuccess({ style: mockPayload }));
+      const result = reducer(<any>state, stylesActions.editCompanyStyleSuccess({ style: mockPayload }));
 
       expect(result).toBeDefined();
       expect(result.popupVisible).toBeFalsy();
@@ -859,16 +909,51 @@ describe('styles Reducer', () => {
       };
       const mockPayload: Style = <any>{ id: 12345, name: 'Test edit', transparency: 70 };
       const expectedResult: Style = <any>{ id: 12345, name: 'Test edit', transparency: 70, opacity: 0.3 };
-      const result = reducer(<any>state, stylesActions.editStyleSuccess({ style: mockPayload }));
+      const result = reducer(<any>state, stylesActions.editCompanyStyleSuccess({ style: mockPayload }));
 
       expect(result).toBeDefined();
       expect(result.companyStyles).toEqual([expectedResult]);
     });
   });
 
-  describe('editStylesError', () => {
+  describe('editJobStyleSuccess', () => {
+    it('should set styles payload and isStyleSaving to true', () => {
+      const state = {
+        jobStyles: [
+          { id: 'Test12', jobId: 'job-id-1', name: 'style' },
+          { id: 'Test123', jobId: 'job-id-2', name: 'style2' },
+        ],
+      };
+      const mockPayload: Style = <any>{ style: { id: 132557, name: 'Test' } };
+      const result = reducer(<any>state, stylesActions.editJobStyleSuccess({ style: mockPayload }));
+
+      expect(result).toBeDefined();
+      expect(result.popupVisible).toBeFalsy();
+      expect(result.isStyleSaving).toBeFalsy();
+    });
+
+    it('should set opacity when editing style', () => {
+      const state = {
+        jobStyles: [{ id: 12345, jobId: 'job-id', name: 'style', transparency: 50, opacity: 0.5 }],
+      };
+      const mockPayload: Style = <any>{ id: 12345, jobId: 'job-id', name: 'Test edit', transparency: 70 };
+      const expectedResult: Style = <any>{
+        id: 12345,
+        jobId: 'job-id',
+        name: 'Test edit',
+        transparency: 70,
+        opacity: 0.3,
+      };
+      const result = reducer(<any>state, stylesActions.editJobStyleSuccess({ style: mockPayload }));
+
+      expect(result).toBeDefined();
+      expect(result.jobStyles).toEqual([expectedResult]);
+    });
+  });
+
+  describe('editCompanyStylesError', () => {
     it('should set isStyleSaving to false', () => {
-      const action = stylesActions.editStyleError();
+      const action = stylesActions.editCompanyStyleError();
       const result: StylesState = reducer(initialState, action);
 
       expect(result).toBeDefined();
@@ -877,10 +962,21 @@ describe('styles Reducer', () => {
     });
   });
 
-  describe('deleteStyleSuccess', () => {
+  describe('editJobStylesError', () => {
+    it('should set isStyleSaving to false', () => {
+      const action = stylesActions.editJobStyleError();
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.jobStyles).toEqual([]);
+      expect(result.isStyleSaving).toBeFalsy();
+    });
+  });
+
+  describe('deleteCompanyStyleSuccess', () => {
     it('should delete a company style', () => {
       const COMPANY_STYLE_ID_TO_DELETE = 'some-id';
-      const action = stylesActions.deleteStyleSuccess({ styleId: COMPANY_STYLE_ID_TO_DELETE });
+      const action = stylesActions.deleteCompanyStyleSuccess({ styleId: COMPANY_STYLE_ID_TO_DELETE });
       const state = { ...initialState, companyStyles: COMPANY_STYLES_MOCK };
       const expectedCompanyStyles = COMPANY_STYLES_MOCK.filter((style) => style.id !== COMPANY_STYLE_ID_TO_DELETE);
 
@@ -890,10 +986,12 @@ describe('styles Reducer', () => {
       expect(result.selectedStyleId).toBeNull();
       expect(result.companyStyles).toEqual(expectedCompanyStyles);
     });
+  });
 
+  describe('deleteJobStyleSuccess', () => {
     it('should delete a job style', () => {
       const JOB_STYLE_ID_TO_DELETE = 'some-id';
-      const action = stylesActions.deleteStyleSuccess({ styleId: JOB_STYLE_ID_TO_DELETE });
+      const action = stylesActions.deleteJobStyleSuccess({ styleId: JOB_STYLE_ID_TO_DELETE });
       const state = { ...initialState, jobStyles: JOB_STYLES_MOCK };
       const expectedJobStyles = JOB_STYLES_MOCK.filter((style) => style.id !== JOB_STYLE_ID_TO_DELETE);
 

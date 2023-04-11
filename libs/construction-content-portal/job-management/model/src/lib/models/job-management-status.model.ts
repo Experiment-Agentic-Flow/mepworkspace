@@ -4,5 +4,6 @@ export enum JobManagementStatus {
   DerivedHeaderInProgress = 'Derived Header in progress',
   ConfigurationApprovalPending = 'Configuration Approval Pending',
   ConfigurationReworkRequired = 'Job Configuration Re-Work Required',
-  AttributeValueMapping = 'Attribute Value Mapping'
+  AttributeValueMapping = 'Attribute Value Mapping',
+  CoreValueMapping ='Core Value Mapping'
 }

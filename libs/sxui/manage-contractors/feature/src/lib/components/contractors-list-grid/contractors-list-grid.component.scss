@@ -48,7 +48,7 @@
     color: #464b52;
   }
 
-  .dx-datagrid-text-content {
+  .dx-datagrid-text-content, .custom-column-header {
     font-family: $sans-serif;
     font-style: normal !important;
     font-size: $font-size-14;
@@ -222,7 +222,7 @@
   }
 }
 
-:host ::ng-deep #manageContractorsHeaderPannel {
+:host ::ng-deep #manageContractorsHeaderPanel {
   padding: 24px 32px;
   background-color: #f1f1f6;
 

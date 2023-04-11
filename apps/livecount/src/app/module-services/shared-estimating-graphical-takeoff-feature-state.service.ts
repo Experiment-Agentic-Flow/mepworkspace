@@ -6,7 +6,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -29,6 +29,13 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
+  deleteDrawingOverlay = (drawingOverlayId: string) => {
+    this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
+  };
+  downloadDrawingOverlay = (overlay: DrawingOverlay) => {
+    this.drawingsFacade.downloadDrawingOverlay(overlay);
+  };
+  drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
@@ -40,11 +47,19 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     map((data) => data.TruEst_LC_DetachedWindowSelect || environment.features.detachedWindowSelect)
   );
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
+  getDrawingOverlays = (estimateId: string) => {
+    this.drawingsFacade.getDrawingOverlays(estimateId);
+  };
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   isStylesIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
+  isDrawingsLoaded$ = this.drawingsFacade.loaded$;
+  isDownloadDrawingOverlayInProgress$ = this.drawingsFacade.isDownloadDrawingOverlayInProgress$;
   loadAllScales = () => this.drawingsFacade.loadAllScales();
+  replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
+    this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
@@ -52,6 +67,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
   selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
   setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
+  swapDrawings = (originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) =>
+    this.drawingsFacade.swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
   updateCounts = (drawingUrl: string, counts: Count[]) => this.autocountFacade.updateCounts(drawingUrl, counts);
   updateCurrentAdderOrElevationValue = (currentAdderOrElevationValue?: number) =>
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);

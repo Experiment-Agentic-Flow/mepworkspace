@@ -126,16 +126,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
         xy200CanvasCoordinates.xCoord,
         xy200CanvasCoordinates.yCoord
       };
-     
-     _leftHandNavigationPanelPage.ClickSettingsLink();
-     _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-     _settingsStyleHelper.CreateNewStyleWithParameters();
-     _headerPage.ClickGoBackLink();
-     _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-     _leftHandNavigationPanelPage.ClickTakeoffLink();
-     _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-     _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-     _canvasLayerHelper.SelectLayerByNameFromDropdown();
+     _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Arrow", "Click", xyCoords);
     }

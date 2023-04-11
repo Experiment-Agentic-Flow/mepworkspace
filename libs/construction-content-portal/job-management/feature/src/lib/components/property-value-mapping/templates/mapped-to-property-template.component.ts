@@ -28,7 +28,7 @@ import mappedToMock from '../../../assets/json/mappedToProperty.json'
             <ng-template ng-footer-tmp>
               <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyValueDialogOpen(cell)">
                 <i class="ticons ticons-add small-icon"></i>
-                <span>{{t('addNewValue')}}</span>
+                <span>{{t('addNewPropertyValue')}}</span>
               </button>
             </ng-template>
           </ng-select>

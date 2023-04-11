@@ -94,9 +94,7 @@ describe('Connection', () => {
 
   describe('bindConnectedObjects', () => {
     beforeEach(() => {
-      spyOn(connection, 'connect').and.callFake((obj) => {
-        obj.updateConnections = jasmine.createSpy('obj.updateConnections');
-      });
+      spyOn(connection, 'connect');
     });
 
     it('should connect circle to line by lineId', () => {
@@ -114,7 +112,6 @@ describe('Connection', () => {
 
       expect((connection.connect as jasmine.Spy).calls.count()).toBe(1);
       expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
-      expect(circle.updateConnections).toHaveBeenCalledWith(true);
     });
 
     it('should not attempt to connect if line is not found by lineId', () => {

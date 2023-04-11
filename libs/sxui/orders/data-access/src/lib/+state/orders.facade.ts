@@ -30,6 +30,8 @@ export class OrdersFacade {
   isSyncOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.syncOrderFailure));
   isDeleteOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderSuccess));
   isDeleteOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderFailure));
+  isDeleteOrderLineSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderLineSuccess));
+  isDeleteOrderLineFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderLineFailure));
   isSaveOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.saveOrderSuccess));
   isSendOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.sendOrderSuccess));
   isSaveOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.saveOrderFailure));
@@ -50,8 +52,8 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.deleteOrder({ id }));
   }
 
-  deleteOrderLine(id: string) {
-    this.store.dispatch(OrdersActions.deleteOrderLine({ id }));
+  deleteOrderLine(orderLineId: string) {
+    this.store.dispatch(OrdersActions.deleteOrderLine({ orderLineId }));
   }
 
   orderSelected(id: string) {

@@ -17,6 +17,6 @@
   "resultFilters": {
     "componentName": "Dimension",
     "manufacturerName": "Fabricant",
-    "productClass": "Type d'article"
+    "productType": "Type d'article"
   }
 }

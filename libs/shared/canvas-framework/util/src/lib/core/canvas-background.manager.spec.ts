@@ -278,6 +278,21 @@ describe('CanvasBackgroundManager', () => {
         expect(ActiveCanvas.setBackgroundImageAsync).toHaveBeenCalledTimes(2); // only svg + svg with after load callback
       }));
 
+      it('should dispose and clear a previously rendered background ', fakeAsync(async () => {
+        const backgroundImage = {
+          dispose: jasmine.createSpy('overlayImage.dispose') as any,
+        } as fabric.Image;
+        ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+        await canvasBackgroundManager.loadBackground({
+          pngPath: 'test-png-path',
+          rotation: 0,
+        });
+
+        expect(ActiveCanvas.backgroundCanvas.backgroundImage.dispose).toHaveBeenCalled();
+        expect(ActiveCanvas.backgroundCanvas.clear).toHaveBeenCalled();
+      }));
+
       it('should render PNG if SVG path is not defined', fakeAsync(async () => {
         const loaded = await canvasBackgroundManager.loadBackground({
           pngPath: 'test-png-path',
