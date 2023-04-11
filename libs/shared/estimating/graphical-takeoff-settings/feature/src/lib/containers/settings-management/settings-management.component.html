@@ -47,20 +47,14 @@
 
       <div
         id="keyboardShortcuts-settings"
-        *ngIf="
-          (enableKeyboardShortcutsFeature$ | async) &&
-          selectedSettingLink === 'keyboardShortcutsSettings.keyboardShortcuts'
-        "
+        *ngIf="selectedSettingLink === 'keyboardShortcutsSettings.keyboardShortcuts'"
       >
         <mep-keyboard-shortcuts-management
           (saveKeyboardShortcuts)="onSaveKeyboardShortcuts($event)"
         ></mep-keyboard-shortcuts-management>
       </div>
 
-      <div
-        id="performance-settings"
-        *ngIf="selectedSettingLink === 'performanceSettings.performance'"
-      >
+      <div id="performance-settings" *ngIf="selectedSettingLink === 'performanceSettings.performance'">
         <mep-performance-settings
           [performanceSettingsViewModel]="performanceSettingsData"
           (performanceSettingsChanged)="onPerformanceSettingsChanged($event)"
