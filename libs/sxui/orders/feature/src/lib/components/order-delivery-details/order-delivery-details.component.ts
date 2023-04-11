@@ -209,11 +209,11 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     return Object.values(obj).every((val) => val === '' || val === null);
   }
 
-  private syncValidation() {
+  syncValidation() {
     return this.syncOrderEnabled || this.shippingFormHasValues;
   }
 
-  private submittedValidation() {
+  submittedValidation() {
     return this.order?.isDigital || !this.isDraft || this.isEmailToSupplierCheck;
   }
 }
