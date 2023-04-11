@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { combineLatest, EMPTY, Observable, of } from 'rxjs';
+import { combineLatest, forkJoin, Observable, of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
@@ -321,7 +321,7 @@ export class ContentBrowserEffects {
             ? of(existingProductTypes)
             : this.contentDataService.getComponentGroupFilteredList(productTypesHeadingsList);
 
-          return combineLatest([disciplinesAndManufacturersRequest, componentGroupsRequest, productTypesRequest]).pipe(
+          return forkJoin([disciplinesAndManufacturersRequest, componentGroupsRequest, productTypesRequest]).pipe(
             map(([disciplinesAndManufacturers, componentGroups, productTypes]) => {
               const breadcrumbsData = disciplinesAndManufacturers;
               disciplinesAndManufacturers
