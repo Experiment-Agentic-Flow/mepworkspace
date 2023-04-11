@@ -114,6 +114,33 @@ export class AnnotationObjectInfo {
     }
   }
 
+  supportsLock(obj: { groupType: string }) {
+    if (!obj?.groupType) {
+      return false;
+    }
+
+    switch (obj.groupType) {
+      case GROUP_TYPE.areaAnnotation:
+      case GROUP_TYPE.arrow:
+      case GROUP_TYPE.circle:
+      case GROUP_TYPE.connectedLine:
+      case GROUP_TYPE.connectedPolygon:
+      case GROUP_TYPE.dimensionLine:
+      case GROUP_TYPE.highlighter:
+      case GROUP_TYPE.highlighterLine:
+      case GROUP_TYPE.linkedView:
+      case GROUP_TYPE.pointGroup:
+      case GROUP_TYPE.polygonWorkspace:
+      case GROUP_TYPE.rectangle:
+      case GROUP_TYPE.rectangleWorkspace:
+      case GROUP_TYPE.searchResults:
+      case GROUP_TYPE.stickyNote:
+        return true;
+      default:
+        return false;
+    }
+  }
+
   static supportAddToRun(obj) {
     if (!obj || !obj.groupType) {
       return false;
