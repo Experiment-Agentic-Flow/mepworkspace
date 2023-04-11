@@ -54,6 +54,7 @@ import { PropertyValueMappingComponent } from './components/property-value-mappi
 import { AddNewHeaderMapComponent } from './components/add-new-header-map/add-new-header-map.component';
 import { AddNewPropertyValueComponent } from './components/add-new-property-value/add-new-property-value.component';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -62,27 +63,33 @@ export const jobManagementFeatureRoutes: Route[] = [
   },
   {
     path: 'jobConfiguration',
-    component: JobConfigurationComponent
+    component: JobConfigurationComponent,
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'jobConfigurationRework',
-    component: JobConfigurationReworkComponent
+    component: JobConfigurationReworkComponent,
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'jobConfigurationReview',
-    component: JobConfigurationReviewComponent
+    component: JobConfigurationReviewComponent,
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'jobTransformation',
-    component: JobTransformationComponent
+    component: JobTransformationComponent,
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'attributeValueMapping',
-    component: AttributeValueMappingComponent
+    component: AttributeValueMappingComponent,
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'coreValueMapping',
-    component: CoreValueMappingComponent
+    component: CoreValueMappingComponent,
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'specificationValueMapping',

@@ -105,21 +105,4 @@ describe('JobManagement Selectors', () => {
     });
   });
 
-  describe('isConfirmationDialogVisible', () => {
-    it('should return popup visibleflag, parentName and message', () => {
-      const data = {
-        parentName: "Job Import",
-        flag: true
-      };
-      state = {
-        jobManagement: {
-          ...initialJobManagementState,
-          confirmationDialog: data,
-        },
-      };
-      const result = JobManagementSelectors.isConfirmationDialogVisible(state);
-      expect(result).toEqual(data);
-    });
-  });
-
 });
