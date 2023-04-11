@@ -27,7 +27,7 @@ describe('SupplyFacade', () => {
     currentState: {}
   });
 
-  describe('used in NgModule', () => {
+  describe('used in NgModule', () => { 
     beforeEach(() => {
       @NgModule({
         imports: [StoreModule.forFeature(SUPPLY_FEATURE_KEY, supplyReducer), EffectsModule.forFeature([SupplyEffects]), HttpClientModule],
@@ -45,6 +45,9 @@ describe('SupplyFacade', () => {
       facade = TestBed.inject(SupplyFacade);
     });
 
-
+    it('isloaded$ should have false as initial value', async () => {
+      let isLoaded = await readFirst(facade.isLoaded$);
+      expect(isLoaded).toBe(false);
+    });
   });
 });

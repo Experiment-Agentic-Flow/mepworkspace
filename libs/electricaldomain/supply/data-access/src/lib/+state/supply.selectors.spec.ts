@@ -1,5 +1,6 @@
 import { SupplyEntity } from './supply.models';
 import { supplyAdapter, SupplyPartialState, initialSupplyState } from './supply.reducer';
+import * as SupplySelectors from './supply.selectors';
 
 describe('Supply Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -26,4 +27,10 @@ describe('Supply Selectors', () => {
     };
   });
  
+  it('isLoaded() should return the current "loaded" status', () => {
+    const result = SupplySelectors.isLoaded(state);
+
+    expect(result).toBe(true);
+  });
+
 });
