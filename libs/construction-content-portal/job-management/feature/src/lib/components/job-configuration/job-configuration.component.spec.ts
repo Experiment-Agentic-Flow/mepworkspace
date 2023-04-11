@@ -242,8 +242,8 @@ describe('JobConfigurationComponent', () => {
   });
 
   describe('canDeactivate Confirmation', () => {
-    it('should close popup with confrimation Yes / No', () => {
-      [true, false].forEach((flag) => {
+    [true, false].forEach((flag) => {
+      it('should close popup with confrimation Yes / No', () => {
         const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
           return {
             show: () => {
