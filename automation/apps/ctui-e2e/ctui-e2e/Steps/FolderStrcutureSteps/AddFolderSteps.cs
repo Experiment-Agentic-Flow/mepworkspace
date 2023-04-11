@@ -25,7 +25,6 @@ namespace ctui_e2e
       [When(@"the estimator adds a folder")]
       public void WhenTheEstimatorAddsAFolder()
       {
-        _assembliesHelper.DeleteAllFolders();
         _assembliesHelper.AddFolder(_assembliesDataNames.folderName);
       }
 
