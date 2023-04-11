@@ -15,18 +15,16 @@ namespace sxui_e2e.Steps
   {
     private BOMHelper _bOMHelper;
     private OrderFieldsData _orderFieldsData;
-    private OrderHelper _orderHelper;
     private ProjectDetailPage _projectDetailPage;
     private ProjectFields _projectFields;
     private MEP.automation.project.Helper.ProjectHelper _projectHelper;
     private Spinners _spinners;
     public string CreateProjectName = "CreateProject";
 
-    public BOMSteps(BOMHelper bOMHelper, OrderHelper orderHelper, ProjectDetailPage projectDetailPage, ProjectHelper projectHelper, Spinners spinners)
+    public BOMSteps(BOMHelper bOMHelper, ProjectDetailPage projectDetailPage, ProjectHelper projectHelper, Spinners spinners)
   {
       _bOMHelper = bOMHelper;
-      _orderHelper = orderHelper;
-      _projectDetailPage = projectDetailPage; 
+      _projectDetailPage = projectDetailPage;
       _projectHelper = projectHelper;
       _spinners = spinners;
       InitializeDataClasses(0);
@@ -38,7 +36,7 @@ namespace sxui_e2e.Steps
       _projectHelper.CreateProject(CreateProjectName, _projectFields);
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _projectDetailPage.WaitUntilFeatureCardsIsVisible();
-      _bOMHelper.CreateBOM(_orderFieldsData); 
+      _bOMHelper.CreateBOM(_orderFieldsData);
     }
 
   [Then(@"the BOM is created")]
