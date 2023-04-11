@@ -247,7 +247,7 @@
                 </dx-date-box>
 
                 <label
-                  *ngIf="orderForm.get('requiredByDate').errors?.required && (isSubmitted || isSyncSubmitted)"
+                  *ngIf="orderForm.get('requiredByDate').errors?.required && (isSendSubmitted || isSyncSubmitted)"
                   class="t-input-error-message"
                   data-test-error="required-date"
                 >

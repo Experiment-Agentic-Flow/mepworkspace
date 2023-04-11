@@ -4,7 +4,7 @@
       <div class="form-group fx-flex-50">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="isFieldValid()">
+          [class.theme-input-required-asterisk]="setupRequiredField()">
             {{t('country')}}
         </label>
 
@@ -32,7 +32,7 @@
         </label>
 
         <label
-          *ngIf="orderDeliveryForm.get('country').errors?.maxlength && (isSyncSubmitted || isShippingForm)"
+          *ngIf="orderDeliveryForm.get('country').errors?.maxlength"
           class="t-input-error-message"
           data-test-error="country"
           >
@@ -43,7 +43,7 @@
       <div class="form-group">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="isFieldValid()">
+          [class.theme-input-required-asterisk]="setupRequiredField()">
             {{ t('addressLine1') }}
         </label>
 
@@ -71,7 +71,7 @@
           </label>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine1').errors?.maxlength && (isSyncSubmitted || isShippingForm)"
+            *ngIf="orderDeliveryForm.get('addressLine1').errors?.maxlength"
             class="t-input-error-message"
             data-test-error="addressLine1"
           >
@@ -82,7 +82,7 @@
       <div class="form-group fx-flex-50">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="!this.isOrdered">
+          [class.theme-input-required-asterisk]="submittedValidation()">
             {{ t('addressLine2') }}
         </label>
 
@@ -104,7 +104,7 @@
           </label>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine2').errors?.maxlength && (isSyncSubmitted || isShippingForm)"
+            *ngIf="orderDeliveryForm.get('addressLine2').errors?.maxlength"
             class="t-input-error-message"
             data-test-error="addressLine2"
           >
@@ -118,7 +118,7 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="isFieldValid()">
+                [class.theme-input-required-asterisk]="setupRequiredField()">
                   {{ t('city') }}
                 </label>
 
@@ -146,7 +146,7 @@
                 </label>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('city').errors?.minlength || orderDeliveryForm.get('city').errors?.maxlength && (isSyncSubmitted || isShippingForm)"
+                  *ngIf="orderDeliveryForm.get('city').errors?.minlength || orderDeliveryForm.get('city').errors?.maxlength"
                   class="t-input-error-message"
                   data-test-error="city"
                 >
@@ -159,7 +159,7 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="isFieldValid()">
+                [class.theme-input-required-asterisk]="setupRequiredField()">
                   {{ t('stateProvince') }}
                 </label>
 
@@ -194,7 +194,7 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="isFieldValid()">
+                [class.theme-input-required-asterisk]="setupRequiredField()">
                   {{ t('postalCode') }}
               </label>
 
@@ -222,7 +222,7 @@
                 </label>
 
                 <label
-                  *ngIf=" orderDeliveryForm.get('postalCode').errors?.minlength || orderDeliveryForm.get('postalCode').errors?.maxlength && (isSyncSubmitted || isShippingForm)"
+                  *ngIf=" orderDeliveryForm.get('postalCode').errors?.minlength || orderDeliveryForm.get('postalCode').errors?.maxlength"
                   class="t-input-error-message"
                   data-test-error="postalCode"
                 >
