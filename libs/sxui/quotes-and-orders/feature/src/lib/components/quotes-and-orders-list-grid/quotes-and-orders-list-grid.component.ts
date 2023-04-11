@@ -35,7 +35,7 @@ export class QuotesAndOrdersListGridComponent {
       },
     ]
     localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
-    localStorage.setItem('detailsObj', JSON.stringify(event.data))
+    localStorage.setItem('orderOrQuoteDetails', JSON.stringify(event.data))
     this.router.navigate(['/quotesAndOrders/details'], {
       state: {
         breadCrumbs: breadCrumbs,
