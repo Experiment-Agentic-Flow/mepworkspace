@@ -1,9 +1,14 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
+import { NgModule } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import {
   DxAccordionModule,
   DxListModule,
@@ -13,16 +18,12 @@ import {
   DxSliderModule,
   DxTooltipModule,
 } from 'devextreme-angular';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
+import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSearchResultComponent } from './components/autocount-search-result/autocount-search-result.component';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
-import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
-import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
+import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -41,8 +42,9 @@ import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-in
     TranslocoModule,
     SharedLegacyUiModule,
     SharedStylesFeatureModule,
+    SharedLayersFeatureModule,
     HcuiSharedLegacyUiModule,
-    SharedUserInterfaceAutoSelectModule
+    SharedUserInterfaceAutoSelectModule,
   ],
   declarations: [
     AutoCountSidePanelComponent,
