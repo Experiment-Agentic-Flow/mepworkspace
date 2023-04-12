@@ -70,15 +70,14 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
 
     this.ordersFacade.order$.pipe(filter((order) => !!order), takeUntil(this.unsubscribe$)).subscribe((order) => {
       this.order = cloneDeep(order);
+      this.isDraft = this.order?.status?.value === OrderStatusEnum.Draft;
+      this.isOrderReadonly = this.order?.isDigital && (this.order?.status?.value === OrderStatusEnum.Submitted || this.order?.status?.value === OrderStatusEnum.Resubmitted);
     });
 
     this.loadInformations();
   }
 
   ngOnChanges(): void {
-    this.isDraft = this.order?.status?.value === OrderStatusEnum.Draft;
-    this.isOrderReadonly = this.order?.isDigital && (this.order?.status?.value === OrderStatusEnum.Submitted || this.order?.status?.value === OrderStatusEnum.Resubmitted);
-
     this.setupFormStatus();
     this.isEmailToSupplier();
   }
@@ -105,7 +104,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     this.orderDeliveryForm = this.formBuilder.group({
       country: [null, [Validators.required, Validators.maxLength(128)]],
       addressLine1: [null, [Validators.required, Validators.maxLength(55)]],
-      addressLine2: [null, [Validators.maxLength(55)]],
+      addressLine2: [null, [Validators.required, Validators.maxLength(55)]],
       city: [null, [Validators.required, Validators.minLength(2), Validators.maxLength(30)]],
       state: [null, [Validators.required]],
       postalCode: [null, [Validators.required, Validators.minLength(5), Validators.maxLength(15)]],
@@ -169,8 +168,6 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     if(this.isEmailToSupplierEvent) {
       this.isEmailToSupplierEvent.subscribe((event) => {
         this.isEmailToSupplierCheck = event;
-        this.addressLine2Control.addValidators([Validators.required]);
-        this.addressLine2Control.updateValueAndValidity();
       });
     }
   }
@@ -199,6 +196,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   validateERPFields() {
     this.countryControl.updateValueAndValidity();
     this.addressLine1Control.updateValueAndValidity();
+    this.addressLine2Control.addValidators([]);
     this.addressLine2Control.updateValueAndValidity();
     this.cityControl.updateValueAndValidity();
     this.stateControl.updateValueAndValidity();
