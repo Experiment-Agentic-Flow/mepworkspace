@@ -17,7 +17,7 @@ Scenario: Check titles + text on all Help page tiles for each User role
     | ManufacturerBasic |
 
 
-Scenario: Check button operation : Contact Information
+Scenario: Check button operation - Contact Information
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
   When Click button: Open Contact Information
@@ -32,7 +32,7 @@ Scenario: Check button operation : Contact Information
 
 
 @Ignore
-Scenario: Check button operation : About Info
+Scenario: Check button operation - About Info
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
   When Click button: Show About Info
@@ -43,7 +43,7 @@ Scenario: Check button operation : About Info
 		| Manufacturer    |
 
 @Ignore
-Scenario: Check button operation : My Profile
+Scenario: Check button operation - My Profile
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
 	When Click button: Show My Profile
@@ -54,7 +54,7 @@ Scenario: Check button operation : My Profile
 		| Manufacturer    |
 
 
-Scenario: Check button operation : Manufacturer User Guide PDF
+Scenario: Check button operation - Manufacturer User Guide PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
 	When Click button: Manufacturer - Open User Guide PDF
@@ -67,7 +67,7 @@ Scenario: Check button operation : Manufacturer User Guide PDF
     | ManufacturerBasic  |
 
 
-Scenario: Check button operation : Contractor Overview PDF
+Scenario: Check button operation - Contractor Overview PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
 	When Click button: Contractor - Open Overview PDF
@@ -79,7 +79,7 @@ Scenario: Check button operation : Contractor Overview PDF
     | Contractor     |
 
 
-Scenario: Check button operation : Analytics Score Overview PDF
+Scenario: Check button operation - Analytics Score Overview PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
 	When Click button: Analytics Score Overview - Open PDF
@@ -91,8 +91,8 @@ Scenario: Check button operation : Analytics Score Overview PDF
     | Manufacturer       |
     | ManufacturerBasic  |
 
-@Ignore
-Scenario: Check button operation : Licensing Portal
+
+Scenario: Check button operation - Licensing Portal
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
 	When Click button: Licensing - Go to Portal
@@ -107,7 +107,7 @@ Scenario: Check button operation : Licensing Portal
 
 
 @Ignore
-Scenario: Check button operation : Manufacturer-Release Notes
+Scenario: Check button operation - Manufacturer-Release Notes
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
 	When Click button: Manufacturer-Open Release Notes
@@ -119,37 +119,13 @@ Scenario: Check button operation : Manufacturer-Release Notes
     | Manufacturer   | 
 
 
-@Ignore
-Scenario: Check button operation : Contractor-Release Notes
-	Given the user '<UserRole>' has logged in
-	And User opens the Help page
-  When Click button: Contractor-Open Release Notes
-  Then Verify the expected modal opens
-
-    Examples:
-		| UserRole       | 
-		| InternalUser   |
-
-
-@Ignore
-Scenario: Check button operation : Distributor-Release Notes
-	Given the user '<UserRole>' has logged in
-	And User opens the Help page
-  When Click button: Distributor-Open Release Notes
-  Then Verify the expected modal opens
-
-    Examples:
-		| UserRole      | 
-		| InternalUser  |
-
-
-@Ignore
-Scenario: Check button operation : Terms of Service
+Scenario: Check button operation - Terms of Service
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
   When Click button: Show Terms
   Then Verify the expected modal opens
 
     Examples:
-		| UserRole        | 
-		| Manufacturer    |
+		| UserRole           | 
+    | Manufacturer       |
+    | ManufacturerBasic  |

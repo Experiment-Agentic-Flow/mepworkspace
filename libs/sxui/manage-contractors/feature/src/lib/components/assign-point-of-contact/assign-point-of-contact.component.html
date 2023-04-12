@@ -3,30 +3,31 @@
     <div class="fx-layout-row">
       <div class="fx-flex">
         <div class="details-wrapper margin-right-10">
-          <label class="contact-detail-label">{{ t('myCompanyBranch') }}</label>
-          <div class="contact-detail-value">{{ assignPopupData.branch }}</div>
+          <label id="pointOfContactBranchTitle" class="contact-detail-label">{{ t('myCompanyBranch') }}</label>
+          <div id="pointOfContactBranchValue" class="contact-detail-value">{{ assignPopupData.branch }}</div>
         </div>
       </div>
       <div class="fx-flex fx-layout-align-start">
         <div class="details-wrapper">
-          <label class="contact-detail-label">{{ t('contractor') }}</label>
-          <div class="contact-detail-value">{{ assignPopupData.contractorName }}</div>
+          <label id="pointOfContactContractorTitle" class="contact-detail-label">{{ t('contractor') }}</label>
+          <div id="pointOfContactContractorValue" class="contact-detail-value">{{ assignPopupData.contractorName }}</div>
         </div>
       </div>
     </div>
     <div class="fx-layout-row">
       <div class="fx-flex">
         <div class="details-wrapper margin-right-10">
-          <label class="contact-detail-label">{{ t('status') }}</label>
+          <label id="pointOfContactStatusTitle" class="contact-detail-label">{{ t('status') }}</label>
           <div class="contact-detail-value status-wrapper">
             <ng-select
+              id="pointOfContactStatusValue"
               [searchable]="false"
               [clearable]="false"
               [ngModelOptions]="{ standalone: true }"
               [(ngModel)]="assignPopupData.status"
               [ngClass]="getStatusClass(assignPopupData.status)"
             >
-              <ng-option *ngFor="let status of statusList | keyvalue" [value]="status.value">{{
+              <ng-option id="selectedPointOfContactStatus" *ngFor="let status of statusList | keyvalue" [value]="status.value">{{
                 status.value
               }}</ng-option>
             </ng-select>
@@ -35,18 +36,19 @@
       </div>
       <div class="fx-flex fx-layout-align-start">
         <div class="details-wrapper">
-          <label class="contact-detail-label">{{ t('statusDate') }}</label>
-          <div class="contact-detail-value">{{ assignPopupData.statusDate | translocoDate }}</div>
+          <label id="pointOfContactStatusDateTitle" class="contact-detail-label">{{ t('statusDate') }}</label>
+          <div id="pointOfContactStatusDateValue" class="contact-detail-value">{{ assignPopupData.statusDate | translocoDate }}</div>
         </div>
       </div>
     </div>
     <div class="fx-layout-row">
       <div class="fx-flex">
         <div class="details-wrapper margin-right-10">
-          <label class="contact-detail-label">{{ t('userToAssign') }}</label>
+          <label id="pointOfContactUserTitle" class="contact-detail-label">{{ t('userToAssign') }}</label>
           <div class="contact-detail-value">
             <div>
               <dx-tag-box
+                id="pointOfContactUserValue"
                 [showDropDownButton]="true"
                 width="250px"
                 [multiline]="false"
@@ -64,7 +66,7 @@
                 <div *dxTemplate="let user of 'userItem'">
                   <div class="user-item fx-layout-row">
                     <img [src]="user.imageSrc" />
-                    <div class="user-name">
+                    <div id="selectedPointOfContactUsers" class="user-name">
                       {{ user.userName }}
                     </div>
                   </div>

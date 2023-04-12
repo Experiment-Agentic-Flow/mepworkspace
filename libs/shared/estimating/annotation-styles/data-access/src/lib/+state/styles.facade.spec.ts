@@ -17,8 +17,9 @@ describe('StylesFacade', () => {
     const subject = TestBed.inject(StylesFacade);
     expect(subject).toBeTruthy();
   });
-  it('styles$ should return the styles data', () => {
-    const styles = {
+
+  it('companyStyles$ should return the company styles data', () => {
+    const companyStyles = {
       id: 132556,
       name: 'CUSTOM RANK',
       pointStyle: '',
@@ -31,154 +32,262 @@ describe('StylesFacade', () => {
     };
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === stylesQuery.getStyles) {
-        return of(styles);
+      if (selector === stylesQuery.getCompanyStyles) {
+        return of(companyStyles);
       }
       return EMPTY;
     });
+
     const subject = TestBed.inject(StylesFacade);
     const emits = [];
-    subject.styles$.subscribe((result) => emits.push(result));
-    expect(emits[0]).toEqual(styles);
+    subject.companyStyles$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(companyStyles);
   });
-  it('loadStyles() should dispatch an action to load the styles ', () => {
+
+  it('jobStyles$ should return the job styles data', () => {
+    const jobStyles = {
+      id: 132556,
+      jobId: 'JOB_ID_MOCK',
+      name: 'CUSTOM RANK',
+      pointStyle: '',
+      strokeWidth: 25,
+      highlighterWidth: 8,
+      linePattern: 'Solid',
+      pointSize: 15,
+      lineColor: '',
+      highlighterColor: '',
+    };
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === stylesQuery.getJobStyles) {
+        return of(jobStyles);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(StylesFacade);
+    const emits = [];
+    subject.jobStyles$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(jobStyles);
+  });
+
+  it('loadCompanyStyles() should dispatch an action to load the company styles ', () => {
+    const action = StylesActions.loadCompanyStyles();
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = spyOn(storeStub, 'dispatch');
+
     const subject = TestBed.inject(StylesFacade);
-    subject.loadStyles();
-    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(StylesActions.loadStyles());
+    subject.loadCompanyStyles();
+
+    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(action);
   });
-  it('toggleCreateStyleDialog() should dispatch the action toggleCreateStyleDialog', () => {
+
+  it('loadJobStyles() should dispatch an action to load the job styles ', () => {
+    const JOB_ID = 'job-id';
+    const action = StylesActions.loadJobStyles({ jobId: JOB_ID });
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.loadJobStyles(JOB_ID);
+
+    expect(mockStore.dispatch).toHaveBeenCalledOnceWith(action);
+  });
+
+  it('toggleCreateStyleDialog() should dispatch the action toggleCreateStyleDialog', () => {
     const action = StylesActions.toggleCreateStyleDialog({ payload: true });
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
     const subject = TestBed.inject(StylesFacade);
     subject.toggleCreateStyleDialog(true);
+
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
+
   it('toggleCreateStyleForLayerDialog() should dispatch the action toggleCreateStyleForLayerDialog', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'dispatch');
     const action = StylesActions.toggleCreateStyleForLayerDialog({
       layerId: 'layer-id',
       layerName: 'layer-name',
       toggleDialog: true,
     });
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
     const subject = TestBed.inject(StylesFacade);
     subject.toggleCreateStyleForLayerDialog(true, 'layer-id', 'layer-name');
+
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
-  it('createStyle() should dispatch the action createStyle', () => {
+
+  it('createCompanyStyle() should dispatch the action createCompanyStyle', () => {
+    const mockStyle = <any>{ name: 'test' };
+    const action = StylesActions.createCompanyStyle({ style: mockStyle });
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
-    const mockStyle = <any>{ name: 'test' };
-    const action = StylesActions.createStyle({ style: mockStyle });
+
     const subject = TestBed.inject(StylesFacade);
-    subject.createStyle(mockStyle);
+    subject.createCompanyStyle(mockStyle);
+
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
-  it('createStyleForNewLayer() should dispatch the action createStyleForNewLayer', () => {
+
+  it('createJobStyle() should dispatch the action createJobStyle', () => {
+    const mockStyle = <any>{ name: 'test' };
+    const action = StylesActions.createJobStyle({ style: mockStyle });
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.createJobStyle(mockStyle);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+
+  it('createCompanyStyleForNewLayer() should dispatch the action createCompanyStyleForNewLayer', () => {
     const mockStyle = <any>{ name: 'test' };
-    const action = StylesActions.createStyleForNewLayer({
+    const action = StylesActions.createCompanyStyleForNewLayer({
       style: mockStyle,
       layerId: 'layer-id',
       layerName: 'layer-name',
     });
-    const subject = TestBed.inject(StylesFacade);
-    subject.createStyleForNewLayer(mockStyle, 'layer-id', 'layer-name');
-    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
-  });
-  it('setSelectedStyle() should dispatch action setSelectedStyle', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'dispatch');
-    const mockStyleId = 'test';
-    const action = StylesActions.setSelectedStyle({ styleId: mockStyleId });
+
     const subject = TestBed.inject(StylesFacade);
-    subject.setSelectedStyle(mockStyleId);
+    subject.createCompanyStyleForNewLayer(mockStyle, 'layer-id', 'layer-name');
+
     expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 
-  describe('editStyle', () => {
-    it('should dispatch the action editStyle', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
-      const mockStyle = <any>{ name: 'test' };
-      const action = StylesActions.editStyle({ style: mockStyle });
-      const subject = TestBed.inject(StylesFacade);
-      subject.editStyle(mockStyle);
-      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  it('createJobStyleForNewLayer() should dispatch the action createJobStyleForNewLayer', () => {
+    const mockStyle = <any>{ name: 'test', jobId: 'job-id' };
+    const action = StylesActions.createJobStyleForNewLayer({
+      style: mockStyle,
+      layerId: 'layer-id',
+      layerName: 'layer-name',
     });
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.createJobStyleForNewLayer(mockStyle, 'layer-id', 'layer-name');
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 
-  describe('clearSelectedStyle', () => {
-    it('should dispatch the action clearSelectedStyle', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+  it('setSelectedStyle() should dispatch action setSelectedStyle', () => {
+    const mockStyleId = 'test';
+    const action = StylesActions.setSelectedStyle({ styleId: mockStyleId });
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
 
-      const action = StylesActions.clearSelectedStyle();
-      const subject = TestBed.inject(StylesFacade);
-      subject.clearSelectedStyle();
-      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
-    });
+    const subject = TestBed.inject(StylesFacade);
+    subject.setSelectedStyle(mockStyleId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 
-  describe('setSelectedStyle', () => {
-    it('should dispatch the action setSelectedStyle', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+  it('editCompanyStyle() should dispatch the action editCompanyStyle', () => {
+    const mockStyle = <any>{ name: 'test' };
+    const action = StylesActions.editCompanyStyle({ style: mockStyle });
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
 
-      const action = StylesActions.setSelectedStyle({ styleId: 'test' });
-      const subject = TestBed.inject(StylesFacade);
-      subject.setSelectedStyle('test');
-      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
-    });
+    const subject = TestBed.inject(StylesFacade);
+    subject.editCompanyStyle(mockStyle);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 
-  describe('deleteStyle', () => {
-    it('should dispatch the action deleteStyle', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
-      const subject = TestBed.inject(StylesFacade);
-      subject.deleteStyle();
-      const action = StylesActions.deleteStyle();
-      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
-    });
+  it('editJobStyle() should dispatch the action editJobStyle', () => {
+    const mockStyle = <any>{ name: 'test' };
+    const action = StylesActions.editJobStyle({ style: mockStyle });
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.editJobStyle(mockStyle);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 
-  describe('setActiveStyle', () => {
-    it('should dispatch the action setActiveStyle', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+  it('clearSelectedStyle() should dispatch the action clearSelectedStyle', () => {
+    const action = StylesActions.clearSelectedStyle();
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
 
-      const action = StylesActions.setActiveStyle({ styleId: 'test' });
-      const subject = TestBed.inject(StylesFacade);
-      subject.setActiveStyle('test');
-      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
-    });
+    const subject = TestBed.inject(StylesFacade);
+    subject.clearSelectedStyle();
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 
-  describe('resetActiveStyle', () => {
-    it('should dispatch the action resetActiveStyle', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
+  it('setSelectedStyle() should dispatch the action setSelectedStyle', () => {
+    const action = StylesActions.setSelectedStyle({ styleId: 'test' });
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
 
-      const action = StylesActions.resetActiveStyle();
-      const subject = TestBed.inject(StylesFacade);
-      subject.resetActiveStyle();
-      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
-    });
+    const subject = TestBed.inject(StylesFacade);
+    subject.setSelectedStyle('test');
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 
-  describe('deleteStyle', () => {
-    it('should dispatch the action deleteStyle', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'dispatch');
-      const subject = TestBed.inject(StylesFacade);
-      subject.deleteStyle();
-      const action = StylesActions.deleteStyle();
-      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
-    });
+  it('setActiveStyle() should dispatch the action setActiveStyle', () => {
+    const action = StylesActions.setActiveStyle({ styleId: 'test' });
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.setActiveStyle('test');
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+
+  it('resetActiveStyle() should dispatch the action resetActiveStyle', () => {
+    const action = StylesActions.resetActiveStyle();
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.resetActiveStyle();
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+
+  it('clearJobStyles() should dispatch the action clearJobStyles', () => {
+    const action = StylesActions.clearJobStyles();
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.clearJobStyles();
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+
+  it('deleteCompanyStyle() should dispatch the action deleteCompanyStyle', () => {
+    const action = StylesActions.deleteCompanyStyle();
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.deleteCompanyStyle();
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+  });
+
+  it('deleteJobStyle() should dispatch the action deleteJobStyle', () => {
+    const action = StylesActions.deleteJobStyle();
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'dispatch');
+
+    const subject = TestBed.inject(StylesFacade);
+    subject.deleteJobStyle();
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(action);
   });
 });

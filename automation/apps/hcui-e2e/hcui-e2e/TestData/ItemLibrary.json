@@ -7,6 +7,8 @@
     "FolderName": "EditedFolderName",
     "ItemListName": "EditedItemListName"
   },
+
+  // NA Elec Count based Item
   {
 
     "CatalogNumber": "TP7102723",
@@ -29,7 +31,36 @@
     "WorkBreakdown": "",
     "NetPrice": "2,804.82",
     "CountQuantity": "10.00",
-    "Size":"2xDx1/2",
+    "LengthQuantity": "",
+    "Size": "2xDx1/2",
+    "TotalLaborHrs": "5.000",
+    "TotalPrice": "280.48"
+  },
+  // NA Elec Length based Item
+  {
+
+    "CatalogNumber": "TP7102723",
+    "ItemDescription": "Aluminum Gray",
+    "Price": "2,804.82",
+    "Labor": "0.500",
+    "LaborUnit": "1",
+    "PriceUnit": "100",
+    "Material": "material",
+    "ItemType": "item type",
+    "Manufacturer": "manufacturer",
+    "SizeOne": "2",
+    "SizeTwo": "D",
+    "SizeThree": "1/2",
+    "Source": "Item Library",
+    "QuantityIs": "Length Based",
+    "Drawing": "No drawing",
+    "Origin": "Manual",
+    "DiscountMultiplier": "1.000",
+    "WorkBreakdown": "",
+    "NetPrice": "2,804.82",
+    "LengthQuantity": "10.00",
+    "CountQuantity": "",
+    "Size": "2xDx1/2",
     "TotalLaborHrs": "5.000",
     "TotalPrice": "280.48"
   }

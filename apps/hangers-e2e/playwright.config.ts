@@ -18,7 +18,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
     trace: 'off',
   },
   webServer: {
-    command: 'npm start hangers',
+    command: `nx run hangers:serve:${process.env.npm_lifecycle_script!.match('project=([A-Za-z]*)')!}`,
     port: 4200,
     timeout: 240 * 1000,
   },
@@ -33,7 +33,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
       name: 'stg',
     },
     {
-      name: 'prod',
+      name: 'production',
     },
   ],
 };

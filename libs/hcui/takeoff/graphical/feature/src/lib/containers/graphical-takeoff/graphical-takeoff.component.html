@@ -23,6 +23,7 @@
         </mep-main-graphical-takeoff>
       </as-split-area>
       <as-split-area
+        id="takeoffBottomPanelSplit"
         [size]="bottomPanelSplitSize"
         [minSize]="defaultBottomPanelSplit"
         [maxSize]="defaultCanvasSplit"
@@ -46,7 +47,7 @@
               (activeToolbarItemChange)="onActiveToolbarItemChange()"
             ></mep-takeoff-toolbar>
           </div>
-          <div>
+          <div class="bottom-panel-container">
             <mep-takeoff-bottom-panel
               [activePanel]="activeBottomPanel"
               [annotationGroupId]="annotationGroupId"
@@ -71,10 +72,10 @@
   </ng-container>
 
   <ng-container *ngIf="isDrawingCompareMode">
-    <mep-compare-drawings-base
+    <mep-compare-drawings
       (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
       (toggleSpinner)="onToggleSpinner($event)"
       [drawingCompareConfig]="drawingCompareConfig"
-    ></mep-compare-drawings-base>
+    ></mep-compare-drawings>
   </ng-container>
 </div>

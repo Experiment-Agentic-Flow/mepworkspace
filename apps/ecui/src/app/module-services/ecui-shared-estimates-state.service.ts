@@ -26,10 +26,14 @@ export class EcuiSharedEstimatesStateService extends StateService {
     this.sharedUserSettingsFacade.saveUserSettings(settings?.value as UserSettingsData);  }
 
   public clearSelectedAnnotationGroup() {
-    this.annotationsFacade.clearSelectedAnnotationGroup();
+    this.annotationsFacade.clearSelectedAnnotations();
   }  
 
   public unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {
     this.annotationsFacade.unlinkTakeoffs(unlinkTakeoffIds)
+  }
+
+  public linkAnnotationGroup(groupId: string, takeoffId: string) {
+    this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
   }
 }

@@ -60,17 +60,6 @@ describe('AssembliesTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set default panel height', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureDevBreadcrumbs$ = of(false);
-
-    const fixture = TestBed.createComponent(AssembliesTakeoffComponent);
-    fixture.detectChanges();
-
-    const panel = fixture.debugElement.query(By.css('#assembliesTakeoffContainer')).nativeElement as HTMLDivElement;
-    expect(panel.style.height).toEqual('calc(100vh - 86px)');
-  });
-
   describe('Assemblies search configuration', () => {
     it('should add the content search configuration for each content provider', () => {
       const stateService: StateService = TestBed.inject(StateService);
@@ -125,22 +114,6 @@ describe('AssembliesTakeoffComponent', () => {
       takeoffAddAssemblyComponent.takeoffQuantitiesCleared.emit(takeoffAddItemQuantityClearedEventArgs);
 
       expect(component.takeoffQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
-    });
-
-    it('should set the top position of add takeoff assembly slider panel to adjust for the application top menu', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
-      const fixture = TestBed.createComponent(AssembliesTakeoffComponent);
-      fixture.componentInstance.showAddTakeoffPanel$.next(true);
-      fixture.detectChanges();
-
-      const takeoffAddAssemblyComponent = fixture.debugElement
-        .query(By.directive(TakeoffAddAssemblyComponent))
-        .injector.get(TakeoffAddAssemblyComponent);
-
-      expect(takeoffAddAssemblyComponent.panelTopPosition).toEqual('39px');
     });
 
     it('should open the panel when an assembly search result is selected', () => {
@@ -320,16 +293,5 @@ describe('AssembliesTakeoffComponent', () => {
 
       expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalled();
     });
-  });
-
-  it('should change panelHeight if featureDevBreadcrumbs is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureDevBreadcrumbs$ = of(true);
-
-    const fixture = TestBed.createComponent(AssembliesTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.panelHeight).toEqual('calc(100vh - 119px)');
   });
 });

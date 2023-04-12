@@ -1,4 +1,20 @@
-import { Billing, CivicAddress, Cost, CreatedBy, CrossReference, Delivery, Distributor, OrderLineViewModel, OrderViewModel, Pricing, Project, PurchaseOrderItem, SyncOrder, WorkBreakDown } from '@hcworkspace/sxui/orders/model';
+import {
+  Billing,
+  CivicAddress,
+  Cost,
+  CreatedBy,
+  CrossReference,
+  Delivery,
+  Distributor,
+  OrderLineResponse,
+  OrderLineViewModel,
+  OrderResponse,
+  Paginated,
+  Pricing,
+  Project,
+  PurchaseOrderItem,
+  SyncOrder,
+  WorkBreakDown } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { OrdersDataAccessConfig } from "../config/orders-data-access.config";
@@ -11,18 +27,18 @@ import { HttpClient } from '@angular/common/http';
 export class SyncOrderService {
   constructor(private httpClient: HttpClient, private config: OrdersDataAccessConfig) {}
 
-  syncOrder(order: OrderViewModel, orderLines: OrderLineViewModel[], sessionToken: SessionToken): Observable<string> {
+  syncOrder(order: OrderResponse, orderLines: OrderLineResponse[], sessionToken: SessionToken): Observable<string> {
     const syncOrder = new SyncOrder();
 
     // Base Fields
-    syncOrder.number = order.purchaseOrderNo.toString();
+    syncOrder.number = order.number.toString();
     syncOrder.orderDate = new Date().toLocaleDateString();
     syncOrder.orderStatus = "Confirmed";
-    syncOrder.glCode = order.glCode;
+    syncOrder.glCode = order.erpSync.glCode;
 
     // Cost Fields
     syncOrder.cost = new Cost();
-    syncOrder.cost.total = order.totalOrderCost;
+    syncOrder.cost.total = order.totalCost;
     syncOrder.cost.currency = "USD";
 
     // Created By Fields
@@ -36,36 +52,36 @@ export class SyncOrderService {
     syncOrder.project = new Project();
     syncOrder.project.projectId = order.projectId;
     syncOrder.project.name = order.projectName;
-    syncOrder.project.number = order.erpJobCode;
+    syncOrder.project.number = order.erpSync.erpJobCode;
 
     // Distributor Fields
     syncOrder.distributor = new Distributor();
-    syncOrder.distributor.distributorId = order.vendorCode;
+    syncOrder.distributor.distributorId = order.erpSync.vendorCode;
     syncOrder.distributor.name = order.supplierName;
-    syncOrder.distributor.contactEmail = order.contactEmails[0];
+    syncOrder.distributor.contactEmail = order.contactEmails ? order.contactEmails[0] : undefined;
 
     //Delivery Fields
     syncOrder.delivery = new Delivery();
     syncOrder.delivery.dueDate = order.requiredByDate !== null ? order.requiredByDate.toLocaleString() : null;
     syncOrder.delivery.specialInstructions = order.internalNotes;
     const shipTo = new CivicAddress();
-    shipTo.address1 = 'adr1';
-    shipTo.address2 = 'adr2';
-    shipTo.city = 'city';
-    shipTo.country = 'country';
-    shipTo.postalCode = 'postalCode';
-    shipTo.stateProvince = 'stateService';
-    syncOrder.delivery.shipTo = shipTo;
+    shipTo.address1 = order.delivery.address1;
+    shipTo.address2 = order.delivery.address2;
+    shipTo.city = order.delivery.city;
+    shipTo.country = order.delivery.country
+    shipTo.postalCode = order.delivery.postalCode;
+    shipTo.stateProvince = order.delivery.stateProvince;
+    syncOrder.delivery.shipTo = this.allPropertiesAreNull(shipTo) ? null : shipTo;
 
     // Billing Fields
     syncOrder.billing = new Billing();
     const billTo = new CivicAddress();
-    billTo.address1 = 'adr1';
-    billTo.address2 = 'adr2';
-    billTo.city = 'city';
-    billTo.country = 'country';
-    billTo.postalCode = 'postalCode';
-    billTo.stateProvince = 'stateService';
+    billTo.address1 = order.billing.address1;
+    billTo.address2 = order.billing.address2;
+    billTo.city = order.billing.city;
+    billTo.country = order.billing.country;
+    billTo.postalCode = order.billing.postalCode;
+    billTo.stateProvince = order.billing.stateProvince;
     syncOrder.billing.billTo = billTo;
 
     // Item Fields
@@ -73,18 +89,18 @@ export class SyncOrderService {
     orderLines.forEach((item, index) => {
     // Items Base Fields
     syncOrder.items[index] = new PurchaseOrderItem();
-    syncOrder.items[index].componentName = item.description;
-    syncOrder.items[index].manufacturerName = item.manufacturer;
+    syncOrder.items[index].componentName = item.componentName;
+    syncOrder.items[index].manufacturerName = item.manufacturerName;
     syncOrder.items[index].quantity = item.quantity;
-    syncOrder.items[index].totalCost = item.totalPrice;
+    syncOrder.items[index].totalCost = item.totalCost;
 
     // Items Pricing Fields
     syncOrder.items[index].pricing = new Pricing();
     syncOrder.items[index].pricing.currency = "USD";
     syncOrder.items[index].pricing.unitPrice = item.unitPrice;
-    syncOrder.items[index].pricing.uom = item.uom === 1000 ? "M" : item.uom === 100 ? "C": "E"
-    syncOrder.items[index].pricing.uomQuantity = item.uom;
-    syncOrder.items[index].pricing.uomType = item.uom === 1000 ? "M" : item.uom === 100 ? "C": "E"
+    syncOrder.items[index].pricing.uom = item.uomQuantity === 1000 ? "M" : item.uomQuantity === 100 ? "C": "E"
+    syncOrder.items[index].pricing.uomQuantity = item.uomQuantity;
+    syncOrder.items[index].pricing.uomType = item.uomQuantity === 1000 ? "M" : item.uomQuantity === 100 ? "C": "E"
 
     // Items WorkBreakDown Fields
     syncOrder.items[index].workBreakDown = new WorkBreakDown();
@@ -101,5 +117,9 @@ export class SyncOrderService {
   });
 
     return this.httpClient.post<string>(`${this.config.contractorIntegrationURI}/purchaseOrders`, syncOrder);
+  }
+
+  private allPropertiesAreNull(obj: any): boolean {
+    return Object.values(obj).every((val) => val === null);
   }
 }

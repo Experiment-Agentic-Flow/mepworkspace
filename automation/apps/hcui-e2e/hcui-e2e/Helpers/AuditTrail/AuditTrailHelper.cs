@@ -58,5 +58,11 @@ namespace hcui_e2e.Helpers.AuditTrail
       Assert.Equal(customItemData.origin, _auditTrailPage.ReturnTextForOrigin(lineItemRowindex));
       Assert.Equal(customItemData.source, _auditTrailPage.ReturnTextForSource(lineItemRowindex));
     }
+    public void SelectAnItemToReplace(int index)
+    {
+      _auditTrailPage.ClickOnLineItem(index);
+      _auditTrailPage.WaitForReplaceIconToBeClickableAndVisible();
+      _auditTrailPage.ClickOnReplaceIcon();
+    }
   }
 }

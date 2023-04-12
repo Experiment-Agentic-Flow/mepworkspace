@@ -123,15 +123,15 @@ export class AppPage {
   }
 
   async getEntityList() {
-    return await this.waitForLocator('.dx-datagrid-table .dx-template-wrapper');
+    return await this.waitForLocator('.dx-datagrid-table .dx-row.dx-data-row.dx-row-lines.dx-column-lines');
   }
 
   async getEntityListEntry(index: number) {
-    return (await this.waitForLocator('.dx-datagrid-content tbody.dx-row.dx-template-wrapper')).nth(index);
+    return (await this.waitForLocator('.dx-datagrid-content tbody.dx-row.dx-data-row.dx-row-lines.dx-column-lines')).nth(index);
   }
 
   async getEntityListEntries() {
-    return await this.waitForLocator('.dx-datagrid-content tbody.dx-row.dx-template-wrapper');
+    return await this.waitForLocator('.dx-datagrid-content tbody.dx-row.dx-data-row.dx-row-lines.dx-column-lines');
   }
 
   async getImageButton() {

@@ -37,7 +37,7 @@ export class AssembliesStateService extends StateService {
         return (
           featureFlagData.TruEst_AccessCraftTable &&
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
-          this.assembliesHelper.checkRegionWithIndustries(
+          this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustriesConfig.regionsIndustries,
             applicationSettings.region,
             applicationSettings.selectedIndustries

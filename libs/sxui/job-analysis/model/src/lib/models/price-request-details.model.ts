@@ -1,15 +1,23 @@
+import { AltItem } from "./alt-item.model";
+
 export class PriceRequestDetails {
+  id!: number;
   qty!: number;
   reqUpc!: number;
   reqManufacturer!: string;
+  parentreqManufacturer!: string;
   reqManufacturerCatalogCode!: string;
   alt!: number;
   resUpc!: number;
   resManufacturer!: string;
+  parentresManufacturer!: string;
   resManufacturerCatalogCode!: string;
   description!: string;
   price!: string;
   uom!: string;
   matchStatus!: string;
+  parentMatchStatus!: string;
   responseStatus!: string;
+  parentResponseStatus!: string;
+  altItems: AltItem[];
 }

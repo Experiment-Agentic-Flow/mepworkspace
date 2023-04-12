@@ -7,7 +7,7 @@
   >
   <ng-container [ngSwitch]="sizes.length">
     <div *ngSwitchCase="0" class="theme-info-text" data-test-info-text="itemSize">{{ '--' }}</div>
-    <div *ngSwitchCase="1" class="theme-info-text" data-test-info-text="itemSize">{{ sizes[0] }}</div>
+    <div *ngSwitchCase="1" class="theme-info-text" data-test-info-text="itemSize">{{ selectedSize }}</div>
 
     <ng-select
       *ngSwitchDefault

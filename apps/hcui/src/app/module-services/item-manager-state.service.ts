@@ -10,6 +10,8 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { environment } from '../../environments/environment';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewTypeService } from '../services/content-view-type.service';
 
 @Injectable({
   providedIn: 'root',
@@ -24,6 +26,7 @@ export class ItemManagerStateService extends StateService {
   assembliesContentProviders$: Observable<ContentProvider[]>;
   customerId$: Observable<string>;
   accessCraftTableEnabled$: Observable<boolean>;
+  contentViewType$: Observable<ContentViewType>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -32,7 +35,8 @@ export class ItemManagerStateService extends StateService {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private estimatesFacade: EstimatesFacade,
     private customerFacade: CustomerFacade,
-    private assembliesHelper: AssembliesHelper
+    private assembliesHelper: AssembliesHelper, 
+    private contentViewTypeService: ContentViewTypeService,
   ) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -50,7 +54,7 @@ export class ItemManagerStateService extends StateService {
         return (
           featureData.TruEst_AccessCraftTable &&
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
-          this.assembliesHelper.checkRegionWithIndustries(
+          this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             environment.workbenchRegionsIndustriesConfig.regionsIndustries,
             applicationSettings.region,
             applicationSettings.selectedIndustries
@@ -58,6 +62,7 @@ export class ItemManagerStateService extends StateService {
         );
       })
     );
+    this.contentViewType$ = this.contentViewTypeService.viewType$;
   }
 
   clearSelectedEstimate() {

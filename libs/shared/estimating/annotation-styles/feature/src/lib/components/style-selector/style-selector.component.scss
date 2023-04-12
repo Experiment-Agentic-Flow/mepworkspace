@@ -1,3 +1,5 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
 :host ::ng-deep .ng-select.ng-select-single .ng-select-container {
   background-image: url('/assets/estimation/images/highlighterFreehand.svg');
   background-size: 18px;
@@ -19,4 +21,21 @@
 
 #manage-styles {
   padding: 2px 7px;
+}
+
+#btnClearStyleFilter {
+  font-size: 16px;
+  top: 8px;
+  margin-top: 1px;
+}
+
+.style-select-filter {
+  position: relative;
+
+  & div.t-input-icon {
+    top: 7px;
+    left: 8px;
+    color: $col_gray_5;
+    font-size: 20px;
+  }
 }

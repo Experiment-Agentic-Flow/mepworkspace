@@ -16,7 +16,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { StateService } from '../../application-services/state.service';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
@@ -29,6 +29,7 @@ import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { DxCheckBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -70,12 +71,13 @@ describe('TakeoffReplaceItemComponent', () => {
       ]),
       selectedEstimateId$: of('testSelectedEstimateId'),
       selectedDrawing$: of(<Drawing>{}),
+      featureTopazDiscoveryUK$: of(false),
     });
 
     const estimateLineItemServiceStub: EstimateLineItemService = <any>{
-      getDataSourceConfiguration() {},
-      addAssemblyItem() {},
-      replaceEstimateLineItem() {},
+      getDataSourceConfiguration() { },
+      addAssemblyItem() { },
+      replaceEstimateLineItem() { },
       getItemsCount() {
         return EMPTY;
       },
@@ -83,16 +85,18 @@ describe('TakeoffReplaceItemComponent', () => {
 
     const estimateTakeoffFacadeStub: EstimateTakeoffFacade = <any>{
       selectedLineItem$: EMPTY,
-      setSelectedLineItem() {},
-      clearSelectedLineItem() {},
-      replaceEstimateLineItem() {},
+      setSelectedLineItem() { },
+      clearSelectedLineItem() { },
+      replaceEstimateLineItem() { },
       isLineItemReplaced$: EMPTY,
       isLineItemError$: EMPTY,
     };
 
     const takeoffContentServiceStub: TakeoffContentService = <any>{
-      prepareContentForTakeoff() {},
+      prepareContentForTakeoff() { },
     };
+
+    const mepToastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -114,6 +118,7 @@ describe('TakeoffReplaceItemComponent', () => {
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: TakeoffContentService, useFactory: () => takeoffContentServiceStub },
+        { provide: MepToastService, useFactory: () => mepToastServiceStub }
       ],
     });
   });
@@ -465,6 +470,53 @@ describe('TakeoffReplaceItemComponent', () => {
         expect(contentService.prepareContentForTakeoff).toHaveBeenCalledWith(sourceId, element.sourceCatalog);
       });
     });
+
+    it('should not call prepareContentForTakeoff when TopazDiscoveryUK is true and catalog is Luckins', () => {
+      const contentProviders: ContentProvider[] = [
+        <any>{ providerKey: Catalog.Assemblies },
+        <any>{ providerKey: Catalog.BuildingData },
+        <any>{ providerKey: Catalog.ItemLibrary },
+        <any>{ providerKey: Catalog.Luckins },
+        <any>{ providerKey: Catalog.LuckinsIGH },
+        <any>{ providerKey: Catalog.TopazNaElectrical },
+      ];
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.contentProviders$ = of(contentProviders);
+      stateService.featureTopazDiscoveryUK$ = of(true);
+
+      const contentService: TakeoffContentService = TestBed.inject(TakeoffContentService);
+      contentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
+
+      const mepToastService: MepToastService = TestBed.inject(MepToastService);
+      const toastServiceSpy = spyOn(mepToastService, 'error');
+      const transolocoService: TranslocoService = TestBed.inject(TranslocoService);
+      const transolocoServiceSpy = spyOn(transolocoService, 'translate');
+
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      const component = fixture.componentInstance;
+      const selectedItemSubject = new Subject();
+      const searchOptions = <any>{
+        api: {
+          events: {
+            selectedItem$: selectedItemSubject.asObservable(),
+          },
+        },
+      };
+      fixture.detectChanges();
+
+      component.onContentSearchReady(searchOptions);
+      const sourceId = '1234';
+
+      selectedItemSubject.next({
+        data: <any>{ id: '1', sourceId: sourceId, source: Catalog.Luckins },
+        providerKey: 'favorites',
+      });
+      fixture.detectChanges();
+
+      expect(contentService.prepareContentForTakeoff).not.toHaveBeenCalled();
+      expect(toastServiceSpy).toHaveBeenCalled();
+      expect(transolocoServiceSpy).toHaveBeenCalledWith('estimateTakeoffFeature.replaceItem.replaceFavoritesLuckinsError');
+    })
 
     it('should call prepareContentForTakeoff with the selected item id and provider key when a search result item is defined and the current provider key is not Favorites', () => {
       const contentService: TakeoffContentService = TestBed.inject(TakeoffContentService);

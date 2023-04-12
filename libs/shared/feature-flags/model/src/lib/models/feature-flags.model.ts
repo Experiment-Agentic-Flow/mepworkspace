@@ -11,17 +11,14 @@ export interface IFeatureToggle {
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
   TruEst_ImportFavourites: boolean;
-  TruEst_LC_IsometricScale: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
-  TruEst_LC_DrawingExport: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
@@ -30,12 +27,8 @@ export interface IFeatureToggle {
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_MultiPageRuns: boolean;
-  TruEst_LC_DetachedWindows: boolean;
   TruEst_CX_Procurement: boolean;
   TruEst_LC_FakeLinked: boolean;
-  TruEst_LC_SelectionOutline: boolean;
-  TruEst_LC_PinnedViews: boolean;
-  TruEst_LC_LinkedViews: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
@@ -49,7 +42,6 @@ export interface IFeatureToggle {
   Twine_WBSQuantities: boolean;
   Twine_KeyQuantities: boolean;
   Twine_LaborRate: boolean;
-  TruEst_LC_DetachedWindowSelect: boolean;
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
@@ -69,7 +61,11 @@ export interface IFeatureToggle {
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
+  CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
+  TruEst_LinkUnlinkAnnotation: boolean;
+  TruEst_DEV_ShowV1Estimates: boolean;
+  TruEst_Dev_DeleteTakeoff_Saga: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -88,35 +84,26 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
   TruEst_ImportFavourites: boolean;
-  TruEst_LC_IsometricScale: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
-  TruEst_LC_ShowOnDrawing: boolean;
   TruEst_LC_DrawingLegend: boolean;
   TruEst_LC_SymbolPoints: boolean;
   TruEst_LC_ManualCountAnnotation: boolean;
   TruEst_LC_LengthAnnotation: boolean;
-  TruEst_LC_DrawingExport: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_AreaAnnotation: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
-  TruEst_LC_CanvasRendering: boolean;
   LC_CreateJobs: boolean;
   TruEst_LC_DrawingCompare: boolean;
-  TruEst_LC_KeyboardShortcuts: boolean;
   TruEst_LC_MultiPageRuns: boolean;
-  TruEst_LC_DetachedWindows: boolean;
   TruEst_CX_Procurement: boolean;
   LC_DebugTools: boolean;
   TruEst_LC_FakeLinked: boolean;
-  TruEst_LC_SelectionOutline: boolean;
-  TruEst_LC_PinnedViews: boolean;
-  TruEst_LC_LinkedViews: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
@@ -130,7 +117,6 @@ export class FeatureToggleData implements IFeatureToggle {
   Twine_WBSQuantities: boolean;
   Twine_KeyQuantities: boolean;
   Twine_LaborRate: boolean;
-  TruEst_LC_DetachedWindowSelect: boolean;
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
@@ -152,7 +138,11 @@ export class FeatureToggleData implements IFeatureToggle {
   LC_TrimbleConnectProjects: boolean;
   TruEst_LC_DEV_DiffLevelsStyles: boolean;
   TruEst_DEV_Assemblies_UK: boolean;
+  CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
+  TruEst_LinkUnlinkAnnotation: boolean;
+  TruEst_DEV_ShowV1Estimates: boolean;
+  TruEst_Dev_DeleteTakeoff_Saga: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -171,35 +161,26 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ContractManagement: false,
   TruEst_ServerSideCalculations: false,
   TruEst_ImportFavourites: false,
-  TruEst_LC_IsometricScale: false,
   TruEst_DuplicateRowAuditTrail: false,
   TruEst_ProFixedWBS: false,
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
-  TruEst_LC_ShowOnDrawing: false,
   TruEst_LC_DrawingLegend: false,
   TruEst_LC_SymbolPoints: false,
   TruEst_LC_ManualCountAnnotation: false,
   TruEst_LC_LengthAnnotation: false,
-  TruEst_LC_DrawingExport: false,
   CX_Distributor_Management: false,
   TruEst_LC_AutoCount: false,
   TruEst_LC_AreaAnnotation: false,
   TruEst_CX_Supplier_Pricing: false,
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
-  TruEst_LC_CanvasRendering: false,
   LC_CreateJobs: false,
   TruEst_LC_DrawingCompare: false,
-  TruEst_LC_KeyboardShortcuts: false,
   TruEst_LC_MultiPageRuns: false,
-  TruEst_LC_DetachedWindows: false,
   TruEst_CX_Procurement: false,
   LC_DebugTools: false,
   TruEst_LC_FakeLinked: false,
-  TruEst_LC_SelectionOutline: false,
-  TruEst_LC_PinnedViews: false,
-  TruEst_LC_LinkedViews: false,
   TruEst_CraftTableAssemblyTakeoff: false,
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
@@ -213,7 +194,6 @@ export const initialFeatureData: FeatureToggleData = {
   Twine_WBSQuantities: false,
   Twine_KeyQuantities: false,
   Twine_LaborRate: false,
-  TruEst_LC_DetachedWindowSelect: false,
   TruEst_DEV_NodeSolver: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
@@ -235,5 +215,9 @@ export const initialFeatureData: FeatureToggleData = {
   LC_TrimbleConnectProjects: false,
   TruEst_LC_DEV_DiffLevelsStyles: false,
   TruEst_DEV_Assemblies_UK: false,
+  CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
+  TruEst_LinkUnlinkAnnotation: false,
+  TruEst_DEV_ShowV1Estimates: false,
+  TruEst_Dev_DeleteTakeoff_Saga: false
 };

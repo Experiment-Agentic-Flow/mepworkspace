@@ -2,17 +2,17 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core
 import { By } from '@angular/platform-browser';
 import {
   CanvasComponent,
-  HoverPanelComponent,
   StateService as CanvasStateService,
+  HoverPanelComponent,
   ToolsProvider,
   ToolsService,
 } from '@hcworkspace/shared/canvas-framework/feature';
 import {
-  CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   CANVAS_OBJECT_GROUP_TYPE,
+  CanvasCallback,
+  CanvasCommand,
   COMMAND,
   LinkType,
   MultiPageRunInfo,
@@ -27,6 +27,7 @@ import {
 } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
@@ -36,15 +37,12 @@ import {
   CalibrateDrawingPaneComponent,
   CanvasAlertComponent,
   CanvasToolbarComponent,
-  CompareDrawingsListComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
-  DrawingCompareSidePanelComponent,
   DrawingViewToolbarComponent,
   LinkTakeoffComponent,
   QuantityPopupComponent,
   RenameDrawingComponent,
-  SavedOverlaysService,
   ScaleChangeNotificationPopUpComponent,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -93,7 +91,7 @@ import {
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TranslocoEvents, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
@@ -102,6 +100,8 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { DrawingCompareSidePanelComponent } from '../../components/compare-drawing-side-panel/compare-drawing-side-panel.component';
+import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import {
   CanvasCallbackHandler,
   DataHandlerOptions,
@@ -109,6 +109,7 @@ import {
 } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
+import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
@@ -149,13 +150,11 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     toolsService = MockService(ToolsService);
 
-    stateService = {
+    stateService = MockService(StateService, {
       selectedEstimateId$: EMPTY,
       activeDrawingScale$: EMPTY,
       currentDrawingScale$: EMPTY,
       enableAddersElevation$: of(true),
-      userId$: EMPTY,
-      enableDetachedWindows$: of(true),
       currentAdderOrElevationValue$: of(null),
       allDrawings$: of([
         {
@@ -204,8 +203,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         },
       ]),
       allLayers$: of([]),
-      allNewScales$: of([]),
-      allCalibratedScales$: of([]),
       selectedDrawing$: new BehaviorSubject<Drawing>({
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
@@ -235,7 +232,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       canDeleteLinkedAnnotations() {},
       setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing') as any,
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale') as any,
-      featureAnnotationProperties$: of(false),
       featureSaveOverlays$: of(false),
       canvasSettings$: of({
         verticalLength: 'Adder',
@@ -245,16 +241,23 @@ describe('MainGraphicalTakeoffComponent', () => {
       setSelectedSearchId: jasmine.createSpy('setSelectedSearchId') as any,
       updateSelectedMatches: jasmine.createSpy('updateSelectedMatches') as any,
       updateCounts: jasmine.createSpy('updateCounts') as any,
+      isStylesIndustrySelectionEnabled$: EMPTY,
       isCountedUpdated$: EMPTY,
       activeDrawingSearches$: of([]),
       selectedEstimate$: EMPTY,
       updateCurrentAdderOrElevationValue(value) {},
       drawingsListFilterText$: of(''),
       setDrawingsListFilterText: jasmine.createSpy('setDrawingsListFilterText') as any,
-      enableDetachedWindowSelect$: of(false),
-      featureFlagData$: EMPTY,
       selectedSubJob$: EMPTY,
-    } as StateService;
+      swapDrawings() {},
+      saveDrawingOverlay() {},
+      replaceDrawingOverlay() {},
+      drawingOverlays$: EMPTY,
+      isDrawingsLoaded$: EMPTY,
+      deleteDrawingOverlay() {},
+      downloadDrawingOverlay() {},
+      getDrawingOverlays() {},
+    });
 
     canvasStateService = <any>{
       selectNextDrawing() {},
@@ -322,18 +325,22 @@ describe('MainGraphicalTakeoffComponent', () => {
     ]);
     drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = EMPTY;
 
-    estimatesFacade = MockService(EstimatesFacade);
-    estimatesFacade.selectedSubJob$ = EMPTY;
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedSubJob$: EMPTY,
+    });
 
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
-    stylesFacade = MockService(StylesFacade);
-    stylesFacade.toggleCreateStyleDialog = () => {};
+    stylesFacade = MockService(StylesFacade, {
+      jobStyles$: EMPTY,
+      toggleCreateStyleDialog: () => {},
+    });
 
-    annotationFiltersService = MockService(AnnotationFiltersService);
+    annotationFiltersService = MockService(AnnotationFiltersService, {
+      baseFilters$: NEVER,
+    });
     spyOnAllFunctions(annotationFiltersService);
-    annotationFiltersService.baseFilters$ = NEVER;
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -697,6 +704,16 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.onCompareDrawingClicked();
 
       expect(component.showDrawingCompareDrawingListDialog).toHaveBeenCalled();
+    });
+  });
+
+  describe('currentOverlayChanged', () => {
+    it('Should set currentDrawingOverlay to the overlay passed in ', () => {
+      component.currentDrawingOverlay = null;
+
+      component.currentOverlayChanged(<any>{ id: '123' });
+
+      expect(component.currentDrawingOverlay).toEqual(<any>{ id: '123' });
     });
   });
 
@@ -2466,8 +2483,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         } as CanvasCallback;
         component.onNotifyUser(event);
 
-        expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('id-123');
-        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith(['1245', 'id_5678']);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('id-123', ['1245', 'id_5678']);
       });
 
       it('should set the selectedAnnotationGroup to the group objects first annotations groupId if targetObject is falsy and group has an annotation ', () => {
@@ -2488,8 +2504,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         } as CanvasCallback;
         component.onNotifyUser(event);
 
-        expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('group1');
-        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('group1', []);
       });
 
       it('should set the selectedAnnotationGroup to empty if the group has no objects and target object is falsy', () => {
@@ -2504,8 +2519,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onNotifyUser(event);
 
-        expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
-        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', []);
       });
 
       it('should set the selectedAnnotationGroup to empty if data is null', () => {
@@ -2516,8 +2530,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onNotifyUser(event);
 
-        expect(annotationsFacade.setSelectedAnnotationGroup).toHaveBeenCalledWith('');
-        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith([]);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', []);
       });
 
       it('should call setSelectedAnnotationIds on the annotations facade with selected ids', () => {
@@ -2526,12 +2539,12 @@ describe('MainGraphicalTakeoffComponent', () => {
           data: { targetObject: { group: { _objects: [{ id: '1' }] } } },
         } as CanvasCallback;
         component.onNotifyUser(event);
-        expect(annotationsFacade.setSelectedAnnotationIds).toHaveBeenCalledWith(['1'] as string[]);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith('', ['1']);
       });
     });
 
     describe('selectionClearedCallBack', () => {
-      it('should clear selectedAnnotationId on selectionClearedCallBack', () => {
+      it('should clear selected annotations', () => {
         const event = {
           name: CANVAS_CALLBACK_NAME.selectionClearedCallBack,
           data: { takeoffId: '123456' },
@@ -2539,7 +2552,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onNotifyUser(event);
 
-        expect(annotationsFacade.clearSelectedAnnotationGroup).toHaveBeenCalled();
+        expect(annotationsFacade.clearSelectedAnnotations).toHaveBeenCalled();
       });
     });
 
@@ -3157,6 +3170,70 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('load job styles in ngOnInit', () => {
+    it('should load job styles when they are not loaded and styles industry selection feature is enabled', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of([]);
+      const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(true);
+      stateService.selectedEstimateId$ = of('estimate-id');
+
+      component.ngOnInit();
+
+      expect(loadJobStylesSpy).toHaveBeenCalledWith('estimate-id');
+    });
+
+    it('should not load job styles when they are already loaded', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of(<any>[{ id: '1', jobId: 'job-id', name: 'style-name' }]);
+      const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(true);
+      stateService.selectedEstimateId$ = of('estimate-id');
+
+      component.ngOnInit();
+
+      expect(loadJobStylesSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not load job styles when styles industry selection feature is not enabled', () => {
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of([]);
+      const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
+
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(false);
+      stateService.selectedEstimateId$ = of('estimate-id');
+
+      component.ngOnInit();
+
+      expect(loadJobStylesSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('styleLevel setup in ngOnInit', () => {
+    it('should set style level as company when style industry selection flag is disabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(false);
+
+      component.ngOnInit();
+
+      expect(component.styleLevel).toEqual(StyleLevel.Company);
+    });
+
+    it('should set style level as job when style industry selection flag is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isStylesIndustrySelectionEnabled$ = of(true);
+
+      component.ngOnInit();
+
+      expect(component.styleLevel).toEqual(StyleLevel.Job);
+    });
+  });
+
   describe('allLayers$ subscribe in ngOnInit', () => {
     it('should set value for layers', () => {
       const layers = new Object() as LayerNode[];
@@ -3412,26 +3489,30 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('deleteTakeoff()', () => {
-    it('should emit canvasAnnotationsDeleted with takeoff id to delete', () => {
-      component.takeoffIdToDelete = '123';
-      spyOn(component.canvasAnnotationsDeleted, 'emit');
+    it('should emit canvasAnnotationsDeleted with takeoff id to delete and annotationGroupIdToDelete', () => {
+      const expectedAnnotationGroupIdToDelete = 'annotationGroup_id1';
+      const expectedTakeoffIdToDelete = '123';
+      component.takeoffIdToDelete = expectedTakeoffIdToDelete;
+      component.annotationGroupIdToDelete = expectedAnnotationGroupIdToDelete;
+      const canvasAnnotationsDeletedSpy = spyOn(component.canvasAnnotationsDeleted, 'emit');
 
       component.deleteTakeoff();
-      fixture.detectChanges();
 
-      expect(component.canvasAnnotationsDeleted.emit).toHaveBeenCalledWith({
-        itemId: '123',
+      expect(canvasAnnotationsDeletedSpy).toHaveBeenCalledWith({
+        itemId: expectedTakeoffIdToDelete,
         itemDescription: null,
+        annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete
       });
     });
 
-    it('should reset the takeoff id to delete and takeoff ids to delete', () => {
+    it('should reset the takeoff id to delete, takeoff ids to delete and annotationGroupIdToDelete', () => {
       component.takeoffIdToDelete = '123';
       component.takeoffIdsToDelete = ['123', '456'];
 
       component.deleteTakeoff();
       expect(component.takeoffIdToDelete).toBeFalsy();
       expect(component.takeoffIdsToDelete).toEqual([]);
+      expect(component.annotationGroupIdToDelete).toBeNull();
     });
 
     it('should emit canvasAnnotationsDeleted with itemId and takeoffIdsToDelete to delete', () => {
@@ -3446,6 +3527,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         itemId: '123',
         itemDescription: null,
         takeoffIdsToDelete: ['123', '456'],
+        annotationGroupIdToDelete: null
       });
     });
   });
@@ -4349,6 +4431,16 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(component.isAutoCountPanelOpen).toEqual(false);
+    });
+
+    it('should disable toolbar when review on drawing is in progress', () => {
+      component.isReviewOnDrawing = false;
+      activeCanvasService.reviewOnDrawingInProgress$ = of(true);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.isReviewOnDrawing).toEqual(true);
     });
   });
 

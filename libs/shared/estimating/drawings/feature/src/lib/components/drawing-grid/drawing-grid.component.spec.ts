@@ -1,27 +1,27 @@
-import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { DrawingGridComponent } from './drawing-grid.component';
-import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { DrawingGridConfig } from './configuration/drawing-grid.config';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
-import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingGridConfig } from './configuration/drawing-grid.config';
+import { DrawingGridComponent } from './drawing-grid.component';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -30,6 +30,7 @@ class DevExtremeFileUploaderStubComponent {
   @Input() uploadHeaders: { [name: string]: string };
   @Input() allowedFileExtensions: string[];
   @Input() dialogTrigger;
+  @Input() uploadChunk: Function = () => {};
 
   @Output() onUploaded = new EventEmitter<Event>();
   @Output() onUploadError = new EventEmitter<Event>();
@@ -44,7 +45,7 @@ describe('DrawingGridComponent', () => {
     navigate() {},
   };
 
-  const confirmationDialogStub: ConfirmationDialog = <any>{
+  const dialogServiceStub: MepDialogService = <any>{
     deleteConfirmation() {},
   };
 
@@ -112,7 +113,7 @@ describe('DrawingGridComponent', () => {
     hoverStateEnabled: true,
   };
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = of();
     drawingsFacade.allScales$ = of();
@@ -129,7 +130,7 @@ describe('DrawingGridComponent', () => {
       clearSession() {},
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [
         DrawingGridComponent,
@@ -149,11 +150,11 @@ describe('DrawingGridComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: Router, useFactory: () => router },
-        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
+        { provide: MepDialogService, useValue: dialogServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(DrawingGridComponent);
@@ -425,20 +426,6 @@ describe('DrawingGridComponent', () => {
         ],
       ]);
     });
-
-    it('should always provide the same drawings observable', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([]);
-      drawingsFacade.convertingDrawings$ = <any>of([]);
-
-      const fixture = TestBed.createComponent(DrawingGridComponent);
-      fixture.detectChanges();
-
-      const drawingsA = fixture.componentInstance.drawings$;
-      const drawingsB = fixture.componentInstance.drawings$;
-
-      expect(drawingsA === drawingsB).toBeTruthy();
-    });
   });
 
   describe('onToolbarPreparing', () => {
@@ -483,10 +470,10 @@ describe('DrawingGridComponent', () => {
     it('should set a translate no data infographic message', () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translate = jasmine
-      .createSpy('translate')
-      .and.returnValue('')
-      .withArgs('drawingsFeature.noDrawingList.message')
-      .and.returnValue('translated-message');
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('drawingsFeature.noDrawingList.message')
+        .and.returnValue('translated-message');
 
       const fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
@@ -1210,11 +1197,11 @@ describe('DrawingGridComponent', () => {
       };
       component.mepGrid.dxGrid.selectedRowKeys = ['drawing-id-1'];
       fixture.detectChanges();
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      const DrawingFacadeStub = TestBed.inject(DrawingsFacade);
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
       component.deleteDrawings();
-      expect(confirmationDialogStub.deleteConfirmation).toHaveBeenCalled();
+      expect(dialogService.deleteConfirmation).toHaveBeenCalled();
     });
 
     it('should NOT call drawingsFacade.deleteDrawings if dialogResult is false', () => {
@@ -1234,10 +1221,11 @@ describe('DrawingGridComponent', () => {
       };
       component.mepGrid.dxGrid.selectedRowKeys = ['drawing-id-1'];
       fixture.detectChanges();
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      const DrawingFacadeStub = TestBed.inject(DrawingsFacade);
-      const deleteDrawingSpy = spyOn(DrawingFacadeStub, 'deleteDrawings');
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const dialogService = TestBed.inject(MepDialogService);
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      const deleteDrawingSpy = spyOn(drawingFacade, 'deleteDrawings');
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+
       component.deleteDrawings();
       expect(deleteDrawingSpy).not.toHaveBeenCalled();
     });
@@ -1477,6 +1465,27 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
 
       expect(drawingFacade.downloadDrawings).toHaveBeenCalledWith(['drawing-1'], undefined);
+    });
+  });
+
+  describe('ngOnInit', () => {
+    it('should NOT work with the original drawing', () => {
+      // This test is needed so that we ensure the grid is not modifying the immutable state data and causing a break.
+      // For e.g. if we want to rename the drawing name clicking on the name, writing the new name and pressing enter
+      // or clicking outside the grid. If we are not creating a copy of the state data the page will break
+      // and all the functionalities will not work anymore.
+      const drawings = Object.freeze([{ name: 'drawing-name' }]) as Drawing[];
+      const allScales = [{ name: 'scale-name1' }, { name: 'scale-name2' }] as Scale[];
+      const scales = [{ name: 'scale-name1' }] as Scale[];
+      drawingsFacade.allDrawings$ = of(drawings);
+      drawingsFacade.convertingDrawings$ = of([]);
+      drawingsFacade.allScales$ = of(allScales);
+      scalesServiceStub.scales$ = of(scales);
+
+      component.ngOnInit();
+
+      const hasTheSameReference = component.drawings[0] === drawings[0];
+      expect(hasTheSameReference).toEqual(false);
     });
   });
 });

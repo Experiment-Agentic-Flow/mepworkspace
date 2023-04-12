@@ -241,7 +241,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         ei.takeoffUnit = 'sqft';
         estimate.estimateItems.add(ei);
 
-        let estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, new UndoRedoStack());
+        let estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
         estimateViewRecManager.viewRecParent = estimate;
         estimateViewRecManager.estimate = estimate;
         subject.viewState.viewRecManager = estimateViewRecManager;
@@ -513,7 +513,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         ei.takeoffUnit = 'sqft';
         estimate.estimateItems.add(ei);
 
-        let estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, new UndoRedoStack());
+        let estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
         estimateViewRecManager.viewRecParent = estimate;
         estimateViewRecManager.estimate = estimate;
         subject.viewState.viewRecManager = estimateViewRecManager;

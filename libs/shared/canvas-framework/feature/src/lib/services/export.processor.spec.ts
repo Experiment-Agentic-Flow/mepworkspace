@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActiveCanvas, CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/estimating/annotations/util';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { fabric } from 'fabric';
 import jsPDF from 'jspdf';
 import { MockService } from 'ng-mocks';
@@ -428,6 +428,106 @@ describe('ExportProcessor', () => {
 
       expect(result).toBe(mockPdf);
       expect(mockPdf.addImage as any).toHaveBeenCalledWith(dataUrl, 'JPEG', 0, 0, 132.29, 105.83);
+    });
+  });
+
+  describe('createCanvasForOverlayExport', () => {
+    it('should create a canvas with a background and overlay image', async () => {
+      // ARRANGE
+      const backgroundImage = {
+        left: 0,
+        top: 0,
+        calcACoords: jasmine.createSpy('backgroundImage.calcACoords ').and.returnValue({
+          bl: { x: -40, y: 400 },
+          br: { x: 600, y: 400 },
+          tl: { x: -40, y: -80 },
+          tr: { x: 600, y: -80 },
+        }) as any,
+        setOptions: jasmine.createSpy('backgroundImage.setOptions') as any,
+        filters: [] as any
+      } as fabric.Image;
+
+      const overlayImage = {
+        left: 0,
+        top: 0,
+        calcACoords: jasmine.createSpy('overlayImage.calcACoords ').and.returnValue({
+          bl: { x: -60, y: 800 },
+          br: { x: 400, y: 800 },
+          tl: { x: -60, y: -40 },
+          tr: { x: 400, y: -40 },
+        }) as any,
+        setOptions: jasmine.createSpy('overlayImage.setOptions') as any,
+        filters: [] as any
+      } as fabric.Image;
+
+      const canvas = {
+        add: jasmine.createSpy('canvas.add'),
+        setWidth: jasmine.createSpy('canvas.setWidth').and.callFake(function (width) {
+          this.width = width;
+        }),
+        setHeight: jasmine.createSpy('canvas.setHeight').and.callFake(function (height) {
+          this.height = height;
+        }),
+        setBackgroundImage: jasmine
+          .createSpy('canvas.setBackgroundImage')
+          .and.callFake(function (imageUrl, callback, options) {
+            if (imageUrl === 'initial-drawing-path' && options.crossOrigin === 'anonymous') {
+              this.backgroundImage = backgroundImage;
+            }
+            callback();
+          }),
+        setOverlayImage: jasmine
+          .createSpy('canvas.setOverlayImage')
+          .and.callFake(function (imageUrl, callback, options) {
+            if (imageUrl === 'revised-drawing-path' && options.crossOrigin === 'anonymous') {
+              this.overlayImage = overlayImage;
+            }
+            callback();
+          }),
+        requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
+        toSVG: jasmine.createSpy('canvas.toSVG'),
+      } as any as fabric.Canvas;
+      (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
+        Object.assign(canvas, options);
+        return canvas;
+      });
+
+      const fabricImage = { name: 'test-fabric-image' } as fabric.Image;
+      (fabric.Image as any as jasmine.Spy).and.callFake(function (el, options) {
+        return fabricImage;
+      });
+
+      const mockOverlay = <DrawingOverlay>{
+        id: 'overlay-id',
+        name:'overlay-name',
+        estimateId: 'estimate-id',
+        initialDrawingId: 'initial-id',
+        initialDrawingPath: 'initial-drawing-path',
+        initialDrawingColor: 'red',
+        revisedDrawingId: 'revised-id',
+        revisedDrawingPath: 'revised-drawing-path',
+        revisedDrawingColor: 'blue',
+      };
+
+      spyOn(ActiveCanvas, 'applyImageOptions');
+      spyOn(ActiveCanvas, 'applyColorToImage');
+      spyOn(ActiveCanvas, 'removeWhiteFromImage');
+
+      // ACT
+      const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
+
+      // ASSERT
+      expect(result).toBe(canvas);
+
+      expect(canvas.setWidth).toHaveBeenCalledWith(640);
+      expect(canvas.setHeight).toHaveBeenCalledWith(480);
+
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingMatrix, 0);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingColor);
+      expect(ActiveCanvas.removeWhiteFromImage).toHaveBeenCalledWith(overlayImage);
+
+      expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingMatrix, 0);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingColor);
     });
   });
 });

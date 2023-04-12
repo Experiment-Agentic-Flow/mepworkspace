@@ -68,5 +68,50 @@
     "id": 14,
     "propertyGroup": "",
     "name": "Price Field"
+  },
+  {
+    "id": 15,
+    "propertyGroup": "",
+    "name": "Extension.Attributes"
+  },
+  {
+    "id": 16,
+    "propertyGroup": "",
+    "name": "Extension.Specification"
+  },
+  {
+    "id": 17,
+    "propertyGroup": "",
+    "name": "Extension.Pricing"
+  },
+  {
+    "id": 18,
+    "propertyGroup": "",
+    "name": "Extension.Labor"
+  },
+  {
+    "id": 19,
+    "propertyGroup": "",
+    "name": "Extension.Media"
+  },
+  {
+    "id": 20,
+    "propertyGroup": "",
+    "name": "Extension.Files"
+  },
+  {
+    "id": 21,
+    "propertyGroup": "",
+    "name": "Extension.Geometry"
+  },
+  {
+    "id": 22,
+    "propertyGroup": "",
+    "name": "Extension.Links"
+  },
+  {
+    "id": 23,
+    "propertyGroup": "",
+    "name": "Extension Document"
   }
 ]

@@ -17,13 +17,9 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   allSymbolPoints$;
   selectedSymbolPointIds$;
   enableAddersElevationFeature$: Observable<boolean>;
-  enableShowOnDrawingFeature$: Observable<boolean>;
   enableSymbolPointsFeature$: Observable<boolean>;
-  enablePerformanceFeature$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
-  enableKeyboardShortcutsFeature$: Observable<boolean>;
   defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
-  enableSelectionOutlineFeature$: Observable<boolean>;
   userSettings$: Observable<any>;
 
   constructor(
@@ -96,23 +92,11 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
     this.enableAddersElevationFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
-    this.enableShowOnDrawingFeature$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_ShowOnDrawing || environmentFeatures.showOnDrawing)
-    );
     this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints)
     );
-    this.enablePerformanceFeature$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_CanvasRendering || environmentFeatures.canvasRendering)
-    );
     this.isEUContent$ = licenseFacade.isEUContent$;
-    this.enableKeyboardShortcutsFeature$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_KeyboardShortcuts || environmentFeatures.keyboardShortcuts)
-    );
     this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
-    this.enableSelectionOutlineFeature$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_SelectionOutline || environmentFeatures.selectionOutline)
-    );
   }
   public loadAllSymbolPoints() {
     this.symbolPointsFacade.loadSymbolPoints();

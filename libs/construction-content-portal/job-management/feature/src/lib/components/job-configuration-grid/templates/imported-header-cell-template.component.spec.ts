@@ -24,12 +24,6 @@ describe('ImportedHeaderCellTemplateComponent', () => {
 
   beforeEach(waitForAsync(() => {
 
-    const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {}
-    });
-
     TestBed.configureTestingModule({
       imports: [ 
         DxDataGridModule,
@@ -37,7 +31,7 @@ describe('ImportedHeaderCellTemplateComponent', () => {
         DevExtremeModule
       ],
       declarations: [ImportedHeaderCellTemplateComponent, WrapperComponent],
-      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
+      providers: []
     }).compileComponents();
   }));
 

@@ -17,7 +17,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _byAddNewLayerButton = By.Id("addButton");
-    private By _byCloseLayerSliderButton = By.CssSelector("#manageLayerSlider .header .ticons");
+    private By _byCloseLayerSliderButton = By.Id("btnCloseManageLayer");
     private By _byCreateLayerButton = By.CssSelector(".btn-primary");
     private By _byDefaultStyleDropdown = By.CssSelector("[aria-label=\"Select\"]");
     private By _byDefaultStyleComboBox = By.CssSelector("[class=\"dx-item dx-list-item\"]");

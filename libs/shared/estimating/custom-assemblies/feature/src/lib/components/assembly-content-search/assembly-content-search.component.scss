@@ -29,7 +29,8 @@
 .assembly-toolbar-container {
   height: 48px;
   background: $col_gray_half;
-  border: 1px solid $col_gray_2;
+  border-bottom: 1px solid $col_gray_2;
+  border-right: 1px solid $col_gray_2;
 
   .dx-toolbar {
     background: $col_gray_half;
@@ -137,4 +138,5 @@
   .fx-flex-48 {
     @include fx-flex(48px);
   }
+  border-left: 1px solid $col_gray_2;
 }

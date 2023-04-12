@@ -1,0 +1,35 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.shell {
+  background-color: white;
+  height: 100%;
+  width: 100%;
+}
+
+.hvac-section {
+  padding: 24px 8px 0px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  & .text {
+    color: $col_trimble_gray;
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-size: 12px;
+    line-height: 18px;
+
+    padding: 0px 8px;
+  }
+
+  & .title {
+    font-weight: 700;
+    letter-spacing: 0.15px;
+  }
+
+  & .summary {
+    font-weight: 400;
+    letter-spacing: 0.0025em;
+  }
+}

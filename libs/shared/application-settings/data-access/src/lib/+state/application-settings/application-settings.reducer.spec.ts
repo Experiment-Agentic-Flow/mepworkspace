@@ -13,8 +13,7 @@ describe('ApplicationSettings Reducer', () => {
       expect(result).toBe(initialState);
     });
 
-    it(`should return the applicationSettings and set isApplicationSettingsPending to false 
-      and set selected industries to the value of the current industry if selected Industries is null on loadApplicationSettingsSuccess`, () => {
+    it(`should return the applicationSettings, set isApplicationSettingsPending to false and selectedIndustries to undefined on loadApplicationSettingsSuccess`, () => {
       const uSSettings: USSettings = {};
       const settings: ApplicationSettings = <any>{
         region: 'UK',
@@ -34,12 +33,11 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.applicationSettings.region).toEqual(settings.region);
       expect(result.applicationSettings.regionSettings).toEqual(settings.regionSettings);
       expect(result.applicationSettings.tenant).toEqual(settings.tenant);
-      expect(result.applicationSettings.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
+      expect(result.applicationSettings.selectedIndustries).toEqual(undefined);
       expect(result.isApplicationSettingsPending).toEqual(false);
     });
 
-    it(`should return the applicationSettings and set isApplicationSettingsPending to false 
-    and set selected industries to the value of the current industry if selected Industries is empty on loadApplicationSettingsSuccess`, () => {
+    it(`should return the applicationSettings, set isApplicationSettingsPending to false and selectedIndustries to [] on loadApplicationSettingsSuccess`, () => {
       const uSSettings: USSettings = {};
       const settings: ApplicationSettings = <any>{
         region: 'UK',
@@ -60,12 +58,11 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.applicationSettings.region).toEqual(settings.region);
       expect(result.applicationSettings.regionSettings).toEqual(settings.regionSettings);
       expect(result.applicationSettings.tenant).toEqual(settings.tenant);
-      expect(result.applicationSettings.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
+      expect(result.applicationSettings.selectedIndustries).toEqual([]);
       expect(result.isApplicationSettingsPending).toEqual(false);
     });
 
-    it(`should return the applicationSettings and set isApplicationSettingsPending to false 
-    and should not set selected industries to the value of the current industry if selected Industries is not empty`, () => {
+    it(`should return the applicationSettings and set isApplicationSettingsPending to false on loadApplicationSettingsSuccess`, () => {
       const uSSettings: USSettings = {};
       const settings: ApplicationSettings = <any>{
         region: 'UK',
@@ -159,14 +156,14 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.applicationSettings).toEqual(<any>{ region: null });
     });
 
-    it(`should return the applicationSettings and set isApplicationSettingsPending to false on saveApplicationSettingsSuccess
-        and set selected industries to the value of the current industry if selected Industries is not set on loadApplicationSettingsSuccess`, () => {
-      const settings: ApplicationSettings = <any>{
+    it(`should return the applicationSettings and set isApplicationSettingsPending to false on saveApplicationSettingsSuccess`, () => {
+      const settings: ApplicationSettings = {
         region: 'US',
         industry: 'Mechanical',
         regionSettings: <any>{},
         tenant: '123',
-      };
+        selectedIndustries: [DiscriminatorIndustry.Mechanical],
+      } as ApplicationSettings;
       const action = ApplicationSettingsActions.saveApplicationSettingsSuccess({ applicationSettings: settings });
       const initialState = <any>{
         applicationSettings: <any>{ region: null },

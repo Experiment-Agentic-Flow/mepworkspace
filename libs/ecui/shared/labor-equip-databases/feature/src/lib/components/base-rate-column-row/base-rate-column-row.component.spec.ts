@@ -5,12 +5,22 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { StoreModule, Store } from "@ngrx/store";
 import { UiCommonModule } from "@hcworkspace/ecui/ui-common";
 import { BaseRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
-import { BaseRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { BaseRateColumn, LabEqDbsFacade } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { EventEmitter } from "@angular/core";
+import { of } from "rxjs";
 
 describe(LabEqBaseRateColumnRowComponent.name, () => {
   let component: LabEqBaseRateColumnRowComponent;
   let fixture: ComponentFixture<LabEqBaseRateColumnRowComponent>;
+
+  const LabEqDbFacadeStub = <any>{
+    get getUpdatedRateTableSettings$() {
+        return of();
+    },
+    get getUpdatedRateTable$() {
+      return of();
+  }
+};
 
   beforeEach(async() => {
 
@@ -19,7 +29,8 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
       declarations: [LabEqBaseRateColumnRowComponent],
       providers: [
         { provide: Store },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub }
       ]
     }).compileComponents();
   });
@@ -75,12 +86,12 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
   });
 
   it("changedName", () => {
-    component.rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string}>();
+    component.rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string, oldValue: 'name1'}>();
     component.baseRateColumnRow.name = "hello";
     component.baseRateColumnRow.nameLogic.value = "hello!";
     //const emitSpy = spyOn(component, "rowUpdated");
     component.changedName();
-    expect(component.baseRateColumnRow.name).toBe("hello!");
+    expect(component.baseRateColumnRow.name).toBe("hello");
 
     component.baseRateColumnRow.name = "hello";
     component.baseRateColumnRow.nameLogic.value = " hello";

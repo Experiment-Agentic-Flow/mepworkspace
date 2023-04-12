@@ -1,4 +1,4 @@
-<div class="px-0" id="contentSearchContainer" [style.height]="panelHeight">
+<div class="px-0 h-100" id="contentSearchContainer">
   <mep-content-search
     id="estimateTakeoffLibrarySearch"
     data-test="new-content-search"
@@ -12,8 +12,6 @@
     [alwaysShowClearButtonOnQuantity]="alwaysShowClearButtonOnQuantity"
     [annotationGroupId]="annotationGroupId"
     [isOpen]="showAddTakeoffPanel$ | async"
-    [panelHeight]="'calc(100% - 86px)'"
-    [panelTopPosition]="'39px'"
     [showAutomaticFittings]="showAutomaticFittings"
     [isQuantityReadOnly]="isQuantityReadOnly"
     (componentReady)="onTakeoffItemComponentReady($event)"
@@ -30,8 +28,6 @@
     [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
     [annotationGroupId]="annotationGroupId"
     [isOpen]="showAddTakeoffPanel$ | async"
-    [panelHeight]="'calc(100% - 86px)'"
-    [panelTopPosition]="'39px'"
     [isQuantityReadOnly]="isQuantityReadOnly"
     (componentReady)="onTakeoffItemComponentReady($event)"
     (isOpenChange)="onTakeoffItemOpenChange($event)"

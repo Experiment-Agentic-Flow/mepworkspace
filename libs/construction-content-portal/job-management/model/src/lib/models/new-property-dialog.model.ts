@@ -1,4 +1,5 @@
+import { JobConfigurationModel } from "./job-config-model";
 export interface NewPropertyDialog {
-  selectedIndex: number;
   flag: boolean;
+  jobConfigData: JobConfigurationModel;
 }

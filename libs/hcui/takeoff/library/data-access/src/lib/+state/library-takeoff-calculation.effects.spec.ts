@@ -10,6 +10,7 @@ import { Action } from '@ngrx/store';
 import { of, ReplaySubject } from 'rxjs';
 import { LibraryTakeoffCalculationEffects } from './library-takeoff-calculation.effects';
 import { MockService } from 'ng-mocks';
+import { LibraryTakeoffFacade } from './library-takeoff.facade';
 
 describe('LibraryTakeoffCalculationEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -18,11 +19,13 @@ describe('LibraryTakeoffCalculationEffects', () => {
     actions$ = new ReplaySubject(1);
 
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
+    const libraryTakeoffFacade = MockService(LibraryTakeoffFacade, { contentCatalog$: of('') });
 
     TestBed.configureTestingModule({
       providers: [
         LibraryTakeoffCalculationEffects,
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
         provideMockActions(() => actions$),
       ],
     });
@@ -38,6 +41,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
       it('should take the updated quantity, calulate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
           pricing: {
             price: 10.32,
             priceQuantity: 5,
@@ -51,12 +55,31 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
         expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 72.24 })]);
       });
+
+      it('should ignore count changes made for non library takeoff content', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: 'other-content-catalog',
+          pricing: {
+            price: 10.32,
+            priceQuantity: 5,
+          },
+        });
+        actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculatePricing$.subscribe((action) => emits.push(action));
+
+        expect(emits.length).toEqual(0);
+      });
     });
 
     describe('On takeoffLengthChanged action', () => {
       it('should take the updated quantity, calulate the total price and dispatch a takeoffPriceCalculated action containing the calculated price', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
           pricing: {
             price: 10.32,
             priceQuantity: 5,
@@ -70,12 +93,31 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
         expect(emits).toEqual([takeoffPriceCalculated({ priceTotal: 72.24 })]);
       });
+
+      it('should ignore length changes made for non library takeoff content', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: 'other-content-catalog',
+          pricing: {
+            price: 10.32,
+            priceQuantity: 5,
+          },
+        });
+        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+
+        const emits = [];
+        effect.recalculatePricing$.subscribe((action) => emits.push(action));
+
+        expect(emits.length).toEqual(0);
+      });
     });
 
     describe('calculateTotalPrice', () => {
-      it('should return the calulated price to two decimal places if price, quantity aND priceQuantity are greater than 0', () => {
+      it('should return the calulated price to two decimal places if price, quantity AND priceQuantity are greater than 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
           pricing: {
             price: 10.325786,
             priceQuantity: 5,
@@ -93,6 +135,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
       it('should return 0 if price is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
           pricing: {
             price: 0,
             priceQuantity: 5,
@@ -110,6 +153,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
       it('should return 0 if priceQuantity is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
           pricing: {
             price: 10.325786,
             priceQuantity: 0,
@@ -127,6 +171,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
       it('should return 0 if quantity is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
           pricing: {
             price: 10.325786,
             priceQuantity: 5,
@@ -148,6 +193,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
       it('should take the updated quantity, calulate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
           labor: {
             labor: 10.32,
             laborUnit: 5,
@@ -161,12 +207,30 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
         expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
       });
+
+      it('should ignore count changes made for non library takeoff content', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: 'other-content-catalog',
+          labor: {
+            labor: 10.32,
+            laborUnit: 5,
+          },
+        });
+        actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits.length).toEqual(0);
+      });
     });
 
     describe('On takeoffLengthChanged action', () => {
       it('should take the updated quantity, calulate the total labor and dispatch a takeoffLaborCalculated action containing the calculated labor', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
           labor: {
             labor: 10.32,
             laborUnit: 5,
@@ -180,12 +244,30 @@ describe('LibraryTakeoffCalculationEffects', () => {
 
         expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 72.24 })]);
       });
+
+      it('should ignore length changes made for non library takeoff content', () => {
+        const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+        sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: 'other-content-catalog',
+          labor: {
+            labor: 10.32,
+            laborUnit: 5,
+          },
+        });
+        actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
+        const effect = TestBed.inject(LibraryTakeoffCalculationEffects);
+        const emits = [];
+        effect.recalculateLabor$.subscribe((action) => emits.push(action));
+
+        expect(emits.length).toEqual(0);
+      });
     });
 
     describe('calculateTotalLabor', () => {
       it('should return the calulated labor to three decimal places if labor, quantity and laborUnit are greater than 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
           labor: {
             labor: 10.325786,
             laborUnit: 5,
@@ -203,6 +285,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
       it('should return 0 if labor is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
           labor: {
             labor: 0,
             laborUnit: 5,
@@ -220,6 +303,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
       it('should return 0 if laborUnit is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
           labor: {
             labor: 10.325786,
             laborUnit: 0,
@@ -237,6 +321,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
       it('should return 0 if laborUnit is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+          catalog: '',
           labor: {
             labor: 10.325786,
             laborUnit: 5,
