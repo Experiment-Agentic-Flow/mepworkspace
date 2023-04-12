@@ -27,8 +27,8 @@ namespace ctui_e2e.Steps.DragAndDropSteps
       _assembliesDataNames = assembliesDataNames;
       _assemblyBuilderDataNames = assemblyBuilderDataNames;
     }
-    [Given(@"the estimator adds an unique folder name")]
-    public void GivenTheEstimatorAddsAnUniqueFolderName()
+    [Given(@"the estimator adds an unique folder")]
+    public void GivenTheEstimatorAddsAnUniqueFolder()
     {
       _assembliesHelper.AddFolder(_assembliesDataNames.folderUniqueName);
     }
