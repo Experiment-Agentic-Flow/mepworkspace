@@ -54,6 +54,8 @@
         "shipping": "Shipping:",
         "handling": "Handling:",
         "tax": "Tax:",
-        "orderTotal": "Order Total:"
+        "orderTotal": "Order Total:",
+        "enterContractorNotes":"Enter Notes",
+        "enterPaymentTerms":"Enter Payment Terms"
     }
 }
