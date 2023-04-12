@@ -119,7 +119,6 @@ interface IEnvironmentFeatures {
   multiPageRuns: boolean;
   detachedWindows: boolean;
   debugTools: boolean;
-  selectionOutline: boolean;
   craftTableAssemblyTakeoff: boolean;
   detachedWindowSelect: boolean;
   measurementSummary: boolean;
