@@ -30,7 +30,9 @@ export class AnnotationDeleteProcessor {
     if (objects.length < 1) {
       return;
     }
-
+    if ((objects[0] as any).groupType === GROUP_TYPE.stickyNote && objects.length == 1 && (objects[0] as any).isEditing === true) {
+      return;
+    }
     const circleOfPolygon = objects.find(this.isCircleOfPolygon);
     if (circleOfPolygon) {
       objects.length = 0;
