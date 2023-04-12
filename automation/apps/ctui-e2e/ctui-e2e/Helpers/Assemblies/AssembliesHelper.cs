@@ -1,3 +1,4 @@
+using ctui_e2e.Helpers.AssemblyBuilder;
 using ctui_e2e.Pages.Assemblies;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
@@ -6,19 +7,21 @@ using Xunit;
 
 namespace ctui_e2e.Helpers.Assemblies
 {
-  public class AssembliesHelper
+  public class AssembliesHelper : BasePageModel
   {
     private WebDriverManager _webDriverManager;
-    private AssembliesPage _assembliesPage;
-    private Spinners _spinner;
     private WaitHelper _waitHelper;
+    private Spinners _spinner;
+    private AssembliesPage _assembliesPage;
+    private AssemblyBuilderHelper _assemblyBuilderHelper;
 
-    public AssembliesHelper(WebDriverManager webDriverManager, Spinners spinner)
+    public AssembliesHelper(WebDriverManager webDriverManager, Spinners spinner, AssembliesPage assembliesPage, AssemblyBuilderHelper assemblyBuilderHelper) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _assembliesPage = new AssembliesPage (webDriverManager);
-      _spinner = spinner;
       _waitHelper = new WaitHelper(_webDriverManager);
+      _spinner = spinner;
+      _assembliesPage = assembliesPage;
+      _assemblyBuilderHelper = assemblyBuilderHelper;
     }
 
     public void AddAssembly(int index)
@@ -69,6 +72,22 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.ClickCancelCreateFolder();
     }
 
+    public void CollapseFolder()
+    {
+      _assembliesPage.ClickArrowToCollapseFolder();
+      _assembliesPage.WaitForCollapseArrowToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void CreateAssembly(string assemblyName, string itemName)
+    {
+      AddAssembly(0);
+      _assemblyBuilderHelper.AddAssemblyName(assemblyName);
+      _assemblyBuilderHelper.AddItem(itemName);
+      _assemblyBuilderHelper.SaveAssembly();
+      _assemblyBuilderHelper.CloseAssembly();
+    }
+
     public void DeleteAllFolders()
     {
       var count = _assembliesPage.ReturnNumberOfFolders();
@@ -117,6 +136,18 @@ namespace ctui_e2e.Helpers.Assemblies
       return _webDriverManager.WebDriver.Url;
     }
 
+    public void MoveAssemblyIntoAnotherFolder()
+    {
+      _assembliesPage.DragAndDropAssemblyIntoFolder();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void MoveFolderIntoAnotherFolder()
+    {
+      _assembliesPage.DragAndDropFolderIntoAnotherFolder();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
     public void NoDataInFolderStructure(string noData)
     {
       Assert.Equal(noData, _assembliesPage.ReturnTextForNoDataMessage());
@@ -129,11 +160,15 @@ namespace ctui_e2e.Helpers.Assemblies
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
+    public void SelectAssembly(int index)
+    {
+      _assembliesPage.ClickFirstAssembly(index);
+    }
+
     public void SelectFolder(int index)
     {
       _assembliesPage.SelectFolderByIndex(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
     }
   }
 }
