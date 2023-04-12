@@ -62,6 +62,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   erpStatusFailed = false;
 
   readonly translationBaseSelector = 'orders.orderItems';
+  readonly completedColor = '#006638';
+  readonly pendingColor = '#217cbb';
+  readonly failedColor = '#da212c';
 
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineResponse[]>([]);
@@ -365,16 +368,16 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     switch (order.erpSync.status.value) {
       case ProgressStatusEnum.Completed:
         this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedCompleted`);
-        this.erpStatusColor = '#006638';
+        this.erpStatusColor = this.completedColor;
         this.erpDateDisplay = true;
         break;
       case ProgressStatusEnum.Pending:
         this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedSubmitted`);
-        this.erpStatusColor = '#217cbb';
+        this.erpStatusColor = this.pendingColor;
         break;
       case ProgressStatusEnum.Failed:
         this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedFailed`);
-        this.erpStatusColor = '#da212c';
+        this.erpStatusColor = this.failedColor;
         this.erpStatusFailed = true;
         this.erpStatusTooltip = order.erpSync.status.reason;
         break;
@@ -414,7 +417,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   syncOrderEvent = (event: boolean) => {
     this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedSubmitted`);
-    this.erpStatusColor = '#217cbb';
+    this.erpStatusColor = this.pendingColor;
     this.synOrderButtonClicked.emit(event);
   };
 
@@ -450,13 +453,13 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
             this.syncDateTime = this.order.erpSync.syncDateTime;
             this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedSubmitted`);
-            this.erpStatusColor = '#217cbb';
+            this.erpStatusColor = this.pendingColor;
           });
 
           this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
             const orderNumber = this.order.number;
             this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedFailed`);
-            this.erpStatusColor = '#da212c';
+            this.erpStatusColor = this.failedColor;
             this.erpStatusFailed = true;
             this.erpStatusTooltip = this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber });
 
