@@ -155,7 +155,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       activeDrawingScale$: EMPTY,
       currentDrawingScale$: EMPTY,
       enableAddersElevation$: of(true),
-      enableDetachedWindows$: of(true),
       currentAdderOrElevationValue$: of(null),
       allDrawings$: of([
         {
@@ -249,7 +248,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       updateCurrentAdderOrElevationValue(value) {},
       drawingsListFilterText$: of(''),
       setDrawingsListFilterText: jasmine.createSpy('setDrawingsListFilterText') as any,
-      enableDetachedWindowSelect$: of(false),
       selectedSubJob$: EMPTY,
       swapDrawings() {},
       saveDrawingOverlay() {},
