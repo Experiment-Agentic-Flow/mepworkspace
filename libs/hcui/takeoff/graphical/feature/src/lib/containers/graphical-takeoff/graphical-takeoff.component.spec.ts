@@ -46,7 +46,6 @@ describe('GraphicalTakeoffComponent', () => {
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, {
       activeTakeoff$: takeoffSubject.asObservable(),
       takeoffStarted$: takeoffSubject.asObservable(),
-      isTakeoffLoaded$: of(false),
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
