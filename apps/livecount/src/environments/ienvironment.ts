@@ -79,7 +79,6 @@ interface IEnvironmentFeatures {
   fakeLinked: boolean;
   debugTools: boolean;
   subJobs: boolean;
-  selectionOutline: boolean;
   craftTableAssemblyTakeoff: boolean;
   detachedWindowSelect: boolean;
   measurementSummary: boolean;

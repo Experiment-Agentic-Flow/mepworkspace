@@ -105,7 +105,6 @@ export const environment = {
     multiPageRuns: true,
     detachedWindows: false,
     debugTools: false,
-    selectionOutline: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
     measurementSummary: false,
