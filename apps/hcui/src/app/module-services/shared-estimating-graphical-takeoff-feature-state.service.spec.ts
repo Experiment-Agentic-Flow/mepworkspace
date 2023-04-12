@@ -139,28 +139,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  describe('enableDetachedWindows$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableDetachedWindowSelect$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindowSelect: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableDetachedWindowSelect$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   it('should call saveCalibratedDrawingScale on the drawingsFacade when saveCalibratedDrawingScale is called', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade);
     drawingFacadeStub.saveCalibratedDrawingScale = () => {};

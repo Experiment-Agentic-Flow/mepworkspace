@@ -42,8 +42,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
-  enableDetachedWindows$ = of(false);
-  enableDetachedWindowSelect$ = of(false);
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   getDrawingOverlays = (estimateId: string) => {
     this.drawingsFacade.getDrawingOverlays(estimateId);
