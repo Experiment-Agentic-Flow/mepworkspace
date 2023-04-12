@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { QuotesAndOrdersListGridComponent } from './quotes-and-orders-list-grid.component';
 import { Router } from '@angular/router';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('QuotesAndOrdersListGridComponent', () => {
   let component: QuotesAndOrdersListGridComponent;
@@ -9,7 +10,11 @@ describe('QuotesAndOrdersListGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ QuotesAndOrdersListGridComponent ]
+      declarations: [ QuotesAndOrdersListGridComponent ],
+      imports: [TranslocoTestingModule], 
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ]
     })
     .compileComponents();
 
@@ -38,7 +43,7 @@ describe('QuotesAndOrdersListGridComponent', () => {
       totalCost  : "$3463.75",
     }
   }
-
+    const transloco = TestBed.inject(TranslocoService);
     const fixture = TestBed.createComponent(QuotesAndOrdersListGridComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -48,10 +53,12 @@ describe('QuotesAndOrdersListGridComponent', () => {
   
     const breadCrumbs = [
       {
-        name: 'Quotes & Orders',
+        id:'quotesAndOrdersLink',
+        name: transloco.translate(`quotesAndOrders.quotesAndOrdersListGrid.quotes&Orders`),
         path: '/quotesAndOrders',
       },
       {
+        id: 'orderOrQuoteId',
         name: `${event.data.requestType} ${event.data.requestId}`,
         path: '',
       },
