@@ -11,10 +11,8 @@ export class EstimateNameBreadcrumbResolver implements Resolve<BreadcrumbData[]>
   constructor(private estimatesFacade: EstimatesFacade) { }
 
   resolve() {
-    let estimateBreadCrumb: BreadcrumbData;
-
     const result$ = this.estimatesFacade.selectedEstimate$.pipe(map((selectedEstimate) => {
-      estimateBreadCrumb = {
+      let estimateBreadCrumb: BreadcrumbData = {
         name: selectedEstimate.name,
         path: 'estimate-takeoff/audit-trail',
       };

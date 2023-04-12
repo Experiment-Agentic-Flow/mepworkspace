@@ -73,7 +73,7 @@ import {
   MepCustomerComponent,
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
-import { scopeName as estimateTakeoffScope } from 'libs/hcui/takeoff/estimate/feature/src/translocoFeatureScope';
+import { scopeName as estimateTakeoffScope } from '@hcworkspace/takeoff/estimate/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
