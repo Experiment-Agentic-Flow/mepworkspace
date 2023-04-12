@@ -96,7 +96,7 @@
           [placeholder]="t('adr2Placeholder')"/>
 
           <label
-            *ngIf="isSendSubmitted"
+            *ngIf="orderDeliveryForm.get('addressLine2').errors?.required && isSendSubmitted"
             class="t-input-error-message"
             data-test-error="addressLine2"
             >
