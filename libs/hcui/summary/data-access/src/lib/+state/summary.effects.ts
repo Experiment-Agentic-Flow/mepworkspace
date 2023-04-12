@@ -34,7 +34,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryFacade } from './summary.facade';
-import { StateService } from '../application-services/state.service';
+import { StateService } from '../../../../application-services/state.service';
 
 @Injectable()
 export class SummaryEffects {

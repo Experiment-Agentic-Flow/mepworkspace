@@ -21,8 +21,6 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnDestroy, OnC
   filteredDrawings: Drawing[];
   drawingSearchText = '';
 
-  enableDetachedWindows$ = this.stateService.enableDetachedWindows$;
-
   @ViewChild(CdkVirtualScrollViewport) cdkVirtualScrollViewport: CdkVirtualScrollViewport;
 
   private loadedComponent = false;

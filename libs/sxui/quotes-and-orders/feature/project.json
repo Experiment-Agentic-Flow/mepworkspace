@@ -1,0 +1,29 @@
+{
+  "name": "sxui-quotes-and-orders-feature",
+  "projectType": "library",
+  "sourceRoot": "libs/sxui/quotes-and-orders/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/sxui/quotes-and-orders/feature/**/*.ts", "libs/sxui/quotes-and-orders/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/quotes-and-orders/feature/src/test.ts",
+        "tsConfig": "libs/sxui/quotes-and-orders/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/quotes-and-orders/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/sxui-quotes-and-orders-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:sxui", "type:feature"]
+}

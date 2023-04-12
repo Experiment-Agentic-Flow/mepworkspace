@@ -20,7 +20,8 @@ export class SimpleColumnInfo implements ColumnInfo {
     displayAsIcon: boolean;
     valueToTextMap: [{ value: string | number | boolean, text: string }]; // see FieldInfo class for meore detail
     locked: boolean; // has the user locked out editing, even though the data type allows it.  This a so a particulatr view can be made that certain columns that are normally editble be not editable
-
+    placeholder?: string;
+    
     constructor(
         fieldName: string,
         fieldDisplayName: string,

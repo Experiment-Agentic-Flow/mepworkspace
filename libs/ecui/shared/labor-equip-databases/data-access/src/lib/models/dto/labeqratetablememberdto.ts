@@ -42,7 +42,6 @@ export class MockLabEqRateTableMemberDto {
         rateTableMember.databaseId = "db1";
         rateTableMember.rateTableId = "rt1";
         rateTableMember.tradeId = "t1";
-        rateTableMember.hidden = false;
 
         // rateTableMember.memberBaseRates = [];
         
@@ -76,7 +75,6 @@ export class MockLabEqRateTableMemberDto {
         rateTableMember.databaseId = "db1";
         rateTableMember.rateTableId = "rt1";
         rateTableMember.tradeId = "t2";
-        rateTableMember.hidden = false;
 
         let br = new MemberBaseRate();
         baseRate.baseRateColumnId = 'brc1'
@@ -104,7 +102,6 @@ export class MockLabEqRateTableMemberDto {
         rateTableMember.databaseId = "db1";
         rateTableMember.rateTableId = "rt1";
         rateTableMember.tradeId = "t3";
-        rateTableMember.hidden = false;
         
         baseRate = new MemberBaseRate();
         baseRate.baseRate = 30;
@@ -128,7 +125,6 @@ export class MockLabEqRateTableMemberDto {
         rateTableMember.databaseId = "db1";
         rateTableMember.rateTableId = "rt1";
         rateTableMember.tradeId = "t6";
-        rateTableMember.hidden = false;
 
         rateTableMember.memberBaseRates = [];
 

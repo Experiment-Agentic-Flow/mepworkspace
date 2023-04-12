@@ -18,6 +18,8 @@ export class TakeoffCalculatorState {
     public autoFormulaLoaded: boolean;
     public errorArgs: string[];
     public isAssemblyHeader: boolean;
+    public assemblyMemberCalculationResults: FormulaResult[] = [];
+
     //private _errorMessage: string;
     //private _warningMessage: string;
     //public unitByCodeRepository: RepositoryByKey<UnitWithCode>;
@@ -83,7 +85,7 @@ export class TakeoffCalculatorState {
             // variables always defined
             //if (formula.variables) 
             {
-                this.values = formula.variables.map(v => new VariableValue(v.name, v.initialValue, v.unit));
+                this.values = formula.variables.map(v => Variable.toVariableValue(v));
             }
             this.unitMismatch = ! this.canConvertUnits(this.formulaUnit, this.itemUnit);
 

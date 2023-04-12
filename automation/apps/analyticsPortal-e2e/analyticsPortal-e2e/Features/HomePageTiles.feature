@@ -16,7 +16,7 @@ Scenario: Check text on Home page tiles for specified User roles
 
 
 @Ignore
-Scenario: Check button operation : Reports
+Scenario: Check button operation - Reports
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
 	When Click button: Reports
@@ -29,7 +29,7 @@ Scenario: Check button operation : Reports
 
 
 @Ignore
-Scenario: Check button operation : Help
+Scenario: Check button operation - Help
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
 	When Click button: Help
@@ -42,7 +42,7 @@ Scenario: Check button operation : Help
 
 
 @Ignore
-Scenario: Check button operation : Contacts
+Scenario: Check button operation - Contacts
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
 	When Click button: Contacts
@@ -54,7 +54,7 @@ Scenario: Check button operation : Contacts
 
 
 @Ignore
-Scenario: Check button operation : My Profile
+Scenario: Check button operation - My Profile
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
 	When Click button: Show My Profile
@@ -67,7 +67,7 @@ Scenario: Check button operation : My Profile
 
 
 @Ignore
-Scenario: Check button operation : Subscriptions
+Scenario: Check button operation - Subscriptions
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
   When Click button: Show Subscriptions
@@ -80,7 +80,7 @@ Scenario: Check button operation : Subscriptions
 
 
 @Ignore
-Scenario: Check button operation : About Info
+Scenario: Check button operation - About Info
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
   When Click button: Show About Info
@@ -93,7 +93,7 @@ Scenario: Check button operation : About Info
 
 
 @Ignore
-Scenario: Check button operation : Licensing Portal
+Scenario: Check button operation - Licensing Portal
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
 	When Click button: Licensing - Go to Portal
@@ -106,7 +106,7 @@ Scenario: Check button operation : Licensing Portal
 
 
 @Ignore
-Scenario: Check button operation : Terms of Service
+Scenario: Check button operation - Terms of Service
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
   When Click button: Show Terms

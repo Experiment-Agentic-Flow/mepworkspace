@@ -19,7 +19,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byGettingAlertsModal = By.CssSelector("div.progress-container > img[alt='Loading Animation']");
     private By _byAlertsPageTitleTextMFG = By.CssSelector("div > h4");                        
     private By _byAlertsPageTitleTextMFGbasic = By.CssSelector("div > h1");                   
-    private By _byAlertsRightPanelTitle = By.CssSelector("#default-content > h1");     
+    private By _byAlertsRightPanelTitle = By.Id("alerts-default-header");     
 
     #endregion
 

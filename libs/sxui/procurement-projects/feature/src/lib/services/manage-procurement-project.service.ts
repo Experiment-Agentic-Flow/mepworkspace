@@ -23,6 +23,7 @@ export class ManageProcurementProjectService {
       projectManager: [],
       internalProjectId: [],
       accountProjectId: [],
+      erpJobCode: []
     });
 
     return this.projectForm;
@@ -47,6 +48,7 @@ export class ManageProcurementProjectService {
         internalProjectId: projectForm.value.internalProjectId ?? '',
         accountProjectId: projectForm.value.accountProjectId ?? '',
         suppliers: [],
+        erpJobCode: projectForm.value.erpJobCode ?? ''
       },
     };
   }
@@ -65,6 +67,7 @@ export class ManageProcurementProjectService {
       internalProjectId: projectData?.procurement?.internalProjectId ?? null,
       accountProjectId: projectData?.procurement?.accountProjectId ?? null,
       suppliers: projectData?.procurement?.suppliers ?? [],
+      erpJobCode: projectData?.procurement?.erpJobCode ?? null
     });
   }
 

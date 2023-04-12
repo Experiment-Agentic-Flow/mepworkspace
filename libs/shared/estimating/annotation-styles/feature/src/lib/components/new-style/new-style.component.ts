@@ -1,22 +1,22 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import {
-  LinePatternType,
-  CIRCLE_STYLES,
-  Style,
-  IndustryType,
-} from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import {
+  CIRCLE_STYLES,
+  IndustryType,
+  Style,
+  StyleLevel
+} from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePattern, LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 import ArrayStore from 'devextreme/data/array_store';
-import { scopeName } from '../../transloco.scope';
-import { StateService } from '../../application-services/state.service';
 import DataSource from 'devextreme/data/data_source';
 import { baseZIndex } from 'devextreme/ui/overlay';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { scopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-new-style',
@@ -25,11 +25,13 @@ import { baseZIndex } from 'devextreme/ui/overlay';
 })
 export class NewStyleComponent implements OnInit {
   @Input() style: Style;
+  @Input() styleLevel: StyleLevel;
   @Input() isDuplicateStyle = false;
 
   styleForm: FormGroup;
   submitted = false;
-  styles$: Observable<Style[]>;
+  companyStyles$: Observable<Style[]>;
+  jobStyles$: Observable<Style[]>;
   transparencyValue = 0;
   presetColors = [
     '#000',
@@ -54,12 +56,7 @@ export class NewStyleComponent implements OnInit {
     '#f0f',
   ];
 
-  linePatterns = [
-    { label: this.transloco.translate(`${scopeName}.style.solid`), name: LinePatternType.Solid },
-    { label: this.transloco.translate(`${scopeName}.style.dashed`), name: LinePatternType.Dashed },
-    { label: this.transloco.translate(`${scopeName}.style.dotted`), name: LinePatternType.Dotted },
-    { label: this.transloco.translate(`${scopeName}.style.dashDot`), name: LinePatternType.DashDot },
-  ];
+  linePatterns: LinePattern[];
 
   pointStyles$: Observable<any>;
   isIndustrySelectionEnabled$: Observable<boolean>;
@@ -111,13 +108,15 @@ export class NewStyleComponent implements OnInit {
   private layerIdForNewStyle: string;
   private layerNameForNewStyle: string = '';
   private isIndustrySelectionEnabled: boolean;
+  private estimateId: string;
 
   constructor(
     public formBuilder: FormBuilder,
     private transloco: TranslocoService,
     private stylesFacade: StylesFacade,
     private symbolPointsFacade: SymbolPointsFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private linePatternOptions: LinePatternProvider
   ) {
     //Join the default points styles with the selected symbol points, used on the template as the data source.
     this.pointStyles$ = this.symbolPointsFacade.selectedSymbolPoints$.pipe(
@@ -149,6 +148,10 @@ export class NewStyleComponent implements OnInit {
     this.isIndustrySelectionEnabled$.subscribe(
       (isIndustrySelectionEnabled) => (this.isIndustrySelectionEnabled = isIndustrySelectionEnabled)
     );
+
+    this.stateService.estimateId$.subscribe((estimateId) => (this.estimateId = estimateId));
+
+    this.linePatterns = this.linePatternOptions.getLinePatterns(scopeName);
   }
 
   ngOnInit(): void {
@@ -184,7 +187,8 @@ export class NewStyleComponent implements OnInit {
     });
 
     this.transparencyValue = this.style?.transparency ?? 0;
-    this.styles$ = this.stylesFacade.styles$;
+    this.companyStyles$ = this.stylesFacade.companyStyles$;
+    this.jobStyles$ = this.stylesFacade.jobStyles$;
   }
 
   setupIndustriesDataSource() {
@@ -233,43 +237,88 @@ export class NewStyleComponent implements OnInit {
     this.stylesFacade.toggleCreateStyleDialog(false);
   }
 
-  onCreateOrEditStyle() {
+  onCreateStyle() {
     this.submitted = true;
     if (this.styleForm.invalid) {
       return;
     }
-    //form.pointStyle is an object of {label, pointStyle, symbolPointId}
-    if (!this.style) {
-      const createdStyle: Style = this.parseFormData(null, this.styleForm);
 
-      if (this.layerIdForNewStyle) {
-        this.stylesFacade.createStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
-      } else {
-        this.stylesFacade.createStyle(createdStyle);
-      }
+    const createdStyle: Style = this.parseFormData(null, this.jobId, this.styleForm);
+
+    const isCreateCompanyStyle = this.isCreateStyleMode && !this.layerIdForNewStyle && !this.jobId;
+    const isCreateCompanyStyleForNewLayer = this.isCreateStyleMode && this.layerIdForNewStyle && !this.jobId;
+
+    const isCreateJobStyle = this.isCreateStyleMode && !this.layerIdForNewStyle && this.jobId;
+    const isCreateJobStyleForNewLayer = this.isCreateStyleMode && this.layerIdForNewStyle && this.jobId;
+
+    if (isCreateCompanyStyle) {
+      this.stylesFacade.createCompanyStyle(createdStyle);
+    } else if (isCreateJobStyle) {
+      this.stylesFacade.createJobStyle(createdStyle);
+    } else if (isCreateCompanyStyleForNewLayer) {
+      this.stylesFacade.createCompanyStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
+    } else if (isCreateJobStyleForNewLayer) {
+      this.stylesFacade.createJobStyleForNewLayer(createdStyle, this.layerIdForNewStyle, this.layerNameForNewStyle);
+    } else if (this.isDuplicateStyleMode) {
+      const duplicatedStyle: Style = this.parseFormData(this.style.id, this.style.jobId, this.styleForm);
+      this.isJobStyleLevel
+        ? this.stylesFacade.createJobStyle(duplicatedStyle)
+        : this.stylesFacade.createCompanyStyle(duplicatedStyle);
     } else {
-      const editStyle: Style = this.parseFormData(this.style.id, this.styleForm);
-
-      if (this.isDuplicateStyle) {
-        this.stylesFacade.createStyle(editStyle);
-      } else {
-        this.stylesFacade.editStyle(editStyle);
-      }
+      return;
     }
   }
 
-  parseFormData(id, { value: form }) {
+  onEditStyle() {
+    this.submitted = true;
+    if (this.styleForm.invalid) {
+      return;
+    }
+
+    const editedStyle: Style = this.parseFormData(this.style.id, this.style.jobId, this.styleForm);
+    this.isJobStyleLevel
+      ? this.stylesFacade.editJobStyle(editedStyle)
+      : this.stylesFacade.editCompanyStyle(editedStyle);
+  }
+
+  parseFormData(id: string, jobId: string, { value: form }) {
     const style: Style = {
       ...form,
       id,
+      jobId,
       pointStyle: form.pointStyle.pointStyle,
       symbolPointId: form.pointStyle.symbolPointId,
     };
+
     return style;
   }
 
   onTransparencyChange(e) {
     this.transparencyValue = e.target.value;
+  }
+
+  get shouldShowWarning() {
+    return this.isEditStyleMode && this.isIndustrySelectionEnabled && this.styleLevel === StyleLevel.Company;
+  }
+
+  get isCreateStyleMode() {
+    return !this.style && !this.isDuplicateStyle;
+  }
+
+  get isDuplicateStyleMode() {
+    return !!this.style && this.isDuplicateStyle;
+  }
+
+  get isEditStyleMode() {
+    return !!this.style && !this.isDuplicateStyle;
+  }
+
+  get jobId() {
+    return this.isJobStyleLevel ? this.estimateId : null;
+  }
+
+  get isJobStyleLevel() {
+    return this.styleLevel === StyleLevel.Job;
   }
 
   get formControls(): { [key: string]: AbstractControl } {
@@ -297,7 +346,7 @@ export class NewStyleComponent implements OnInit {
     return this.styleForm.get('pointSize').value;
   }
   get linePattern() {
-    return linePatternMap[this.styleForm.get('linePattern').value];
+    return LinePatternProvider.getLinePatternFromLinePatternType(this.styleForm.get('linePattern').value);
   }
   get industries() {
     return this.styleForm.get('industries').value;

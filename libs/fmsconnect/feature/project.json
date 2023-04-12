@@ -1,0 +1,19 @@
+{
+  "name": "fmsconnect-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/fmsconnect/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "output":["{workspaceRoot}/testreports/fmsconnect-feature"],
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/fmsconnect/feature/src/test.ts",
+        "tsConfig": "libs/fmsconnect/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/fmsconnect/feature/karma.conf.js"
+      }
+    }
+  },
+  "tags": ["scope:fmsconnect", "type:feature"]
+}

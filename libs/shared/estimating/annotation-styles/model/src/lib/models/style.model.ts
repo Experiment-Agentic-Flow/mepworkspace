@@ -3,6 +3,7 @@ import { LinePatternType } from './linePattern-type';
 
 export interface Style {
   id: string;
+  jobId?: string
   name: string;
   pointStyle: string;
   strokeWidth: number;

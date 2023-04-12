@@ -16,7 +16,6 @@ import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
-  enableDetachedWindow: boolean;
   constructor(
     private actions$: Actions,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -28,9 +27,6 @@ export class GraphicalTakeoffEffects {
     private toolsService: ToolsService,
     private stateService: StateService
   ) {
-    this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe((enableDetachedWindow) => {
-      this.enableDetachedWindow = enableDetachedWindow;
-    });
   }
 
   saveAnnotations$ = createEffect(() =>
@@ -53,14 +49,15 @@ export class GraphicalTakeoffEffects {
           switchMap(([item, userId, userName]) => {
             if (item?.annotations.length > 0) {
               // adding user info here because unlike updateAnnotationGroup$, this does not go through annotations facade and effects
-              if (!item.user) {
-                item.user = {
+              const annotationItem = {...item};
+              if (!annotationItem.user) {
+                annotationItem.user = {
                   id: userId,
                   name: userName,
                 };
               }
-              return this.annotationsService.saveAnnotationGroup(item).pipe(
-                map(() => this.annotationsFacade.persistAnnotation(item)),
+              return this.annotationsService.saveAnnotationGroup(annotationItem).pipe(
+                map(() => this.annotationsFacade.persistAnnotation(annotationItem)),
                 mapTo(true)
               );
             } else {
@@ -68,9 +65,7 @@ export class GraphicalTakeoffEffects {
             }
           }),
           tap(() => {
-            if (this.enableDetachedWindow) {
               this.stateService.notifyActiveAnnotationsUpdated();
-            }
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.saveAnnotationsFailed'));
@@ -302,9 +297,7 @@ export class GraphicalTakeoffEffects {
             return of(GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: action.estimateLineItemId }));
           }),
           tap(() => {
-            if (this.enableDetachedWindow) {
               this.stateService.notifyActiveAnnotationsUpdated();
-            }
           }),
           catchError((error) => {
             return of(GraphicalTakeoffActions.deleteTakeoffFailure({ message: '' }));

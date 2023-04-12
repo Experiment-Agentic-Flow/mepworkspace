@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { LabEqDbDto, LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { SnackbarService } from '@hcworkspace/ecui/ui-common';
+import { ConfirmModalData, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -22,6 +22,7 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
   featureRateTablesAndCrews = false;
   databaseTable: LabEqDbTableDefinition;
   tableType = TableType.databases;
+  databaseDeleteConfirmModalData: ConfirmModalData;
 
   private translationLanguageChanged: TranslationLanguageChanged;  
 
@@ -54,6 +55,7 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
  
   ngOnInit(): void {
     this.initTables();
+    this.loadDatabaseDeleteConfirmModalData();
   }
 
   initTables() {
@@ -94,4 +96,25 @@ export class LabEqDatabasesContainer implements OnDestroy, OnInit {
     this.labEqDbsFacade.setSelectedDbId(id);
     this.router.navigate(["labor/tables/" + id]);
   }
+
+  loadDatabaseDeleteConfirmModalData() {
+      const data = new ConfirmModalData();
+      data.width = '500px';
+
+      data.title = this.translation.translate('labeqdbs.modalPopup.deleteConfirmationTitle');
+      data.paragraphs = [
+        this.translation.translate('labeqdbs.modalPopup.deleteConfirmationDescription'),
+      ];
+
+      const keywordToType = this.translation.translate("labeqdbs.modalPopup.keywordToType");
+      data.confirmText = keywordToType;
+      data.inputLabel = this.translation.translate('labeqdbs.modalPopup.deleteText', {
+        keywordToType: keywordToType,
+      });
+
+      data.cancelText = this.translation.translate('cancel');
+      data.okText = this.translation.translate('delete');
+      this.databaseDeleteConfirmModalData = data;
+  }
+
 }

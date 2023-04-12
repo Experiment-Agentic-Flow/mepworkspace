@@ -23,6 +23,10 @@ import { DxTagBoxModule } from 'devextreme-angular/ui/tag-box';
 import { PointOfContactListComponent } from './components/point-of-contact-list/point-of-contact-list.component';
 import { UploadPriceFileComponent } from './components/upload-price-file/upload-price-file.component';
 import { EditRelationshipComponent } from './components/edit-relationship/edit-relationship.component';
+import { SxuiUtilsCommonModule } from 'libs/sxui/utils-common/src';
+import { ContractorHeaderCustomCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-header-custom-cell-template';
+import { ContractorCustomCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-custom-cell-template.component';
+import { ContractorGroupHeaderCustomCellTemplateComponent } from './components/contractors-list-grid/templates/contractor-group-header-cell-template.component';
 
 export const manageContractorsFeatureRoutes: Route[] = [
   {
@@ -59,7 +63,8 @@ export const manageContractorsFeatureRoutes: Route[] = [
     DxTagBoxModule,
     DxRadioGroupModule,
     DxProgressBarModule,
-    DxDataGridModule
+    DxDataGridModule,
+    SxuiUtilsCommonModule
   ],
   declarations: [
     ContractorsListGridComponent,
@@ -72,7 +77,10 @@ export const manageContractorsFeatureRoutes: Route[] = [
     AssignPointOfContactComponent,
     PointOfContactListComponent,
     EditRelationshipComponent,
-    UploadPriceFileComponent
+    UploadPriceFileComponent,
+    ContractorHeaderCustomCellTemplateComponent,
+    ContractorCustomCellTemplateComponent,
+    ContractorGroupHeaderCustomCellTemplateComponent
   ],
   providers: [
     {

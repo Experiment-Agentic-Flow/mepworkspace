@@ -101,6 +101,7 @@ namespace analyticsPortal_e2e.Steps
     public void WhenClickButtonOpenContactInformation()
     {
       _helpPage.ClickContactInfoButton();
+      _scenarioContext.Add("modalName", "ContactInformation");
       modalOpened = "ContactInformation";
       _waitHelper.PowerNap("medium");
     }
@@ -109,24 +110,28 @@ namespace analyticsPortal_e2e.Steps
     public void ThenVerifyTheExpectedModalOpens()
     {
       bool modalResult = false;
-      bool modalLinks = false;
 
-      if (modalOpened == "ContactInformation")
+      switch (_scenarioContext.Get<string>("modalName"))
       {
-        modalResult = _modusPageHelper.IsContactInfoModalOpen();    // check if modal is open, check title of modal
-        modalText = _modusPageHelper.GetAllContactInfoLinks();      // capture text from Links on Contact Info modal, check they match expected 
-        foreach (var contact in modalText)
-        {
-          _output.WriteLine("## contact link: " + contact);
-        }
-        List<string> modalData = _dataHelper.GetModalText("ContactInformation");
-        modalLinks = modalText.ToHashSet().SetEquals(modalData);
-        _helpPage.ClickContactInfoCloseButton();
+        case "ContactInformation":
+          modalResult = _modusPageHelper.IsContactInfoModalOpen();    // check if modal is open, check title of modal
+          modalText = _modusPageHelper.GetAllContactInfoLinks();      // capture text from Links on Contact Info modal
+          foreach (var contact in modalText)
+          {
+            _output.WriteLine("## contact link: " + contact);
+          }
+          List<string> modalData = _dataHelper.GetModalText("ContactInformation");
+          Assert.True(modalText.ToHashSet().SetEquals(modalData));   // check Modal-links match expected 
+          _helpPage.ClickContactInfoCloseButton();
+          break;
+        case "TermsOfService":
+          modalResult = _helpPage.IsTosModalOpen();  
+          _helpPage.ClickTOSCloseButton();
+          break;
       }
 
-      Assert.True(modalLinks);
-      Assert.True(modalResult);
       _waitHelper.PowerNap("medium");
+      Assert.True(modalResult);
     }
 
     [When(@"Click button: Show My Profile")]
@@ -176,6 +181,29 @@ namespace analyticsPortal_e2e.Steps
     {
       _output.WriteLine("  ---- assert the expected PDF has been validated"); 
       Assert.True(pdfValidated);
+    }
+
+    [When(@"Click button: Licensing - Go to Portal")]
+    public void WhenClickButtonLicensing_GoToPortal()
+    {
+      _helpPage.ClickLicensingPortalButton();   
+      _waitHelper.PowerNap("medium");
+    }
+
+    [Then(@"Verify the Trimble Licensing site opens")]
+    public void ThenVerifyTheTrimbleLicensingSiteOpens()
+    {
+      bool licenseSignIn = _modusPageHelper.IsLicensingPortalOpenInNewBrowserTab();
+      _waitHelper.PowerNap("medium");
+      Assert.True(licenseSignIn);
+    }
+
+    [When(@"Click button: Show Terms")]
+    public void WhenClickButtonShowTerms()
+    {
+      _helpPage.ClickTOSButton();
+      _scenarioContext.Add("modalName", "TermsOfService");
+      _waitHelper.PowerNap("medium");
     }
 
   }

@@ -1,0 +1,13 @@
+﻿{
+  "userSettings": {
+    "title": "User Settings"
+  },
+  "measurementUnits": {
+    "defaultUnits": "Default Measurement Units",
+    "units": "Unités de mesure",
+    "unitTypes": {
+      "MetricScale": "Métrique (centimètres, mètres)",
+      "UsScale": "Impériale (pieds, pouces)"
+    }
+  }
+}

@@ -37,7 +37,6 @@ describe('Drawings Selectors', () => {
   beforeEach(() => {
     const stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.isometricScale$ = of(false);
 
     TestBed.configureTestingModule({
       providers: [{ provide: StateService, useFactory: () => stateService }],
@@ -67,6 +66,7 @@ describe('Drawings Selectors', () => {
         activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         drawingsListFilterText: '',
         drawingOverlayList: [],
+        isDownloadDrawingOverlayInProgress: false
       },
       busy: false,
     };
@@ -156,6 +156,17 @@ describe('Drawings Selectors', () => {
 
   it("getDrawingsLoaded() should return the current 'loaded' status", () => {
     const result = drawingsQuery.getDrawingsLoaded(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it("getIsDownloadDrawingOverlayInProgress() should return the current 'loaded' status", () => {
+    storeState = {
+      drawings: {
+        isDownloadDrawingOverlayInProgress: true
+      },
+    };
+    const result = drawingsQuery.getIsDownloadDrawingOverlayInProgress(storeState);
 
     expect(result).toBe(true);
   });

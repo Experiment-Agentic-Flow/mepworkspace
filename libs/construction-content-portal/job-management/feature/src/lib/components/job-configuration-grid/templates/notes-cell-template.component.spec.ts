@@ -24,12 +24,6 @@ describe('NotesCellTemplateComponent', () => {
 
   beforeEach(waitForAsync(() => {
 
-    const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {}
-    });
-
     TestBed.configureTestingModule({
       imports: [ 
         DxDataGridModule,
@@ -37,7 +31,7 @@ describe('NotesCellTemplateComponent', () => {
         DevExtremeModule
       ],
       declarations: [NotesCellTemplateComponent, WrapperComponent],
-      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
+      providers: []
     }).compileComponents();
   }));
 

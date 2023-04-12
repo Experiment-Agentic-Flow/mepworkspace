@@ -22,6 +22,9 @@ describe('MenuHomeConfig', () => {
     jobAnalysis() {
       return <any>{ id: 'menujobAnalysis' };
     },
+    quotesAndOrders() {
+      return <any>{ id: 'menuQuotesAndOrders' };
+    },
   };
 
   const StateServiceStub: any = <any>{
@@ -41,8 +44,15 @@ describe('MenuHomeConfig', () => {
     link: '',
     icon: '',
     items: [],
+  };
+  const quotesAndOrdersMockData = {
+    id: 'menuQuotesAndOrders',
+    text: '',
+    link: '',
+    icon: '',
+    items: [],
   }
-  
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -65,7 +75,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(4);
+    expect(emissions[0].menuTop.length).toEqual(5);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
   });
 
@@ -77,7 +87,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(4);
+    expect(emissions[0].menuTop.length).toEqual(5);
     expect(emissions[0].menuTop[1].id).toEqual('menuMyOrders');
   });
 
@@ -101,13 +111,13 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(4);
+    expect(emissions[0].menuTop.length).toEqual(5);
     expect(emissions[0].menuTop[2].id).toEqual('menuContractorManagement');
   });
 
   it('should allow to push in array ', () => {
     const mockData = [];
-    
+
     const subject = TestBed.inject(MenuHomeConfig);
     subject.menuTopItems = mockData;
     const results = subject.menuDuplicateChecker(mockMenuObj);
@@ -131,13 +141,25 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(4);
+    expect(emissions[0].menuTop.length).toEqual(5);
     expect(emissions[0].menuTop[3].id).toEqual('menujobAnalysis');
+  });
+
+  it('should get the home menu with quotes and orders', () => {
+    const subject = TestBed.inject(MenuHomeConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(5);
+    expect(emissions[0].menuTop[4].id).toEqual('menuQuotesAndOrders');
   });
 
   it('should allow to push in array ', () => {
     const mockData = [];
-    
+
     const subject = TestBed.inject(MenuHomeConfig);
     subject.menuTopItems = mockData;
     const results = subject.menuDuplicateChecker(jobAnalysisMockData);
@@ -150,6 +172,24 @@ describe('MenuHomeConfig', () => {
     const subject = TestBed.inject(MenuHomeConfig);
     subject.menuTopItems = mockData;
     const results = subject.menuDuplicateChecker(jobAnalysisMockData);
+    expect(results).toBeFalsy();
+  });
+
+  it('should allow to push quotes and orders in array ', () => {
+    const mockData = [];
+
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(quotesAndOrdersMockData);
+    expect(results).toBeTruthy();
+  });
+
+  it('should not allow to push quotes and orders in array', () => {
+    const mockData = [quotesAndOrdersMockData];
+
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(quotesAndOrdersMockData);
     expect(results).toBeFalsy();
   });
 });

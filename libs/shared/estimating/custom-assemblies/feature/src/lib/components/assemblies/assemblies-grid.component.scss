@@ -77,16 +77,18 @@
   border-width: 1px;
   border-color: $col_trimble_blue;
   background-color: $col_gray_neutral_light;
-  tr.dx-row.dx-data-row{
+  tr.dx-row.dx-data-row {
     border: none;
   }
 }
 
-:host ::ng-deep .dx-item.dx-toolbar-item.dx-toolbar-label.displayFolderName{
+:host ::ng-deep .dx-item.dx-toolbar-item.dx-toolbar-label.displayFolderName {
   font-size: small;
   font-style: italic;
-  .dx-item-content.dx-toolbar-item-content{
+  .dx-item-content.dx-toolbar-item-content {
     margin-left: 10px;
     width: 100%;
   }
 }
+
+

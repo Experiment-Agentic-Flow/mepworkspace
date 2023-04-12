@@ -51,6 +51,7 @@ export enum CANVAS_CALLBACK_NAME {
   toolChangedCallBack = 'toolChangedCallBack',
   updateAnnotationReviewCallback = 'updateAnnotationReviewCallback',
   updateCountCallback = 'updateCountCallback',
+  toggleLegend = 'toggleLegend',
 }
 
 export enum CANVAS_CALLBACK_TYPE {

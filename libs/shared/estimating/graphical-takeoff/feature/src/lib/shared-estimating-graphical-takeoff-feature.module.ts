@@ -1,6 +1,6 @@
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { ScrollingModule } from '@angular/cdk/scrolling';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
@@ -10,17 +10,26 @@ import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoModule } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
-import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
-import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
+import { DxListModule, DxPopupModule } from 'devextreme-angular';
+import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
+import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
+import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
-import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
+import { ExportOverlayPopupComponent } from './components/export-overlay-popup/export-overlay-popup.component';
+import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
+import { SaveOverlayModalComponent } from './components/save-overlay-modal/save-overlay-modal.component';
+import { SavedOverlaysComponent } from './components/saved-overlays/saved-overlays.component';
+import { CompareDrawingsComponent } from './containers/compare-drawings/compare-drawings.component';
+import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
-import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 
 @NgModule({
   imports: [
@@ -29,6 +38,7 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
     FormsModule,
     ReactiveFormsModule,
     DxPopupModule,
+    DxListModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
     SharedCanvasFrameworkFeatureModule,
@@ -36,11 +46,13 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
     SharedEstimatingGraphicalTakeoffDataAccessModule,
     SharedLegacyUiModule,
     SharedStylesFeatureModule,
+    SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepSnackbarModule,
     SharedViewsFeatureModule,
     TranslocoModule,
-    SharedUserInterfaceMepInfographicModule
+    SharedUserInterfaceMepInfographicModule,
+    SharedUserInterfaceToggleButtonModule,
   ],
   declarations: [
     MainGraphicalTakeoffComponent,
@@ -48,10 +60,15 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
     DrawingViewCanvasToolbarComponent,
     FiltersAndViewsPanelComponent,
     DrawingsListPanelComponent,
+    CompareDrawingsComponent,
+    DrawingCompareSidePanelComponent,
+    SavedOverlaysComponent,
+    SaveOverlayModalComponent,
+    CompareDrawingsToolbarComponent,
+    CompareDrawingsListComponent,
+    ExportOverlayPopupComponent,
   ],
-  exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent],
-  providers: [
-    DetachedGraphicalTakeoffStore,
-  ],
+  exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
+  providers: [DetachedGraphicalTakeoffStore],
 })
 export class SharedEstimatingGraphicalTakeoffFeatureModule {}

@@ -58,4 +58,14 @@ export class MenuDefinition {
       items: [],
     };
   }
+
+  quotesAndOrders(): Menu {
+    return {
+      id: 'menuQuotesAndOrders',
+      text: this.translocoService.translate('leftNavigation.quotesAndOrders'),
+      link: '/quotesAndOrders',
+      icon: 'icon-quotes-and-orders.svg',
+      items: [],
+    };
+  }
 }

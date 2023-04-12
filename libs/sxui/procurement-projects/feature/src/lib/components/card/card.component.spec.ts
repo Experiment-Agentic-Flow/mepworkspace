@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { CardModel } from '@hcworkspace/sxui/procurement-projects/model';
 
 import { CardComponent } from './card.component';
 
@@ -28,7 +29,7 @@ describe('FeatureCardsComponent', () => {
       title: 'procurementProjects.boms',
       image: 'bom',
       totalsText: '5 BOM',
-    };
+    } as CardModel;
 
     expect(component).toBeTruthy();
   });
