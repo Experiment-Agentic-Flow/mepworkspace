@@ -115,11 +115,9 @@ interface IEnvironmentFeatures {
   areaTool: boolean;
   mergeSplit: boolean;
   drawingCompare: boolean;
-  keyboardShortcuts: boolean;
   multiPageRuns: boolean;
   detachedWindows: boolean;
   debugTools: boolean;
-  selectionOutline: boolean;
   craftTableAssemblyTakeoff: boolean;
   detachedWindowSelect: boolean;
   measurementSummary: boolean;

@@ -4,17 +4,17 @@
       <div class="company-details fx-layout-column">
         <div class="fx-layout-row">
           <div class="details-wrapper">
-            <label id="relationShipRequestedDateTitle" class="relationship-detail-label">{{ t('requestedDate') }}</label>
-            <div id="relationShipRequestedDateValue" class="relationship-detail-value">{{ rowData?.requestedDate | translocoDate }}</div>
+            <label id="relationshipRequestedDateTitle" class="relationship-detail-label">{{ t('requestedDate') }}</label>
+            <div id="relationshipRequestedDateValue" class="relationship-detail-value">{{ rowData?.requestedDate | translocoDate }}</div>
           </div>
         </div>
         <div class="fx-layout-row">
           <div class="fx-flex-50 fx-layout-align-start margin-right-10">
             <div class="details-wrapper">
-              <label id="relationShipStatusTitle" class="relationship-detail-label">{{ t('status') }}</label>
+              <label id="relationshipStatusTitle" class="relationship-detail-label">{{ t('status') }}</label>
               <div class="relationship-detail-value">
                 <mep-chip
-                  id="relationShipStatusValue"
+                  id="relationshipStatusValue"
                   text="{{ t(getTranslation(rowData?.status)) }}"
                   [ngClass]="getStatusColorClass(rowData.status)"
                   [showClearButton]="false"
@@ -24,28 +24,28 @@
           </div>
           <div class="fx-flex-50 fx-layout-align-start">
             <div class="details-wrapper">
-              <label id="relationShipStatusDateTitle" class="relationship-detail-label">{{ t('statusDate') }}</label>
-              <div id="relationShipStatusDateTitle" class="relationship-detail-value">{{ rowData?.statusDate | translocoDate }}</div>
+              <label id="relationshipStatusDateTitle" class="relationship-detail-label">{{ t('statusDate') }}</label>
+              <div id="relationshipStatusDateTitle" class="relationship-detail-value">{{ rowData?.statusDate | translocoDate }}</div>
             </div>
           </div>
         </div>
         <div class="fx-layout-row">
           <div class="details-wrapper">
-            <label id="relationShipPriceColumnTitle" class="relationship-detail-label">{{ t('priceColumn') }}</label>
-            <div id="relationShipPriceColumnValue" class="relationship-detail-value">{{ rowData?.priceColumn }}</div>
+            <label id="relationshipPriceColumnTitle" class="relationship-detail-label">{{ t('priceColumn') }}</label>
+            <div id="relationshipPriceColumnValue" class="relationship-detail-value">{{ rowData?.priceColumn }}</div>
           </div>
         </div>
         <div class="fx-layout-row">
           <div class="fx-flex-50 fx-layout-align-start margin-right-10">
             <div class="details-wrapper">
-              <label id="relationShipCompanyTitle" class="relationship-detail-label">{{ t('companyCode') }}</label>
-              <div id="relationShipCompanyValue" class="relationship-detail-value">{{ rowData?.companyCode }}</div>
+              <label id="relationshipCompanyTitle" class="relationship-detail-label">{{ t('companyCode') }}</label>
+              <div id="relationshipCompanyValue" class="relationship-detail-value">{{ rowData?.companyCode }}</div>
             </div>
           </div>
           <div class="fx-flex-50 fx-layout-align-start">
             <div class="details-wrapper">
-              <label id="relationShipAccountNumberTitle" class="relationship-detail-label">{{ t('accountNumber') }}</label>
-              <div id="relationShipAccountNumberValue" class="relationship-detail-value">{{ rowData?.accountNumber }}</div>
+              <label id="relationshipAccountNumberTitle" class="relationship-detail-label">{{ t('accountNumber') }}</label>
+              <div id="relationshipAccountNumberValue" class="relationship-detail-value">{{ rowData?.accountNumber }}</div>
             </div>
           </div>
         </div>
@@ -66,7 +66,7 @@
               <span> <img [src]="getImageUrl(data)" /></span>
             </div>
             <div class="fx-flex-85">
-              <span>{{ t(getAccordianHeaderTranslation(data)) }}</span>
+              <span [attr.data-test-field]="'contractorDetailsAccordianTitle'">{{ t(getAccordianHeaderTranslation(data)) }}</span>
             </div>
           </div>
         </div>

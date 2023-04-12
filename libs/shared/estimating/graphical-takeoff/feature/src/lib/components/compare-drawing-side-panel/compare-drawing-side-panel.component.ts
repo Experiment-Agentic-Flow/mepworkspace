@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -114,14 +114,16 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
       overlayMatrix = drawingOverlay.revisedDrawingMatrix;
     }
 
-    this.canvasManager.setOverlayImage({
-      overlayDrawingPath,
-      overlayMatrix,
-      invertOverlayMatrix,
-      overlayColor: drawingOverlay.revisedDrawingColor,
-      activeColor: drawingOverlay.initialDrawingColor,
-    }).catch(() => {
-      console.error('Setting overlay image on canvas failed.');
-    });
+    this.canvasManager
+      .setOverlayImage({
+        overlayDrawingPath,
+        overlayMatrix,
+        invertOverlayMatrix,
+        overlayColor: drawingOverlay.revisedDrawingColor,
+        activeColor: drawingOverlay.initialDrawingColor,
+      })
+      .catch(() => {
+        console.error('Setting overlay image on canvas failed.');
+      });
   }
 }
