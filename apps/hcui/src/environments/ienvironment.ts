@@ -116,10 +116,8 @@ interface IEnvironmentFeatures {
   mergeSplit: boolean;
   drawingCompare: boolean;
   multiPageRuns: boolean;
-  detachedWindows: boolean;
   debugTools: boolean;
   craftTableAssemblyTakeoff: boolean;
-  detachedWindowSelect: boolean;
   measurementSummary: boolean;
   renderPDFOnCanvas: boolean;
   showBreadcrumbs: boolean;

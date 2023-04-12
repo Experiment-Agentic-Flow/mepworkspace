@@ -216,15 +216,4 @@ describe('SharedDrawingsStateService', () => {
       });
     });
   });
-
-  describe('enableDetachedWindows$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
 });

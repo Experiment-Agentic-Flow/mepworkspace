@@ -21,8 +21,6 @@ export abstract class StateService {
   abstract drawingsListFilterText$: Observable<string>;
   abstract drawingOverlays$: Observable<DrawingOverlay[]>;
   abstract enableAddersElevation$: Observable<boolean>;
-  abstract enableDetachedWindows$: Observable<boolean>;
-  abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
   abstract getDrawingOverlays(estimateId: string);
   abstract isStylesIndustrySelectionEnabled$: Observable<boolean>;

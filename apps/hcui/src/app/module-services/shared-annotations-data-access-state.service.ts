@@ -13,7 +13,6 @@ import { environment } from '../../environments/environment';
 export class SharedAnnotationsDataAccessStateService extends StateService {
   userId$: Observable<string>;
   userName$: Observable<string>;
-  enableDetachedWindows$: Observable<boolean>;
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -25,9 +24,6 @@ export class SharedAnnotationsDataAccessStateService extends StateService {
     const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
-    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
-    );
   }
 
   notifyActiveAnnotationsUpdated() {
