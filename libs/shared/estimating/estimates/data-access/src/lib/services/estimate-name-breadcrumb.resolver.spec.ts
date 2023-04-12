@@ -42,6 +42,10 @@ describe('EstimateNameBreadcrumbResolver', () => {
       name: estimate.name,
       path: 'estimate-takeoff/audit-trail',
     };
-    expect(subject.resolve()).toEqual([expectedBreadcrumbsData]);
+
+    let result;
+    subject.resolve().subscribe((r) => (result = r));
+
+    expect(result).toEqual([expectedBreadcrumbsData]);
   });
 });
