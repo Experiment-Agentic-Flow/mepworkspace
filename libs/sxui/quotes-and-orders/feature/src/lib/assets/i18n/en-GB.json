@@ -62,7 +62,7 @@
       "respondedwithChangesSuccessfully":"Responded with Changes Successfully",
       "confirmation":"Confirmation",
       "confirmAllPricesPopupMessage":"Are you sure you want to confirm all prices?",
-      "yes": "Yes",
+      "yesConfirm": "Yes, Confirm",
       "cancel": "Cancel"
   }
 }
