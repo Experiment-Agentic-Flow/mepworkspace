@@ -264,30 +264,30 @@ describe('RegionSelectionComponent', () => {
       expect(component.industries.findIndex((option) => option.industry === 'Electrical')).not.toEqual(-1);
     });
 
-    it('should call initRegions() when regions are undefined and translations for region are loaded ', () => {
+    it('should call initRegionsAndIndustries() when regions are undefined and translations for region are loaded ', () => {
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
-      spyOn(component, 'initRegions');
+      spyOn(component, 'initRegionsAndIndustries');
       const translocoService: TranslocoService = TestBed.inject(TranslocoService);
       const translations = new Map<string, any>([['en-US', { 'region.UK': 'UK' }]]);
       spyOn(translocoService, 'getTranslation').and.returnValue(translations);
       component.regions = undefined;
       fixture.detectChanges();
 
-      expect(component.initRegions).toHaveBeenCalled();
+      expect(component.initRegionsAndIndustries).toHaveBeenCalled();
     });
 
-    it('should NOT call initRegions() when regions are undefined and translations for region are NOT loaded ', () => {
+    it('should NOT call initRegionsAndIndustries() when regions are undefined and translations for region are NOT loaded ', () => {
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
-      spyOn(component, 'initRegions');
+      spyOn(component, 'initRegionsAndIndustries');
       const translocoService: TranslocoService = TestBed.inject(TranslocoService);
       const translations = new Map<string, any>([['en-US', { 'leftNavigation.projects': 'Projects' }]]);
       spyOn(translocoService, 'getTranslation').and.returnValue(translations);
       component.regions = undefined;
       fixture.detectChanges();
 
-      expect(component.initRegions).not.toHaveBeenCalled();
+      expect(component.initRegionsAndIndustries).not.toHaveBeenCalled();
     });
 
     it('should set isIndustryEnabled to true if the selectedRegion is in industryRegions', () => {
