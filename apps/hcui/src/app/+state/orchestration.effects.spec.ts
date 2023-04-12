@@ -1139,7 +1139,7 @@ describe('Orchestration effects', () => {
     spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
 
     actions$ = hot('a', {
-      a: TakeoffOrchestratorActions.unlinkAnnotationSuccess({
+      a: TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({
         unlinkInformation: { success: true },
       }),
     });
