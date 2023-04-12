@@ -68,16 +68,16 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   ngOnInit(): void {
     this.setupOrderDeliveryForm();
 
-    this.ordersFacade.order$.pipe(filter((order) => !!order), takeUntil(this.unsubscribe$), take(1)).subscribe((order) => {
+    this.ordersFacade.order$.pipe(filter((order) => !!order), takeUntil(this.unsubscribe$)).subscribe((order) => {
       this.order = cloneDeep(order);
-
-      this.loadInformations();
     });
+
+    this.loadInformations();
   }
 
   ngOnChanges(): void {
-    this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
-    this.isOrderReadonly = this.order.isDigital && (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
+    this.isDraft = this.order?.status?.value === OrderStatusEnum.Draft;
+    this.isOrderReadonly = this.order?.isDigital && (this.order?.status?.value === OrderStatusEnum.Submitted || this.order?.status?.value === OrderStatusEnum.Resubmitted);
 
     this.setupFormStatus();
     this.isEmailToSupplier();
