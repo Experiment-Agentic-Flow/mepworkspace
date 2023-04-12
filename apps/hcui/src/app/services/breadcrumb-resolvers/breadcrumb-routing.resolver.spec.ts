@@ -100,7 +100,6 @@ describe('BreadcrumbRoutingResolver', () => {
       .withArgs('takeoff', Object({}), 'en')
       .and.returnValue('Takeoff');
 
-
     const route: ActivatedRouteSnapshot = <any>{
       routeConfig: {
         path: ':projectId/estimates',
