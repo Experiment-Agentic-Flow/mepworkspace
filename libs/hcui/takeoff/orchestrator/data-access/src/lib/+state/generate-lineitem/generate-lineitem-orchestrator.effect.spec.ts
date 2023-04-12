@@ -194,15 +194,31 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     });
   });
 
-  describe('takeoffFinished$', () => {
-    it('should dispatch the takeoffFinished action', () => {
-      const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
-      const emits = [];
-      effect.takeoffFinished$.subscribe((action) => emits.push(action));
+  describe('takeoffSuccess$', () => {
+    [TakeoffOrchestratorAction.takeoffCreated, EstimateTakeoffAction.createLineItemSuccess].forEach((successAction) => {
+      it('should dispatch the takeoffCommitSuccess when takeoff has been created successfully', () => {
+        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+        const emits = [];
+        effect.takeoffSuccess$.subscribe((action) => emits.push(action));
 
-      actions$.next(TakeoffOrchestratorAction.takeoffCreated);
+        actions$.next(successAction);
 
-      expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffFinished()));
+        expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffCommitSuccess()));
+      });
+    });
+  });
+
+  describe('takeoffError$', () => {
+    [TakeoffOrchestratorAction.takeoffError, EstimateTakeoffAction.estimateTakeoffError].forEach((errorAction) => {
+      it('should dispatch the takeoffCommitFailure action when an error occurs creating takeoff', () => {
+        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+        const emits = [];
+        effect.takeoffError$.subscribe((action) => emits.push(action));
+
+        actions$.next(errorAction);
+
+        expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffCommitFailure()));
+      });
     });
   });
 });
