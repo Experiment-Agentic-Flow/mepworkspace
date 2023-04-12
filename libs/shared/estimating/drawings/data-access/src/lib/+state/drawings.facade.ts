@@ -46,6 +46,7 @@ import {
   SaveAndSwapDrawingOverlay,
   ReplaceDrawingOverlay,
   DownloadDrawingOverlay,
+  DownloadMultipleDrawingOverlays,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -283,5 +284,9 @@ export class DrawingsFacade {
 
   downloadDrawingOverlay(drawingOverlay: DrawingOverlay) {
     this.store.dispatch(new DownloadDrawingOverlay(drawingOverlay));
+  }
+
+  downloadMultipleDrawingOverlays(drawingOverlays: DrawingOverlay[]) {
+    this.store.dispatch(new DownloadMultipleDrawingOverlays(drawingOverlays));
   }
 }

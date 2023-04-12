@@ -362,6 +362,22 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
   });
 
+  describe('downloadMultipleDrawingOverlays', () => {
+    it('should call downloadMultipleDrawingOverlays from DrawingsFacade', () => {
+      const overlaysMock = [
+        { name: 'Test Overlay', estimateId: 'estimateId' },
+        { name: 'Test Overlay 2', estimateId: 'estimateId' }
+      ] as DrawingOverlay[];
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.downloadMultipleDrawingOverlays(overlaysMock);
+
+      expect(drawingsFacade.downloadMultipleDrawingOverlays).toHaveBeenCalledWith(overlaysMock);
+    });
+  });
+
   describe('isDownloadDrawingOverlayInProgress$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on the drawing state value`, () => {

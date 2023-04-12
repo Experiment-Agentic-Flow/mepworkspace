@@ -35,6 +35,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   downloadDrawingOverlay = (overlay: DrawingOverlay) => {
     this.drawingsFacade.downloadDrawingOverlay(overlay);
   };
+  downloadMultipleDrawingOverlays = (overlays: DrawingOverlay[]) => {
+    this.drawingsFacade.downloadMultipleDrawingOverlays(overlays);
+  };
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
