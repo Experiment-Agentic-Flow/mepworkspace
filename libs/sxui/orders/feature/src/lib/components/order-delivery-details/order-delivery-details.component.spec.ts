@@ -330,6 +330,7 @@ describe('OrderDeliveryDetails', () => {
     mockOrder.status.value = OrderStatusEnum.Draft;
     ordersFacade.order$ = of(mockOrder);
     fixture.detectChanges();
+    component.ngOnChanges();
 
     expect(component.isDraft).toEqual(true);
   });
@@ -348,6 +349,7 @@ describe('OrderDeliveryDetails', () => {
       mockOrder.status.value = status;
       ordersFacade.order$ = of(mockOrder);
       fixture.detectChanges();
+      component.ngOnChanges();
 
       expect(component.isDraft).toEqual(false);
     });
@@ -366,6 +368,7 @@ describe('OrderDeliveryDetails', () => {
 
       ordersFacade.order$ = of(mockOrder);
       fixture.detectChanges();
+      component.ngOnChanges();
 
       expect(component.isOrderReadonly).toEqual(true);
     });
@@ -386,6 +389,7 @@ describe('OrderDeliveryDetails', () => {
 
       ordersFacade.order$ = of(mockOrder);
       fixture.detectChanges();
+      component.ngOnChanges();
 
       expect(component.isOrderReadonly).toEqual(false);
     });
