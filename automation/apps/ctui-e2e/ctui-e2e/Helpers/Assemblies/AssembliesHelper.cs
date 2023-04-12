@@ -146,6 +146,7 @@ namespace ctui_e2e.Helpers.Assemblies
     {
       _assembliesPage.DragAndDropFolderIntoAnotherFolder();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
     }
 
     public void NoDataInFolderStructure(string noData)
