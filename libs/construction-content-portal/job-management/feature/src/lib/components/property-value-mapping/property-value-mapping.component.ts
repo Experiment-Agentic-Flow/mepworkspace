@@ -15,7 +15,6 @@ export class PropertyValueMappingComponent implements OnInit, OnChanges {
   public newPropertyMappingArray: PropertyValueMappingAccordion[];
   public isAddNewPropertyValueDialogVisible$: Observable<NewPropertyValueDialog>
   public isToastVisibleFlag = false;
-  public dataGridInstance = [];
 
   constructor(private jobManagamentFacade: JobManagementFacade) { }
 
@@ -28,30 +27,27 @@ export class PropertyValueMappingComponent implements OnInit, OnChanges {
     this.filterPropertyMappingData();
   }
 
-  public saveGridInstance(event): void {
-    this.dataGridInstance.push(event.component);
-    this.filterPropertyMappingData();
-  }
-
   public receiveMappedToColumn(): void {
     this.emitMappedToValue.emit();
   }
 
   public filterPropertyMappingData(): void {
-    this.dataGridInstance.forEach(inst=>{
-      switch(this.filteredValue){
+    this.newPropertyMappingArray = this.propertyMappingValues.filter(property => {
+      switch (this.filteredValue) {
         case FilterStatusEnum.ShowAll:
-          inst.filter(['id', '>', '0']);
-          break
-        case FilterStatusEnum.Mapped:
-          inst.filter(["!", ['mappedTo', "=", null]]);
-          break
+          return this.propertyMappingValues;
         case FilterStatusEnum.NotMapped:
-          inst.filter(['mappedTo', '=', null]);
-          break
+          if (!property.mappedStatus) {
+            return property
+          }
+          break;
+        case FilterStatusEnum.Mapped:
+          if (property.mappedStatus) {
+            return property
+          }
+          break;
       }
-      inst.repaint;
-    })
+    });
   }
 
   public onAddNewPropertyValueDialogClose() {

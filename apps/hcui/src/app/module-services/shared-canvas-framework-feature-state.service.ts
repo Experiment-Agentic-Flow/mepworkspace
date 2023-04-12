@@ -44,7 +44,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   selectedDrawing$: Observable<Drawing>;
   enableDebugTool$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
-  enableDetachedWindowSelect$: Observable<boolean>;
   featureMeasurementSummary$: Observable<boolean>;
   enableRenderPDFOnCanvas$: Observable<boolean>;
 
@@ -119,10 +118,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
     this.keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
-    );
-
-    this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );
     this.featureMeasurementSummary$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MeasurementSummary || environmentFeatures.measurementSummary)
