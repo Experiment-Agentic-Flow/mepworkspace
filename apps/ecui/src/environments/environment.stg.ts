@@ -99,7 +99,6 @@ export const environment = {
     areaTool: true,
     mergeSplit: false,
     drawingCompare: false,
-    keyboardShortcuts: false,
     multiPageRuns: true,
     detachedWindows: false,
     debugTools: false,

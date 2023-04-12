@@ -61,7 +61,6 @@ export const environment: IEnvironment = {
     areaTool: false,
     mergeSplit: false,
     drawingCompare: false,
-    keyboardShortcuts: false,
     multiPageRuns: false,
     detachedWindows: false,
     debugTools: false,
