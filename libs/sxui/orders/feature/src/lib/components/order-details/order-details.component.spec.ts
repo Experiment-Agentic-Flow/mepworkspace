@@ -113,7 +113,6 @@ describe('OrderDetailsComponent', () => {
 
     const stateServiceStub = MockService(StateService, {
       isSendToERPEnabled$: EMPTY,
-      isDigitalOrdersEnabled$: EMPTY,
       selectedProject$: EMPTY,
       getProject: () => mockSelectedProject,
       selectProject: () => {}
