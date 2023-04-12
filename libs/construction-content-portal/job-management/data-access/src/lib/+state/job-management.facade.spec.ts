@@ -159,33 +159,4 @@ describe('JobManagementFacade', () => {
       });
     });
   });
-
-  describe('assign confirmation dialog', () => {
-    const cases = [
-      {
-        parentName: "Job Import",
-        flag: false,
-        message: "confirmation"
-      },
-      {
-        parentName: "Job Import",
-        flag: true
-      }
-    ]
-    cases.forEach((data) => {
-        it('should dispatch an action to open/close confirmation dialog and parentName, message', () => {
-        const storeMock = TestBed.inject(Store);
-        storeMock.dispatch = jasmine.createSpy('dispatch');
-
-        const subject = TestBed.inject(JobManagementFacade);
-        subject.handleConfirmationDialog(data);
-
-        expect(storeMock.dispatch).toHaveBeenCalledWith(
-          JobManagementActions.handleConfirmationDialog({
-            ConfirmationDialog: data,
-          })
-        );
-      });
-    });
-  });
 });

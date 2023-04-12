@@ -135,7 +135,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   editStandard(standardName: string): void {
-    const standardReplaceRequest = { name: standardName } as UpdateStandardRequest;
+    const standard = this.standardsDataSource.find(s => s.standardId == this.selectedStandardItem.standardId);
+    const standardReplaceRequest = { name: standardName, metalId: standard.metalId, metalName: standard.metalName } as UpdateStandardRequest;
     this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, standardReplaceRequest);
   }
 

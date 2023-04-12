@@ -6,13 +6,14 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 import { JobManagamentTabs } from '@hcworkspace/construction-content-portal/job-management/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { custom } from 'devextreme/ui/dialog';
 import { MockService } from 'ng-mocks';
 import { JobConfigurationComponent } from './job-configuration.component';
 
 describe('JobConfigurationComponent', () => {
   let component: JobConfigurationComponent;
   let fixture: ComponentFixture<JobConfigurationComponent>;
-
+  let confirmDialog = custom;
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
@@ -170,7 +171,7 @@ describe('JobConfigurationComponent', () => {
     component.receiveMappedToValue(data);
     expect(component.receiveMappedToValue).toHaveBeenCalled();
   });
-  
+
   it('should receive emitted flag based on approval status value', ()=>{
     let data = true;
     spyOn(component, 'receiveApprovalStatusValue').and.callThrough();
@@ -240,4 +241,33 @@ describe('JobConfigurationComponent', () => {
     expect(component.activeTab).toEqual("Job Configuration");
   });
 
+  describe('canDeactivate Confirmation', () => {
+    [true, false].forEach((flag) => {
+      it('should close popup with confrimation Yes / No', () => {
+        const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
+          return {
+            show: () => {
+              return Promise.resolve(flag);
+            },
+          };
+        }));
+        fixture.detectChanges();
+        component.canDeactivate();
+  
+        const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+        expect(confirmSpy).toHaveBeenCalled();
+        expect(dialogButtons[0].onClick(null)).toBeFalsy();
+        expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-delete-button' });
+        expect(dialogButtons[1].onClick(null)).toBeTruthy();
+  
+        const showFunc = {
+          show: (): Promise<boolean> => {
+            return Promise.resolve(flag);
+          },
+        };
+        confirmSpy.and.returnValue(showFunc);
+        expect(component.canDeactivate).toBeTruthy();
+      });
+    });
+  });
 });
