@@ -55,7 +55,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     stateService.allLayers$ = EMPTY;
     stateService.allScales$ = EMPTY;
     stateService.selectedSubJob$ = EMPTY;
-    stateService.enableDetachedWindowSelect$ = of(true);
     stateService.allDrawings$ = EMPTY;
     stateService.drawingsListFilterText$ = EMPTY;
 
@@ -182,37 +181,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
           expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
         });
-      });
-    });
-
-    [true, false].forEach((enableDetachedWindowSelect) => {
-      it(`should have displayCanvasToolbar = "${enableDetachedWindowSelect}" when stateService.enableDetachedWindowSelect$ = "${enableDetachedWindowSelect}"`, () => {
-        stateService.enableDetachedWindowSelect$ = of(enableDetachedWindowSelect);
-
-        createComponent();
-        component.startSubscriptions();
-
-        expect(component.displayCanvasToolbar).toEqual(enableDetachedWindowSelect);
-      });
-    });
-
-    [true, false].forEach((enableDetachedWindowSelect) => {
-      it(`takeoffMasterContainer element should ${
-        enableDetachedWindowSelect ? '' : 'NOT '
-      } contains dynamic-height when stateService.enableDetachedWindowSelect$ = "${enableDetachedWindowSelect}"`, () => {
-        stateService.enableDetachedWindowSelect$ = of(enableDetachedWindowSelect);
-
-        createComponent();
-        component.startSubscriptions();
-        fixture.detectChanges();
-
-        const takeoffMasterContainer = fixture.debugElement.query(By.css('#takeoffMasterContainer'));
-
-        if (enableDetachedWindowSelect) {
-          expect(takeoffMasterContainer.classes['dynamic-height']).toBeTruthy();
-        } else {
-          expect(takeoffMasterContainer.classes['dynamic-height']).toBeFalsy();
-        }
       });
     });
   });

@@ -16,6 +16,7 @@ describe('ExportOverlayDialogComponent', () => {
   beforeEach(async () => {
     const stateService = MockService(StateService, {
       downloadDrawingOverlay: () => {},
+      downloadMultipleDrawingOverlays: () => {},
       isDownloadDrawingOverlayInProgress$: of(false),
     });
     spyOnAllFunctions(stateService);
@@ -84,15 +85,25 @@ describe('ExportOverlayDialogComponent', () => {
     });
   });
 
-  describe('exportOverlay', () => {
-    it('should download the current selected overlay', () => {
+  describe('exportSelectedOverlays', () => {
+    it('should download the current selected overlay if only one selected', () => {
       const stateService = TestBed.inject(StateService);
       component.selectedOverlays = new Set(['5678']);
       component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
 
-      component.exportOverlay();
+      component.exportSelectedOverlays();
 
       expect(stateService.downloadDrawingOverlay).toHaveBeenCalledWith(<any>{ id: '5678' });
+    });
+
+    it('should download multiple overlays if multiple are selected', () => {
+      const stateService = TestBed.inject(StateService);
+      component.selectedOverlays = new Set(['5678', '1234']);
+      component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
+
+      component.exportSelectedOverlays();
+
+      expect(stateService.downloadMultipleDrawingOverlays).toHaveBeenCalledWith([<any>{ id: '1234' }, { id: '5678' }]);
     });
   });
 });
