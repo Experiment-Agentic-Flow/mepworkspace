@@ -29,7 +29,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     CustomItemsData _customCountOnlyAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[7];
     CustomItemsData customLnCAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[0];
-    Content lengthOnlyAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
+    CustomItemsData customLengthOnlyAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[1];
+    Content countAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
+    Content lengthAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
     Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     ItemLibrary countItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     ItemLibrary lengthItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
@@ -56,7 +58,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorChooseToAddAndCommitALengthBasedItemIntoTheAssembly()
     {
       _customAssemblyHelper.AddItemLibraryToCustomAssembly(lengthItem.Source);
-      _contentSearchHelper.TakeoffCustomAssembly(lengthOnlyAssembly, quantity, true);
+      _contentSearchHelper.TakeoffCustomAssembly(countAssembly, quantity, true);
+    }
+
+    [When(@"the estimator choose to add and commit a length based item into the custom length only Assembly")]
+    public void WhenTheEstimatorChooseToAddAndCommitALengthBasedItemIntoTheCustomLengthOnlyAssembly()
+    {
+      _customAssemblyHelper.AddItemLibraryToCustomAssembly(lengthItem.Source);
+      _contentSearchHelper.TakeoffCustomAssembly(lengthAssembly, quantity, true);
     }
 
     [Then(@"the Custom Count only assembly is displayed in the audit trail")]
@@ -82,5 +91,18 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
       _itemLibraryHelper.DeleteAllItemLists();
     }
+
+    [Then(@"the custom length only Assembly is displayed in the audit trail")]
+    public void ThenTheCustomLengthOnlyAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, customLengthOnlyAssembly, 0);
+
+      _projectHelper.DeleteAllProjects();
+
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
   }
 }

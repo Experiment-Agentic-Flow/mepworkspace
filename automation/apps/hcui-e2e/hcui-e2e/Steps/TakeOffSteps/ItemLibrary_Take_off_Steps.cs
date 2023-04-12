@@ -1,7 +1,6 @@
 using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.Steps.EstimatesSteps;
 using MEP.automation.core.Pages;
@@ -18,7 +17,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
   public class ItemLibrary_Take_off_Steps
   {
     private AuditTrailPage _auditTrailPage;
-    ContentSearchPage _contentSearchPage;
     private ContentSearchHelper _contentSearchHelper;
     private EstimateFeatureSteps _estimateFeatureSteps;
     private ItemLibraryHelper _itemLibraryHelper;
@@ -32,16 +30,17 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
 
+    Content lengthAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
+
     Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
 
     Content naElecFavTradeItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
 
     Content naElecFavAssemblyItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[6];
-    public ItemLibrary_Take_off_Steps(AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, ContentSearchPage contentSearchPage, EstimateFeatureSteps estimateFeatureSteps, ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper, Spinners spinners, TakeoffOptionsPage takeoffOptionsPage)
+    public ItemLibrary_Take_off_Steps(AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, EstimateFeatureSteps estimateFeatureSteps, ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper, Spinners spinners, TakeoffOptionsPage takeoffOptionsPage)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchHelper = contentSearchHelper;
-      _contentSearchPage = contentSearchPage;
       _estimateFeatureSteps = estimateFeatureSteps;
       _itemLibraryHelper = itemLibraryHelper;
       _projectHelper = projectHelper;
@@ -62,10 +61,17 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       CommonStepsTillTakeOffWithoutDrawings();
       _contentSearchHelper.SearchForAssembly(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickFirstDataRow();
-      _contentSearchPage.ClickTakeoffButton();
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
     }
+
+    [When(@"the estimator take off a length based Assembly")]
+    public void WhenTheEstimatorTakeOffALengthBasedAssembly()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _contentSearchHelper.SearchForAssembly(lengthAssembly.Source, lengthAssembly.SearchString);
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+    }
+
 
     [Then(@"the favorite Trade Service item is displayed in the audit trail")]
     public void ThenTheFavoriteTradeServiceItemIsDisplayedInTheAuditTrail()
