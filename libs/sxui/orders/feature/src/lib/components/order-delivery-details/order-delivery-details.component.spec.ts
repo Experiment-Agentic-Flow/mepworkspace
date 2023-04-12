@@ -405,47 +405,19 @@ describe('OrderDeliveryDetails', () => {
   });
 
   describe('SetupRequiredField', () => {
-    it('should called the syncValidation setup when sync order is enabled', () => {
+    it('the setupRequiredField function should return true when syncOrder is enabled', () => {
       const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
       const component = fixture.componentInstance;
 
       component.syncOrderEnabled = true;
       fixture.detectChanges();
 
-      const result = spyOn(component, 'syncValidation').and.callThrough();
-      component.setupRequiredField();
-
-      expect(result).toHaveBeenCalled();
-    });
-
-    it('should called the submittedValidation setup when sync order is not enabled', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-      const component = fixture.componentInstance;
-
-      component.syncOrderEnabled = false;
-      fixture.detectChanges();
-
-      const result = spyOn(component, 'submittedValidation').and.callThrough();
-      component.setupRequiredField();
-
-      expect(result).toHaveBeenCalled();
-    });
-  });
-
-  describe('SyncValidation', () => {
-    it('the syncValidation function should return true when syncOrder is enabled', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-      const component = fixture.componentInstance;
-
-      component.syncOrderEnabled = true;
-      fixture.detectChanges();
-
-      const result = component.syncValidation();
+      const result = component.setupRequiredField();
 
       expect(result).toEqual(true);
     });
 
-    it('the syncValidation function should return true when shipping form has values', () => {
+    it('the setupRequiredField function should return true when shipping form has values', () => {
       const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
       const component = fixture.componentInstance;
 
@@ -453,27 +425,28 @@ describe('OrderDeliveryDetails', () => {
       component.shippingFormHasValues = true;
       fixture.detectChanges();
 
-      const result = component.syncValidation();
+      const result = component.setupRequiredField();
 
       expect(result).toEqual(true);
     });
 
-    it('the syncValidation function should return false', () => {
+    it('the setupRequiredField function should return false', () => {
       const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
       const component = fixture.componentInstance;
 
+      mockOrder.isDigital = false;
+
+      component.isEmailToSupplierCheck = false;
       component.syncOrderEnabled = false;
       component.shippingFormHasValues = false;
       fixture.detectChanges();
 
-      const result = component.syncValidation();
+      const result = component.setupRequiredField();
 
       expect(result).toEqual(false);
     });
-  });
 
-  describe('SubmittedValidation', () => {
-    it('the submittedValidation function should return true when order is digital', () => {
+    it('the setupRequiredField function should return true when order is digital', () => {
       const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
       const component = fixture.componentInstance;
 
@@ -481,44 +454,23 @@ describe('OrderDeliveryDetails', () => {
       component.order = mockOrder;
       fixture.detectChanges();
 
-      const result = component.submittedValidation();
+      const result = component.setupRequiredField();
 
       expect(result).toEqual(true);
     });
 
-    [ OrderStatusEnum.ChangesPending,
-      OrderStatusEnum.Declined,
-      OrderStatusEnum.Ordered,
-      OrderStatusEnum.Resubmitted,
-      OrderStatusEnum.Submitted
-    ].forEach((status) => {
-      it(`the submittedValidation function should return true when the status of order is ${status}`, () => {
-        const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-        const component = fixture.componentInstance;
-
-        mockOrder.status.value = status;
-        component.order = mockOrder;
-        fixture.detectChanges();
-
-        const result = component.submittedValidation();
-
-        expect(result).toEqual(true);
-      });
-    });
-
-    it('the submittedValidation function should return true when isEmailToSupplier checkbox is check', () => {
+    it('the setupRequiredField function should return true when isEmailToSupplier checkbox is check', () => {
       const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
       const component = fixture.componentInstance;
 
       mockOrder.isDigital = false;
-      mockOrder.status.value = OrderStatusEnum.Draft;
 
       component.order = mockOrder;
       component.isEmailToSupplierCheck = true;
 
       fixture.detectChanges();
 
-      const result = component.submittedValidation();
+      const result = component.setupRequiredField();
 
       expect(result).toEqual(true);
     });

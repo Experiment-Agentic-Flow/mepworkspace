@@ -122,6 +122,12 @@ export class OrderDetailsComponent implements OnInit {
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
 
+    this.stateService.getProject(this.order.projectId);
+
+    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+      this.selectedProject = selectedProject as ProcurementProjectResponse;
+    })
+
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
         filter(([order, _]) => !!order),
@@ -130,12 +136,6 @@ export class OrderDetailsComponent implements OnInit {
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
         this.checkOrderRequiredByDate(this.order);
-
-        this.stateService.getProject(this.order.projectId);
-
-        this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-          this.selectedProject = selectedProject as ProcurementProjectResponse;
-        })
 
         this.isOrderReadonly =
           this.order.isDigital &&
@@ -171,7 +171,6 @@ export class OrderDetailsComponent implements OnInit {
         this.isSendSubmitted = false;
         this.orderForm.markAsPristine();
       });
-
   }
 
   submitSyncRequest() {
