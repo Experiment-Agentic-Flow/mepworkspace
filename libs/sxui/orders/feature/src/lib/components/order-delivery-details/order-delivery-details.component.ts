@@ -75,6 +75,9 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     });
 
     this.loadInformations();
+
+    sessionStorage.setItem('isShippingFormValid', JSON.stringify(false));
+    sessionStorage.setItem('isBillingFormValid', JSON.stringify(false));
   }
 
   ngOnChanges(): void {
@@ -142,7 +145,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
         }
       }
 
-      let isBillingFormValid = this.orderDeliveryForm.status !== "INVALID";
+      let isBillingFormValid = this.orderDeliveryForm.status !== "DISABLED" && this.orderDeliveryForm.status !== "INVALID";
       sessionStorage.setItem('isBillingFormValid', JSON.stringify(isBillingFormValid));
 
       let areFormsValid = JSON.parse(sessionStorage.getItem('isShippingFormValid')) && JSON.parse(sessionStorage.getItem('isBillingFormValid'));
