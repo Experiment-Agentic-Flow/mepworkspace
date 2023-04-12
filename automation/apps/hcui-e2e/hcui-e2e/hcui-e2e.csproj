@@ -69,6 +69,12 @@
     <None Update="AppExecutionEnv.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\customAssembly\Assemblies.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TestData\customAssembly\customAssembly.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\CustomItems\CustomItemsData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
