@@ -4,7 +4,7 @@ import { QuotesAndOrdersListGridComponent } from './components/quotes-and-orders
 import { Route, RouterModule } from '@angular/router';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxButtonModule, DxDataGridModule, DxDrawerModule, DxDropDownButtonModule, DxTextAreaModule, DxTextBoxModule, DxToolbarModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule, DxDrawerModule, DxDropDownButtonModule, DxTextAreaModule, DxTextBoxModule, DxToolbarModule, DxPopupModule } from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { QuotesAndOrdersStatusCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-status-cell-template.component';
@@ -40,7 +40,8 @@ export const QuoteAndOrdersFeatureRoute: Route[] = [
     DxButtonModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     DxTextAreaModule,
-    DxTextBoxModule
+    DxTextBoxModule,
+    DxPopupModule
   ],
   declarations: [
     QuotesAndOrdersListGridComponent,
