@@ -17,6 +17,8 @@ export class QuotesAndOrdersDetailsComponent implements OnInit {
   isDrawerOpen: Boolean = false;
   orderOrQuoteDetails: QuoteAndOrder;
   basePath: string = '/assets/images/';
+  contractorNotesMaxLength: number = 500;
+  paymentTermsMaxLength: number = 50;
 
   ngOnInit(): void {
   }
@@ -62,6 +64,6 @@ export class QuotesAndOrdersDetailsComponent implements OnInit {
   }
 
   getContractorNotesLength() {
-    return `${this.orderOrQuoteDetails?.contractorDetails.notes.length}/500`
+    return `${this.orderOrQuoteDetails?.contractorDetails.notes.length}/${this.contractorNotesMaxLength}`
   }
 }

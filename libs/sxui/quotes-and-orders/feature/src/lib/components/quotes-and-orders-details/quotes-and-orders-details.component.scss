@@ -1,6 +1,5 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-//BreadCrumbs
 ::ng-deep #QuoteAndOrderDetailsBreadcrumbs {
   height: 49px;
   padding: 12px 24px;
@@ -13,7 +12,6 @@
   }
 }
 
-//HeaderWrapper
 :host ::ng-deep #ordersAndQuoteDetailsHeaderWrapper {
   padding: 24px 5px;
   margin-top: 10px;
@@ -78,7 +76,6 @@
 
 }
 
-//DrawerContent
 :host ::ng-deep #ordersAndQuoteDetailsSideDrawer {
   .side-drawer-template.dx-template-wrapper {
     .details-header {
@@ -146,7 +143,6 @@
 
 }
 
-//GridTable
 :host ::ng-deep #ordersDetailsListGrid {
   .dx-datagrid-text-content {
     font-family: $sans-serif;
@@ -263,5 +259,14 @@
       margin: 30px;
       width: 100px !important;
     }
+  }
+}
+
+#paymentTermsValue {
+  &::placeholder {
+    color: $col_gray_5;
+    font-size: $font-size-14;
+    font-style: normal;
+    font-weight: $font-weight-regular;
   }
 }

@@ -129,8 +129,9 @@
                   <input
                     id="paymentTermsValue"
                     class="theme-input"
-                    maxLength="50"
+                    [maxLength]="paymentTermsMaxLength"
                     [(ngModel)]="orderOrQuoteDetails?.contractorDetails.paymentTerms"
+                    placeholder="{{ t('enterPaymentTerms') }}"
                   />
                 </div>
               </div>
@@ -163,9 +164,10 @@
               id="contractorNotesValue"
               valueChangeEvent="keyup"
               height="100"
-              maxLength="500"
+              [maxLength]="contractorNotesMaxLength"
               [(value)]="orderOrQuoteDetails?.contractorDetails.notes"
               [autoResizeEnabled]="true"
+              placeholder="{{ t('enterContractorNotes') }}"
             >
             </dx-text-area>
           </div>
