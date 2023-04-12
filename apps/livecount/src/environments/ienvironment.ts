@@ -73,7 +73,6 @@ interface IEnvironmentFeatures {
   mergeSplit: boolean;
   createJobs: boolean;
   drawingCompare: boolean;
-  keyboardShortcuts: boolean;
   multiPageRuns: boolean;
   detachedWindows: boolean;
   fakeLinked: boolean;
