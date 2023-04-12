@@ -275,6 +275,7 @@
 
               <div class="fx-layout-row margin-top-10">
                 <dx-check-box class="margin-right-10"
+                  [disabled]="isOrderReadonly"
                   [attr.data-test-checkbox]="'same-address'"
                   id="sameAddressCheckbox"
                   name="sameAddress"
