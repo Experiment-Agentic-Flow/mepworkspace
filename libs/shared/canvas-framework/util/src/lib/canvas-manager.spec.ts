@@ -3093,6 +3093,12 @@ describe('CanvasManager', () => {
           opacity: 1,
           symbolPointId: 'id1',
         },
+        layer: {
+          id: '1',
+          nodeName: 'layer1',
+          treeId: 'treeId1',
+          forestId: 'forestId1',
+        },
       };
     });
 
@@ -3150,6 +3156,8 @@ describe('CanvasManager', () => {
             version: 1,
             left: coords.x,
             top: coords.y,
+            layer: resultsToDraw.layer,
+            layerId: resultsToDraw.layer.id,
           };
 
           expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3191,6 +3199,8 @@ describe('CanvasManager', () => {
             version: 1,
             left: coords.x,
             top: coords.y,
+            layer: resultsToDraw.layer,
+            layerId: resultsToDraw.layer.id,
           };
 
           expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
