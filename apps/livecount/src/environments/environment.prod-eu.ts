@@ -69,7 +69,6 @@ export const environment: IEnvironment = {
     fakeLinked: false,
     debugTools: false,
     subJobs: true,
-    selectionOutline: false,
     craftTableAssemblyTakeoff: false,
     detachedWindowSelect: false,
     measurementSummary: false,
