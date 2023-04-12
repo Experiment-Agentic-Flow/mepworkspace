@@ -39,8 +39,13 @@ namespace hcui_e2e.Helpers.AuditTrail
       {
         Assert.Equal(customItemData.count, _auditTrailPage.ReturnTextForCount(lineItemRowindex));
       }
+      else if(customItemData.measure == "L")
+      {
+        Assert.Equal(customItemData.length, _auditTrailPage.ReturnTextForLength(lineItemRowindex));
+      }
       else
       {
+        Assert.Equal(customItemData.count, _auditTrailPage.ReturnTextForCount(lineItemRowindex));
         Assert.Equal(customItemData.length, _auditTrailPage.ReturnTextForLength(lineItemRowindex));
       }
       if (customItemData.wbsTag != null)
