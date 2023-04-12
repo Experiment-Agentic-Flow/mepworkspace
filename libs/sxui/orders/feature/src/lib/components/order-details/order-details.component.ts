@@ -77,7 +77,6 @@ export class OrderDetailsComponent implements OnInit {
   isSendSubmitted = false;
   isSyncSubmitted = false;
   isSendToERPEnabled$: Observable<boolean>;
-  isDigitalOrdersEnabled$: Observable<boolean>;
   areOrderDeliveryFormsValid: boolean;
   ordersToolbarItems: MEPToolbarItem[];
 
@@ -92,7 +91,6 @@ export class OrderDetailsComponent implements OnInit {
     private domSanitzer: DomSanitizer,
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
-    this.isDigitalOrdersEnabled$ = this.stateService.isDigitalOrdersEnabled$;
 
     this.matIconRegistry.addSvgIcon(
       'delivery-details',
@@ -197,7 +195,7 @@ export class OrderDetailsComponent implements OnInit {
     this.deleteOrder.emit();
   }
 
-  onOrderDeliveryDetailsChanged(updatedOrder: OrderResponse) {
+  onOrderDeliveryDetailsChanged(event: any) {
     if(this.sameAddressIsCheck) {
       this.order.billing = this.order.delivery = event.updatedOrder.billing;
     } else {
