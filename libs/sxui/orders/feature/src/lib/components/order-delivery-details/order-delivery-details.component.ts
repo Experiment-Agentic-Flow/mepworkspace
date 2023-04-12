@@ -71,14 +71,14 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     this.ordersFacade.order$.pipe(filter((order) => !!order), takeUntil(this.unsubscribe$), take(1)).subscribe((order) => {
       this.order = cloneDeep(order);
 
-      this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
-      this.isOrderReadonly = this.order.isDigital && (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
-
       this.loadInformations();
     });
   }
 
   ngOnChanges(): void {
+    this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
+    this.isOrderReadonly = this.order.isDigital && (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
+
     this.setupFormStatus();
     this.isEmailToSupplier();
   }
@@ -176,11 +176,11 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   }
 
   setupRequiredField() {
-    if(this.syncOrderEnabled) {
-      return this.syncValidation();
+    if(this.order?.isDigital || this.isEmailToSupplierCheck) {
+      return true;
+    } else {
+      return this.syncOrderEnabled || this.shippingFormHasValues;
     }
-
-    return this.submittedValidation();
   }
 
   private loadInformations() {
@@ -207,13 +207,5 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
 
   private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
     return Object.values(obj).every((val) => val === '' || val === null);
-  }
-
-  syncValidation() {
-    return this.syncOrderEnabled || this.shippingFormHasValues;
-  }
-
-  submittedValidation() {
-    return this.order?.isDigital || !this.isDraft || this.isEmailToSupplierCheck;
   }
 }

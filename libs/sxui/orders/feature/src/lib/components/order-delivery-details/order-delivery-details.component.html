@@ -82,7 +82,7 @@
       <div class="form-group fx-flex-50">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="submittedValidation()">
+          [class.theme-input-required-asterisk]="this.order?.isDigital || this.isEmailToSupplierCheck">
             {{ t('addressLine2') }}
         </label>
 
@@ -96,7 +96,7 @@
           [placeholder]="t('adr2Placeholder')"/>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine2').errors?.required && isSendSubmitted"
+            *ngIf="isSendSubmitted"
             class="t-input-error-message"
             data-test-error="addressLine2"
             >
