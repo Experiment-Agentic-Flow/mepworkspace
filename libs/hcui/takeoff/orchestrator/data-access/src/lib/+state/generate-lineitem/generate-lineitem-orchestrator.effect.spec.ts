@@ -26,15 +26,15 @@ import { GenerateLineItemOrchestratorEffects } from './generate-lineitem-orchest
 describe('GenerateLineItemOrchestratorEffects', () => {
   let actions$: ReplaySubject<Action>;
 
-  const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
-    setWbsPropertiesForLineItem: () => {},
-  });
-
-  const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
-    featureDevRefactorTakeoff$: of(true),
-  };
-
   beforeEach(() => {
+    const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
+      setWbsPropertiesForLineItem: () => {},
+    });
+    
+    const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
+      featureDevRefactorTakeoff$: of(true),
+    };
+
     actions$ = new ReplaySubject(1);
 
     let estimatesFacadeStub = {
@@ -206,6 +206,20 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffCommitSuccess()));
       });
     });
+
+    [TakeoffOrchestratorAction.takeoffCreated, EstimateTakeoffAction.createLineItemSuccess].forEach((successAction) => {
+      it('should NOT dispatch the takeoffCommitSuccess action when the refactor flag is disabled', () => {
+        const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+        stateService.featureDevRefactorTakeoff$ = of(false);
+        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+        const emits = [];
+        effect.takeoffSuccess$.subscribe((action) => emits.push(action));
+
+        actions$.next(successAction);
+
+        expect(emits.length).toEqual(0);
+      });
+    });
   });
 
   describe('takeoffError$', () => {
@@ -218,6 +232,20 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         actions$.next(errorAction);
 
         expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffCommitFailure()));
+      });
+    });
+
+    [TakeoffOrchestratorAction.takeoffError, EstimateTakeoffAction.estimateTakeoffError].forEach((errorAction) => {
+      it('should NOT dispatch the takeoffCommitFailure action when the refactor flag is disabled', () => {
+        const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+        stateService.featureDevRefactorTakeoff$ = of(false);
+        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+        const emits = [];
+        effect.takeoffError$.subscribe((action) => emits.push(action));
+
+        actions$.next(errorAction);
+
+        expect(emits.length).toEqual(0);
       });
     });
   });
