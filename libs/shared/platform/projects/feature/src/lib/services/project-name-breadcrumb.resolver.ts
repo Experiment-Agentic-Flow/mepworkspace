@@ -19,19 +19,17 @@ export class ProjectNameBreadcrumbResolver implements Resolve<BreadcrumbData[]> 
   };
 
   resolve() {
-    let projectBreadCrumb: BreadcrumbData, projectNameBreadCrumb: BreadcrumbData;
-
     const result$ = combineLatest([
       this.projectsTranslated$,
       this.projectFacade.selectedProject$
     ]).pipe(
       map(([projectTranslated, selectedProject]) => {
-        projectBreadCrumb = {
+        let projectBreadCrumb: BreadcrumbData = {
           path: '/projects',
           name: projectTranslated,
         };
 
-        projectNameBreadCrumb = {
+        let projectNameBreadCrumb: BreadcrumbData = {
           name: selectedProject.name,
           path: `${selectedProject.id}/estimates`,
         };
