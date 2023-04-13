@@ -161,15 +161,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
     {
       int[] xyCoords1 = { xy500CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord, xy1200CanvasCoordinates.xCoord, xy550CanvasCoordinates.yCoord, };
       int[] xyCoords2 = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings");
-      _settingsStyleHelper.CreateNewStyleWithParameters();
-      _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings");
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords1);
       _graphicalTakeoffWorkspaceHelper.CreateCalibratedWorkspaceWithParameters(xyCoords2, "50");

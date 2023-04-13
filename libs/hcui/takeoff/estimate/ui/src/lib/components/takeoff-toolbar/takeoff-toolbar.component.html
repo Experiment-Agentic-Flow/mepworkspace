@@ -23,7 +23,7 @@
         id="favoritesTakeoff"
         class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button"
         [class.disabled]="isAddTakeoffDisabled"
-        [class.active]="activeToolbarItem == toolbarOptions.Favorites"
+        [class.active]="activeToolbarItem === toolbarOptions.Favorites"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.Favorites)"
       >
         <i class="ticons ticons-star_border toolbar-icon"></i>
@@ -36,7 +36,7 @@
         id="hvacTakeoff"
         class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button"
         [class.disabled]="isAddTakeoffDisabled"
-        [class.active]="activeToolbarItem == toolbarOptions.HVAC"
+        [class.active]="activeToolbarItem === toolbarOptions.HVAC"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.HVAC)"
       >
         <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/ductwork.svg"></svg-icon>
@@ -49,7 +49,7 @@
         id="assembliesTakeoff"
         class="btn btn-light trimble-icon-anchor toolbar-icon toolbar-button"
         [class.disabled]="isAddTakeoffDisabled"
-        [class.active]="activeToolbarItem == toolbarOptions.Assemblies"
+        [class.active]="activeToolbarItem === toolbarOptions.Assemblies"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.Assemblies)"
       >
         <i class="ticons ticons-3D_group toolbar-icon"></i>
@@ -62,7 +62,7 @@
         id="estimateTakeoffSearch"
         class="btn btn-light trimble-icon-anchor toolbar-button"
         [class.disabled]="isAddTakeoffDisabled"
-        [class.active]="activeToolbarItem == toolbarOptions.Search"
+        [class.active]="activeToolbarItem === toolbarOptions.Search"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.Search)"
       >
         <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/icon-library.svg"></svg-icon>
@@ -75,7 +75,7 @@
         id="estimateTakeoffCustomItem"
         class="btn btn-light trimble-icon-anchor toolbar-button"
         [class.disabled]="isAddTakeoffDisabled"
-        [class.active]="activeToolbarItem == toolbarOptions.CustomItem"
+        [class.active]="activeToolbarItem === toolbarOptions.CustomItem"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.CustomItem)"
       >
         <i class="ticons ticons-add toolbar-icon"></i>
@@ -88,7 +88,7 @@
         id="estimateTakeoffAuditTrail"
         class="btn btn-light trimble-icon-anchor toolbar-button"
         [class.disabled]="isAddTakeoffDisabled"
-        [class.active]="activeToolbarItem == toolbarOptions.AuditTrail"
+        [class.active]="activeToolbarItem === toolbarOptions.AuditTrail"
         (click)="onTakeoffToolbarItemClick(toolbarOptions.AuditTrail)"
       >
         <i class="ticons ticons-history toolbar-icon"></i>

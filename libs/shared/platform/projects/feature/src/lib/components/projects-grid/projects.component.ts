@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultCreateToolbarItem,
@@ -50,7 +50,7 @@ export class ProjectsComponent implements OnInit {
     private projectsGridConfig: ProjectsGridConfig,
     private projectsFacade: ProjectsFacade,
     private stateService: StateService,
-    private confirmationDialog: ConfirmationDialog
+    private dialogService: MepDialogService
   ) {
     this.stateService.userId$.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => {
       this.currentUserId = userId;
@@ -190,7 +190,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   deleteProject(project: ProjectModel) {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    const deleteDialog = this.dialogService.deleteConfirmation();
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {

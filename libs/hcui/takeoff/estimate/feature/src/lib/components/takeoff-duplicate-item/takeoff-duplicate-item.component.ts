@@ -20,7 +20,6 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   @Input() isOpen = false;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Input() duplicateItem: EstimateLineItem;
-  @Input() topPosition: string;
   @Input() isDrawingSelectionEnabled = false;
   @Output() duplicationSuccess = new EventEmitter();
 

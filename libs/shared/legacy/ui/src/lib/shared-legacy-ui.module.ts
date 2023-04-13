@@ -9,7 +9,6 @@ import { CountrySelectComponent } from './components/country-select/country-sele
 import { AddressComponent } from './components/inputs/address/address.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { ClearButtonDirective } from './components/directives/clear-button.directive';
-import { CustomDialogComponent } from './components/custom-dialog/custom-dialog.component';
 import { DialogModule } from '@ngneat/dialog';
 import { UniqueItemNameDirective } from './components/directives/unique-item-name.directive';
 import { EmailInputComponent } from './components/email-input/email-input.component';
@@ -33,7 +32,6 @@ import { EmailInputComponent } from './components/email-input/email-input.compon
     CountrySelectComponent,
     ClearButtonDirective,
     AddressComponent,
-    CustomDialogComponent,
     UniqueItemNameDirective,
     EmailInputComponent,
   ],
@@ -42,7 +40,6 @@ import { EmailInputComponent } from './components/email-input/email-input.compon
     CountrySelectComponent,
     ClearButtonDirective,
     AddressComponent,
-    CustomDialogComponent,
     UniqueItemNameDirective,
     EmailInputComponent,
   ],

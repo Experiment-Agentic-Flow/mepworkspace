@@ -26,7 +26,7 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
             (change)="updateMappedToColumn()"
             >
             <ng-template ng-footer-tmp>
-              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen(cell.rowIndex)">
+              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen(cell)">
                 <i class="ticons ticons-add small-icon"></i>
                 <span>{{t('addNewHeaderMap')}}</span>
               </button>
@@ -47,10 +47,10 @@ export class MappedToCellTemplateComponent {
     this.mappedTo = mappedToMock;
   }
 
-  public onAddNewPropertyDialogOpen(idx) {
+  public onAddNewPropertyDialogOpen(cell) {
     let newPropertyDialog = {
-      selectedIndex: idx,
-      flag: true
+      flag: true,
+      jobConfigData: cell.data,
     }
     this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
     // Manually closing ng-select dropdown on button click inside dropdown

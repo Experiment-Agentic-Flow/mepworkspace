@@ -1,16 +1,13 @@
 import { Action } from '@ngrx/store';
 import * as LibraryTakeoffAction from './library-takeoff.actions';
-import { libraryTakeoffReducer, LibraryTakeoffState } from './library-takeoff.reducer';
+import { initialState, libraryTakeoffReducer, LibraryTakeoffState } from './library-takeoff.reducer';
+import cloneDeep from 'lodash/cloneDeep';
 
 describe('LibraryTakeoffReducer', () => {
   let state: LibraryTakeoffState;
 
   beforeEach(() => {
-    state = {
-      material: undefined,
-      itemSize: undefined,
-      availableSizes: [],
-    };
+    state = cloneDeep(initialState);
   });
 
   describe('unknown action', () => {
@@ -20,6 +17,15 @@ describe('LibraryTakeoffReducer', () => {
       const result = libraryTakeoffReducer(state, action);
 
       expect(result).toBe(state);
+    });
+  });
+
+  describe('contentSelected', () => {
+    it('should set the catalog the content originates from', () => {
+      const contentCatalog = 'catalog';
+      const result = libraryTakeoffReducer(state, LibraryTakeoffAction.contentSelected({ catalog: contentCatalog, itemId: '' }));
+
+      expect(result.contentCatalog).toEqual(contentCatalog);
     });
   });
 

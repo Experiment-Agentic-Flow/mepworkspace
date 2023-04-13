@@ -1,4 +1,3 @@
-import { fabric } from 'fabric';
 import { Injectable } from '@angular/core';
 
 @Injectable({
@@ -9,10 +8,11 @@ export default class AnnotationOutlineBuilder {
    * @param {{x:number,y:number,width:number}[]} objects
    * @param {fabric.Canvas} canvas
    */
-  build(objects: [{ x: number; y: number; width: number }], canvas: fabric.Canvas) {
+  build(objects: [{ x: number; y: number; width: number }], canvas: fabric.Canvas): fabric.AnnotationOutline {
     if (!Array.isArray(objects) || objects.length < 2 || !canvas) {
       return null;
     }
+
     const points = this.buildOutlinePoints(objects);
 
     const outline = new fabric.AnnotationOutline();
@@ -20,6 +20,27 @@ export default class AnnotationOutlineBuilder {
 
     canvas.add(outline);
     canvas.requestRenderAll();
+    return outline;
+  }
+
+  buildOutlineForAnnotation(annotation: fabric.Object, canvas: fabric.Canvas): fabric.AnnotationOutline {
+    if (!canvas) {
+      return null;
+    }
+
+    const aCoords = annotation?.calcACoords();
+
+    if (!aCoords) {
+      return null;
+    }
+
+    const points = [aCoords.tl, aCoords.tr, aCoords.br, aCoords.bl];
+    const outline = new fabric.AnnotationOutline();
+    outline.initialize(points);
+
+    canvas.add(outline);
+    canvas.requestRenderAll();
+
     return outline;
   }
 

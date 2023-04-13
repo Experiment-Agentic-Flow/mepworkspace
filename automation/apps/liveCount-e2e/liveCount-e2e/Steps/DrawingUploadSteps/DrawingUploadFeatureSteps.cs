@@ -48,10 +48,10 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     }
 
     [When(@"the estimator uploads a (.*)")]
-    public void WhenTheEstimatorUploadsA(string drawing)
+    public void WhenTheEstimatorUploadsA(string drawingFileName, FileExtension extensionFile)
     {
-      _drawingsHelper.UploadAnyPdfDrawing(drawing);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded(drawing);
+      _drawingsHelper.UploadAnyDrawing(drawingFileName, extensionFile);
+      _drawingsHelper.WaitForAllDrawingsToBeUploaded(drawingFileName);
     }
 
     [Then(@"the named (.*) populates the drawings list")]

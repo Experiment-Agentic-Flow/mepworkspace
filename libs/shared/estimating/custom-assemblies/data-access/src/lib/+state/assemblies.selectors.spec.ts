@@ -3,9 +3,10 @@ import {
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
+  SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssembliesPartialState, initialState } from './assemblies.reducer';
+import { AssembliesPartialState, ASSEMBLIES_FEATURE_KEY, initialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
 
 describe('Assemblies Selectors', () => {
@@ -91,8 +92,14 @@ describe('Assemblies Selectors', () => {
   });
 
   it("getSelectedFolder should return the 'selectedFolder'", () => {
-    const expectedItem = { id: '123456', path: 'Folder1' } as AssemblyFolder;
-    storeState.assemblies.selectedFolder = expectedItem;
+    const expectedItem = { id: '1234', path: 'Folder1' } as AssemblyFolder;
+    storeState.assemblies.folders = [
+      { id: '1234', path: 'Folder1' },
+      { id: '12345', path: 'Folder2' },
+      { id: '75321', path: 'Folder3' },
+    ] as AssemblyFolder[];
+    storeState.assemblies.selectedRootFolderId = '123';
+    storeState.assemblies.selectedFolders = { '123': '1234', '2587': '75321' } as { [key: string]: string };
 
     const result = assembliesQuery.getSelectedFolder(storeState);
 
@@ -226,5 +233,59 @@ describe('Assemblies Selectors', () => {
     const result = assembliesQuery.getSelectedRootFolderId(storeState);
 
     expect(result).toEqual(expectedItem);
+  });
+
+  describe('getSplitterConfigurations', () => {
+    it('should get splitter configuration for Assemblies', () => {
+      const expected: SplitterConfig = {
+        name: 'Assemblies',
+        columns: [
+          {
+            size: 25,
+            minSize: 25,
+            rows: [],
+          },
+          {
+            size: 75,
+            minSize: 25,
+            rows: [],
+          },
+        ],
+      };
+
+      storeState[ASSEMBLIES_FEATURE_KEY].splitterConfigurations = [expected];
+      const result = assembliesQuery.getSplitterConfigurationForAssemblies(storeState);
+
+      expect(result).toEqual(expected);
+    });
+
+    it('should get splitter configuration for AssemblyBuilder', () => {
+      const expected: SplitterConfig = {
+        name: 'AssemblyBuilder',
+        columns: [
+          {
+            size: 25,
+            minSize: 25,
+            rows: [],
+          },
+          {
+            size: 75,
+            minSize: 25,
+            rows: [
+              {
+                size: 50,
+                minSize: 25,
+              },
+              { size: 50, minSize: 25 },
+            ],
+          },
+        ],
+      };
+
+      storeState[ASSEMBLIES_FEATURE_KEY].splitterConfigurations = [expected];
+      const result = assembliesQuery.getSplitterConfigurationForAssemblyBuilder(storeState);
+
+      expect(result).toEqual(expected);
+    });
   });
 });

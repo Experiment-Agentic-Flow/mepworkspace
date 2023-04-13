@@ -1,0 +1,69 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.add-new-property {
+  &-body {
+    label {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 12px;
+      line-height: 15px;
+      letter-spacing: 0.005em;
+      color: $col_gray_8;
+    }
+    .dx-field-value {
+      width: 100%;
+    }
+    .header-name {
+      margin-top: 10px;
+    }
+  }
+  &-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    .submit-btn {
+      margin-left: 10px;
+      height: 35px;
+    }
+    .cancel-btn {
+      height: 35px;
+      width: 87px;
+    }
+  }
+}
+
+::ng-deep .property-group-select.ng-dropdown-panel:not(.ignore-overrides) {
+  margin-top: 4px;
+  border-radius: 0px;
+  box-shadow: 0px 0px 3px rgba(54, 53, 69, 0.4);
+  z-index: 101000 !important;
+
+  & .ng-option {
+    white-space: normal;
+
+    &.ng-option-selected {
+      background-color: $col_white;
+      color: $col_blue_dark;
+      font-weight: bold;
+
+      &::before {
+        font-family: trimble-icons !important;
+        content: '\f177'; /* ticons-check */
+        position: absolute;
+        right: 8px;
+        font-weight: bold;
+      }
+    }
+
+    &.ng-option-marked:not(.ng-option-selected) {
+      background-color: $col_blue_pale_2;
+      font-weight: 600;
+    }
+  }
+}
+
+::ng-deep .ng-select-container {
+  height: 36px !important;
+  border-radius: 4px !important;
+}

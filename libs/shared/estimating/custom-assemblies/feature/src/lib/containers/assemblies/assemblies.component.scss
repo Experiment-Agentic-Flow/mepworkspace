@@ -6,3 +6,19 @@
 .horizontal-splitter-container {
   height: calc(100% - 40px);
 }
+
+:host ::ng-deep .action-icon {
+  &:focus:not(:active):not(.active),
+  &.focus:not(:active):not(.active) {
+    border: 0!important;
+  }
+  &:hover {
+    background-color: $col_neutral_gray_0 !important;
+  }
+}
+
+:host ::ng-deep #assembliesGrid .action-icon.t-input-icon {
+  &:focus {
+    background-color: $col_neutral_white;
+  }
+}

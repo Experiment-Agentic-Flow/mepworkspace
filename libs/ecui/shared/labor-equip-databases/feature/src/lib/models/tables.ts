@@ -122,11 +122,12 @@ export class LabEqDbTableDefinition {
     moreMenuItem.isSvgIcon = false;
     this.moreMenuItems.push(moreMenuItem);
 
-    moreMenuItem = new DropdownItem(this.translation.translate("duplicate"));
-    moreMenuItem.key = MoreKeys.Duplicate;
-    moreMenuItem.icon = "content_copy";
-    moreMenuItem.isSvgIcon = false;
-    this.moreMenuItems.push(moreMenuItem);
+    // MEPTW-4614
+    // moreMenuItem = new DropdownItem(this.translation.translate("duplicate"));
+    // moreMenuItem.key = MoreKeys.Duplicate;
+    // moreMenuItem.icon = "content_copy";
+    // moreMenuItem.isSvgIcon = false;
+    // this.moreMenuItems.push(moreMenuItem);
 
     if (this.tableType != TableType.trades) {
       moreMenuItem = new DropdownItem(this.translation.translate("edit"));

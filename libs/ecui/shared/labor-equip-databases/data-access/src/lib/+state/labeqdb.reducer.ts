@@ -58,6 +58,7 @@ export interface LabEqDbsState {
   createdRateTable?: LabEqRateTableDto;
   createdRateTableId?: string | number;
   updatedRateTable?: LabEqRateTableDto;
+  updatedRateTableColumnFields?: LabEqRateTableDto;
   updatedRateTableError?: { LabEqRateTable: LabEqRateTableDto, error: string };
   deletedRateTableId?: string;
 
@@ -129,6 +130,7 @@ export const initialLabEqDbState: LabEqDbsState = {
   createdRateTable: undefined,
   createdRateTableId: undefined,
   updatedRateTable: undefined,
+  updatedRateTableColumnFields: undefined,
   updatedRateTableError: undefined,
   deletedRateTableId: undefined,
 
@@ -318,12 +320,14 @@ const labEqDbReducer = createReducer(
   on(LabEqActions.LoadRateTables, (state: LabEqDbsState, action) => ({
     ...state,
     rateTablesLoaded: false,
+    updatedRateTableColumnFields: undefined
   })),
 
   on(LabEqActions.RateTablesLoaded, (state: LabEqDbsState, action) => ({
     ...state,
     rateTablesList: action.payload,
     rateTablesLoaded: true,
+    updatedRateTableColumnFields: undefined
   })),
 
   on(LabEqActions.RateTablesLoadError, (state: LabEqDbsState, action) => ({
@@ -357,7 +361,8 @@ const labEqDbReducer = createReducer(
     const updatedList = state.rateTablesList.filter((d) => d.id !== action.payload.id);
     return {
       ...state,
-      rateTablesList: [...updatedList, action.payload]
+      rateTablesList: [...updatedList, action.payload],
+      updatedRateTableColumnFields: action.payload
     };
   }),
 
@@ -366,7 +371,8 @@ const labEqDbReducer = createReducer(
     return {
       ...state,
       rateTableMembersLoaded: false,
-      updatedRateTable: undefined
+      updatedRateTable: undefined,
+      updatedRateTableColumnFields: undefined
     };
   }),
 

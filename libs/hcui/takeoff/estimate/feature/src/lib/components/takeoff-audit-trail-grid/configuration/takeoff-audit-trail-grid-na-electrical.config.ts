@@ -40,6 +40,7 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
+      this.columnDefinitions.manufacturer,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantityCountLength,

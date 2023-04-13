@@ -1,16 +1,23 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemCatalogNumberComponent } from './components/item-catalog-number/item-catalog-number.component';
 import { ItemDescriptionComponent } from './components/item-description/item-description.component';
-import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { ItemSizeComponent } from './components/item-size/item-size.component';
-import { FormsModule } from '@angular/forms';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
-  imports: [FormsModule, CommonModule, TranslocoModule, TranslocoLocaleModule.forRoot(), NgSelectModule],
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    CommonModule,
+    TranslocoModule,
+    TranslocoLocaleModule.forRoot(),
+    NgSelectModule,
+  ],
   declarations: [ItemDescriptionComponent, ItemCatalogNumberComponent, ItemSizeComponent],
   providers: [
     {

@@ -14,7 +14,6 @@ export class DrawingsDataAccessStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   currentUserId$ = this.mepAuthenticateFacade.userId$;
   sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
-  isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
   isNoDrawingRequired$ = of(true);
   validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;
 
@@ -27,7 +26,7 @@ export class DrawingsDataAccessStateService extends StateService {
     super();
     // Using location href because data access state service will be invoked before the router renders
     let estimateId = location.href.split('=')[1];
-    this.selectedEstimateId$ = of(estimateId);
+    this.selectedEstimateId$ = estimateId ? of(estimateId) : this.estimatesFacade.selectedEstimateId$;
   }
 
   loadAnnotationsForDrawing(drawingId: string): Observable<Object> {

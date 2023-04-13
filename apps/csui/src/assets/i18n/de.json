@@ -23,9 +23,10 @@
     "userSettings": "[User Settings]"
   },
   "leftNavigation": {
-    "projects": "Projekte",
-    "myOrders": "Meine Bestellungen",
-    "mySuppliers": "Meine Lieferanten"
+    "companyHVAC": "Company HVAC",
+    "materials": "Materials",
+    "standards": "Standards",
+    "projects": "Projekte"
   },
   "yesDelete": "Ja, löschen",
   "permanentlyDeleteItem": "Artikel endgültig löschen?",

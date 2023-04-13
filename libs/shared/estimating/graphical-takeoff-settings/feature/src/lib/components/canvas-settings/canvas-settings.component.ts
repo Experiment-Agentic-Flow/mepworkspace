@@ -16,8 +16,6 @@ export class CanvasSettingsComponent implements OnChanges {
 
   canvasSettingsForm: FormGroup;
   enableAddersElevationFeature$: Observable<boolean>;
-  enableShowOnDrawingFeature$: Observable<boolean>;
-  enableSelectionOutlineFeature$: Observable<boolean>;
   isShowOutline = true;
 
   presetColors = [
@@ -45,8 +43,6 @@ export class CanvasSettingsComponent implements OnChanges {
 
   constructor(public formBuilder: FormBuilder, private stateService: StateService) {
     this.enableAddersElevationFeature$ = this.stateService.enableAddersElevationFeature$;
-    this.enableShowOnDrawingFeature$ = this.stateService.enableShowOnDrawingFeature$;
-    this.enableSelectionOutlineFeature$ = this.stateService.enableSelectionOutlineFeature$;
   }
 
   ngOnChanges(changes: SimpleChanges) {

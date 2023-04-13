@@ -30,7 +30,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
   @Input() gridStoreKey = 'custom-item-grid';
-  @Input() panelHeight;
   @Input() showAutomaticFittings = false;
   @Input() isQuantityReadOnly: boolean;
   @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
@@ -74,16 +73,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.stateService.selectedDrawing$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
-    this.stateService.featureDevBreadcrumbs$
-      .pipe(
-        take(1),
-        filter((featureDevBreadcrumbs) => featureDevBreadcrumbs)
-      )
-      .subscribe(() => {
-        if (!this.panelHeight) {
-          this.panelHeight = 'calc(100vh - 119px)';
-        }
-      });
   }
 
   onCreateCustomItemClicked() {

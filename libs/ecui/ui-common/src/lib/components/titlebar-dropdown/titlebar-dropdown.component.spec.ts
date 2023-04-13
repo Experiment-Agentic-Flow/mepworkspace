@@ -109,7 +109,11 @@ describe(TitleBarDropdownComponent.name, () => {
   it('navToEst', () => {
     component.selectedItem = new Estimate('1', 'est');
     expect(component.navigateToItem('1')).toBeUndefined();
+    const dropdownList = document.createElement('ul');
+    dropdownList.classList.add('show');
+    const dropdownSpy = spyOn(document, 'getElementById').withArgs(component.id + 'List').and.returnValue(dropdownList as any);
     component.navigateToItem('2');
+    expect(dropdownSpy).toHaveBeenCalled();
   });
 
   it('toggle Header Dropdown', () => {

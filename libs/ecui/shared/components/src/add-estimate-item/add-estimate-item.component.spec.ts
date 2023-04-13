@@ -53,8 +53,7 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { UserAppDataViewModel, UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '../models/user-app-data-model';
 import { ChangeType } from '@hcworkspace/ecui/utils-common';
-import { ComponentCreatorService } from "libs/shared/content-search/feature/src/lib/services/component-creator.service";
-import { WbsHierarchyNotifier, WbsItemNotifier } from '@hcworkspace/ecui/ui-common';
+import { WbsHierarchyNotifier, WbsItemNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 import { EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
 import { Guid } from 'guid-typescript';
 import { StateService } from '../application-services/state.service';
@@ -941,7 +940,7 @@ describe('AddEstimateItemComponent', () => {
     component.attributes = [new WbsAttribute(new WbsHierarchy())];
 
     const notifier = TestBed.inject(WbsItemNotifier);
-    notifier.itemsUpdated.emit({ wbsTypeId: "xyz", changeType: ChangeType.Add });
+    notifier.itemsUpdated.emit({ wbsTypeId: "xyz", wbsItemId: "", changeType: ChangeType.Add });
 
     result = component.wbsItemChangeNotifiedUpdateWbsItems("xyz", ChangeType.Add, []);
     expect(result).toBe(false);
@@ -1874,7 +1873,7 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it("should write AppData Settings", () => {
-    let comp = new AddEstimateItemComponent(null, null, null, null, null, undefined, undefined, null, null, undefined, null, null);
+    let comp = new AddEstimateItemComponent(null, null, null, null, null, undefined, undefined, undefined, null, null, undefined, null, null);
     component.loadAppDataSettings({} as UserDataModelValue);
     component.writeAppDataSettings();
     expect(component.selectedCostLibraryId).toBeFalsy();

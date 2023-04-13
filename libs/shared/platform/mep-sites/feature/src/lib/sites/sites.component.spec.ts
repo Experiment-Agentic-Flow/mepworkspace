@@ -1,4 +1,4 @@
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { waitForAsync, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SitesFacade } from '@hcworkspace/shared-platform-mep-sites-data-access';
@@ -7,7 +7,7 @@ import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common'
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-import { EMPTY, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { SitesComponent } from './sites.component';
 import { RouterTestingModule } from '@angular/router/testing';
 
@@ -93,32 +93,30 @@ describe('SitesComponent', () => {
     langChanges$: of(),
   };
 
-  const confirmationDialogStub: ConfirmationDialog = <any>{
+  const dialogServiceStub: MepDialogService = <any>{
     deleteConfirmation() {
       return { afterClosed$: of(undefined) };
     },
-    quitCreateConfirmation() {
+    quitCreatingConfirmation() {
       return { afterClosed$: of(undefined) };
     },
-    quitEditConfirmation() {
+    quitEditingConfirmation() {
       return { afterClosed$: of(undefined) };
     },
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxDataGridModule, UiCommonTestDoublesModule, TranslocoTestingModule, RouterTestingModule],
-        declarations: [SitesComponent],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: SitesFacade, useValue: sitesFacadeStub },
-          { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxDataGridModule, UiCommonTestDoublesModule, TranslocoTestingModule, RouterTestingModule],
+      declarations: [SitesComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: SitesFacade, useValue: sitesFacadeStub },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
+      ],
+    }).compileComponents();
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SitesComponent);
@@ -130,18 +128,15 @@ describe('SitesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it(
-    'should load all sites',
-    waitForAsync(() => {
-      fixture.whenStable().then(() => {
-        let emits: Site[];
-        component.sites$.subscribe((data) => {
-          emits = data;
-        });
-        expect(emits).toEqual(sites);
+  it('should load all sites', waitForAsync(() => {
+    fixture.whenStable().then(() => {
+      let emits: Site[];
+      component.sites$.subscribe((data) => {
+        emits = data;
       });
-    })
-  );
+      expect(emits).toEqual(sites);
+    });
+  }));
 
   it('should reset sites panel when alter action succeed', () => {
     spyOnProperty(sitesFacadeStub, 'siteFormAlteredStatus$').and.returnValue(of(true));
@@ -382,11 +377,11 @@ describe('SitesComponent', () => {
     expect(component.isFormChanged).toEqual(testValue);
   });
 
-  it('quitDialog should call quitEditConfirmation when isEdit is true', () => {
+  it('quitDialog should call quitEditingConfirmation when isEdit is true', () => {
     component.isEdit = true;
-    const confirmationService = TestBed.inject(ConfirmationDialog);
-    const editConfirmationSpy = spyOn(confirmationService, 'quitEditConfirmation');
-    const createConfirmationSpy = spyOn(confirmationService, 'quitCreateConfirmation');
+    const dialogService = TestBed.inject(MepDialogService);
+    const editConfirmationSpy = spyOn(dialogService, 'quitEditingConfirmation');
+    const createConfirmationSpy = spyOn(dialogService, 'quitCreatingConfirmation');
     fixture.detectChanges();
 
     component.quitDialog();
@@ -395,12 +390,12 @@ describe('SitesComponent', () => {
     expect(createConfirmationSpy).toHaveBeenCalledTimes(0);
   });
 
-  it('quitDialog should call quitCreateConfirmation when isEdit is false', () => {
+  it('quitDialog should call quitCreatingConfirmation when isEdit is false', () => {
     component.isEdit = false;
 
-    const confirmationService = TestBed.inject(ConfirmationDialog);
-    const editConfirmationSpy = spyOn(confirmationService, 'quitEditConfirmation');
-    const createConfirmationSpy = spyOn(confirmationService, 'quitCreateConfirmation');
+    const dialogService = TestBed.inject(MepDialogService);
+    const editConfirmationSpy = spyOn(dialogService, 'quitEditingConfirmation');
+    const createConfirmationSpy = spyOn(dialogService, 'quitCreatingConfirmation');
     fixture.detectChanges();
 
     component.quitDialog();
@@ -429,20 +424,20 @@ describe('SitesComponent', () => {
     });
 
     using.cases([true], [false]).it(
-      'should return false when isFormChanged is true and confirmationDialog returns false',
+      'should return false when isFormChanged is true and dialog service returns false',
       fakeAsync((isEdit) => {
         const formChanged = {
           isChangedForm: true,
           isEdit: isEdit,
         };
-        const confirmationDialog = TestBed.inject(ConfirmationDialog);
+        const dialogService = TestBed.inject(MepDialogService);
         component.onSiteFormChanged(formChanged);
         fixture.detectChanges();
         let confirmSpy;
         if (isEdit) {
-          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({ afterClosed$: of(false) });
+          confirmSpy = spyOn(dialogService, 'quitEditingConfirmation').and.returnValue({ afterClosed$: of(false) });
         } else {
-          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(false) });
+          confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({ afterClosed$: of(false) });
         }
 
         const result$ = component.canDeactivate() as Observable<boolean>;
@@ -457,21 +452,21 @@ describe('SitesComponent', () => {
     );
 
     using.cases([true], [false]).it(
-      'should return true when isFormChanged is true and confirmationDialog returns true',
+      'should return true when isFormChanged is true and dialog service returns true',
       fakeAsync((isEdit) => {
         const formChanged = {
           isChangedForm: true,
           isEdit: isEdit,
         };
-        const confirmationDialog = TestBed.inject(ConfirmationDialog);
+        const dialogService = TestBed.inject(MepDialogService);
         component.onSiteFormChanged(formChanged);
         fixture.detectChanges();
 
         let confirmSpy;
         if (isEdit) {
-          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({ afterClosed$: of(true) });
+          confirmSpy = spyOn(dialogService, 'quitEditingConfirmation').and.returnValue({ afterClosed$: of(true) });
         } else {
-          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(true) });
+          confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({ afterClosed$: of(true) });
         }
 
         const result$ = component.canDeactivate() as Observable<boolean>;
@@ -486,21 +481,21 @@ describe('SitesComponent', () => {
     );
 
     using.cases([true], [false]).it(
-      'should call closePanel when isFormChanged is true and confirmationDialog returns true',
+      'should call closePanel when isFormChanged is true and dialog service returns true',
       fakeAsync((isEdit) => {
         const formChanged = {
           isChangedForm: true,
           isEdit: isEdit,
         };
-        const confirmationDialog = TestBed.inject(ConfirmationDialog);
+        const dialogService = TestBed.inject(MepDialogService);
         component.onSiteFormChanged(formChanged);
         fixture.detectChanges();
 
         let confirmSpy;
         if (isEdit) {
-          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({ afterClosed$: of(true) });
+          confirmSpy = spyOn(dialogService, 'quitEditingConfirmation').and.returnValue({ afterClosed$: of(true) });
         } else {
-          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(true) });
+          confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({ afterClosed$: of(true) });
         }
         spyOn(sitesFacadeStub, 'closePanel').and.callThrough();
 
@@ -513,21 +508,21 @@ describe('SitesComponent', () => {
     );
 
     using.cases([true], [false]).it(
-      'should not call closePanel when isFormChanged is true and confirmationDialog returns false',
+      'should not call closePanel when isFormChanged is true and dialog service returns false',
       fakeAsync((isEdit) => {
         const formChanged = {
           isChangedForm: true,
           isEdit: isEdit,
         };
-        const confirmationDialog = TestBed.inject(ConfirmationDialog);
+        const dialogService = TestBed.inject(MepDialogService);
         component.onSiteFormChanged(formChanged);
         fixture.detectChanges();
 
         let confirmSpy;
         if (isEdit) {
-          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({ afterClosed$: of(false) });
+          confirmSpy = spyOn(dialogService, 'quitEditingConfirmation').and.returnValue({ afterClosed$: of(false) });
         } else {
-          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(false) });
+          confirmSpy = spyOn(dialogService, 'quitCreatingConfirmation').and.returnValue({ afterClosed$: of(false) });
         }
 
         spyOn(sitesFacadeStub, 'closePanel').and.callThrough();

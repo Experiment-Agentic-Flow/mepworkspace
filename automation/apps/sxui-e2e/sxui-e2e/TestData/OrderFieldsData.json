@@ -2,8 +2,22 @@
   {
     "BOMName": "Create BOM",
     "BOMDescription": "This is a test BOM",
-    "SupplierName": "Trimble Dev Testing - Distributor 3",
+    "ManualSupplierName": "Trimble Dev Testing - Distributor 3",
+    "DigitalSupplierName": "Trimble Dev Testing - Distributor 4",
     "RequiredDate": "10/31/2026",
+    "ContactEmail": "kathi_oke@trimble.com",
+    "BillingAddress1": "567 Busy Street",
+    "BillingAddress2": "Apt. #234",
+    "BillingCity": "Westminster",
+    "BillingPostalCode": "80021"
+  },
+  {
+    "BOMName": "Edit BOM",
+    "BOMDescription": "This is a test BOM",
+    "ManualSupplierName": "Trimble Dev Testing - Distributor 3",
+    "DigitalSupplierName": "Trimble Dev Testing - Distributor 4",
+    "RequiredDate": "12/25/2028",
+    "ContactEmail": "kathi_oke@trimble.com",
     "BillingAddress1": "567 Busy Street",
     "BillingAddress2": "Apt. #234",
     "BillingCity": "Westminster",

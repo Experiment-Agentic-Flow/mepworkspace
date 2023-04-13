@@ -1,3 +1,4 @@
+import { filter } from 'rxjs/operators';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
@@ -118,18 +119,20 @@ describe('Hcui Estimates Selectors', () => {
     });
 
     describe('getHasEstimatesWithoutAProject()', () => {
-      it('should return false if all estimates have a project id', () => {
-        storeState.estimates.estimateList[0].projectId = 'Proj1';
+      it('should return an empty array if all estimates have a project id', () => {
         const result = hcuiEstimatesQuery.getHasEstimatesWithoutAProject(storeState);
 
-        expect(result).toBe(false);
+        expect(result).toEqual([]);
       });
 
-      it('should return true if any estimates dont have a project id', () => {
-        storeState.estimates.estimateList[0].projectId = '';
+      it('should return estimates without an project id', () => {
+        let expected = storeState.estimates.estimateList;
+        expected.forEach(element => {
+          element.projectId = ''
+        });
         const result = hcuiEstimatesQuery.getHasEstimatesWithoutAProject(storeState);
 
-        expect(result).toBe(true);
+        expect(result).toEqual(storeState.estimates.estimateList);
       });
     });
 

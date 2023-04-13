@@ -71,25 +71,6 @@ describe('CustomItemsOverviewComponent', () => {
   });
 
   describe('Takeoff create custom item', () => {
-    describe('Panel configuration', () => {
-      let fixture: ComponentFixture<CustomItemsOverviewComponent>;
-
-      beforeEach(() => {
-        fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-        fixture.componentInstance.isTakeoffCreateCustomItemSliderOpened = true;
-        fixture.detectChanges();
-      });
-
-      it('should set panel height and top position for create custom item slider so that it is displayed under the top navigation bar', () => {
-        const createCustomItemSlider = fixture.debugElement
-          .query(By.directive(TakeoffCreateCustomItemComponent))
-          .injector.get(TakeoffCreateCustomItemComponent);
-
-        expect(createCustomItemSlider.panelHeight).toEqual('calc(100% - 86px)');
-        expect(createCustomItemSlider.panelTopPosition).toEqual('39px');
-      });
-    });
-
     describe('onCreateCustomItem', () => {
       it('should show create custom item slider when clicking create button from custom items grid', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
@@ -272,25 +253,6 @@ describe('CustomItemsOverviewComponent', () => {
   });
 
   describe('Takeoff existing custom item', () => {
-    describe('Panel configuration', () => {
-      let fixture: ComponentFixture<CustomItemsOverviewComponent>;
-
-      beforeEach(() => {
-        fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-        fixture.componentInstance.isTakeoffItemSliderOpened = true;
-        fixture.detectChanges();
-      });
-
-      it('should set panel height and top position for takeoff custom item slider so that it is displayed under the top navigation bar', () => {
-        const takeoffAddItemComponent = fixture.debugElement
-          .query(By.directive(TakeoffAddItemComponent))
-          .injector.get(TakeoffAddItemComponent);
-
-        expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 86px)');
-        expect(takeoffAddItemComponent.panelTopPosition).toEqual('39px');
-      });
-    });
-
     describe('onTakeoffPanelComponentReady', () => {
       it('should emit an event when takeoff custom item component ready', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
@@ -744,29 +706,5 @@ describe('CustomItemsOverviewComponent', () => {
 
       expect(refreshCustomItemSpy).toHaveBeenCalled();
     });
-  });
-
-  it('should change panelHeight if featureDevBreadcrumbs is true and panelHeight is not already setted', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureDevBreadcrumbs$ = of(true);
-
-    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    component.panelHeight = undefined;
-    fixture.detectChanges();
-
-    expect(component.panelHeight).toEqual('calc(100vh - 119px)');
-  });
-
-  it('should NOT change panelHeight if featureDevBreadcrumbs is true and panelHeight is already setted', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureDevBreadcrumbs$ = of(true);
-
-    const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-    const component = fixture.componentInstance;
-    component.panelHeight = '100%';
-    fixture.detectChanges();
-
-    expect(component.panelHeight).toEqual('100%');
   });
 });
