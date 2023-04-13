@@ -1,9 +1,9 @@
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
+import * as WorkspaceAPI from 'trimble-connect-workspace-api';
 import { StateService } from '../../application-services/state.service';
 import { AttachmentsConfig } from '../../config/attachments.config';
-import { combineLatest, Subject } from 'rxjs';
-import * as WorkspaceAPI from 'trimble-connect-workspace-api';
 
 @Component({
   selector: 'mep-attachments',
@@ -45,7 +45,7 @@ export class AttachmentsComponent implements OnInit, OnDestroy {
 
         WorkspaceAPI.connect(
           currentIframe,
-          (event, args) => {
+          (_event: any, args: any): void => {
             this.messageController (args)
           },
           30000
@@ -61,7 +61,7 @@ export class AttachmentsComponent implements OnInit, OnDestroy {
     this.unsubscribe.next();
   }
 
-  messageController = (event) => {
+  messageController = (event: { data: { link: string | URL | undefined; }[]; action: string; }) => {
     if (event && event.data && event.action) {
       if (event.action === 'file.selected') {
         window.open(event.data[0].link, '_blank');

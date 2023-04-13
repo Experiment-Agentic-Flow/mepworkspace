@@ -1,0 +1,24 @@
+{
+  "name": "shared-estimating-attachments-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/attachments/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/attachments/feature/src/test.ts",
+        "tsConfig": "libs/shared/estimating/attachments/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/attachments/feature/karma.conf.js",
+        "polyfills": ["zone.js", "zone.js/testing"]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}
