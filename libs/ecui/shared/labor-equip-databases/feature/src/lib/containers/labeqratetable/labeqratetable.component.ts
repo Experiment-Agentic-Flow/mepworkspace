@@ -1427,7 +1427,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
 
     this.baseRateColumnRows.push(new BaseRateColumnRow(baseRate))
     this.viewState.columnsChanged(true);
-    //this.initializePanelRows(this.labEqRateTable);
     this.labEqDbsFacade.addBaseRate(this.labEqRateTable.id, baseRate);
   }
 
@@ -1457,7 +1456,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.userRateColumnRows.push(new UserRateColumnRow(userRate))
 
     this.viewState.columnsChanged(true);
-    //this.initializePanelRows(this.labEqRateTable);
 
     this.labEqDbsFacade.addUserRate(this.labEqRateTable.id, userRate);
   }

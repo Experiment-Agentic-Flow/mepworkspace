@@ -29,7 +29,7 @@ export class OrderDetailsComponent implements OnInit {
 
   @Input() syncOrderEnabled: boolean;
   @Output() detailsChanged = new EventEmitter();
-  @Output() validationChanged = new EventEmitter<{ isFormValid: boolean }>();
+  @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
   @Output() syncOrderValidationChnaged = new EventEmitter<boolean>();
   @Output() deleteOrder = new EventEmitter();
 
@@ -322,7 +322,7 @@ export class OrderDetailsComponent implements OnInit {
       });
 
     this.orderForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
-      this.validationChanged.emit({ isFormValid: this.orderForm.valid });
+      this.validationChanged.emit({ isValid: this.orderForm.valid && this.areOrderDeliveryFormsValid });
     });
   }
 
