@@ -118,16 +118,16 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.mepGrid.dxGrid.instance.endUpdate();
       });
 
-      combineLatest([this.ordersFacade.order$])
-      .pipe(
-        filter(([order]) => !!order),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(([order]) => {
-        if(order.erpSync.status !== undefined){
-          this.initializeERPStatus(order);
-        }
-      });
+    combineLatest([this.ordersFacade.order$])
+    .pipe(
+      filter(([order]) => !!order),
+      takeUntil(this.unsubscribe$)
+    )
+    .subscribe(([order]) => {
+      if(order.erpSync.status !== undefined){
+        this.initializeERPStatus(order);
+      }
+    });
   }
 
   ngOnChanges(): void {
