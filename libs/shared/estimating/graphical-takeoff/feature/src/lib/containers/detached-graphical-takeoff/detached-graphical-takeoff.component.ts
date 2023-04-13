@@ -74,12 +74,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   startSubscriptions() {
-    this.stateService.enableDetachedWindowSelect$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((enableDetachedWindowSelect) => {
-        this.displayCanvasToolbar = enableDetachedWindowSelect;
-      });
-
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.selectedEstimateId = estimateId;
     });

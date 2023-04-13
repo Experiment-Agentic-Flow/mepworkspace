@@ -80,6 +80,7 @@ describe('PriceRequestListGridComponent', () => {
     };
 
     it(`should redirect to price request detail page: `, () => {
+      const transloco = TestBed.inject(TranslocoService);
       const fixture = TestBed.createComponent(PriceRequestListGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -88,10 +89,12 @@ describe('PriceRequestListGridComponent', () => {
       component.onCellClick(idColumn);
       const breadCrumbs = [
         {
-          name: 'job Analysis',
+          id:"jobAnalysisLink",
+          name: transloco?.translate(`jobAnalysis.jobAnalysisListGrid.jobAnalysis`),
           path: '/jobAnalysis',
         },
         {
+          id:"jobAnalysisId",
           name: idColumn.data.id,
           path: '',
         },

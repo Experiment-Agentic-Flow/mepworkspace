@@ -1,5 +1,5 @@
 <div *transloco="let t; read: translationBaseSelector">
-  
+
   <div class="job-configuration-breadcrumbs" *ngIf="breadcrumbList?.length">
     <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
   </div>
@@ -43,7 +43,7 @@
           [showBorders]="false"
           [showRowLines]="false"
           [showColumnLines]="false"
-          [columnWidth]="200"
+          [columnMinWidth]="200"
           [hoverStateEnabled]="true">
 
           <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>

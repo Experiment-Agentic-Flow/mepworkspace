@@ -21,6 +21,9 @@ import {
   DownloadDrawingWithAnnotations,
   DownloadDrawingWithAnnotationsError,
   DownloadDrawingWithAnnotationsSuccess,
+  DownloadMultipleDrawingOverlays,
+  DownloadMultipleDrawingOverlaysError,
+  DownloadMultipleDrawingOverlaysSuccess,
   DrawingScalesLoaded,
   DrawingsLoaded,
   EditDrawingName,
@@ -1542,6 +1545,42 @@ describe('Drawings Reducer', () => {
   describe('DownloadDrawingOverlayError', () => {
     it('should set isDownloadDrawingOverlayInProgress to false ', () => {
       const action = new DownloadDrawingOverlayError(null);
+      const state: DrawingsState = <DrawingsState>{
+        isDownloadDrawingOverlayInProgress: true
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDownloadDrawingOverlayInProgress).toBe(false);
+    });
+  });
+
+  describe('DownloadMultipleDrawingOverlays', () => {
+    it('should set isDownloadDrawingOverlayInProgress to true ', () => {
+      const action = new DownloadMultipleDrawingOverlays(null);
+      const state: DrawingsState = <DrawingsState>{
+        isDownloadDrawingOverlayInProgress: false
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDownloadDrawingOverlayInProgress).toBe(true);
+    });
+  });
+
+  describe('DownloadMultipleDrawingOverlaysSuccess', () => {
+    it('should set isDownloadDrawingOverlayInProgress to false ', () => {
+      const action = new DownloadMultipleDrawingOverlaysSuccess();
+      const state: DrawingsState = <DrawingsState>{
+        isDownloadDrawingOverlayInProgress: true
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDownloadDrawingOverlayInProgress).toBe(false);
+    });
+  });
+
+  describe('DownloadMultipleDrawingOverlaysError', () => {
+    it('should set isDownloadDrawingOverlayInProgress to false ', () => {
+      const action = new DownloadMultipleDrawingOverlaysError(null);
       const state: DrawingsState = <DrawingsState>{
         isDownloadDrawingOverlayInProgress: true
       };
