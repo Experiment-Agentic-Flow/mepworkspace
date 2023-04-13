@@ -124,7 +124,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([order]) => {
-        this.initializeERPStatus(order);
+        if(order.erpSync.status !== undefined){
+          this.initializeERPStatus(order);
+        }
       });
   }
 
