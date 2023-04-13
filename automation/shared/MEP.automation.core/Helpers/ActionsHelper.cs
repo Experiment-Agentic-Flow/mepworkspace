@@ -282,6 +282,14 @@ namespace MEP.automation.core.Helpers
       }
     }
 
+    public void MoveScrollbar(By locator, int[] coords)
+    {
+      var _scrollbar = _waitHelper.WaitUntilElementIsClickable(locator);
+      _actions.Reset();
+      _actions.MoveToElement(_scrollbar, coords[0], coords[1]).ClickAndHold()
+        .MoveToElement(_scrollbar, coords[2], coords[3]).Release().Perform();
+    }
+
     public void MoveToElement(By locator, double maxWaitMs = Times.MINUTE)
     {
       var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
@@ -387,7 +395,7 @@ namespace MEP.automation.core.Helpers
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       return elementName.Selected;
-    }        
+    }
 
     //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
     //example: ActionsHelper.ReturnText(_byLinkExistingTakeoffAnnotationButton, index: 1);
