@@ -375,7 +375,6 @@ export class CanvasManager {
 
     ActiveCanvas.canvasLock = options.canvasLock;
     ActiveCanvas.detached = options.detached;
-    ActiveCanvas.detachedWindowSelect = options.detachedWindowSelect;
     ActiveCanvas.canvas.stateful = false;
     ActiveRun.valid = options.runValid;
 
@@ -767,12 +766,8 @@ export class CanvasManager {
       }
 
       if (ActiveCanvas.detached) {
-        if (ActiveCanvas.detachedWindowSelect) {
-          this.disableAllTakeoff();
-          this.temporaryLockByGroupType('linkedView', false);
-        } else {
-          Utilities.disableAll();
-        }
+        this.disableAllTakeoff();
+        this.temporaryLockByGroupType('linkedView', false);
       } else if (!this.activeCanvasService.takeoffEditingEnabled) {
         this.disableAllTakeoff();
       }
@@ -1020,10 +1015,6 @@ export class CanvasManager {
       Utilities.disableAll();
     } else {
       Utilities.enableAll();
-    }
-
-    if (ActiveCanvas.detached && !ActiveCanvas.detachedWindowSelect) {
-      ActiveMode.mode.name = MODES.pan;
     }
 
     Utilities.resetCursorForActiveMode();
@@ -2003,6 +1994,8 @@ export class CanvasManager {
     options.groupType = 'searchResults';
     options.ordinal = 0;
     options.version = ActiveCanvas.annotationVersion;
+    options.layer = results.layer;
+    options.layerId = results.layer?.id;
     const resultsToSave = [];
 
     for (const obj in matches) {

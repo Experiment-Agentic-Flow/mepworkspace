@@ -6,7 +6,6 @@ import {
   NewPropertyDialog,
   NewPropertyValueDialog,
   AddNewHeaderDialog,
-  ConfirmationDialog,
 } from '@hcworkspace/construction-content-portal/job-management/model';
 
 @Injectable()
@@ -20,7 +19,6 @@ export class JobManagementFacade {
   isAddNewHeaderDialogVisible$ = this.store.select(JobManagementSelectors.isAddNewHeaderDialogVisible);
   isAddNewPropertyDialogVisible$ = this.store.select(JobManagementSelectors.isAddNewPropertyDialogVisible);
   isAddNewPropertyValueDialogVisible$ = this.store.select(JobManagementSelectors.isAddNewPropertyValueDialogVisible);
-  isConfirmationDialogVisible$ = this.store.select(JobManagementSelectors.isConfirmationDialogVisible);
   constructor(private readonly store: Store) {}
 
   /**
@@ -33,5 +31,4 @@ export class JobManagementFacade {
   handleAddNewHeaderDialog = (AddNewHeaderDialog : AddNewHeaderDialog) => this.store.dispatch(JobManagementActions.handleAddNewHeaderDialog({AddNewHeaderDialog}));
   handleAddNewPropertyDialog = (NewPropertyDialog : NewPropertyDialog) => this.store.dispatch(JobManagementActions.handleAddNewPropertyDialog({NewPropertyDialog}));
   handleAddNewPropertyValueDialog = (NewPropertyValueDialog : NewPropertyValueDialog) => this.store.dispatch(JobManagementActions.handleAddNewPropertyValueDialog({NewPropertyValueDialog}));
-  handleConfirmationDialog = (ConfirmationDialog : ConfirmationDialog) => this.store.dispatch(JobManagementActions.handleConfirmationDialog({ConfirmationDialog}));
 }
