@@ -1,24 +1,23 @@
 import { Injectable } from '@angular/core';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as AutomaticFittingsAction from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { zip } from 'rxjs';
-import { filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../application-services/state.service';
 import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 import { generateLineItem, lineItemGenerated } from '../takeoff-orchestrator.actions';
+import { estimateLineItemMapper } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
@@ -43,11 +42,6 @@ export class GenerateLineItemOrchestratorEffects {
   generateEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(generateLineItem),
-
-      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
-      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
-      map(([action, _]) => action),
-
       switchMap((action) => {
         return zip(
           this.sharedTakeoffFacade.activeTakeoff$,
@@ -55,14 +49,11 @@ export class GenerateLineItemOrchestratorEffects {
           this.drawingFacade.selectedDrawing$,
           this.estimateFacade.selectedEstimateId$,
           this.wbsFacade.selectedNodesExtended$
-          // "active" nodes are not the same as "extended nodes", which is the WBS data that is required to save against the line,
-          // albeit with additional processing.
-          // We need to also expose "extended nodes" in the WBS state so we can select it as required.
         ).pipe(
           map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended]) => {
             const estimateLineItem: EstimateLineItem = {
               ...action.estimateLineItem,
-              ...this.mapToEstimateLineItem(activeTakeoff),
+              ...estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff),
               ...this.mapWbs(action.estimateLineItem, selectedNodesExtended),
               annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
               drawingId: drawing?.id,
@@ -72,7 +63,6 @@ export class GenerateLineItemOrchestratorEffects {
           })
         );
       }),
-      tap(() => console.log('ORCHESTRATOR: GENERATED ESTIMATE LINE ITEM'))
     )
   );
 
@@ -84,11 +74,6 @@ export class GenerateLineItemOrchestratorEffects {
   generateAutoFittingLineItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(lineItemGenerated),
-
-      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
-      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
-      map(([action, _]) => action),
-
       withLatestFrom(this.automaticFittingsFacade.isFittingGenerationEnabled$),
       filter(([_, isAutoFittingsEnabled]) => !!isAutoFittingsEnabled),
       map(([action]) => {
@@ -97,7 +82,6 @@ export class GenerateLineItemOrchestratorEffects {
         // This can then be handled to create the lines via saga flow.
         return AutomaticFittingsAction.getConnectorPoints({ estimateLineItem: action.estimateLineItem });
       }),
-      tap(() => console.log('ORCHESTRATOR: AUTO FITTINGS ENABLED... REQUESTING GENERATION OF AUTO FITTING LINES'))
     )
   );
 
@@ -109,16 +93,7 @@ export class GenerateLineItemOrchestratorEffects {
   createLineItemWithoutAnnotations$ = createEffect(() =>
     this.actions$.pipe(
       ofType(lineItemGenerated),
-
-      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
-      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
-      map(([action, _]) => action),
-
       filter((action) => !action.estimateLineItem.annotationGroupId),
-      // Want to bring responsbility to save takeoff into single location.
-      // Prefer to update the actual orchestrator to accept a request without annotations.
-      // For now we can from this effect call the existing createLineItem Action within the EstimateTakeoff lib.
-      tap(() => console.log('ORCHESTRATOR: NO ANNOTATIONS PRESENT... SAVING TAKEOFF WITHOUT ANNOTATIONS')),
       map((action) => EstimateTakeoffAction.createLineItem({ item: action.estimateLineItem }))
     )
   );
@@ -131,22 +106,16 @@ export class GenerateLineItemOrchestratorEffects {
   createLineItemWithAnnotations$ = createEffect(() =>
     this.actions$.pipe(
       ofType(lineItemGenerated),
-
-      withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
-      filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
-      map(([action, _]) => action),
-
       withLatestFrom(
         this.annotationsFacade.currentAnnotation$,
         this.automaticFittingsFacade.isFittingGenerationEnabled$
       ),
       filter(
-        ([action, annotations, isAutoFittingsEnabled]) => action.estimateLineItem.annotationGroupId && !isAutoFittingsEnabled
+        ([action, , isAutoFittingsEnabled]) => action.estimateLineItem.annotationGroupId && !isAutoFittingsEnabled
       ),
       map(([action, annotations]) =>
         TakeoffOrchestratorAction.saveTakeoff({ lineItems: [action.estimateLineItem], annotationGroup: annotations })
       ),
-      tap(() => console.log('ORCHESTRATOR: AUTO FITTINGS DISABLED... SAVING TAKEOFF WITH ANNOTATIONS'))
     )
   );
 
@@ -170,7 +139,6 @@ export class GenerateLineItemOrchestratorEffects {
           annotationGroup: annotations,
         })
       ),
-      tap(() => console.log('ORCHESTRATOR: AUTO FITTINGS LINES GENERATED... SAVING TAKEOFF WITH AUTO FITTING LINES'))
     )
   );
 
@@ -182,39 +150,11 @@ export class GenerateLineItemOrchestratorEffects {
   takeoffFinished$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorAction.takeoffCreated, EstimateTakeoffAction.createLineItemSuccess),
-
       withLatestFrom(this.stateService.featureDevRefactorTakeoff$),
       filter(([_, featureDevRefactorTakeoff]) => !!featureDevRefactorTakeoff),
-      map(([action, _]) => action),
-
       map(() => SharedTakeoffAction.takeoffFinished()),
-      tap(() => console.log('ORCHESTRATOR: TAKEOFF FINISHED'))
     )
   );
-
-  // To do: Make this into a utility function within orchestrator-util lib
-  private mapToEstimateLineItem(takeoff: ActiveTakeoff): Partial<EstimateLineItem> {
-    return {
-      catalog: takeoff.catalog as any,
-      catalogNumber: takeoff.catalogNumber,
-      discountMultiplier: 1,
-      isAssembly: false,
-      itemDescription: takeoff.description,
-      itemId: takeoff.itemId,
-      itemType: takeoff.itemType,
-      labor: 0, // not implemented yet
-      laborQuantity: 1, // not implemented yet
-      laborTotal: 0, // not implemented yet
-      manufacturer: takeoff.manufacturer,
-      measureType: takeoff.measureType,
-      netPrice: 1, // not implemented yet
-      origin: Origin.Manual,
-      priceQuantity: 1, // not implemented yet
-      priceTotal: 0, // not implemented yet
-      quantity: takeoff.measureType === ItemMeasureType.Count ? takeoff.count : takeoff.length,
-      unitPrice: 0, // not implemented yet
-    };
-  }
 
   private mapWbs(
     estimateLineItem: Partial<EstimateLineItem>,

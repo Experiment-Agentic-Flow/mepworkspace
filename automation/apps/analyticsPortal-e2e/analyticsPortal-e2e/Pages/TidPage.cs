@@ -7,6 +7,8 @@ using analyticsPortal_e2e.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Values;
 using System.Threading;
+using OpenQA.Selenium.Support.UI;
+using SeleniumExtras.WaitHelpers;
 
 namespace analyticsPortal_e2e.Pages
 {
@@ -29,6 +31,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byUserNameAutomation = By.CssSelector("div.visible-md.visible-lg input[name='username']");
     private By _byPasswordAutomation = By.CssSelector("div.visible-md.visible-lg input[name='password']");
     private By _bySubmitButtonAutomation = By.CssSelector("div.visible-md.visible-lg input[name='signInSubmitButton']");
+    private By _byLicensePortalLogo = By.CssSelector("div.identity-placeholder-image");
 
     // Elements on the page
     private IWebElement usernameLabel => WebDriver.FindElement(By.CssSelector("label[for='username']"));
@@ -46,6 +49,14 @@ namespace analyticsPortal_e2e.Pages
     public void EnterAutomationUser(string username) => ActionsHelper.SendKeys(_byUserNameAutomation, username);  // Username field for test-automation user-logins
     public void EnterAutomationPassword(string pwd) => ActionsHelper.SendKeys(_byPasswordAutomation, pwd);        // Password field for test-automation user-logins
     public void ClickAutomationSubmit() => ActionsHelper.Click(_bySubmitButtonAutomation);
+    public bool CheckForLicensePortalLogo() => ActionsHelper.IsElementDisplayed(_byLicensePortalLogo);
+    public bool LicensePortalLogoClickableWait()
+    {
+      var wait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromSeconds(60));
+      wait.Until(ExpectedConditions.ElementIsVisible(_byLicensePortalLogo));
+      return CheckForLicensePortalLogo();
+    }
+
 
   }
 }

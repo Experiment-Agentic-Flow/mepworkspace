@@ -1,21 +1,33 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-#measureType {
-  min-width: 126px;
-}
-
 :host ::ng-deep .measure-form-container {
   display: flex;
+
+  #measureType {
+    min-width: 126px;
+  }
 
   .measure-type-div {
     margin-top: 4px;
     margin-right: 4px;
   }
 
-  .count-length-div {
-    margin: 4px;
+  .with-type-selector-parent {
     width: 60%;
+    margin: 4px;
+  }
+  .no-type-selector-parent {
+    display: flex;
+    margin-right: -8px;
+    margin-left: -8px;
+  }
+  .no-type-selector-child {
+    width: 50%;
+    margin-right: 8px;
+    margin-left: 8px;
+  }
 
+  .count-length-div {
     .clear-button {
       position: sticky;
       float: right;

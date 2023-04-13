@@ -4,7 +4,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { ActiveTakeoff } from 'libs/hcui/takeoff/shared/model/src';
 import { Observable } from 'rxjs';
-import { switchMap, take } from 'rxjs/operators';
+import { mapTo, switchMap, take, tap } from 'rxjs/operators';
 import * as TakeoffActions from './shared-takeoff.actions';
 import * as TakeoffQuery from './shared-takeoff.selectors';
 import * as TakeoffMeasureActions from './takeoff-measure/takeoff-measure.actions';
@@ -19,17 +19,13 @@ export class SharedTakeoffFacade {
   takeoffCancelled$: Observable<void>;
   takeoffFinished$: Observable<void>;
 
-  // Shared Events
-  takeoffContentSelected(catalog: string, itemId: string) {
-    this.store.dispatch(TakeoffActions.contentSelected({ catalog, itemId }));
-  }
-
   constructor(private store: Store<any>, private actions$: Actions) {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getActiveTakeoff);
 
-    this.takeoffStarted$ = this.actions$
-      .pipe(ofType(TakeoffActions.takeoffDetailsLoaded))
-      .pipe(switchMap(() => this.store.select(TakeoffQuery.getActiveTakeoff).pipe(take(1))));
+    this.takeoffStarted$ = this.actions$.pipe(
+      ofType(TakeoffActions.takeoffDetailsLoaded),
+      switchMap(() => this.store.select(TakeoffQuery.getActiveTakeoff).pipe(take(1))),
+    );
 
     this.isTakeoffLoaded$ = this.store.select(TakeoffQuery.getIsTakeoffLoaded);
 

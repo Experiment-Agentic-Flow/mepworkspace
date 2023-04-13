@@ -5,9 +5,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { map, distinctUntilChanged, take, takeWhile, filter, delayWhen } from 'rxjs/operators';
 import { Observable, combineLatest, BehaviorSubject, of } from 'rxjs';
 import { PricedItemsOrderService, ItemTypeOrder } from '../../services/priced-items-order.service';
-import { PricedItemViewModel } from './priced-item.view-model';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { StateService } from '../../application-services/state.service';
 import { watch } from 'rxjs-watcher';
 import { SendQuoteComponent } from '../send-quote/send-quote.component';
 import SelectBox, { Properties } from 'devextreme/ui/select_box';
@@ -25,6 +23,8 @@ import {
   PriceUpdateStatus,
   TakeoffSummaryModel,
   Vendor,
+  StateService,
+  PricedItemViewModel
 } from '@hcworkspace/hcui/summary/data-access';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';

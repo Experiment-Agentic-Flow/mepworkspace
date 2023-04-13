@@ -24,6 +24,7 @@ export class EstimatesResolverService implements Resolve<boolean> {
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     this.drawingsFacade.sortDrawings('name', 'asc');
+    this.stylesFacade.clearJobStyles();
     this.stylesFacade.resetActiveStyle();
     this.layersFacade.resetActiveLayer();
     const success$ = this.estimatesFacade.nextEstimate$.pipe(

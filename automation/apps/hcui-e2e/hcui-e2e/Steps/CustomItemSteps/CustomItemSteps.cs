@@ -60,7 +60,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       _takeoffOptionsPage.WaitForPageLoad();
       _takeoffOptionsPage.ClickContinueWithoutDrawingButton();
-      _spinner.WaitForBigBlueSpinnerSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _takeoffPage.WaitForURLToContainEstimateTakeoff();
     }
@@ -91,6 +91,20 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the custom item is displayed in audit trail grid")]
+    public void ThenTheCustomItemIsDisplayedInAuditTrailGrid()
+    {
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 1);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Custom Length Based Item is displayed in audit trail grid")]
+    public void ThenTheCustomLengthBasedItemIsDisplayedInAuditTrailGrid()
+    {
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customLengthItem, 1);
       _projectHelper.DeleteAllProjects();
     }
 

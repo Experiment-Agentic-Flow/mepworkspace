@@ -37,6 +37,9 @@ export class EstimateBase extends TwineRec {
     //isCostLibrary: boolean;
     connectId: string;
     thumbnailId: string;
+    // May not needed since MEPEstimateDto has it
+    projectId: string;
+
 }
 
 export class EstInfo {
@@ -116,11 +119,22 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     public showTotalsPageDashesWhileRecalculating = true;
     public showGrossColumnDashesWhileRecalculating = true;
-    // May not needed since MEPEstimateDto has it
-    projectId: string;
 
     // this controls this feature
     public assemblyHeadersHaveProdUnit: boolean = true;
+
+    public toDto(): object {
+      const dto = {} as EstimateBase;
+      dto.id = this.id;
+      dto.name = this.name;
+      dto.projectId = this.projectId;
+      dto.createdOn = this.createdOn;
+      dto.lastModifiedOn = this.lastModifiedOn;
+      dto.lastModifiedBy = this.lastModifiedBy;
+
+      return dto;
+    }
+
 
     public getFieldInfosByTypeId(typeId: string): FieldInfo[] {
       const result = this.fieldInfoListsByTypeId.getById(typeId);
@@ -519,8 +533,9 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     // }
 
 
-    public fromDto(mepEstimateDto: MEPEstimateDto) {
+    public fromMepEstimateDto(mepEstimateDto: MEPEstimateDto) {
         if (mepEstimateDto) {
+            this.name = mepEstimateDto.name;
             this.projectId = mepEstimateDto.projectId;
             if (mepEstimateDto.customPayload) {
                 const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);
@@ -533,16 +548,20 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         }
     }
 
-    public toDto(mepEstimateDto: MEPEstimateDto) {
-        if (mepEstimateDto && mepEstimateDto.customPayload) {
-            const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);
+    public toMepEstimateDto(mepEstimateDto: MEPEstimateDto) {
+        if (mepEstimateDto) {
+            mepEstimateDto.name = this.name;
+            mepEstimateDto.projectId = this.projectId;
+            if (mepEstimateDto.customPayload) {
+                const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);
 
-            payload.projectSize = this.info.projectSize;
-            payload.projectUnit = this.info.projectUnit;
-            payload.attributeWbsTypeIds = this.info.attributeWbsTypeIds;
-            payload.alternateWbsTypeIds = this.info.alternateWbsTypeIds;
-            payload.alternateBaseEstimateName = this.info.alternateBaseEstimateName;
-            mepEstimateDto.customPayload = payload.toString();
+                payload.projectSize = this.info.projectSize;
+                payload.projectUnit = this.info.projectUnit;
+                payload.attributeWbsTypeIds = this.info.attributeWbsTypeIds;
+                payload.alternateWbsTypeIds = this.info.alternateWbsTypeIds;
+                payload.alternateBaseEstimateName = this.info.alternateBaseEstimateName;
+                mepEstimateDto.customPayload = payload.toString();
+            }
         }
     }
 

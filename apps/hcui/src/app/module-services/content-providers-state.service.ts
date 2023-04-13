@@ -16,7 +16,6 @@ export class ContentProvidersStateService extends StateService {
   isLicenseLoaded$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
   isFlagsLoaded$: Observable<boolean>;
-  isAssembliesDrilldownEnabled$: Observable<boolean>;
 
   constructor(licenseFacade: LicenseFacade, estimateFacade: EstimatesFacade) {
     super();
@@ -27,9 +26,5 @@ export class ContentProvidersStateService extends StateService {
     this.isLicenseLoaded$ = licenseFacade.loaded$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
     this.isFlagsLoaded$ = licenseFacade.flagsLoaded$;
-
-    this.isAssembliesDrilldownEnabled$ = licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_AssembliesDrilldowns)
-    );
   }
 }

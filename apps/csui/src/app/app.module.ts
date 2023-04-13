@@ -51,8 +51,9 @@ import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
+import { userSettingsConfig } from './module-configs/user-settings.config';
 import { termsConfig } from './module-configs/terms.config';
-import { hvacSpecificationsConfig } from './module-configs/hvacSpecifications.config';
+import { hvacStandardsConfig } from './module-configs/hvacStandards.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
@@ -66,12 +67,22 @@ import { LoginOrchestrationStateService } from './module-services/login-ochestra
 import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
-import { SharedHvacSpecificationsFeatureModule } from '@hcworkspace/shared/hvac/specifications/feature';
-import { SharedHvacSpecificationsDataAccessModule } from '@hcworkspace/shared/hvac/specifications/data-access';
+import { SharedHvacStandardsFeatureModule } from '@hcworkspace/shared/hvac/standards/feature';
+import { SharedHvacStandardsDataAccessModule } from '@hcworkspace/shared/hvac/standards/data-access';
 import {
-  StateService as SharedHvacSpecificationsFeatureStateServiceInterface,
-} from '@hcworkspace/shared/hvac/specifications/feature';
-import { HvacSpecificationsFeatureStateService } from './module-services/hvac-specifications-feature-state.service';
+  StateService as SharedHvacStandardsFeatureStateServiceInterface,
+} from '@hcworkspace/shared/hvac/standards/feature';
+import {
+  StateService as SharedHvacSettingsFeatureStateServiceInterface,
+} from '@hcworkspace/shared/hvac/hvac-settings/feature';
+import { HvacStandardsFeatureStateService } from './module-services/hvac-standards-feature-state.service';
+import { HvacSettingsStateService } from './module-services/hvac-settings-state.service';
+import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
+import {
+  SharedLegacyUtilsCommonModule,
+  StateService as UtilsCommonStateServiceInterface,
+} from '@hcworkspace/shared/legacy/utils-common';
+import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -99,14 +110,16 @@ import { HvacSpecificationsFeatureStateService } from './module-services/hvac-sp
       provide: MepEmailConfig,
       useValue: mepEmailConfig,
     },
-    { provide: SharedHvacSpecificationsFeatureStateServiceInterface, useExisting: HvacSpecificationsFeatureStateService },
+    { provide: SharedHvacStandardsFeatureStateServiceInterface, useExisting: HvacStandardsFeatureStateService },
+    { provide: SharedHvacSettingsFeatureStateServiceInterface, useExisting: HvacSettingsStateService },
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
   ],
   imports: [
     BrowserModule,
     CommonModule,
     HttpClientModule,
-    SharedHvacSpecificationsFeatureModule,
-    SharedHvacSpecificationsDataAccessModule.forRoot(hvacSpecificationsConfig),
+    SharedHvacStandardsFeatureModule,
+    SharedHvacStandardsDataAccessModule.forRoot(hvacStandardsConfig),
     AppRoutingModule,
     RouterModule.forRoot([], { relativeLinkResolution: 'legacy' }),
     StoreModule.forRoot(reducers, {
@@ -126,6 +139,7 @@ import { HvacSpecificationsFeatureStateService } from './module-services/hvac-sp
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
+    SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     SharedLegacyLoggerModule.forRoot(loggerConfig),
@@ -137,6 +151,7 @@ import { HvacSpecificationsFeatureStateService } from './module-services/hvac-sp
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
+    SharedLegacyUtilsCommonModule,
   ],
 
   bootstrap: [AppComponent],

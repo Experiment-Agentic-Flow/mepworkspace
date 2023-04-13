@@ -11,7 +11,8 @@ namespace sxui_e2e.Pages
 
     #region By Locators
     
-    private By _byBOMCard = By.ClassName("card");
+    private By _byBOMCard = By.Id("bomCard");
+    private By _byBOMTotal = By.Id("bomTotal");
     private By _byEditIcon = By.Id("editProjectDetailsButton");
     private By _byFeatureCards = By.Id("featureCards");
 
@@ -22,6 +23,8 @@ namespace sxui_e2e.Pages
     public void ClickBOMCard() => ActionsHelper.Click(_byBOMCard);
 
     public void ClickEditIcon() => ActionsHelper.Click(_byEditIcon);
+
+    public void WaitUntilBOMCountIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byBOMTotal);
 
     public void WaitUntilFeatureCardsIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byFeatureCards);
 

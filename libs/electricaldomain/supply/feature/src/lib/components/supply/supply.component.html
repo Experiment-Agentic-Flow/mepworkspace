@@ -1,0 +1,71 @@
+<ng-container *ngIf="isLoaded$ | async; else spinner">
+<form>
+      <section id="general-section">
+            <h3>General Section</h3>
+      <div class="block">
+            <label>Name</label>
+            <input type="text" [(ngModel)]="supply.name" name="Name"/>
+            
+        </div>
+        <div class="block">
+            <label>Description</label>
+            <input type="text" [(ngModel)]="supply.description" name="Description" />
+        </div>
+      </section>
+      <section id="connection-section">
+            <h3>Connection</h3>
+        <div class="block" *ngIf="phaseOptions !== undefined">
+            <label>Phase</label>
+              <select id='phase' name='Phase' [(ngModel)]="supply.phase">
+                  <option *ngFor="let item of phaseOptions.availableOptions" [ngValue]="item.value" [selected]="item.value == supply.phase">
+                    {{item.displayValue}}
+                  </option>    
+              </select>
+        </div>
+        <div class="block" *ngIf="frequencyOptions !== undefined">
+            <label>Frequency</label>
+              <select id='frequency' name='Frequency' [(ngModel)]="supply.frequency">
+                  <option *ngFor="let item of frequencyOptions.availableOptions" [ngValue]="item.value" [selected]="item.value == supply.frequency">
+                    {{item.displayValue}}
+                  </option>    
+              </select>
+        </div>
+      </section>
+<section>
+      <h3>Voltage</h3>
+      <div>
+            <label>Supply (V)</label>
+ <br>
+                  <label>3p voltage</label>
+                  <input type="text" [(ngModel)]="supply.nominalThreePhaseVoltage" name="3pVoltage"/>
+                  <label>1p voltage</label>
+                  <input type="text" [(ngModel)]="supply.nominalSinglePhaseVoltage" name="1pVoltage"/>
+       </div>
+</section>
+
+<section>
+<h3>Fault Conditions</h3>
+<div *ngIf="systemEarthingOptions != undefined">
+<h4>Supply System</h4>
+<mat-radio-group  aria-labelledby="mat-radio-group-label"  class="mat-radio-group"  [(ngModel)]="supply.systemEarthing" name="SystemEarthing">
+  <mat-radio-button class="mat-radio-button" *ngFor="let systemEarthing of systemEarthingOptions.availableOptions" [value]="systemEarthing.value" [checked]="systemEarthing.value == supply.systemEarthing">
+    {{systemEarthing.displayValue}}
+  </mat-radio-button>
+</mat-radio-group>
+</div>
+
+<div>
+<h4>Calculate fault levels from supply parameters</h4>
+</div>
+</section>
+
+<button type="button" (click)="saveSupply(projectId,supplyId, supply)">Save</button>
+
+</form>
+</ng-container>
+
+<ng-template #spinner>
+      <div id="loading" style="position: relative" class="container-fluid">
+        <mat-spinner mode="indeterminate" style="margin:auto;" ></mat-spinner>
+      </div>
+</ng-template>

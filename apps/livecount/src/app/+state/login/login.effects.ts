@@ -6,7 +6,7 @@ import {
   updateApplicationSettingsLoading,
 } from '@hcworkspace/shared/application-settings/data-access';
 import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -100,7 +100,7 @@ export class LoginEffects {
         new RequestLoadUserSettings(),
         loadScales(),
         LayersAction.initializeLayersForest(),
-        loadStyles(),
+        loadCompanyStyles(),
       ])
     )
   );

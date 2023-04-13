@@ -47,6 +47,8 @@ describe('AssembliesEffects', () => {
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.selectedFolder$ = EMPTY;
     assembliesFacade.selectedAssembly$ = EMPTY;
+    assembliesFacade.expandedFoldersKeys$ = EMPTY;
+    assembliesFacade.selectedRootFolderId$ = EMPTY;
 
     assetManagerService = MockService(AssetManagerService);
 
@@ -105,6 +107,29 @@ describe('AssembliesEffects', () => {
     expect(subject.createFolderStructure$).toBeObservable(
       hot('-a', { a: AssembliesActions.createFolderStructureSuccess({ folders: foldersResponse }) })
     );
+  });
+
+  it('should dispatch an action to createFolderStructureFailure on error from server for createFolderStructure  is triggered', () => {
+    const serviceStub = TestBed.inject(AssembliesService);
+    const subject = TestBed.inject(AssembliesEffects);
+
+    const errorResponse = new HttpErrorResponse({
+      error: '404 error',
+      status: 404,
+      statusText: 'Not Found',
+    });
+
+    const response = cold('#', null, errorResponse);
+    const serviceSpy = spyOn(serviceStub, 'createFolderStructure').and.returnValue(response);
+
+    actions$ = hot('-a', {
+      a: AssembliesActions.createFolderStructure(),
+    });
+
+      expect(subject.createFolderStructure$).toBeObservable(
+        hot('-a', { a: AssembliesActions.createFolderStructureFailure({ error: errorResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
   });
 
   describe('loadFolders$', () => {
@@ -229,6 +254,44 @@ describe('AssembliesEffects', () => {
       expect(subject.createFolder$).toBeObservable(
         hot('-a', { a: AssembliesActions.createFolderFailure({ error: errorResponse }) })
       );
+    });
+  });
+
+  describe('createFolderSuccess$', () => {
+    it(`should dispatch addExpandedFolderKey action when newFolder.parentId is not rootFolder`, () => {
+      assembliesFacade.selectedRootFolderId$ = of('rootFolderId');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.createFolderSuccess({
+          newFolder: {
+            id: '1',
+            parentId: 'parentId',
+          } as AssemblyFolder,
+        }),
+      });
+
+      expect(subject.createFolderSuccess$).toBeObservable(
+        cold('-b', { b: AssembliesActions.addExpandedFolderKey({ folderKey: 'parentId' }) })
+      );
+    });
+
+    it(`should not dispatch addExpandedFolderKey action when newFolder.parentId is rootFolder`, () => {
+      assembliesFacade.selectedRootFolderId$ = of('rootFolderId');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.createFolderSuccess({
+          newFolder: {
+            id: '1',
+            parentId: 'rootFolderId',
+          } as AssemblyFolder,
+        }),
+      });
+
+      expect(subject.createFolderSuccess$).toBeObservable(cold('-b', { b: undefined }));
     });
   });
 
@@ -571,7 +634,6 @@ describe('AssembliesEffects', () => {
           product: {
             name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -614,8 +676,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -659,8 +721,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -703,8 +765,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -747,8 +809,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -791,8 +853,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -835,8 +897,8 @@ describe('AssembliesEffects', () => {
         {
           componentId: '1',
           product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
             manufacturerName: 'Powers Fasteners',
-            description: 'Stud (Wedge) Anchor - Plated Steel',
             class: 'Anchors',
             line: 'Plated Steel Anchors',
             type: 'Wedge Anchor',
@@ -932,7 +994,7 @@ describe('AssembliesEffects', () => {
 
       expect(subject.moveAssembly$).toBeObservable(
         hot('-a', {
-          a: AssembliesActions.moveAssemblySuccess({assemblyId: 'id'}),
+          a: AssembliesActions.moveAssemblySuccess({ assemblyId: 'id' }),
         })
       );
       expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
@@ -962,7 +1024,7 @@ describe('AssembliesEffects', () => {
   });
 
   describe('moveFolder', () => {
-    it('should dispatch an action to moveFolderSuccess after move folder to other location', () => {
+    it('should dispatch an action to moveFolderSuccess after folder was moved to other location', () => {
       const serviceStub = TestBed.inject(AssembliesService);
       const returnedFolder = {
         id: '1',
@@ -998,7 +1060,6 @@ describe('AssembliesEffects', () => {
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
-
       const subject = TestBed.inject(AssembliesEffects);
 
       actions$ = hot('-a', {
@@ -1012,6 +1073,28 @@ describe('AssembliesEffects', () => {
       expect(subject.moveFolder$).toBeObservable(hot('-a', { a: AssembliesActions.moveFolderFailure() }));
       expect(serviceSpy).toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedFailure');
+    });
+  });
+
+  describe('moveFolderSuccess$', () => {
+    it(`should dispatch addExpandedFolderKey action when movedFolder.parentId is not rootFolder and it's not in expandedFoldersKeys list`, () => {
+      assembliesFacade.expandedFoldersKeys$ = of(['folderId']);
+      assembliesFacade.selectedRootFolderId$ = of('rootFolderId');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveFolderSuccess({
+          movedFolder: {
+            id: '1',
+            parentId: 'parentId',
+          } as AssemblyFolder,
+        }),
+      });
+
+      expect(subject.moveFolderSuccess$).toBeObservable(
+        cold('-b', { b: AssembliesActions.addExpandedFolderKey({ folderKey: 'parentId' }) })
+      );
     });
   });
 
@@ -1220,6 +1303,58 @@ describe('AssembliesEffects', () => {
 
       expect(subject.duplicateAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.duplicateAssemblyFailure() }));
       expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('addExpandedFolderKey$', () => {
+    it('should dispatch an action to loadFoldersSuccess after success retrieving folders', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const foldersResponse = of([
+        {
+          id: '123',
+          path: 'Folder',
+        },
+        {
+          id: '1234',
+          path: 'Folder1',
+        },
+      ] as AssemblyFolder[]);
+
+      const folderServiceResponse = cold('a', { a: foldersResponse });
+      const serviceSpy = spyOn(serviceStub, 'getFoldersByParentId').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.addExpandedFolderKey({
+          folderKey: '123',
+        }),
+      });
+
+      expect(subject.addExpandedFolderKey$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: <any>foldersResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to loadFoldersFailure when there has been error retrieving folders', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const folderServiceResponse = cold('#', null, errorResponse);
+      spyOn(serviceStub, 'getFoldersByParentId').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.addExpandedFolderKey({
+          folderKey: '123',
+        }),
+      });
+
+      expect(subject.addExpandedFolderKey$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadFoldersFailure({ error: errorResponse }) })
+      );
     });
   });
 });

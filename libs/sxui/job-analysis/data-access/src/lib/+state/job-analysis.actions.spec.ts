@@ -11,4 +11,14 @@ describe('Manage Contractors Actions', () => {
       '[JobAnalysis/API] Close Cross Reference Popup'
     );
   });
+
+  it('should return open Import Cross Reference popup action', () => {
+    expect(JobAnalysisActions.openImportCrossReferencePopUp.type).toEqual('[JobAnalysis/API] Open Import Cross Reference Popup');
+  });
+
+  it('should return close Import Cross Reference popup action', () => {
+    expect(JobAnalysisActions.closeImportCrossReferencePopUp.type).toEqual(
+      '[JobAnalysis/API] Close Import Cross Reference Popup'
+    );
+  });
 });

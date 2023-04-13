@@ -550,6 +550,27 @@ describe('DrawingService', () => {
     });
   });
 
+  describe('replaceDrawingOverlay', () => {
+    it('should replace drawing overlay', () => {
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+
+      let emittedResult = null;
+      const mockOverlay = <DrawingOverlay>{initialDrawingId: "1234"};
+      subject.replaceDrawingOverlay(mockOverlay).subscribe((result) => (emittedResult = result));
+
+      const expectedUrl = configStub.drawingsURI + '/overlay/replace';
+      const request = httpTestingController.expectOne(expectedUrl);
+
+      expect(request.request.method).toEqual('POST');
+      request.flush(mockOverlay);
+      expect(emittedResult).toBeTruthy();
+    });
+  });
+
   describe('getDrawingOverlays', () => {
     it('should get drawing overlays', () => {
       const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
@@ -583,6 +604,22 @@ describe('DrawingService', () => {
       const req = httpTestingController.expectOne('http://service/drawings/overlay/drawing-overlay-1');
       expect(req.request.method).toEqual('DELETE');
       expect(req.request.url).toEqual('http://service/drawings/overlay/drawing-overlay-1');
+    });
+  });
+
+  describe('deleteAllAssociatedOverlaysForDrawing', () => {
+    it('should call the deleteAllAssociatedOverlaysForDrawing endpoint using the DELETE request method', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
+      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
+
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+      subject.deleteAllAssociatedOverlaysForDrawing('drawing-1').subscribe();
+
+      const req = httpTestingController.expectOne('http://service/drawings/overlay/drawing/drawing-1');
+      expect(req.request.method).toEqual('DELETE');
+      expect(req.request.url).toEqual('http://service/drawings/overlay/drawing/drawing-1');
     });
   });
 });

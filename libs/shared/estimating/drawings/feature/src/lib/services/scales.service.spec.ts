@@ -19,7 +19,6 @@ describe('ScalesService', () => {
   };
 
   const stateServiceStub: StateService = <any>{
-    isometricScale$: of(false),
     isMetric$: of(),
     userId$: of('user-id'),
   };
@@ -85,7 +84,6 @@ describe('ScalesService', () => {
       estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
 
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.isometricScale$ = of(true);
       stateServiceStub.isMetric$ = of(true);
       stateServiceStub.userId$ = of('user-id');
 
@@ -105,7 +103,6 @@ describe('ScalesService', () => {
       estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
 
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.isometricScale$ = of(true);
       stateServiceStub.isMetric$ = of(false);
       stateServiceStub.userId$ = of('user-id');
 
@@ -189,7 +186,6 @@ describe('ScalesService', () => {
       drawingsFacadeStub.allCalibratedDrawingScales$ = of(testCalibratedScalesMock);
 
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.isometricScale$ = of(true);
       stateServiceStub.isMetric$ = of(false);
       stateServiceStub.userId$ = of('user-id');
     });
@@ -452,7 +448,6 @@ describe('ScalesService', () => {
 
     it('should return only the metric scales', () => {
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.isometricScale$ = of(true);
       stateServiceStub.isMetric$ = of(true);
       stateServiceStub.userId$ = of('user-id');
 
@@ -471,7 +466,6 @@ describe('ScalesService', () => {
 
     it('should return only the imperial scales', () => {
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.isometricScale$ = of(true);
       stateServiceStub.isMetric$ = of(false);
       stateServiceStub.userId$ = of('user-id');
 

@@ -63,17 +63,6 @@ describe('TakeoffSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set default panel height', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureDevBreadcrumbs$ = of(false);
-
-    const fixture = TestBed.createComponent(TakeoffSearchComponent);
-    fixture.detectChanges();
-
-    const panel = fixture.debugElement.query(By.css('#contentSearchContainer')).nativeElement as HTMLDivElement;
-    expect(panel.style.height).toEqual('calc(100vh - 86px)');
-  });
-
   describe('Library search configuration', () => {
     it('should add the content search configuration for each content provider', () => {
       const stateService: StateService = TestBed.inject(StateService);
@@ -113,18 +102,6 @@ describe('TakeoffSearchComponent', () => {
   });
 
   describe('Add takeoff', () => {
-    it('should set the top position of add takeoff item slider panel to adjust for the application top menu', () => {
-      const fixture = TestBed.createComponent(TakeoffSearchComponent);
-      fixture.componentInstance.showAddTakeoffPanel$.next(true);
-      fixture.detectChanges();
-
-      const takeoffAddItemComponent = fixture.debugElement
-        .query(By.directive(TakeoffAddItemComponent))
-        .injector.get(TakeoffAddItemComponent);
-
-      expect(takeoffAddItemComponent.panelTopPosition).toEqual('39px');
-    });
-
     it('should open the panel when a search result is selected', () => {
       const fixture = TestBed.createComponent(TakeoffSearchComponent);
       const addItemSubject = new Subject();
@@ -363,22 +340,6 @@ describe('TakeoffSearchComponent', () => {
       expect(component.takeoffQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
     });
 
-    it('should set the top position of add takeoff assembly slider panel to adjust for the application top menu', () => {
-      const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
-      const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
-
-      const fixture = TestBed.createComponent(TakeoffSearchComponent);
-      fixture.componentInstance.showAddTakeoffPanel$.next(true);
-      fixture.detectChanges();
-
-      const takeoffAddAssemblyComponent = fixture.debugElement
-        .query(By.directive(TakeoffAddAssemblyComponent))
-        .injector.get(TakeoffAddAssemblyComponent);
-
-      expect(takeoffAddAssemblyComponent.panelTopPosition).toEqual('39px');
-    });
-
     it('should open the panel when an assembly search result is selected', () => {
       const selectedLineItem: EstimateLineItem = <any>{ isAssembly: true };
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -528,16 +489,5 @@ describe('TakeoffSearchComponent', () => {
 
       expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalled();
     });
-  });
-
-  it('should change panelHeight if featureDevBreadcrumbs is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureDevBreadcrumbs$ = of(true);
-
-    const fixture = TestBed.createComponent(TakeoffSearchComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.panelHeight).toEqual('calc(100vh - 119px)');
   });
 });

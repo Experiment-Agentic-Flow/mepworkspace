@@ -201,9 +201,9 @@ export class LabEqRateTableMemberRow {
     return undefined;
   } 
 
-  public doCalculationForRateTableMembers(memberRows: LabEqRateTableMemberRow[]) {
+  public doCalculationForRateTableMembers(memberRows: LabEqRateTableMemberRow[], isCreateMemberWithUerRate?: boolean) {
     memberRows.forEach((memberRow) => {
-      if (!memberRow.isNewItem) {
+      if (!memberRow.isNewItem || isCreateMemberWithUerRate) {
         memberRow.labEqRateTable.userRateColumns.forEach((mur) => {
           const userRate = memberRow.memberUserRates.find((mbr) => mbr.userRateColumnId == mur.id);
 
@@ -231,6 +231,7 @@ export class LabEqRateTableMemberRow {
             if (mur && mur.valueType == LabEqUserRateColumnType.Amount) {
               if (userRate && userRate.value != 0) {
                 userRate.value = 0;
+                userRate.amount = 0;
                 if (mur.applyTo) mur.applyTo = ''
               }
             }
@@ -315,7 +316,7 @@ export class LabEqRateTableMemberRow {
         } else {
           const userRate = memberRow.getUserRate(fieldNameChanged);
           if (userRate) {
-            memberRow.doCalculationForRateTableMembers([memberRow]);
+            memberRow.doCalculationForRateTableMembers([memberRow], true);
           }
         }
         let index = memberRow.memberBaseRates.indexOf(baseRate);
@@ -530,7 +531,10 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
       this.updateRateTableMember(entity);
     } else{
       if(isSettingsChanged) {
-        this.updateRateTableMember(entity.labEqRateTable.memberRows.find(member=> !member.isNewItem));
+        let memberRow = entity.labEqRateTable.memberRows.find(member=> !member.isNewItem);
+        if(memberRow) {
+          this.updateRateTableMember(memberRow);
+        }
       }
     }
 

@@ -13,7 +13,9 @@ namespace sxui_e2e.Pages
     #region By Locators
 
     private By _byApplySelectionsButton = By.Id("btnApplySelections");
-    private By _bySelectLowestPriceButton = By.Id("select-lowest-price-button");
+    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
+    private By _byStatusContainer = By.Id("statusContainer");
+    private By _bySelectLowestPriceButton = By.Id("selectLowestPriceButton");
 
     #endregion
 
@@ -22,6 +24,12 @@ namespace sxui_e2e.Pages
     public void ClickApplySelectionsButton() => ActionsHelper.Click(_byApplySelectionsButton);
 
     public void ClickSelectLowestPriceButton() => ActionsHelper.Click(_bySelectLowestPriceButton);
+
+    public void WaitUntilItemDescriptionVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
+
+    public void WaitUntilStatusContainerVisible() => WaitHelper.WaitUntilElementIsVisible(_byStatusContainer);
+
+    public void WaitUntilStatusContainerInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusContainer, 80000);
 
     #endregion
 

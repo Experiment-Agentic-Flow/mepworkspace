@@ -141,19 +141,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
         xy85CanvasCoordinates.xCoord,
         xy250CanvasCoordinates.yCoord,
       };
-
-        _leftHandNavigationPanelPage.ClickSettingsLink();
-        _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-        _settingsStyleHelper.CreateNewStyleWithParameters();
-        _headerPage.ClickGoBackLink();
-        _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-        _leftHandNavigationPanelPage.ClickTakeoffLink();
-        _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-        _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-        _canvasLayerHelper.SelectLayerByNameFromDropdown();
-        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedArea", "Click", xyCoords);
-        _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedArea", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       }
 
     [Then(@"the estimator validates the unlinked area annotation drawn on custom layer and style via the Annotation Properties Side Panel for (.*)")]

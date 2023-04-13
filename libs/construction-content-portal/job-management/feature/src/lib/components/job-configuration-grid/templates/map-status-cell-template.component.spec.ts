@@ -1,8 +1,6 @@
 import { Component } from "@angular/core";
 import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
-import { JobManagementFacade } from "@hcworkspace/construction-content-portal/job-management/data-access";
 import { DevExtremeModule, DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { MockService } from "ng-mocks";
 import { MapStatusCellTemplateComponent } from "./map-status-cell-template.component";
 
 @Component({
@@ -24,12 +22,6 @@ describe('MappedToCellTemplateComponent', () => {
 
   beforeEach(waitForAsync(() => {
 
-    const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {}
-    });
-
     TestBed.configureTestingModule({
       imports: [ 
         DxDataGridModule,
@@ -37,7 +29,7 @@ describe('MappedToCellTemplateComponent', () => {
         DevExtremeModule
       ],
       declarations: [MapStatusCellTemplateComponent, WrapperComponent],
-      providers: [ { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }]
+      providers: [ ]
     }).compileComponents();
   }));
 

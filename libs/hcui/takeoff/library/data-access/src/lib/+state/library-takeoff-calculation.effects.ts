@@ -3,14 +3,15 @@ import { broadcastEvents, SharedTakeoffFacade, takeoffPriceCalculated, takeoffLa
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { filter, switchMap, withLatestFrom } from 'rxjs/operators';
+import { LibraryTakeoffFacade } from './library-takeoff.facade';
 
 @Injectable()
 export class LibraryTakeoffCalculationEffects {
   recalculatePricing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
-      filter((action) => action.updatedValue >= 0),
-      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$),
+      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.libraryTakeoffFacade.contentCatalog$),
+      filter(([action, activeTakeoff, contentCatalog]) => contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0),
       switchMap(([action, takeoff]) => {
         return of(takeoffPriceCalculated({ priceTotal: this.calculateTotalPrice(takeoff.pricing.price, action.updatedValue, takeoff.pricing.priceQuantity) }));
       })
@@ -20,15 +21,15 @@ export class LibraryTakeoffCalculationEffects {
   recalculateLabor$ = createEffect(() =>
     this.actions$.pipe(
       ofType(broadcastEvents.takeoffCountChanged, broadcastEvents.takeoffLengthChanged),
-      filter((action) => action.updatedValue >= 0),
-      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$),
+      withLatestFrom(this.sharedTakeoffFacade.activeTakeoff$, this.libraryTakeoffFacade.contentCatalog$),
+      filter(([action, activeTakeoff, contentCatalog]) => contentCatalog === activeTakeoff.catalog && action.updatedValue >= 0),
       switchMap(([action, takeoff]) => {
         return of(takeoffLaborCalculated({ laborTotal: this.calculateTotalLabor(takeoff.labor.labor, action.updatedValue, takeoff.labor.laborUnit) }));
       })
     )
   );
 
-  constructor(private actions$: Actions, private sharedTakeoffFacade: SharedTakeoffFacade) {}
+  constructor(private actions$: Actions, private sharedTakeoffFacade: SharedTakeoffFacade, private libraryTakeoffFacade: LibraryTakeoffFacade) {}
 
   private calculateTotalPrice(price: number, quantity: number,priceQuantity: number): number {
     const validCalculationTerms = price && quantity && priceQuantity;

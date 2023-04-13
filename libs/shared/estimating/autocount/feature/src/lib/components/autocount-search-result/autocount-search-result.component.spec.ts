@@ -1,5 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -17,7 +19,7 @@ import {
   DxSliderTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -31,6 +33,7 @@ describe('AutoCountSearchResultComponent', () => {
   let fixture: ComponentFixture<AutoCountSearchResultComponent>;
   let autocountFacade: AutocountFacade;
   let stylesFacade: StylesFacade;
+  let layersFacade: LayersFacade;
   let searchResultService: SearchResultService;
   let mepDialogService: MepDialogService;
   let cropImageService: CropImageService;
@@ -42,7 +45,11 @@ describe('AutoCountSearchResultComponent', () => {
     stylesFacade = MockService(StylesFacade);
     spyOnAllFunctions(stylesFacade);
     stylesFacade.activeStyleId$ = of('active-style-id');
-    stylesFacade.styles$ = NEVER;
+    stylesFacade.companyStyles$ = NEVER;
+
+    layersFacade = MockService(LayersFacade);
+    spyOnAllFunctions(layersFacade);
+    layersFacade.activeLayer$ = of({ id: 'layeId', nodeName: 'layerName', forestId: 'forestId', treeId: 'treeId' });
 
     searchResultService = MockService(SearchResultService);
     spyOnAllFunctions(searchResultService);
@@ -58,6 +65,7 @@ describe('AutoCountSearchResultComponent', () => {
         AutoCountSearchResultComponent,
         MockComponent(AutocountResultMatchesComponent),
         MockComponent(StyleSelectorComponent),
+        MockComponent(LayerSelectorComponent),
         DxSliderTestDoubleComponent,
         DxoTooltipTestDoubleComponent,
       ],
@@ -82,6 +90,10 @@ describe('AutoCountSearchResultComponent', () => {
         {
           provide: StylesFacade,
           useValue: stylesFacade,
+        },
+        {
+          provide: LayersFacade,
+          useValue: layersFacade,
         },
       ],
     }).compileComponents();
@@ -131,6 +143,31 @@ describe('AutoCountSearchResultComponent', () => {
       createComponent().onSelectedAutoCountStyleChanged('id-1');
       fixture.detectChanges();
       expect(component.selectedAutoCountStyleId).toEqual('id-1');
+    });
+  });
+
+  describe('onSelectedAutoCountLayerChanged', () => {
+    it('should set selectedAutoCountLayer and default style when onSelectedAutoCountLayerChanged() is called', () => {
+      const selectedLayer = {
+        id: 'id-1',
+        nodeName: 'layer',
+        treeId: 'treeId',
+        forestId: 'forestId',
+        metadata: { styleReferenceId: 'styleId' },
+      };
+      createComponent().onSelectedAutoCountLayerChanged(selectedLayer);
+      fixture.detectChanges();
+      expect(component.selectedAutoCountStyleId).toEqual('styleId');
+      expect(component.selectedAutoCountLayer).toEqual(selectedLayer);
+    });
+
+    it('should set selectedAutoCountLayer and not change selected style when onSelectedAutoCountLayerChanged() is called', () => {
+      const selectedLayer = { id: 'id-1', nodeName: 'layer', treeId: 'treeId', forestId: 'forestId' };
+      createComponent().onSelectedAutoCountLayerChanged(selectedLayer);
+      component.selectedAutoCountStyleId = 'styleId2';
+      fixture.detectChanges();
+      expect(component.selectedAutoCountStyleId).toEqual('styleId2');
+      expect(component.selectedAutoCountLayer).toEqual(selectedLayer);
     });
   });
 
@@ -274,6 +311,17 @@ describe('AutoCountSearchResultComponent', () => {
       expect(component.selectedAutoCountStyleId).toEqual('active_style_id');
     });
 
+    it('should set selectedAutoCountLayer as the active layer of the drawing', () => {
+      const expectedLayer = { id: 'expectedLayerId', nodeName: 'layerName', forestId: 'forestId', treeId: 'treeId' };
+      layersFacade.activeLayer$ = of(expectedLayer);
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.selectedMatches$ = of([]);
+
+      createComponent().init(searchResult.searchId);
+
+      expect(component.selectedAutoCountLayer).toEqual(expectedLayer);
+    });
+
     it('should set filtered matches as empty if no searchResults are returned', () => {
       autocountFacade.activeDrawingSearches$ = of([]);
       autocountFacade.selectedMatches$ = of([]);
@@ -401,7 +449,7 @@ describe('AutoCountSearchResultComponent', () => {
           },
         ];
 
-        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url,50, 0);
+        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url, 50, 0);
       }
       expect(cropImageService.getDataUrls).toHaveBeenCalledTimes(3);
     }));
@@ -645,20 +693,42 @@ describe('AutoCountSearchResultComponent', () => {
   describe('autoCountSelectAllResultsInput', () => {
     const getInput = () => fixture.nativeElement.querySelector('#autoCountSelectAllResultsInput') as HTMLInputElement;
 
-    it('should be checked by default', fakeAsync(() => {
+    it('should be checked if all matches are selected', fakeAsync(() => {
       autocountFacade.activeDrawingSearches$ = of([
         {
           searchId: 'test-search-id',
-          matches: [{}, {}],
+          matches: [{ className: 'name1' }, { className: 'name2' }],
         },
       ] as SearchResult[]);
-      autocountFacade.selectedMatches$ = of([]);
+      autocountFacade.selectedMatches$ = of([
+        { className: 'name1', selected: true },
+        { className: 'name2', selected: true },
+      ] as MatchSelection[]);
 
       createComponent().init('test-search-id');
       fixture.detectChanges();
       tick();
 
       expect(getInput().checked).toBe(true);
+    }));
+
+    it('should be unchecked if NOT all matches are selected', fakeAsync(() => {
+      autocountFacade.activeDrawingSearches$ = of([
+        {
+          searchId: 'test-search-id',
+          matches: [{ className: 'name1' }, { className: 'name2' }],
+        },
+      ] as SearchResult[]);
+      autocountFacade.selectedMatches$ = of([
+        { className: 'name1', selected: false },
+        { className: 'name2', selected: true },
+      ] as MatchSelection[]);
+
+      createComponent().init('test-search-id');
+      fixture.detectChanges();
+      tick();
+
+      expect(getInput().checked).toBe(false);
     }));
 
     it('unchecking should deselect all', () => {
@@ -920,10 +990,12 @@ describe('AutoCountSearchResultComponent', () => {
     });
   });
 
-  describe('onDrawSearchResults', () => {
+  describe('onDrawAndCloseSearchResults', () => {
     let searchResult: SearchResult;
     let selectedMatches: MatchSelection[];
     let styles: Style[];
+    let layers: LayerNode[];
+
     beforeEach(() => {
       searchResult = {
         searchId: '_searchId_',
@@ -958,7 +1030,7 @@ describe('AutoCountSearchResultComponent', () => {
             orientation: 10,
             height: 10,
             width: 10,
-            counted: true,
+            counted: false,
           },
           {
             innerX: 20,
@@ -1023,57 +1095,75 @@ describe('AutoCountSearchResultComponent', () => {
           symbolPointId: 'id2',
         },
       ];
+      layers = [
+        { id: 'layerId1', nodeName: 'layerName1', forestId: 'forestId', treeId: 'treeId' },
+        { id: 'layefId2', nodeName: 'layerName2', forestId: 'forestId', treeId: 'treeId' },
+      ];
     });
 
-    it('onDrawSearchResults: should emit drawAutoCountResults with the selected matches and style', () => {
+    it('onDrawAndCloseSearchResults: should emit drawAutoCountResults with the selected matches, style, and layer', () => {
+      const selectedMatchesSubject$ = new BehaviorSubject(selectedMatches);
+
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
-      autocountFacade.selectedMatches$ = of(selectedMatches);
+      autocountFacade.selectedMatches$ = selectedMatchesSubject$;
 
       stylesFacade.activeStyleId$ = of('1');
-      stylesFacade.styles$ = of(styles);
+      stylesFacade.companyStyles$ = of(styles);
+
+      layersFacade.activeLayer$ = of(layers[0]);
 
       createComponent().init(searchResult.searchId);
-      const expectedMatches: MatchExtended = { ...searchResult.matches[1] };
-      expectedMatches.selected = true;
-
-      let resultsToDraw: ResultsToDraw = {
-        searchId: searchResult.searchId,
-        matches: [expectedMatches],
-        style: styles[0],
-      };
 
       const drawAutoCountResultsEmit = spyOn(component.drawAutoCountResults, 'emit');
 
-      component.onDrawSearchResults();
+      {
+        component.onDrawAndCloseSearchResults();
 
-      let latestEmit = drawAutoCountResultsEmit.calls.mostRecent().args[0];
+        const latestEmit = drawAutoCountResultsEmit.calls.mostRecent().args[0];
 
-      expect(latestEmit).toEqual(resultsToDraw);
+        const resultsToDraw: ResultsToDraw = {
+          searchId: searchResult.searchId,
+          matches: [{ ...searchResult.matches[1], selected: true }],
+          style: styles[0],
+          layer: layers[0],
+        };
+        expect(latestEmit).toEqual(resultsToDraw);
 
-      resultsToDraw = {
-        searchId: searchResult.searchId,
-        matches: [expectedMatches],
-        style: styles[1],
-      };
+        drawAutoCountResultsEmit.calls.reset();
+      }
 
-      component.onSelectedAutoCountStyleChanged('2');
-      fixture.detectChanges();
-      component.onDrawSearchResults();
+      {
+        selectedMatchesSubject$.next([{ searchId: searchResult.searchId, className: 'match1', selected: true }]);
 
-      latestEmit = drawAutoCountResultsEmit.calls.mostRecent().args[0];
+        component.onSelectedAutoCountStyleChanged('2');
+        component.onSelectedAutoCountLayerChanged(layers[1]);
+        fixture.detectChanges();
+        component.onDrawAndCloseSearchResults();
 
-      expect(latestEmit).toEqual(resultsToDraw);
+        const resultsToDraw: ResultsToDraw = {
+          searchId: searchResult.searchId,
+          matches: [{ ...searchResult.matches[0], selected: true }],
+          style: styles[1],
+          layer: layers[1],
+        };
+        const latestEmit = drawAutoCountResultsEmit.calls.mostRecent().args[0];
+
+        expect(latestEmit).toEqual(resultsToDraw);
+      }
     });
 
     it('should emit close search results modal on drawSearchResults', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.selectedMatches$ = of(selectedMatches);
 
+      stylesFacade.activeStyleId$ = of('1');
+      stylesFacade.companyStyles$ = of(styles);
+
       createComponent().init(searchResult.searchId);
 
       const closedSpy = spyOn(component.close, 'emit');
 
-      component.onDrawSearchResults();
+      component.onDrawAndCloseSearchResults();
 
       expect(closedSpy).toHaveBeenCalled();
     });
@@ -1082,16 +1172,19 @@ describe('AutoCountSearchResultComponent', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.selectedMatches$ = of(selectedMatches);
 
+      stylesFacade.activeStyleId$ = of('1');
+      stylesFacade.companyStyles$ = of(styles);
+
       createComponent().init(searchResult.searchId);
 
       const deselectSpy = spyOn(component, 'selectAll');
 
-      component.onDrawSearchResults();
+      component.onDrawAndCloseSearchResults();
 
       expect(deselectSpy).toHaveBeenCalledOnceWith(false);
     });
 
-    it('should not emit onDrawSearchResults if no matches are selected', () => {
+    it('should not emit drawAutoCountResults if no matches are selected', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.selectedMatches$ = of([]);
 
@@ -1102,9 +1195,220 @@ describe('AutoCountSearchResultComponent', () => {
         match.selected = false;
       });
 
-      component.onDrawSearchResults();
+      component.onDrawAndCloseSearchResults();
 
       expect(drawAutoCountResultsSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onDrawAndContinueSearchResults', () => {
+    let searchResult: SearchResult;
+    let selectedMatches: MatchSelection[];
+    let styles: Style[];
+    let layers: LayerNode[];
+
+    beforeEach(() => {
+      searchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: 'match1',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.8,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: false,
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: 'match2',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.95,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: false,
+          },
+        ],
+        rotations: [],
+        styleId: null,
+        subSearches: [],
+        totalCounted: 0,
+      };
+      selectedMatches = [{ searchId: searchResult.searchId, className: 'match2', selected: true }];
+      styles = [
+        {
+          id: '1',
+          name: 'style1',
+          pointStyle: 'arrow',
+          strokeWidth: 1,
+          highlighterWidth: 2,
+          linePattern: LinePatternType.DashDot,
+          pointSize: 3,
+          lineColor: 'blue',
+          highlighterColor: 'yellow',
+          pointText: 'text1',
+          transparency: 0.5,
+          pointColor: 'green',
+          fillColor: 'red',
+          opacity: 1,
+          symbolPointId: 'id1',
+        },
+        {
+          id: '2',
+          name: 'style2',
+          pointStyle: 'square',
+          strokeWidth: 1,
+          highlighterWidth: 2,
+          linePattern: LinePatternType.Dotted,
+          pointSize: 3,
+          lineColor: 'blue',
+          highlighterColor: 'yellow',
+          pointText: 'text1',
+          transparency: 0.5,
+          pointColor: 'green',
+          fillColor: 'red',
+          opacity: 1,
+          symbolPointId: 'id2',
+        },
+      ];
+      layers = [
+        { id: 'layerId1', nodeName: 'layerName1', forestId: 'forestId', treeId: 'treeId' },
+        { id: 'layefId2', nodeName: 'layerName2', forestId: 'forestId', treeId: 'treeId' },
+      ];
+    });
+
+    it('onDrawAndContinueSearchResults: should emit drawAutoCountResults with the selected matches, style and layer', () => {
+      const selectedMatchesSubject$ = new BehaviorSubject(selectedMatches);
+
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.selectedMatches$ = selectedMatchesSubject$;
+
+      stylesFacade.activeStyleId$ = of('1');
+      stylesFacade.companyStyles$ = of(styles);
+
+      layersFacade.activeLayer$ = of(layers[0]);
+
+      createComponent().init(searchResult.searchId);
+
+      const drawAutoCountResultsEmit = spyOn(component.drawAutoCountResults, 'emit');
+
+      {
+        component.onDrawAndContinueSearchResults();
+
+        const latestEmit = drawAutoCountResultsEmit.calls.mostRecent().args[0];
+
+        const resultsToDraw: ResultsToDraw = {
+          searchId: searchResult.searchId,
+          matches: [{ ...searchResult.matches[1], selected: true }],
+          style: styles[0],
+          layer: layers[0],
+        };
+        expect(latestEmit).toEqual(resultsToDraw);
+
+        drawAutoCountResultsEmit.calls.reset();
+      }
+
+      {
+        selectedMatchesSubject$.next([{ searchId: searchResult.searchId, className: 'match1', selected: true }]);
+
+        component.onSelectedAutoCountStyleChanged('2');
+        component.onSelectedAutoCountLayerChanged(layers[1]);
+        fixture.detectChanges();
+        component.onDrawAndContinueSearchResults();
+
+        const resultsToDraw: ResultsToDraw = {
+          searchId: searchResult.searchId,
+          matches: [{ ...searchResult.matches[0], selected: true }],
+          style: styles[1],
+          layer: layers[1],
+        };
+        const latestEmit = drawAutoCountResultsEmit.calls.mostRecent().args[0];
+
+        expect(latestEmit).toEqual(resultsToDraw);
+      }
+    });
+
+    it('should deselect search results modal on drawSearchResults', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.selectedMatches$ = of(selectedMatches);
+
+      stylesFacade.activeStyleId$ = of('1');
+      stylesFacade.companyStyles$ = of(styles);
+
+      createComponent().init(searchResult.searchId);
+
+      const selectAllSpy = spyOn(component, 'selectAll');
+
+      component.onDrawAndContinueSearchResults();
+
+      expect(selectAllSpy).toHaveBeenCalledOnceWith(false);
+    });
+
+    it('should not emit drawAutoCountResults if no matches are selected', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.selectedMatches$ = of([]);
+
+      createComponent().init(searchResult.searchId);
+
+      const drawAutoCountResultsSpy = spyOn(component.drawAutoCountResults, 'emit');
+      component.filteredMatches.forEach((match) => {
+        match.selected = false;
+      });
+
+      component.onDrawAndContinueSearchResults();
+
+      expect(drawAutoCountResultsSpy).not.toHaveBeenCalled();
+    });
+
+    it(`should NOT close search results modal on 'Draw and Continue' button click`, () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.selectedMatches$ = of(selectedMatches);
+
+      stylesFacade.activeStyleId$ = of('1');
+      stylesFacade.companyStyles$ = of(styles);
+
+      createComponent().init(searchResult.searchId);
+
+      const closedSpy = spyOn(component.close, 'emit');
+
+      component.onDrawAndContinueSearchResults();
+
+      expect(closedSpy).not.toHaveBeenCalled();
     });
   });
 

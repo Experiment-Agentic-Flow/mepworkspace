@@ -1,10 +1,10 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import {
-  CanvasCommand,
-  CanvasTool,
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
   CANVAS_OBJECT_TYPE,
+  CanvasCommand,
+  CanvasTool,
   COMMAND,
   ISO_METRIC_SCALE_ID,
   MultiPageRunInfo,
@@ -32,8 +32,8 @@ import {
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -93,8 +93,6 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { PdfLoader } from './utils/pdf-loader';
-import { PdfManager } from './utils/pdf-manager';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -108,7 +106,7 @@ describe('CanvasManager', () => {
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
   let canvasStyleMapper: CanvasStyleMapper;
-  let confirmationDialog: ConfirmationDialog;
+  let dialogService: MepDialogService;
   let connection: Connection;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
@@ -201,9 +199,8 @@ describe('CanvasManager', () => {
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
 
-    const confirmationDialog: ConfirmationDialog = {
-      okConfirmation() {},
-    } as any;
+    dialogService = MockService(MepDialogService);
+    // spyOnAllFunctions(dialogService);
 
     fabric.AnnotationCanvas ||= function () {} as any;
     spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
@@ -232,6 +229,7 @@ describe('CanvasManager', () => {
     spyOn(ActiveCanvas, 'applyOverlayImageOptions').and.returnValue(undefined);
     spyOn(ActiveCanvas, 'resetTransform');
     spyOn(ActiveCanvas, 'invertTransformMatrix');
+    spyOn(ActiveCanvas, 'disposeFilterBackend');
 
     spyOn(ActiveTool, 'changeProperties');
     spyOn(ActiveTool, 'setDefaultTool');
@@ -301,7 +299,7 @@ describe('CanvasManager', () => {
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
-        { provide: ConfirmationDialog, useValue: confirmationDialog },
+        { provide: MepDialogService, useValue: dialogService },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsHandler, useValue: cursorEventsHandler },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
@@ -365,7 +363,7 @@ describe('CanvasManager', () => {
         annotationToolsHandler,
         canvasBackgroundManager,
         canvasStyleMapper,
-        confirmationDialog,
+        dialogService,
         connection,
         cursorEventsHandler,
         cursorEventsProcessor,
@@ -877,11 +875,6 @@ describe('CanvasManager', () => {
       );
       canvasManager.changeTool(command as CanvasCommand);
 
-      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
-        ...rectangle,
-      });
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-
       const expectedSettings = { x: 878, y: 441, scale: 5 };
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedSettings);
       expect(crateSecondarySearchAreaSpy).toHaveBeenCalled();
@@ -934,10 +927,7 @@ describe('CanvasManager', () => {
       );
 
       canvasManager.changeTool(command as CanvasCommand);
-      expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith({
-        ...rectangle,
-      });
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+
       expect(crateSecondarySearchAreaSpy).toHaveBeenCalled();
     });
 
@@ -1338,6 +1328,7 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
+        dispose: jasmine.createSpy('overlayImage.dispose') as any,
       } as fabric.Image;
 
       canvasManager.init(initOptions);
@@ -1386,6 +1377,7 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
+        dispose: jasmine.createSpy('overlayImage.dispose') as any,
       } as fabric.Image;
 
       (ActiveCanvas.invertTransformMatrix as jasmine.Spy).and.callFake((m: TransformMatrix) => ({
@@ -1409,6 +1401,7 @@ describe('CanvasManager', () => {
         overlayColor: '#rd1234',
       });
 
+      expect(overlayImage.dispose).toHaveBeenCalledBefore(ActiveCanvas.setOverlayImageAsync);
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous' });
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
       expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
@@ -1443,6 +1436,7 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
+        dispose: jasmine.createSpy('overlayImage.dispose') as any,
       } as fabric.Image;
 
       canvasManager.init(initOptions);
@@ -1472,20 +1466,15 @@ describe('CanvasManager', () => {
 
   describe('removeOverlayImage', () => {
     it('should remove the overlay image from the background canvas and reset background manager observables', async () => {
-      const backgroundImage = {
+      const overlayImage = {
         left: 150,
         top: 75,
         width: 4032,
         height: 2880,
         originX: 'center',
         originY: 'center',
+        dispose: jasmine.createSpy('overlayImage.dispose') as any,
       } as fabric.Image;
-
-      const activeDrawing = <any>{
-        id: 'original_1234',
-        transformMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
-        rotation: 25,
-      };
 
       spyOn(canvasManager, 'loadDrawing').and.callFake(() => {
         return new Promise((resolve) => {
@@ -1493,13 +1482,14 @@ describe('CanvasManager', () => {
         });
       });
       spyOn(canvasManager, 'fitToViewport');
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       ActiveCanvas.zoom$ = of(5); // zoom > 1, should prefer pdf if overlay is off
-
       canvasManager.init(initOptions);
+
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
       await canvasManager.removeOverlayImage();
 
+      expect(overlayImage.dispose).toHaveBeenCalled();
       expect(ActiveCanvas.backgroundCanvas.overlayImage).toBeNull();
 
       const preferredRenderingMode = await canvasBackgroundManager.preferredRenderingMode$.pipe(take(1)).toPromise();
@@ -1609,6 +1599,12 @@ describe('CanvasManager', () => {
   });
 
   describe('tearDown()', () => {
+    it('should dispose of fabric filter backend', () => {
+      canvasManager.teardown();
+
+      expect(ActiveCanvas.disposeFilterBackend).toHaveBeenCalled();
+    });
+
     it('should unbind from document events', () => {
       canvasManager.teardown();
 
@@ -3097,6 +3093,12 @@ describe('CanvasManager', () => {
           opacity: 1,
           symbolPointId: 'id1',
         },
+        layer: {
+          id: '1',
+          nodeName: 'layer1',
+          treeId: 'treeId1',
+          forestId: 'forestId1',
+        },
       };
     });
 
@@ -3154,6 +3156,8 @@ describe('CanvasManager', () => {
             version: 1,
             left: coords.x,
             top: coords.y,
+            layer: resultsToDraw.layer,
+            layerId: resultsToDraw.layer.id,
           };
 
           expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3195,6 +3199,8 @@ describe('CanvasManager', () => {
             version: 1,
             left: coords.x,
             top: coords.y,
+            layer: resultsToDraw.layer,
+            layerId: resultsToDraw.layer.id,
           };
 
           expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3327,6 +3333,13 @@ describe('CanvasManager', () => {
       it('should call render all in active canvas', () => {
         canvasManager.drawReviewResults(resultsToDraw);
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it('should call temporaryDisableAll', () => {
+        spyOn(canvasManager, 'temporaryDisableAll');
+
+        canvasManager.drawReviewResults(resultsToDraw);
+        expect(canvasManager.temporaryDisableAll).toHaveBeenCalled();
       });
 
       it('should hide annotations on canvas except workspaces and review results', () => {
@@ -3937,7 +3950,7 @@ describe('CanvasManager', () => {
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack);
     }));
 
-    it('should call the confirmation dialog if the originalImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', fakeAsync(() => {
+    it('should call the dialog service if the originalImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', fakeAsync(() => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
@@ -3977,8 +3990,8 @@ describe('CanvasManager', () => {
       } as fabric.Image;
 
       spyOn(canvasManager, 'resetDrawingCompare');
-      const confirmationDialog = TestBed.inject(ConfirmationDialog);
-      const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const dialogService = TestBed.inject(MepDialogService);
+      const confirmSpy = spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
 
       const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
       configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
@@ -3988,12 +4001,12 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
-      expect(confirmSpy).toHaveBeenCalledWith(undefined, true);
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
     }));
 
-    it('should call the confirmation dialog if the revisedImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', fakeAsync(() => {
+    it('should call the dialog service if the revisedImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', fakeAsync(() => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
@@ -4032,8 +4045,8 @@ describe('CanvasManager', () => {
         name: 'revised',
       };
       spyOn(canvasManager, 'resetDrawingCompare');
-      const confirmationDialog = TestBed.inject(ConfirmationDialog);
-      const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const dialogService = TestBed.inject(MepDialogService);
+      const confirmSpy = spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
 
       const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
       configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
@@ -4043,7 +4056,7 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
-      expect(confirmSpy).toHaveBeenCalledWith(undefined, true);
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
     }));
@@ -4071,8 +4084,8 @@ describe('CanvasManager', () => {
       );
 
       spyOn(canvasManager, 'resetDrawingCompare');
-      const confirmationDialog = TestBed.inject(ConfirmationDialog);
-      const confirmSpy = spyOn(confirmationDialog, 'okConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const dialogService = TestBed.inject(MepDialogService);
+      const confirmSpy = spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
       const configureSpy = drawingCompareProcessor.configureImages as jasmine.Spy;
       configureSpy.and.returnValue([originalImageConfig, revisedImageConfig]);
@@ -4082,7 +4095,7 @@ describe('CanvasManager', () => {
       canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
       flush();
 
-      expect(confirmSpy).toHaveBeenCalledWith(undefined, true);
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
       expect(CallbackInvoker.invokeNotify).not.toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
     }));
@@ -4530,7 +4543,6 @@ describe('CanvasManager', () => {
       const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject);
 
       ActiveCanvas.detached = true;
-      ActiveCanvas.detachedWindowSelect = true;
 
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(false);
 
@@ -4552,7 +4564,7 @@ describe('CanvasManager', () => {
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
-    it('should not call disableAllTakeoff and disableByGroupType if takeoff editing is enabled and detached mode is not active', () => {
+    it('should not call disableAllTakeoff and temporaryLockByGroupType if takeoff editing is enabled and detached mode is not active', () => {
       const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
         takeoffId: 'tid1',
       });
@@ -4572,7 +4584,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
       spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'disableByGroupType');
+      spyOn(canvasManager, 'temporaryLockByGroupType');
 
       canvasManager.loadAnnotations(annotationObject);
 
@@ -4583,7 +4595,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
 
       expect(canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
-      expect(canvasManager.disableByGroupType).not.toHaveBeenCalled();
+      expect(canvasManager.temporaryLockByGroupType).not.toHaveBeenCalled();
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
@@ -4620,7 +4632,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'toggleShadows');
       spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'disableByGroupType');
+      spyOn(canvasManager, 'temporaryLockByGroupType');
 
       canvasManager.loadAnnotations(annotations);
 
@@ -4671,7 +4683,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
       spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'disableByGroupType');
+      spyOn(canvasManager, 'temporaryLockByGroupType');
       const enterEditingSpy = spyOn(enlivenedObjects[0], 'enterEditing');
       const selectAllSpy = spyOn(enlivenedObjects[0], 'selectAll');
 
@@ -4723,7 +4735,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
       spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'disableByGroupType');
+      spyOn(canvasManager, 'temporaryLockByGroupType');
       const enterEditingSpy = spyOn(enlivenedObjects[0], 'enterEditing');
       const selectAllSpy = spyOn(enlivenedObjects[0], 'selectAll');
 
@@ -4765,7 +4777,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
       spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'disableByGroupType');
+      spyOn(canvasManager, 'temporaryLockByGroupType');
 
       canvasManager.loadAnnotations(annotationsObj);
 

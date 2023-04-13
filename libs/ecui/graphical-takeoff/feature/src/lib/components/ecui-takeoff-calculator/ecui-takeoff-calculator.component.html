@@ -4,7 +4,7 @@
       <h3 id="item-calculator-title">{{ tl('itemDetails') }}</h3>
     </div>
     <div id="item-calculator-header" *ngIf="!showItemPicker">
-      <h3 id="item-calculator-title">{{ tl('itemCalculator') }}</h3>
+      <h3 id="item-calculator-title">{{ itemCalculatorHeaderPrefix + tl('itemCalculator') }}</h3>
     </div>
     <div class="row">
       <div *ngIf="showItemPicker" class="col-10" style="margin-bottom: 6px; padding-left: 15px">
@@ -19,12 +19,29 @@
       </div>
     </div>
     <div *ngIf="selectedEstimateItem">
-      <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff [canLinkVariable]="showAnnotationDetails"
+<!-- 
+      <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff [canLinkVariables]="showAnnotationDetails"
         [showAddSubButtons]="showAnnotationDetails" [unitByCodeRepository]="unitByCodeRepository"
         [estimateItem]="selectedEstimateItem" [itemPickerVisible]="showItemPicker"
         [selectedAnnotationGroup]="selectedAnnotationGroup" [unlinkDetails]="unlinkDetails" (onAdd)="onAdd($event)" (onSubtract)="onSubtract($event)"
         (isInvalidLink)="setInvalidLink($event)" (onLinkingVariable)="addEstimateItem($event)">
       </twineworkspace-takeoff-calculator>
+       -->
+      <twineworkspace-takeoff-calculator #ecuiAnnotationPropertiesTakeoff [canLinkVariables]="true"
+        [showAddSubButtons]="true" [unitByCodeRepository]="unitByCodeRepository"
+        [selectedAnnotationGroup]="selectedAnnotationGroup" 
+        (isInvalidLink)="setInvalidLink($event)" 
+        [estimateItem]="selectedEstimateItem" 
+        [passes]="passes" 
+        [itemPickerVisible]="showItemPicker" [itemTitleVisible]="!showItemPicker"
+        (selectAnnotationGroup)="onSelectAnnotationGroup($event)"
+        (onAdd)="onAdd($event)" (onSubtract)="onSubtract($event)"
+        (onReplacePass)="onReplacePass($event)" (onRemovePass)="onRemovePass($event)"
+        (updatePass)="onUpdatePass($event)" 
+        (reviewPass)="onReviewPass($event)" 
+      >
+      </twineworkspace-takeoff-calculator>
+
     </div>
   </div>
 

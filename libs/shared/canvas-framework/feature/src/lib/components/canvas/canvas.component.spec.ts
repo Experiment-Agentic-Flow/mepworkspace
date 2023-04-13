@@ -54,7 +54,6 @@ describe('CanvasComponent', () => {
     showSegmentLength$: of(),
     showVerticalLength$: of(),
     showPointText$: of(),
-    enableDetachedWindowSelect$: of(false),
     enableRenderPDFOnCanvas$: of(false),
   } as StateService;
 
@@ -719,6 +718,16 @@ describe('CanvasComponent', () => {
       } as Drawing,
       [{ id: 'test-annotation-id' }] as Annotation[]
     );
+  });
+
+  it('should call toggle legend', () => {
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.legend,
+      name: CANVAS_CALLBACK_NAME.toggleLegend,
+      data: ''
+    }
+    component.callbackDelegate(callback);
+    expect(legendProcessor.toggleLegend).toHaveBeenCalled();
   });
 
   it('should process a mode command', () => {

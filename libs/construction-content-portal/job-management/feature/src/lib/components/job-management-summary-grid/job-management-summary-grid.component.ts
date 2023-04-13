@@ -1,56 +1,49 @@
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AssigneeListModel, JobsModel, NewPropertyDialog, ConfirmationDialog, JobConfigDialog, JobTransformDialog, AddNewHeaderDialog , JobManagementStatus, DialogNameEnum, JobConfigReviewDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import {
+  AssigneeListModel,
+  JobsModel,
+  JobManagementStatus,
+  JobConfigurationModel,
+} from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary.json';
-import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
-import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
-import jobConfigReviewMock1 from './../../assets/json/jobConfigurationReviewMock1.json';
-import jobTransformMockData from './../../assets/json/jobTransformationMock1.json';
+import { Router } from '@angular/router';
+import { TranslocoService } from '@ngneat/transloco';
 @Component({
   selector: 'mep-job-management-summary-grid',
   templateUrl: './job-management-summary-grid.component.html',
   styleUrls: ['./job-management-summary-grid.component.scss'],
 })
-
 export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
-
   readonly translationBaseSelector = 'jobManagement';
   public prioritiesList = ['High', 'Low', 'Medium'];
   public assigneeList: AssigneeListModel[];
   public jobs: JobsModel[];
   public isJobImportDialogVisible$: Observable<boolean>;
   public isAddNewMfrDialogVisible$: Observable<boolean>;
-  public isConfirmationDialogVisible$: Observable<ConfirmationDialog>;
-  public isJobConfigDialogVisible$: Observable<JobConfigDialog>;
-  public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
-  public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
-  public isJobTransformDialogVisible$: Observable<JobTransformDialog>;
-  public isJobConfigReviewDialogVisible$: Observable<JobConfigReviewDialog>;
-  public isToastVisibleFlag = false;
   public isConfigExistsFlag = false;
   public manufacturerName: string;
   private unsubscribe = new Subject<void>();
   public parentDialogName: string;
-  public confirmDialogObj: ConfirmationDialog = {
-    flag: false,
-    parentName: ""
+  public jobConfigData: JobConfigurationModel = {
+    id: null,
+    importedFileHeader: null,
+    sampleValue: null,
+    mappedTo: null,
+    businessRule: null,
+    notes: null,
+    mapStatus: null,
+    approvalStatus: null,
   };
 
-  constructor( private jobManagamentFacade: JobManagementFacade) {}
+  constructor(private jobManagamentFacade: JobManagementFacade, private router: Router, private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
     this.getJobs();
     this.isJobImportDialogVisible$ = this.jobManagamentFacade.isJobImportDialogVisible$;
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
-    this.isJobConfigDialogVisible$ = this.jobManagamentFacade.isJobConfigDialogVisible$;
-    this.isAddNewHeaderDialogVisible$ = this.jobManagamentFacade.isAddNewHeaderDialogVisible$;
-    this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
-    this.isJobTransformDialogVisible$ = this.jobManagamentFacade.isJobTransformDialogVisible$;
-    this.isConfirmationDialogVisible$ = this.jobManagamentFacade.isConfirmationDialogVisible$;
-    this.isJobConfigReviewDialogVisible$ = this.jobManagamentFacade.isJobConfigReviewDialogVisible$;
   }
 
   // Using mock data until services are ready...
@@ -59,46 +52,90 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.assigneeList = assigneeMockData;
   }
 
-  public onJobImportDialogOpen(){
+  public onJobImportDialogOpen() {
     this.jobManagamentFacade.handleJobImportDialog(true);
   }
 
-  public onDialogOpen(data) {
+  public onJobNameClick(data) {
     this.manufacturerName = data.parentName;
-    let onJobOpen;
-    switch(data.status) {
+    let breadCrumbs = [
+      {
+        name: this.translocoService.translate(`jobManagement.title`),
+        path: '/jobManagement',
+      },
+    ];
+    switch (data.status) {
       case JobManagementStatus.HeaderMapping:
-        onJobOpen = {
-          name: data.name,
-          flag: true,
-          jobConfigData: jobConfigMock1
-        }
-        this.jobManagamentFacade.handleJobConfigDialog(onJobOpen);
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.jobConfiguration`) + ' (' + this.manufacturerName + ')', path: '' });
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/jobConfiguration'], {
+          state: {
+            breadCrumbs: breadCrumbs
+          },
+        })
         break;
       case JobManagementStatus.HeaderMappingApproved:
-        this.isConfigExistsFlag = true
+        this.isConfigExistsFlag = true;
         break;
       case JobManagementStatus.DerivedHeaderInProgress:
-        onJobOpen = {
-          name: this.manufacturerName,
-          flag: true,
-          jobTransformData:jobTransformMockData
-        }
-        this.jobManagamentFacade.handleJobTransformDialog(onJobOpen);
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.jobTransformation`) + ' (' + this.manufacturerName + ')', path: '' });
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/jobTransformation'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
         break;
       case JobManagementStatus.ConfigurationApprovalPending:
-        onJobOpen = {
-          name: data.name,
-          flag: true,
-          jobConfigReviewData: jobConfigReviewMock1
-        }
-        this.jobManagamentFacade.handleJobConfigReviewDialog(onJobOpen);
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.jobConfigurationReview`) + ' (' + this.manufacturerName + ')', path: '' });
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/jobConfigurationReview'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
         break;
+      case JobManagementStatus.ConfigurationReworkRequired:
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.configurationRework`) + ' (' + this.manufacturerName + ')', path: '' });
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/jobConfigurationRework'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
+        break;
+      case JobManagementStatus.AttributeValueMapping:
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.attributeValueMapping`) + ' (' + this.manufacturerName + ')', path: '' });
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/attributeValueMapping'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
+        break;
+      case JobManagementStatus.CoreValueMapping:
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.coreValueMapping`) + ' (' + this.manufacturerName + ')', path: '' });
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/coreValueMapping'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
+        break;
+        case JobManagementStatus.SpecificationValueMapping:
+          breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.specificationValueMapping`) + ' (' + this.manufacturerName + ')', path: '' });
+          localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+          this.router.navigate(['/jobManagement/specificationValueMapping'], {
+            state: {
+              breadCrumbs: breadCrumbs,
+            },
+          })
+          break;
     }
   }
 
-  public statusCheck(status: string){
-    switch(status) {
+  public statusCheck(status: string) {
+    switch (status) {
       case JobManagementStatus.HeaderMapping:
         return true;
       case JobManagementStatus.HeaderMappingApproved:
@@ -106,6 +143,14 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       case JobManagementStatus.DerivedHeaderInProgress:
         return true;
       case JobManagementStatus.ConfigurationApprovalPending:
+        return true;
+      case JobManagementStatus.ConfigurationReworkRequired:
+        return true;
+      case JobManagementStatus.AttributeValueMapping:
+        return true;
+      case JobManagementStatus.CoreValueMapping:
+        return true;
+      case JobManagementStatus.SpecificationValueMapping:
         return true;
     }
   }
@@ -115,86 +160,22 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   }
 
   public onConfigExistsDialogOpen() {
-    const onJobConfigDialogOpen = {
-      name: this.manufacturerName,
-      flag: true,
-      jobConfigData: jobConfigMock2
-    }
-    this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogOpen);
-    this.isConfigExistsFlag = false;
-  }
-
-  public onAddNewHeaderDialogClose() {
-    let newHeader: AddNewHeaderDialog = {
-      flag: false,
-      newHeaderData: {
-        id: null,
-        importedFileHeader: null,
-        sampleValue: null,
-        mappedTo: null,
-        businessRule: null,
-        notes: null,
-        mapStatus: null,
-        approvalStatus: "Not Approved"
-    }
-  };
-    this.jobManagamentFacade.handleAddNewHeaderDialog(newHeader);
-  }
-
-  public onAddNewPropertyDialogClose() {
-    let newPropertyDialog = {
-      selectedIndex: null,
-      flag: false
-    }
-    this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
-  }
-
-  // Using static toaster until API's are ready
-  public isToastVisible(eve: boolean) {
-    this.isToastVisibleFlag = eve;
-  }
-
-  public onConfirmDialogYes() {
-
-    this.isConfirmationDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe(res=>{
-      this.parentDialogName = res.parentName;
+    const breadCrumbs = [
+      {
+        name: this.translocoService.translate(`jobManagement.title`),
+        path: '/jobManagement',
+      },
+      {
+        name: this.translocoService.translate(`jobManagement.jobConfiguration`) + ' (' + this.manufacturerName + ')',
+        path: '',
+      },
+    ]
+    localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+    this.router.navigate(['/jobManagement/jobConfiguration'], {
+      state: {
+        breadCrumbs: breadCrumbs,
+      },
     })
-
-    switch(this.parentDialogName) {
-      case DialogNameEnum.JobImport:
-        this.jobManagamentFacade.handleJobImportDialog(false);
-      case DialogNameEnum.AddNewMfr:
-        this.jobManagamentFacade.handleAddNewMfrDialog(false);
-      case DialogNameEnum.JobConfig:
-        const onJobConfigDialogClose = {
-          name: "",
-          flag: false,
-          jobConfigData: []
-        }
-        this.jobManagamentFacade.handleJobConfigDialog(onJobConfigDialogClose);
-      case DialogNameEnum.JobTransformation:
-        const onJobTransformDialogClose = {
-          name: "",
-          flag: false,
-          jobTransformData:[]
-        }
-        this.jobManagamentFacade.handleJobTransformDialog(onJobTransformDialogClose);
-      case DialogNameEnum.JobConfigurationReview:
-        const onJobConfigReviewDialogClose = {
-          name: "",
-          flag: false,
-          jobConfigReviewData: []
-        }
-        this.jobManagamentFacade.handleJobConfigReviewDialog(onJobConfigReviewDialogClose);
-    }
-
-    setTimeout(() => {
-      this.jobManagamentFacade.handleConfirmationDialog(this.confirmDialogObj);
-    }, 100);
-  }
-
-  public onConfirmDialogNo() {
-    this.jobManagamentFacade.handleConfirmationDialog(this.confirmDialogObj);
   }
 
   public ngOnDestroy(): void {
