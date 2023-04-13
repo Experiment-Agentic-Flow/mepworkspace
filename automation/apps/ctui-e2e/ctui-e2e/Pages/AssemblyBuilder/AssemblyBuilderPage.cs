@@ -9,7 +9,7 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     {
     }
 
-    #region//By Locators
+    #region By Locators
 
     private By _byAddItemButton = By.Id("add-search-item");
     private By _byAssemblyItem = By.CssSelector("[data-test-field='itemDescription']");

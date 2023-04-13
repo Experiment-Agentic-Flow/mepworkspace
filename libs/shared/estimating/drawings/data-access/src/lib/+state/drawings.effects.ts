@@ -119,7 +119,10 @@ import {
   ReplaceDrawingOverlayError,
   DownloadDrawingOverlay,
   DownloadDrawingOverlaySuccess,
-  DownloadDrawingOverlayError
+  DownloadDrawingOverlayError,
+  DownloadMultipleDrawingOverlays,
+  DownloadMultipleDrawingOverlaysSuccess,
+  DownloadMultipleDrawingOverlaysError
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { DrawingsState } from './drawings.reducer';
@@ -758,6 +761,22 @@ export class DrawingsEffects implements OnInitEffects {
           catchError((err) => {
             console.error(err);
             return of(new DownloadDrawingOverlayError(err));
+          })
+        );
+      })
+    )
+  );
+
+  downloadMultipleDrawingOverlays$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<DownloadMultipleDrawingOverlays>(DrawingsActionTypes.DownloadMultipleDrawingOverlays),
+      switchMap((action) => {
+        return this.exportService.exportMultipleOverlays(action.drawingOverlays).pipe(
+          map(() => {
+            return new DownloadMultipleDrawingOverlaysSuccess()}),
+          catchError((err) => {
+            console.error(err);
+            return of(new DownloadMultipleDrawingOverlaysError(err));
           })
         );
       })
