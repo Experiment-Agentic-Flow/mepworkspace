@@ -82,7 +82,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
   isDeleteTakeoffSagaEnabled = false;
   isDevAddTakeoffSagaEnabled: boolean = false;
-  userId: string;
 
   constructor(
     private stateService: StateService,
@@ -198,9 +197,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     combineLatest([this.stateService.userId$, this.stateService.username$])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([userId, username]) => {       
+      .subscribe(([userId, username]) => {
         this.userId = userId;
-        this.username = username;       
+        this.username = username;
       });
 
     this.stateService.featureDevBreadcrumbs$
