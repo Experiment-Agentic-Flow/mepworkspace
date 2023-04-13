@@ -44,6 +44,12 @@
     "continue": "Oui, supprimer",
     "cancel": "Annuler"
   },
+  "sendConfirmation": {
+    "title": "Send Order",
+    "message": "Do you want to save changes and send order?",
+    "continue": "Yes",
+    "cancel": "Cancel"
+  },
   "saveOrderSuccess": "La commande a bien été enregistrée",
   "saveOrderFailure": "Erreur lors de l’enregistrement de la commande",
   "orderStatuses": {
