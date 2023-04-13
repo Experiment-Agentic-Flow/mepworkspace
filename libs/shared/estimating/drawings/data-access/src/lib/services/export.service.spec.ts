@@ -135,4 +135,25 @@ describe('ExportService', () => {
       });
     });
   });
+
+  describe('exportMultipleOverlays', () => {
+    it('should return result of processMultipleOverlays', (done) => {
+      const service = TestBed.inject(ExportService);
+      const overlaysMock = [
+        {
+          name: 'test1',
+        },
+        {
+          name: 'test2',
+        }
+      ] as DrawingOverlay[];
+
+      service.exportMultipleOverlays(overlaysMock).subscribe((_) => {
+        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledTimes(2);
+        expect(exportProcessor.createCanvasForOverlayExport).toHaveBeenCalledWith(overlaysMock[0]);
+        expect(exportProcessor.createCanvasForOverlayExport).toHaveBeenCalledWith(overlaysMock[1]);
+        done();
+      });
+    });
+  });
 });

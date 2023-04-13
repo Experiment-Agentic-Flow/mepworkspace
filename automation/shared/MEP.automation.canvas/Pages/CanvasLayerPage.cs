@@ -40,6 +40,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickLayerDropdown() => ActionsHelper.Click(_byLayerDropdown, index: 2);
     public void ClickManageLayers() => ActionsHelper.Click(_byManageLayers);
     public void SendKeysNewLayerNameField(string newLayerNameField) => ActionsHelper.SendKeys(_byNewLayerNameField, newLayerNameField);
+    public void WaitUntilLayerDropdownIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byLayerDropdown);
 
     #endregion
   }

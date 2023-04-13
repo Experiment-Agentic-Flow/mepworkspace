@@ -219,7 +219,7 @@ describe('OrderService', () => {
       const subject = TestBed.inject(OrderService);
       const results = [];
       subject
-        .sendOrder(mockOrder1, { items: [mockOrderLine] } as Paginated<OrderLineResponse>, emailRequest)
+        .sendOrder(mockOrder1,  [mockOrderLine] as OrderLineResponse[], emailRequest)
         .subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/sendorder`);

@@ -25,7 +25,7 @@ import {
   EstimateItemsFacade,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { distinctUntilChanged, take, takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import {
   AutoCompleteCustomEditor,
@@ -451,6 +451,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   // tslint:disable-next-line: member-ordering
   public createGroupOrSortHeadingTotals = EstimateViewSortOrGroup.createGroupOrSortHeadingTotals;
   private changesLoaded = false;
+  isCanvasTabOpening = false;
 
   constructor(
     public router: Router,
@@ -1261,6 +1262,20 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         });
       }
     });
+
+    this.estimatesFacade.isCanvasTabOpening$
+      .pipe(
+        filter((isCanvasTabOpening) => isCanvasTabOpening !== undefined),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((isCanvasTabOpening) => {
+        this.isCanvasTabOpening = isCanvasTabOpening;
+        if (this.isCanvasTabOpening) {
+          setTimeout(() => {
+            this.estimatesFacade.openingCanvasTab(false);
+          }, 5000);
+        }
+      });
   }
 
   private selectedEstimateLoading = false;
@@ -1894,6 +1909,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.stateService.clearSelectedAnnotationGroup();
     this.estimateItemFacade.clearEstimateItemsState();
+    this.estimatesFacade.openingCanvasTab(false);
 
     this.destroying = true;
     this.unsubscribe.next();
@@ -4153,6 +4169,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   navigateToDrawingsPage() {
+    this.onOpeningCanvasTab();
+
     let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
 
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
@@ -4283,5 +4301,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   getCopyOfViewName(name: string): string {
     return FieldUtils.getCopyOfName(name, this.views.map(v => v.name), ViewInfo.constraints.name.maxLength,
       this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
+  }
+
+  estimateHasChildWindow(estimateId: string): boolean {
+    let childWindow = this.multiWindowService.getKnownWindows().find((window) => window.name === estimateId);
+    return !!childWindow;
+  }
+
+  onOpeningCanvasTab() {
+    if (!this.estimateHasChildWindow(this.estimate.id)) {
+      this.estimatesFacade.openingCanvasTab(true);
+    }
   }
 }

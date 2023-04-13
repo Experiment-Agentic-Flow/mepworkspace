@@ -85,6 +85,14 @@ export class ExportService {
     );
   }
 
+  exportMultipleOverlays(overlays: DrawingOverlay[]) {
+    return from(
+      (async () => {
+        await this.processMultipleOverlays(overlays);
+      })()
+    );
+  }
+
   private async processFile(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
     const canvas = await this.exportProcessor.createCanvasForExport(drawing, annotations);
     const doc = this.exportCanvasToPdfAndDispose(canvas);
@@ -95,6 +103,18 @@ export class ExportService {
     const canvas = await this.exportProcessor.createCanvasForOverlayExport(overlay);
     const doc = this.exportCanvasToPdfAndDispose(canvas);
     this.saveOrZipDoc(doc, `${overlay.name}.pdf`, undefined);
+  }
+
+  private async processMultipleOverlays(overlays: DrawingOverlay[]) {
+    const zipFile = new JSZip();
+    for(let overlay of overlays) {
+      const canvas = await this.exportProcessor.createCanvasForOverlayExport(overlay);
+      const doc = this.exportCanvasToPdfAndDispose(canvas);
+      this.saveOrZipDoc(doc, `${overlay.name}.pdf`, zipFile);
+    }
+    zipFile.generateAsync({type:"blob"}).then((content) => {
+      saveAs(content, "DrawingOverlays.zip");
+    })
   }
 
   private exportCanvasToPdfAndDispose(canvas: fabric.Canvas) {

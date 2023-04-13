@@ -104,6 +104,9 @@ import {
   DownloadDrawingOverlay,
   DownloadDrawingOverlaySuccess,
   DownloadDrawingOverlayError,
+  DownloadMultipleDrawingOverlays,
+  DownloadMultipleDrawingOverlaysSuccess,
+  DownloadMultipleDrawingOverlaysError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
@@ -1745,7 +1748,7 @@ describe('DrawingsEffects', () => {
   });
 
   describe('downloadDrawingOverlay$', () => {
-    it('should call the service to download the drawing overlay and emit a DownloadDrawingOverlaySuccess action on success and show a success toast', () => {
+    it('should call the service to download the drawing overlay and emit a DownloadDrawingOverlaySuccess action on success', () => {
       const mockOverlay = <any>{
         name: 'test-overlay',
         id: 'test-id'
@@ -1764,7 +1767,7 @@ describe('DrawingsEffects', () => {
       expect(exportServiceStub.exportOverlay).toHaveBeenCalledWith(mockOverlay);
     });
 
-    it('should emit a DownloadDrawingOverlayError action on failure and show an error toast', () => {
+    it('should emit a DownloadDrawingOverlayError action on failure', () => {
       const mockOverlay = <any>{
         name: 'test-overlay',
         id: 'test-id'
@@ -1779,6 +1782,56 @@ describe('DrawingsEffects', () => {
       expect(subject.downloadDrawingOverlay$).toBeObservable(hot('a', { a: new DownloadDrawingOverlayError('error') }));
 
       expect(exportServiceStub.exportOverlay).toHaveBeenCalledWith(mockOverlay);
+    });
+  });
+
+  describe('downloadMultipleDrawingOverlays$', () => {
+    it('should call the service to download the drawing overlays and emit a DownloadMultipleDrawingOverlaysSuccess action on success', () => {
+      const mockOverlays = <any>[
+        {
+          name: 'test-overlay',
+          id: 'test-id'
+        },
+        {
+          name: 'test-overlay-2',
+          id: 'test-id-2'
+        }
+      ];
+
+      actions$ = hot('a', { a: new DownloadMultipleDrawingOverlays(mockOverlays) });
+
+      const exportServiceStub = TestBed.inject(ExportService);
+      spyOn(exportServiceStub, 'exportMultipleOverlays').and.returnValue(cold('a|', {}));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.downloadMultipleDrawingOverlays$).toBeObservable(
+        hot('a', { a: new DownloadMultipleDrawingOverlaysSuccess() })
+      );
+
+      expect(exportServiceStub.exportMultipleOverlays).toHaveBeenCalledWith(mockOverlays);
+    });
+
+    it('should emit a DownloadMultipleDrawingOverlaysError action on failure', () => {
+      const mockOverlays = <any>[
+        {
+          name: 'test-overlay',
+          id: 'test-id'
+        },
+        {
+          name: 'test-overlay-2',
+          id: 'test-id-2'
+        }
+      ];
+
+      actions$ = hot('a', { a: new DownloadMultipleDrawingOverlays(mockOverlays) });
+
+      const exportServiceStub = TestBed.inject(ExportService);
+      spyOn(exportServiceStub, 'exportMultipleOverlays').and.returnValue(throwError('error'));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.downloadMultipleDrawingOverlays$).toBeObservable(hot('a', { a: new DownloadMultipleDrawingOverlaysError('error') }));
+
+      expect(exportServiceStub.exportMultipleOverlays).toHaveBeenCalledWith(mockOverlays);
     });
   });
 });
