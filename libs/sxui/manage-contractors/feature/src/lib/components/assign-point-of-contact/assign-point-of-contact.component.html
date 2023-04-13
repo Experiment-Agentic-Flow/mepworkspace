@@ -27,9 +27,8 @@
               [(ngModel)]="assignPopupData.status"
               [ngClass]="getStatusClass(assignPopupData.status)"
             >
-              <ng-option id="selectedPointOfContactStatus" *ngFor="let status of statusList | keyvalue" [value]="status.value">{{
-                status.value
-              }}</ng-option>
+              <ng-option id="selectedPointOfContactStatus" *ngFor="let status of statusList | keyvalue" [value]="status.value">
+               <span [attr.data-test-field]="status.key">{{status.value}}</span></ng-option>
             </ng-select>
           </div>
         </div>
@@ -48,7 +47,8 @@
           <div class="contact-detail-value">
             <div>
               <dx-tag-box
-                id="pointOfContactUserValue"
+                [inputAttr]="{id: 'pointOfContactUserValue'}"
+                [elementAttr]="{id: 'pointOfContactUserSelectTag'}"
                 [showDropDownButton]="true"
                 width="250px"
                 [multiline]="false"
@@ -66,8 +66,8 @@
                 <div *dxTemplate="let user of 'userItem'">
                   <div class="user-item fx-layout-row">
                     <img [src]="user.imageSrc" />
-                    <div id="selectedPointOfContactUsers" class="user-name">
-                      {{ user.userName }}
+                    <div class="user-name">
+                     <span attr.data-test-field="selectedPointOfContactUser{{user.id}}">{{ user.userName }}</span>
                     </div>
                   </div>
                 </div>

@@ -1,100 +1,52 @@
-using MEP.automation.core;
-using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
-using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.IO;
-using TechTalk.SpecFlow;
-using OpenQA.Selenium;
-using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Summary;
-using hcui_e2e.TestData.Summary;
-using Xunit;
+using MEP.automation.core.Helpers;
 
 namespace hcui_e2e.Helpers.Summary
 {
   public class SummaryHelper
   {
-    private WebDriverManager _webDriverManager;
-    private WaitHelper _waitHelper;
     private SummaryPage _summaryPage;
-    private ScenarioContext _scenarioContext;
-    private ActionsHelper _actionsHelper;
+    private WaitHelper _waitHelper;
 
-    public SummaryHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, ScenarioContext scenarioContext, ActionsHelper actionsHelper)
+    private int[] xyCoords = {0, 0, 500, 0};
+
+    public SummaryHelper(SummaryPage summaryPage, WaitHelper waitHelper)
     {
-      _webDriverManager = webDriverManager;
-      _waitHelper = waitHelper;
-      _summaryPage = new SummaryPage(_webDriverManager);
-      _scenarioContext = scenarioContext;
-      _actionsHelper = actionsHelper;
+      _summaryPage = summaryPage;
+      _waitHelper = waitHelper;            
     }
 
-    public void EnterNewValueInGridCell(string scenarioRegionIndustry, SummaryGridData summaryColumns, int rowNumber, SummaryGridColumns column)
+    public void UpdateDiscountMultiplier(string discountMultiplier, int index, bool scroll)
     {
-      _actionsHelper.Click(_summaryPage._getByForRequiredColumn(column), _summaryPage._getRequiredField(rowNumber, column));
-          if (column == SummaryGridColumns.discountMultiplier)
-          {
-            _actionsHelper.ClearAndSendKeys(_summaryPage._byGridCellInputBox, _summaryPage._gridCellInputBox, summaryColumns.EditedDiscountMultiplier + Keys.Enter);
-          }
-          else if (column == SummaryGridColumns.netPrice)
-          {
-            _actionsHelper.ClearAndSendKeys(_summaryPage._byGridCellInputBox, _summaryPage._gridCellInputBox, summaryColumns.EditedNetPrice + Keys.Enter);
-          }
-          else if (column == SummaryGridColumns.labor)
-          {
-            _actionsHelper.ClearAndSendKeys(_summaryPage._byGridCellInputBox, _summaryPage._gridCellInputBox, summaryColumns.EditedNetlabor + Keys.Enter);
-          }
-      _waitHelper.WaitUntilElementStalenessOf(_summaryPage._gridCellInputBox);
+      if (scroll)
+      {
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
+      }      
+      _summaryPage.ClickDiscountMultiplierTextbox(0);
+      _summaryPage.EnterDataInDiscountMultiplierTextbox(discountMultiplier, index);
+      _waitHelper.PowerNap("large");
     }
 
-    public string GetExpectedCellValue(string scenarioRegionIndustry, SummaryGridData summaryColumns, SummaryGridColumns column, bool searchAssembly = false)
+    public void UpdateLabor(string labor, int index, bool scroll)
     {
-      string expectedColumnValue = "";
-      if (column == SummaryGridColumns.discountMultiplier)
+      if (scroll)
       {
-        expectedColumnValue = summaryColumns.UpdatedDM;
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
       }
-      else if (column == SummaryGridColumns.netPrice)
-      {
-        expectedColumnValue = summaryColumns.UpdatedNetPrice;
-      }
-      else if (column == SummaryGridColumns.priceTotal)
-      {
-        expectedColumnValue = summaryColumns.UpdatedTotalPrice;
-      }
-      else if (column == SummaryGridColumns.footerTotalPrice)
-      {
-        expectedColumnValue = summaryColumns.UpdatedTotalPriceOnFooter; 
-      }
-      else if (column == SummaryGridColumns.labor)
-      {
-        expectedColumnValue = summaryColumns.UpdatedTotalLabor;
-      }
-      else if (column == SummaryGridColumns.footerTotalLabor)
-      {
-        expectedColumnValue = summaryColumns.UpdatedTotalLaborOnFooter;
-      }
-      return expectedColumnValue;
+      _summaryPage.ClickLaborTextbox(0);
+      _summaryPage.EnterDataInLaborTextbox(labor, index);
+      _waitHelper.PowerNap("large");
     }
 
-    public void AssertionHelperEditDM(string regionIndustry, SummaryGridData summaryData, int lineItemRowindex)
+    public void UpdateNetPrice(string netPrice, int index, bool scroll)
     {
-      Assert.Equal(this.GetExpectedCellValue(regionIndustry, summaryData, SummaryGridColumns.netPrice), _summaryPage.GetGridCellValue(0, SummaryGridColumns.netPrice));
-      Assert.Equal(this.GetExpectedCellValue(regionIndustry, summaryData, SummaryGridColumns.priceTotal), _summaryPage.GetGridCellValue(0, SummaryGridColumns.priceTotal));
-      Assert.Equal(this.GetExpectedCellValue(regionIndustry, summaryData, SummaryGridColumns.footerTotalPrice), _summaryPage.TotalPriceOnFooter());
-    }
-
-    public void AssertionHelperEditNetPrice(string regionIndustry, SummaryGridData summaryData, int lineItemRowindex)
-    {
-      Assert.Equal(this.GetExpectedCellValue(regionIndustry, summaryData, SummaryGridColumns.discountMultiplier), _summaryPage.GetGridCellValue(0, SummaryGridColumns.discountMultiplier));
-      Assert.Equal(this.GetExpectedCellValue(regionIndustry, summaryData, SummaryGridColumns.priceTotal), _summaryPage.GetGridCellValue(0, SummaryGridColumns.priceTotal));
-      Assert.Equal(this.GetExpectedCellValue(regionIndustry, summaryData, SummaryGridColumns.footerTotalPrice), _summaryPage.TotalPriceOnFooter());
-    }
-
-    public void AssertionHelperEditLabor(string regionIndustry, SummaryGridData summaryData, int lineItemRowindex)
-    {
-      Assert.Equal(this.GetExpectedCellValue(regionIndustry, summaryData, SummaryGridColumns.footerTotalLabor), _summaryPage.TotalLaborOnFooter());
+      if (scroll)
+      {
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
+      }
+      _summaryPage.ClickNetPriceTextbox(0);
+      _summaryPage.EnterDataInNetPriceTextbox(netPrice, index);
+      _waitHelper.PowerNap("large");
     }
   }
 }
