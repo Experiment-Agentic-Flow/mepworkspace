@@ -84,6 +84,18 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setDiscipline();
   }
 
+  click() {
+    const testRecord: Record<string, string> = {
+      manufacturerName: 'Air Spiralo',
+      productLine: 'Air Spiralo',
+    };
+    (UserConfig as any).commonProperties = testRecord;
+    (UserConfig as any).discipline = 'sheet metal';
+    (UserConfig as any).isDisciplineGiven = true;
+    // (UserConfig as any).openMode = 'forfittings';
+    this.initialize();
+  }
+
   /**
    * Loads edit component
    */
