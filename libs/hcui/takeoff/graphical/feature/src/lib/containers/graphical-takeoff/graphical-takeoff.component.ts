@@ -82,7 +82,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
   isDeleteTakeoffSagaEnabled = false;
   isDevAddTakeoffSagaEnabled: boolean = false;
-  userId: string;
 
   constructor(
     private stateService: StateService,
