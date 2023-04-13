@@ -36,7 +36,7 @@
           </p>
         </dx-tooltip>
         <div *ngIf="!erpDateDisplay" class="sync-data-date-margin"></div>
-        <p *ngIf="erpDateDisplay" class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</p>
+        <p *ngIf="erpDateDisplay" id="syncDateTime" class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</p>
       </div>
     </div>
   </div>
