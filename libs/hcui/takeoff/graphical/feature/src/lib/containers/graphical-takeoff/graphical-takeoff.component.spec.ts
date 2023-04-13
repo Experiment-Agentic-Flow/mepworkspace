@@ -68,6 +68,7 @@ describe('GraphicalTakeoffComponent', () => {
       isAutoFittingsToggled$: of(false),
       selectedLineItem$: of(),
       userId$: of('12343'),
+      username$: of ('test user'),
       hvacIndustryEnabled$: of(false),
       featureDevBreadcrumbs$: of(false),
       featureDevRefactorTakeoff$: of(false),
@@ -209,6 +210,8 @@ describe('GraphicalTakeoffComponent', () => {
       it('for digital drawing - should close the bottom panel, reset takeoff, create a new annotation group', fakeAsync(() => {
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
+        stateService.userId$ = of("user123");
+        stateService.username$ = of("Test user");
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
@@ -220,11 +223,13 @@ describe('GraphicalTakeoffComponent', () => {
           id: 'Draw1',
           isDigitalDrawing: true,
         };
+      
         fixture.detectChanges();
 
         takeoffSubject.next(<any>{
           id: '12345',
           measureType: ItemMeasureType.Count,
+          description: "test description"
         });
 
         //Create annotation group is called from a setTimeout
@@ -237,6 +242,11 @@ describe('GraphicalTakeoffComponent', () => {
           estimateId: 'EST_123',
           measureType: ItemMeasureType.Count,
           estimateLineItemId: '12345',
+          description: "test description",
+          user: {
+            id: "user123",
+            name: "Test user"
+          }
         });
       }));
 
@@ -1188,8 +1198,10 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       it('should create annotation group when add takeoff item component is ready', fakeAsync(() => {
+        component.userId = "user123";
+        component.username = "test user"
         takeoffBottomComponent.takeoffPanelComponentReady.emit({
-          estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1', measureType: ItemMeasureType.Count },
+          estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1', measureType: ItemMeasureType.Count, itemDescription: "test 123" },
           api: {
             commit: () => {},
             cancel: () => {},
@@ -1205,12 +1217,19 @@ describe('GraphicalTakeoffComponent', () => {
           estimateId: 'Estimate-id-1',
           measureType: ItemMeasureType.Count,
           estimateLineItemId: 'Estimate-line-item-id-1',
+          description: "test 123",
+          user: {
+            id: "user123",
+            name: "test user"
+          }
         });
       }));
 
       it('should create annotation group when add takeoff item measure type changed', fakeAsync(() => {
+        component.userId = "user123";
+        component.username = "test user"
         takeoffBottomComponent.takeoffMeasureTypeChanged.emit({
-          estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1' },
+          estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1', itemDescription: "test 123" },
           measureType: ItemMeasureType.Length,
         });
 
@@ -1221,6 +1240,11 @@ describe('GraphicalTakeoffComponent', () => {
           estimateId: 'Estimate-id-1',
           measureType: ItemMeasureType.Length,
           estimateLineItemId: 'Estimate-line-item-id-1',
+          description: "test 123",
+          user: {
+            id: "user123",
+            name: "test user"
+          }
         });
       }));
 
@@ -1235,8 +1259,10 @@ describe('GraphicalTakeoffComponent', () => {
       }));
 
       it('should create annotation group when add takeoff item quantity cleared', fakeAsync(() => {
+        component.userId = "user123";
+        component.username = "test user"
         takeoffBottomComponent.takeoffQuantityCleared.emit({
-          estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1', measureType: ItemMeasureType.Length },
+          estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1', measureType: ItemMeasureType.Length, itemDescription: "test description" },
         });
 
         tick();
@@ -1246,6 +1272,11 @@ describe('GraphicalTakeoffComponent', () => {
           estimateId: 'Estimate-id-1',
           measureType: ItemMeasureType.Length,
           estimateLineItemId: 'Estimate-line-item-id-1',
+          description: "test description",
+          user: {
+            id: "user123",
+            name: "test user"
+          }
         });
       }));
 
@@ -2058,6 +2089,24 @@ describe('GraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(component.annotationGroups).toEqual(expectedAnnotationGroups);
+  });
+
+  it('should set the userid and username for the current user', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isDevAddTakeoffSagaEnabled$ = of(true);
+    const selectedEstimateId = 'estimate112';
+    stateService.selectedEstimateId$ = of(selectedEstimateId);
+    const userId = 'userId1';
+    const username = "user test"
+    stateService.userId$ = of(userId);
+    stateService.username$ = of(username);
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.username).toEqual("user test");
+    expect(component.userId).toEqual("userId1");
   });
 
   [true, false].forEach((testcase) => {

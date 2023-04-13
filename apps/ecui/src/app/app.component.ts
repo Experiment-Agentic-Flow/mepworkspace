@@ -503,8 +503,12 @@ export class AppComponent implements OnInit {
     let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
     let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
     if (childWindow.length <= 0 && drawingsMenu) {
-      drawingsMenu.selected = false;
-    } else if (drawingsMenu) {
+      if (drawingsMenu.selected) {
+        this.estimatesFacade.openingCanvasTab(false);
+        drawingsMenu.selected = false;
+      }
+    } else if (drawingsMenu && !drawingsMenu.selected) {
+      this.estimatesFacade.openingCanvasTab(false);
       drawingsMenu.selected = true;
     }
 
@@ -730,6 +734,7 @@ export class AppComponent implements OnInit {
           match.selected = true;
         }
         if (drawingsMenu) {
+          this.estimatesFacade.openingCanvasTab(true);
           drawingsMenu.selected = true;
         }
       } else {

@@ -52,6 +52,7 @@
   "linkButtonTooltip": "Associer un article à une annotation",
   "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
   "automaticFittingsLabel": "Raccords générés automatiquement",
+  "takeoff": "Saisie",
   "grid": {
     "source": "Source",
     "catalogueNumber": "Référence catalogue",

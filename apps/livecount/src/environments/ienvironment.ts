@@ -74,12 +74,10 @@ interface IEnvironmentFeatures {
   createJobs: boolean;
   drawingCompare: boolean;
   multiPageRuns: boolean;
-  detachedWindows: boolean;
   fakeLinked: boolean;
   debugTools: boolean;
   subJobs: boolean;
   craftTableAssemblyTakeoff: boolean;
-  detachedWindowSelect: boolean;
   measurementSummary: boolean;
   renderPDFOnCanvas: boolean;
   showBreadcrumbs: boolean;
