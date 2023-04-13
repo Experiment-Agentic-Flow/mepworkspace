@@ -32,7 +32,6 @@ export abstract class StateService {
   abstract activeDrawingSearches$: Observable<SearchResult[]>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isCurrentDrawingScaleIsometric$: Observable<boolean>;
-  abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract showFlyoutForCurrentRun$: Observable<boolean>;
   abstract currentAdderOrElevationValue$: Observable<number>;
   abstract drawingsListFilterText$: Observable<string>;
