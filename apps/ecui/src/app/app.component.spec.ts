@@ -43,6 +43,7 @@ import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/sha
 import { ROUTE_PATHS } from './app.constants';
 import { LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { environment } from '../environments/environment';
 
 interface TestSchema {
   app: AppState;
@@ -110,6 +111,7 @@ const estimatesFacadeStub = <any>{
   selectedEstimateId$: EMPTY,
   loadAll() {},
   updateEstimate(est: MEPEstimateDto) {},
+  openingCanvasTab(open: boolean) {},
 };
 const aptrinsicServiceStub = {
   initializeGainsight() {},
@@ -913,5 +915,42 @@ describe('AppComponent', () => {
     expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
     expect(component.titleBarItem.id).toBe('');
     expect(component.titleBarItem.name).toBe(mockEstimate.name);
+  });
+
+  it("coverage",()=>{
+    expect(environment.drawingCompareSettings).toBeDefined();
+    expect(environment.measurementReportURI).toBeDefined();
+  });  
+
+  it('should set false to drawingsMenu selected and set false opening canvas tab when drawingsMenu is selected', () => {
+    component.estimateId = '1';
+    component.knownWindowsList = [];
+    component.knownWindowsList.push(<any>{ id: 'a1', name: '2' });
+    component.featureMenuItems = [];
+    component.featureMenuItems.push(<any>{ featureName: component.twine_2DTO, selected: true });
+
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
+
+    component.onLoadingEstimates();
+
+    expect(component.featureMenuItems[0].selected).toBeFalsy();
+    expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should set true to drawingsMenu selected and set false opening canvas tab when drawingsMenu is not selected', () => {
+    component.estimateId = '1';
+    component.knownWindowsList = [];
+    component.knownWindowsList.push(<any>{ id: 'a1', name: '1' });
+    component.featureMenuItems = [];
+    component.featureMenuItems.push(<any>{ featureName: component.twine_2DTO, selected: false });
+
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
+
+    component.onLoadingEstimates();
+
+    expect(component.featureMenuItems[0].selected).toBeTruthy();
+    expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
   });
 });

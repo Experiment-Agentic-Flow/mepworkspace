@@ -10,7 +10,7 @@ import {
   OrderEmailRequestModel,
   CreateOrderResponse,
   OrderStatusEnum,
-  OrderSummary,
+  OrderSummaryResponse,
   Paginated,
   OrderResponse,
   CivicAddress,
@@ -67,7 +67,7 @@ describe('OrdersEffects', () => {
     totalCost: 1,
     totalQuantity: 1,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
     id: 'id-2',
@@ -82,7 +82,7 @@ describe('OrdersEffects', () => {
     totalCost: 2,
     totalQuantity: 2,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
     items: [mockOrderSummary1, mockOrderSummary2],
@@ -91,7 +91,7 @@ describe('OrdersEffects', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 2
-  } as Paginated<OrderSummary>
+  } as Paginated<OrderSummaryResponse>
 
   const mockOrderLine = {
       bomLineId: 'bom-line-id-1',
@@ -578,7 +578,7 @@ describe('OrdersEffects', () => {
       } as Paginated<OrderLineResponse>;
 
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(of(true));
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines.items, emailRequest).and.returnValue(of(true));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
@@ -622,7 +622,7 @@ describe('OrdersEffects', () => {
 
       actions$.next(OrdersActions.sendOrder({ emailRequest }));
 
-      expect(sendOrderSpy.calls.all()[0].args).toEqual([order, orderLines, emailRequest]);
+      expect(sendOrderSpy.calls.all()[0].args).toEqual([order, orderLines.items, emailRequest]);
     });
 
     it('should trigger the save digital order service call when the order is digital', () => {
@@ -655,7 +655,7 @@ describe('OrdersEffects', () => {
 
       actions$.next(OrdersActions.sendOrder({ emailRequest }));
 
-      expect(sendDigitalOrderSpy.calls.all()[0].args).toEqual([order, orderLines, emailRequest]);
+      expect(sendDigitalOrderSpy.calls.all()[0].args).toEqual([order, orderLines.items, emailRequest]);
     });
 
     it('should return an action when send order fails', () => {
@@ -678,7 +678,7 @@ describe('OrdersEffects', () => {
       } as Paginated<OrderLineResponse>;
 
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(of(false));
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines.items, emailRequest).and.returnValue(of(false));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
@@ -711,7 +711,7 @@ describe('OrdersEffects', () => {
       } as Paginated<OrderLineResponse>;
 
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(throwError('error'));
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines.items, emailRequest).and.returnValue(throwError('error'));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();

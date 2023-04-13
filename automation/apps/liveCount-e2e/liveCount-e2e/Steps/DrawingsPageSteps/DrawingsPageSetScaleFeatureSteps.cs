@@ -45,14 +45,14 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [When(@"the estimator uploads single page drawing")]
     public void WhenTheEstimatorUploadsSinglePageDrawing()
     {
-      _drawingsHelper.UploadAnyPdfDrawing(canvasDrawings.singlePageDrawing);
+      _drawingsHelper.UploadAnyDrawing(canvasDrawings.singlePageDrawing, FileExtension.Png);
       _drawingsHelper.WaitForAllDrawingsToBeUploaded("SinglePage");
     }
 
     [When(@"the estimator uploads multiple page drawing")]
     public void WhenTheEstimatorUploadsMultiplePageDrawing()
     {
-      _drawingsHelper.UploadAnyPdfDrawing(canvasDrawings.fourPageDrawing);
+      _drawingsHelper.UploadAnyDrawing(canvasDrawings.fourPageDrawing, FileExtension.Pdf);
       _drawingsHelper.WaitForAllDrawingsToBeUploaded(canvasDrawings.fourPageDrawing);
     }
 

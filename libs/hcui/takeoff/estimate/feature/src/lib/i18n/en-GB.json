@@ -52,6 +52,7 @@
   "linkButtonTooltip": "Link item to annotation",
   "disabledLinkButtonTooltip": "To link item to annotation, select an unlinked item",
   "automaticFittingsLabel": "Automatically Generate Fittings",
+  "takeoff": "Takeoff",
   "grid": {
     "source": "Source",
     "catalogueNumber": "Catalogue Number",

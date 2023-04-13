@@ -10,6 +10,39 @@ describe('PropertyValueMappingComponent', () => {
   let component: PropertyValueMappingComponent;
   let fixture: ComponentFixture<PropertyValueMappingComponent>;
 
+  const propertyValueData = [
+    {
+      id: 1,
+      propertyName: "Material",
+      suggestedMapValue: "2",
+      userInputValue: "1",
+      mappedStatus: true,
+      propertyValueGridData: [
+        {
+          id: 1,
+          providedName: "Steel",
+          mappedTo: "SS",
+          mapStatus: "User Input",
+        },
+      ]
+    },
+    {
+      id: 1,
+      propertyName: "Material",
+      suggestedMapValue: "2",
+      userInputValue: "1",
+      mappedStatus: false,
+      propertyValueGridData: [
+        {
+          id: 1,
+          providedName: "Brass",
+          mappedTo: null,
+          mapStatus: "Suggested Map",
+        },
+      ]
+    },
+  ]
+
   beforeEach(waitForAsync(() => {
 
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
@@ -25,23 +58,7 @@ describe('PropertyValueMappingComponent', () => {
 
     fixture = TestBed.createComponent(PropertyValueMappingComponent);
     component = fixture.componentInstance;
-    component.propertyMappingValues = [
-      {
-        id: 1,
-        propertyName: "Material",
-        suggestedMapValue: "2",
-        userInputValue: "1",
-        mappedStatus: true,
-        propertyValueGridData: [
-          {
-            id: 1,
-            providedName: "Steel",
-            mappedTo: null,
-            mapStatus: "User Input",
-          },
-        ]
-      },
-    ];
+    component.propertyMappingValues = propertyValueData;
     fixture.detectChanges();
   }));
 
@@ -53,71 +70,24 @@ describe('PropertyValueMappingComponent', () => {
     const cases = [
       {
         newValue: "Show All",
-        propertyData : [
-          {
-            id: 1,
-            propertyName: "Material",
-            suggestedMapValue: "2",
-            userInputValue: "1",
-            mappedStatus: true,
-            propertyValueGridData: [
-              {
-                id: 1,
-                providedName: "Steel",
-                mappedTo: "SS",
-                mapStatus: "User Input",
-              },
-            ]
-          },
-        ]
+        propertyData : propertyValueData
       },
       {
         newValue: "Mapped",
-        propertyData : [
-          {
-            id: 1,
-            propertyName: "Material",
-            suggestedMapValue: "2",
-            userInputValue: "1",
-            mappedStatus: true,
-            propertyValueGridData: [
-              {
-                id: 1,
-                providedName: "Steel",
-                mappedTo: "SS",
-                mapStatus: "User Input",
-              },
-            ]
-          },
-        ]
+        propertyData : propertyValueData
       },
       {
         newValue: "Not Mapped",
-        propertyData : [
-          {
-            id: 1,
-            propertyName: "Material",
-            suggestedMapValue: "2",
-            userInputValue: "1",
-            mappedStatus: true,
-            propertyValueGridData: [
-              {
-                id: 1,
-                providedName: "Steel",
-                mappedTo: null,
-                mapStatus: "User Input",
-              },
-            ]
-          },
-        ]
+        propertyData : propertyValueData
       }
     ]
     cases.forEach(data=>{
       it('should return filtered data', ()=>{
         component.propertyMappingValues = data.propertyData;
         component.newPropertyMappingArray = data.propertyData;
+        component.filteredValue = data.newValue;
         spyOn(component, 'filterPropertyMappingData').and.callThrough();
-        component.filterPropertyMappingData(data.newValue);
+        component.filterPropertyMappingData();
         expect(component.filterPropertyMappingData).toHaveBeenCalled();
       })
     })
@@ -140,6 +110,14 @@ describe('PropertyValueMappingComponent', () => {
     spyOn(component, 'isToastVisible').and.callThrough();
     component.isToastVisible(data);
     expect(component.isToastVisible).toHaveBeenCalled();
+  });
+
+  it('should emit the mappedTo value', () => {
+    const spy = spyOn(component.emitMappedToValue, 'emit');
+    spyOn(component, 'receiveMappedToColumn').and.callThrough();
+    component.receiveMappedToColumn();
+    expect(spy).toHaveBeenCalled();
+    expect(component.receiveMappedToColumn).toHaveBeenCalled();
   });
 
 });

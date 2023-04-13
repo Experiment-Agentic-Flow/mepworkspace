@@ -166,16 +166,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-  describe('enableDetachedWindowSelect$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindowSelect: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableDetachedWindowSelect$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
 
   describe('enableAreaTool$', () => {
     [true, false].forEach((value) =>
