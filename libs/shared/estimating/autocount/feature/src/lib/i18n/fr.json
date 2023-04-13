@@ -39,8 +39,8 @@
     "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
     "editSelection": "Modifier la sélection",
     "graphicalElement": "Élément graphique utilisé pour ce comptage automatique:",
-    "searchInWorkspaceLabel":"Rechercher dans l'espace de travail",
-    "searchEntireDrawingLabel":"Rechercher dans tout le dessin",
+    "searchInWorkspaceLabel": "Rechercher dans l'espace de travail",
+    "searchEntireDrawingLabel": "Rechercher dans tout le dessin",
     "rerunButton": "Relancer",
     "editPrimarySearchLabel": "Modifier la recherche primaire"
   },
@@ -50,14 +50,15 @@
     "secondarySearchLabel": "Recherche secondaire:",
     "confidenceLabel": "Confiance",
     "closeButton": "Fermer",
-    "drawAndContinue":"Dessiner & Continuer",
+    "drawAndContinue": "Dessiner & Continuer",
     "drawAndCloseResults": "Dessiner & Fermer",
     "uncountedResults": "résultats de recherche non comptés",
     "reviewOnDrawingButton": "Révision du dessin",
     "selectAllResults": "Sélectionner tous les résultats",
     "deleteSelectedResults": "Supprimer les résultats sélectionnés",
     "editSearchButton": "Modifier la recherche",
-    "styleLabel": "Style"
+    "styleLabel": "Style",
+    "layerLabel": "Calque"
   },
   "repeatSearch": {
     "cancelButton": "Annuler",

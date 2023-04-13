@@ -229,7 +229,7 @@ describe('QuotesAndOrdersDetailComponent', () => {
       expect(dialogService.customDialog).toHaveBeenCalledWith({
         title: `${component.translationBaseSelector}.confirmation`,
         message: `${component.translationBaseSelector}.confirmAllPricesPopupMessage`,
-        primaryButtonText: `${component.translationBaseSelector}.yes`,
+        primaryButtonText: `${component.translationBaseSelector}.yesConfirm`,
         secondaryButtonText: `${component.translationBaseSelector}.cancel`,
         isCloseDisabled: defaultDialogOptions.isCloseDisabled,
         dialogHeight: defaultDialogOptions.dialogHeight,

@@ -1,9 +1,9 @@
 import { OrderEmailRequestModel } from "./order-email-request.model";
-import { OrderLineViewModel } from "./order-line-view.model";
-import { OrderViewModel } from "./order-view.model";
+import { OrderLineResponse } from "./order-line-response.model";
+import { OrderResponse } from "./order-response.model";
 
 export interface SendOrderRequest {
-  order: OrderViewModel;
-  orderLines: OrderLineViewModel[];
+  order: OrderResponse;
+  orderLines: OrderLineResponse[];
   emailRequest: OrderEmailRequestModel;
 }

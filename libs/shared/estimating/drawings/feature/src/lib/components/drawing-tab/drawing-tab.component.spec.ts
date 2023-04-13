@@ -43,7 +43,6 @@ describe('DrawingTabComponent', () => {
         {
           provide: StateService,
           useValue: {
-            enableDetachedWindows$: of(false),
             clearSession() {},
           },
         },
@@ -173,40 +172,6 @@ describe('DrawingTabComponent', () => {
 
       expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledOnceWith('');
     });
-  });
-
-  it('should load new tab button if detached window feature flag is turned on', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.enableDetachedWindows$ = of(true);
-
-    fixture = TestBed.createComponent(DrawingTabComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeDefined();
-  });
-
-  it('should not load new tab button if detachedMode is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.enableDetachedWindows$ = of(true);
-
-    fixture = TestBed.createComponent(DrawingTabComponent);
-    component = fixture.componentInstance;
-    component.detachedMode = true;
-    fixture.detectChanges();
-
-    expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeFalsy();
-  });
-
-  it('should not load new tab button if detached window feature flag is turned off', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.enableDetachedWindows$ = of(false);
-
-    fixture = TestBed.createComponent(DrawingTabComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(fixture.debugElement.query(By.css('.drawing-option-newTab'))).toBeFalsy();
   });
 
   it('should call showIsometricWarningToast and open drawing dropdown', () => {

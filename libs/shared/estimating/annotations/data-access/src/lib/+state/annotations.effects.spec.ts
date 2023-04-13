@@ -148,7 +148,6 @@ describe('AnnotationEffects', () => {
     stateService = MockService(StateService);
     stateService.userId$ = of('');
     stateService.userName$ = of('');
-    stateService.enableDetachedWindows$ = of();
     stateService.notifyActiveAnnotationsUpdated = () => {};
     spyOnAllFunctions(stateService);
 
@@ -180,13 +179,6 @@ describe('AnnotationEffects', () => {
   it('should be created', () => {
     const annotationsEffects = TestBed.inject(AnnotationsEffects);
     expect(annotationsEffects).toBeTruthy();
-  });
-
-  it('should enableDetachedWindow is true when enableDetachedWindows$ is true ', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.enableDetachedWindows$ = of(true);
-    const annotationsEffects = TestBed.inject(AnnotationsEffects);
-    expect(annotationsEffects.enableDetachedWindow).toBeTruthy();
   });
 
   describe('loadAnnotationsForDrawing$', () => {
@@ -1715,7 +1707,6 @@ describe('AnnotationEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       const stateService = TestBed.inject(StateService);
-      annotationsEffects.enableDetachedWindow = true;
 
       expect(annotationsEffects.deleteAnnotationGroupById$).toBeObservable(
         hot('a', { a: AnnotationsActions.deleteAnnotationGroupByIdSuccess('groupid_489783') })

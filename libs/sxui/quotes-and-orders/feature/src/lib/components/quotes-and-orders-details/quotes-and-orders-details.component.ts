@@ -101,7 +101,7 @@ export class QuotesAndOrdersDetailsComponent implements OnInit {
   onConfirmAllPricesButtonClick() {
     const confirmationDialogTitle = this.getTranslatedValue(`${this.translationBaseSelector}.confirmation`);
     const confirmationDialogMessage = this.getTranslatedValue(`${this.translationBaseSelector}.confirmAllPricesPopupMessage`);
-    const confirmationDialogYes = this.getTranslatedValue(`${this.translationBaseSelector}.yes`);
+    const confirmationDialogYes = this.getTranslatedValue(`${this.translationBaseSelector}.yesConfirm`);
     const confirmationDialogCancel = this.getTranslatedValue(`${this.translationBaseSelector}.cancel`);
 
     const dialogOptions = createDialogOptions({

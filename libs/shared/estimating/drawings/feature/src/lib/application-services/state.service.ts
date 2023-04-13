@@ -16,7 +16,6 @@ export abstract class StateService {
   abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   abstract selectedPhysicalDrawingId$: Observable<string>;
   abstract isMetric$: Observable<boolean>;
-  abstract enableDetachedWindows$: Observable<boolean>;
   abstract setProjectOnEstimateRoute: string;
 
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number);
