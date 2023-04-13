@@ -1,10 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { PropertyValueMappingAccordion } from '@hcworkspace/construction-content-portal/job-management/model';
-import { DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import coreValueMappingMock from '../../assets/json/coreValueMappingMock.json';
+import { TranslocoService } from '@ngneat/transloco';
+import { custom } from 'devextreme/ui/dialog';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
+
 @Component({
   selector: 'mep-core-value-mapping',
   templateUrl: './core-value-mapping.component.html',
@@ -15,10 +17,12 @@ export class CoreValueMappingComponent implements OnInit {
   readonly translationBaseSelector = 'jobManagement';
   public filterOptions = ['Show All', 'Mapped', 'Not Mapped'];
   public propertyMappingValues :PropertyValueMappingAccordion[];
-  public filteredValue: string = "";
+  public filteredValue: string = "Filter";
   public breadcrumbList: Breadcrumb[] = [];
+  public disabledCompleteFlag: boolean = true;
+  public dialogFns: DialogFnsType = { alert, custom };
 
-  constructor(private router: Router) { }
+  constructor(private router: Router, private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
     this.loadJobsData();
@@ -26,10 +30,11 @@ export class CoreValueMappingComponent implements OnInit {
     if (!this.breadcrumbList) {
       this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
     }
+    this.receiveMappedToColumn();
   }
 
   // Downloading some sample file until backend is ready
-  public downloadSourceFile() {
+  public downloadSourceFile(): void {
     const link = document.createElement('a');
     link.setAttribute('target', '_blank');
     link.setAttribute('href', '');
@@ -39,11 +44,57 @@ export class CoreValueMappingComponent implements OnInit {
     link.remove();
   }
 
-  public onItemClick(event) {
+  public onItemClick(event): void {
     this.filteredValue = event.itemData;
   }
 
-  private loadJobsData() {
+  public receiveMappedToColumn(): void {
+    this.disabledCompleteFlag = false;
+    this.propertyMappingValues.filter(val=>{
+      val.mappedStatus = true;
+      val.propertyValueGridData.filter(row=>{
+        if(!row.mappedTo){
+          val.mappedStatus = false;
+          return
+        }
+      })
+      if(!val.mappedStatus) {
+        this.disabledCompleteFlag = true;
+        return
+      }
+    })
+  }
+
+  private loadJobsData(): void {
     this.propertyMappingValues = coreValueMappingMock;
   }
+
+  public canDeactivate() {
+    const result = this.dialogFns
+      .custom({
+        title: this.translocoService.translate(`jobManagement.confirmation`),
+        messageHtml: this.translocoService.translate(`jobManagement.exitScreenConfirmMessage`),
+        buttons: [
+          {
+            text: this.translocoService.translate(`jobManagement.yes`),
+            elementAttr: { class: 'modal-blue-button' },
+            onClick: () => {
+              return true;
+            },
+          },
+          {
+            text: this.translocoService.translate(`jobManagement.no`),
+            onClick: () => {
+              return false;
+            },
+          },
+        ],
+        showTitle: true,
+      })
+      .show();
+    return result.then((dialogResult) => {
+      return dialogResult;
+    });
+  }
+
 }

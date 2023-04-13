@@ -3,7 +3,7 @@ import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineViewModel,
-  OrderSummary,
+  OrderSummaryResponse,
   Paginated,
   ResolutionEnum,
   ProjectInfo,
@@ -58,7 +58,7 @@ export const loadOrderSummaries = createAction(
 
 export const loadOrderSummariesSuccess = createAction(
   '[Orders] Load Order Summaries Success',
-  props<{ orderSummaries: Paginated<OrderSummary> }>()
+  props<{ orderSummaries: Paginated<OrderSummaryResponse> }>()
 );
 
 export const loadOrderSummariesFailure = createAction('[Orders] Load Order Summaries Failure');
@@ -85,7 +85,7 @@ export const loadOrderSummariesByProjectId = createAction(
 
 export const loadOrderSummariesByProjectIdSuccess = createAction(
   '[Orders] Load Order Summaries By ProjectId Success',
-  props<{ orderSummaries: Paginated<OrderSummary> }>()
+  props<{ orderSummaries: Paginated<OrderSummaryResponse> }>()
 );
 
 export const loadOrderSummariesByProjectIdFailure = createAction('[Orders] Load Order Summaries By ProjectId Failure');

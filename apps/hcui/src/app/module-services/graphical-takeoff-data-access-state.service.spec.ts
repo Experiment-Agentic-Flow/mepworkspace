@@ -15,10 +15,6 @@ describe('GraphicalTakeoffDataAccessStateService', () => {
     userName$: of('b2'),
   };
 
-  const licenseFacadeStub = <any>{
-    featureFlagData$: of({ TruEst_LC_DetachedWindows: true }),
-  };
-
   beforeEach(() => {
     notifyDetachedWindowService = MockService(NotifyDetachedWindowService);
     spyOnAllFunctions(notifyDetachedWindowService);
@@ -26,7 +22,7 @@ describe('GraphicalTakeoffDataAccessStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: MepAuthenticateFacade, useValue: mepAuthStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: LicenseFacade, useFactory: () => {} },
         { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
       ],
     });
@@ -49,17 +45,6 @@ describe('GraphicalTakeoffDataAccessStateService', () => {
     service.userName$.subscribe((value) => (result = value));
 
     expect(result).toEqual('b2');
-  });
-
-  describe('enableDetachedWindows$', () => {
-    it(`should provide true when TruEst_LC_DetachedWindows is true`, () => {
-      const licenseFacadeStub = TestBed.inject(LicenseFacade);
-      licenseFacadeStub.featureFlagData$ = of(<any>{ TruEst_LC_DetachedWindows: true });
-      const subject = TestBed.inject(GraphicalTakeoffDataAccessStateService);
-      subject.enableDetachedWindows$.subscribe((data) => {
-        expect(data).toBeTruthy();
-      });
-    });
   });
 
   it('should call notifyDetachedWindowService.notifyActiveAnnotationsUpdated() to notify detached window', () => {

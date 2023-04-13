@@ -523,20 +523,6 @@ export class FieldUtils {
       return fieldDisplayName;
     }
 
-    static combinePathArrays(pathArray1: string[], pathArray2: string[]): string[] {
-      let pathArray = [];
-      if (pathArray1 && Array.isArray(pathArray1))
-        pathArray = [...pathArray1];
-
-      if (pathArray2 && Array.isArray(pathArray2))
-        pathArray2.forEach(path => { 
-            if (pathArray.indexOf(path) < 0) 
-              pathArray.push(path);
-        });
-
-      return pathArray;
-    }
-
     static getCopyOfName(existingName: string, existingNames: string[], maxLength: number, copyOfTemplate: string, copyNOfTemplate: string, nameTag = "[[name]]", countTag = "[[count]]"): string {
 
       let newName = copyOfTemplate.replace(nameTag, existingName);
@@ -583,6 +569,13 @@ export class QuantityAndUnit {
   constructor(public quantity: number, public unitCode: string) {
   }
 }
+
+// reconsider where this should live
+export interface NameAndId {
+  id: string;
+  name: string;
+}
+
 
 // reconsider where this should live
 export class FieldChange {

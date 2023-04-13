@@ -83,9 +83,15 @@ export class GaugesGridColumnDefinition {
       format: '#,##0.####',
       mode: 'number',
       precision: 4,
-      max: 999999.9999,
       min: 0,
-      pattern:'[^-]+'
+      pattern:'[^-]+',
+      onChange: this.truncateValue,
     };
   }
+
+  public truncateValue(event) {
+    const stringParts = String(event.event.target.value).split('.');
+    stringParts[0] = stringParts[0].replace(/\,+/g, '').slice(0,6);
+    event.event.target.value = stringParts.join('.');
+  };
 }

@@ -5,6 +5,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import mockData from './../../assets/json/mockdata.json';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-price-request-list-grid',
@@ -16,7 +17,8 @@ export class PriceRequestListGridComponent implements OnInit {
   priceRequestList: JobDetails[] = mockData.jobAnalysisMockData;
   
   constructor(
-    private router: Router
+    private router: Router,
+    private translocoService: TranslocoService
   ) {
     this.priceRequestListDataSource = new DataSource({
       store: new ArrayStore({
@@ -39,10 +41,12 @@ export class PriceRequestListGridComponent implements OnInit {
     }
     const breadCrumbs = [
       {
-        name: 'job Analysis',
+        id:"jobAnalysisLink",
+        name: this.translocoService?.translate(`jobAnalysis.jobAnalysisListGrid.jobAnalysis`),
         path: '/jobAnalysis',
       },
       {
+        id:"jobAnalysisId",
         name: e.data.id,
         path: '',
       },

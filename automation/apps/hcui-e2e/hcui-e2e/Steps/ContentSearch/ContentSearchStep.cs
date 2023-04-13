@@ -353,7 +353,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Then(@"the content is not displayed in the audit trail")]
     public void ThenTheContentIsNotDisplayedInTheAuditTrail()
     {
-      _auditTrailPage.WaitForNotDataTextToBeVisible();
+      _auditTrailPage.WaitForNoDataTextToBeVisible();
 
       Assert.Equal(naMechContent.NoData, _auditTrailPage.ReturnTextForNoData());
 
@@ -363,7 +363,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Then(@"the length based assembly content is not displayed in the audit trail")]
     public void ThenTheLengthBasedAssemblyContentIsNotDisplayedInTheAuditTrail()
     {
-      _auditTrailPage.WaitForNotDataTextToBeVisible();
+      _auditTrailPage.WaitForNoDataTextToBeVisible();
 
       Assert.Equal(naElecLengthBasedAssemblies.NoData, _auditTrailPage.ReturnTextForNoData());
 
@@ -373,7 +373,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Then(@"the length and count based assembly content is not displayed in the audit trail")]
     public void ThenTheLengthAndCountBasedAssemblyContentIsNotDisplayedInTheAuditTrail()
     {
-      _auditTrailPage.WaitForNotDataTextToBeVisible();
+      _auditTrailPage.WaitForNoDataTextToBeVisible();
 
       Assert.Equal(naElecLengthAndCountBasedAssemblies.NoData, _auditTrailPage.ReturnTextForNoData());
 
@@ -383,7 +383,7 @@ namespace hcui_e2e.Steps.ContentSearch
     [Then(@"the length based Trade Service item is not displayed in the audit trail")]
     public void ThenTheLengthBasedTradeServiceItemIsNotDisplayedInTheAuditTrail()
     {
-      _auditTrailPage.WaitForNotDataTextToBeVisible();
+      _auditTrailPage.WaitForNoDataTextToBeVisible();
 
       Assert.Equal(naElecTradeServiceItem.NoData, _auditTrailPage.ReturnTextForNoData());
 

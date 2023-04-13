@@ -303,6 +303,8 @@
                       (onSubtract)="onSubtract($event)"
                       (onReplacePass)="onReplacePass($event)"
                       (onRemovePass)="onRemovePass($event)"
+                      (updatePass)="onUpdatePass($event)"
+                      (reviewPass)="onReviewPass($event)"
                       [enableTakeoff2D]="featureEnableTakeoff2D"
                       (takeoff2DButtonClicked)="navigateToDrawingsPage()"
                     ></twineworkspace-takeoff-calculator>
@@ -438,7 +440,7 @@
     </div>
   </div>
 </div>
-<twineworkspace-spinner [loading]="estimateIsLoading || estimateIsBatchAdding"></twineworkspace-spinner>
+<twineworkspace-spinner [loading]="estimateIsLoading || estimateIsBatchAdding || isCanvasTabOpening"></twineworkspace-spinner>
 <bs-confirm-modal
   #confirmModal
   [id]="'bs-confirm'"

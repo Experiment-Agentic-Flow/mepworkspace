@@ -64,3 +64,14 @@
     cursor: pointer;
   }
 }
+
+::ng-deep #attributeFilter{
+  .dx-button-content {
+    font-size: 14px;
+    font-weight: 600;
+    background-color: $col-white;
+  }
+  .dx-button-mode-outlined .dx-icon {
+    color: $col_neutral_gray_6;
+  }
+}
