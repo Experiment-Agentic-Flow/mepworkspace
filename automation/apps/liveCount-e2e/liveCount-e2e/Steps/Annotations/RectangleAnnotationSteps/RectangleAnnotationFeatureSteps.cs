@@ -8,6 +8,7 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.settings.Helper;
+using MEP.automation.drawingUpload.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -15,7 +16,7 @@ using TechTalk.SpecFlow;
 using Xunit;
 using System.Threading;
 using liveCount_e2e.Helper;
-
+using liveCount_e2e.TestData.Canvas;
 
 namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 {
@@ -26,8 +27,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     CanvasToasterMessages deleteAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[3];
 
     // Drawing Scale Data
-    DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[0];
-    DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[1];
+    DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
+    DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[1];
 
     // Canvas Drawings Data
     CanvasDrawings canvasDrawings = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
@@ -58,6 +59,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasStyleHelper _canvasStyleHelper;
     private CanvasSetupHelper _canvasSetupHelper;
+    private DrawingsPage _drawingsPage;
 
     public RectangleAnnotationFeatureSteps
       (
@@ -74,7 +76,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       CanvasToasterPage canvasToasterPage,
       CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasStyleHelper canvasStyleHelper,
-      CanvasSetupHelper canvasSetupHelper
+      CanvasSetupHelper canvasSetupHelper,
+      DrawingsPage drawingsPage
       )
     {
       _drawingsHelper = drawingsHelper;
@@ -90,13 +93,13 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasToasterPage = canvasToasterPage;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasStyleHelper = canvasStyleHelper;
-      _canvasSetupHelper = canvasSetupHelper;
+      _drawingsPage = drawingsPage;
     }
 
     [Given(@"the estimator uploads the drawing and set (.*) scale")]
     public void GivenIUploadTheDrawingAndSetScale(string unitOfMeasure)
     {
-      _drawingsHelper.UploadAnyPdfDrawing(canvasDrawings.singlePageDrawing);
+      _drawingsHelper.UploadAnyDrawing(canvasDrawings.singlePageDrawing, FileExtension.Png);
       _drawingsHelper.WaitForAllDrawingsToBeUploaded("SinglePage");
 
       switch (unitOfMeasure)
@@ -186,16 +189,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
         xy200CanvasCoordinates.xCoord,
         xy200CanvasCoordinates.yCoord
       };
-
-      _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-      _settingsStyleHelper.CreateNewStyleWithParameters();
-      _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-      _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
     }

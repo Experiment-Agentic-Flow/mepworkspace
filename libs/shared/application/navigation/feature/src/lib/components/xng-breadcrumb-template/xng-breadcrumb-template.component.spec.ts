@@ -63,14 +63,13 @@ describe('XngBreadcrumbTemplateComponent', () => {
     expect(breadcrumbs.length).toEqual(component.breadCrumbs.length);
   });
 
-  it('should display the breadcrumb.name if breadCrumb.routeTranslationKey is null', () => {
+  it('should display the breadcrumb.name', () => {
     const fixture = TestBed.createComponent(XngBreadcrumbTemplateComponent);
     const component = fixture.componentInstance;
     component.breadCrumbs = [
       {
         name: 'Projects',
-        path: '/projects',
-        routeTranslationKey: null,
+        path: '/projects'
       },
     ];
 
@@ -79,24 +78,6 @@ describe('XngBreadcrumbTemplateComponent', () => {
     const breadcrumbText = fixture.debugElement.query(By.css('.breadcrumb')).nativeElement.innerText;
 
     expect(breadcrumbText).toEqual(component.breadCrumbs[0].name);
-  });
-
-  it('should display the breadCrumb.routeTranslationKey if is not null', () => {
-    const fixture = TestBed.createComponent(XngBreadcrumbTemplateComponent);
-    const component = fixture.componentInstance;
-    component.breadCrumbs = [
-      {
-        name: null,
-        path: '/projects',
-        routeTranslationKey: 'projects',
-      },
-    ];
-
-    fixture.detectChanges();
-
-    const breadcrumbText = fixture.debugElement.query(By.css('.last-breadcrumb')).nativeElement.innerText;
-
-    expect(breadcrumbText).toEqual('en.breadcrumb.projects');
   });
 
   it('breadcrumbNavigateTo should call router navigate if parentUrl is undefined', () => {

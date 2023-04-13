@@ -54,7 +54,6 @@ describe('CanvasComponent', () => {
     showSegmentLength$: of(),
     showVerticalLength$: of(),
     showPointText$: of(),
-    enableDetachedWindowSelect$: of(false),
     enableRenderPDFOnCanvas$: of(false),
   } as StateService;
 

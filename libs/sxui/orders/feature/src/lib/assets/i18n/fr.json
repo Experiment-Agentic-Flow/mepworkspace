@@ -99,6 +99,7 @@
       "cancel": "Annuler"
     },
     "deleteSuccess": "L'article a bien été supprimé de la commande",
+    "deleteFailure": "L'article n'a pas pu être supprimé de la commande",
     "syncConfirmation": {
       "title": "Sync to your ERP?",
       "message": "Are you sure you want to sync to ERP? Once synced, you will no longer be able to make changes to this purchase order.",
@@ -144,6 +145,12 @@
   },
   "requiredByDateWarning": "Une date limite d'utilisation doit être saisie",
   "shippingAddressWarning": "Une adresse de livraison doit être saisie",
+  "countryWarning": "A country must be entered",
+  "addressLine1Warning": "An address line 1 must be entered",
+  "addressLine2Warning": "An address line 2 must be entered",
+  "cityWarning": "A city must be entered",
+  "stateWarning": "A state must be entered",
+  "postalCodeWarning": "A postal code must be entered",
   "billingAddressWarning": "Une adresse de facturation doit être saisie",
   "search": "Rechercher",
   "glCode": "GL Code",

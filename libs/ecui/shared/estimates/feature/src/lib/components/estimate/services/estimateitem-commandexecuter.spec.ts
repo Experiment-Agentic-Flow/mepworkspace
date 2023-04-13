@@ -126,7 +126,7 @@ describe('EstimateItemCommandExecuter', () => {
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
 
-    const vrm = new EstimateViewRecManager(viewState, '1', translation, undoRedoStack);
+    const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.getViewRecs = () => recs;
     vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
     spyOn(vrm, 'calculateTotalsPage').and.callThrough();
@@ -167,7 +167,7 @@ describe('EstimateItemCommandExecuter', () => {
     const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
-    const vrm = new EstimateViewRecManager(viewState, '1', translation, undoRedoStack);
+    const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.getViewRecs = () => recs;
     vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
     vrm.calculateTotalsPage = () => { };
@@ -233,7 +233,7 @@ describe('EstimateItemCommandExecuter', () => {
     const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
-    const vrm = new EstimateViewRecManager(viewState, '1', translation, undoRedoStack);
+    const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.getViewRecs = () => recs;
     vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
     vrm.calculateTotalsPage = () => { };

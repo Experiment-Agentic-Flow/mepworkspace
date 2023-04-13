@@ -17,7 +17,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _byAddNewLayerButton = By.Id("addButton");
-    private By _byCloseLayerSliderButton = By.CssSelector("#manageLayerSlider .header .ticons");
+    private By _byCloseLayerSliderButton = By.Id("btnCloseManageLayer");
     private By _byCreateLayerButton = By.CssSelector(".btn-primary");
     private By _byDefaultStyleDropdown = By.CssSelector("[aria-label=\"Select\"]");
     private By _byDefaultStyleComboBox = By.CssSelector("[class=\"dx-item dx-list-item\"]");
@@ -40,6 +40,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickLayerDropdown() => ActionsHelper.Click(_byLayerDropdown, index: 2);
     public void ClickManageLayers() => ActionsHelper.Click(_byManageLayers);
     public void SendKeysNewLayerNameField(string newLayerNameField) => ActionsHelper.SendKeys(_byNewLayerNameField, newLayerNameField);
+    public void WaitUntilLayerDropdownIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byLayerDropdown);
 
     #endregion
   }

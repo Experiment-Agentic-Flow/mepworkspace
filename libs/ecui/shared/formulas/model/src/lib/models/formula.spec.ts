@@ -184,4 +184,61 @@ describe('formula', () => {
     expect(res.unit).toBe("ft");
     expect(res.value).toBe(5);
   });
+
+  it('should isSame FormulaMetaData', () => {
+    const val1 = new FormulaMetaData();
+    const val2 = new FormulaMetaData();
+    val1.isProcedure = true;
+    val2.isProcedure = true;
+    val1.variablesUsed = [];
+    val2.variablesUsed = [];
+    val1.formulasUsed = [];
+    val2.formulasUsed = [];    
+    val1.errors = [];
+    val2.errors = [];    
+
+    expect(val1.isSame(val2)).toBe(true);
+
+    val2.errors = [ "error"];
+    expect(val1.isSame(val2)).toBe(false);
+    
+    val2.errors = [];
+    val2.formulasUsed = [ "formula"];
+    expect(val1.isSame(val2)).toBe(false);
+
+    val2.formulasUsed = [];
+    val2.variablesUsed = [ "variable"];
+    expect(val1.isSame(val2)).toBe(false);
+
+    val2.variablesUsed = [];
+    val2.isProcedure = false;
+    expect(val1.isSame(val2)).toBe(false);    
+  });  
+
+  it('should isSame VariableValue', () => {
+    const val1 = new VariableValue("name", 1, "ft", "vname", "1", "2");
+    const val2 = new VariableValue("name", 1, "ft", "vname", "1", "2");
+
+
+    expect(VariableValue.same(val1, val2)).toBe(true);
+
+    val2.drawingId = "A";
+    expect(VariableValue.same(val1, val2)).toBe(false);
+    
+    val2.drawingId = "1";
+    val2.annotationId = "B";
+    expect(VariableValue.same(val1, val2)).toBe(false);
+
+    val2.annotationId = "2";
+    val2.valueName = "vname2";
+    expect(VariableValue.same(val1, val2)).toBe(false);
+
+    val2.valueName = "vname";
+    val2.unit = "sqft";
+    expect(VariableValue.same(val1, val2)).toBe(false);
+
+    val2.unit = "ft";
+    val2.value = 3;
+    expect(VariableValue.same(val1, val2)).toBe(false);
+  });    
 });

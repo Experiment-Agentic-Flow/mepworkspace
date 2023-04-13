@@ -1,4 +1,5 @@
 <dx-button
+  [elementAttr]="{ id: 'jobAnalysisImportBtn' }"
   *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'"
   class="import-btn"
   stylingMode="outlined"
@@ -6,7 +7,6 @@
   text="{{ t('import') }}"
   icon="/assets/images/import.svg"
   (onClick)="onImportClick()"
-  [elementAttr]="{ id: 'jobAnalysisImportBtn' }"
 >
 </dx-button>
 

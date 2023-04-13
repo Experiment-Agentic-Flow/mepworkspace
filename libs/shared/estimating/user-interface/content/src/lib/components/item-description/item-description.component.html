@@ -1,43 +1,47 @@
 <div id="itemDescription" *transloco="let t; read: 'sharedEstimatingUserInterfaceContent.itemDescription'">
-  <label class="theme-input-label" data-test-label="itemDescription"
+  <label class="theme-input-label" [class.theme-input-required-asterisk]="isRequired" data-test-label="itemDescription"
     >{{ t('itemDescription') }}
-    <span class="item-required-mark" *ngIf="isRequired">&nbsp;*</span>
   </label>
 
-  <div class="theme-info-text" data-test-info-text="itemDescriptionLabel" *ngIf="!isEditable">
+  <!-- Readonly Text -->
+  <div class="theme-info-text" data-test-info-text="itemDescription" *ngIf="!isEditable">
     {{ description || '--' }}
   </div>
 
-  <div data-test-input="itemDescription" *ngIf="isEditable && !isMultiLine" [formGroup]="form">
+  <!-- Singleline Input -->
+  <div *ngIf="isEditable && !isMultiLine">
     <input
+      class="theme-input"  
+      [class.invalid]="isRequired && validationErrorState"
+      data-test-input="itemDescription"
       id="itemDescriptionInput"
-      name="description"
-      class="theme-input input-with-clear w-100"
-      formControlName="description"
-      [placeholder]="placeholder"
-      maxlength="500"
-      mepClearButton
-      [class.invalid]="isRequired && descriptionControl.errors"
-      (ngModelChange)="handleItemDescriptionChanged($event)"
+      maxlength="100"
+      [placeholder]="t('placeholder')"
+      [value]="description"
+      (focus)="onDescriptionFocused()"
+      (input)="onDescriptionChange($event.target.value)"
     />
   </div>
 
-  <div data-test-input="itemDescription" *ngIf="isEditable && isMultiLine" [formGroup]="form">
+  <!-- Multiline Input -->
+  <div *ngIf="isEditable && isMultiLine">
     <textarea
+      class="theme-input"  
+      [class.invalid]="isRequired && validationErrorState"
+      data-test-input="itemDescription"
       id="itemDescriptionTextArea"
-      name="description"
-      class="w-100"
-      formControlName="description"
-      [placeholder]="placeholder"
-      maxlength="5000"
-      [class.invalid]="isRequired && isDescriptionInvalid"
-      (ngModelChange)="handleItemDescriptionChanged($event)"
+      maxlength="100"
+      [placeholder]="t('placeholder')"
+      [value]="description"
+      (input)="onDescriptionChange($event.target.value)"
+      (focus)="onDescriptionFocused()"
     ></textarea>
   </div>
 
   <div
     class="t-input-error-message"
-    *ngIf="isEditable && isRequired && descriptionControl.dirty && descriptionControl.errors"
+    data-test-error="required"
+    *ngIf="isRequired && validationErrorState?.required"
   >
     {{ t('descriptionRequired') }}
   </div>

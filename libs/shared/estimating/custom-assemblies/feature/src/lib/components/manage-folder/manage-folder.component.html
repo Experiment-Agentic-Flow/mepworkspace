@@ -23,16 +23,16 @@
         <i #closeIconBtn class="ticons ticons-content_close"></i>
       </button>
       <dx-tooltip
-      [target]="closeIconBtn"
-      position="top"
-      showEvent="dxhoverstart"
-      hideEvent="dxhoverend"
-      [hideOnOutsideClick]="false"
-    >
-      <div *dxTemplate="let data of 'content'">
-        <p>{{t('assemblies.manageFolder.closeButtonTooltip')}}</p>
-      </div>
-    </dx-tooltip>
+        [target]="closeIconBtn"
+        position="top"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+        [hideOnOutsideClick]="false"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('assemblies.manageFolder.closeButtonTooltip') }}</p>
+        </div>
+      </dx-tooltip>
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
@@ -43,7 +43,7 @@
           }}</label>
           <input
             id="folderName"
-            class="theme-input input-with-clear"
+            class="theme-input input-with-clearinput-with-clear"
             [class.invalid]="showWarningForInvalidFolderName || invalidFolderName"
             name="folderName"
             formControlName="folderName"
@@ -52,16 +52,12 @@
             mepClearButton
             (clearButtonClicked)="onResetError($event)"
           />
-          <div>
-            <label class="theme-input-error-message" *ngIf="showWarningForInvalidFolderName">
-              {{ t('assemblies.manageFolder.folderNameRequired') }}
-            </label>
-          </div>
-          <div>
-            <label class="theme-input-error-message" *ngIf="errorKey && !showWarningForInvalidFolderName">
-              {{ t(errorKey) }}
-            </label>
-          </div>
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidFolderName">
+            {{ t('assemblies.manageFolder.folderNameRequired') }}
+          </label>
+          <label class="theme-input-error-message" *ngIf="errorKey && !showWarningForInvalidFolderName">
+            {{ t(errorKey) }}
+          </label>
         </div>
 
         <div class="form-group">
@@ -85,7 +81,13 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnCreateFolder" form="manageFolderForm" type="submit"   [disabled]="isDisabledSaveButton">
+      <button
+        class="theme-button-primary"
+        id="btnCreateFolder"
+        form="manageFolderForm"
+        type="submit"
+        [disabled]="isDisabledSaveButton"
+      >
         {{ isEditFolder ? t('assemblies.manageFolder.save') : t('assemblies.manageFolder.create') }}
       </button>
     </dxi-toolbar-item>

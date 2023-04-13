@@ -7,7 +7,7 @@ import { ItemDescriptionComponent } from '@hcworkspace/shared/estimating/user-in
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 
 describe('AssemblyTakeoffDetailComponent', () => {
@@ -53,17 +53,53 @@ describe('AssemblyTakeoffDetailComponent', () => {
     expect(formDirective.form).toBe(expectedForm);
   });
 
-  it('should display item description', () => {
-    const expectedDescription = 'item-description';
+  describe('description', () =>{
+    it('should populate the description when takeoff exists', () => {
+      const expectedDescription = 'item-description';
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      sharedTakeoffFacade.activeTakeoff$ = of({ description: expectedDescription } as any);
+  
+      const fixture = setupFixture();
+  
+      const descriptionComponent = fixture.debugElement.query(By.directive(ItemDescriptionComponent));
+  
+      expect(descriptionComponent.attributes['formControlName']).toEqual('description');
+      expect(fixture.componentInstance.takeoffForm.controls.description.value).toBe(expectedDescription);
+    });
+
+    it('should configure the description to be multiline', () => {
+      const fixture = setupFixture();
+  
+      const descriptionComponent = fixture.debugElement.query(By.directive(ItemDescriptionComponent)).injector.get(ItemDescriptionComponent);
+  
+      expect(descriptionComponent.isMultiLine).toBeTrue();
+    });
+
+    it('should configure the description as required', () => {
+      const fixture = setupFixture();
+  
+      const descriptionComponent = fixture.debugElement.query(By.directive(ItemDescriptionComponent)).injector.get(ItemDescriptionComponent);
+  
+      expect(descriptionComponent.isRequired).toBeTrue();
+    });
+
+    it('should configure the description as editable', () => {
+      const fixture = setupFixture();
+  
+      const descriptionComponent = fixture.debugElement.query(By.directive(ItemDescriptionComponent)).injector.get(ItemDescriptionComponent);
+  
+      expect(descriptionComponent.isEditable).toBeTrue();
+    });
+  })
+  
+  it('should unsubcribe takeoff data subscription', () => {
     const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.activeTakeoff$ = of({ description: expectedDescription } as any);
+    const takeoffSubject = new Subject<any>();
+    sharedTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
 
     const fixture = setupFixture();
+    fixture.destroy();
 
-    const descriptionComponent = fixture.debugElement
-      .query(By.directive(ItemDescriptionComponent))
-      .injector.get(ItemDescriptionComponent);
-
-    expect(descriptionComponent.description).toBe(expectedDescription);
+    expect(takeoffSubject.observers.length).toEqual(0);
   });
 });

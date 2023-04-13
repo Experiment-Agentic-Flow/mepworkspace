@@ -171,6 +171,8 @@ export class IdentityService {
     this.createNewUser(response).subscribe((newUser: UserViewModel) => {
       this.stateService.setCurrentUser(newUser);
       this.licenseCheck();
+      this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
+        this.stateService.effectiveChildCustomer);
     },
       async (error) => {
         this.licenseCheck();

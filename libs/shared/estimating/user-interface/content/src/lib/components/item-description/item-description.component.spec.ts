@@ -1,5 +1,5 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormControl, FormGroup, NG_VALIDATORS, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ItemDescriptionComponent } from './item-description.component';
@@ -34,17 +34,38 @@ describe('ItemDescriptionComponent', () => {
     expect(fieldLabel.textContent).toEqual('en.sharedEstimatingUserInterfaceContent.itemDescription.itemDescription ');
   });
 
+  it('should display a required asterisk when configured as required', () => {
+    const fixture = setupFixture();
+    fixture.componentInstance.isRequired = true;
+    fixture.detectChanges();
+
+    const fieldHeading = fixture.debugElement.query(By.css(`[data-test-label='itemDescription']`))
+      .nativeElement as HTMLLabelElement;
+
+    expect(fieldHeading.classList).toContain('theme-input-required-asterisk');
+  });
+
+  it('should NOT display a required asterisk when configured as optional', () => {
+    const fixture = setupFixture();
+    fixture.detectChanges();
+
+    const fieldHeading = fixture.debugElement.query(By.css(`[data-test-label='itemDescription']`))
+      .nativeElement as HTMLLabelElement;
+
+    expect(fieldHeading.classList).not.toContain('theme-input-required-asterisk');
+  });
+
   describe('Non-editable description (i.e. label)', () => {
-    it('should display the description as a label', () => {
+    it('should ONLY display the description as a label', () => {
       const fixture = setupFixture();
       fixture.componentInstance.description = 'item-description';
       const component = fixture.componentInstance;
       component.isEditable = false;
       fixture.detectChanges();
 
-      let textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemDescriptionLabel']`))
+      let textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemDescription']`))
         .nativeElement as HTMLDivElement;
-      expect(textElement.textContent).toEqual(' item-description ');
+      expect(textElement.innerText).toEqual('item-description');
 
       textElement = fixture.debugElement.query(By.css(`[id='itemDescriptionInput']`))?.nativeElement;
       expect(textElement).not.toBeDefined();
@@ -57,85 +78,225 @@ describe('ItemDescriptionComponent', () => {
       const fixture = setupFixture();
       fixture.detectChanges();
 
-      const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemDescriptionLabel']`))
+      const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemDescription']`))
         .nativeElement as HTMLDivElement;
       expect(textElement.textContent).toEqual(' -- ');
     });
   });
 
-  describe('Editable single line description (i.e. input control)', () => {
-    it('should display the description in the input control', () => {
-      const fixture = setupFixture();
+  describe('Single line description (i.e. input control)', () => {
+    let fixture: ComponentFixture<ItemDescriptionComponent>;
+    beforeEach(() => {
+      fixture = setupFixture();
       const component = fixture.componentInstance;
       component.isEditable = true;
       component.isMultiLine = false;
-      component.form = new FormGroup({
-        description: new FormControl()
-      });
+    });
+
+    it('should ONLY display the input control', () => {
+      fixture.detectChanges();
+      
+      const inputElements = fixture.debugElement.queryAll(By.css(`[data-test-input='itemDescription']`));
+      const infoTextElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemDescription']`));
+
+      expect(inputElements.length).toEqual(1);
+      expect(inputElements[0].nativeElement).toBeInstanceOf(HTMLInputElement);
+      expect(infoTextElement).toBeNull();
+    });
+
+    it('should display the description value', () => {
+      fixture.componentInstance.description = 'item-description';
+
       fixture.detectChanges();
 
-      let textElement = fixture.debugElement.query(
-        By.css(`[data-test-info-text='itemDescriptionLabel']`)
-      )?.nativeElement;
-      expect(textElement).not.toBeDefined();
+      const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemDescription']`))
+        .nativeElement as HTMLInputElement;
+      
+        expect(inputElement.value).toEqual('item-description');
+    });
 
-      textElement = fixture.debugElement.query(By.css(`[id='itemDescriptionInput']`)).nativeElement as HTMLDivElement;
-      expect(textElement).toBeDefined();
+    it('should display default placeholder text', () => {
+      fixture.detectChanges();
 
-      textElement = fixture.debugElement.query(By.css(`[id='itemDescriptionTextArea']`))?.nativeElement;
-      expect(textElement).not.toBeDefined();
+      const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemDescription']`))
+        .nativeElement as HTMLInputElement;
+      
+        expect(inputElement.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemDescription.placeholder');
+    });
+
+    it('should have a maximum character limit', () => {
+      fixture.detectChanges();
+
+      const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemDescription']`))
+        .nativeElement as HTMLInputElement;
+      
+        expect(inputElement.maxLength).toEqual(100);
+    });
+
+    it('should display as invalid when required validation has failed', () => {
+      fixture.componentInstance.isRequired = true;
+      fixture.componentInstance.validationErrorState = { required: true };
+      fixture.detectChanges();
+
+      const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemDescription']`))
+        .nativeElement as HTMLInputElement;
+      
+        expect(inputElement.classList).toContain('invalid');
     });
   });
 
   describe('Editable multi-line description (i.e. text area control)', () => {
-    it('should display the description in the text area control', () => {
-      const fixture = setupFixture();
+    let fixture: ComponentFixture<ItemDescriptionComponent>;
+    beforeEach(() => {
+      fixture = setupFixture();
       const component = fixture.componentInstance;
       component.isEditable = true;
       component.isMultiLine = true;
-      component.form = new FormGroup({
-        description: new FormControl()
-      });
+    });
+
+    it('should ONLY display the textArea control', () => {
       fixture.detectChanges();
 
-      let textElement = fixture.debugElement.query(
-        By.css(`[data-test-info-text='itemDescriptionLabel']`)
-      )?.nativeElement;
-      expect(textElement).not.toBeDefined();
+      const inputElements = fixture.debugElement.queryAll(By.css(`[data-test-input='itemDescription']`));
+      const infoTextElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemDescription']`));
 
-      textElement = fixture.debugElement.query(By.css(`[id='itemDescriptionInput']`))?.nativeElement;
-      expect(textElement).not.toBeDefined();
+      expect(inputElements.length).toEqual(1);
+      expect(inputElements[0].nativeElement).toBeInstanceOf(HTMLTextAreaElement);
+      expect(infoTextElement).toBeNull();
+    });
 
-      textElement = fixture.debugElement.query(By.css(`[id='itemDescriptionTextArea']`))
-        .nativeElement as HTMLDivElement;
-      expect(textElement).toBeDefined();
+    it('should display the description value', () => {
+      fixture.componentInstance.description = 'item-description';
+      fixture.detectChanges();
+
+      const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemDescription']`))
+        .nativeElement as HTMLTextAreaElement;
+      
+        expect(inputElement.value).toEqual('item-description');
+    });
+
+    it('should display default placeholder text', () => {
+      fixture.detectChanges();
+
+      const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemDescription']`))
+        .nativeElement as HTMLTextAreaElement;
+      
+        expect(inputElement.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemDescription.placeholder');
+    });
+
+    it('should have a maximum character limit', () => {
+      fixture.detectChanges();
+
+      const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemDescription']`))
+        .nativeElement as HTMLTextAreaElement;
+      
+        expect(inputElement.maxLength).toEqual(100);
+    });
+
+    it('should display as invalid when required validation has failed', () => {
+      fixture.componentInstance.isRequired = true;
+      fixture.componentInstance.validationErrorState = { required: true };
+      fixture.detectChanges();
+
+      const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemDescription']`))
+        .nativeElement as HTMLTextAreaElement;
+      
+        expect(inputElement.classList).toContain('invalid');
     });
   });
 
-  it('should emit itemDescriptionChanged event when description is edited', () => {
-    const fixture = setupFixture();
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const itemDescriptionChangedSpy = spyOn(component.itemDescriptionChanged, 'emit');
-    component.handleItemDescriptionChanged('');
-
-    expect(itemDescriptionChangedSpy).toHaveBeenCalled();
-  });
-
-  describe('GET description control', () => {
-    it('should get the description control', () => {
+  describe('Validation', () => {
+    it('should register as supporting control validation', () => {
       const fixture = setupFixture();
-      const component = fixture.componentInstance;
-      component.form = new FormGroup({
-        description: new FormControl()
-      });
+      const validators = fixture.debugElement.injector.get(NG_VALIDATORS);
+
+      expect(validators).toContain(fixture.componentInstance);
+    });
+
+    it('should pass required validation when the control is NOT dirty', () => {
+      const fixture = setupFixture();
       fixture.detectChanges();
 
-      const description = component.descriptionControl;
+      const validationResult = fixture.componentInstance.validate({ dirty: false, value: undefined } as any);
+      expect(validationResult).toBeNull();
+    });
 
-      expect(description).not.toBeNull();
+    it('should pass required validation when the control is dirty and a description has been specified', () => {
+      const fixture = setupFixture();
+      fixture.componentInstance.description = "item-description";
+      fixture.detectChanges();
+
+      const validationResult = fixture.componentInstance.validate({ dirty: true, value: 'item-description'} as any);
+      expect(validationResult).toBeNull();
+    });
+
+    it('should fail required validation when the control is dirty no description has been specified', () => {
+      const fixture = setupFixture();
+      fixture.detectChanges();
+
+      const validationResult = fixture.componentInstance.validate({ dirty: true, value: '' } as any);
+      expect(validationResult).toEqual({ required: true });
+    });
+
+    it('should show required validation error when validation has failed and marked as required', () => {
+      const fixture = setupFixture();
+      fixture.componentInstance.isRequired = true;
+      fixture.componentInstance.validationErrorState = { required: true };
+      fixture.detectChanges();
+
+      const errorElement = fixture.debugElement.query(By.css(`[data-test-error='required']`))
+      .nativeElement as HTMLDivElement;
+
+      expect(errorElement).not.toBeNull();
+    });
+
+    it('should NOT show required validation error when validation has passed', () => {
+      const fixture = setupFixture();
+      fixture.componentInstance.isRequired = true;
+      fixture.detectChanges();
+
+      const errorElement = fixture.debugElement.query(By.css(`[data-test-error='required']`))
+
+      expect(errorElement).toBeNull();
     });
   });
 
+  describe('Control Value Accessor', () => {
+    it('should register as supporting control value accessor', () => {
+      const fixture = setupFixture();
+      const accessors = fixture.debugElement.injector.get(NG_VALUE_ACCESSOR);
+
+      expect(accessors).toContain(fixture.componentInstance);
+    });
+
+    it('should write the incoming description value', () => {
+      const fixture = setupFixture();
+      fixture.componentInstance.writeValue('item-description');
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.description).toEqual('item-description');
+    });
+
+    it('should fire the onChange event when description text is input', () => {
+      const onChangeSpy = jasmine.createSpy('onChange');
+      const fixture = setupFixture();
+      fixture.componentInstance.registerOnChange(onChangeSpy);
+      fixture.detectChanges();
+
+      fixture.componentInstance.onDescriptionChange('item-description');
+
+      expect(onChangeSpy).toHaveBeenCalledWith('item-description');
+    });
+
+    it('should fire the onTouch event when description input is focused', () => {
+      const onTouchSpy = jasmine.createSpy('onTouch');
+      const fixture = setupFixture();
+      fixture.componentInstance.registerOnTouched(onTouchSpy);
+      fixture.detectChanges();
+
+      fixture.componentInstance.onDescriptionFocused();
+
+      expect(onTouchSpy).toHaveBeenCalled();
+    });
+  });
 });

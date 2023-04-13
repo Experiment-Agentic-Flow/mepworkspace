@@ -23,14 +23,13 @@ export class MenuDefinition {
           icon: 'icon-submenu.svg',
           items: [],
         },
-        // Enable when standards are added
-        // {
-        //   id: 'menuStandards',
-        //   text: this.translocoService.translate('leftNavigation.standards'),
-        //   link: '/standards',
-        //   icon: 'icon-submenu.svg',
-        //   items: [],
-        // },
+        {
+          id: 'menuStandards',
+          text: this.translocoService.translate('leftNavigation.standards'),
+          link: '/standards',
+          icon: 'icon-submenu.svg',
+          items: [],
+        },
       ],
     };
   }

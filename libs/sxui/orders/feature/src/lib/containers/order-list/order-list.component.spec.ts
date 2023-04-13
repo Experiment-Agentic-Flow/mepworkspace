@@ -10,7 +10,7 @@ import { OrderListComponent } from './order-list.component';
 import { By } from '@angular/platform-browser';
 import { OrderListGridComponent } from '../../components/order-list-grid/order-list-grid.component';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderStatusEnum, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 import { StateService } from '../../application-services/state.service';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
@@ -31,7 +31,7 @@ describe('OrderListComponent', () => {
     totalCost: 1,
     totalQuantity: 1,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
     id: 'id-2',
@@ -46,7 +46,7 @@ describe('OrderListComponent', () => {
     totalCost: 2,
     totalQuantity: 2,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummaries1 = {
     items: [mockOrderSummary1, mockOrderSummary2],
@@ -55,7 +55,7 @@ describe('OrderListComponent', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 2
-  } as Paginated<OrderSummary>
+  } as Paginated<OrderSummaryResponse>
 
   const mockOrderSummaries2 = {
     items: [mockOrderSummary1],
@@ -64,11 +64,11 @@ describe('OrderListComponent', () => {
     totalItems: 1,
     pageNumber: 2,
     pageSize: 2
-  } as Paginated<OrderSummary>
+  } as Paginated<OrderSummaryResponse>
 
   const mockOrderSummaries3 = {
     items: [mockOrderSummary1, mockOrderSummary2, mockOrderSummary1],
-  } as Paginated<OrderSummary>
+  } as Paginated<OrderSummaryResponse>
 
   const stateServiceStub = {
     selectedProject$: of({}),
