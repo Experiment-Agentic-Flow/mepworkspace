@@ -13,6 +13,7 @@ import {
   DataTransformationType,
   ElementSelectorConfig,
   OpenMode,
+  RequestController,
   UserConfig,
 } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
@@ -20,7 +21,8 @@ import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 import { SelectedItem, UtilsService } from '@hcworkspace/teklamep/elementselector/util';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { CacheService } from '@hcworkspace/teklamep/shared/cache-db';
-import { RequestController } from '../../../../../contentbrowser/shell/src/lib/requestController';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { ElementSelectorReceiveController } from '../element-selector-receive-controller';
 
 @Component({
   selector: 'hcworkspace-element-selector-shell',
@@ -61,11 +63,13 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly aptrinsicService: AptrinsicService,
     private readonly gainsightHelper: GainsightHelper,
-    private requestController: RequestController,
+    private readonly requestController: RequestController,
+    private readonly receiveMessageService: ReceiveMessageHandler,
     private readonly cacheService: CacheService,
     private readonly utilsService: UtilsService,
     @Inject('gainsightKey') gainsightKey: string
   ) {
+    this.receiveMessageService.registerController(new ElementSelectorReceiveController());
     this.gainsightKey = gainsightKey;
   }
 
@@ -111,7 +115,7 @@ export class ElementSelectorShellComponent implements OnInit {
   private initialize() {
     const id = UserConfig.getPortalConfig<ElementSelectorConfig>()?.trimbleIdForEdit ?? UserConfig.TrimbleIdForEdit;
     const commonProperties =
-      UserConfig.getPortalConfig<ElementSelectorConfig>().commonProperties ?? UserConfig.CommonProperties;
+      UserConfig.getPortalConfig<ElementSelectorConfig>()?.commonProperties ?? UserConfig.CommonProperties;
     if (id) {
       this.storeEditComponent.dispatch(
         fromESShellAction.loadToBeEditedComponent({

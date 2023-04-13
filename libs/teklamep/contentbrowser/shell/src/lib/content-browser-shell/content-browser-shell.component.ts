@@ -9,7 +9,6 @@ import { Store, select } from '@ngrx/store';
 import {
   ContentBrowserConfig,
   DataTransformationType,
-  ReceiveController,
   RequestController,
   UserConfig,
 } from '@hcworkspace/teklamep/shared/utils/user-config';
@@ -97,8 +96,8 @@ export class ContentBrowserShellComponent implements OnInit {
     private readonly gainsightHelper: GainsightHelper,
     private readonly cacheService: CacheService,
     private readonly dataService: ContentDataService,
-    private receiveMessageService: ReceiveMessageHandler,
-    private requestController: RequestController,
+    private readonly receiveMessageService: ReceiveMessageHandler,
+    private readonly requestController: RequestController,
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
   ) {
