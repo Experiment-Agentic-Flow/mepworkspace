@@ -93,6 +93,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const mepAuthenticateFacade = <any>{
       userId$: of(),
+      username$: of()
     };
 
     const applicationSettingsStub = <any>{
@@ -106,7 +107,9 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const takeoffOrchestratorFacadeStub = <any>{
-      startDeleteTakeoff() { }
+      startDeleteTakeoff() { },
+      createTakeoffHubConnection() {},
+      disconnectTakeoffHub() {}
     };
 
     TestBed.configureTestingModule({
@@ -523,6 +526,20 @@ describe('GraphicalTakeoffStateService', () => {
     expect(result[0]).toEqual(userId);
   });
 
+  it('should set username$ with the username$ from MepAuthenticateFacade', () => {
+    const username = 'test user';
+
+    const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.userName$ = of(username);
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.username$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual('test user');
+  });
+
+
   it('should return featureHvacIndustry$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureHvacIndustry$ = of(true);
@@ -574,5 +591,29 @@ describe('GraphicalTakeoffStateService', () => {
     service.startDeleteTakeoff(deleteInformation);
 
     expect(takeoffOrchestratorFacade.startDeleteTakeoff).toHaveBeenCalledWith(deleteInformation);
+  });
+
+  it('should call createTakeoffHubConnection on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
+    const estimateId = 'estId1';
+    const userId = 'uId1';
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.createTakeoffHubConnection(estimateId, userId);
+
+    expect(takeoffOrchestratorFacade.createTakeoffHubConnection).toHaveBeenCalledWith(estimateId, userId);
+  });
+
+  it('should call disconnectTakeoffHub on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
+    const estimateId = 'estId1';
+    const userId = 'uId1';
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.disconnectTakeoffHub(estimateId, userId);
+
+    expect(takeoffOrchestratorFacade.disconnectTakeoffHub).toHaveBeenCalledWith(estimateId, userId);
   });
 });

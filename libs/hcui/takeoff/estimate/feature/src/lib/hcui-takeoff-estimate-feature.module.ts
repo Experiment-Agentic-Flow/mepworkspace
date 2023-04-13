@@ -55,8 +55,9 @@ import { ReplaceSizeCellTemplateComponent } from './components/templates/replace
 import { SourceCellTemplateComponent } from './components/templates/source-cell-template/source-cell-template.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { overrideTranslations, scopeLoader } from './transloco.scope';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
+import { scopeName } from '../translocoFeatureScope';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {

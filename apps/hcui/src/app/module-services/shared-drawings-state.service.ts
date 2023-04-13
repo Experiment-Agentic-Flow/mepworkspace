@@ -28,7 +28,6 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
-  enableDetachedWindows$: Observable<boolean>;
   setProjectOnEstimateRoute = null;
 
   constructor(
@@ -54,9 +53,6 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
     this.isMetric$ = this.estimatesFacade.isMetric$;
-    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
-    );
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
