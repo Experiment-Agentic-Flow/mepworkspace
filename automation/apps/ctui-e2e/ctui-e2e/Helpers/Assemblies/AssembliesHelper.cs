@@ -74,6 +74,7 @@ namespace ctui_e2e.Helpers.Assemblies
 
     public void CollapseFolder()
     {
+      _waitHelper.PowerNap("large");
       _assembliesPage.ClickArrowToCollapseFolder();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
