@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jasmine-marbles/es6';
@@ -22,7 +22,12 @@ describe('SharedDrawingsStateService', () => {
   };
 
   const estimatesFacadeStub = <any>{
-    selectedEstimateId$: of(),
+    get selectedEstimateId$() {
+      return EMPTY;
+    },
+    get seletedEstimate$() {
+      return EMPTY;
+    },
     get allEstimates$() {
       return of([]);
     },
@@ -165,6 +170,26 @@ describe('SharedDrawingsStateService', () => {
     estimate.id = 'Estimate Id 1';
 
     spyOnProperty(TestBed.inject(EstimatesFacade), 'allEstimates$', 'get').and.returnValue(of([estimate]));
+
+    const estimateIdEmits = [];
+    const estimateEmits = [];
+    const subject = TestBed.inject(SharedDrawingsStateService);
+    subject.selectedEstimateId$.subscribe((id) => estimateIdEmits.push(id));
+    subject.selectedEstimate$.subscribe((estimate) => estimateEmits.push(estimate));
+
+    expect(estimateIdEmits[0]).toEqual(estimate.id);
+    expect(estimateEmits[0]).toEqual(estimate);
+  });
+
+  it('should assign selected estimate from estimates store if current navigation is undefined', () => {
+    const router = TestBed.inject(Router);
+    spyOn(router, 'getCurrentNavigation').and.returnValue(null);
+
+    let estimate = new MEPEstimateDto();
+    estimate.id = 'Estimate Id 1';
+
+    spyOnProperty(TestBed.inject(EstimatesFacade), 'selectedEstimateId$', 'get').and.returnValue(of(estimate.id));
+    spyOnProperty(TestBed.inject(EstimatesFacade), 'seletedEstimate$', 'get').and.returnValue(of(estimate));
 
     const estimateIdEmits = [];
     const estimateEmits = [];

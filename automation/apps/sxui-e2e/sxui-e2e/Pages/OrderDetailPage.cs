@@ -16,6 +16,7 @@ namespace sxui_e2e.Pages
     private By _byBillingAddress2 = By.Id("billingAddress2");
     private By _byBillingCity = By.Id("billingCity");
     private By _byBillingCountryDropDownArrow = By.Id("dropDownBillingCountry");
+    private By _byBillingCountryItem = By.CssSelector(".country-item");
     private By _byBillingPostalCode = By.Id("billingPostalCode");
     private By _byBillingStateDropDownArrow = By.Id("dropDownBillingState");
     private By _byConfirmDeleteButton = By.Id("modalSubmit");
@@ -35,6 +36,7 @@ namespace sxui_e2e.Pages
     private By _bySaveButton = By.Id("saveOrderButton");
     private By _bySendOrderButton = By.Id("sendOrderButton");
     private By _byShippingAddress = By.Id("shippingAddress");
+    private By _byTotalOrderCost = By.Id("totalCostValue");
 
     #endregion
 
@@ -45,6 +47,8 @@ namespace sxui_e2e.Pages
     public void ClickBillingStateDropDownArrow() => ActionsHelper.Click(_byBillingStateDropDownArrow);
 
     public void ClickConfirmDeleteButton() => ActionsHelper.Click(_byConfirmDeleteButton);
+
+    public void ClickCountry(string country) => ActionsHelper.ClickOnEqualText(_byBillingCountryItem, country);
 
     public void ClickDeleteIcon() => ActionsHelper.Click(_byDeleteIcon);
 
@@ -87,6 +91,10 @@ namespace sxui_e2e.Pages
     public string ReturnDigitalOrderStatus() => ActionsHelper.ReturnText(_byDigitalOrderStatus, elementType: "notClickable");
 
     public string ReturnOrderStatus() => ActionsHelper.ReturnText(_byOrderStatus);
+
+    public string ReturnRequiredByDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byRequiredDateInput, attributeValue);
+
+    public void WaitUntilTotalOrderCostVisible() => WaitHelper.WaitUntilElementIsVisible(_byTotalOrderCost);
 
     #endregion
 

@@ -3,7 +3,7 @@
     <div class="projectAtributes">
       <div class="fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-90">
-          <h2 id="projectName" class="title">{{ projectDetails.name }}</h2>
+          <h2 id="projectName" class="title" title="{{ projectDetails.name }}">{{ projectDetails.name }}</h2>
         </div>
         <div class="fx-flex">
           <div class="editProjectDetailsButtonContainer">
@@ -31,7 +31,7 @@
         <div class="fx-flex-46">
           <label id="startDateTitle" class="label-text">{{ t('projectDetails.startDate') }}</label>
         </div>
-        <div class="fx-flex">
+        <div class="fx-flex-54">
           <label id="startDateValue" >{{ projectDetails.startDate | date: t('dateFormat') }}</label>
         </div>
       </div>
@@ -39,56 +39,56 @@
         <div class="fx-flex-46">
           <label id="completionDateTitle" class="label-text">{{ t('projectDetails.completionDate') }}</label>
         </div>
-        <div  class="fx-flex">
+        <div  class="fx-flex-54">
           <label id="completionDateValue">{{ projectDetails.completionDate | date: t('dateFormat') }}</label>
         </div>
       </div>
       <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-46">
-          <label id="createdOnTitle" class="label-text">{{ t('projectDetails.createdOn') }}</label>
+          <label id="creationDateTitle" class="label-text">{{ t('projectDetails.creationDate') }}</label>
         </div>
-        <div  class="fx-flex">
-          <label id="createdOnValue">{{ projectDetails.createdOn | date: t('dateFormat') }}</label>
+        <div  class="fx-flex-54">
+          <label id="creationDateValue">{{ projectDetails.createdOn | date: t('dateFormat') }}</label>
         </div>
       </div>
       <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-46">
           <label id="createdByTitle" class="label-text">{{ t('projectDetails.createdBy') }}</label>
         </div>
-        <div  class="fx-flex">
-          <label id="createdByValue">{{ projectDetails.createdBy }}</label>
+        <div  class="fx-flex-54">
+          <label id="createdByValue" title="{{ projectDetails.createdBy }}">{{ projectDetails.createdBy }}</label>
         </div>
       </div>
       <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-46">
           <label id="internalProjectIdTitle" class="label-text">{{ t('internalProjectId') }}</label>
         </div>
-        <div  class="fx-flex">
-          <label id="internalProjectIdValue">{{ projectDetails.procurement?.internalProjectId }}</label>
+        <div  class="fx-flex-54">
+          <label id="internalProjectIdValue" title="{{ projectDetails.procurement?.internalProjectId }}">{{ projectDetails.procurement?.internalProjectId }}</label>
         </div>
       </div>
       <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-46">
           <label id="accountProjectIdTitle" class="label-text">{{ t('accountProjectId') }}</label>
         </div>
-        <div  class="fx-flex">
-          <label id="accountProjectIdValue">{{ projectDetails.procurement?.accountProjectId }}</label>
+        <div  class="fx-flex-54">
+          <label id="accountProjectIdValue" title="{{ projectDetails.procurement?.accountProjectId }}">{{ projectDetails.procurement?.accountProjectId }}</label>
         </div>
       </div>
       <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-46">
           <label id="estimatorTitle" class="label-text">{{ t('estimator') }}</label>
         </div>
-        <div class="fx-flex">
-          <label id="estimatorValue">{{ projectDetails.procurement?.estimator }}</label>
+        <div class="fx-flex-54">
+          <label id="estimatorValue" title="{{ projectDetails.procurement?.estimator }}">{{ projectDetails.procurement?.estimator }}</label>
         </div>
       </div>
       <div class="label-pair fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-46">
           <label id="projectManagerTitle" class="label-text">{{ t('projectManager') }}</label>
         </div>
-        <div class="fx-flex">
-          <label id="projectManagerValue">{{ projectDetails.procurement?.projectManager }}</label>
+        <div class="fx-flex-54">
+          <label id="projectManagerValue" title="{{ projectDetails.procurement?.projectManager }}">{{ projectDetails.procurement?.projectManager }}</label>
         </div>
       </div>
     </div>

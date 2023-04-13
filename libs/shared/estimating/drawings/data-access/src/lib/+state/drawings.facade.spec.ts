@@ -48,6 +48,7 @@ import {
   SaveAndSwapDrawingOverlay,
   ReplaceDrawingOverlay,
   DownloadDrawingOverlay,
+  DownloadMultipleDrawingOverlays,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -191,6 +192,21 @@ describe('DrawingsFacade', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('isDownloadDrawingOverlayInProgress$', () => {
+    it('should provide the current status of the process to export the selected overlay', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getIsDownloadDrawingOverlayInProgress, true);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      let result;
+      subject.isDownloadDrawingOverlayInProgress$.subscribe((complete) => (result = complete));
+
+      expect(result).toEqual(true);
+    });
+  });
+
 
   describe('isDrawingSwapComplete$', () => {
     it('should provide the completion status of the drawing compare swap drawings process', () => {
@@ -754,6 +770,28 @@ describe('DrawingsFacade', () => {
       subject.downloadDrawingOverlay(mockOverlay);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new DownloadDrawingOverlay(mockOverlay));
+    })
+  });
+
+  describe('downloadMultipleDrawingOverlays', ()=>{
+    it('should dispatch DownloadMultipleDrawingOverlays action',()=>{
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const mockOverlays = <any>[
+        {
+          name: 'test-overlay',
+          id: 'test-id'
+        },
+        {
+          name: 'test-overlay-2',
+          id: 'test-id-2'
+        }
+      ];
+
+      subject.downloadMultipleDrawingOverlays(mockOverlays);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new DownloadMultipleDrawingOverlays(mockOverlays));
     })
   });
 });

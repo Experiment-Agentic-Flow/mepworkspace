@@ -65,16 +65,21 @@ describe('AnnotationDetailsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
+
+    // reset created component so that the one from a previous test is not used accidentally
+    component = undefined;
+    fixture = undefined;
   });
 
   function createComponent() {
     fixture = TestBed.createComponent(AnnotationDetailsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    return component;
   }
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(createComponent()).toBeTruthy();
   });
 
   it('should get annotationDetails on ngOnInit()', () => {

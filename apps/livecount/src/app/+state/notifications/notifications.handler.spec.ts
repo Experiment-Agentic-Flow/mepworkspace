@@ -12,7 +12,7 @@ import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotation
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Observable, of } from 'rxjs';
@@ -33,6 +33,7 @@ describe('NotificationsHandler', () => {
   let notificationsHandler: NotificationsHandler;
   let router: Router;
   let stylesFacade: StylesFacade;
+  let licenseFacade: LicenseFacade;
   let stateService: StateService;
   let detachedWindowService: DetachedWindowService;
 
@@ -85,6 +86,8 @@ describe('NotificationsHandler', () => {
     spyOnAllFunctions(detachedWindowService);
     (detachedWindowService.isThisWindowDetached as jasmine.Spy).and.returnValue(false);
 
+    licenseFacade = MockService(LicenseFacade);
+
     notificationsHandler = TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -133,6 +136,10 @@ describe('NotificationsHandler', () => {
           useValue: stateService,
         },
         { provide: DetachedWindowService, useValue: detachedWindowService },
+        {
+          provide: LicenseFacade,
+          useValue: licenseFacade,
+        },
       ],
     }).inject(NotificationsHandler);
   });
@@ -313,7 +320,7 @@ describe('NotificationsHandler', () => {
             const layerId = 'created_LayerId';
 
             let index = 0;
-            layersFacade.layers$ = Observable.create((observer) => {
+            layersFacade.layers$ = new Observable((observer) => {
               index++;
               if (index === 1) {
                 observer.next([]);
@@ -338,13 +345,13 @@ describe('NotificationsHandler', () => {
             expect(stylesFacade.setActiveStyle).not.toHaveBeenCalled();
           });
 
-          it('should create the layer, set it as active and set the style as active', () => {
+          it('should create the layer, set it as active and set the company style as active when different levels of styles feature is disabled', () => {
             const layerName = 'created_LayerName';
             const layerId = 'created_LayerId';
             const styleId = 'styleId';
 
             let index = 0;
-            layersFacade.layers$ = Observable.create((observer) => {
+            layersFacade.layers$ = new Observable((observer) => {
               index++;
               if (index === 1) {
                 observer.next([]);
@@ -354,7 +361,11 @@ describe('NotificationsHandler', () => {
                 ]);
               }
             });
-            stylesFacade.companyStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
+            licenseFacade.featureDevDiffLevelsStyles$ = of(false);
+            stylesFacade.companyStyles$ = of([
+              { id: 'styleId1' } as Style,
+              { id: 'styleId2', name: layerName } as Style,
+            ]);
             stylesFacade.activeStyleId$ = of(styleId);
 
             notificationsHandler.handle({
@@ -373,12 +384,48 @@ describe('NotificationsHandler', () => {
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith(styleId);
           });
 
-          it('should set active the style with the same name as layer', () => {
+          it('should create the layer, set it as active and set the job style as active when different levels of styles feature is enabled', () => {
+            const layerName = 'created_LayerName';
+            const layerId = 'created_LayerId';
+            const styleId = 'styleId';
+
+            let index = 0;
+            layersFacade.layers$ = new Observable((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([
+                  { nodeName: layerName, id: layerId, metadata: { styleReferenceId: styleId } } as LayerNode,
+                ]);
+              }
+            });
+            licenseFacade.featureDevDiffLevelsStyles$ = of(true);
+            stylesFacade.jobStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
+            stylesFacade.activeStyleId$ = of(styleId);
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.createLayer).toHaveBeenCalledWith(layerName, null);
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith(styleId);
+          });
+
+          it('should set active the company style with the same name as layer when different levels of styles feature is disabled', () => {
             const layerName = 'layerName';
             const layerId = 'layerId';
 
             let index = 0;
-            layersFacade.layers$ = Observable.create((observer) => {
+            layersFacade.layers$ = new Observable((observer) => {
               index++;
               if (index === 1) {
                 observer.next([]);
@@ -386,7 +433,12 @@ describe('NotificationsHandler', () => {
                 observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
               }
             });
-            stylesFacade.companyStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
+            licenseFacade.featureDevDiffLevelsStyles$ = of(false);
+            stylesFacade.companyStyles$ = of([
+              { id: 'styleId1' } as Style,
+              { id: 'styleId2', name: layerName } as Style,
+            ]);
+            stylesFacade.jobStyles$ = of([]);
 
             notificationsHandler.handle({
               action: NOTIFICATION_COMMANDS.addTakeoff,
@@ -404,12 +456,12 @@ describe('NotificationsHandler', () => {
             expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
           });
 
-          it('should launch create style modal if style does not exist', () => {
+          it('should set active the job style with the same name as layer when different levels of styles feature is enabled', () => {
             const layerName = 'layerName';
             const layerId = 'layerId';
 
             let index = 0;
-            layersFacade.layers$ = Observable.create((observer) => {
+            layersFacade.layers$ = new Observable((observer) => {
               index++;
               if (index === 1) {
                 observer.next([]);
@@ -417,7 +469,74 @@ describe('NotificationsHandler', () => {
                 observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
               }
             });
+            licenseFacade.featureDevDiffLevelsStyles$ = of(true);
             stylesFacade.companyStyles$ = of([]);
+            stylesFacade.jobStyles$ = of([{ id: 'styleId1' } as Style, { id: 'styleId2', name: layerName } as Style]);
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(layersFacade.editLayer).toHaveBeenCalledWith(layerId, layerName, 'styleId2');
+            expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('styleId2');
+          });
+
+          it('should launch create style modal if company style does not exist and different levels of styles feature is disabled', () => {
+            const layerName = 'layerName';
+            const layerId = 'layerId';
+
+            let index = 0;
+            layersFacade.layers$ = new Observable((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+              }
+            });
+            licenseFacade.featureDevDiffLevelsStyles$ = of(false);
+            stylesFacade.companyStyles$ = of([]);
+            stylesFacade.jobStyles$ = of(undefined);
+
+            notificationsHandler.handle({
+              action: NOTIFICATION_COMMANDS.addTakeoff,
+              actionParams: {
+                takeoffId: 'test-takeoffId',
+                takeoffMode: 'Count',
+                drawingId: 'test-drawingId',
+                systemId: 'test-layerId',
+                systemName: layerName,
+              },
+            });
+
+            expect(layersFacade.setActiveLayer).toHaveBeenCalledWith(layerId);
+            expect(stylesFacade.toggleCreateStyleForLayerDialog).toHaveBeenCalledWith(true, layerId, layerName);
+          });
+
+          it('should launch create style modal if job style does not exist and different levels of styles feature is enabled', () => {
+            const layerName = 'layerName';
+            const layerId = 'layerId';
+
+            let index = 0;
+            layersFacade.layers$ = new Observable((observer) => {
+              index++;
+              if (index === 1) {
+                observer.next([]);
+              } else {
+                observer.next([{ nodeName: layerName, id: layerId } as LayerNode]);
+              }
+            });
+            licenseFacade.featureDevDiffLevelsStyles$ = of(true);
+            stylesFacade.jobStyles$ = of([]);
+            stylesFacade.companyStyles$ = of(undefined);
 
             notificationsHandler.handle({
               action: NOTIFICATION_COMMANDS.addTakeoff,

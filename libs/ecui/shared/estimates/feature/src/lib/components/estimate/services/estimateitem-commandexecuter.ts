@@ -12,6 +12,7 @@ import {
 import {
   ChangeMethod,
   ChangeType,
+  FieldPath,
   FieldUtils,
 } from '@hcworkspace/ecui/utils-common';
 
@@ -150,7 +151,7 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         trackableChangeUpdate.fromValues
       );
       const fieldNamesFromChangesTo = vrm.getPropertyPathsFromObject(EstimateItem.typeId, trackableChangeUpdate.toValues);
-      const changedFieldNames = FieldUtils.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo);
+      const changedFieldNames = FieldPath.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo);
 
       if (changedFieldNames.includes(EstimateItem.nameof("takeoffQuantity"))) {
         const pass = estimateItemThatWasEdited.addEditPass(estimateItemBeforeEditing.takeoffQuantity, estimateItemBeforeEditing.takeoffUnit, estimateItemThatWasEdited.takeoffQuantity, estimateItemThatWasEdited.takeoffUnit);

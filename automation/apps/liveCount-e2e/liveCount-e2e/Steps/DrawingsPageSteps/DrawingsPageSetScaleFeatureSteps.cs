@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
+using liveCount_e2e.TestData.Canvas;
 
 namespace liveCount_e2e.Steps.DrawingsPageSteps
 {
@@ -18,9 +19,9 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
   {
     // Data
     CanvasDrawings canvasDrawings = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
-    DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[0];
+    DrawingScale imperialScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[0];
     DefaultDrawingScales imperialDefaultScales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[0];
-    DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/DrawingScale.json"))[1];
+    DrawingScale metricScales = JsonConvert.DeserializeObject<List<DrawingScale>>(File.ReadAllText(@"TestData/Canvas/DrawingScale.json"))[1];
     DefaultDrawingScales metricDefaultScales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[1];
 
     private DrawingsPage _drawingsPage;
@@ -44,14 +45,14 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [When(@"the estimator uploads single page drawing")]
     public void WhenTheEstimatorUploadsSinglePageDrawing()
     {
-      _drawingsHelper.UploadAnyPdfDrawing(canvasDrawings.singlePageDrawing);
+      _drawingsHelper.UploadAnyDrawing(canvasDrawings.singlePageDrawing, FileExtension.Png);
       _drawingsHelper.WaitForAllDrawingsToBeUploaded("SinglePage");
     }
 
     [When(@"the estimator uploads multiple page drawing")]
     public void WhenTheEstimatorUploadsMultiplePageDrawing()
     {
-      _drawingsHelper.UploadAnyPdfDrawing(canvasDrawings.fourPageDrawing);
+      _drawingsHelper.UploadAnyDrawing(canvasDrawings.fourPageDrawing, FileExtension.Pdf);
       _drawingsHelper.WaitForAllDrawingsToBeUploaded(canvasDrawings.fourPageDrawing);
     }
 

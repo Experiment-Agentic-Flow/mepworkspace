@@ -1,58 +1,49 @@
 <div *transloco="let t; read: translationBaseSelector">
-  <div class="tab-content">
-    <div class="tab-pane fade show active">
-      <div class="row job-transform-header">
-        <div class="col-xl-6"></div>
-        <div class="col-xl-6 source-file">
-          <dx-button
-            class="source-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{ t('sourceFile') }}"
-            icon="/assets/images/download.svg"
-            (click)="downloadSourceFile()"
-          >
-          </dx-button>
-        </div>
+  <div class="job-configuration-breadcrumbs" *ngIf="breadcrumbList?.length">
+    <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
+  </div>
+  <div class="job-transformation">
+    <div class="row job-transform-header">
+      <div class="col-xl-12 source-file">
+        <dx-button
+          id="sourceBtn"
+          class="source-btn"
+          stylingMode="outlined"
+          type="default"
+          text="{{ t('sourceFile') }}"
+          icon="/assets/images/download.svg"
+          (click)="downloadSourceFile()"
+        >
+        </dx-button>
       </div>
-      <div class="row job-transform-grid">
-        <div class="col-xl-4">
-          <mep-derived-header-grid [derivedHeader]="derivedHeader"></mep-derived-header-grid>
-        </div>
-        <div class="col-xl-4 mlNegetive">
-          <mep-derived-value-grid [derivedValue]="derivedValue"></mep-derived-value-grid>
-        </div>
-        <div class="col-xl-4 mlNegetive">
-          <mep-derived-uom-grid [derivedUom]="derivedUom"></mep-derived-uom-grid>
-        </div>
+    </div>
+    <div class="row job-transform-grid">
+      <div class="col-xl-4">
+        <mep-derived-header-grid [derivedHeader]="derivedHeader"></mep-derived-header-grid>
       </div>
-      <div class="job-transform-footer d-flex">
-        <div>
+      <div class="col-xl-4 mlNegetive">
+        <mep-derived-value-grid [derivedValue]="derivedValue"></mep-derived-value-grid>
+      </div>
+      <div class="col-xl-4 mlNegetive">
+        <mep-derived-uom-grid [derivedUom]="derivedUom"></mep-derived-uom-grid>
+      </div>
+    </div>
+    <div class="job-transform-footer">
+      <div class="row">
+        <div class="btns col-xl-12">
           <dx-button
-            class="cancel-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{t('cancel')}}"
-            (click)="onJobTransformDialogClose()"
-          >
-          </dx-button>
-        </div>
-        <div>
-          <dx-button
+            id="jobTransformSaveBtn"
             class="save-btn"
             stylingMode="contained"
             type="default"
-            text="{{t('save')}}"
-          >
+            text="{{t('save')}}">
           </dx-button>
-        </div>
-        <div>
           <dx-button
+            id="jobTransformSubmitBtn"
             class="submit-btn"
             stylingMode="contained"
             type="default"
-            text="{{t('startMapping')}}"
-          >
+            text="{{t('startMapping')}}">
           </dx-button>
         </div>
       </div>

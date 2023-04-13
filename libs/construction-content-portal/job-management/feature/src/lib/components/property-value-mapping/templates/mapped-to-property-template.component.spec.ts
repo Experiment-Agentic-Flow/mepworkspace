@@ -25,10 +25,7 @@ describe('MappedToPropertyTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
 
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {},
-      handleAddNewPropertyValueDialog: () => {}
+      handleAddNewPropertyValueDialog: () => {},
     });
 
     TestBed.configureTestingModule({
@@ -65,11 +62,7 @@ describe('MappedToPropertyTemplateComponent', ()=> {
 
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {},
-      handleAddNewHeaderDialog: () => {},
-      handleAddNewPropertyValueDialog: () => {}
+      handleAddNewPropertyValueDialog: () => {},
     });
 
     TestBed.configureTestingModule({

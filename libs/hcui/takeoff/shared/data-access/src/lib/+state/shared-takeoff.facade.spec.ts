@@ -2,10 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject } from 'rxjs';
+import { BehaviorSubject, ReplaySubject } from 'rxjs';
 import * as TakeoffActions from './shared-takeoff.actions';
 import { SharedTakeoffFacade } from './shared-takeoff.facade';
-import { SharedTakeoffState } from './shared-takeoff.reducer';
 import * as TakeoffSelectors from './shared-takeoff.selectors';
 
 describe('SharedTakeoffFacade', () => {
@@ -72,6 +71,31 @@ describe('SharedTakeoffFacade', () => {
       );
 
       expect(emits[0]).toEqual(activeTakeoff);
+    });
+
+    it('should NOT continue to emit when takeoff details change', () => {
+      const takeofSubject = new BehaviorSubject(<any>{ count: 1, length: 2 });
+      
+
+      const storeMock = TestBed.inject(MockStore);
+      spyOn(storeMock, 'select').and.returnValue(takeofSubject.asObservable());
+
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      const emits = [];
+
+      subject.takeoffStarted$.subscribe((success) => emits.push(success));
+
+      actions$.next(
+        TakeoffActions.takeoffDetailsLoaded(<any>{
+          catalog: Catalog.AssemblyLibrary,
+          itemId: '',
+        })
+      );
+
+      takeofSubject.next({ count: 2, length: 2 });
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toEqual({ count: 1, length: 2 });
     });
   });
 
