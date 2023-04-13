@@ -61,14 +61,19 @@ namespace MEP.automation.settings.Helper
       DeleteCustomStyleIfOneExists();
       _settingsStylePage.ClickCreateNewStyleButton();
       // small sleep to let dialog render
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);
+      _waitHelper.PowerNap();
       _settingsStylePage.ClickPointStyleDropdown();
-      // small sleep to allow dropdown to expand and symbol point to load / display
+      _settingsStylePage.WaitUntilSyleDropdownContentIsVisible();
+      // small sleep to allow dropdown to expand and symbol points to load / display
       _waitHelper.PowerNap("medium");
       _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
+      _settingsStylePage.WaitUntilSyleDropdownContentIsInvisible();
       _settingsStylePage.ClickLinePatternDropdown();
+      _settingsStylePage.WaitUntilSyleDropdownContentIsVisible();
       _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(customStyleProperties.linePattern);
+      _settingsStylePage.WaitUntilSyleDropdownContentIsInvisible();
       _settingsStylePage.SendKeysPointSizeField(customStyleProperties.pointSize);
       _settingsStylePage.SendKeysStrokeWidthField(customStyleProperties.strokeWidth);
       _settingsStylePage.SendKeysPointTextField(customStyleProperties.pointText);
