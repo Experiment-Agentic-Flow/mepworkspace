@@ -35,4 +35,8 @@ export class OrdersFeatureStateService extends StateService {
   selectProject(projectId: string) {
     this.projectsFacade.selectProject(projectId);
   }
+
+  getProject(projectId: string) {
+    this.projectsFacade.getProject(projectId);
+  }
 }

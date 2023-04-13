@@ -1,0 +1,29 @@
+{
+  "name": "sxui-utils-common",
+  "projectType": "library",
+  "sourceRoot": "libs/sxui/utils-common/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/sxui/utils-common/**/*.ts", "libs/sxui/utils-common/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/utils-common/src/test.ts",
+        "tsConfig": "libs/sxui/utils-common/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/utils-common/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/sxui-utils-common"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:sxui", "type:utils-common"]
+}

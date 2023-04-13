@@ -9,11 +9,11 @@ describe('OrderItemsGridConfig', () => {
       id: {
         dataField: 'id',
       },
-      description: {
-        dataField: 'description',
+      componentName: {
+        dataField: 'componentName',
       },
-      totalPrice: {
-        dataField: 'totalPrice',
+      totalCost: {
+        dataField: 'totalCost',
       },
       supplierPrice: {
         dataField: 'supplierPrice',
@@ -46,10 +46,10 @@ describe('OrderItemsGridConfig', () => {
   it('should provide right columns to the bom grid', () => {
     const dataFields = [
       'id',
-      'description',
+      'componentName',
       'size',
       'costCode',
-      'totalPrice',
+      'totalCost',
       'supplierPrice',
       'quantity',
       'supplierQuantity',

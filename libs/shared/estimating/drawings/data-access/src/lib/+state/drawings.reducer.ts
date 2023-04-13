@@ -40,7 +40,9 @@ export interface DrawingsState {
   activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' };
   drawingsListFilterText: string;
 
+  //Overlays
   drawingOverlayList: DrawingOverlay[];
+  isDownloadDrawingOverlayInProgress: boolean;
 }
 
 export const initialState: DrawingsState = {
@@ -69,6 +71,7 @@ export const initialState: DrawingsState = {
   drawingsListFilterText: '',
 
   drawingOverlayList: [],
+  isDownloadDrawingOverlayInProgress: false
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -712,6 +715,19 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+    case DrawingsActionTypes.ReplaceDrawingOverlaySuccess: {
+      const overlayList = [...state.drawingOverlayList];
+
+      const filteredArray = overlayList.filter((overlay) => {
+        return overlay.initialDrawingId !== action.overlay.initialDrawingId && overlay.revisedDrawingId !== action.overlay.revisedDrawingId;
+      })
+
+      state = {
+        ...state,
+        drawingOverlayList: [...filteredArray, action.overlay]
+      };
+      break;
+    }
     case DrawingsActionTypes.GetDrawingOverlaysSuccess: {
       state = {
         ...state,
@@ -739,6 +755,24 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         drawingOverlayList: [],
       };
+      break;
+    }
+    case DrawingsActionTypes.DownloadDrawingOverlay:
+    case DrawingsActionTypes.DownloadMultipleDrawingOverlays: {
+      state = {
+        ...state,
+        isDownloadDrawingOverlayInProgress: true
+      }
+      break;
+    }
+    case DrawingsActionTypes.DownloadDrawingOverlayError:
+    case DrawingsActionTypes.DownloadDrawingOverlaySuccess:
+    case DrawingsActionTypes.DownloadMultipleDrawingOverlaysError:
+    case DrawingsActionTypes.DownloadMultipleDrawingOverlaysSuccess:   {
+      state = {
+        ...state,
+        isDownloadDrawingOverlayInProgress: false
+      }
       break;
     }
   }

@@ -61,13 +61,13 @@
         </span>
       </div>
       <div *ngIf="canDisplayAreaAndPerimeter">
-        <div class="annotation-details" *ngIf="annotationGroupDetails.annotations[0].area">
+        <div class="annotation-details" *ngIf="annotationGroupDetails?.annotations[0]?.area">
           <label>{{ t('area') }}: </label>
           <span class="annotation-detail-value">
             {{ annotationGroupDetails.annotations[0].area.toFixed(2) }} {{ annotationLengthUom }}</span
           >
         </div>
-        <div class="annotation-details" *ngIf="annotationGroupDetails.annotations[0].length">
+        <div class="annotation-details" *ngIf="annotationGroupDetails?.annotations[0]?.length">
           <label>{{ t('perimeter') }}: </label>
           <span class="annotation-detail-value">
             {{ annotationGroupDetails.annotations[0].length.toFixed(2) }} {{ annotationLengthUom }}</span

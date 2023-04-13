@@ -6,22 +6,73 @@ import { RegionIndustries } from '@hcworkspace/shared/estimating/custom-assembli
   providedIn: 'root',
 })
 export class AssembliesHelper {
-  checkRegionWithIndustries(
-    regionsIndustries: RegionIndustries[],
-    region: string,
-    industries: DiscriminatorIndustry[]
+  checkIfSelectedRegionAndIndustriesAreSupported(
+    supportedRegionsWithIndustries: RegionIndustries[],
+    selectedRegion: string,
+    selectedIndustries: DiscriminatorIndustry[]
   ): boolean {
-    for (let i = 0; i < regionsIndustries.length; i++) {
-      if (regionsIndustries[i].region === region) {
-        const allIndustries = [industries, regionsIndustries[i].industries];
-        // checked if selectedIndustries contains the industries accepted by the application
-        const industriesResult = allIndustries.reduce((a, b) => a.filter((c) => b.includes(c)));
+    if (!selectedRegion || !this.isValidList(supportedRegionsWithIndustries) || !this.isValidList(selectedIndustries)) {
+      return false;
+    }
 
-        if (industriesResult.length > 0) {
-          return true;
-        }
+    const industriesResult = this.getSelectedSupportedIndustries(
+      supportedRegionsWithIndustries,
+      selectedRegion,
+      selectedIndustries
+    );
+
+    return industriesResult.length > 0;
+  }
+
+  getOrderedSelectedSupportedIndustries(
+    supportedRegionsWithIndustries: RegionIndustries[],
+    selectedRegion: string,
+    selectedIndustries: DiscriminatorIndustry[]
+  ): DiscriminatorIndustry[] {
+    if (!selectedRegion || !this.isValidList(supportedRegionsWithIndustries) || !this.isValidList(selectedIndustries)) {
+      return [];
+    }
+
+    const selectedAndSupportedIndustries = this.getSelectedSupportedIndustries(
+      supportedRegionsWithIndustries,
+      selectedRegion,
+      selectedIndustries
+    );
+
+    return this.sortIndustriesByPreferredOrder(selectedAndSupportedIndustries);
+  }
+
+  private getSelectedSupportedIndustries(
+    supportedRegionsWithIndustries: RegionIndustries[],
+    selectedRegion: string,
+    selectedIndustries: DiscriminatorIndustry[]
+  ): DiscriminatorIndustry[] {
+    for (let i = 0; i < supportedRegionsWithIndustries.length; i++) {
+      if (supportedRegionsWithIndustries[i].region === selectedRegion) {
+        const supportedIndustries = supportedRegionsWithIndustries[i].industries;
+        // checked if selectedIndustries contains the industries accepted by the application
+        const selectedSupportedIndustriesResult = selectedIndustries.filter((item) =>
+          supportedIndustries.includes(item)
+        );
+
+        return selectedSupportedIndustriesResult;
       }
     }
-    return false;
+    return [];
+  }
+
+  private sortIndustriesByPreferredOrder(industries: DiscriminatorIndustry[]) {
+    const orderedIndustries: DiscriminatorIndustry[] = [
+      DiscriminatorIndustry.Electrical,
+      DiscriminatorIndustry.Mechanical,
+      DiscriminatorIndustry.HVAC,
+    ];
+    industries.sort((a, b) => orderedIndustries.indexOf(a) - orderedIndustries.indexOf(b));
+
+    return industries;
+  }
+
+  private isValidList(list: {}[]): boolean {
+    return list?.length > 0;
   }
 }

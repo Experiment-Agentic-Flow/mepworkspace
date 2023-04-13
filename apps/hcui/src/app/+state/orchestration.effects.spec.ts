@@ -84,6 +84,15 @@ describe('Orchestration effects', () => {
       get featureDevAddTakeoffSaga$() {
         return EMPTY;
       },
+      get featureDevRefactorTakeoff$() {
+        return EMPTY;
+      },
+      get featureLinkUnlinkAnnotation$() {
+        return EMPTY;
+      },
+      get featureDeleteTakeoffSaga$() {
+        return EMPTY;
+      }
     };
 
     const hcuiEstimatesFacadeStub: HcuiEstimatesFacade = <any>{
@@ -765,11 +774,27 @@ describe('Orchestration effects', () => {
 
       const subject = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.selectEstimate$).toBeObservable(
+      expect(subject.selectOrCreateEstimate$).toBeObservable(
         cold('(abc)', {
           a: LayersActions.initializeEstimateTree(),
           b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           c: ItemManagerActions.clearSelectedFavorite()
+        })
+      );
+    });
+
+    it(`should dispatch ${LayersActions.initializeEstimateTree}
+        and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
+        and ${ItemManagerActions.clearSelectedFavorite}
+    actions on ${EstimateActions.createEstimateSuccess}`, () => {
+      actions$ = hot('a', { a: EstimateActions.createEstimateSuccess({ estimate: <any>{} }) });
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      expect(subject.selectOrCreateEstimate$).toBeObservable(
+        cold('(abc)', {
+          a: LayersActions.initializeEstimateTree(),
+          b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+          c: ItemManagerActions.clearSelectedFavorite(),
         })
       );
     });
@@ -871,6 +896,7 @@ describe('Orchestration effects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(false));
+      spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const currentAnnotationGroup = <AnnotationGroup>{
@@ -904,6 +930,7 @@ describe('Orchestration effects', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureAutomaticFittings$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'featureDevAddTakeoffSaga$').and.returnValue(of(true));
+      spyOnProperty(licenseFacade, 'featureDevRefactorTakeoff$').and.returnValue(of(false));
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const currentAnnotationGroup = <AnnotationGroup>{
@@ -1105,5 +1132,98 @@ describe('Orchestration effects', () => {
         );
       });
     });
+  });
+
+  it('should return unlinkTakeoffsSuccess with empty unlinkTakeoffIds list on unlinkAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+
+    actions$ = hot('a', {
+      a: TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({
+        unlinkInformation: { success: true },
+      }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.unlinkAnnotation$).toBeObservable(
+      hot('a', {
+        a: AnnotationsActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds: [] }),
+      })
+    );
+  });
+
+  it('should return unlinkAnnotationCompleted on unlinkTakeoffsSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+
+    actions$ = hot('a', {
+      a: AnnotationsActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds: [] }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.unlinkAnnotationCompleted$).toBeObservable(
+      hot('a', {
+        a: TakeoffOrchestratorActions.unlinkAnnotationCompleted(),
+      })
+    );
+  });
+
+  it('should return AnnotationsActions.deleteTakeoffSuccess when annotationGroupId is set on action payload for TakeoffOrchestratorActions.deleteTakeoffSuccess', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(true));
+
+    const deletedAnnotationGroupId = 'testid1';
+    actions$ = hot('a', {
+      a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
+        deleteInformation: { success: true, annotationGroupId: deletedAnnotationGroupId },
+      }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.deleteTakeoff$).toBeObservable(
+      hot('a', {
+        a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
+      })
+    );
+  });
+
+  it('should return TakeoffOrchestratorActions.deleteTakeoffCompleted() when annotationGroupId is not set on action payload for TakeoffOrchestratorActions.deleteTakeoffSuccess', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(true));
+
+    actions$ = hot('a', {
+      a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
+        deleteInformation: { success: true, annotationGroupId: null },
+      }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.deleteTakeoff$).toBeObservable(
+      hot('a', {
+        a: TakeoffOrchestratorActions.deleteTakeoffCompleted(),
+      })
+    );
+  });
+
+  it('should return TakeoffOrchestratorActions.deleteTakeoffCompleted on AnnotationsActions.deleteTakeoffSuccess', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(true));
+
+    const deletedAnnotationGroupId = 'testid1';
+    actions$ = hot('a', {
+      a: AnnotationsActions.deleteTakeoffSuccess(deletedAnnotationGroupId),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.deleteTakeoffCompleted$).toBeObservable(
+      hot('a', {
+        a: TakeoffOrchestratorActions.deleteTakeoffCompleted(),
+      })
+    );
   });
 });

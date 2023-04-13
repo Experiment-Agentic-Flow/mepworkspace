@@ -9,6 +9,7 @@
                 *ngIf="library?.items?.length > 0 && itemRows?.length > 0; else noItems" 
                 [class.d-none]="!expanded.isExpanded"
                 [library]="library"
+                [labEqData]="labEqData"
                 [selectedChipWbsHierarchies]="selectedChipWbsHierarchies"
                 [expanded]="expanded"
                 [hidden]="false"

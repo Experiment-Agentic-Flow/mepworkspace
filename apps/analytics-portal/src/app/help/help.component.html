@@ -57,34 +57,6 @@
           </a>
         </div>
       </div>
-      <!-- Distributor User Guide -->
-      <div
-        class="card border-dark shadow"
-        *ngIf="showDistUserGuide"
-        id="help-card-distributorguide">
-        <img
-          class="card-img-top"
-          src="../../assets/images/CardHelp.svg"
-          alt="Card image cap"
-        />
-        <div class="card-body">
-          <h3 class="card-title-3" id="help-title-distributorguide">
-            User Guide<span *ngIf="isInternal"> - Distributor</span>
-          </h3>
-          <p class="card-text" id="help-para-distributorguide">
-            Learn about our reports page by page!
-          </p>
-        </div>
-        <div class="card-footer text-right">
-          <a
-            href="../../../../assets/pdf/need-help/TrimbleConstructionAnalyticsUserGuide.pdf"
-            id="help-button-distributorguide"
-            rel="noopener noreferrer"
-            target="_blank"
-            class="card-link btn btn-primary"
-            >Open User Guide PDF</a>
-        </div>
-      </div>
       <!-- Analytics Score Overview -->
       <div
         class="card border-dark shadow"
@@ -164,34 +136,6 @@
           <a
             (click)="openModalReleaseNotes('Contractor')"
             id="help-button-contractorrelease"
-            rel="noopener noreferrer"
-            class="card-link btn btn-primary">
-            Open Release Notes
-          </a>
-        </div>
-      </div>
-      <!-- Distributor Release Notes -->
-      <div
-        class="card border-dark shadow"
-        *ngIf="showDistReleaseNotes"
-        id="help-card-distributorrelease">
-        <img
-          class="card-img-top"
-          src="../../assets/images/CardHelp.svg"
-          alt="Card image cap"/>
-        <div class="card-body">
-          <h3 class="card-title-3" id="help-title-distributorrelease">
-            Release Notes<span *ngIf="isInternal"> - Distributor</span>
-          </h3>
-          <p class="card-text" id="help-para-distributorrelease">
-            See our recent and historical release notes. We are releasing new
-            insights every 2 weeks.
-          </p>
-        </div>
-        <div class="card-footer text-right">
-          <a
-            (click)="openModalReleaseNotes('Distributor')"
-            id="help-button-distributorrelease"
             rel="noopener noreferrer"
             class="card-link btn btn-primary">
             Open Release Notes

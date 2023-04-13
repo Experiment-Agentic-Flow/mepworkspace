@@ -1,0 +1,57 @@
+/**
+ * Interface for the 'Supply' data
+ */
+
+import {Phase, SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEarthingSettingsOptions, TnEarthingSettingsOptions, SystemEarthing, FaultLevels, TnEarthingSettings, TtEarthingSettings} from "../../../../../common/data-access/src/lib/common.models"
+
+export interface SupplyEntity {
+  supplyId?: string; // Primary ID
+  projectId?: string;
+  name?: string;
+  options? : SupplyOptions|null;
+  currentState? : ViewSupply | null;
+  loading?: boolean;
+  applySuccess?: boolean;
+  applyErrors?: Array<string>
+}
+
+export interface SupplyOptions{
+    phase: SelectionOptions<Phase>;
+    hasNeutral: BooleanOptions;
+    numberInParallel: NumberOptions;
+    nominalThreePhaseVoltage: NumberOptions;
+    nominalSinglePhaseVoltage : NumberOptions;
+    phaseFaultLevels: FaultLevelOptions;
+    earthFaultLevels: FaultLevelOptions;
+    ttEarthingSettings: TtEarthingSettingsOptions;
+    tnEarthingSettings: TnEarthingSettingsOptions;
+    frequency: SelectionOptions<number>;
+    systemEarthing : SelectionOptions<SystemEarthing>;
+    nonEditableProperties: string[];
+    unrestrictedProperties: string[];
+}
+
+export interface ViewSupply{
+    id?: string;
+    name?: string;
+    discriminator?: string;
+    description?: string;
+    phase?: Phase;
+    hasNeutral?: boolean;
+    numberInParallel?: number;
+    nominalThreePhaseVoltage?: number;
+    nominalSinglePhaseVoltage ?: number;
+    frequency?: number;
+    phaseFaultLevels?: FaultLevels | null
+    earthFaultLevels?: FaultLevels | null
+    systemEarthing?: SystemEarthing
+    tnEarthingSettings?: TnEarthingSettings
+    ttEarhtSettings?: TtEarthingSettings
+    voltageDropSettings?: object
+    output?: string
+}
+
+export interface ApplyResponse{
+  success: boolean
+  errors: Array<string>
+}

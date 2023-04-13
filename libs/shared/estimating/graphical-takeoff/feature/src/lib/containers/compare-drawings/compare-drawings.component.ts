@@ -1,0 +1,447 @@
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { CANVAS_CALLBACK_NAME, COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import {
+  Annotation,
+  DrawingCompareConfig,
+  DrawingCompareMode,
+  ManualAlignStep,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { TranslocoService } from '@ngneat/transloco';
+import { DxPopupComponent } from 'devextreme-angular';
+import { Subject, combineLatest } from 'rxjs';
+import { filter, skip, take, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
+
+@Component({
+  selector: 'mep-compare-drawings',
+  templateUrl: './compare-drawings.component.html',
+  styleUrls: ['./compare-drawings.component.scss'],
+})
+export class CompareDrawingsComponent implements OnInit, OnDestroy {
+  @ViewChild('saveOverlayModal') modal: DxPopupComponent;
+
+  @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
+  @Output() toggleSpinner = new EventEmitter<boolean>();
+
+  @Input() drawingCompareConfig: DrawingCompareConfig;
+
+  activeCommand: CanvasCommand = null;
+  estimateId = null;
+  manualAlignStep1Annotations: Annotation[] = [];
+  manualAlignStep2Annotations: Annotation[] = [];
+  isInManualAlignMode = false;
+  manualAlignStep: ManualAlignStep = null;
+  drawingCompareMode: DrawingCompareMode = null;
+
+  currentMatrix: TransformMatrix = null;
+  unsubscribe$ = new Subject();
+  transformationIsOnlyXandY = false;
+  isNextBtnDisabled = true;
+  saveOverlaysEnabled = false;
+  modalParameters: any;
+  undoToolAsArray = [];
+
+  constructor(
+    private canvasManager: CanvasManager,
+    private annotationsFacade: AnnotationsFacade,
+    private annotationsConfig: AnnotationsConfig,
+    private toolsProvider: ToolsProvider,
+    private stateService: StateService,
+    private translocoService: TranslocoService,
+    public snackbarService: DrawingCompareSnackbarService,
+    private dialogService: MepDialogService
+  ) {
+    this.annotationsFacade.resetDrawingCompareMatrix();
+    this.drawingCompareMode = DrawingCompareMode.auto;
+
+    this.stateService.featureSaveOverlays$.pipe(takeUntil(this.unsubscribe$)).subscribe((saveOverlays: boolean) => {
+      this.saveOverlaysEnabled = saveOverlays;
+    });
+
+    this.undoToolAsArray.push(this.toolsProvider.undo);
+
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
+      this.estimateId = selectedEstimateId;
+    });
+  }
+
+  ngOnInit(): void {
+    this.snackbarService.hideAllSnackbars();
+
+    this.automaticallyAlignDrawings();
+
+    this.annotationsFacade.drawingCompareMatrix$
+      .pipe(takeUntil(this.unsubscribe$), skip(1))
+      .subscribe((matrix: any) => {
+        let returnedMatrix = { ...matrix };
+        if (returnedMatrix && Object.keys(returnedMatrix).length === 0) {
+          returnedMatrix = null;
+        }
+
+        //invert the matrix skew if manual compare this is to make sure the drawing rotates in the correct direction
+        if (this.drawingCompareMode === DrawingCompareMode.manual && returnedMatrix) {
+          returnedMatrix.b = -returnedMatrix.b;
+          returnedMatrix.c = -returnedMatrix.c;
+        }
+
+        this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, returnedMatrix);
+        this.currentMatrix = returnedMatrix;
+
+        if (this.drawingCompareMode === DrawingCompareMode.auto) {
+          this.snackbarService.toggleAutoAlignSuccess(true);
+        } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
+          this.snackbarService.toggleManualAlignSuccess(true);
+        }
+      });
+  }
+
+  getBaseMatrix(matrix: TransformMatrix): string {
+    if (!matrix) {
+      return null;
+    }
+    // return the matrix in the specific order needed by the service
+    return [matrix.a, matrix.c, matrix.tx, matrix.b, matrix.d, matrix.ty, 0, 0, 1].join(',');
+  }
+
+  automaticallyAlignDrawings() {
+    this.annotationsFacade.automaticallyAlignDrawings(
+      this.drawingCompareConfig.originalDrawing.pngPath,
+      this.drawingCompareConfig.revisedDrawing.pngPath,
+      this.annotationsConfig.drawingCompareSettings.drawingCompareFeatureCount,
+      this.annotationsConfig.drawingCompareSettings.drawingCompareFeaturePercent,
+      this.getBaseMatrix(this.drawingCompareConfig.originalDrawing.transformMatrix),
+      -this.drawingCompareConfig.originalDrawing.rotation
+    );
+  }
+
+  onCancelDrawingCompareMode() {
+    this.deactivateDrawingCompareMode(null);
+  }
+
+  deactivateDrawingCompareMode(success?: boolean): void {
+    let message = null;
+
+    if (success) {
+      message = this.translocoService.translate(`sharedAnnotations.drawingCompare.completeMsg`);
+    } else if (success === false) {
+      message = this.translocoService.translate(`sharedAnnotations.drawingCompare.failedMsg`);
+    }
+
+    this.deactivateDrawingCompare.emit({ success, message });
+    this.snackbarService.hideAllSnackbars();
+  }
+
+  onActivateManualAlignMode() {
+    this.resetManualAlignValues();
+    this.isInManualAlignMode = true;
+    this.snackbarService.hideAllSnackbars();
+    this.snackbarService.toggleManualAlignStepOne(true);
+    this.drawingCompareMode = DrawingCompareMode.manual;
+    this.manualAlignStep = ManualAlignStep.step1;
+    this.canvasManager.activateManualAlignmentMode();
+    this.onToolSelected(this.toolsProvider.manualDrawingAlign);
+  }
+
+  onCopyAllAnnotations() {
+    //Append _OLD to original drawing name
+    const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
+    const originalDrawingNewName = `${originalDrawing.name}_${this.translocoService.translate(
+      `sharedAnnotations.drawingCompare.old`
+    )}`;
+
+    if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
+      if (this.saveOverlaysEnabled) {
+        const overlay = this.getOverlay(
+          this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name
+        );
+        this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
+      }
+      //Can be removed when the save overlays feature flag is removed
+      else {
+        this.copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName);
+      }
+    } else {
+      this.deactivateDrawingCompareMode(false);
+    }
+  }
+
+  private copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName) {
+    this.toggleSpinner.emit(true);
+    this.stateService.swapDrawings(originalDrawing.id, revisedDrawing.id, originalDrawingNewName, this.currentMatrix);
+    this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
+
+    combineLatest([
+      this.annotationsFacade.isCloneAndUnlinkAnnotationsComplete$,
+      this.annotationsFacade.isCloneAndUnlinkAnnotationsError$,
+      this.stateService.isDrawingsLoaded$,
+    ])
+      .pipe(
+        filter(
+          ([cloneUnlinkDone, cloneAndUnlinkAnnotationsFailed, drawingsLoaded]) =>
+            (cloneUnlinkDone || cloneAndUnlinkAnnotationsFailed) && drawingsLoaded
+        ),
+        take(1)
+      )
+      .subscribe(([cloneUnlinkDone, cloneAndUnlinkAnnotationsFailed, drawingsLoaded]) => {
+        this.stateService.selectDrawing(originalDrawing.id);
+        this.deactivateDrawingCompareMode(cloneUnlinkDone);
+      });
+  }
+
+  private saveOverlayAndCopyAnnotations(newOverlay, originalDrawing, revisedDrawing, originalDrawingNewName) {
+    this.stateService.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
+      const overlayExists = drawingOverlays.some((overlay) => {
+        return overlay.initialDrawingId === revisedDrawing.id || overlay.revisedDrawingId === revisedDrawing.id;
+      });
+
+      if (overlayExists) {
+        const confirmDialog = this.dialogService.customDialog({
+          ...defaultDialogOptions,
+          dialogWidth: '400px',
+          message: `${this.translocoService.translate(
+            `sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart1`
+          )} "${revisedDrawing.name}" ${this.translocoService.translate(
+            `sharedAnnotations.drawingCompare.deleteAllOverlaysForDrawingMessagePart2`
+          )}`,
+          primaryButtonText: this.translocoService.translate(
+            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton`
+          ),
+          secondaryButtonText: this.translocoService.translate(
+            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton`
+          ),
+        });
+        confirmDialog.afterClosed$.subscribe((confirmed) => {
+          if (confirmed) {
+            this.stateService.saveDrawingOverlay(newOverlay, true);
+            this.copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName);
+          }
+        });
+      } else {
+        this.stateService.saveDrawingOverlay(newOverlay, true);
+        this.copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName);
+      }
+    });
+  }
+
+  onManualAlignmentComplete() {
+    this.snackbarService.hideAllSnackbars();
+    this.toggleSpinner.emit(true);
+    this.isInManualAlignMode = false;
+    this.canvasManager.endRun(false);
+
+    const points = [];
+
+    const originalDrawingCoordsPoint1 = {
+      x: this.manualAlignStep1Annotations[0].left,
+      y: this.manualAlignStep1Annotations[0].top,
+    };
+    const originalDrawingCoordsPoint2 = {
+      x: this.manualAlignStep1Annotations[1].left,
+      y: this.manualAlignStep1Annotations[1].top,
+    };
+    const revisedDrawingCoordsPoint1 = {
+      x: this.manualAlignStep2Annotations[0].left,
+      y: this.manualAlignStep2Annotations[0].top,
+    };
+    const revisedDrawingCoordsPoint2 = {
+      x: this.manualAlignStep2Annotations[1].left,
+      y: this.manualAlignStep2Annotations[1].top,
+    };
+
+    points.push({ key: 'a', value: originalDrawingCoordsPoint1.x });
+    points.push({ key: 'b', value: originalDrawingCoordsPoint1.y });
+    points.push({ key: 'c', value: originalDrawingCoordsPoint2.x });
+    points.push({ key: 'd', value: originalDrawingCoordsPoint2.y });
+    points.push({ key: 'e', value: revisedDrawingCoordsPoint1.x });
+    points.push({ key: 'f', value: revisedDrawingCoordsPoint1.y });
+    points.push({ key: 'g', value: revisedDrawingCoordsPoint2.x });
+    points.push({ key: 'h', value: revisedDrawingCoordsPoint2.y });
+
+    this.annotationsFacade.manuallyAlignDrawings(points);
+  }
+
+  onManualAlignNextClick() {
+    if (this.manualAlignStep === ManualAlignStep.step2) {
+      this.onManualAlignmentComplete();
+    } else {
+      this.onActivateStep2ManualAlignMode();
+    }
+  }
+
+  onSaveOverlay() {
+    this.modalParameters = {
+      title: this.translocoService.translate(`sharedAnnotations.drawingCompare.saveOverlay`),
+      label: this.translocoService.translate(`sharedAnnotations.drawingCompare.name`),
+      cancel: this.translocoService.translate(`sharedAnnotations.drawingCompare.cancelButton`),
+      submit: this.translocoService.translate(`sharedAnnotations.drawingCompare.saveButton`),
+      submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
+      primaryCallback: this.modalCallback.bind(this),
+      secondaryCallback: this.modalHide.bind(this),
+      input: this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name,
+      existingOverlays$: this.stateService.drawingOverlays$,
+    };
+  }
+
+  saveOverlaySubmitButtonIsEnabled(input: string) {
+    if (!input) {
+      return false;
+    }
+    return input.trim().length > 0;
+  }
+
+  modalCallback(data) {
+    const name = data.input;
+    const newOverlay = this.getOverlay(name);
+
+    this.stateService.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
+      const overlayExists = drawingOverlays.some((overlay) => {
+        return (
+          overlay.initialDrawingId === this.drawingCompareConfig.originalDrawing.id &&
+          overlay.revisedDrawingId === this.drawingCompareConfig.revisedDrawing.id
+        );
+      });
+
+      if (overlayExists) {
+        this.modal.instance.hide();
+        const confirmDialog = this.dialogService.customDialog({
+          ...defaultDialogOptions,
+          message: this.translocoService.translate(`sharedAnnotations.drawingCompare.deleteExistingOverlayMessage`),
+          primaryButtonText: this.translocoService.translate(
+            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton`
+          ),
+          secondaryButtonText: this.translocoService.translate(
+            `sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton`
+          ),
+        });
+
+        confirmDialog.afterClosed$.subscribe((confirmed) => {
+          if (confirmed) {
+            this.stateService.replaceDrawingOverlay(newOverlay);
+          }
+        });
+      } else {
+        this.stateService.saveDrawingOverlay(newOverlay, false);
+        this.modal.instance.hide();
+      }
+    });
+  }
+
+  private getOverlay(name: string) {
+    const overlay: DrawingOverlay = {
+      id: null,
+      name: name,
+      estimateId: this.estimateId,
+      initialDrawingId: this.drawingCompareConfig.originalDrawing.id,
+      initialDrawingPath:
+        this.drawingCompareConfig.originalDrawing.imagePath || this.drawingCompareConfig.originalDrawing.pngPath,
+      initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
+      initialDrawingColor: '#A10000',
+      revisedDrawingId: this.drawingCompareConfig.revisedDrawing.id,
+      revisedDrawingPath:
+        this.drawingCompareConfig.revisedDrawing.imagePath || this.drawingCompareConfig.revisedDrawing.pngPath,
+      revisedDrawingMatrix: this.currentMatrix,
+      revisedDrawingColor: '#012394',
+    };
+
+    return overlay;
+  }
+
+  modalHide(data) {
+    this.modal.instance.hide();
+  }
+
+  onModalShown() {
+    setTimeout(() => {
+      const elem = document.getElementById('overlayName') as HTMLElement;
+      (elem as any).select();
+    });
+  }
+
+  onModalHidden() {
+    this.modalParameters.input = null;
+  }
+
+  onActivateStep2ManualAlignMode() {
+    this.manualAlignStep = ManualAlignStep.step2;
+    this.snackbarService.toggleManualAlignStepOne(false);
+    this.snackbarService.toggleManualAlignStepTwo(true);
+    this.isNextBtnDisabled = true;
+    this.canvasManager.activateStep2ManualAlignmentMode();
+  }
+
+  cancelManualAlignMode() {
+    this.toggleSpinner.emit(true);
+    this.snackbarService.hideAllSnackbars();
+    this.canvasManager.resetDrawingCompare();
+    this.resetManualAlignValues();
+    this.drawingCompareMode = DrawingCompareMode.auto;
+    this.automaticallyAlignDrawings();
+  }
+
+  onManualAlignCancel() {
+    //call cancel run to make sure the run is cancelled correctly.
+    //the call back will then call cancelManualAlignMode
+    this.canvasManager.cancelRun(false);
+  }
+
+  onToolSelected(command: CanvasCommand): void {
+    if (!command) {
+      return;
+    }
+
+    if (command.command === COMMAND.undo) {
+      this.canvasManager.undo();
+    } else {
+      this.activeCommand = command;
+      this.annotationsFacade.setActiveCanvasCommand(command);
+    }
+  }
+
+  onNotifyUser(event): void {
+    if (event?.data) {
+      //Only update if the notify event is a manualAlignStep
+      if (event.data.manualAlignStep === ManualAlignStep.step1) {
+        this.manualAlignStep1Annotations = event.data.currentRun || [];
+        this.isNextBtnDisabled = this.manualAlignStep1Annotations.length !== 2;
+      }
+      if (event.data.manualAlignStep === ManualAlignStep.step2) {
+        this.manualAlignStep2Annotations = event.data.currentRun || [];
+        this.isNextBtnDisabled = this.manualAlignStep2Annotations.length !== 2;
+      }
+    }
+
+    if (event?.name === CANVAS_CALLBACK_NAME.drawingsLoadedForCompareCallBack) {
+      this.toggleSpinner.emit(false);
+    }
+
+    if (event?.name === CANVAS_CALLBACK_NAME.cancelRunCallBack) {
+      this.cancelManualAlignMode();
+    }
+
+    if (event?.name === CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack) {
+      this.onCancelDrawingCompareMode();
+    }
+
+    if (event?.name === CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack) {
+      this.onManualAlignNextClick();
+    }
+  }
+
+  private resetManualAlignValues() {
+    this.isInManualAlignMode = false;
+    this.manualAlignStep1Annotations = [];
+    this.manualAlignStep2Annotations = [];
+    this.isNextBtnDisabled = true;
+    this.manualAlignStep = null;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+}

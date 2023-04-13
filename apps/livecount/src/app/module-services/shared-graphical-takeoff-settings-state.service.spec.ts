@@ -329,17 +329,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     );
   });
 
-  describe('enableShowOnDrawingFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_ShowOnDrawing: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableShowOnDrawingFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableSymbolPointsFeature$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -347,28 +336,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SymbolPoints: value } });
         const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
         expect(subject.enableSymbolPointsFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enablePerformanceFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_CanvasRendering: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enablePerformanceFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableKeyboardShortcutsFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_KeyboardShortcuts: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableKeyboardShortcutsFeature$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -395,17 +362,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
     subject.defaultKeyboardShortcuts$.subscribe((res) => result.push(res));
     expect(result[0]).toEqual(defaultKeyboardShortcuts);
-  });
-
-  describe('enableSelectionOutlineFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SelectionOutline: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableSelectionOutlineFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   describe('isEUContent$', () => {

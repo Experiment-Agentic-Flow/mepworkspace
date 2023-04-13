@@ -1,6 +1,6 @@
 import { ImageName } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { AnnotationCanvas, IImageOptions } from 'fabric/fabric-impl';
-import { MockInstance } from 'ng-mocks';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
 import ActiveCanvas from './active-canvas';
@@ -19,6 +19,10 @@ describe('Active Canvas', () => {
         y: 150,
         scale: 1 / 16,
       };
+      (ActiveCanvas.backgroundCanvas.setPosition as jasmine.Spy).and.callFake(function () {
+        this.viewportTransform = [1 / 16, 0, 0, 0, 100, 150, 0];
+        return this;
+      });
 
       ActiveCanvas.setPosition(settings);
 
@@ -281,7 +285,7 @@ describe('Active Canvas', () => {
         originX: 'center',
         originY: 'center',
         angle: 90,
-        opacity: 1
+        opacity: 1,
       });
     });
 
@@ -308,7 +312,7 @@ describe('Active Canvas', () => {
         stroke: 'red',
         originX: 'center',
         originY: 'center',
-        opacity: 1
+        opacity: 1,
       });
     });
   });
@@ -331,15 +335,14 @@ describe('Active Canvas', () => {
 
       expect(optionsSpy).toHaveBeenCalledWith({
         angle: 0,
-        scaleX: 1, 
-        scaleY: 1, 
-        skewX: 0, 
-        skewY: 0 
+        scaleX: 1,
+        scaleY: 1,
+        skewX: 0,
+        skewY: 0,
       });
       expect(mockImage.top).toEqual(75);
       expect(mockImage.left).toEqual(150);
     });
-
   });
 
   describe('removeImageColorFilters()', () => {
@@ -351,16 +354,20 @@ describe('Active Canvas', () => {
         left: 150,
         setOptions(options) {},
         set: jasmine.createSpy(),
-        filters: [{color: "#bb123", alpha: 1}, {color: "#AA123", alpha: 7.5}, {testProperty: "#bb123", alpha: 1}],
-        applyFilters(){}
+        filters: [
+          { color: '#bb123', alpha: 1 },
+          { color: '#AA123', alpha: 7.5 },
+          { testProperty: '#bb123', alpha: 1 },
+        ],
+        applyFilters() {},
       };
 
-      spyOn(mockImage,'applyFilters');
+      spyOn(mockImage, 'applyFilters');
 
       ActiveCanvas.removeImageColorFilters(mockImage);
-     
+
       expect(mockImage.applyFilters).toHaveBeenCalled();
-      expect(mockImage.filters).toEqual([{testProperty: "#bb123", alpha: 1}]);
+      expect(mockImage.filters).toEqual([{ testProperty: '#bb123', alpha: 1 }]);
     });
 
     it('should not call applyFilters if there were no filters on the image', () => {
@@ -372,13 +379,13 @@ describe('Active Canvas', () => {
         setOptions(options) {},
         set: jasmine.createSpy(),
         filters: [],
-        applyFilters(){}
+        applyFilters() {},
       };
 
-      spyOn(mockImage,'applyFilters');
+      spyOn(mockImage, 'applyFilters');
 
       ActiveCanvas.removeImageColorFilters(mockImage);
-     
+
       expect(mockImage.applyFilters).not.toHaveBeenCalled();
     });
   });
@@ -387,15 +394,31 @@ describe('Active Canvas', () => {
     it('should add a color filter to an image ', () => {
       const mockImage = <any>{
         filters: [],
-        applyFilters(){}
+        applyFilters() {},
       };
 
-      spyOn(mockImage,'applyFilters');
+      spyOn(mockImage, 'applyFilters');
 
-      ActiveCanvas.applyColorToImage(mockImage,"#aa123");
-     
+      ActiveCanvas.applyColorToImage(mockImage, '#aa123');
+
       expect(mockImage.applyFilters).toHaveBeenCalled();
-      expect(mockImage.filters[0]).toEqual(jasmine.objectContaining({color: "#aa123", alpha: 1, mode: "screen"}));
+      expect(mockImage.filters[0]).toEqual(jasmine.objectContaining({ color: '#aa123', alpha: 1, mode: 'screen' }));
+    });
+  });
+
+  describe('removeWhiteFromImage()', () => {
+    it('should add a remove color filter to an image ', () => {
+      const mockImage = <any>{
+        filters: [],
+        applyFilters() {},
+      };
+
+      spyOn(mockImage, 'applyFilters');
+
+      ActiveCanvas.removeWhiteFromImage(mockImage);
+
+      expect(mockImage.applyFilters).toHaveBeenCalled();
+      expect(mockImage.filters[0]).toBeInstanceOf(fabric.Image.filters.RemoveColor);
     });
   });
 
@@ -414,7 +437,7 @@ describe('Active Canvas', () => {
           width: 4032,
           height: 2880,
         },
-      ]
+      ];
       fabric.textureSize = 0;
 
       ActiveCanvas.setCanvasTextureSize(imageArray);
@@ -436,7 +459,7 @@ describe('Active Canvas', () => {
           width: 2880,
           height: 5000,
         },
-      ]
+      ];
       fabric.textureSize = 0;
 
       ActiveCanvas.setCanvasTextureSize(imageArray);
@@ -458,7 +481,7 @@ describe('Active Canvas', () => {
           width: 2880,
           height: 5000,
         },
-      ]
+      ];
       fabric.textureSize = 5200;
 
       ActiveCanvas.setCanvasTextureSize(imageArray);
@@ -478,13 +501,13 @@ describe('Active Canvas', () => {
         set: jasmine.createSpy(),
       };
 
-      spyOn(ActiveCanvas,'applyColorToImage');
+      spyOn(ActiveCanvas, 'applyColorToImage');
 
       const optionsSpy = spyOn(mockImage, 'setOptions');
 
       ActiveCanvas.backgroundCanvas.overlayImage = mockImage;
 
-      ActiveCanvas.applyOverlayImageOptions(undefined, 90,"",0.5);
+      ActiveCanvas.applyOverlayImageOptions(undefined, 90, '', 0.5);
 
       expect(optionsSpy).toHaveBeenCalledWith({
         top: 75,
@@ -493,7 +516,7 @@ describe('Active Canvas', () => {
         originX: 'center',
         originY: 'center',
         angle: 90,
-        opacity: 0.5
+        opacity: 0.5,
       });
       expect(ActiveCanvas.applyColorToImage).not.toHaveBeenCalled();
     });
@@ -510,19 +533,19 @@ describe('Active Canvas', () => {
       };
       const matrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
 
-      spyOn(ActiveCanvas,'applyColorToImage');
+      spyOn(ActiveCanvas, 'applyColorToImage');
       spyOn(mockImage, 'calcTransformMatrix').and.returnValue({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
       const optionsSpy = spyOn(mockImage, 'setOptions');
 
       ActiveCanvas.backgroundCanvas.overlayImage = mockImage;
 
-      ActiveCanvas.applyOverlayImageOptions(matrix, 90,"",0.4);
+      ActiveCanvas.applyOverlayImageOptions(matrix, 90, '', 0.4);
 
       expect(optionsSpy).toHaveBeenCalledWith({
         stroke: 'red',
         originX: 'center',
         originY: 'center',
-        opacity: 0.4
+        opacity: 0.4,
       });
       expect(ActiveCanvas.applyColorToImage).not.toHaveBeenCalled();
     });
@@ -539,28 +562,51 @@ describe('Active Canvas', () => {
       };
       const matrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
 
-      spyOn(ActiveCanvas,'applyColorToImage');
+      spyOn(ActiveCanvas, 'applyColorToImage');
       spyOn(mockImage, 'calcTransformMatrix').and.returnValue({ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
       const optionsSpy = spyOn(mockImage, 'setOptions');
 
       ActiveCanvas.backgroundCanvas.overlayImage = mockImage;
 
-      ActiveCanvas.applyOverlayImageOptions(matrix, 90,"#A12345",0.4);
+      ActiveCanvas.applyOverlayImageOptions(matrix, 90, '#A12345', 0.4);
 
       expect(optionsSpy).toHaveBeenCalledWith({
         stroke: 'red',
         originX: 'center',
         originY: 'center',
-        opacity: 0.4
+        opacity: 0.4,
       });
-      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(mockImage,"#A12345");
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(mockImage, '#A12345');
     });
   });
 
+  describe('invertTransformMatrix', () => {
+    it('happy', () => {
+      const matrix: TransformMatrix = {
+        a: 1.0000760710389012,
+        b: 0.00015756041739458374,
+        c: -0.00015756041739460293,
+        d: 1.0000760710389012,
+        tx: 55.93318201574115,
+        ty: -0.4357795432520857,
+      };
+
+      const result = ActiveCanvas.invertTransformMatrix(matrix);
+
+      expect(result).toBeDefined();
+      expect(result.a).toBeCloseTo(0.99992, 5);
+      expect(result.b).toBeCloseTo(-0.00016, 5);
+      expect(result.c).toBeCloseTo(0.00016, 5);
+      expect(result.d).toBeCloseTo(0.99992, 5);
+      expect(result.tx).toBeCloseTo(-55.92886, 5);
+      expect(result.ty).toBeCloseTo(0.44456, 5);
+    });
+  });
 
   describe('getCalculatedTransformMatrixOptions()', () => {
     it('should multiply the matrix against the image and return an options object to add to the image.', () => {
       const transformMatrix = [12, 13, 14, 15, 16, 17];
+      const defaultMatrix = [1, 0, 0, 1, 150, 75];
       const mockImage = <any>{
         opacity: 1,
         name: ImageName.original,
@@ -568,6 +614,8 @@ describe('Active Canvas', () => {
         left: 500,
         originX: 'center',
         originY: 'center',
+        scaleX: 1,
+        scaleY: 1,
         calcTransformMatrix() {},
       };
       spyOn(fabric.util, 'multiplyTransformMatrices').and.returnValue([1, 2, 3, 4, 5, 6]);
@@ -584,8 +632,7 @@ describe('Active Canvas', () => {
 
       const options = ActiveCanvas.getCalculatedTransformMatrixOptions(mockImage, transformMatrix);
 
-      expect(mockImage.calcTransformMatrix).toHaveBeenCalled();
-      expect(fabric.util.multiplyTransformMatrices).toHaveBeenCalledWith([5, 6, 7, 8, 9, 10], transformMatrix);
+      expect(fabric.util.multiplyTransformMatrices).toHaveBeenCalledWith([1, 6, 7, 1, 9, 10], transformMatrix);
       expect(fabric.util.qrDecompose).toHaveBeenCalledWith([1, 2, 3, 4, 5, 6]);
       expect(options).toEqual({
         angle: 90,
@@ -597,10 +644,10 @@ describe('Active Canvas', () => {
         translateY: 42,
       });
     });
-  });
 
-  describe('setBackgroundImageAsync', () => {
-    it('should set background image on active canvas', async () => {
+    it('should multiply the matrix against the image and return an options object to add to the image with correct scaling.', () => {
+      const transformMatrix = [12, 13, 14, 15, 16, 17];
+      const defaultMatrix = [1, 0, 0, 1, 150, 75];
       const mockImage = <any>{
         opacity: 1,
         name: ImageName.original,
@@ -608,7 +655,48 @@ describe('Active Canvas', () => {
         left: 500,
         originX: 'center',
         originY: 'center',
+        scaleX: 2,
+        scaleY: 2,
+        calcTransformMatrix() {},
       };
+      spyOn(fabric.util, 'multiplyTransformMatrices').and.returnValue([1, 2, 3, 4, 5, 6]);
+      spyOn(fabric.util, 'qrDecompose').and.returnValue({
+        angle: 90,
+        scaleX: 1.5,
+        scaleY: 2,
+        skewX: 0.4,
+        skewY: 0.7,
+        translateX: 32,
+        translateY: 42,
+      });
+      spyOn(mockImage, 'calcTransformMatrix').and.returnValue([5, 6, 7, 8, 9, 10]);
+
+      const options = ActiveCanvas.getCalculatedTransformMatrixOptions(mockImage, transformMatrix);
+
+      expect(fabric.util.multiplyTransformMatrices).toHaveBeenCalledWith([1, 6, 7, 1, 9, 10], transformMatrix);
+      expect(fabric.util.qrDecompose).toHaveBeenCalledWith([1, 2, 3, 4, 5, 6]);
+      expect(options).toEqual({
+        angle: 90,
+        scaleX: 3,
+        scaleY: 4,
+        skewX: 0.4,
+        skewY: 0.7,
+        translateX: 32,
+        translateY: 42,
+      });
+    });
+  });
+
+  describe('setBackgroundImageAsync', () => {
+    it('should set background image on active canvas', async () => {
+      const imageToLoad = {
+        opacity: 1,
+        name: ImageName.original,
+        top: 200,
+        left: 500,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
 
       const options = { absolutePositioned: true } as IImageOptions;
 
@@ -618,13 +706,93 @@ describe('Active Canvas', () => {
         }) as any,
       } as AnnotationCanvas;
 
-      await ActiveCanvas.setBackgroundImageAsync(mockImage, options);
+      await ActiveCanvas.setBackgroundImageAsync(imageToLoad, options);
 
       expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).toHaveBeenCalledWith(
-        mockImage,
+        imageToLoad,
         jasmine.anything(),
         options
       );
+    });
+
+    it('should remove textures of a previously loaded background image', async () => {
+      const previousImage = {
+        opacity: 1,
+        top: 200,
+        left: 500,
+        originX: 'center',
+        originY: 'center',
+        cacheKey: 'previousImage-cache-key',
+        removeTexture: jasmine.createSpy('previousImage.removeTexture') as any,
+      } as fabric.Image;
+      const imageToLoad = {
+        opacity: 1,
+        name: ImageName.original,
+        top: 200,
+        left: 500,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const options = { absolutePositioned: true } as IImageOptions;
+
+      ActiveCanvas.backgroundCanvas = {
+        backgroundImage: previousImage,
+        setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+          callback();
+        }) as any,
+      } as AnnotationCanvas;
+
+      await ActiveCanvas.setBackgroundImageAsync(imageToLoad, options);
+
+      expect(previousImage.removeTexture).toHaveBeenCalledTimes(2);
+      expect(previousImage.removeTexture).toHaveBeenCalledWith('previousImage-cache-key');
+      expect(previousImage.removeTexture).toHaveBeenCalledWith('previousImage-cache-key_filtered');
+
+      expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).toHaveBeenCalledWith(
+        imageToLoad,
+        jasmine.anything(),
+        options
+      );
+    });
+  });
+
+  describe('disposeFilterBackend', () => {
+    it('happy', () => {
+      // testing with real fabric implementation to ensure that future updates
+      // to the fabric package don't break how we make use of its internals
+
+      const canvas = document.createElement('canvas');
+
+      // #1 create an image with filters, then check that dispose was successful
+      {
+        const image = new fabric.Image(canvas);
+        ActiveCanvas.applyColorToImage(image, 'pink');
+
+        const dispose = spyOn(fabric.filterBackend, 'dispose').and.callThrough();
+
+        ActiveCanvas.disposeFilterBackend();
+
+        expect(fabric.filterBackend).toBeFalsy();
+        expect(dispose).toHaveBeenCalled();
+      }
+
+      // #2 no filters backend, check that disposing nothing does not throw
+      ActiveCanvas.disposeFilterBackend();
+      expect(fabric.filterBackend).toBeFalsy();
+
+      // #3 create an image with filters again, to check that new filters can be created after disposing
+      {
+        const image = new fabric.Image(canvas);
+        ActiveCanvas.applyColorToImage(image, 'pink');
+
+        const dispose = spyOn(fabric.filterBackend, 'dispose').and.callThrough();
+
+        ActiveCanvas.disposeFilterBackend();
+
+        expect(fabric.filterBackend).toBeFalsy();
+        expect(dispose).toHaveBeenCalled();
+      }
     });
   });
 

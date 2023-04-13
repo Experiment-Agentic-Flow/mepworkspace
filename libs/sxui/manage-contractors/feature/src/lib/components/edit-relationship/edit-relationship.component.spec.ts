@@ -68,7 +68,10 @@ describe('EditRelationshipComponent', () => {
       name: 'Branch Name',
     },
   ];
+  const checkBoxStatus = [true, false];
+
   beforeEach(async () => {
+    const formBuilder: FormBuilder = new FormBuilder();
     const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
       openEditPopUp: () => {},
       closeEditPopUp: () => {},
@@ -78,6 +81,7 @@ describe('EditRelationshipComponent', () => {
       imports:[FormsModule, ReactiveFormsModule],
       declarations: [EditRelationshipComponent],
       providers: [
+        { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
       ],
     }).compileComponents();
@@ -94,7 +98,32 @@ describe('EditRelationshipComponent', () => {
     fixture.detectChanges();
     expect(component).toBeTruthy();
   });
+  it('should return undefined if the form is undefined', () => {
+    const fixture = TestBed.createComponent(EditRelationshipComponent);
+    const component = fixture.componentInstance;
 
+    component.editRelationShipForm = undefined;
+
+    expect(component.accountNumber).toEqual(undefined);
+    expect(component.companyBranchName).toEqual(undefined);
+    expect(component.priceColumn).toEqual(undefined);
+    expect(component.directPricing).toEqual(undefined);
+    expect(component.ordering).toEqual(undefined);
+  });
+  describe('submitDisabled', () => {
+    it('should disable submit button', () => {
+      const fixture = TestBed.createComponent(EditRelationshipComponent);
+      const component = fixture.componentInstance;
+      component.editRelationShipForm = new FormBuilder().group({
+        companyBranchName: new FormControl(null),
+        priceColumn: new FormControl(null),
+        accountNumber: new FormControl(null),
+        directPricing: new FormControl(false),
+        ordering: new FormControl(false)
+      });
+      expect(component.submitDisabled).toEqual(false);
+    });
+  });
   it('load assign pop data', () => {
     const manageContractorsFacade = TestBed.inject(ManageContractorsFacade);
     manageContractorsFacade.editRelationShipData$ = of(mockData);
@@ -130,12 +159,15 @@ describe('EditRelationshipComponent', () => {
     it('should select branch', () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
       const component = fixture.componentInstance;
+      component.editRelationShipForm = new FormBuilder().group({
+        companyBranchName: new FormControl(null)
+      });
       spyOn(component, 'getStatusOrValue').and.callThrough();
       const result = component.getStatusOrValue(branchesListMockData,false);
       expect(result).toEqual(branchesListMockData[0].id);
     });
   });
-  
+
   describe('onEditPopUpClose', () => {
     it(`should close edit popup`, () => {
       const fixture = TestBed.createComponent(EditRelationshipComponent);
@@ -145,24 +177,35 @@ describe('EditRelationshipComponent', () => {
     });
   });
 
-  describe('onCategoryChange', () => {
-    it(`should add account number field`, () => {
-      const fixture = TestBed.createComponent(EditRelationshipComponent);
-      const component = fixture.componentInstance;
-      component.editRelationShipForm = new FormBuilder().group({});
-      spyOn(component, 'onCategoryChange').and.callThrough();
-      const result = component.onCategoryChange('Pricing');
-      component.editRelationShipForm.addControl('accountNumber', new FormControl());
-      fixture.detectChanges();
+  describe('onDirectPricingCheck', () => {
+    checkBoxStatus.forEach((testData) => {
+      it(`should enable or disable price column field ${testData}`, () => {
+        const fixture = TestBed.createComponent(EditRelationshipComponent);
+        const component = fixture.componentInstance;
+        component.editRelationShipForm = new FormBuilder().group({
+          directPricing: new FormControl(testData),
+          ordering: new FormControl(false)
+        });
+        spyOn(component, 'onDirectPricingCheck').and.callThrough();
+        component.onDirectPricingCheck(testData);
+        fixture.detectChanges();
+      });
     });
-    it(`should delete account number field`, () => {
-      const fixture = TestBed.createComponent(EditRelationshipComponent);
-      const component = fixture.componentInstance;
-      component.editRelationShipForm = new FormBuilder().group({});
-      spyOn(component, 'onCategoryChange').and.callThrough();
-      const result = component.onCategoryChange('Ordering');
-      component.editRelationShipForm.removeControl('accountNumber');
-      fixture.detectChanges();
+    });
+
+  describe('onOrderingCheck', () => {
+    checkBoxStatus.forEach((testData) => {
+      it(`should enable or disable account number field ${testData}`, () => {
+        const fixture = TestBed.createComponent(EditRelationshipComponent);
+        const component = fixture.componentInstance;
+        component.editRelationShipForm = new FormBuilder().group({
+          directPricing: new FormControl(false),
+          ordering: new FormControl(testData)
+        });
+        spyOn(component, 'onOrderingCheck').and.callThrough();
+        component.onOrderingCheck();
+        fixture.detectChanges();
+      });
     });
   });
 });

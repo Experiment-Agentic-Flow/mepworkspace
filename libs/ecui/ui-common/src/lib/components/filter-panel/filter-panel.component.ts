@@ -6,7 +6,6 @@ import { Subject, Subscription } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { FilterChangeTypes, FilterChangeEvent, updateConditionTexts, FilterItem } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
 import { ViewConditionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
-import { EstimateItemNotifier } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-rec-manager';
 import { FilterModel } from './filter-model';
 
 @Component({
@@ -68,7 +67,7 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
 
   private conditions: ViewConditionInfo[];
   private unsubscribe = new Subject<void>();
-  private _itemsUpdatedSubscription: Subscription;
+  private _itemsDeletedSubscription: Subscription;
 
   isActiveState = false;
   focusHelper = new FocusHelper();
@@ -79,8 +78,8 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   }
 
   ngOnDestroy() {
-    if (this._itemsUpdatedSubscription) {
-      this._itemsUpdatedSubscription.unsubscribe();
+    if (this._itemsDeletedSubscription) {
+      this._itemsDeletedSubscription.unsubscribe();
     }
   }
 
@@ -109,7 +108,7 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
   }
 
   constructor(private readonly translation: TranslocoService, /*private readonly filteringService: FilteringService*/
-    private eiNotifier: EstimateItemNotifier) {
+    ) {//private eiNotifier: EstimateItemNotifier) {
     // Received when languange changes, data is just the language like en-US
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => updateConditionTexts(this.translation));
 
@@ -122,12 +121,10 @@ export class FilterPanelComponent implements AfterViewChecked, OnDestroy {
     // Filtering done, so let filters update source
     //this.filteringService.filtered.subscribe(() => this.filters.forEach(filter => filter.copySource()));
     // Estimate items updated, so let filters update source
-    this._itemsUpdatedSubscription = this.eiNotifier.itemsUpdated.subscribe((changeType: ChangeType) => {
-      // MEPTW-3677: Restrict to Delete
-      if (changeType === ChangeType.Delete) {
-        this.updateDetails(false, changeType);
-      }
-    });
+    // this._itemsDeletedSubscription = this.eiNotifier.itemsUpdated.subscribe((itemIds) => {
+    //   // MEPTW-3677: Restrict to Delete
+    //   this.updateDetails(false, ChangeType.Delete);
+    // });    
   }
 
   addNewRow() {

@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { StoreModule, Store } from '@ngrx/store';
-import { CrossReferencePopUp, PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
+import { CrossReferencePopUp, ImportCrossReferencePopup, PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
 import { JobAnalysisFacade, JobAnalysisState } from '@hcworkspace/sxui/job-analysis/data-access';
 import * as JobAnalysisActions from './job-analysis.actions';
 import * as JobAnalysisSelectors from './job-analysis.selectors';
@@ -63,6 +63,40 @@ describe('JobAnalysisFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         JobAnalysisActions.closeCrossReferencePopUp({
           crossReferencePopUp
+        })
+      );
+    })
+  })
+
+  describe('import cross reference popup: ', () => {
+    it('should dispatch an action to open import cross reference popup', () => {
+      const importCrossReferencePopUp = <ImportCrossReferencePopup>{
+        flag: true,
+        data: null
+      }
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(JobAnalysisFacade);
+      subject.openImportCrossReferenceFilePopUp(importCrossReferencePopUp);
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        JobAnalysisActions.openImportCrossReferencePopUp({
+          importCrossReferencePopUp
+        })
+      );
+    });
+
+    it('should dispatch an action to close import cross reference popup', () => {
+      const importCrossReferencePopUp = <ImportCrossReferencePopup>{
+        flag: false,
+        data: null
+      }
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(JobAnalysisFacade);
+      subject.closeImportCrossReferenceFilePopUp(importCrossReferencePopUp);
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        JobAnalysisActions.closeImportCrossReferencePopUp({
+          importCrossReferencePopUp
         })
       );
     })

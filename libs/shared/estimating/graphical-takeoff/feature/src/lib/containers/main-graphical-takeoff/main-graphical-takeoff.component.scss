@@ -149,12 +149,11 @@
   }
 
   #closePanel {
-    margin: 2px 0px 0 0;
     background-color: $col_gray_light;
   }
 
   .panel-content {
-    height: calc(100% - 46px);
+    overflow: hidden;
   }
 }
 

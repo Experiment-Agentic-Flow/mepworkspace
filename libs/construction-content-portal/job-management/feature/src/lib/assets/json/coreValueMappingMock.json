@@ -1,0 +1,260 @@
+[
+  {
+    "id": 1,
+    "propertyName": "Product Type",
+    "suggestedMapValue": "2",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "propertyValueGridData": [
+      {
+        "id": 1,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "providedName": "GRC",
+        "mappedTo": "Galvanized Rigid Counduit",
+        "mapStatus": "Suggested Map"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "propertyName": "Component Group",
+    "suggestedMapValue": "2",
+    "userInputValue": "3",
+    "mappedStatus": false,
+    "propertyValueGridData": [
+      {
+        "id": 1,
+        "providedName": "Conduit",
+        "mappedTo": "Conduit Systems",
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "providedName": "Lighting",
+        "mappedTo": "Lighting Systems",
+        "mapStatus": "Suggested Map"
+      }      
+    ]
+  },
+  {
+    "id": 3,
+    "propertyName": "Core Property 3",
+    "suggestedMapValue": "2",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "propertyValueGridData": [
+      {
+        "id": 1,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "providedName": "GRC",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      },
+      {
+        "id": 3,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "propertyName": "Core Property 4",
+    "suggestedMapValue": "2",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "propertyValueGridData": [
+      {
+        "id": 1,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "providedName": "GRC",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      },
+      {
+        "id": 3,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "propertyName": "Core Property 5",
+    "suggestedMapValue": "2",
+    "userInputValue": "1",
+    "mappedStatus": false,
+    "propertyValueGridData": [
+      {
+        "id": 1,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "providedName": "GRC",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      },
+      {
+        "id": 3,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "propertyName": "Core Property 6",
+    "suggestedMapValue": "2",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "propertyValueGridData": [
+      {
+        "id": 1,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "providedName": "GRC",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      },
+      {
+        "id": 3,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "propertyName": "Core Property 7",
+    "suggestedMapValue": "2",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "propertyValueGridData": [
+      {
+        "id": 1,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "providedName": "GRC",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      },
+      {
+        "id": 3,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "propertyName": "Core Property 8",
+    "suggestedMapValue": "2",
+    "userInputValue": "1",
+    "mappedStatus": false,
+    "propertyValueGridData": [
+      {
+        "id": 1,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "providedName": "GRC",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      },
+      {
+        "id": 3,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "propertyName": "Core Property 9",
+    "suggestedMapValue": "2",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "propertyValueGridData": [
+      {
+        "id": 1,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "providedName": "GRC",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      },
+      {
+        "id": 3,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "propertyName": "Core Property 10",
+    "suggestedMapValue": "2",
+    "userInputValue": "1",
+    "mappedStatus": true,
+    "propertyValueGridData": [
+      {
+        "id": 1,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "User Input"
+      },
+      {
+        "id": 2,
+        "providedName": "GRC",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      },
+      {
+        "id": 3,
+        "providedName": "EMT Steele Conduit",
+        "mappedTo": null,
+        "mapStatus": "Suggested Map"
+      }
+    ]
+  }
+]

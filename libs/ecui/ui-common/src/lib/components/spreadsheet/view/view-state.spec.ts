@@ -371,7 +371,7 @@ describe('ViewState', () => {
 
     let tcu = new TrackableChangeUpdate("1", "1", "name", "1hello", "1goodbye");
     tcu.changeMethod = ChangeMethod.CellEdit;
-    viewState.applyUserTrackableChange(recs[0], tcu, {});
+    viewState.applyUserTrackableChange(recs[0], tcu, false, {});
 
     viewState.setSelectionByRowIdAndFieldName("1", "name");
     viewState.queryFilldown(false);

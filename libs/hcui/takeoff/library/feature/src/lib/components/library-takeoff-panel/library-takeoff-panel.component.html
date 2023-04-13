@@ -1,8 +1,6 @@
 <mep-takeoff-panel
   id="libraryTakeoffPanel"
   [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
-  [panelHeight]="panelHeight"
-  [panelTopPosition]="panelTopPosition"
   [showBusy]="!(isTakeoffLoaded$ | async)"
   (committed)="onTakeoffCommitted()"
 >

@@ -65,7 +65,12 @@
     "price": "Preis",
     "costCode": "Cost Code",
     "requiredWarning": "Required to sync to ERP",
-    "maxLenghtWarning": "Erp Job Code must have less than 50 characters",
+    "erpJobCodeLenghtWarning": "Erp Job Code must have less than 50 characters",
+    "address1LenghtWarning": "Address Line 1 must have less than 55 characters",
+    "address2LenghtWarning": "Address Line 2 must have less than 55 characters",
+    "cityLenghtWarning": "City must have between 2 and 30 characters",
+    "countryLenghtWarning": "Country must have less than 128 characters",
+    "postalCodeLenghtWarning": "Postal Code must have between 5 and 15 characters",
     "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
     "submittedPrice": "Angegebener Preis",
     "supplierPrice": "Lieferantenpreis",
@@ -94,6 +99,7 @@
       "cancel": "Abbrechen"
     },
     "deleteSuccess": "Der Artikel wurde erfolgreich aus der Bestellung entfernt",
+    "deleteFailure": "Der Artikel konnte nicht aus der Bestellung entfernt werden",
     "syncConfirmation": {
       "title": "Sync to your ERP?",
       "message": "Are you sure you want to sync to ERP? Once synced, you will no longer be able to make changes to this purchase order.",
@@ -105,7 +111,8 @@
     "dateTimeFormat": "dd.MM.yyyy @ h:mma z",
     "syncedOn": "Synced on",
     "priceOfItemWarning": "The price of item is 0. Please remove this item.",
-    "priceOfItemsWarning": "The price of items is 0. Please remove these items."
+    "priceOfItemsWarning": "The price of items is 0. Please remove these items.",
+    "enterErpJobCodeOnProjectPage": "Enter ERP Job Code on the Projects page"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} von {{ordersCount}} Bestellungen"
@@ -138,6 +145,12 @@
   },
   "requiredByDateWarning": "Es muss ein Benötigt-bis-Datum eingegeben werden",
   "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden",
+  "countryWarning": "A country must be entered",
+  "addressLine1Warning": "An address line 1 must be entered",
+  "addressLine2Warning": "An address line 2 must be entered",
+  "cityWarning": "A city must be entered",
+  "stateWarning": "A state must be entered",
+  "postalCodeWarning": "A postal code must be entered",
   "billingAddressWarning": "Es muss eine Rechnungsadresse angegeben werden",
   "search": "Suche",
   "glCode": "GL Code",

@@ -58,7 +58,7 @@
     "catalogNumber": "54C3-1-1/4",
     "searchKey": "4\" Octagon Plaster Ring w/ Round Opening - Steel",
     "size": "1-1/4\" D",
-    "itemType": "Plaster Rings",
+    "itemType": "4\" Octagon Steel Plaster Ring",
     "manufacturer": "ABB Steel City",
     "itemSource": "Trade Service"
   },
@@ -79,5 +79,14 @@
     "itemType": "Distribution",
     "manufacturer": "",
     "itemSource": "Trimble Assemblies"
+  },
+  {
+    "RegionIndustry": "USElec",
+    "catalogNumber": "TP7102723",
+    "searchKey": "SES 06630201000 Parallel Connector Blue",
+    "size": "2xDx1/2",
+    "itemType": "item type",
+    "manufacturer": "manufacturer",
+    "itemSource": "Item Library"
   }
 ]
