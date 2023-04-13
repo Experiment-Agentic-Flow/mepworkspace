@@ -123,7 +123,11 @@ export const setSelectedAnnotations = createAction(
   (annotationGroupId: string, annotationIds: string[]) => ({ annotationGroupId, annotationIds })
 );
 
-export const annotationStyleChanged = createAction('[Annotations] Style Changed', (selectedStyleId: string) => ({
+export const annotationCompanyStyleChanged = createAction('[Annotations] Company Style Changed', (selectedStyleId: string) => ({
+  selectedStyleId,
+}));
+
+export const annotationJobStyleChanged = createAction('[Annotations] Job Style Changed', (selectedStyleId: string) => ({
   selectedStyleId,
 }));
 
@@ -368,6 +372,11 @@ export const updateCurrentAdderOrElevationValue = createAction(
 
 export const getMeasurementReportDataError = createAction('[Annotations] Measurement Report Data Error');
 
+export const deleteTakeoffSuccess = createAction(
+  '[Annotations] Delete Takeoff Success',
+  (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -397,7 +406,8 @@ const allAnnotationActions = union({
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
   setSelectedAnnotations,
-  annotationStyleChanged,
+  annotationCompanyStyleChanged,
+  annotationJobStyleChanged,
   clearSelectedAnnotations,
   includeInCount,
   includeInLength,
@@ -454,7 +464,8 @@ const allAnnotationActions = union({
   getMeasurementReportData,
   getMeasurementReportDataSuccess,
   getMeasurementReportDataError,
-  updateCurrentAdderOrElevationValue: updateCurrentAdderOrElevationValue
+  updateCurrentAdderOrElevationValue,
+  deleteTakeoffSuccess
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

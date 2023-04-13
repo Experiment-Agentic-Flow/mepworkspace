@@ -4,7 +4,8 @@ import { stylesQuery } from './styles.selectors';
 
 describe('Styles Selectors', () => {
   let storeState: StylesPartialState;
-  const defaultStyle: Style = {
+
+  const DEFAULT_COMPANY_STYLE: Style = {
     id: 'default',
     name: 'Default',
     pointStyle: null,
@@ -20,8 +21,9 @@ describe('Styles Selectors', () => {
     transparency: 0,
     opacity: 1,
   };
-  const mockStyles: Style[] = [
-    defaultStyle,
+
+  const COMPANY_STYLES_MOCK: Style[] = [
+    DEFAULT_COMPANY_STYLE,
     {
       id: '1',
       name: 'test',
@@ -36,6 +38,111 @@ describe('Styles Selectors', () => {
       transparency: 23,
       pointColor: '124',
       fillColor: '123',
+      opacity: 0.77,
+    },
+    {
+      id: '0',
+      name: '',
+      pointStyle: CIRCLE_STYLES.circle,
+      strokeWidth: 12,
+      highlighterWidth: 23,
+      linePattern: LinePatternType.Dashed,
+      pointSize: 11,
+      lineColor: '134',
+      highlighterColor: '213',
+      pointText: 'text',
+      transparency: 23,
+      pointColor: '124',
+      fillColor: '123',
+      opacity: 0.77,
+    },
+    {
+      id: '2',
+      name: '',
+      pointStyle: CIRCLE_STYLES.circle,
+      strokeWidth: 12,
+      highlighterWidth: 23,
+      linePattern: LinePatternType.Dashed,
+      pointSize: 11,
+      lineColor: '134',
+      highlighterColor: '213',
+      pointText: 'text',
+      transparency: 23,
+      pointColor: '124',
+      fillColor: '123',
+      opacity: 0.77,
+    },
+  ];
+
+  const DEFAULT_JOB_STYLE_MOCK = {
+    id: 'default',
+    jobId: 'job-id',
+    name: 'Default',
+    pointStyle: null,
+    linePattern: LinePatternType.Solid,
+    pointSize: 10,
+    strokeWidth: 7,
+    highlighterWidth: 20,
+    pointColor: '#084a91',
+    fillColor: '#084a91',
+    lineColor: '#084a91',
+    highlighterColor: '#ffff00',
+    pointText: '',
+    transparency: 0,
+    opacity: 1,
+  };
+  const JOB_STYLES_MOCK = [
+    DEFAULT_JOB_STYLE_MOCK,
+    {
+      id: '1',
+      jobId: 'job-id',
+      name: 'test',
+      pointStyle: CIRCLE_STYLES.circle,
+      strokeWidth: 12,
+      highlighterWidth: 23,
+      linePattern: LinePatternType.Dashed,
+      pointSize: 11,
+      lineColor: '134',
+      highlighterColor: '213',
+      pointText: 'text',
+      transparency: 23,
+      pointColor: '124',
+      fillColor: '123',
+      opacity: 0.77,
+    },
+    {
+      id: '0',
+      jobId: 'job-id',
+      name: '',
+      pointStyle: CIRCLE_STYLES.circle,
+      strokeWidth: 12,
+      highlighterWidth: 23,
+      linePattern: LinePatternType.Dashed,
+      pointSize: 11,
+      lineColor: '134',
+      highlighterColor: '213',
+      pointText: 'text',
+      transparency: 23,
+      pointColor: '124',
+      fillColor: '123',
+      opacity: 0.77,
+    },
+    {
+      id: '2',
+      jobId: 'job-id',
+      name: '',
+      pointStyle: CIRCLE_STYLES.circle,
+      strokeWidth: 12,
+      highlighterWidth: 23,
+      linePattern: LinePatternType.Dashed,
+      pointSize: 11,
+      lineColor: '134',
+      highlighterColor: '213',
+      pointText: 'text',
+      transparency: 23,
+      pointColor: '124',
+      fillColor: '123',
+      opacity: 0.77,
     },
   ];
 
@@ -51,117 +158,28 @@ describe('Styles Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it('getStyles() should return styles', () => {
+    it('getCompanyStyles() should return company styles', () => {
       storeState = {
         styles: {
           ...initialState,
-          styles: [
-            defaultStyle,
-            {
-              id: '1',
-              name: 'test',
-              pointStyle: CIRCLE_STYLES.circle,
-              strokeWidth: 12,
-              highlighterWidth: 23,
-              linePattern: LinePatternType.Dashed,
-              pointSize: 11,
-              lineColor: '134',
-              highlighterColor: '213',
-              pointText: 'text',
-              transparency: 23,
-              pointColor: '124',
-              fillColor: '123',
-              opacity: 0.77,
-            },
-            {
-              id: '0',
-              name: '',
-              pointStyle: CIRCLE_STYLES.circle,
-              strokeWidth: 12,
-              highlighterWidth: 23,
-              linePattern: LinePatternType.Dashed,
-              pointSize: 11,
-              lineColor: '134',
-              highlighterColor: '213',
-              pointText: 'text',
-              transparency: 23,
-              pointColor: '124',
-              fillColor: '123',
-              opacity: 0.77,
-            },
-            {
-              id: '2',
-              name: '',
-              pointStyle: CIRCLE_STYLES.circle,
-              strokeWidth: 12,
-              highlighterWidth: 23,
-              linePattern: LinePatternType.Dashed,
-              pointSize: 11,
-              lineColor: '134',
-              highlighterColor: '213',
-              pointText: 'text',
-              transparency: 23,
-              pointColor: '124',
-              fillColor: '123',
-              opacity: 0.77,
-            },
-          ],
+          companyStyles: COMPANY_STYLES_MOCK,
         },
       };
 
-      const expectedStyles = [
-        defaultStyle,
-        {
-          id: '1',
-          name: 'test',
-          pointStyle: CIRCLE_STYLES.circle,
-          strokeWidth: 12,
-          highlighterWidth: 23,
-          linePattern: LinePatternType.Dashed,
-          pointSize: 11,
-          lineColor: '134',
-          highlighterColor: '213',
-          pointText: 'text',
-          transparency: 23,
-          pointColor: '124',
-          fillColor: '123',
-          opacity: 0.77,
+      const result = stylesQuery.getCompanyStyles(storeState);
+      expect(result).toEqual(COMPANY_STYLES_MOCK);
+    });
+
+    it('getJobStyles() should return job styles', () => {
+      storeState = {
+        styles: {
+          ...initialState,
+          jobStyles: JOB_STYLES_MOCK,
         },
-        {
-          id: '0',
-          name: '',
-          pointStyle: CIRCLE_STYLES.circle,
-          strokeWidth: 12,
-          highlighterWidth: 23,
-          linePattern: LinePatternType.Dashed,
-          pointSize: 11,
-          lineColor: '134',
-          highlighterColor: '213',
-          pointText: 'text',
-          transparency: 23,
-          pointColor: '124',
-          fillColor: '123',
-          opacity: 0.77,
-        },
-        {
-          id: '2',
-          name: '',
-          pointStyle: CIRCLE_STYLES.circle,
-          strokeWidth: 12,
-          highlighterWidth: 23,
-          linePattern: LinePatternType.Dashed,
-          pointSize: 11,
-          lineColor: '134',
-          highlighterColor: '213',
-          pointText: 'text',
-          transparency: 23,
-          pointColor: '124',
-          fillColor: '123',
-          opacity: 0.77,
-        },
-      ];
-      const result = stylesQuery.getStyles(storeState);
-      expect(result).toEqual(expectedStyles);
+      };
+
+      const result = stylesQuery.getJobStyles(storeState);
+      expect(result).toEqual(JOB_STYLES_MOCK);
     });
 
     it('isStyleSaving() should return true when saving', () => {
@@ -186,11 +204,12 @@ describe('Styles Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it('getActiveStyleId() should return the selected style id', () => {
+    it('getActiveStyleId() should return the selected company style id when called from company context', () => {
       storeState = {
         styles: {
           ...initialState,
-          styles: mockStyles,
+          companyStyles: COMPANY_STYLES_MOCK,
+          jobStyles: [],
           activeStyleId: '1',
         },
       };
@@ -198,31 +217,71 @@ describe('Styles Selectors', () => {
       expect(result).toEqual('1');
     });
 
-    it('getActiveStyle() should return the default style object', () => {
+    it('getActiveStyleId() should return the selected job style id when called from job context', () => {
       storeState = {
         styles: {
           ...initialState,
-          styles: mockStyles,
-          activeStyleId: '2',
+          companyStyles: COMPANY_STYLES_MOCK,
+          jobStyles: JOB_STYLES_MOCK,
+          activeStyleId: '1',
+        },
+      };
+      const result = stylesQuery.getActiveStyleId(storeState);
+      expect(result).toEqual('1');
+    });
+
+    it('getActiveStyle() should return the default company style object when called from company context', () => {
+      storeState = {
+        styles: {
+          ...initialState,
+          companyStyles: COMPANY_STYLES_MOCK,
+          activeStyleId: '3',
         },
       };
       const result = stylesQuery.getActiveStyle(storeState);
-      expect(result).toEqual(defaultStyle);
+      expect(result).toEqual(DEFAULT_COMPANY_STYLE);
     });
 
-    it('getActiveStyle should return the selected style object', () => {
+    it('getActiveStyle() should return the default job style object when called from job context', () => {
       storeState = {
         styles: {
           ...initialState,
-          styles: mockStyles,
+          companyStyles: COMPANY_STYLES_MOCK,
+          jobStyles: JOB_STYLES_MOCK,
+          activeStyleId: '3',
+        },
+      };
+      const result = stylesQuery.getActiveStyle(storeState);
+      expect(result).toEqual(DEFAULT_JOB_STYLE_MOCK);
+    });
+
+    it('getActiveStyle() should return the selected company style object when called from company context', () => {
+      storeState = {
+        styles: {
+          ...initialState,
+          companyStyles: COMPANY_STYLES_MOCK,
+          jobStyles: [],
           activeStyleId: '1',
         },
       };
       const result = stylesQuery.getActiveStyle(storeState);
-      expect(result).toEqual(mockStyles[1]);
+      expect(result).toEqual(COMPANY_STYLES_MOCK[1]);
     });
 
-    it('getActiveStyle should return null when no styles are present', () => {
+    it('getActiveStyle() should return the selected job style object when called from job context', () => {
+      storeState = {
+        styles: {
+          ...initialState,
+          companyStyles: COMPANY_STYLES_MOCK,
+          jobStyles: JOB_STYLES_MOCK,
+          activeStyleId: '1',
+        },
+      };
+      const result = stylesQuery.getActiveStyle(storeState);
+      expect(result).toEqual(JOB_STYLES_MOCK[1]);
+    });
+
+    it('getActiveStyle() should return null when no styles are present', () => {
       storeState = {
         styles: {
           ...initialState,

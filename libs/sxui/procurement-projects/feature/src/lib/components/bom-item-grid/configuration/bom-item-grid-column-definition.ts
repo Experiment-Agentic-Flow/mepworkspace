@@ -85,7 +85,7 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.supplierPrice'),
     dataField: 'supplierPrice',
     name: 'supplierPrice',
-    allowEditing: true,
+    allowEditing: false,
     customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
     editorOptions: { format: '#0.00', step: 0, showClearButton: true },
     alignment: 'right',

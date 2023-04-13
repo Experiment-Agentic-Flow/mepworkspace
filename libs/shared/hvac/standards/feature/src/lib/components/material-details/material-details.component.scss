@@ -1,0 +1,32 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#materialDetails {
+  height: 100%;
+}
+
+#gaugesGridContainer {
+  padding: 16px;
+  height: 100%;
+}
+
+:host ::ng-deep #gaugesGrid {
+  & .grid-column-header {
+    font-style: normal;
+    font-weight: 400;
+    color: $col_neutral_gray_10;
+  }
+
+  & .dx-header-row td {
+    & .dx-datagrid-text-content {
+      background-color: $col_neutral_gray_light; // Without this there is a white edge around the text in the table header
+    }
+  }
+
+  .dx-datagrid .dx-datagrid-rowsview {
+    border: none;
+  }
+  
+  .dx-datagrid .dx-datagrid-headers {
+    border: none;
+  }
+}

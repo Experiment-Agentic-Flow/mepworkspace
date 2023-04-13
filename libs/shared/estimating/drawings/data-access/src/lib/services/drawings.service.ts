@@ -184,6 +184,10 @@ export class DrawingsService {
     return this.httpClient.post<DrawingOverlay>(`${this.drawingsConfig.drawingsURI}/overlay`, overlay);
   }
 
+  replaceDrawingOverlay(overlay: DrawingOverlay) {
+    return this.httpClient.post<DrawingOverlay>(`${this.drawingsConfig.drawingsURI}/overlay/replace`, overlay);
+  }
+
   swapDrawingOverlay(overlay: DrawingOverlay) {
     return this.httpClient.patch<DrawingOverlay[]>(`${this.drawingsConfig.drawingsURI}/overlay/swap`, {
       initialDrawingId: overlay.initialDrawingId,
@@ -198,5 +202,9 @@ export class DrawingsService {
 
   deleteDrawingOverlay(drawingOverlayId: string) {
     return this.httpClient.delete(`${this.drawingsConfig.drawingsURI}/overlay/${drawingOverlayId}`);
+  }
+
+  deleteAllAssociatedOverlaysForDrawing(drawingId: string) {
+    return this.httpClient.delete(`${this.drawingsConfig.drawingsURI}/overlay/drawing/${drawingId}`);
   }
 }

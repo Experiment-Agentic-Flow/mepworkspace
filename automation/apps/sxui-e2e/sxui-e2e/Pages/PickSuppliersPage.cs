@@ -11,7 +11,7 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    private By _byCheckbox = By.ClassName("dx-checkbox-icon");
+    private By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byGetPricesButton = By.Id("btnGetPrices");
     private By _bySupplierName = By.CssSelector("[data-test-field='name']");
 

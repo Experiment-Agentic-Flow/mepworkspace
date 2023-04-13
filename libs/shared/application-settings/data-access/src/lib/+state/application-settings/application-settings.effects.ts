@@ -14,6 +14,14 @@ import * as ApplicationActions from './application-settings.actions';
 import * as ApplicationSettingsActions from './application-settings.actions';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 
+//use this setting update fix temporary till refactoring on effects for loadApplicationSettings and saveApplicationSettings is done.
+function setSelectedIndustriesIfNeeded(applicationSettings) {
+  // Set selectedIndustries to the current industry if not already set
+  if (!applicationSettings.selectedIndustries || applicationSettings.selectedIndustries.length < 1) {
+    applicationSettings.selectedIndustries = [applicationSettings.industry];
+  }
+}
+
 @Injectable()
 export class ApplicationSettingsEffects {
   loadApplicationSettings$ = createEffect(() =>
@@ -28,6 +36,7 @@ export class ApplicationSettingsEffects {
               settings.industry = DiscriminatorIndustry.Mechanical;
               return ApplicationActions.setDefaultIndustrySettings({ applicationSettings: settings });
             }
+            setSelectedIndustriesIfNeeded(settings);
             return ApplicationActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
           }),
           catchError((error) => {
@@ -42,7 +51,10 @@ export class ApplicationSettingsEffects {
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.saveApplicationSettings),
       switchMap((action) => {
-        return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
+        const appSettings = { ...action.applicationSettings };
+        setSelectedIndustriesIfNeeded(appSettings);
+
+        return this.applicationSettingsService.saveApplicationSettings(appSettings).pipe(
           map((applicationSettings: ApplicationSettings) => {
             if (action.applicationSettings.isEditMode) {
               this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));

@@ -9,5 +9,4 @@ export abstract class StateService {
   abstract isLicenseLoaded$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract isFlagsLoaded$: Observable<boolean>;
-  abstract isAssembliesDrilldownEnabled$: Observable<boolean>;
 }

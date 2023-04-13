@@ -1,17 +1,24 @@
 <div *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'" class="price-request-details-outer-wrapper">
-  <div class="job-analysis-breadcrumbs" *ngIf="breadcrumbList.length">
-    <mep-breadcrumb [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
+  <div class="job-analysis-breadcrumbs" *ngIf="breadcrumbList?.length">
+    <mep-breadcrumb id="jobanalysisBreadCrumbList" [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
   </div>
   <div id="priceRequestDetailListGrid">
-    <dx-data-grid
+    <dx-tree-list
+      id="priceRequestDetailTreeListGrid"
+      #priceRequestDetailTreeListGrid
       [dataSource]="priceRequestDetailsDataSource"
       [remoteOperations]="false"
       [allowColumnReordering]="false"
       [allowColumnResizing]="true"
       [rowAlternationEnabled]="false"
+      [expandNodesOnFiltering]="false"
+      itemsExpr="altItems"
+      dataStructure="tree"
+      [showRowLines]="true"
       [showBorders]="true"
       [columnAutoWidth]="true"
-      [showColumnLines]="true"
+      (onContentReady)="onContentReady()"
+      (onCellPrepared)="onCellPrepared($event)"
       [enabled]="false"
     >
       <dxo-sorting mode="multiple"></dxo-sorting>
@@ -25,28 +32,12 @@
           name="columnChooserButton"
           [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
         ></dxi-item>
-        <dxi-item location="before" cssClass="list-count" name="listCount">
-          {{ priceRequestDetailsDataSource.totalCount() }}
-          {{ t(getTranslation(priceRequestDetailsDataSource.totalCount())) }}
+        <dxi-item id="priceRequestDetailsListCount" location="before" cssClass="list-count" name="listCount">
+          {{ parentRowsCount }}
         </dxi-item>
         <dxi-item location="after">
-          <dx-button
-            class="export-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{ t('export') }}"
-            icon="/assets/images/export.svg"
-          >
-          </dx-button>
-
-          <dx-button
-            class="import-btn"
-            stylingMode="outlined"
-            type="default"
-            text="{{ t('import') }}"
-            icon="/assets/images/import.svg"
-          >
-          </dx-button>
+          <mep-job-analysis-export-button></mep-job-analysis-export-button>
+          <mep-job-analysis-import-button></mep-job-analysis-import-button>
         </dxi-item>
       </dxo-toolbar>
       <dxi-column caption="{{ t('request') }}">
@@ -58,6 +49,9 @@
           filterType="exclude"
           [minWidth]="100"
           [alignment]="'left'"
+          cssClass="qty-column"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="reqUpc"
@@ -65,13 +59,20 @@
           [allowHeaderFiltering]="false"
           filterType="exclude"
           [minWidth]="100"
+          [alignment]="'left'"
+          cssClass="req-upc-column"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
-          dataField="reqManufacturer"
+          dataField="parentreqManufacturer"
           caption="{{ t('manufacturer') }}"
           [allowHeaderFiltering]="true"
           filterType="exclude"
           [minWidth]="200"
+          cssClass="req-manufacturer-column"
+          cellTemplate="resManufacturerCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="reqManufacturerCatalogCode"
@@ -79,16 +80,23 @@
           [allowHeaderFiltering]="false"
           filterType="exclude"
           [minWidth]="250"
+          cssClass="req-manufacturer-catalogCode-column"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
       </dxi-column>
       <dxi-column caption="{{ t('response') }}">
         <dxi-column
+          #altColumn
           dataField="alt"
           caption="{{ t('alt') }}"
           filterType="exclude"
           [allowHeaderFiltering]="false"
           [minWidth]="120"
           [alignment]="'left'"
+          cellTemplate="altTemplate"
+          cssClass="alt-column"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="resUpc"
@@ -97,14 +105,18 @@
           filterType="exclude"
           [minWidth]="100"
           [alignment]="'left'"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
-          dataField="resManufacturer"
+          dataField="parentresManufacturer"
           caption="{{ t('manufacturer') }}"
           [allowHeaderFiltering]="true"
           filterType="exclude"
           [minWidth]="180"
           [alignment]="'left'"
+          cellTemplate="resManufacturerCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="resManufacturerCatalogCode"
@@ -113,6 +125,8 @@
           filterType="exclude"
           [minWidth]="250"
           [alignment]="'left'"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="description"
@@ -121,6 +135,8 @@
           [allowHeaderFiltering]="false"
           [minWidth]="120"
           [alignment]="'left'"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="price"
@@ -129,6 +145,8 @@
           [allowHeaderFiltering]="false"
           [minWidth]="100"
           [alignment]="'left'"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="uom"
@@ -137,24 +155,30 @@
           [allowHeaderFiltering]="false"
           [minWidth]="100"
           [alignment]="'left'"
+          cellTemplate="customCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
-          dataField="matchStatus"
+          dataField="parentMatchStatus"
           caption="{{ t('matchStatus') }}"
           filterType="exclude"
           [allowHeaderFiltering]="true"
           [minWidth]="150"
           [alignment]="'left'"
-          cellTemplate="responseStatusCellTemplate"
+          cellTemplate="matchStatusCellTemplate"
+          cssClass="match-status-column"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
-          dataField="responseStatus"
+          dataField="parentResponseStatus"
           caption="{{ t('responseStatus') }}"
           filterType="exclude"
           [allowHeaderFiltering]="true"
           [minWidth]="180"
           [alignment]="'left'"
+          cssClass="response-status-column"
           cellTemplate="responseStatusCellTemplate"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="actions"
@@ -165,12 +189,22 @@
           [alignment]="'left'"
           cellTemplate="responseActionsCellTemplate"
           [allowSorting]="false"
+          cssClass="actions-column"
+          headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
       </dxi-column>
+      <div *dxTemplate="let cell of 'headerCustomCellTemplate'" [attr.data-test-field]="cell.column.name + 'Header'">
+        {{ cell.column.caption }}
+      </div>
+      <div *dxTemplate="let cell of 'customCellTemplate'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
+        {{ cell.data[cell.column.dataField] }}
+      </div>
+      <mep-alt-cell-template [dataGrid]="dataGrid"></mep-alt-cell-template>
+      <mep-response-manufacturer-cell-template></mep-response-manufacturer-cell-template>
       <mep-response-actions-cell-template></mep-response-actions-cell-template>
       <mep-response-status-cell-template></mep-response-status-cell-template>
-      <dxo-scrolling columnRenderingMode="standard"></dxo-scrolling>
-    </dx-data-grid>
+      <mep-match-status-cell-template></mep-match-status-cell-template>
+    </dx-tree-list>
   </div>
 </div>
 <mep-cross-reference-list-grid *ngIf="isCrossReferencePopUpVisible$ | async"></mep-cross-reference-list-grid>

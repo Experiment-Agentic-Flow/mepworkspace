@@ -62,35 +62,68 @@
   height: 100%;
 }
 
-#takeoffBottom {
-  transition: 0.3s;
-  position: relative;
-  height: 100%;
-  bottom: 0px;
-  z-index: 1501;
-  overflow: hidden;
-}
-
-#takeoff-toolbar {
-  position: absolute;
-  top: 0px;
-  left: 0px;
-  right: 0px;
-}
-
-:host ::ng-deep #sidePanel {
-  mep-takeoff-toolbar .toolbar-button {
-    border-bottom-width: 2px;
-    margin-bottom: 0px;
-  }
+.bottom-panel-container {
+  height: calc(100% - 48px);
+  background-color: $col_white;
 }
 
 #graphicalTakeoffContainer {
-  overflow: hidden;
   height: 100%;
+
+  &.hasBreadcrumbs {
+    height: calc(100% - 34px);
+  }
 }
 
-.hasBreadcrumbs {
-  height: calc(100% - 36px) !important;
-  bottom: 34px !important;
+#takeoffBottomPanelSplit {
+  z-index: 1002;
+  overflow: hidden;
+}
+
+:host ::ng-deep #graphicalTakeoffContainer {
+  .takeoff-toolbar-container {
+    .toolbar-button {
+      margin-bottom: 0 !important;
+      border-bottom-width: 3px !important;
+    }
+  }
+
+  .side-panel-right {
+    height: calc(100% - 103px) !important;
+    margin-top: 103px !important;
+  }
+
+  .additional-button-area {
+    z-index: 1002 !important;
+  }
+
+  #annotationPropertiesSlider,
+  #manageLayerSlider,
+  #autoCountSlider,
+  #drawingCompareSlider {
+    > .side-panel-right {
+      height: calc(100% - 148px) !important;
+    }
+  }
+
+  &.hasBreadcrumbs {
+    .side-panel-right {
+      height: calc(100% - 137px) !important;
+      margin-top: 137px !important;
+    }
+
+    .additional-button-area {
+      z-index: 1002;
+      margin-top: 153px !important;
+    }
+
+    #annotationPropertiesSlider,
+    #manageLayerSlider,
+    #autoCountSlider,
+    #drawingCompareSlider {
+      > .side-panel-right {
+        height: calc(100% - 182px) !important;
+      }
+    }
+  }
 }

@@ -2,7 +2,7 @@ import { Component, EventEmitter, Output, Input, AfterViewInit, OnDestroy, ViewC
 import { TranslocoService } from '@ngneat/transloco';
 import { 
   UndoRedoToolbarHelper, BreadcrumbItem, MoreKeys, DropdownItem, BsConfirmModalComponent, ConfirmModalData, SnackbarEntryActionType, 
-  SnackbarEntryMessageType, SnackbarService, EstimateItemNotifier, CommandRouter, TableGetRowInfo
+  SnackbarEntryMessageType, SnackbarService, CommandRouter, TableGetRowInfo
 } from '@hcworkspace/ecui/ui-common';
 import { 
   DisplayCategory, FieldPath, SimpleColumnInfo, DataType, TranslationLanguageChanged, ValueToText, ConditionInfo, ValuesProvider, FormatParse, FocusHelper, 
@@ -15,6 +15,7 @@ import { moveItemInArray } from '@angular/cdk/drag-drop';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
 import { TotalsPageItemDto } from '../../../data/totalspageitemdto';
+import { EstimateItemNotifier } from "../../../data/EstimateViewRecManager";
 //import { UndoRedoToolbarHelper } from '../helpers/ToolbarHelper';
 
 //type breadcrumbAction2 = "to-estimate" | "none";
@@ -209,7 +210,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   undoRedoToolbarHelper: UndoRedoToolbarHelper;
  
   constructor(
-    private translation: TranslocoService,private readonly _snackbarService: SnackbarService,private eiNotifier: EstimateItemNotifier) {
+    private translation: TranslocoService,private readonly _snackbarService: SnackbarService, private eiNotifier: EstimateItemNotifier) {
     this.undoRedoToolbarHelper = new UndoRedoToolbarHelper(this.translation);
 
     this.tableGetRowInfo = new TableGetRowInfo();
@@ -427,7 +428,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
               this.totalsPageItemList.remove(this.totalsPageItemToDelete);
               this.selectDeletedBottomRow();
 
-              this.eiNotifier.itemsUpdated.subscribe((ct) => {
+              this.eiNotifier.itemsUpdated.subscribe((itemIds) => {
                 if (this.isSnackbarVisible && this.totalsPageItemToDelete) {
                   let totalsPageItemNameToDelete : string;
                   if (this.totalsPageItemToDelete.totalsPageItem.name.length > 10) {

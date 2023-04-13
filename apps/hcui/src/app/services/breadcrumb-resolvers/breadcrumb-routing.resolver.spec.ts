@@ -3,22 +3,24 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import { ProjectNameBreadcrumbResolver } from './project-name-breadcrumb.resolver';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { EstimateNameBreadcrumbResolver } from './estimate-name-breadcrumb.resolver';
 import { BreadcrumbRoutingResolver } from './breadcrumb-routing.resolver';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateNameBreadcrumbResolver, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
+import { ProjectNameBreadcrumbResolver } from '@hcworkspace/shared/platform/projects/feature';
+import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('BreadcrumbRoutingResolver', () => {
   let subject: BreadcrumbRoutingResolver;
   let actions$: Subject<any>;
+  const scope = [{ scope: 'estimateTakeoffFeature' }, { scope: 'test' }];
 
   beforeEach(() => {
     actions$ = new Subject();
 
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       providers: [
         BreadcrumbRoutingResolver,
         provideMockStore({}),
@@ -40,6 +42,14 @@ describe('BreadcrumbRoutingResolver', () => {
               },
             }),
         },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: scope,
+          },
+          multi: true,
+        },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
     });
@@ -47,84 +57,62 @@ describe('BreadcrumbRoutingResolver', () => {
     subject = TestBed.inject(BreadcrumbRoutingResolver);
   });
 
-  [
-    {
-      routeTranslationKey: undefined,
-      expectedBreadcrumb: [
-        {
-          path: '/projects',
-          routeTranslationKey: 'projects',
-        },
-        {
-          name: 'My project',
-          path: 'myProjectId/estimates',
-        },
-        {
-          name: 'My estimate',
-          path: 'estimate-takeoff/audit-trail',
-        },
-      ],
-    },
-    {
-      routeTranslationKey: 'takeoff',
-      expectedBreadcrumb: [
-        {
-          path: '/projects',
-          routeTranslationKey: 'projects',
-        },
-        {
-          name: 'My project',
-          path: 'myProjectId/estimates',
-        },
-        {
-          name: 'My estimate',
-          path: 'estimate-takeoff/audit-trail',
-        },
-        {
-          routeTranslationKey: 'takeoff',
-          path: ':projectId/estimates',
-        },
-      ],
-    },
-  ].forEach((testcase) => {
-    it('should load the list of breadcrumbs', () => {
-      const estimate: Estimate = <any>{
-        name: 'My estimate',
-      };
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(estimate);
+  it('should load the list of breadcrumbs', () => {
 
-      const projectBreadCrumb: BreadcrumbData = {
-        path: '/projects',
-        routeTranslationKey: 'projects',
-      };
+    const estimate: Estimate = <any>{
+      name: 'My estimate',
+    };
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
-      const projectNameBreadCrumb: BreadcrumbData = {
-        name: 'My project',
-        path: 'myProjectId/estimates',
-      };
-      const estimateBreadcrumb: BreadcrumbData = {
-        name: 'My estimate',
-        path: 'estimate-takeoff/audit-trail',
-      };
+    const projectBreadCrumb: BreadcrumbData = {
+      path: '/projects',
+      name: 'Projects',
+    };
 
-      const projectBreadcrumbResolver: ProjectNameBreadcrumbResolver = TestBed.inject(ProjectNameBreadcrumbResolver);
-      spyOn(projectBreadcrumbResolver, 'resolve').and.returnValue([projectBreadCrumb, projectNameBreadCrumb]);
+    const projectNameBreadCrumb: BreadcrumbData = {
+      name: 'My project',
+      path: 'myProjectId/estimates',
+    };
 
-      const estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver =
-        TestBed.inject(EstimateNameBreadcrumbResolver);
-      spyOn(estimateNameBreadcrumbResolver, 'resolve').and.returnValue([estimateBreadcrumb]);
+    const estimateBreadcrumb: BreadcrumbData = {
+      name: 'My estimate',
+      path: 'estimate-takeoff/audit-trail',
+    };
 
-      const route: ActivatedRouteSnapshot = <any>{
-        routeConfig: {
-          path: ':projectId/estimates',
-        },
-        data: {
-          routeTranslationKey: testcase.routeTranslationKey,
-        },
-      };
+    const takeoffBreadcrumb: BreadcrumbData = {
+      name: 'Takeoff',
+      path: ':projectId/estimates',
+    };
 
-      expect(subject.resolve(route)).toEqual(testcase.expectedBreadcrumb);
-    });
+    const expectedBreadcrumb = [projectBreadCrumb, projectNameBreadCrumb, estimateBreadcrumb, takeoffBreadcrumb]
+
+    const projectBreadcrumbResolver: ProjectNameBreadcrumbResolver = TestBed.inject(ProjectNameBreadcrumbResolver);
+    spyOn(projectBreadcrumbResolver, 'resolve').and.returnValue(of([projectBreadCrumb, projectNameBreadCrumb]));
+
+    const estimateNameBreadcrumbResolver: EstimateNameBreadcrumbResolver =
+      TestBed.inject(EstimateNameBreadcrumbResolver);
+    spyOn(estimateNameBreadcrumbResolver, 'resolve').and.returnValue(of([estimateBreadcrumb]));
+
+    const transloco = TestBed.inject(TranslocoService);
+
+    spyOn(transloco, 'translate')
+      .withArgs('takeoff', Object({}), 'en')
+      .and.returnValue('Takeoff');
+
+    const route: ActivatedRouteSnapshot = <any>{
+      routeConfig: {
+        path: ':projectId/estimates',
+      },
+      data: {
+        breadcrumbScopeName: 'estimateTakeoffFeature',
+        routeTranslationKey: 'takeoff',
+      },
+    };
+
+    let result;
+    subject.resolve(route).subscribe((r) => (result = r));
+
+    expect(result).toEqual(expectedBreadcrumb);
   });
 });

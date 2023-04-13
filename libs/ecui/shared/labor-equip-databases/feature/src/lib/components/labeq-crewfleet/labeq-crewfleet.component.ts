@@ -344,10 +344,6 @@ export class LabEqCrewFleetComponent implements OnInit, OnDestroy, AfterViewChec
     this.nameUpdated.emit(this.crewNameLogic.value);
   }
 
-  onSearchTextChanged(searchText: string) {
-    this.tradesList = this.tradeOrPieceCheckboxes.filter(trade => trade.name.toLowerCase().includes(searchText.toLowerCase()) || trade.code.toLowerCase().includes(searchText.toLowerCase()));
-  }
-
   ngOnDestroy(): void {
     this.unsubscribe.next();
     this.translationLanguageChanged.destroy();      

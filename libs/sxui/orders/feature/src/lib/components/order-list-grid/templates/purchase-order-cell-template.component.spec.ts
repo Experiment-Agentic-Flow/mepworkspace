@@ -30,6 +30,7 @@ class WrapperComponent {
 describe('PurchaseOrderCellTemplateComponent', () => {
   const stateServiceStub = MockService(StateService, {
     selectedProject$: EMPTY,
+    selectProject: () => {}
   });
 
   beforeEach(waitForAsync(() => {

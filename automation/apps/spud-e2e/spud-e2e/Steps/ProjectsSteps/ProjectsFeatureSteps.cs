@@ -20,8 +20,7 @@ namespace spud_e2e.Steps.ProjectsSteps
 {
   [Binding]
   public sealed class ProjectsFeatureSteps
-  {
-    private EditProjectPopUpPage _editProjectPopUpPage;
+  {   
     private ProjectFields _projectFieldsClass;
     private ProjectFieldsJsonData _projectFieldsJsonData;
     private ProjectHelper _projectHelper;
@@ -32,10 +31,8 @@ namespace spud_e2e.Steps.ProjectsSteps
     private string _originalProjectName;
     private string _updatedProjectName;    
 
-    public ProjectsFeatureSteps(EditProjectPopUpPage editProjectPopUpPage, ProjectFields projectFields, ProjectHelper projectHelper,
-                                ProjectsPage projectsPage, ScenarioContext scenarioContext, Spinners spinner, WebDriverManager webDriverManager)
-    {      
-      _editProjectPopUpPage = editProjectPopUpPage;      
+    public ProjectsFeatureSteps(ProjectFields projectFields, ProjectHelper projectHelper, ProjectsPage projectsPage, ScenarioContext scenarioContext, Spinners spinner, WebDriverManager webDriverManager)
+    {       
       _projectFieldsClass = projectFields;
       _projectHelper = projectHelper;
       _projectsPage = projectsPage;
@@ -57,14 +54,14 @@ namespace spud_e2e.Steps.ProjectsSteps
       ProjectSetup(_projectFieldsClass);
       _projectsPage.DoubleClickOnProjectName(_originalProjectName);
       _projectsPage.ClickEditIcon();
-      _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
+      _projectsPage.WaitUntilInviteEmailIsVisible();
     }
 
     [Then(@"the project is created")]
     public void ThenTheProjectIsCreated()
     {
       AssertHelper();
-      _editProjectPopUpPage.ClickCancelButton();
+      _projectsPage.ClickCancelButton();
       DeleteAllProjects();
     }
 
@@ -76,15 +73,15 @@ namespace spud_e2e.Steps.ProjectsSteps
       _projectHelper.EditProject(_originalProjectName, _updatedProjectName, _projectFieldsClass);
       _projectsPage.DoubleClickOnProjectName(_updatedProjectName);
       _projectsPage.ClickEditIcon();
-      _editProjectPopUpPage.WaitUntilInviteEmailIsVisible();
-      _editProjectPopUpPage.WaitUntilInternalProjectIdIsVisible();
+      _projectsPage.WaitUntilInviteEmailIsVisible();
+      _projectsPage.WaitUntilInternalProjectIdIsVisible();
     }
 
     [Then(@"the project is updated")]
     public void ThenTheProjectIsUpdated()
     {
       AssertHelper();
-      _editProjectPopUpPage.ClickCancelButton();
+      _projectsPage.ClickCancelButton();
       DeleteAllProjects();
     }
 
@@ -160,13 +157,13 @@ namespace spud_e2e.Steps.ProjectsSteps
 
     private void AssertHelper()
     {
-      Assert.Equal(_projectFieldsJsonData.ProjectName, _editProjectPopUpPage.ReturnName(_projectFieldsJsonData.Attribute));
-      Assert.Equal(_projectFieldsJsonData.InternalProjectId, _editProjectPopUpPage.ReturnInternalProjectId(_projectFieldsJsonData.Attribute));
-      Assert.Equal(_projectFieldsJsonData.Description, _editProjectPopUpPage.ReturnDescription(_projectFieldsJsonData.Attribute));
-      Assert.Equal(_projectFieldsJsonData.StartDate, _editProjectPopUpPage.ReturnStartDate(_projectFieldsJsonData.Attribute));
-      Assert.Equal(_projectFieldsJsonData.EndDate, _editProjectPopUpPage.ReturnEndDate(_projectFieldsJsonData.Attribute));
-      Assert.Equal(_projectFieldsJsonData.InviteEmail, _editProjectPopUpPage.ReturnInviteEmail());
-      Assert.Equal(_projectFieldsJsonData.NumberOfInviteEmails, _editProjectPopUpPage.ReturnCountOfEmailAddress());            
+      Assert.Equal(_projectFieldsJsonData.ProjectName, _projectsPage.ReturnName(_projectFieldsJsonData.Attribute));
+      Assert.Equal(_projectFieldsJsonData.InternalProjectId, _projectsPage.ReturnInternalProjectId(_projectFieldsJsonData.Attribute));
+      Assert.Equal(_projectFieldsJsonData.Description, _projectsPage.ReturnDescription(_projectFieldsJsonData.Attribute));
+      Assert.Equal(_projectFieldsJsonData.StartDate, _projectsPage.ReturnStartDate(_projectFieldsJsonData.Attribute));
+      Assert.Equal(_projectFieldsJsonData.EndDate, _projectsPage.ReturnEndDate(_projectFieldsJsonData.Attribute));
+      Assert.Equal(_projectFieldsJsonData.InviteEmail, _projectsPage.ReturnInviteEmail());
+      Assert.Equal(_projectFieldsJsonData.NumberOfInviteEmails, _projectsPage.ReturnCountOfEmailAddress());            
     }
 
     private void AssertHelperForStateData()

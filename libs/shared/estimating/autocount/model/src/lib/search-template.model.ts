@@ -10,4 +10,5 @@ export interface SearchTemplate {
   points?: { x: number; y: number }[];
   name: string;
   styleId?: string;
+  delta: number;
 }

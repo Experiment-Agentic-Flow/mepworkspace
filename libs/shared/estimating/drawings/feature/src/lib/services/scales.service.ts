@@ -33,13 +33,12 @@ export class ScalesService implements OnDestroy {
     this.allNewScales$ = combineLatest([
       this.scalesFacade.scales$,
       this.estimatesFacade.selectedEstimateMeasurementSystem$,
-      this.stateService.isometricScale$,
       this.stateService.isMetric$,
       this.stateService.userId$,
       this.drawingsFacade.allCalibratedDrawingScales$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([scales, measurementSystem, isometricScale, isMetric, userId, calibratedScales]) => {
+      map(([scales, measurementSystem, isMetric, userId, calibratedScales]) => {
         scales = scales.filter((scale) => scale.drawingUoM?.isMetric === isMetric);
         calibratedScales = calibratedScales.filter((scale) => scale.drawingUoM?.isMetric === isMetric);
         this.lookupScaleSorting(userId);
@@ -85,12 +84,10 @@ export class ScalesService implements OnDestroy {
           }
         });
 
-        if (isometricScale) {
-          if (isMetric) {
-            sortedScales.push(this.isometricScaleService.getIsoMetricScale());
-          } else {
-            sortedScales.push(this.isometricScaleService.getIsoScale());
-          }
+        if (isMetric) {
+          sortedScales.push(this.isometricScaleService.getIsoMetricScale());
+        } else {
+          sortedScales.push(this.isometricScaleService.getIsoScale());
         }
 
         return sortedScales;

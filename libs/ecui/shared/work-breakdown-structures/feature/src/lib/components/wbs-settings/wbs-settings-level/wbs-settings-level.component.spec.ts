@@ -134,18 +134,18 @@ describe('WbsSettingsLevelComponent', () => {
     component.hierarchyLevel.id = '1';
     component.hierarchyLevel.nameLogic.setInitialValue('');
     let event= null;
-    component.hierarchyLevelFocusOut();
+    component.hierarchyLevelNameChanged();
 
     const spy = spyOn(component.saveHierarchy, 'emit').and.callThrough();
     component.textInput.input.nativeElement= { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
     event= {} as FocusEvent;
-    component.hierarchyLevelFocusOut();
+    component.hierarchyLevelNameChanged();
     expect(spy).toHaveBeenCalled();
 
     component.hierarchyLevel = new HierarchyLevel();
     component.hierarchyLevel.id = '2';
     component.hierarchyLevel.nameLogic.setInitialValue('Level 2');
-    component.hierarchyLevelFocusOut();
+    component.hierarchyLevelNameChanged();
     expect(spy).toHaveBeenCalled();
 
     component.hierarchyLevel = new HierarchyLevel();
@@ -157,7 +157,7 @@ describe('WbsSettingsLevelComponent', () => {
     const nativeElement="new";
     component.textInput.input=new ElementRef(nativeElement);
     component.textInput.input.nativeElement= { style: { width: '50%', minWidth: '30px' }, focus: () => { } };
-    component.hierarchyLevelFocusOut();
+    component.hierarchyLevelNameChanged();
     expect(spy).toHaveBeenCalled();
 
   });

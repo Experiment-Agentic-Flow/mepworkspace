@@ -15,12 +15,9 @@ import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 })
 export class BomComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
-  private previousRoute: string;
-  private routeWithBreadCrumbs = "/bomlist";
 
   breadCrumbs$: Observable<Breadcrumb[]>;
   selectedBom$: Observable<BomModel>;
-  displayBreadCrumbs: boolean;
 
   constructor(
     private translocoService: TranslocoService,
@@ -28,31 +25,22 @@ export class BomComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private bomBreadcrumbsService: BomBreadcrumbsService,
     private projectsFacade: SxuiProjectsFacade,
-  ) {
-    this.previousRoute = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
-    this.breadCrumbs$ = this.bomBreadcrumbsService.breadcrumbs$;
-  }
+  ) { }
 
   ngOnInit() {
-    this.setupVisibilityOfBreadCrumbs();
+    this.setupBreadCrumbs();
     this.selectedBom$ = this.projectsFacade.bom$;
   }
 
   onCreateOrdersSuccess(orderIds: string[]) {
-    if(this.displayBreadCrumbs) {
-      this.breadCrumbs$.pipe(take(1)).subscribe((breadCrumbs) => {
-        this.router.navigate(['/orders'], {
-          queryParams: { orderIds: orderIds },
-          state: {
-            breadCrumbs: [...breadCrumbs],
-          },
-        });
-      });
-    } else {
+    this.breadCrumbs$.pipe(take(1)).subscribe((breadCrumbs) => {
       this.router.navigate(['/orders'], {
-        queryParams: { orderIds: orderIds }
+        queryParams: { orderIds: orderIds },
+        state: {
+          breadCrumbs: [...breadCrumbs],
+        },
       });
-    }
+    });
   }
 
   onCreateOrdersFailure() {
@@ -67,20 +55,21 @@ export class BomComponent implements OnInit, OnDestroy {
     //this.projectsFacade.bomUnloaded();
   }
 
-  private setupVisibilityOfBreadCrumbs() {
-    if(this.previousRoute) {
-      let previousRoute = { route: this.previousRoute };
-      sessionStorage.setItem('previousRoute', JSON.stringify(previousRoute));
-    }
-
+  private setupBreadCrumbs() {
     let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
 
-    if(this.routeWithBreadCrumbs === previousRoute.route) {
-      this.displayBreadCrumbs = true;
-    } else {
-      this.displayBreadCrumbs = false;
-    }
+    switch(previousRoute.route) {
+      case '/orders/myorders':
+        this.breadCrumbs$ = this.bomBreadcrumbsService.myOrdersBreadCrumbs$;
+        break;
 
-    sessionStorage.setItem('displayBreadCrumbs', JSON.stringify(this.displayBreadCrumbs));
+      case '/orders/orderlist':
+        this.breadCrumbs$ = this.bomBreadcrumbsService.orderListBreadCrumbs$;
+        break;
+
+      default:
+        this.breadCrumbs$ = this.bomBreadcrumbsService.projectBreadCrumbs$;
+        break;
+    }
   }
 }

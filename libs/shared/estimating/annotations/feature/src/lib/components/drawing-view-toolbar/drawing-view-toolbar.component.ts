@@ -47,16 +47,6 @@ export class DrawingViewToolbarComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    if (this.detachedMode) {
-      this.stateService.enableDetachedWindowSelect$
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe((enableDetachedWindowSelectMode) => {
-          if (!enableDetachedWindowSelectMode) {
-            this.navigationTools = this.navigationTools.filter((el) => el.id !== 'canvasToolSelect');
-          }
-        });
-    }
-
     if (this.isInDrawingCompareMode) {
       const tools = ['canvasToolPan', 'canvasToolZoomIn', 'canvasToolZoomOut'];
       this.navigationTools = this.navigationTools.filter((el) => tools.includes(el?.id));

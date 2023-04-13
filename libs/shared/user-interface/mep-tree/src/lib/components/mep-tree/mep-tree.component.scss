@@ -2,11 +2,11 @@
 
 .mep-tree-container {
   height: 100%;
-  background-color: #F3F3F7;
+  background-color: $col_gray_half;
 }
 
 :host ::ng-deep .mep-tree-container .tree-toolbar>dx-toolbar {
-  background-color: #F3F3F7;
+  background-color: $col_gray_half;
   border-bottom: 1px solid $col_neutral_gray_3;
 }
 

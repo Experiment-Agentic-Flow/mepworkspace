@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { ModifiedByCellTemplateComponent } from './grid-templates/modified-by-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +13,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.name'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '20%',
+    width: '50%',
   });
 
   startDate = createColumnOptions({
@@ -55,12 +54,11 @@ export class ProjectsGridColumnDefinition {
     visible: false,
   });
 
-  //Havent decided if column should be in the grid yet
-  modifiedOn = createColumnOptions({
-    dataField: 'modifiedOn',
+  modificationDate = createColumnOptions({
+    dataField: 'modificationDate',
     dataType: 'date',
     format: this.translocoService.translate('projects.dateDisplayFormat'),
-    caption: this.translocoService.translate('projects.modifiedOn'),
+    caption: this.translocoService.translate('projects.modificationDate'),
     cssClass: 'read-only-cell',
     minWidth: 100,
     width: '20%',
@@ -71,11 +69,9 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.modifiedBy'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '20%',
-    customCellTemplate: {
-      templateName: 'modifiedByTemplate',
-      component: ModifiedByCellTemplateComponent,
-    },
+    width: '30%',
+    calculateCellValue: (rowData) =>
+      [rowData.modifiedBy.firstName , rowData.modifiedBy.lastName ].join(' ').trim()
   });
 
   projectOwnership = createColumnOptions({
@@ -83,7 +79,7 @@ export class ProjectsGridColumnDefinition {
     caption: this.translocoService.translate('projects.projectOwnership'),
     cssClass: 'read-only-cell',
     minWidth: 100,
-    width: '20%',
+    width: '30%',
     calculateCellValue: (rowData) =>
       [rowData.license.accounts[0].name, rowData.license.accounts[0].source].join(' | ').trim(),
   });

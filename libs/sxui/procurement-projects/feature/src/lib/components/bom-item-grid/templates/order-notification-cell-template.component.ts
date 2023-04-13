@@ -33,7 +33,7 @@ export class OrderNotificationCellTemplateComponent extends BaseCellTemplateComp
   navigateToOrders(bomLine: BomLineModel) {
     const orderIds = bomLine.orders.map((orderedDetail) => orderedDetail.orderId);
 
-    this.bomBreadcrumbsService.breadcrumbs$.pipe(take(1)).subscribe((breadCrumbs) => {
+    this.bomBreadcrumbsService.projectBreadCrumbs$.pipe(take(1)).subscribe((breadCrumbs) => {
       this.router.navigate(['/orders'], {
         queryParams: { orderIds: orderIds },
         state: {

@@ -109,7 +109,7 @@ describe('BomGridColumnDefinition', () => {
           dataField: 'supplierPrice',
           name: 'supplierPrice',
           alignment: 'right',
-          allowEditing: true,
+          allowEditing: false,
           editorOptions: { format: '#0.00', step: 0, showClearButton: true },
           validationRules: [
             createRangeRule({
