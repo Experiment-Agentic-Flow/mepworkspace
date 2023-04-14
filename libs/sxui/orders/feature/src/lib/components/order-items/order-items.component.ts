@@ -47,6 +47,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   @Output() synOrderButtonClicked = new EventEmitter<boolean>();
   @Output() editingChanged = new EventEmitter<boolean>();
   @Output() orderLineChanged = new EventEmitter<string>();
+  @Output() clearOrderChanges = new EventEmitter();
 
   private mepGrid: MEPGridComponent;
   private unsubscribe$ = new Subject();
@@ -425,6 +426,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private deleteOrderItem(orderLineId: string, numberOfItems: number) {
+
+    if(numberOfItems === 1) {
+      this.clearOrderChanges.emit();
+    }
+
     this.ordersFacade.deleteOrderLine(orderLineId);
 
     this.ordersFacade.isDeleteOrderLineSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
