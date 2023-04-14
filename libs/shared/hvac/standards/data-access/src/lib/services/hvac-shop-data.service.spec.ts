@@ -157,6 +157,22 @@ describe('HvacShopDataService', () => {
     }));
   });
 
+  // this really can't be tested without a backend
+  describe('deleteStandard', () => {
+    it('should delete a standard', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      // mock the results so that we can test what we get back
+      const standardId = 'Aluminum SMACNA';
+      const emissions = [];
+      service.deleteStandard(standardId).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0]).toEqual(standardId);
+    }));
+  });
+
   describe('getAllMetals', () => {
     it('should get all metals', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
