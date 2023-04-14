@@ -297,6 +297,18 @@ export class HvacShopDataService {
     );
   }
 
+  deleteStandard(standardId: string): Observable<string> {
+    //return this.httpClient.delete<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`);
+
+    return of(standardId).pipe(
+      delay(1500),
+      concatMap( standard => {
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Standard deleted:', standard); // TODO remove logging
+        return of(standard);
+      })
+    );
+  }
+
   getGauges(metalId: string): Observable<Gauge[]> {
     console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'getGauges start'); // TODO remove logging
     //return this.httpClient.get<Gauge[]>(`${this.config.hvacShopDataURI}/gauges/${metalId}`);
