@@ -49,6 +49,7 @@ import { JobConfigurationReworkComponent } from './components/job-configuration-
 import { JobsPreviewGridComponent } from './components/jobs-preview-grid/jobs-preview-grid.component';
 import { AttributeValueMappingComponent } from './components/attribute-value-mapping/attribute-value-mapping.component';
 import { CoreValueMappingComponent } from './components/core-value-mapping/core-value-mapping.component';
+import { PriceValueMappingComponent } from './components/price-value-mapping/price-value-mapping.component';
 import { SpecificationValueMappingComponent } from './components/specification-value-mapping/specification-value-mapping.component';
 import { PropertyValueMappingComponent } from './components/property-value-mapping/property-value-mapping.component';
 import { AddNewHeaderMapComponent } from './components/add-new-header-map/add-new-header-map.component';
@@ -94,7 +95,12 @@ export const jobManagementFeatureRoutes: Route[] = [
   {
     path: 'specificationValueMapping',
     component: SpecificationValueMappingComponent
-  }
+  },
+  {
+    path: 'priceValueMapping',
+    component: PriceValueMappingComponent,
+    canDeactivate: [CanDeactivateGuard]
+  },
 ];
 
 @NgModule({
@@ -149,6 +155,7 @@ export const jobManagementFeatureRoutes: Route[] = [
     JobConfigurationReworkComponent,
     AttributeValueMappingComponent,
     CoreValueMappingComponent,
+    PriceValueMappingComponent,
     SpecificationValueMappingComponent,
     PropertyValueMappingComponent,
     AddNewHeaderMapComponent,
