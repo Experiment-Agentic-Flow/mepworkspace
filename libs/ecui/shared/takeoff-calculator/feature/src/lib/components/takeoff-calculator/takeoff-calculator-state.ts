@@ -4,6 +4,7 @@ import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { TwineException } from "@hcworkspace/ecui/utils-common";
 import { FormulaEngineManager } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager";
 import { TakeoffCalculatorStatus } from "./takeoff-calculator.component";
+import { Subject } from "rxjs";
 
 export class TakeoffCalculatorState {
 
@@ -30,6 +31,8 @@ export class TakeoffCalculatorState {
     private _primaryWarningMessage: string;
     // TODO: Commented out since I don't see its actual use
     //private _memberWarningMessages: {id: string; label: string, message: string}[];
+    public formulaCalculationCompleteSubject = new Subject<{formulaId: string; }>();
+    public formulaCalculationComplete$ = this.formulaCalculationCompleteSubject.asObservable();
 
     constructor(public translation: TranslocoService, public formulaEngineManager: FormulaEngineManager, public canConvertUnits: (unit1: string, unit2: string) => boolean) {
       this.memberResults = [];
@@ -211,6 +214,7 @@ export class TakeoffCalculatorState {
                 if (results && results.length) {
                     let result = results[0];
                     this.result = new FormulaResult(formulas[0].id, formulas[0].name, result?.resultVariableValue?.value ?? 0,  /* result?.resultVariableValue?.unit ?? "" */ (result?.resultVariableValue?.unit && result?.resultVariableValue?.unit === "") ? result?.resultVariableValue?.unit : formulas[0].unit); // TODO fix: Formula service returning null for resultVariableValue unit
+
                     if (result?.errors?.length)
                         this._primaryErrorMessage = result.errors.map(e => e.message).join("\r\n\r\n");
 
@@ -230,7 +234,9 @@ export class TakeoffCalculatorState {
                         memberResult.unit = result?.resultVariableValue?.unit ?? "";
                     }
 
-                //this.errorMessage = errorMessage;
+                    this.formulaCalculationCompleteSubject.next({formulaId: formulas[0].id});
+
+                    //this.errorMessage = errorMessage;
                 }
             },
             error => {
@@ -249,7 +255,8 @@ export class TakeoffCalculatorState {
             if ( ! formula.formulaDefinition) {
                 const result = this.formulaEngineManager.emptyFormulaEvaluateResult(formula);
                 this.result = new FormulaResult(formula.id, formula.name, result.resultVariableValue.value ?? 0, result.resultVariableValue.unit ?? "");
-            } else {
+                this.formulaCalculationCompleteSubject.next({formulaId: formula.id});
+              } else {
                 values.forEach(valueSrc => {
                     const valueDst = this.values.firstOrDefault(v => v.name === valueSrc.name);
                     if (valueDst)
@@ -267,6 +274,7 @@ export class TakeoffCalculatorState {
                             this._primaryErrorMessage = result.errors.map(e => e.message).join("\r\n\r\n");
 
                         this.result = new FormulaResult(formula.id, formula.name, result.resultVariableValue?.value ?? 0, result.resultVariableValue?.unit ?? /* "" */ formula.unit); // TODO fix: Formula service returning null for resultVariableValue unit
+                        this.formulaCalculationCompleteSubject.next({formulaId: formula.id});
                     }
                 },
                 error => {

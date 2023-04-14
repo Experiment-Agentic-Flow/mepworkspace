@@ -25,7 +25,7 @@ import {
 import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
-import { forkJoin, Observable, of, Subject } from 'rxjs';
+import { forkJoin, Observable, of, Subject, Subscription } from 'rxjs';
 import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitRepository, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { StateService } from '../../application-services/state.service';
@@ -59,6 +59,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   //annotationCount: { counted: number; totalCount: number };
   //variableKey = 'variable';
   //unlinkKey = 'unlink';
+
+  public formulaId = "";
 
 
   // This appears to be the last linked variable, not sure why we keep track of this
@@ -369,7 +371,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   private translationLanguageChanged: TranslationLanguageChanged;
   private unsubscribe = new Subject();
-  
+  private formulaCalculationCompleteSubscription: Subscription;
+
   // not sure why we need this, but it probably should be translated
   public missingUnitPlaceholderText = " ";
   selectedAnnotationGroup: AnnotationGroup;
@@ -424,6 +427,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.takeoffCalculatorState = new TakeoffCalculatorState(translation, this.formulaEngineManager, (unit1, unit2) =>
       this.canConvertUnits(unit1, unit2)
     );
+
+    this.formulaCalculationCompleteSubscription = this.takeoffCalculatorState.formulaCalculationComplete$.subscribe((change) => {
+      if (this.formulaId === change.formulaId)
+        this.setResultValue(this.takeoffCalculatorState.result);      
+    });
+
 
     this.languageChanged();
   }
@@ -678,6 +687,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
+    if (this.formulaCalculationCompleteSubscription)
+      this.formulaCalculationCompleteSubscription.unsubscribe();
   }
 
   updateShowLinkButtons() {
@@ -1008,6 +1019,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
             }
 
             if (formula) {
+              this.formulaId = formula.id;
               this.takeoffCalculatorState.autoFormulaLoaded = formula.formulaMetaData?.isAutoFormula ?? false;
               this.takeoffCalculatorState.formulaLoaded(formula);
               if (formula.variables)
@@ -1138,7 +1150,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     );
 
     //set result
-    this.setResultValue(this.takeoffCalculatorState.result);
+    //this.setResultValue(this.takeoffCalculatorState.result);
     //Vasi: this.isTakeoffCalcValueChanged = false;
   }
 
