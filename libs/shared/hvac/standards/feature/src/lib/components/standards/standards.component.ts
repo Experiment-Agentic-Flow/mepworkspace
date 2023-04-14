@@ -162,7 +162,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         // Same item selected, nothing to do
         return;
       }
-      this.mepTree.treeView.instance.expandItem(event.node.key);
+      this.mepTree.treeView.instance.expandItem(event.itemData.standardId);
       this.selectedStandardItem = event.itemData;
       this.hvacStandardsFacade.setSelectedStandard(this.selectedStandardItem.standardId);
       this.isEditDisabled$.next(false);

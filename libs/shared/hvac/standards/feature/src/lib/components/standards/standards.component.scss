@@ -127,8 +127,9 @@
     }
   }
 
-  & .dx-treeview-node-is-leaf {
+  & .dx-treeview-node-container .dx-treeview-node-container .dx-treeview-node-is-leaf {
     height: 32px;
+
     & .dx-item.dx-treeview-item {
       position: relative;
       top: -36px;
