@@ -28,7 +28,7 @@
               [ngClass]="getStatusClass(assignPopupData.status)"
             >
               <ng-option id="selectedPointOfContactStatus" *ngFor="let status of statusList | keyvalue" [value]="status.value">
-               <span [attr.data-test-field]="status.key">{{status.value}}</span></ng-option>
+               <span attr.data-test-field="pointOfContactStatusDropdownValue">{{status.value}}</span></ng-option>
             </ng-select>
           </div>
         </div>
@@ -67,7 +67,7 @@
                   <div class="user-item fx-layout-row">
                     <img [src]="user.imageSrc" />
                     <div class="user-name">
-                     <span attr.data-test-field="selectedPointOfContactUser{{user.id}}">{{ user.userName }}</span>
+                     <span attr.data-test-field="pointOfContactUserDropdownValue">{{ user.userName }}</span>
                     </div>
                   </div>
                 </div>
