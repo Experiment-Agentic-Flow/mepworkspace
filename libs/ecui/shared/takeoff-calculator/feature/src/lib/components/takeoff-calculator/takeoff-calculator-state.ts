@@ -51,10 +51,10 @@ export class TakeoffCalculatorState {
     static getErrorMessageFromHttpErrorRespose(translation: TranslocoService, error: HttpErrorResponse): string {
       if (error.status && typeof error.status === "number") {
         const keyMessage = "httpStatus.message.errorFormulaService";
-        const keyCode = "httpStatus.code." + error.status;
+        const keyCode = "httpStatus.code." + error.status.toString();
         const errorMessage = translation.translate(keyMessage);
         const errorCode = translation.translate(keyCode);
-
+        
         return errorMessage + ": " + errorCode;
       }
 
