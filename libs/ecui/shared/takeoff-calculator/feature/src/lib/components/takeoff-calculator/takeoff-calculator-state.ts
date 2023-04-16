@@ -48,7 +48,7 @@ export class TakeoffCalculatorState {
     }
 
     // TODO: would be nice to generalize this for all services
-    static getErrorMessageFromHttpErrorRespose(translation: TranslocoService, error: HttpErrorResponse): string {
+    static getErrorMessageFromHttpErrorResponse(translation: TranslocoService, error: HttpErrorResponse): string {
       if (error.status && typeof error.status === "number") {
         const keyMessage = "httpStatus.message.errorFormulaService";
         const keyCode = "httpStatus.code." + error.status.toString();
@@ -257,7 +257,7 @@ export class TakeoffCalculatorState {
             error => {
                 this.status = TakeoffCalculatorStatus.None;
                 if (error && error.name === "HttpErrorResponse" && typeof(error.status) === "number")
-                    this._primaryErrorMessage = TakeoffCalculatorState.getErrorMessageFromHttpErrorRespose(this.translation, error);
+                    this._primaryErrorMessage = TakeoffCalculatorState.getErrorMessageFromHttpErrorResponse(this.translation, error);
                 else
                     this._primaryErrorMessage = JSON.stringify(error);
             });
@@ -298,7 +298,7 @@ export class TakeoffCalculatorState {
                 error => {
                     this.status = TakeoffCalculatorStatus.None;
                     if (error && error.name === "HttpErrorResponse" && typeof(error.status) === "number")
-                        this._primaryErrorMessage = TakeoffCalculatorState.getErrorMessageFromHttpErrorRespose(this.translation, error);
+                        this._primaryErrorMessage = TakeoffCalculatorState.getErrorMessageFromHttpErrorResponse(this.translation, error);
                     else
                         this._primaryErrorMessage = JSON.stringify(error);
                 });

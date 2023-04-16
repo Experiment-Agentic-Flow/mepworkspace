@@ -53,15 +53,16 @@ class MockFormulaEngineManager {
 }
 
 describe('TakeoffCalculatorState coverage', () => {
-    const mockTrans = <any>{ translate: () => 'aaa [[0]] bbb [[1]] ccc' };
+  const mockTrans = <any>{ translate: () => 'aaa [[0]] bbb [[1]] ccc' };
+  const mockTrans = <any>{ translate: () => 'aaa [[0]] bbb [[1]] ccc' };
 
-    it('getErrorMessageFromHttpErrorRespose', () => {
+    it('getErrorMessageFromHttpErrorResponse', () => {
       let error = { status: 401, message: "service error message"} as HttpErrorResponse;
-      let result = TakeoffCalculatorState.getErrorMessageFromHttpErrorRespose(mockTrans, error);
+      let result = TakeoffCalculatorState.getErrorMessageFromHttpErrorResponse(mockTrans, error);
       expect(result.includes(error.message)).toBeFalse();
 
       error = { status: undefined, message: "error message"} as HttpErrorResponse;
-      result = TakeoffCalculatorState.getErrorMessageFromHttpErrorRespose(mockTrans, error);
+      result = TakeoffCalculatorState.getErrorMessageFromHttpErrorResponse(mockTrans, error);
       expect(result.includes(error.message)).toBeTrue();
     });
 
