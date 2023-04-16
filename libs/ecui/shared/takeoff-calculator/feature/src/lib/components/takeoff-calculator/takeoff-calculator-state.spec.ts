@@ -7,6 +7,7 @@ import {
     EvaluatedFormulaResult,
     FormulaEngineErrorReturn
 } from '@hcworkspace/ecui/shared/formula-engine/data-access';
+import { HttpErrorResponse } from "@angular/common/http";
 
 enum MockEngineModes { noResult, FirstIsUndef, FirstHasError, Ok, ThrowEx }
 
@@ -53,6 +54,16 @@ class MockFormulaEngineManager {
 
 describe('TakeoffCalculatorState coverage', () => {
     const mockTrans = <any>{ translate: () => 'aaa [[0]] bbb [[1]] ccc' };
+
+    it('getErrorMessageFromHttpErrorRespose', () => {
+      let error = { status: 401, message: "service error message"} as HttpErrorResponse;
+      let result = TakeoffCalculatorState.getErrorMessageFromHttpErrorRespose(mockTrans, error);
+      expect(result.includes(error.message)).toBeFalse();
+
+      error = { status: undefined, message: "error message"} as HttpErrorResponse;
+      result = TakeoffCalculatorState.getErrorMessageFromHttpErrorRespose(mockTrans, error);
+      expect(result.includes(error.message)).toBeTrue();
+    });
 
     it('calculateQuantityResultMultiple', () => {
         const engine = new MockFormulaEngineManager();
