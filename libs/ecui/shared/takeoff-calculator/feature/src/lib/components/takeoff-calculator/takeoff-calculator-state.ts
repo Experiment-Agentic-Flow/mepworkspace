@@ -5,6 +5,7 @@ import { TwineException } from "@hcworkspace/ecui/utils-common";
 import { FormulaEngineManager } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager";
 import { TakeoffCalculatorStatus } from "./takeoff-calculator.component";
 import { Subject } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
 
 export class TakeoffCalculatorState {
 
@@ -44,6 +45,20 @@ export class TakeoffCalculatorState {
       this._primaryWarningMessage = "";
       this._memberErrorMessages = [];
       //this._memberWarningMessages = [];
+    }
+
+    // TODO: would be nice to generalize this for all services
+    static getErrorMessageFromHttpErrorRespose(translation: TranslocoService, error: HttpErrorResponse): string {
+      if (error.status && typeof error.status === "number") {
+        const keyMessage = "httpStatus.message.errorFormulaService";
+        const keyCode = "httpStatus.code." + error.status;
+        const errorMessage = translation.translate(keyMessage);
+        const errorCode = translation.translate(keyCode);
+
+        return errorMessage + ": " + errorCode;
+      }
+
+    return error.message;
     }
 
     clear() {
@@ -241,8 +256,10 @@ export class TakeoffCalculatorState {
             },
             error => {
                 this.status = TakeoffCalculatorStatus.None;
-                this._primaryErrorMessage = JSON.stringify(error);
-
+                if (error && error.name === "HttpErrorResponse" && typeof(error.status) === "number")
+                    this._primaryErrorMessage = TakeoffCalculatorState.getErrorMessageFromHttpErrorRespose(this.translation, error);
+                else
+                    this._primaryErrorMessage = JSON.stringify(error);
             });
         } catch (error) {
             TwineException.logException(error);
@@ -251,6 +268,7 @@ export class TakeoffCalculatorState {
     }
 
     calculateQuantityResultSingle(formula: Formula, values: VariableValue[], getUnitByKey: (unit: string) => UnitWithCode) {
+
         try {
             if ( ! formula.formulaDefinition) {
                 const result = this.formulaEngineManager.emptyFormulaEvaluateResult(formula);
@@ -279,7 +297,10 @@ export class TakeoffCalculatorState {
                 },
                 error => {
                     this.status = TakeoffCalculatorStatus.None;
-                    this._primaryErrorMessage = JSON.stringify(error);
+                    if (error && error.name === "HttpErrorResponse" && typeof(error.status) === "number")
+                        this._primaryErrorMessage = TakeoffCalculatorState.getErrorMessageFromHttpErrorRespose(this.translation, error);
+                    else
+                        this._primaryErrorMessage = JSON.stringify(error);
                 });
             }
         } catch (error) {
