@@ -755,8 +755,12 @@ describe(LabEqRateTableComponent.name, () => {
     component.addBaseRateColumn();
     component.baseRateColumnRows[0].name = 'name';
     component.baseRateColumnRows[0].nameLogic.errorCode = 'nameAlreadyExists2';
+    const updateColumnsSpy = spyOn(component, 'updateColumns');
+    const viewStateUpdateColumnsSpy = spyOn(component.viewState, 'updateColumns');
     component.changeBaseRateColumnName(component.baseRateColumnRows[0],'name');
     expect(component.baseRateColumnRows[0].nameLogic.errorCode).toBe('');
+    expect(updateColumnsSpy).toHaveBeenCalled();
+    expect(viewStateUpdateColumnsSpy).toHaveBeenCalled();
 
   });
   it("should check for case sensitive in baserate", () => {
