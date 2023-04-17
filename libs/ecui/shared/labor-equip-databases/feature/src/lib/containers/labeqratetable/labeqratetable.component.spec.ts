@@ -491,10 +491,13 @@ describe(LabEqRateTableComponent.name, () => {
     component.userRateColumnRows[0].nameLogic.value = "hello";
     component.userRateColumnRows[0].nameLogic.errorCode = "nameAlreadyExists2";
     component.updateUserRateColumnRow({row: component.userRateColumnRows[0], fieldName: 'name'});
+    const viewStateUpdateColumnsSpy = spyOn(component.viewState, 'updateColumns');
     component.changeUserRateColumnName(component.userRateColumnRows[0], 'name');
     expect(component.userRateColumnRows[0].name).toBe("hello");
     expect(component.userRateColumnRows[0].isExpanded).toBe(false);
     expect(component.userRateColumnRows[0].nameLogic.errorCode).toBe('');
+    expect(viewStateUpdateColumnsSpy).toHaveBeenCalled()
+
 
     // let ur = new UserRateColumn();
     // ur.id = '123';

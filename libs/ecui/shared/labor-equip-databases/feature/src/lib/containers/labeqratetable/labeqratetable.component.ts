@@ -2033,11 +2033,23 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
      if(duplicateNames.length === 0) rows.forEach((x)=>{
      if(x.nameLogic.errorCode === "nameAlreadyExists2")
      x.nameLogic.errorCode = '';
+     if(this.labEqRateTable.baseRateColumns) {
      const index = this.baseRateColumnRows.indexOf(x);
      let ciNewName = this.createBaseRateColumnInfo(index, x.name);
      this.updateColumns(ciNewName);
      ciNewName = this.createTotalRateColumnInfo(index, x.name);
-     this.updateColumns(ciNewName);})
+     this.updateColumns(ciNewName);
+     }
+     if(this.labEqRateTable.userRateColumns) {
+      const index = this.userRateColumnRows.indexOf(x);
+      let ciNewName = this.createUserRateColumnInfo(index);
+      let match = this.viewState.columns.firstOrDefault((ci) => ci.fieldName == ciNewName.fieldName);
+       if (match) {
+         match.fieldDisplayName = x.name;
+         match.label = match.fieldDisplayName;
+       }
+     }
+    })
     this.uniqueNames = [];
     rows.filter(o => {
       if(this.uniqueNames.find(i => i.name.toLowerCase() === o.name.toLowerCase())) {
@@ -2143,7 +2155,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     } else {
       if (userRateColumnRow.name !== newName) {
         userRateColumnRow.name = newName;
-      } else { return; }
+      } else { 
 
       let ciNewName = this.createUserRateColumnInfo(index);
       let match = this.viewState.columns.firstOrDefault((ci) => ci.fieldName == ciNewName.fieldName);
@@ -2155,6 +2167,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.viewState.updateColumns(this.viewState.columns);
 
       this.labEqDbsFacade.updateRateTable(this.labEqRateTable.labEqRateTableDto);
+      return; }
       this.userRateColumnRows.forEach(i=> i.isExpanded = false);
       this.userRateColumnRows[index].isExpanded = true;
     }
