@@ -1,0 +1,85 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#jobsPreviewGrid{
+  max-height: calc(100vh - 194px) !important;
+}
+
+.imported-header-column, .mapped-to-column {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 600;
+  color: $col_trimble_brand_neutral_gray;
+}
+
+:host ::ng-deep #jobsPreviewGrid {
+  .dx-datagrid-text-content {
+    font-family: "Open Sans" !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    line-height: 20px !important;
+    color: $col_gray_14 !important;
+    background-color: #f5f5f5 !important;
+  }
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+    background-color: #f5f5f5 !important;
+  }
+  .dx-datagrid-content .dx-datagrid-table [class*=column] + [class*=column]:last-child {
+    display: none;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
+    border: 1px solid #ddd !important;
+  }
+
+  .dx-datagrid div.dx-datagrid-headers {
+    border: 1px solid #ddd !important;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+    border-right: 1px solid #ddd !important;
+  }
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td :nth-child(1){
+    border-right: none !important;
+  }
+}
+
+::ng-deep #jobsPreviewGrid {
+  .dx-datagrid-table .dx-sort-down::before {
+    content: '\f053';
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+  .dx-datagrid-table .dx-sort-up::before {
+    content: '\f054';
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+  .dx-sort-none::before {
+    content: '\f053';
+    font-family: DXIcons, sans-serif;
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+  .dx-sort-none {
+    display: inline-block !important;
+    color: $col_gray_14;
+  }
+
+  .dx-column-indicators {
+    padding: 14px 17px 0px 0px !important;
+    float: right;
+  }
+
+  .dx-datagrid-text-content {
+    float: left;
+  }
+
+  .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    color: $col_trimble_brand_neutral_gray;
+  }
+}

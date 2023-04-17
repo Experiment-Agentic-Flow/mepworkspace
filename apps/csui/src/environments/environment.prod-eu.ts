@@ -3,6 +3,7 @@ import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platfo
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  ampURI: 'https://ecom-prd.trimblepaas.com/account ',
   applicationHome: '',
   applicationId: 'csui',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',

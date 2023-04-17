@@ -29,5 +29,8 @@
     "laborUnit": "Unité de travail",
     "totalLabor": "Total de la main d'œuvre",
     "hrs": "hrs"
+  },
+  "auditTrailAttachments": {
+    "title": "Pièces jointes"
   }
 }

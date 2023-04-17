@@ -27,7 +27,7 @@
       }
 
       #closePanel {
-        padding: 0 5px 0 0;
+        padding: 5px 5px 0 0;
         font-size: 24px;
         border-radius: 10px 10px 0 0;
         background-color: $col_gray_light;
@@ -40,8 +40,9 @@
         margin: 4px 0 0 0;
       }
 
-      .panel-content {
-        height: calc(100% - 42px);
+      > .panel-content {
+        display: flex;
+        flex-direction: column;
       }
 
       .item-to-replace-grid {
@@ -65,11 +66,13 @@
       }
 
       .audittrail-item-replace-panel {
-        height: 100%;
+        flex: 1;
         padding: 12px;
+        overflow: hidden;
 
         .replace-item-search-grid {
-          height: calc(100% - 303px);
+          height: calc(100% - 48px);
+          overflow: hidden;
         }
       }
 

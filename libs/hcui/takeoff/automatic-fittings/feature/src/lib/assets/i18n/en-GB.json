@@ -1,5 +1,10 @@
 {
   "autoFittingsToggle": {
     "automaticFittingsLabel": "Automatically Generate Fittings"
-  }
+  },
+  "automaticFittings": {
+    "bend": "Bend",
+    "degree": "degree"
+  },
+  "failedInsert": "Failed to add to Audit Trail"
 }

@@ -2,7 +2,6 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.LinkedLength.BasicDraw;
-using liveCount_e2e.TestData.LinkedLength.VerticalTakeoff.Elevation;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -14,6 +13,7 @@ using System.IO;
 using System.Collections.Generic;
 using TechTalk.SpecFlow;
 using Xunit;
+using liveCount_e2e.TestData.GeneralDrawData;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
 {
@@ -22,25 +22,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
   {
     //Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
     CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
     CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
     CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
 
-    //Annotation Properties Data - Imperial
-    Imperial imperialCommonTestValues = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[0];
-    Imperial imperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Imperial.json"))[1];
-    ElevationImperial imperial3SegmentElevation = JsonConvert.DeserializeObject<List<ElevationImperial>>(File.ReadAllText(@"TestData/LinkedLength/VerticalTakeoff/Elevation/Imperial.json"))[0];
-    ElevationImperial imperialUpdatedElevation = JsonConvert.DeserializeObject<List<ElevationImperial>>(File.ReadAllText(@"TestData/LinkedLength/VerticalTakeoff/Elevation/Imperial.json"))[1];
-
-    //Annotation Properties Data - Metric
-    Metric metricCommonTestValues = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Metric.json"))[0];
-    Metric metricDefaultLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/LinkedLength/BasicDraw/Metric.json"))[1];
-    ElevationMetric metric3SegmentElevation = JsonConvert.DeserializeObject<List<ElevationMetric>>(File.ReadAllText(@"TestData/LinkedLength/VerticalTakeoff/Elevation/Metric.json"))[0];
-    ElevationMetric metricUpdatedElevation = JsonConvert.DeserializeObject<List<ElevationMetric>>(File.ReadAllText(@"TestData/LinkedLength/VerticalTakeoff/Elevation/Metric.json"))[1];
-
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
@@ -48,34 +33,29 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private HeaderPage _headerPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private SettingsStyleHelper _settingsStyleHelper;
     private UserSettingsHelper _userSettingsHelper;
     private WaitHelper _waitHelper;
 
     public ElevationLinkedLengthFeatureSteps
     (
     CanvasAnnotationHelper canvasAnnotationHelper,
-    CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
     CanvasSetupHelper canvasSetupHelper,
     DebugToolsSidePanelHelper debugToolsSidePanelHelper,
     GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
     HeaderPage headerpage,
     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-    SettingsStyleHelper settingsStyleHelper,
     UserSettingsHelper userSettingsHelper,
     WaitHelper waitHelper
     )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper; 
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _headerPage = headerpage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _settingsStyleHelper = settingsStyleHelper;
       _userSettingsHelper = userSettingsHelper;
       _waitHelper = waitHelper;
     }
@@ -149,61 +129,83 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
       };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
 
+      var expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultElevationData = ElevationLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
+
+      ElevationLinkedLengthData expectedElevationData;
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-          Assert.Equal(imperialDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-          Assert.Equal(imperialCommonTestValues.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(imperialCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-          Assert.Equal(imperialCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-          Assert.Equal(imperial3SegmentElevation.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          Assert.Equal(imperial3SegmentElevation.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-          Assert.Equal(imperial3SegmentElevation.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());;
-          Assert.Equal(imperial3SegmentElevation.elevation, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAdderValueField());
+          expectedElevationData = ElevationLinkedLengthData.GetAnnotationImperialLinkedLength();
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-          Assert.Equal(metricDefaultLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-          Assert.Equal(metricCommonTestValues.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-          Assert.Equal(metricCommonTestValues.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-          Assert.Equal(metricCommonTestValues.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-          Assert.Equal(metric3SegmentElevation.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          Assert.Equal(metric3SegmentElevation.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-          Assert.Equal(metric3SegmentElevation.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments()); ;
-          Assert.Equal(metric3SegmentElevation.elevation, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAdderValueField());
+          expectedElevationData = ElevationLinkedLengthData.GetAnnotationMetriclLinkedLength();
           break;
 
         default:
           Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
+          return;
       }
+
+      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(expectedBasicLinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
+      Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
+      Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
+      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
+      Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
+      Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
+      Assert.Equal(expectedBasicLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+      Assert.Equal(expectedDefaultElevationData.TotalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal(expectedDefaultElevationData.TotalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal(expectedElevationData.TotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal(expectedElevationData.Elevation, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAdderValueField());
+
     }
 
     [Then(@"the estimator validates the linked length with updated elevation via the Annotation Properties Side Panel for '([^']*)'")]
     public void ThenTheEstimatorValidatesTheLinkedLengthWithUpdatedElevationViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
+
+      var expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultElevationData = ElevationLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
+      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
+
+      ElevationLinkedLengthData expectedElevationData;
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
-          Assert.Equal(imperialUpdatedElevation.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          Assert.Equal(imperial3SegmentElevation.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-          Assert.Equal(imperial3SegmentElevation.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments()); ;
+          expectedElevationData = ElevationLinkedLengthData.GetAnnotationImperialLinkedLength();
           break;
 
         case "Metric (centimeters, meters)":
-          Assert.Equal(metricUpdatedElevation.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          Assert.Equal(metric3SegmentElevation.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-          Assert.Equal(metric3SegmentElevation.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments()); ;
+          expectedElevationData = ElevationLinkedLengthData.GetAnnotationMetriclLinkedLength();
           break;
 
         default:
           Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
+          return;
       }
+
+      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
+      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(expectedBasicLinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
+      Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
+      Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
+      Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
+      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
+      Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
+      Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
+      Assert.Equal(expectedBasicLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
+      Assert.Equal(expectedDefaultElevationData.TotalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      Assert.Equal(expectedDefaultElevationData.TotalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
+      Assert.Equal(expectedElevationData.TotalLengthUpdated, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+
     }
-
-
   }
 }

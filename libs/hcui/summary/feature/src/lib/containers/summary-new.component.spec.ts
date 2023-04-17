@@ -1,13 +1,11 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
-import { StateService } from '../application-services/state.service';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { PriceUpdateService } from '../services/price-update.service';
 import { SummaryNewComponent } from './summary-new.component';

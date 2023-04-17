@@ -749,7 +749,7 @@ describe('EstimateLineItemService', () => {
     spyOn(toastService, 'error');
     translocoService.translate = jasmine
       .createSpy('translate')
-      .withArgs('estimateTakeoff.changeNotSavedMessage')
+      .withArgs('estimateTakeoffFeature.changeNotSavedMessage')
       .and.returnValue('changeNotSavedMessage');
 
     const getMockStore = (options: any) => {

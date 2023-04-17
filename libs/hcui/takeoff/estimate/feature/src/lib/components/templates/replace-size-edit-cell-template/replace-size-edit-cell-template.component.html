@@ -4,7 +4,7 @@
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
 >
-  <div class="size-string" id="sizeString" *transloco="let t; read: 'estimateTakeoff.replaceItem'">
+  <div class="size-string" id="sizeString" *transloco="let t; read: 'estimateTakeoffFeature.replaceItem'">
     <div *ngIf="this.showMultipleSizes; else nonMultipleSizes">
       <dx-select-box
         id="sizeSelect"

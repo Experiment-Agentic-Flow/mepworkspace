@@ -125,6 +125,27 @@ namespace MEP.automation.core.Helpers
     }
 
     #endregion
+    public void DragAndDrop(By source, By target, int? indexSource = null, int? indexTarget = null, double maxWaitMs = Times.MINUTE)
+    {
+      IWebElement sourceElement;
+      IWebElement targetElement;
+      if (indexSource.HasValue && indexTarget.HasValue)
+      {
+        sourceElement = _waitHelper.WaitUntilAllElementsArePresent(source, maxWaitMs).ElementAt(indexSource.Value);
+        targetElement = _waitHelper.WaitUntilAllElementsArePresent(target, maxWaitMs).ElementAt(indexTarget.Value);
+
+        _wait.Until(ExpectedConditions.ElementToBeClickable(sourceElement));
+        _wait.Until(ExpectedConditions.ElementToBeClickable(targetElement));
+      }
+      else
+      {
+        sourceElement = _waitHelper.WaitUntilElementIsClickable(source, maxWaitMs);
+        targetElement = _waitHelper.WaitUntilElementIsClickable(target, maxWaitMs);
+      }
+      _actions.Reset();
+      _actions.DragAndDrop(sourceElement, targetElement).Perform();
+      _actions.Release();
+    }
 
     public bool DoesElementExist(By locator, double maxWaitMs = Times.MINUTE)
     {
@@ -259,7 +280,7 @@ namespace MEP.automation.core.Helpers
     {
       try
       {
-        _waitHelper.WaitUntilTextToBePresentInElementValue(locator, text, maxWaitMs);
+        _waitHelper.WaitUntilTextIsPresentInElementLocated(locator, text, maxWaitMs);
         return true;
       }
       catch (Exception)
@@ -280,6 +301,14 @@ namespace MEP.automation.core.Helpers
       {
         return false;
       }
+    }
+
+    public void MoveScrollbar(By locator, int[] coords)
+    {
+      var _scrollbar = _waitHelper.WaitUntilElementIsClickable(locator);
+      _actions.Reset();
+      _actions.MoveToElement(_scrollbar, coords[0], coords[1]).ClickAndHold()
+        .MoveToElement(_scrollbar, coords[2], coords[3]).Release().Perform();
     }
 
     public void MoveToElement(By locator, double maxWaitMs = Times.MINUTE)
@@ -387,13 +416,12 @@ namespace MEP.automation.core.Helpers
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       return elementName.Selected;
-    }        
+    }
 
     //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
     //example: ActionsHelper.ReturnText(_byLinkExistingTakeoffAnnotationButton, index: 1);
-    //example2: ActionsHelper.ReturnText(_byFolderName, index: index);
-    //TODO change WaitUntilElementIsClickable to WaitUntilElementIsVisible
-    public string ReturnText(By locator, double maxWaitMs = Times.MINUTE, int? index = null)
+    //example2: ActionsHelper.ReturnText(_byFolderName, index: index);    
+    public string ReturnText(By locator, double maxWaitMs = Times.MINUTE, int? index = null, string elementType = null)
     {
       IWebElement element;
 
@@ -401,10 +429,15 @@ namespace MEP.automation.core.Helpers
       {
         element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
       }
+      // Element type added to accomodate instance when you need text from a non-clickable field and waiting until clickable won't work
+      else if (elementType == "notClickable")
+      {
+        element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      }
       else
       {
         element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
-      }
+      }     
       return element.Text;
     }
 
@@ -426,12 +459,26 @@ namespace MEP.automation.core.Helpers
       return result;
     }
 
-    public void SendKeys(By locator, string text, double maxWaitMs = Times.MINUTE)
+    //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
+    //example: ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
+    //example2: ActionsHelper.Click(_byFolderName, index: index);
+    public void SendKeys(By locator, string text, double maxWaitMs = Times.MINUTE, int? index = null)
     {
-      var element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+      IWebElement element;
+
+      if (index.HasValue)
+      {
+        element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
+        _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+        _wait.Until(ExpectedConditions.ElementToBeClickable(element));
+      }
+      else
+      {
+        element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+      }
       element.SendKeys(text);
     }
-
+    
     [Obsolete("Please use SendKeys using By locator signature instead of IWebElement")]
     public void SendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {

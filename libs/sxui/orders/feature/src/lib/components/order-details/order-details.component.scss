@@ -36,6 +36,14 @@
   .ng-value {
     margin-bottom: 2px !important;
   }
+
+  .mat-tab-header .mat-tab-label:last-child {
+    margin-left: auto;
+    justify-content: end;
+    .mat-tab-label-content{
+      color: #252A2E;
+    }
+  }
 }
 
 .order-details-content-container, .delivery-details-header-container {
@@ -58,10 +66,19 @@
   margin-bottom: 0;
 }
 
+.orders-toolbar{
+  margin-top: 10px;
+  margin-left: 7px;
+}
+
 .order-field-value {
   font-size: $font-size-14;
   font-weight: $font-weight-semi-bold;
   font-family: 'system-ui';
+}
+
+.order-details-column {
+  margin-bottom: auto;
 }
 
 .delivery-details {
@@ -69,7 +86,11 @@
 }
 
 #internalNotes {
-  height: 70px;
+  height: 229px;
+}
+
+.margin-bottom-5 {
+  margin-bottom: 5px;
 }
 
 .margin-bottom-8 {
@@ -80,6 +101,10 @@
   margin-bottom: 10px;
 }
 
+.margin-top-10 {
+  margin-top: 10px;
+}
+
 .margin-bottom-13 {
   margin-bottom: 13px;
 }
@@ -88,8 +113,8 @@
   margin-bottom: 15px;
 }
 
-.margin-top-15 {
-  margin-top: 15px;
+.margin-top-10 {
+  margin-top: 10px;
 }
 
 .margin-top-20 {
@@ -98,6 +123,10 @@
 
 .margin-top-22 {
   margin-top: 22px;
+}
+
+.margin-top-60 {
+  margin-top: 60px;
 }
 
 .margin-right-10{
@@ -144,7 +173,7 @@
 
 .smooth-scroll {
   overflow-y: scroll;
-  height: 662px;
+  height: 588px;
   padding-right: 10px;
 }
 
@@ -194,5 +223,26 @@
 }
 
 #customInternalNotes {
-  height: 160px;
+  height: 271px;
+}
+
+.mat-expansion-panel-header.mat-expanded {
+  height: 32px !important;
+}
+
+.mat-expansion-panel-header {
+  padding: 0px 6px 0px 0px !important;
+  height: 30px !important;
+}
+
+.mat-expansion-panel{
+  box-shadow: none !important;
+}
+
+::ng-deep .mat-expansion-indicator::after {
+  margin-bottom: 5px !important;
+}
+
+::ng-deep .mat-expansion-panel-body{
+  padding: 0px !important;
 }

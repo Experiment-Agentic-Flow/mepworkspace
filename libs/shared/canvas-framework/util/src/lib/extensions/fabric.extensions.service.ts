@@ -8,6 +8,7 @@ import { FabricExtensionsLinkedView } from './fabric.extensions.linked-view';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
 import { FabricExtensionsPolygonWorkspace } from './fabric.extensions.polygon-workspace';
+import { FabricExtensionsRect } from './fabric.extensions.rect';
 import { FabricExtensionsRectangleWorkspace } from './fabric.extensions.rectangle-workspace';
 import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
 
@@ -18,23 +19,26 @@ export class FabricExtensionsService {
   constructor(
     private fabricExtensionsActiveSelection: FabricExtensionsActiveSelection,
     private fabricExtensionsAnnotationCanvas: FabricExtensionsAnnotationCanvas,
+    private fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline,
     private fabricExtensionsCircleStyled: FabricExtensionsCircleStyled,
     private fabricExtensionsLinkedView: FabricExtensionsLinkedView,
-    private fabricExtensionsAnnotationOutline: FabricExtensionsAnnotationOutline
+    private fabricExtensionsRect: FabricExtensionsRect
   ) {}
 
   initialize() {
-    this.fabricExtensionsActiveSelection.initializeExtension();
-    this.fabricExtensionsCircleStyled.initializeExtension();
-    this.fabricExtensionsLinkedView.initialize();
     FabricExtensionsAmorphousVertex.initialize();
-    this.fabricExtensionsAnnotationCanvas.initialize();
     FabricExtensionsObject.initialize();
+    FabricExtensionsPolygonWorkspace.initialize();
     FabricExtensionsPolyVertex.initialize();
     FabricExtensionsRectangleWorkspace.initialize();
-    FabricExtensionsPolygonWorkspace.initialize();
     FabricExtensionsStickyNote.initialize();
+
+    this.fabricExtensionsActiveSelection.initializeExtension();
+    this.fabricExtensionsAnnotationCanvas.initialize();
     this.fabricExtensionsAnnotationOutline.initializeExtension();
+    this.fabricExtensionsCircleStyled.initializeExtension();
+    this.fabricExtensionsLinkedView.initialize();
+    this.fabricExtensionsRect.initializeExtension();
   }
 }
 
@@ -42,6 +46,12 @@ declare global {
   namespace fabric {
     interface Object {
       callSuper<T extends keyof this>(methodName: T, ...params: any[]);
+      calcACoords(): {
+        tl: fabric.Point;
+        tr: fabric.Point;
+        bl: fabric.Point;
+        br: fabric.Point;
+      };
     }
     interface IUtilAnimation {
       cancelAnimFrame(animFrameId);
@@ -54,6 +64,20 @@ declare global {
         bl: fabric.Point;
         br: fabric.Point;
       };
+      filters: IAllFilters;
+    }
+    interface IAllFilters {
+      RemoveColor: {
+        new (options?: {
+            /** @default 30 */
+            threshold?: number | undefined;
+            /** @default 20 */
+            distance?: number | undefined;
+        })
+      };
+      push(filter);
+      splice(start, length);
+      length: number;
     }
   }
 }

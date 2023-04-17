@@ -1,15 +1,24 @@
 import { SimpleChange } from '@angular/core';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
+import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
+import {
+  KeyboardEventKey,
+  MoreKeys,
+  StateService,
+  UiCommonModule,
+  ViewInfo,
+  ViewInfoKeys,
+  ViewInfoOperations,
+  ViewInfoType,
+  ViewOperationData,
+} from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ViewManagerComponent, ViewSection } from './view-manager.component';
-import { UiCommonModule, MoreKeys, BsBaseItem, KeyboardEventKey, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType, ViewOperationData, StateService } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { ViewItem } from './view-manager.component';
 import { of } from 'rxjs';
-import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
+import { ViewItem, ViewManagerComponent, ViewSection } from './view-manager.component';
 // TODO: Uncomment if really used
 //import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 //import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
@@ -19,7 +28,7 @@ describe(ViewManagerComponent.name, () => {
   let fixture: ComponentFixture<ViewManagerComponent>;
   const featureToggleData: any = {
     Twine_Estimate: true,
-    Twine_WIP: true
+    Twine_WIP: true,
   };
 
   const stateServiceStub = <any>{
@@ -48,7 +57,7 @@ describe(ViewManagerComponent.name, () => {
   //   }
   // };
 
-  beforeEach(async() => {
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         FormsModule,
@@ -61,13 +70,12 @@ describe(ViewManagerComponent.name, () => {
       declarations: [ViewManagerComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
         //{ provide: FormulaService, useFactory: () => formulaServiceStub },
         //{ provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
         // { provide: FeatureFacade, useFactory: () => featureFacadeStub }
-      ]
-    })
-      .compileComponents();
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -82,7 +90,6 @@ describe(ViewManagerComponent.name, () => {
   });
 
   it('ngOnInit', () => {
-
     const PinnedViews = [{ type: ViewInfoType.TrimbleSupplied, name: 'All Details' }];
     const userAppData = new UserAppDataViewModel();
     userAppData.value = {
@@ -116,12 +123,19 @@ describe(ViewManagerComponent.name, () => {
   });
 
   it('should not show default view for ItemTotalsByWbs', () => {
-    testNgOnChange([ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.ItemTotalsByWbs, ViewInfoKeys.ItemTotalsByWbs, ViewInfoKeys.ItemTotalsByWbs)]);
+    testNgOnChange([
+      ViewInfo.create(
+        ViewInfoType.TrimbleSupplied,
+        ViewInfoKeys.ItemTotalsByWbs,
+        ViewInfoKeys.ItemTotalsByWbs,
+        ViewInfoKeys.ItemTotalsByWbs
+      ),
+    ]);
     component.ngOnInit();
     expect(component.visibleSubItems.length).toBe(2);
     expect(component.visibleSubItems[0].key).toBe(MoreKeys.Duplicate);
     expect(component.visibleSubItems[1].key).toBe(MoreKeys.Pin);
- });
+  });
 
   it('Should focus properly', () => {
     testNgOnChange([ViewInfo.create(ViewInfoType.User, 'Copy of Takeoff', '1')]);
@@ -260,7 +274,7 @@ describe(ViewManagerComponent.name, () => {
     // this depends on whether WBSQunatities are turned on
     expect(component.viewSections.length).toBeGreaterThanOrEqual(2);
     expect(component.viewSections.length).toBeLessThanOrEqual(3);
-    
+
     expect(component.selectedItem.text).toBe(vod.view.name);
   });
 
@@ -290,29 +304,44 @@ describe(ViewManagerComponent.name, () => {
 
   it('onKeyDownSubMenu', () => {
     document.activeElement.id = 'default';
-    component.onKeyDownSubMenu({ key: KeyboardEventKey.ArrowDown, stopImmediatePropagation: () => {} } as KeyboardEvent);
+    component.onKeyDownSubMenu({
+      key: KeyboardEventKey.ArrowDown,
+      stopImmediatePropagation: () => {},
+    } as KeyboardEvent);
     expect(document.activeElement.id !== '').toBeTruthy();
 
     document.activeElement.id = 'duplicate';
-    component.onKeyDownSubMenu({ key: KeyboardEventKey.ArrowDown, stopImmediatePropagation: () => {} } as KeyboardEvent);
+    component.onKeyDownSubMenu({
+      key: KeyboardEventKey.ArrowDown,
+      stopImmediatePropagation: () => {},
+    } as KeyboardEvent);
     expect(document.activeElement.id !== '').toBeTruthy();
 
     component.onKeyDownSubMenu({ key: KeyboardEventKey.Tab, stopImmediatePropagation: () => {} } as KeyboardEvent);
     expect(document.activeElement.id !== '').toBeTruthy();
 
     component.onKeyDownSubMenu({ key: KeyboardEventKey.ArrowUp, stopImmediatePropagation: () => {} } as KeyboardEvent);
-    expect(document.getElementById('manage-view').focus).toBeTruthy()
+    expect(document.getElementById('manage-view').focus).toBeTruthy();
   });
 
   it('onKeyDownManageView', () => {
     document.activeElement.id = 'manage-view';
-    component.onKeyDownManageView({ key: KeyboardEventKey.ArrowUp, stopImmediatePropagation: () => {} } as KeyboardEvent);
+    component.onKeyDownManageView({
+      key: KeyboardEventKey.ArrowUp,
+      stopImmediatePropagation: () => {},
+    } as KeyboardEvent);
 
     document.activeElement.id = 'default';
-    component.onKeyDownManageView({ key: KeyboardEventKey.ArrowDown, stopImmediatePropagation: () => {} } as KeyboardEvent);
+    component.onKeyDownManageView({
+      key: KeyboardEventKey.ArrowDown,
+      stopImmediatePropagation: () => {},
+    } as KeyboardEvent);
 
     document.activeElement.id = 'manage-view';
-    component.onKeyDownManageView({ key: KeyboardEventKey.ArrowDown, stopImmediatePropagation: () => {} } as KeyboardEvent);
+    component.onKeyDownManageView({
+      key: KeyboardEventKey.ArrowDown,
+      stopImmediatePropagation: () => {},
+    } as KeyboardEvent);
     expect(document.activeElement.id !== '').toBeTruthy();
   });
 
@@ -381,12 +410,16 @@ describe(ViewManagerComponent.name, () => {
     component.onFocusOut(undefined);
     expect(component.focused).toBeFalsy();
 
-    component.onFocusOut(<any>{relatedTarget: null});
+    component.onFocusOut(<any>{ relatedTarget: null });
 
     const relatedTarget = document.createElement('div');
-    component.onFocusOut(<any>{relatedTarget: relatedTarget});
+    component.onFocusOut(<any>{ relatedTarget: relatedTarget });
 
-    const event = <any>{ stopPropagation: () => {}, preventDefault: () => {}, relatedTarget: document.getElementById('vmSel') };
+    const event = <any>{
+      stopPropagation: () => {},
+      preventDefault: () => {},
+      relatedTarget: document.getElementById('vmSel'),
+    };
     component.onFocusOut(event);
   });
 
@@ -429,29 +462,36 @@ describe(ViewManagerComponent.name, () => {
 
     component.itemsSource = [
       ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff, ViewInfoKeys.Takeoff),
-      ViewInfo.create(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details')
+      ViewInfo.create(ViewInfoType.TrimbleSupplied, 'All Details', 'All Details'),
     ];
     component.selectedItem = component.itemsSource[0];
 
     if (extraItems) {
-      extraItems.forEach(ei => component.itemsSource.push(ei));
+      extraItems.forEach((ei) => component.itemsSource.push(ei));
     }
-    component.includeTotalsByWbsSection = true
+    component.includeTotalsByWbsSection = true;
     component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
     expect(component.viewSections[0].viewType).toBe(ViewInfoType.TrimbleSupplied);
 
-    component.includeTotalsByWbsSection = false
-    component.selectedItem = undefined
-    component.selectedValue = component.itemsSource[0]
+    component.includeTotalsByWbsSection = false;
+    component.selectedItem = undefined;
+    component.selectedValue = component.itemsSource[0];
     component.ngOnChanges({ itemsSource: new SimpleChange(undefined, false, undefined) });
     expect(component.selectedValue).toBeDefined();
-    
-    component.selectedValue = undefined
+
+    component.selectedValue = undefined;
     component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
     fixture.detectChanges();
 
-    const ItemTotalsByWbs = [ViewInfo.create(ViewInfoType.TrimbleSupplied, ViewInfoKeys.ItemTotalsByWbs, ViewInfoKeys.ItemTotalsByWbs, ViewInfoKeys.ItemTotalsByWbs)];
-    component.selectedItem = ItemTotalsByWbs[0]
+    const ItemTotalsByWbs = [
+      ViewInfo.create(
+        ViewInfoType.TrimbleSupplied,
+        ViewInfoKeys.ItemTotalsByWbs,
+        ViewInfoKeys.ItemTotalsByWbs,
+        ViewInfoKeys.ItemTotalsByWbs
+      ),
+    ];
+    component.selectedItem = ItemTotalsByWbs[0];
     component.ngOnChanges({ itemsSource: new SimpleChange(undefined, true, undefined) });
   }
 

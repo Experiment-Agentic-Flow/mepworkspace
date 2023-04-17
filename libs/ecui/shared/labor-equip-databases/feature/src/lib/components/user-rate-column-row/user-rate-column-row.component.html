@@ -35,7 +35,7 @@
               label="{{ tl('labeqratetable.customRateSidePanelLabels.name') }}"
               [textInput]="userRateColumnRow.nameLogic" [isCssMedium]="true" [isBubbleErrorToolTip]="true"
               placeHolder="" [maxLength]="userRateColumnRow.maxLengthName + 1" [escapeKeyReverts]="true"
-              [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" (editingComplete)="changedName()">
+              [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isEditingComplete]="true" (editingComplete)="changedName()">
             </text-input>
           </div>
         </div>

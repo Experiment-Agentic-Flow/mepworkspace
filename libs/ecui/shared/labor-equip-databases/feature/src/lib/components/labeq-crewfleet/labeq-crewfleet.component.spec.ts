@@ -323,13 +323,6 @@ describe(LabEqCrewFleetComponent.name, () => {
             expect(component.selectedBaseRate).toBe('1');
         });
 
-        it('on Search Text Changed', ()=> {
-            component.tradesOrPieces = trades;
-            component.ngOnInit();   
-            component.onSearchTextChanged('ELEV');
-            expect(component.tradesList.length).toBe(1);
-        });
-
         it('validate Crew Name', () => {
             component.crewNameLogic.value = undefined;
             component.validateCrewName();

@@ -31,7 +31,9 @@ export class DistributorManagementEffects {
 );
 
   mapStatus(status: string): string {
-    if (status.toLocaleLowerCase() === DistributorStatus.AuthorizedForApproval.toLocaleLowerCase() || status.toLocaleLowerCase() === DistributorStatus.ContractorRequested.toLocaleLowerCase()) {
+    if (status.toLocaleLowerCase() === DistributorStatus.AuthorizedForApproval.toLocaleLowerCase() || 
+      status.toLocaleLowerCase() === DistributorStatus.ContractorRequested.toLocaleLowerCase()|| 
+      status.toLocaleLowerCase() === DistributorStatus.SubmittedToDistributor.toLocaleLowerCase()) {
       return DistributorStatus.Submitted;
     }
     return status;

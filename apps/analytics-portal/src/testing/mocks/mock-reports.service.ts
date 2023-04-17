@@ -25,6 +25,7 @@ import { MockFactory } from '../mock-factory';
 import { MockEmbed } from './mock-embed';
 import * as models from 'powerbi-models';
 import { MockPowerBiService } from './mock-powerbi-service';
+import { Paginated } from '@hcworkspace/sxui/orders/model';
 
 @Injectable({
   providedIn: 'root'
@@ -52,6 +53,10 @@ export class MockReportsService {
 
   public getCommodityForecast(): Observable<EmbedReportViewModel> {
     return of(MockFactory.getMockEmbedReportViewModel());
+  }
+
+  public getCommodities(): Observable<Paginated<string>> {
+    return of({} as Paginated<string>);
   }
 
   public getAllReports(): Observable<ReportViewModel[]> {

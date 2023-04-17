@@ -100,12 +100,10 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
     );
     this.breadcrumbItems.push(
       BreadcrumbItem.createRouteItem(this.translation.translate(this.database?.name), routeToTables+'/'+ this.crew?.databaseId)
-    );
-    if(this.crew?.name) {
-      this.breadcrumbItems.push(
-        BreadcrumbItem.createLabelItem(this.translation.translate(this.crew.name))
       );
-    }
+    this.breadcrumbItems.push(
+      BreadcrumbItem.createLabelItem(this.translation.translate(this.crew?.code))
+    );
     this.breadcrumbItems = [...this.breadcrumbItems];
   }
   
@@ -153,7 +151,6 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
   onUpdateCrewName(name: string) {
     this.crew.name = name;
     this.onUpdateCrew(this.crew);    
-    this.setBreadcrumbs();
   }
   
 }

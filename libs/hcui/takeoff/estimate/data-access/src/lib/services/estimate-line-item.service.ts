@@ -226,12 +226,9 @@ export class EstimateLineItemService {
   }
 
   duplicateEstimateLineItem(estimateLineItem: EstimateLineItem) {
-    const formData = new FormData();
-    formData.append('values', JSON.stringify(estimateLineItem));
-
     return this.httpClient.post<EstimateLineItem>(
       `${this.takeoffConfig.estimateLineItemURIV2}/estimatelineitem/records/duplicate`,
-      formData
+      estimateLineItem
     );
   }
 
@@ -314,7 +311,7 @@ export class EstimateLineItemService {
 
   private onErrorHandler(method, error: Error) {
     if (method === 'update') {
-      this.toastService.error(`${this.translocoService.translate('estimateTakeoff.changeNotSavedMessage')}`);
+      this.toastService.error(`${this.translocoService.translate('estimateTakeoffFeature.changeNotSavedMessage')}`);
     } else {
       this.toastService.error(error.message);
     }

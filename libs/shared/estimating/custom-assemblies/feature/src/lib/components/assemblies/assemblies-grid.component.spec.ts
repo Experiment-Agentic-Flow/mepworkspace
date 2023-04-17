@@ -42,6 +42,7 @@ describe('AssembliesGridComponent', () => {
 
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
+    assembliesFacade.selectedRootFolderId$ = of('');
     assembliesFacade.selectedFolder$ = EMPTY;
     assembliesFacade.folders$ = of([]);
     assembliesFacade.assemblies$ = of([]);
@@ -89,12 +90,13 @@ describe('AssembliesGridComponent', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const folders = [];
       assembliesFacade.folders$ = of(folders);
+      assembliesFacade.selectedRootFolderId$ = of('rootId')
       initializeComponent();
 
       expect(component.hasNoFolders).toEqual(true);
     });
 
-    it('should set hasNoFolders on true if there are no folders in the tree', () => {
+    it('should set hasNoFolders on true if there are folders in the tree, but they have a different parentId then the selectedRootFolderId', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const folders = [
         {
@@ -113,9 +115,10 @@ describe('AssembliesGridComponent', () => {
         },
       ];
       assembliesFacade.folders$ = of(folders);
+      assembliesFacade.selectedRootFolderId$ = of('rootId');
       initializeComponent();
 
-      expect(component.hasNoFolders).toEqual(false);
+      expect(component.hasNoFolders).toEqual(true);
     });
 
     it('should set hasNoFolders on true if the folder has the parentId equal to null', () => {
@@ -130,9 +133,29 @@ describe('AssembliesGridComponent', () => {
         },
       ];
       assembliesFacade.folders$ = of(folders);
+       assembliesFacade.selectedRootFolderId$ = of('rootId');
       initializeComponent();
 
       expect(component.hasNoFolders).toEqual(true);
+    });
+
+     it('should set hasNoFolders on false if there are folders in the tree with same parentId as selectedRootFolderId ', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const folders = [
+        {
+          id: '1',
+          path: 'path1',
+          parentId: 'rootId',
+          folderName: 'Folder1',
+          hasItems: true,
+        },
+      ];
+      assembliesFacade.folders$ = of(folders);
+      assembliesFacade.selectedRootFolderId$ = of('rootId');
+
+      initializeComponent();
+
+      expect(component.hasNoFolders).toEqual(false);
     });
 
     it('should select the assembly in the grid corresponding to the selectedAssembly in state', fakeAsync(() => {
@@ -162,6 +185,32 @@ describe('AssembliesGridComponent', () => {
       expect(component.gridOptions.selectedRowKeys).toEqual([assembly.id]);
       expect(selectRowsSpy).toHaveBeenCalledWith([assembly.id], false);
     }));
+
+    it('should set selectedRowKeys empty and selectAssembly to null when data is loaded and selectedAssembly does not exist', () => {
+      const assembly = {
+        id: '123',
+        path: '',
+        assemblyDescription: 'assemblyDescription',
+        createdDate: null,
+        modifiedDate: null,
+        assetName: 'name',
+      };
+
+      assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
+      assembliesFacade.selectedAssembly$ = of(null);
+      assembliesFacade.selectedFolder$ = of({
+        id: '1',
+        folderName: 'fName',
+      } as AssemblyFolder);
+
+      initializeComponent();
+
+      (assembliesFacade.assemblies$ as BehaviorSubject<Assembly[]>).next([assembly]);
+
+      expect(component.gridOptions.selectedRowKeys.length).toEqual(0);
+
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(null);
+    });
 
     describe('on selectedFolder$ emits', () => {
       it('should call translation to display folder name', () => {
@@ -386,14 +435,14 @@ describe('AssembliesGridComponent', () => {
 
       expect(component.gridOptions.toolbarOptions.items[1]).toEqual(
         jasmine.objectContaining({
-          template: 'customAction',
+          template: 'deleteAction',
           location: 'after',
         })
       );
 
       expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
         jasmine.objectContaining({
-          template: 'deleteAction',
+          template: 'editAction',
           location: 'after',
         })
       );
@@ -420,7 +469,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let deleteTooltipText = '';
-        component.gridOptions.toolbarOptions.items[2].tooltipText$.subscribe(
+        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
           (tooltipText) => (deleteTooltipText = tooltipText)
         );
 
@@ -436,7 +485,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let deleteTooltipText = '';
-        component.gridOptions.toolbarOptions.items[2].tooltipText$.subscribe(
+        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
           (tooltipText) => (deleteTooltipText = tooltipText)
         );
 
@@ -448,7 +497,7 @@ describe('AssembliesGridComponent', () => {
         assembliesFacade.selectedAssembly$ = of(null);
         initializeComponent();
 
-        component.gridOptions.toolbarOptions.items[2].disableItem$.subscribe((result) => {
+        component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((result) => {
           expect(result).toBeTrue();
           done();
         });
@@ -470,7 +519,7 @@ describe('AssembliesGridComponent', () => {
 
         spyOn(component, 'deleteSelectedAssembly');
 
-        component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
+        component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
 
         expect(component.deleteSelectedAssembly).toHaveBeenCalledWith('1');
       });
@@ -506,7 +555,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let expected: boolean;
-        component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+        component.gridOptions.toolbarOptions.items[2].disableItem$.subscribe((disabled) => (expected = disabled));
 
         expect(expected).toEqual(true);
       });
@@ -516,7 +565,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let expected: boolean;
-        component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+        component.gridOptions.toolbarOptions.items[2].disableItem$.subscribe((disabled) => (expected = disabled));
 
         expect(expected).toEqual(false);
       });
@@ -525,7 +574,7 @@ describe('AssembliesGridComponent', () => {
         assembliesFacade.selectedAssembly$ = of({ id: 'selectedAssemblyId' } as Assembly);
         initializeComponent();
 
-        component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+        component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
 
         expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId');
       });
@@ -539,7 +588,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let editTooltipText = '';
-        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe(
+        component.gridOptions.toolbarOptions.items[2].tooltipText$.subscribe(
           (tooltipText) => (editTooltipText = tooltipText)
         );
 
@@ -556,7 +605,7 @@ describe('AssembliesGridComponent', () => {
         initializeComponent();
 
         let editTooltipText = '';
-        component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe(
+        component.gridOptions.toolbarOptions.items[2].tooltipText$.subscribe(
           (tooltipText) => (editTooltipText = tooltipText)
         );
 
@@ -816,7 +865,7 @@ describe('AssembliesGridComponent', () => {
       initializeComponent();
       component.gridOptions.dataSource = [{}, {}, { id: '1' }] as any;
 
-      component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
+      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
       expect(assembliesFacade.duplicateAssembly).toHaveBeenCalledWith('1');
     });
 
@@ -828,7 +877,7 @@ describe('AssembliesGridComponent', () => {
       initializeComponent();
 
       let duplicateTooltipText = '';
-      component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe(
         (tooltipText) => (duplicateTooltipText = tooltipText)
       );
 
@@ -844,7 +893,7 @@ describe('AssembliesGridComponent', () => {
       initializeComponent();
 
       let duplicateTooltipText = '';
-      component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe(
         (tooltipText) => (duplicateTooltipText = tooltipText)
       );
 

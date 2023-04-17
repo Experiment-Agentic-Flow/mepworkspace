@@ -1,10 +1,10 @@
-<ng-container *transloco="let t; read: 'estimateTakeoff.addItem'">
+<ng-container *transloco="let t; read: 'estimateTakeoffFeature.addItem'">
   <mep-slider-panel
     id="addTakeoffItemSlider"
-    [canTrapFocus]="true"
+    [canTrapFocus]="true" 
+    [panelHeight]="'calc(100% - 40px)'"
+    [panelTopPosition]="'40px'"
     [panelWidth]="382"
-    [panelHeight]="panelHeight"
-    [panelTopPosition]="panelTopPosition"
     direction="right"
     [isOpen]="isOpen"
     [showCloseBtn]="true"
@@ -84,7 +84,7 @@
             (measureTypeChanged)="onMeasureTypeChanged($event)"
           ></mep-item-quantity>
         </div>
-        <div *transloco="let tr; read: 'estimateTakeoff'">
+        <div *transloco="let tr; read: 'estimateTakeoffFeature'">
           <div class="col-12 col-md-12">
             <mep-toggle-button
               id="automaticFittingsToggle"

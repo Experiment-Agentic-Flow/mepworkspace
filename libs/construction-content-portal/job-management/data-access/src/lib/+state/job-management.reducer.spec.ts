@@ -2,6 +2,25 @@ import * as JobManagementActions from './job-management.actions';
 import { JobManagementState, jobManagementReducer } from './job-management.reducer';
 
 describe('JobManagement Reducer', () => {
+
+  const jobConfigData = {
+    id: 1,
+    importedFileHeader: "UPC",
+    sampleValue: "123",
+    mappedTo: "UPC Number",
+    businessRule: "Rule 2",
+    notes: "",
+    mapStatus: "User Input",
+    approvalStatus: "Appoved"
+  }
+
+  const propertyValueData = {
+    id: 1,
+    providedName: "PropertyName",
+    mappedTo: "Property Value",
+    mapStatus: "User Input"
+  }
+
   describe('open job import dialog', () => {
     it('should open job import dialog', () => {
       const action = JobManagementActions.handleJobImportDialog({ flag: true });
@@ -22,67 +41,12 @@ describe('JobManagement Reducer', () => {
     });
   });
 
-  describe('open job config dialog', () => {
-    it('should open job config dialog', () => {
-      const data = {
-        name: 'Signify',
-        flag: true,
-        jobConfigData: [{
-          id: 1,
-          importedFileHeader: "UPC",
-          sampleValue: "123",
-          mappedTo: "UPC Number",
-          businessRule: "Rule 2",
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: true
-        }]
-      };
-      const action = JobManagementActions.handleJobConfigDialog({ JobConfigDialog: data });
-
-      const result = jobManagementReducer({ jobConfigDialog: { name: '', flag: true } } as JobManagementState, action);
-
-      expect(result).toBeTruthy();
-    });
-  });
-
-  describe('open job transform dialog', () => {
-    it('should open job transform dialog', () => {
-      const data = {
-        name: 'Signify',
-        flag: true,
-        jobTransformData: [{
-          id: 1,
-          derivedHeaderName: "Attribute Name 1",
-          derivedHeaderValue: "ANSI Code,Amperage Rating",
-          derivedValueName: "Attribute Value 1",
-          derivedSampleValue:"HID LightingSignify Electronics1.15/0.4",
-          derivedUomName: "Attribute UOM 1",
-          derivedUomValue:"AMP,A ,W"
-        }]
-      };
-      const action = JobManagementActions.handleJobTransformDialog({ JobTransformDialog: data });
-
-      const result = jobManagementReducer({ jobConfigDialog: { name: '', flag: true } } as JobManagementState, action);
-
-      expect(result).toBeTruthy();
-    });
-  });
-
   describe('add new header', () => {
     it('should handle add new header', () => {
       const data = {
         flag: false,
-        newHeaderData: {
-          id: 1,
-          importedFileHeader: "UPC",
-          sampleValue: "123",
-          mappedTo: "UPC Number",
-          businessRule: "Rule 2",
-          notes: "",
-          mapStatus: "User Input",
-          approvalStatus: true
-        }
+        newHeaderData: jobConfigData,
+        jobConfigData: [jobConfigData]
       }
       const action = JobManagementActions.handleAddNewHeaderDialog({ AddNewHeaderDialog: data });
 
@@ -95,8 +59,8 @@ describe('JobManagement Reducer', () => {
   describe('open add new property dialog', () => {
     it('should open add new property popup', () => {
       const data = {
-        selectedIndex: 1,
         flag: true,
+        jobConfigData: jobConfigData
       };
       const action = JobManagementActions.handleAddNewPropertyDialog({ NewPropertyDialog: data });
 
@@ -106,15 +70,15 @@ describe('JobManagement Reducer', () => {
     });
   });
 
-  describe('open confirmation dialog', () => {
-    it('should open confirmation popup', () => {
+  describe('open add new property value dialog', () => {
+    it('should open add new property value popup', () => {
       const data = {
-        parentName: "Job Import",
-        flag: true
+        flag: true,
+        propertyValueData: propertyValueData
       };
-      const action = JobManagementActions.handleConfirmationDialog({ ConfirmationDialog: data });
+      const action = JobManagementActions.handleAddNewPropertyValueDialog({ NewPropertyValueDialog: data });
 
-      const result = jobManagementReducer({ confirmationDialog: data } as JobManagementState, action);
+      const result = jobManagementReducer({ addNewPropertyValueDialog: data } as JobManagementState, action);
 
       expect(result).toBeTruthy();
     });

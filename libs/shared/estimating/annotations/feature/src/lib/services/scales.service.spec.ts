@@ -17,7 +17,6 @@ describe('ScalesService', () => {
       allCalibratedScales$: of([]),
       selectedDrawing$: of(<any>{}),
       activeDrawingScale$: of(<any>{}),
-      isometricScale$: of(false),
       isMetric$: of(),
       userId$: of('user-id'),
     };
@@ -47,7 +46,6 @@ describe('ScalesService', () => {
     beforeEach(() => {
       const oldScalesMock = <any>[{ id: 'old-scaleId', name: 'old-scale-name', drawingUoM: { isMetric: true } }];
       const oldScalesMock$ = of(oldScalesMock);
-      stateServiceStub.isometricScale$ = of(true);
       stateServiceStub.isMetric$ = of(true);
       const newScalesMock = <any[]>[
         {
@@ -543,7 +541,10 @@ describe('ScalesService', () => {
 
     it('should return only the metric scales', (done) => {
       stateServiceStub.isMetric$ = of(true);
-      stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132558', scale: <any>{ id: '132558', name: 'scale-1' } });
+      stateServiceStub.selectedDrawing$ = of(<any>{
+        scaleId: '132558',
+        scale: <any>{ id: '132558', name: 'scale-1', scaleType: ScaleType.NoScale },
+      });
 
       const subject = TestBed.inject(ScalesService);
 
@@ -564,7 +565,7 @@ describe('ScalesService', () => {
       stateServiceStub.isMetric$ = of(false);
       stateServiceStub.selectedDrawing$ = of(<any>{
         scaleId: '132558',
-        scale: <any>{ id: '132558', name: 'scale-1' },
+        scale: <any>{ id: '132558', name: 'scale-1', scaleType: ScaleType.NoScale },
       });
 
       const subject = TestBed.inject(ScalesService);

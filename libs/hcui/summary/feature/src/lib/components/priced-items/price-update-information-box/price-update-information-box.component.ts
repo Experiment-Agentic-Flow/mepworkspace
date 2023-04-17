@@ -1,8 +1,7 @@
 import { combineLatest } from 'rxjs';
 import { Component, EventEmitter, Output } from '@angular/core';
-import { StateService } from '../../../application-services/state.service';
 import { map, filter } from 'rxjs/operators';
-import { SummaryFacade, PriceUpdateStatus } from '@hcworkspace/hcui/summary/data-access';
+import { SummaryFacade, PriceUpdateStatus, StateService } from '@hcworkspace/hcui/summary/data-access';
 
 @Component({
   selector: 'mep-price-update-information-box',

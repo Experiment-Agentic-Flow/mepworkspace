@@ -64,7 +64,6 @@ describe('DrawingsListPanelComponent', () => {
     });
 
     stateService = MockService(StateService, {
-      enableDetachedWindowSelect$: of(true),
       drawingsListFilterText$: of(''),
       selectDrawing: () => {},
       setDrawingsListFilterText: () => {},

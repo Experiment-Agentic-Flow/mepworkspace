@@ -1,9 +1,9 @@
+import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import { WbsReferenceData } from '../models/wbsReferenceData';
-import * as WbsActions from './wbs.actions';
-import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import cloneDeep from 'lodash/cloneDeep';
+import { WbsReferenceData } from '../models/wbsReferenceData';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import * as WbsActions from './wbs.actions';
 
 export const WBS_FEATURE_KEY = 'workBreakdownStructures';
 
@@ -14,6 +14,7 @@ export interface WbsState {
   activeNodes: WbsNode[];
   deletedNodes: WbsNode[];
   nodesLoaded: boolean;
+  selectedNodesExtended: WbsNodeExtended[];
 
   //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
@@ -34,6 +35,7 @@ export const initialState: WbsState = {
   activeNodes: [],
   deletedNodes: [],
   nodesLoaded: false,
+  selectedNodesExtended: [],
   lastCreatedNode: null,
   additionalTreesToCreate: [],
   isWbsUpdateInProgress: false,
@@ -60,8 +62,13 @@ export const reducer = createReducer(
   on(WbsActions.loadNodes, (state) => ({
     ...state,
     nodesLoaded: false,
+    selectedNodesExtended: [],
     activeNodes: [],
     deletedNodes: [],
+  })),
+  on(WbsActions.setSelectedNodesExtended, (state, action) => ({
+    ...state,
+    selectedNodesExtended: cloneDeep(action.wbsNodesExtended),
   })),
   on(WbsActions.loadNodesSuccess, (state, action) => {
     //activeNodes contains only customer nodes and default nodes that have not been copied and marked as deleted

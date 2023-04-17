@@ -8,7 +8,7 @@ const getEstimatesState = createFeatureSelector<HcuiEstimatesState>(ESTIMATES_FE
 const getEstimatesForProjectStatus = createSelector(getEstimatesState, (state) => state.estimatesForProjectStatus);
 
 const getHasEstimatesWithoutAProject = createSelector(estimatesQuery.getAllEstimates, (estimates) => {
-  const result = estimates.some((estimate) => !(estimate as HcuiEstimate).projectId);
+  const result = estimates.filter((estimate) => !(estimate as HcuiEstimate).projectId);
   return result;
 });
 

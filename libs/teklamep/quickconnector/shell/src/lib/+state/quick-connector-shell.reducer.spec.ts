@@ -17,6 +17,7 @@ describe('QCShell reducer', () => {
           {} as any,
           {
             solutions: QCShellReducer.initialSolutionsState.solutions,
+            solutionsWithDescriptions: QCShellReducer.initialSolutionsState.solutions,
             selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
             showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
           },
@@ -28,6 +29,7 @@ describe('QCShell reducer', () => {
           }),
           {
             solutions: QCShellReducer.initialSolutionsState.solutions,
+            solutionsWithDescriptions: QCShellReducer.initialSolutionsState.solutions,
             selectedSolution: StateMocks.solutions[0],
             showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
           },
@@ -39,6 +41,7 @@ describe('QCShell reducer', () => {
           }),
           {
             solutions: StateMocks.solutions,
+            solutionsWithDescriptions: [],
             selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
             showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
           },
@@ -50,6 +53,7 @@ describe('QCShell reducer', () => {
           }),
           {
             solutions: [],
+            solutionsWithDescriptions: [],
             selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
             showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
           },
@@ -60,7 +64,8 @@ describe('QCShell reducer', () => {
             solutionsWithDescription: StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters,
           }),
           {
-            solutions: StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters,
+            solutions: [],
+            solutionsWithDescriptions: StateMocks.solutionsWithArticleDataNewDescriptionWithDiameters,
             selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
             showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
           },
@@ -72,6 +77,7 @@ describe('QCShell reducer', () => {
           }),
           {
             solutions: [],
+            solutionsWithDescriptions: [],
             selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
             showRetrievingSolutionsLoading: QCShellReducer.initialSolutionsState.showRetrievingSolutionsLoading,
           },
@@ -83,6 +89,7 @@ describe('QCShell reducer', () => {
           }),
           {
             solutions: QCShellReducer.initialSolutionsState.solutions,
+            solutionsWithDescriptions: QCShellReducer.initialSolutionsState.solutions,
             selectedSolution: QCShellReducer.initialSolutionsState.selectedSolution,
             showRetrievingSolutionsLoading: false,
           },
@@ -114,7 +121,7 @@ describe('QCShell reducer', () => {
     });
 
     it('getSolutions()', () => {
-      const results = QCShellReducer.getSolutions(StateMocks.storeState);
+      const results = QCShellReducer.getSolutionsWithDescriptions(StateMocks.storeState);
       expect(results).toEqual(StateMocks.storeState.Solutions.solutions);
     });
 

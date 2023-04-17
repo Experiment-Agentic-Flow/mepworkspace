@@ -6,10 +6,10 @@ import { CanvasCommand, CANVAS_OBJECT_GROUP_TYPE, COMMAND } from '@hcworkspace/s
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
@@ -123,8 +123,8 @@ describe('CanvasToolbarComponent', () => {
       declarations: [
         CanvasToolbarComponent,
         MockComponent(ToolbarComponent),
-        MockComponent(DrawingRotationComponent),
         MockComponent(LayerSelectorComponent),
+        MockComponent(StyleSelectorComponent),
       ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },

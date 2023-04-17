@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -9,20 +11,27 @@ import { ProjectGuard } from './project.guard';
 
 describe('ProjectGuard', () => {
   let guard: ProjectGuard;
+  let licenseFacade: LicenseFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let projectsFacade: ProjectsFacade;
   let router: Router;
 
   beforeEach(() => {
-    projectsFacade = MockService(ProjectsFacade, {
-      selectedProjectId$: EMPTY,
+    licenseFacade = MockService(LicenseFacade, {
+      featureFlagData$: of({ LC_TrimbleConnectProjects: true } as FeatureToggleData),
     });
+
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
       hasIdToken$: EMPTY,
     });
 
+    projectsFacade = MockService(ProjectsFacade, {
+      selectedProjectId$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       providers: [
+        { provide: LicenseFacade, useValue: licenseFacade },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
       ],

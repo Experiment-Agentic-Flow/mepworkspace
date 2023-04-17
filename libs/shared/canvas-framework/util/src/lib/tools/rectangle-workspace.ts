@@ -19,7 +19,7 @@ import WorkspaceTool from './workspace';
 export default class RectangleWorkspaceTool extends WorkspaceTool {
   private mouseStartCoord: { x: number; y: number };
   private mouseState: 'up' | 'down';
-  private rectangle;
+  private rectangle: fabric.RectangleWorkspace;
   private runStarted = false;
 
   constructor(private annotationObjectStyler: AnnotationObjectStyler, protected utilities: Utilities) {
@@ -45,21 +45,24 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
       );
 
       this.canvas.add(this.rectangle);
+
+      this.runStarted = true;
     }
-    this.runStarted = true;
   }
 
-  onMouseUp(event) {
+  onMouseUp() {
     if (this.runStarted) {
       this.mouseState = 'up';
-      this.runStarted = true;
-      const coords = this.canvas.getPointer(event.e);
-      if (coords.x === this.mouseStartCoord.x && coords.y === this.mouseStartCoord.y) {
+
+      if (!this.rectangle.isValidSize()) {
         this.canvas.remove(this.rectangle);
         this.canvas.requestRenderAll();
+
+        this.resetRun();
       } else {
         this.rectangle.detailScale = Config.DRAWINGSCALE;
         this.rectangle.setCoords();
+
         this.endWorkspaceRun(this.rectangle);
       }
     }
@@ -91,9 +94,14 @@ export default class RectangleWorkspaceTool extends WorkspaceTool {
     }
   }
 
-  protected resetToolState() {
+  private resetRun() {
+    this.mouseState = 'up';
     this.rectangle = null;
     this.runStarted = false;
+  }
+
+  protected resetToolState() {
+    this.resetRun();
     super.resetToolState();
   }
 

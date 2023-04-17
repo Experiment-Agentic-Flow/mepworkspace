@@ -29,5 +29,8 @@
     "laborUnit": "Labour Unit",
     "totalLabor": "Total Labour",
     "hrs": "Hrs"
+  },
+  "auditTrailAttachments": {
+    "title": "Attachments"
   }
 }

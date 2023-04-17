@@ -20,7 +20,6 @@ import {
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
-import { StateService } from '../../application-services/state.service';
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
   providerKey = Catalog.Assemblies;
@@ -30,24 +29,21 @@ export class AssembliesContentProvider implements ContentProvider {
   constructor(
     private assemblySearchService: AssemblySearchService,
     private assemblySearchAdapterFactory: AssemblySearchAdapterFactory,
-    private translocoService: TranslocoService,
-    private stateService: StateService
+    private translocoService: TranslocoService
   ) {
-    this.stateService.isAssembliesDrilldownEnabled$.subscribe((isAssembliesDrilldownEnabled) => {
-      this.assemblySearchAdapter = this.assemblySearchAdapterFactory.createAdapter(
-        [
-          {
-            property: 'Continent',
-            values: ['NA'],
-          },
-          {
-            property: 'TradeDiscipline',
-            values: ['Electrical'],
-          },
-        ],
-        isAssembliesDrilldownEnabled
-      );
-    });
+    this.assemblySearchAdapter = this.assemblySearchAdapterFactory.createAdapter(
+      [
+        {
+          property: 'Continent',
+          values: ['NA'],
+        },
+        {
+          property: 'TradeDiscipline',
+          values: ['Electrical'],
+        },
+      ],
+      this.getIsDrillDownEnabled()
+    );
 
     this.translocoService.events$
       .pipe(
@@ -68,6 +64,10 @@ export class AssembliesContentProvider implements ContentProvider {
           },
         };
       });
+  }
+
+  getIsDrillDownEnabled() {
+    return false;
   }
 
   getContentDetails(assemblyId: string) {
@@ -198,5 +198,20 @@ export class AssembliesContentProvider implements ContentProvider {
   private setMeasureType(component): string {
     const measureType = component.measureType ?? component.calculationType;
     return measureType ? measureType.toLowerCase() : 'count';
+  }
+}
+
+@Injectable({ providedIn: HcuiContentProvidersFeatureModule })
+export class AssembliesContentProviderWithDrillDown extends AssembliesContentProvider {
+  constructor(
+    assemblySearchService: AssemblySearchService,
+    assemblySearchAdapterFactory: AssemblySearchAdapterFactory,
+    translocoService: TranslocoService
+  ) {
+    super(assemblySearchService, assemblySearchAdapterFactory, translocoService);
+  }
+
+  getIsDrillDownEnabled() {
+    return true;
   }
 }

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-canvas-alert',
@@ -7,4 +7,11 @@ import { Component, Input } from '@angular/core';
 })
 export class CanvasAlertComponent {
   @Input() message: string;
+  @Input() closeButtonText;
+  @Input() paddingRight;
+  @Output() closeButtonClicked = new EventEmitter();
+
+  onCloseButtonClicked() {
+    this.closeButtonClicked.emit();
+  }
 }

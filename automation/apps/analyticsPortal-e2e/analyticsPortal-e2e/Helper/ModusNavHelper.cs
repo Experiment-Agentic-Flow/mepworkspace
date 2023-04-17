@@ -2,7 +2,6 @@ using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
-using System.Threading;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
@@ -12,31 +11,25 @@ namespace analyticsPortal_e2e.Helper
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
     private readonly UICommonPage _uICommonPage;
-    private readonly PublicHomePage _publicHomePage;
     private readonly HomePage _homePage;
     private readonly ReportsPage _reportsPage;
     private readonly ContactsPage _contactsPage;
     private readonly AlertsPage _alertsPage;
     private readonly HelpPage _helpPage;
-    private readonly TidPage _tidPage;
     private ITestOutputHelper _output;
     private readonly DataHelper _dataHelper;
-    private readonly CALoginHelper _caLoginHelper;
 
     public ModusNavHelper(WebDriverManager webDriverManager, ITestOutputHelper output)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
       _uICommonPage = new UICommonPage(_webDriverManager);
-      _publicHomePage = new PublicHomePage(_webDriverManager);
       _homePage = new HomePage(_webDriverManager);
       _reportsPage = new ReportsPage(_webDriverManager);
       _contactsPage = new ContactsPage(_webDriverManager);
       _alertsPage = new AlertsPage(_webDriverManager);
       _helpPage = new HelpPage(_webDriverManager);
-      _tidPage = new TidPage(_webDriverManager);
       _dataHelper = new DataHelper(output);
-      _caLoginHelper = new CALoginHelper(_webDriverManager, output);
       _output = output;
     }
 
@@ -79,6 +72,7 @@ namespace analyticsPortal_e2e.Helper
         case "AlertsMFG":
           _uICommonPage.ClickAlertsButton();
           _waitHelper.WaitUntilUrlContains("alerts");
+          _alertsPage.WaitForGettingAlertsModalToOpen();
           _alertsPage.WaitForGettingAlertsModalToClose();
           break;
         case "AlertsMFGbasic":
@@ -89,9 +83,10 @@ namespace analyticsPortal_e2e.Helper
         case "HelpMFG":
         case "HelpCTR":
         case "HelpINT":
+          _uICommonPage.NavigationButtonsClickableWait("nav-link-help");
           _uICommonPage.ClickHelpButton();
           _waitHelper.WaitUntilUrlContains("help");
-          _helpPage.WaitForContactInformationCardToDisplay();
+          _helpPage.AllTilesContainerClickableWait();
           break;
         default:
           _output.WriteLine("Invalid page");
@@ -138,13 +133,11 @@ namespace analyticsPortal_e2e.Helper
           break;
         case "HelpMFG":
         case "HelpCTR":
-          result = _helpPage.IsHelpPageDisplayed();
-          break;
         case "HelpINT":
-          result = _helpPage.FindFirstUserGuideButton();
+          result = _helpPage.IsContactInformationTileDisplayed();
           break;
         default:
-          _output.WriteLine("~~~~ Invalid case");
+          _output.WriteLine("~~~~VerifyPageLoaded() Invalid case");
           break;
       }
 

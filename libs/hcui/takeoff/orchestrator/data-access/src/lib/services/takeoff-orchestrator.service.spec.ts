@@ -53,4 +53,51 @@ describe('TakeoffOrchestratorService', () => {
     expect(requestResult.request.body.estimateLineItemViews).toEqual(lineItems);
     expect(requestResult.request.body.annotationDomain).toEqual(annotation);
   });
+
+  describe('unlinkAnnotation', () => {
+    it('should unlink the annotation', () => {
+      const item = {
+        estimateLineItemId: 'estimateLineItemId1',
+        annotationGroupId: 'annotationGroupId1',
+        estimateId: 'estId1',
+      };
+
+      const config = TestBed.inject(TakeoffOrchestratorConfig);
+      config.takeoffOrchestratorURI = 'http://takeoffOrchestrator.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.unlinkLineItemsAnnotation(item).subscribe();
+
+      const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI + '/unlink');
+      expect(requestResult.request.method).toEqual('POST');
+
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.estimateLineItemId).toEqual(item.estimateLineItemId);
+      expect(requestResult.request.body.annotationGroupId).toEqual(item.annotationGroupId);
+      expect(requestResult.request.body.estimateId).toEqual(item.estimateId);
+    });
+  });
+
+  describe('deleteTakeoff', () => {
+    it('should delete the takeoff', () => {
+      const item = {
+        estimateLineItemIdList: ['estimateLineItemId1'],
+        annotationGroupId: 'annotationGroupId1',
+        estimateId: 'estId1',
+      };
+
+      const config = TestBed.inject(TakeoffOrchestratorConfig);
+      config.takeoffOrchestratorURI = 'http://takeoffOrchestrator.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.deleteTakeoff(item).subscribe();
+
+      const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI + '/delete');
+      expect(requestResult.request.method).toEqual('POST');
+    });
+  });
 });

@@ -1,0 +1,93 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+// Not using :host here because it will "box" the style into this child dialog component
+::ng-deep .dx-edit-dialog .dx-popup-normal {
+  padding: 0;
+  width: 308px;
+  max-width: 308px;
+
+  & .dx-popup-content {
+    padding: 16px;
+  }
+
+  & .dx-toolbar-before {
+    width: 100%;
+
+    & .dx-toolbar-item-content div {
+      font-size: 18px;
+      line-height: 28px;
+
+      letter-spacing: 0.0015em;
+      text-transform: capitalize;
+
+      color: $col_trimble_gray;
+    }
+  }
+
+  & .dx-popup-title {
+    border-bottom: 0px;
+    padding-left: 16px;
+
+    & .dx-closebutton.dx-button-normal.dx-state-hover {
+      background-color: $col_white;
+    }
+  }
+
+  & .dialog-label {
+    color: #6A6976;
+    margin-bottom: 3px;
+    height: 16px;
+
+    font-weight: 600;
+    font-size: 10px;
+    line-height: 15px;
+
+    letter-spacing: 0.005em;
+    text-transform: capitalize;
+
+    &.theme-input-label.theme-input-required-asterisk.error {
+      color: $col_red;
+    }
+  }
+
+  & #dialogBody {
+    margin-top: -15px;
+    width: 308px;
+    display: flex;
+    margin-bottom: 16px;
+    & .form-group {
+      margin: 0;
+      width: 100%;
+    }
+  }
+
+  & #dialogFooter {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  & .dialog-button {
+    margin-left: 8px;
+    height: 32px;
+    padding-top: 5px;
+  }
+
+  & button.btn.btn-primary.dialog-button:disabled {
+    background-color: $col_blue_light;
+    opacity: 0.5;
+  }
+
+  & .text-danger {
+    height: 0px;
+    font-size: 0.625rem;
+  }
+
+  #dialogInput {
+    max-width: 275px;
+
+    &.input-container.error {
+      border-bottom-color: $col_red;
+    }
+  }
+
+}

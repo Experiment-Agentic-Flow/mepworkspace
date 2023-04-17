@@ -21,6 +21,9 @@ import { FormulaDto} from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
 import { EstimateViewSortOrGroup } from './EstimateViewSortOrGroup';
 import { WbsItem } from '../data/WbsItem';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 describe('DefaultTwineViews', () => {
     let defaultTwineViews: DefaultTwineViews;
@@ -51,12 +54,15 @@ describe('DefaultTwineViews', () => {
             RouterTestingModule,
             TranslocoTestingModule,
             TranslocoLocaleModule.forRoot(),
+            StoreModule.forRoot({}),
+            EffectsModule.forRoot([]),
             FormulasModule
         ],
         providers: [TranslocoHelper.provide(),
             { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
             { provide: FormulaService, useFactory: () => formulaServiceStub },
-            { provide: FormulaRepository, useFactory: () => formulaRepositoryStub }
+            { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
+            { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
         ]
         }).compileComponents();
     });

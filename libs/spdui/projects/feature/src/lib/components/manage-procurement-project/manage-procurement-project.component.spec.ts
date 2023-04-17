@@ -23,7 +23,8 @@ describe('ManageProcurementProjectComponent', () => {
                   estimator: [],
                   projectManager:[],
                   internalProjectId:[],
-                  accountProjectId:[]
+                  accountProjectId:[],
+                  erpJobCode:[]
                 });
               },
             }),

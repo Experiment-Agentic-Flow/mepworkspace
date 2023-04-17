@@ -1,35 +1,38 @@
-import {
-  initialState,
-  LibraryTakeoffPartialState,
-  LibraryTakeoffState,
-  LIBRARY_TAKEOFF_FEATURE_KEY,
-} from './library-takeoff.reducer';
-import * as LibraryTakeoffSelectors from './library-takeoff.selectors';
+import { LibraryTakeoffPartialState, initialState, LibraryTakeoffState, LIBRARY_TAKEOFF_FEATURE_KEY } from './library-takeoff.reducer';
+import { getLibraryTakeoffState, getAvailableSizes, getContentCatalog } from './library-takeoff.selectors';
+import cloneDeep from 'lodash/cloneDeep';
 
 describe('Library Takeoff Selectors', () => {
-  let rootState: LibraryTakeoffPartialState;
+  let storeState: LibraryTakeoffPartialState;
   let featureState: LibraryTakeoffState;
+  
   beforeEach(() => {
-    featureState = { ...initialState };
-    rootState = {
-      [LIBRARY_TAKEOFF_FEATURE_KEY]: featureState,
-    };
+    featureState = cloneDeep(initialState);
+    storeState = { [LIBRARY_TAKEOFF_FEATURE_KEY]: featureState };
   });
 
   describe('getLibraryTakeoffState', () => {
     it('should return the feature state', () => {
-      const result = LibraryTakeoffSelectors.getLibraryTakeoffState(rootState);
+      const result = getLibraryTakeoffState(storeState);
+      expect(result).toEqual(initialState);
+    });
+  });
 
-      expect(result).toEqual(featureState);
+  describe('getContentCatalog', () => {
+    it('should return the current content catalog', () => {
+      featureState.contentCatalog = 'catalog';
+      const result = getContentCatalog(storeState);
+      
+      expect(result).toEqual('catalog');
     });
   });
 
   describe('getAvailableSizes', () => {
     it('should return availableSizes', () => {
       const expectedSizes = ['size-a', 'size-b'];
-      featureState.availableSizes = [...expectedSizes];
+      featureState.availableSizes = expectedSizes;
 
-      const result = LibraryTakeoffSelectors.getAvailableSizes(rootState);
+      const result = getAvailableSizes(storeState);
 
       expect(result).toEqual(expectedSizes);
     });

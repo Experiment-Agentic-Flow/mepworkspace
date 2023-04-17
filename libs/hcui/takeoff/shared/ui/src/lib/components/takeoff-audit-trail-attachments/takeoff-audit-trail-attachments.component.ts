@@ -11,8 +11,6 @@ export class TakeoffAuditTrailAttachmentsComponent implements OnInit {
   @Input() estimateLineItem: EstimateLineItem;
   @Input() isSliderOpened: boolean;
 
-  @Input() public panelHeight: string = null;
-  @Input() public panelTopPosition: string = null;
   @Input() showBusy;
 
   @Output() formCanceled = new EventEmitter();

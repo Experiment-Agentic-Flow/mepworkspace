@@ -49,7 +49,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translate(
-      'estimateTakeoff.assemblyItemSearch.add'
+      'estimateTakeoffFeature.assemblyItemSearch.add'
     );
     this.configureSearchProviders();
 
@@ -144,13 +144,13 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
             this.addAssemblyItem.emit(result);
 
             this.toastService.success(
-              this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess')
+              this.translocoService.translate('estimateTakeoffFeature.addItem.assemblyAddItemSuccess')
             );
             this.contentSearchOptions.api?.clearSelectedResults();
             this.isSpinnerVisible = false;
           },
           () => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemFailure'));
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.addItem.assemblyAddItemFailure'));
             this.isSpinnerVisible = false;
           }
         );
@@ -183,7 +183,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
     selectedCustomItem.assemblyItemQuantity = 1;
     this.addAssemblyItem.emit(selectedCustomItem);
 
-    this.toastService.success(this.translocoService.translate('estimateTakeoff.addItem.assemblyAddItemSuccess'));
+    this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.addItem.assemblyAddItemSuccess'));
     this.shouldDeselectRow.next(true);
   }
 

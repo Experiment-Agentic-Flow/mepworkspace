@@ -107,7 +107,7 @@ export class OrchestrationEffects {
   selectOrCreateEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimatesActionTypes.SelectEstimate, EstimatesActionTypes.EstimateCreated),
-      map((action) => {
+      map(() => {
         return LayersActions.initializeEstimateTree();
       })
     )
