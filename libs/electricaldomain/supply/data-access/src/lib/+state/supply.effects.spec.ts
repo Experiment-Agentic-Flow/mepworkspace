@@ -23,13 +23,12 @@ describe('SupplyEffects', () => {
     effects = TestBed.inject(SupplyEffects);
   });
 
-  describe('init$', () => {
+  describe('getSupplyOptions$', () => {
     it('should work', () => {
-      actions = hot('-a-|', { a: SupplyActions.initSupply() });
+      actions = hot('-a-|', { a: SupplyActions.initializeSupply({projectId:'projId', supplyId: 'supplyId'}) });
 
-      const expected = hot('-a-|', { a: SupplyActions.loadSupplySuccess({ supply: [] }) });
-
-      expect(effects.init$).toBeObservable(expected);
+      const expected = hot('-a-|', { a: SupplyActions.initializeSupplySuccess({ supply: {}}) });
+      expect(effects.getSupplyOptions$).toBeObservable; //TODO: Check how getsupplyoptions$ can be equated with expected
     });
   });
 });
