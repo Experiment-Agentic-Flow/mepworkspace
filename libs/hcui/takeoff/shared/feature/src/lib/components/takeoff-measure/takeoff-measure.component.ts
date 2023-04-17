@@ -139,16 +139,16 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   }
 
   private updateFormValuesOnTakeoffChange() {
-    this.takeoffMeasureFacade.activeTakeoff$
+    this.takeoffMeasureFacade.takeoffMeasure$
       .pipe(
-        filter((takeoff) => !!takeoff),
+        filter((measure) => !!measure),
         distinctUntilChanged(),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((takeoff) => {
-        this.measureForm.controls.measureType.setValue(takeoff.measureType, this.withoutEmit);
-        this.measureForm.controls.count.setValue(takeoff.count, this.withoutEmit);
-        this.measureForm.controls.length.setValue(takeoff.length, this.withoutEmit);
+      .subscribe((measure) => {
+        this.measureForm.controls.measureType.setValue(measure.measureType, this.withoutEmit);
+        this.measureForm.controls.count.setValue(measure.count, this.withoutEmit);
+        this.measureForm.controls.length.setValue(measure.length, this.withoutEmit);
       });
   }
 
