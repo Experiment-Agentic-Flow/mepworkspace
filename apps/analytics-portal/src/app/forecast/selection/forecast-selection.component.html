@@ -26,7 +26,11 @@
                         formControlName="forecastProductOrCommodity"
                         id="forecast-product-or-commodity"
                         [items]="itemList"
+                        [virtualScroll]="true"
                         [multiple]="false"
+                        (search)="addFilter($event)"
+                        (scroll)="onScroll($event)"
+                        (scrollToEnd)="onScrollToEnd()"
                         ngDefaultControl
                     >
                         <ng-template ng-option-tmp let-item="item">

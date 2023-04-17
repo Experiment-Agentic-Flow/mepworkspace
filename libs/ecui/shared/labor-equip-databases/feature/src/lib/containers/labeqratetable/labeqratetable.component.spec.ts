@@ -761,6 +761,7 @@ describe(LabEqRateTableComponent.name, () => {
   });
   it("should check for case sensitive in baserate", () => {
     component.addBaseRateColumn();
+    expect(component.baseRateColumnRows.length).toBe(component.labEqRateTable.baseRateColumns.length)
     component.baseRateColumnRows[0].name = 'name';
     let br = new BaseRateColumn();
     br.name = 'NAME'

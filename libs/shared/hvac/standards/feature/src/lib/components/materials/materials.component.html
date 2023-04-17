@@ -2,7 +2,11 @@
   [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="medium">
 
-  <as-split direction="horizontal" unit="pixel" gutterSize="0">
+  <div class="breadcrumb-container">
+    <mep-breadcrumb [breadcrumbList]="breadcrumbs"></mep-breadcrumb>
+  </div>
+
+  <as-split direction="horizontal" unit="pixel" gutterSize="0" class="split-container">
     <as-split-area size="284" id="materialsTreeArea">
       <mep-tree
         #mepTree

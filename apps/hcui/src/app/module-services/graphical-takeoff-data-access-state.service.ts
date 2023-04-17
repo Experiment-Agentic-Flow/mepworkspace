@@ -12,7 +12,6 @@ import { environment } from '../../environments/environment';
 export class GraphicalTakeoffDataAccessStateService {
   userId$: Observable<string>;
   userName$: Observable<string>;
-  enableDetachedWindows$: Observable<boolean>;
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -22,9 +21,6 @@ export class GraphicalTakeoffDataAccessStateService {
     const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
-    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
-    );
   }
 
   notifyActiveAnnotationsUpdated() {
