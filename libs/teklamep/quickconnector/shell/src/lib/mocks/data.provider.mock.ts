@@ -42,10 +42,6 @@ export class DataProviderMock {
     }];
   }
 
-  static get noEntities(): Entity[] {
-    return [];
-  }
-
   static get topazMappedEntity(): Entity {
     return {
       id: 'ceb5914a-3c63-4e92-a24c-18062aa7a574',

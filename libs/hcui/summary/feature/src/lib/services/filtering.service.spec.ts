@@ -1,8 +1,7 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { SummaryFacade, StateService } from '@hcworkspace/hcui/summary/data-access';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { FilteringService } from './filtering.service';
 
 describe('Filtering Service', () => {

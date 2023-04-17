@@ -11,7 +11,7 @@ import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assembli
 
 describe('AssembliesGuard  Guard', () => {
   let subject: AssembliesGuard;
-  let assembliesFeatureConfig:AssembliesFeatureConfig;
+  let assembliesFeatureConfig: AssembliesFeatureConfig;
 
   beforeEach(() => {
     const routerStub: Router = <any>{
@@ -28,13 +28,16 @@ describe('AssembliesGuard  Guard', () => {
         regionsIndustries: [
           { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
           { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
-          { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+          {
+            region: Discriminator.UK,
+            industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+          },
         ],
-      }
+      },
     };
 
     const assembliesHelperMock = {
-      checkRegionWithIndustries() {
+      checkIfSelectedRegionAndIndustriesAreSupported() {
         return false;
       },
     };
@@ -52,7 +55,6 @@ describe('AssembliesGuard  Guard', () => {
     subject = TestBed.inject(AssembliesGuard);
     assembliesFeatureConfig = TestBed.inject(AssembliesFeatureConfig);
     assembliesFeatureConfig.regionsIndustriesConfig = config.regionsIndustriesConfig;
-
   });
 
   it('should inject the guard', inject([AssembliesGuard], (guard: AssembliesGuard) => {
@@ -79,8 +81,7 @@ describe('AssembliesGuard  Guard', () => {
         selectedIndustries: [testCase.industry],
       });
 
-
-      assembliesFeatureConfig.regionsIndustriesConfig =<RegionsIndustriesConfig>{
+      assembliesFeatureConfig.regionsIndustriesConfig = <RegionsIndustriesConfig>{
         regionsIndustries: [
           { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
           { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
@@ -88,7 +89,7 @@ describe('AssembliesGuard  Guard', () => {
       };
 
       const assembliesHelper = TestBed.inject(AssembliesHelper);
-      spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(testCase.expected);
+      spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(testCase.expected);
 
       const emits = [];
       const next: ActivatedRouteSnapshot = <any>{};
@@ -121,9 +122,9 @@ describe('AssembliesGuard  Guard', () => {
           { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
           { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
         ],
-      }
+      };
       const assembliesHelper = TestBed.inject(AssembliesHelper);
-      spyOn(assembliesHelper, 'checkRegionWithIndustries').and.returnValue(testCase.expected);
+      spyOn(assembliesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(testCase.expected);
 
       const emits = [];
       const expected$ = hot('d|', { d: '' });

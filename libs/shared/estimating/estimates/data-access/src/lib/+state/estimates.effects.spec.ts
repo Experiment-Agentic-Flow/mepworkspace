@@ -13,12 +13,11 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { StateService } from '../application-services/state.service';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
@@ -50,10 +49,6 @@ describe('EstimatesEffects', () => {
       langChanges$: of(),
     };
 
-    const stateServiceStub: StateService = <any>{
-      featureBetaTesting$: of(false),
-    };
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, TranslocoTestingModule],
       providers: [
@@ -62,7 +57,6 @@ describe('EstimatesEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
@@ -164,8 +158,6 @@ describe('EstimatesEffects', () => {
 
     it('should emit an EstimatesLoaded action after success retrieving estimates when LC_BetaTesting flag is true', () => {
       const subject = TestBed.inject(EstimatesEffects);
-      const stateService = TestBed.inject(StateService);
-      stateService.featureBetaTesting$ = of(true);
 
       const estimateResponse = of([
         <any>{

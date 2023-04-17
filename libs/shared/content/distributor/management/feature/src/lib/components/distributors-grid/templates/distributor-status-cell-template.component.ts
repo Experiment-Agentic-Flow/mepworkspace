@@ -41,6 +41,8 @@ export class DistributorStatusCellTemplateComponent {
 
       case DistributorStatus.Available.toLocaleLowerCase():
         return 'available';
+      case DistributorStatus.Failed.toLocaleLowerCase():
+        return 'failed';
       default:
         return 'unknown';
     }
@@ -59,6 +61,9 @@ export class DistributorStatusCellTemplateComponent {
 
       case DistributorStatus.Available.toLocaleLowerCase():
         return DistributorStatusColors.Available;
+
+      case DistributorStatus.Failed.toLocaleLowerCase():
+        return DistributorStatusColors.Rejected;
     }
   };
 
@@ -66,6 +71,7 @@ export class DistributorStatusCellTemplateComponent {
     switch (cellValue.toLocaleLowerCase()) {
       case DistributorStatus.Approved.toLocaleLowerCase():
       case DistributorStatus.Rejected.toLocaleLowerCase():
+      case DistributorStatus.Failed.toLocaleLowerCase():
         return 'white';
 
       case DistributorStatus.Submitted.toLocaleLowerCase():

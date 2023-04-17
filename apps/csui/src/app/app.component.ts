@@ -21,7 +21,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private logRocketService: LogRocketService,
     private aptrinsicService: AptrinsicService,
     private translocoService: TranslocoService,
-    private navigationFacade: NavigationFacade,    
+    private navigationFacade: NavigationFacade,
   ) {}
 
   ngOnInit(): void {
@@ -47,9 +47,9 @@ export class AppComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.navigationFacade.setUserSettings([
           {
-            id: 'companySettingsMenuLink',
-            link: '/companysettings',
-            description: this.translocoService.translate('settingsMenu.companySettings'),
+            id: 'userSettingsMenuLink',
+            link: '/usersettings',
+            description: this.translocoService.translate('settingsMenu.userSettings'),
             isVisible: true,
           },
         ]);

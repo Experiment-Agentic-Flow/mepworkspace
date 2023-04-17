@@ -6,7 +6,7 @@ import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
+import { StateService } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-supplier-grouping-template.component';

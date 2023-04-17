@@ -29,6 +29,7 @@ describe('RectangleWorkspaceTool', () => {
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
+    spyOn(Utilities, 'resetActiveTool');
 
     spyOn(Calculate, 'setRectangleDimensions');
 
@@ -41,6 +42,7 @@ describe('RectangleWorkspaceTool', () => {
           set: function (props) {
             return Object.assign(this, props);
           },
+          isValidSize: jasmine.createSpy('obj.isValidSize'),
           setCoords: jasmine.createSpy('obj.setCoords'),
         },
         options
@@ -91,7 +93,7 @@ describe('RectangleWorkspaceTool', () => {
 
   describe('onMouseUp', () => {
     it('if mouse down was not handled before, it should do nothing', () => {
-      subject.onMouseUp({ e: new MouseEvent('test') });
+      subject.onMouseUp();
 
       expect(canvas.getPointer).not.toHaveBeenCalled();
       expect(canvas.requestRenderAll).not.toHaveBeenCalled();
@@ -99,18 +101,24 @@ describe('RectangleWorkspaceTool', () => {
     });
 
     describe('if mouse down was handled before', () => {
-      it('if the pointer did NOT move, it should remove the rectangle', () => {
+      it('if drawn rectangle size is NOT valid, it should remove the rectangle and reset the run', () => {
         subject.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
-
-        subject.onMouseUp({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
-
         const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
+
+        (rectangle.isValidSize as jasmine.Spy).and.returnValue(false);
+        subject.onMouseUp();
+
         expect(canvas.remove).toHaveBeenCalledWith(rectangle);
         expect(canvas.requestRenderAll).toHaveBeenCalled();
         expect(Object.getPrototypeOf(subject).endWorkspaceRun).not.toHaveBeenCalled();
+
+        expect(Utilities.resetActiveTool).not.toHaveBeenCalled();
+        (canvas.add as jasmine.Spy).calls.reset();
+        subject.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
+        expect(canvas.add).toHaveBeenCalled(); // mouse down adding to canvas again proves we reset the run correctly
       });
 
-      it('if the pointer did move, should end workspace run with the rectangle scaled', () => {
+      it('if drawn rectangle size is valid, should end workspace run with the rectangle scaled', () => {
         Config.DRAWINGSCALE = {
           id: 'defaultscale',
           name: 'noScaleText',
@@ -131,11 +139,12 @@ describe('RectangleWorkspaceTool', () => {
           },
         };
         subject.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
+        const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
 
-        subject.onMouseUp({ e: new MouseEvent('test', { clientX: 20, clientY: 60 }) });
+        (rectangle.isValidSize as jasmine.Spy).and.returnValue(true);
+        subject.onMouseUp();
 
         expect(canvas.remove).not.toHaveBeenCalled();
-        const rectangle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
         expect(rectangle.detailScale).toEqual(Config.DRAWINGSCALE);
         expect(rectangle.setCoords).toHaveBeenCalled();
         expect(Object.getPrototypeOf(subject).endWorkspaceRun).toHaveBeenCalledWith(rectangle);
@@ -154,7 +163,7 @@ describe('RectangleWorkspaceTool', () => {
 
     it('if mouse up was handled, it should do nothing', () => {
       subject.onMouseDown({ e: new MouseEvent('test') });
-      subject.onMouseUp({ e: new MouseEvent('test') });
+      subject.onMouseUp();
       (canvas.getPointer as jasmine.Spy).calls.reset();
       (Calculate.setRectangleDimensions as jasmine.Spy).calls.reset();
       (canvas.requestRenderAll as jasmine.Spy).calls.reset();

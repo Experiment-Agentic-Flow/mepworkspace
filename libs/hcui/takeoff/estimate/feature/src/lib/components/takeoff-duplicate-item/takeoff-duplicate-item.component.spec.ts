@@ -1,9 +1,6 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
-import { TakeoffItemBasicDetailComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
@@ -13,13 +10,16 @@ import {
   SliderPanelComponent,
   SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffItemBasicDetailComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.component';
 
 describe('TakeoffDuplicateItemComponent', () => {
@@ -243,7 +243,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.duplicate', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.duplicateItem.duplicate', undefined, 'en')
         .and.returnValue('translated-duplicate-button-text');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
@@ -557,7 +557,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.cancel', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.duplicateItem.cancel', undefined, 'en')
         .and.returnValue('translated-cancel-button-text');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
@@ -619,7 +619,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.quantity', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.duplicateItem.quantity', undefined, 'en')
         .and.returnValue('translated-quantity');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);
@@ -660,7 +660,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.quantityValidationRangeMessage', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.duplicateItem.quantityValidationRangeMessage', undefined, 'en')
         .and.returnValue('translated-quantityValidationRangeMessage');
       component.duplicateAuditTrailForm.get('quantity').markAsTouched();
       const quantityNumberBox = fixture.debugElement
@@ -750,7 +750,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('estimateTakeoff.duplicateItem.drawing', undefined, 'en')
+        .withArgs('estimateTakeoffFeature.duplicateItem.drawing', undefined, 'en')
         .and.returnValue('translated-drawing');
 
       const fixture = TestBed.createComponent(TakeoffDuplicateItemComponent);

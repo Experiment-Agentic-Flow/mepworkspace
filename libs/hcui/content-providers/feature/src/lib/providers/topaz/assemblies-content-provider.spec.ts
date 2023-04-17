@@ -4,14 +4,13 @@ import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';
-import { AssembliesContentProvider } from './assemblies-content-provider';
+import { AssembliesContentProvider, AssembliesContentProviderWithDrillDown } from './assemblies-content-provider';
 import {
   AssemblySearchAdapter,
   AssemblySearchAdapterFactory,
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { AssemblyDetail, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
-import { StateService } from '../../application-services/state.service';
 
 describe('AssembliesContentProvider', () => {
   beforeEach(() => {
@@ -26,10 +25,6 @@ describe('AssembliesContentProvider', () => {
       createAdapter: () => MockService(AssemblySearchAdapter),
     });
 
-    const stateServiceStub = MockService(StateService, {
-      isAssembliesDrilldownEnabled$: of(false),
-    });
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -38,7 +33,6 @@ describe('AssembliesContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblySearchAdapterFactory, useFactory: () => assemblySearchAdapterFactoryStub },
         { provide: AssemblySearchService, useFactory: () => MockService(AssemblySearchService) },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -83,32 +77,6 @@ describe('AssembliesContentProvider', () => {
       const subject = TestBed.inject(AssembliesContentProvider);
 
       expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
-    });
-
-    it('should configure the content search adapter with filter categories disabled when assemblies drilldown feature flag is disabled', () => {
-      const flagSubject = new BehaviorSubject(false);
-      const stateService = TestBed.inject(StateService);
-      stateService.isAssembliesDrilldownEnabled$ = flagSubject.asObservable();
-
-      const searchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
-      spyOn(searchAdapterFactory, 'createAdapter');
-
-      TestBed.inject(AssembliesContentProvider);
-
-      expect(searchAdapterFactory.createAdapter).toHaveBeenCalledWith(jasmine.anything(), false);
-    });
-
-    it('should configure the content search adapter with filter categories enabled when assemblies drilldown feature flag is enabled', () => {
-      const flagSubject = new BehaviorSubject(true);
-      const stateService = TestBed.inject(StateService);
-      stateService.isAssembliesDrilldownEnabled$ = flagSubject.asObservable();
-
-      const searchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
-      spyOn(searchAdapterFactory, 'createAdapter');
-
-      TestBed.inject(AssembliesContentProvider);
-
-      expect(searchAdapterFactory.createAdapter).toHaveBeenCalledWith(jasmine.anything(), true);
     });
 
     describe('Results Component Configuration', () => {
@@ -611,6 +579,63 @@ describe('AssembliesContentProvider', () => {
           })
         );
       });
+    });
+  });
+});
+
+describe('AssembliesContentProviderWithDrilldown', () => {
+  beforeEach(() => {
+    const translocoServiceStub: TranslocoService = <any>{
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
+      translate(item) {
+        return item;
+      },
+    };
+
+    const assemblySearchAdapterFactoryStub = MockService(AssemblySearchAdapterFactory, {
+      createAdapter: () => MockService(AssemblySearchAdapter),
+    });
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        AssembliesContentProviderWithDrillDown,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: AssemblySearchAdapterFactory, useFactory: () => assemblySearchAdapterFactoryStub },
+        { provide: AssemblySearchService, useFactory: () => MockService(AssemblySearchService) },
+      ],
+    });
+  });
+
+  it('should create', () => {
+    const subject = TestBed.inject(AssembliesContentProviderWithDrillDown);
+
+    expect(subject).toBeDefined();
+  });
+
+  describe('Content Search Configuration', () => {
+    it('should configure the content search adapter with drilldown', () => {
+      const searchAdapterFactory = TestBed.inject(AssemblySearchAdapterFactory);
+      const expectedAdapter = new AssemblySearchAdapter(undefined, undefined, []);
+      spyOn(searchAdapterFactory, 'createAdapter')
+        .withArgs(
+          [
+            {
+              property: 'Continent',
+              values: ['NA'],
+            },
+            {
+              property: 'TradeDiscipline',
+              values: ['Electrical'],
+            },
+          ],
+          true
+        )
+        .and.returnValue(expectedAdapter);
+      const subject = TestBed.inject(AssembliesContentProviderWithDrillDown);
+
+      expect(subject.contentSearchConfig.searchAdapter).toEqual(expectedAdapter);
     });
   });
 });

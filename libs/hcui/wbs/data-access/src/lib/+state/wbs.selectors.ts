@@ -33,9 +33,7 @@ const getWbsByRegionTier = createSelector(
 const getWbsByIndustryRegionTier = createSelector(
   getWbsByRegionTier,
   (wbsReferenceData: WbsReferenceData[], props: { region: string; industry: string; tier: Tier }) =>
-    wbsReferenceData
-      ? wbsReferenceData.filter((data) => data.industry === props.industry)
-      : []
+    wbsReferenceData ? wbsReferenceData.filter((data) => data.industry === props.industry) : []
 );
 
 const getTreeIdColors = createSelector(
@@ -47,7 +45,7 @@ const getTreeIdColors = createSelector(
           .map((data) => {
             return {
               treeId: data.treeId,
-              color: data.color
+              color: data.color,
             };
           })
       : []
@@ -61,6 +59,7 @@ const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.
 
 //WBS nodes
 const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded);
+const getSelectedNodesExtended = createSelector(getWbsState, (state) => state.selectedNodesExtended);
 
 //getActiveNodes - returns the default nodes and customer nodes
 //a default node is always considered active because is managed by the application and not the customer
@@ -100,5 +99,6 @@ export const wbsQuery = {
   getFilteredActiveNodes,
   getIsWbsUpdateInProgress,
   getLastUsedWorkBreakdowns,
-  getTreeIdColors
+  getTreeIdColors,
+  getSelectedNodesExtended,
 };

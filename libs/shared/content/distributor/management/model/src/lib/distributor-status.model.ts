@@ -1,8 +1,10 @@
 export enum DistributorStatus {
   Approved = 'Approved',
-  Submitted = 'SubmittedToDistributor',
+  Submitted = 'Submitted',
   Rejected = 'Rejected',
   Available = 'Available',
   ContractorRequested = 'ContractorRequested',
   AuthorizedForApproval = 'AuthorizedForApproval',
+  SubmittedToDistributor = 'SubmittedToDistributor',
+  Failed = 'Failed'
 }

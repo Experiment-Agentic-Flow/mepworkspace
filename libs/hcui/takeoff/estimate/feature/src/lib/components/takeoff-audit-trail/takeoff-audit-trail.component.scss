@@ -1,8 +1,6 @@
 @import 'theme.scss';
 
 .takeoff-audit-trail-container {
-  height: calc(100vh - 86px);
-
   ::ng-deep.dx-datagrid-search-panel {
     margin: 0;
   }
@@ -24,8 +22,4 @@
 
 :host ::ng-deep #takeoffAuditTrailAttachments .panel-content {
   height: auto !important;
-}
-
-.hasBreadcrumbs {
-  height: calc(100vh - 119px);
 }

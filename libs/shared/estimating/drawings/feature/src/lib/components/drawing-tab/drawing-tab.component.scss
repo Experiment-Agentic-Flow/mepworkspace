@@ -111,6 +111,8 @@ i.drawing-select-toggle {
   display: flex;
 
   & .drawing-option-namescale {
+    overflow: hidden;
+
     & .drawing-option-name {
       font-size: 12px;
       font-weight: 400;

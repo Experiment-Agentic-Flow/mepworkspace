@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
-import { projectRoutes } from '@hcworkspace/livecount/projects/feature';
+import { SetProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
@@ -21,7 +21,6 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
-import { NothingComponent } from './nothing/nothing.component';
 import { AccessGuard } from './services/guards/access.guard';
 import { CustomerSelectionGuard } from './services/guards/customer-selection.guard';
 import { JobsGuard } from './services/guards/jobs.guard';
@@ -82,6 +81,20 @@ const routes: Routes = [
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
+    },
+  },
+  {
+    path: ROUTE_PATHS.SET_PROJECT,
+    component: SetProjectComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
     },
   },
   {
@@ -226,20 +239,6 @@ const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      isSidebarShown: false,
-    },
-  },
-  // this route MUST be deleted after LiveCount Beta testing
-  {
-    path: 'nothing',
-    component: NothingComponent,
-    data: {
-      topBarElements: <TopBarElements>{
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: false,
-        isGainsightHidden: true,
-        isUserSettingsHidden: true,
-      },
       isSidebarShown: false,
     },
   },

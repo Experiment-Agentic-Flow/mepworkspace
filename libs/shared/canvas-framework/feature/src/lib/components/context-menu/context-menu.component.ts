@@ -32,7 +32,6 @@ export class ContextMenuComponent implements OnDestroy {
   private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
   private isAlive = true;
-  private useCopyPasteAnnotationsFeature = false;
   private useMergeSplitAnnotationsFeature = false;
   private isAddersAndElevationsEnabled = false;
   private isMultiPageRunsEnabled = false;
@@ -54,15 +53,13 @@ export class ContextMenuComponent implements OnDestroy {
     private translocoService: TranslocoService
   ) {
     combineLatest([
-      this.stateService.enableCopyPasteAnnotations$,
       this.stateService.enableMergeSplitAnnotations$,
       this.stateService.enableAddersElevation$,
       this.stateService.enableMultiPageRuns$,
       this.stateService.canvasSettings$,
     ])
       .pipe(takeWhile(() => this.isAlive))
-      .subscribe(([enableCopyPaste, enableMergeSplit, enableAddersElevation, enableMultiPageRuns, canvasSettings]) => {
-        this.useCopyPasteAnnotationsFeature = enableCopyPaste;
+      .subscribe(([enableMergeSplit, enableAddersElevation, enableMultiPageRuns, canvasSettings]) => {
         this.useMergeSplitAnnotationsFeature = enableMergeSplit;
         this.isAddersAndElevationsEnabled = enableAddersElevation;
         this.isMultiPageRunsEnabled = enableMultiPageRuns;
@@ -165,7 +162,7 @@ export class ContextMenuComponent implements OnDestroy {
       });
     }
 
-    if (this.useCopyPasteAnnotationsFeature && this.contextProcessor.canCopy(contextInfo)) {
+    if (this.contextProcessor.canCopy(contextInfo)) {
       const copyMenuItem = {
         id: 'copyMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.copy'),
@@ -186,11 +183,7 @@ export class ContextMenuComponent implements OnDestroy {
       this.items.push(copyMenuItem);
     }
 
-    if (
-      this.useCopyPasteAnnotationsFeature &&
-      this.contextProcessor.canPaste(contextInfo) &&
-      this.annotationClipboard.canPaste()
-    ) {
+    if (this.contextProcessor.canPaste(contextInfo) && this.annotationClipboard.canPaste()) {
       this.items.push({
         id: 'pasteMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.paste'),

@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -32,7 +32,7 @@ export class ScalesSettingsComponent implements OnInit {
     private scalesFacade: ScalesFacade,
     private scalesGridConfig: ScalesSettingsGridConfig,
     private translocoService: TranslocoService,
-    private confirmationDialog: ConfirmationDialog,
+    private dialogService: MepDialogService,
     private stateService: StateService
   ) {
     this.configureGridOptions();
@@ -159,7 +159,7 @@ export class ScalesSettingsComponent implements OnInit {
   }
 
   deleteScale() {
-    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    const deleteDialog = this.dialogService.deleteConfirmation();
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.scalesFacade.deleteScale();

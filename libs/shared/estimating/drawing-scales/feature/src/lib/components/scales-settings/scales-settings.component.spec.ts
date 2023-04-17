@@ -8,7 +8,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { StateService } from '../../application-services/state.service';
 
 describe('ScalesSettingsComponent', () => {
@@ -52,7 +52,7 @@ describe('ScalesSettingsComponent', () => {
     },
   };
 
-  const confirmationDialogStub: ConfirmationDialog = <any>{
+  const dialogServiceStub: MepDialogService = <any>{
     deleteConfirmation() {},
   };
 
@@ -68,7 +68,7 @@ describe('ScalesSettingsComponent', () => {
         { provide: ScalesFacade, useFactory: () => scalesFacadetub },
         { provide: ScalesSettingsGridConfig, useFactory: () => scalesGridConfigMock },
         { provide: TranslocoService },
-        { provide: ConfirmationDialog, useValue: confirmationDialogStub },
+        { provide: MepDialogService, useValue: dialogServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
@@ -304,22 +304,22 @@ describe('ScalesSettingsComponent', () => {
   });
 
   describe('deleteScale', () => {
-    let confirmationDialogStub;
-    let scalesFacadeStub;
+    let dialogService;
+    let scalesFacade;
 
     beforeEach(() => {
-      confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      scalesFacadeStub = TestBed.inject(ScalesFacade);
+      dialogService = TestBed.inject(MepDialogService);
+      scalesFacade = TestBed.inject(ScalesFacade);
       fixture = TestBed.createComponent(ScalesSettingsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      scalesFacadeStub.setSelectedScale = jasmine.createSpy('setSelectedScale');
+      scalesFacade.setSelectedScale = jasmine.createSpy('setSelectedScale');
     });
 
     it('should call scalesFacade.deleteScale if dialogResult is true', () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
-      const deleteScaleSpy = spyOn(scalesFacadeStub, 'deleteScale');
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const deleteScaleSpy = spyOn(scalesFacade, 'deleteScale');
 
       component.deleteScale();
       fixture.detectChanges();
@@ -328,7 +328,7 @@ describe('ScalesSettingsComponent', () => {
     });
 
     it('should deselectAll if dialogResult is true', () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
       component.mepGrid = <any>{
         dxGrid: {
@@ -342,8 +342,8 @@ describe('ScalesSettingsComponent', () => {
     });
 
     it('should NOT call scalesFacade.deleteScale with the selectedScaleId if dialogResult is false', () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
-      const deleteScaleSpy = spyOn(scalesFacadeStub, 'deleteScale');
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const deleteScaleSpy = spyOn(scalesFacade, 'deleteScale');
 
       component.deleteScale();
       fixture.detectChanges();

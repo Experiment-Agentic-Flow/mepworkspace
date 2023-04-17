@@ -13,9 +13,6 @@ describe('AddNewHeaderComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {},
       handleAddNewHeaderDialog: () => {},
       isAddNewHeaderDialogVisible$: of({
         flag: true,
@@ -27,8 +24,18 @@ describe('AddNewHeaderComponent', () => {
           businessRule: null,
           notes: null,
           mapStatus: null,
-          approvalStatus: false
-      }
+          approvalStatus: ""
+        },
+        jobConfigData: [{
+          id: 1,
+          importedFileHeader: "UPC",
+          sampleValue: "123",
+          mappedTo: "UPC Number",
+          businessRule: "Rule 2",
+          notes: "",
+          mapStatus: "User Input",
+          approvalStatus: "Approved"
+        }]
       })
     });
 

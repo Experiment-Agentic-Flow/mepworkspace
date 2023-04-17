@@ -1,5 +1,5 @@
 <div class="orders-container">
-  <div class="orders-navigation-breadcrumbs" *ngIf="displayBreadCrumbs">
+  <div class="orders-navigation-breadcrumbs">
     <mep-breadcrumb [breadcrumbList]="breadCrumbs" maxItemsShown="5"></mep-breadcrumb>
   </div>
 
@@ -14,6 +14,7 @@
         (syncOrderValidationChnaged)="onSyncOrderValidationChanged($event)"
         (detailsChanged)="onOrderDetailsChanged($event)"
         (validationChanged)="onOrderDetailsValidationChanged($event)"
+        (deleteOrder)="deleteFromOrderDetailsPage()"
         [syncOrderEnabled]="isOrdered"
       ></mep-sxui-order-details>
     </div>
@@ -25,8 +26,8 @@
         [isOrderSaved] = "isOrderSaved"
         (synOrderButtonClicked)="onSynOrderButtonClicked()"
         (editingChanged)="onOrderLineEditingChanged($event)"
-        (orderLineDeleted)="onOrderLineDeleted()"
         (orderLineChanged)="onOrderLineChanged()"
+        (clearOrderChanges)="onClearOrderChanges()"
       ></mep-sxui-order-items>
     </div>
   </div>

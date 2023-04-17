@@ -1,0 +1,28 @@
+{
+  "name": "electricaldomain-supply-feature",
+  "projectType": "library",
+  "sourceRoot": "libs/electricaldomain/supply/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/electricaldomain/supply/feature/**/*.ts",
+          "libs/electricaldomain/supply/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/supply/feature/src/test.ts",
+        "tsConfig": "libs/electricaldomain/supply/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/supply/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/electricaldomain-supply-feature"]
+    }
+  },
+  "generators": { "@schematics/angular:component": { "style": "scss" } },
+  "tags": ["scope:electricaldomain", "type:feature"]
+}

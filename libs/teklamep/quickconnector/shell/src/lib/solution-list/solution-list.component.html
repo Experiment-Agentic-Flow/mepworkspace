@@ -10,7 +10,7 @@
       [noDataText]="t(noDataText)"
       (onRowClick)="selectItem($event)"
       (onCellPrepared)="onScroll()"
-      (onContentReady)="onContentReady()"
+      (onContentReady)="onContentReady($event)"
     >
       <dxi-column dataField="uniqueArticleData" cellTemplate="articleDataTemplate"></dxi-column>
 

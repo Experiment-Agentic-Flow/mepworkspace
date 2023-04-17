@@ -1,5 +1,10 @@
 {
   "autoFittingsToggle": {
     "automaticFittingsLabel": "Raccords générés automatiquement"
-  }
+  },
+  "automaticFittings": {
+    "bend": "Coude à",
+    "degree": "degrés"
+  },
+  "failedInsert": "Erreur lors de l'ajout à la liste d'articles"
 }

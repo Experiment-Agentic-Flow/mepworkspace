@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MappedToModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import mappedToMock from './../../../assets/json/mappedToHeaders.json'
@@ -10,7 +10,7 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <div id="modalContainer" class="mapped-to" *transloco="let t; read: translationBaseSelector">
+      <div class="mapped-to" *transloco="let t; read: translationBaseSelector">
           <ng-select
             class="mapped-to-dropdown"
             [items]="mappedTo"
@@ -23,9 +23,10 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
             [isOpen]="closeDropdown"
             [(ngModel)]="cell.data.mappedTo"
             placeholder="{{t('select')}}"
+            (change)="updateMappedToColumn()"
             >
             <ng-template ng-footer-tmp>
-              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen(cell.rowIndex)">
+              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen(cell)">
                 <i class="ticons ticons-add small-icon"></i>
                 <span>{{t('addNewHeaderMap')}}</span>
               </button>
@@ -37,6 +38,7 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
 })
 export class MappedToCellTemplateComponent {
 
+  @Output() emitMappedToValue: EventEmitter<any> = new EventEmitter();
   readonly translationBaseSelector = 'jobManagement';
   public mappedTo: MappedToModel[];
   public closeDropdown = null;
@@ -45,10 +47,10 @@ export class MappedToCellTemplateComponent {
     this.mappedTo = mappedToMock;
   }
 
-  public onAddNewPropertyDialogOpen(idx) {
+  public onAddNewPropertyDialogOpen(cell) {
     let newPropertyDialog = {
-      selectedIndex: idx,
-      flag: true
+      flag: true,
+      jobConfigData: cell.data,
     }
     this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
     // Manually closing ng-select dropdown on button click inside dropdown
@@ -57,5 +59,9 @@ export class MappedToCellTemplateComponent {
     // Resetting the 'isOpen' dropdown value
       this.closeDropdown = null;
     }, 500);
+  }
+
+  public updateMappedToColumn(){
+    this.emitMappedToValue.emit();
   }
 }

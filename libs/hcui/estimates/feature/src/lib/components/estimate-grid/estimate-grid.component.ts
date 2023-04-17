@@ -80,7 +80,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
           this.stateService.selectedProjectId$,
           this.stateService.featureFlagData$
         ),
-        filter(([, , selectedProjectId]) => selectedProjectId !== undefined),
+        filter(
+          ([, , selectedProjectId, featureFlagData]) =>
+            (this.applicationId === ApplicationType.LiveCount && !featureFlagData.LC_TrimbleConnectProjects) ||
+            selectedProjectId !== undefined
+        ),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([allEstimates, loaded, projectId, ffData]) => {
@@ -93,6 +97,9 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
             } else {
               allEstimates = allEstimates.filter((e: HcuiEstimate) => e.projectId === this.projectId);
               this.hideCreateEstimateButton$.next(false);
+            }
+            if (!ffData.TruEst_DEV_ShowV1Estimates) {
+              allEstimates = allEstimates.filter((e: HcuiEstimate) => e.version != null && e.version != 1);
             }
           }
           if (this.applicationId === ApplicationType.LiveCount) {

@@ -12,12 +12,18 @@ import {
   DeleteDrawingOverlaySuccess,
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
+  DownloadDrawingOverlay,
+  DownloadDrawingOverlayError,
+  DownloadDrawingOverlaySuccess,
   DownloadDrawings,
   DownloadDrawingsError,
   DownloadDrawingsSuccess,
   DownloadDrawingWithAnnotations,
   DownloadDrawingWithAnnotationsError,
   DownloadDrawingWithAnnotationsSuccess,
+  DownloadMultipleDrawingOverlays,
+  DownloadMultipleDrawingOverlaysError,
+  DownloadMultipleDrawingOverlaysSuccess,
   DrawingScalesLoaded,
   DrawingsLoaded,
   EditDrawingName,
@@ -43,6 +49,7 @@ import {
   PreviousDrawingSuccess,
   QueryUploadedDrawingsSuccess,
   RefreshDrawingsSuccess,
+  ReplaceDrawingOverlaySuccess,
   RequestUploadDrawingBatch,
   SaveAndSwapDrawingOverlaySuccess,
   SaveDocumentToConvert,
@@ -1479,6 +1486,23 @@ describe('Drawings Reducer', () => {
     });
   });
 
+  describe('ReplaceDrawingOverlaySuccess', () => {
+    it('should replace the overlay that has the same initial and revised drawing ida overlay from state', () => {
+      const action = new ReplaceDrawingOverlaySuccess( { id: '789', name: 'fake_new', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay);
+      const state: DrawingsState = <DrawingsState>{
+        drawingOverlayList: [
+          { id: '123', name: 'fake', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay,
+          { id: '456', name: 'fake-2' } as DrawingOverlay,
+        ],
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingOverlayList).toEqual( [
+        { id: '456', name: 'fake-2' } as DrawingOverlay,
+        { id: '789', name: 'fake_new', initialDrawingId: "DRAW_1", revisedDrawingId: "DRAW_2" } as DrawingOverlay,
+      ]);
+    });
+  });
   describe('DeleteDrawingOverlaySuccess', () => {
     it('should remove the deleted overlay from state', () => {
       const action = new DeleteDrawingOverlaySuccess('456');
@@ -1491,6 +1515,78 @@ describe('Drawings Reducer', () => {
       const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingOverlayList).toEqual([<any>{ id: '123', name: 'fake' }]);
+    });
+  });
+
+  describe('DownloadDrawingOverlay', () => {
+    it('should set isDownloadDrawingOverlayInProgress to true ', () => {
+      const action = new DownloadDrawingOverlay(null);
+      const state: DrawingsState = <DrawingsState>{
+        isDownloadDrawingOverlayInProgress: false
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDownloadDrawingOverlayInProgress).toBe(true);
+    });
+  });
+
+  describe('DownloadDrawingOverlaySuccess', () => {
+    it('should set isDownloadDrawingOverlayInProgress to false ', () => {
+      const action = new DownloadDrawingOverlaySuccess();
+      const state: DrawingsState = <DrawingsState>{
+        isDownloadDrawingOverlayInProgress: true
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDownloadDrawingOverlayInProgress).toBe(false);
+    });
+  });
+
+  describe('DownloadDrawingOverlayError', () => {
+    it('should set isDownloadDrawingOverlayInProgress to false ', () => {
+      const action = new DownloadDrawingOverlayError(null);
+      const state: DrawingsState = <DrawingsState>{
+        isDownloadDrawingOverlayInProgress: true
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDownloadDrawingOverlayInProgress).toBe(false);
+    });
+  });
+
+  describe('DownloadMultipleDrawingOverlays', () => {
+    it('should set isDownloadDrawingOverlayInProgress to true ', () => {
+      const action = new DownloadMultipleDrawingOverlays(null);
+      const state: DrawingsState = <DrawingsState>{
+        isDownloadDrawingOverlayInProgress: false
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDownloadDrawingOverlayInProgress).toBe(true);
+    });
+  });
+
+  describe('DownloadMultipleDrawingOverlaysSuccess', () => {
+    it('should set isDownloadDrawingOverlayInProgress to false ', () => {
+      const action = new DownloadMultipleDrawingOverlaysSuccess();
+      const state: DrawingsState = <DrawingsState>{
+        isDownloadDrawingOverlayInProgress: true
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDownloadDrawingOverlayInProgress).toBe(false);
+    });
+  });
+
+  describe('DownloadMultipleDrawingOverlaysError', () => {
+    it('should set isDownloadDrawingOverlayInProgress to false ', () => {
+      const action = new DownloadMultipleDrawingOverlaysError(null);
+      const state: DrawingsState = <DrawingsState>{
+        isDownloadDrawingOverlayInProgress: true
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.isDownloadDrawingOverlayInProgress).toBe(false);
     });
   });
 });

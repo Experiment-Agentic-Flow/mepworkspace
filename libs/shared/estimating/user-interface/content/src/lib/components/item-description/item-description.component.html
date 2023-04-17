@@ -1,7 +1,48 @@
-<div
-  id="itemDescription"
-  *transloco="let t; read: 'sharedEstimatingUserInterfaceContent.itemDescription'"
->
-  <label class="theme-input-label" data-test-label="itemDescription">{{ t('itemDescription') }}</label>
-  <div class="theme-info-text" data-test-info-text="itemDescription">{{ description || '--' }}</div>
+<div id="itemDescription" *transloco="let t; read: 'sharedEstimatingUserInterfaceContent.itemDescription'">
+  <label class="theme-input-label" [class.theme-input-required-asterisk]="isRequired" data-test-label="itemDescription"
+    >{{ t('itemDescription') }}
+  </label>
+
+  <!-- Readonly Text -->
+  <div class="theme-info-text" data-test-info-text="itemDescription" *ngIf="!isEditable">
+    {{ description || '--' }}
+  </div>
+
+  <!-- Singleline Input -->
+  <div *ngIf="isEditable && !isMultiLine">
+    <input
+      class="theme-input"  
+      [class.invalid]="isRequired && validationErrorState"
+      data-test-input="itemDescription"
+      id="itemDescriptionInput"
+      maxlength="100"
+      [placeholder]="t('placeholder')"
+      [value]="description"
+      (focus)="onDescriptionFocused()"
+      (input)="onDescriptionChange($event.target.value)"
+    />
+  </div>
+
+  <!-- Multiline Input -->
+  <div *ngIf="isEditable && isMultiLine">
+    <textarea
+      class="theme-input"  
+      [class.invalid]="isRequired && validationErrorState"
+      data-test-input="itemDescription"
+      id="itemDescriptionTextArea"
+      maxlength="100"
+      [placeholder]="t('placeholder')"
+      [value]="description"
+      (input)="onDescriptionChange($event.target.value)"
+      (focus)="onDescriptionFocused()"
+    ></textarea>
+  </div>
+
+  <div
+    class="t-input-error-message"
+    data-test-error="required"
+    *ngIf="isRequired && validationErrorState?.required"
+  >
+    {{ t('descriptionRequired') }}
+  </div>
 </div>

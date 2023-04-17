@@ -23,14 +23,14 @@
   }
   a:hover,
   .menu-children-container:hover {
-    background: $col_trimble_blue !important;
+    background: $col_trimble_brand_blue !important;
     text-decoration: none;
   }
   a:active {
-    background: $col_trimble_blue_mid !important;
+    background: $col_blue_light !important;
   }
   .menu-active {
-    background: $col_trimble_blue_mid !important;
+    background: $col_blue_light !important;
     border-bottom: 0;
     border-left: 3px $col_white solid;
     .menu-item-content {

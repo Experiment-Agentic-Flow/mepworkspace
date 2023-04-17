@@ -11,7 +11,7 @@ import { StateService } from '../application-services/state.service';
 export class FavoritesService {
 
   constructor(private itemManagerFacade: ItemManagerFacade, private stateService: StateService) {
-    
+
   }
 
   addFavoriteListItemFromContentSearch(favoriteId: string, searchItem: any, sortOrder: number) {

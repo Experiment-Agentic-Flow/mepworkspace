@@ -26,7 +26,7 @@ export class AssembliesGuard implements CanActivate {
         const regionsIndustriesConfig = this.assembliesFeatureConfig.regionsIndustriesConfig.regionsIndustries;
 
         if (
-          this.assembliesHelper.checkRegionWithIndustries(
+          this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             regionsIndustriesConfig,
             companySettings.region,
             companySettings.selectedIndustries

@@ -367,6 +367,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
 
         component.databaseNameLogic.value = '1';
         expect(component.databaseNameLogic.validatorBlur()).toBeFalsy();
+        expect(component.databaseNameLogic.errorCode).toBe('fieldMustBeMoreChars');
 
         component.databaseNameLogic.value = 'db 1';
         expect(component.databaseNameLogic.validatorBlur()).toBeTruthy();

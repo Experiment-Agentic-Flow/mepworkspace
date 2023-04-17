@@ -45,7 +45,7 @@ namespace liveCount_e2e.TestData.GeneralDrawData
       };
     }
 
-    public static GeneralDrawData GetAnnotationPropertiesGeneralDefaultCustom()
+    static GeneralDrawData GetAnnotationPropertiesGeneralDefaultCustom()
     {
       return new GeneralDrawData
       {

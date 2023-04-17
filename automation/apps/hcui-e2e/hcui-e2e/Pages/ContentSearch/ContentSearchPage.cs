@@ -24,13 +24,15 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byContentSources = By.Id("content-sources");
     private By _byCountTxtBox = By.CssSelector("#countInput > div > div.dx-texteditor-input-container > input");
     private By _byEstimateTakeoffAuditTrail = By.Id("estimateTakeoffAuditTrail");
+    private By _byFavoritesFirstItem = By.ClassName("dx-treelist-text-content");
+    private By _byFavoritesTakeoff = By.Id("favoritesTakeoff");
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row=\"0\"]");
+    private By _byFirstItemListName = By.ClassName("dx-treelist-text-content");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
     private By _byPriceField = By.CssSelector("[data-test-field=\"price\"]");
     private By _byQuantityTextbox = By.CssSelector("#quantityInput > div > div.dx-texteditor-input-container > input");
     private By _bySearchButton = By.Id("btnSearch");
-    private By _bySpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _bySubmitButton = By.Id("submitButton");
     private By _byTakeoffButton = By.Id("add-search-item");
 
@@ -38,17 +40,18 @@ namespace hcui_e2e.Pages.ContentSearch
 
     #region methods
 
+    public void ClickAssembliesLink() => ActionsHelper.Click(_byAssemblyLink);
+    public void ClickAssemblySourcesDropdownArrow() => ActionsHelper.Click(_byAssemblySources);
     public void ClickAuditTrailLink() => ActionsHelper.Click(_byEstimateTakeoffAuditTrail);
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
     public void ClickColumnPicker() => ActionsHelper.Click(_byColumnPicker);
     public void ClickCommitButton() => ActionsHelper.Click(_bySubmitButton);
     public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_byContentSources);
+    public void ClickFavoritesFirstItem() => ActionsHelper.Click(_byFavoritesFirstItem);
+    public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesTakeoff);
     public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);
+    public void ClickFirstItemListName() => ActionsHelper.Click(_byFirstItemListName);
     public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
-    public void ClickAssembliesLink() => ActionsHelper.Click(_byAssemblyLink);
-    public void ClickAssemblySourcesDropdownArrow() => ActionsHelper.Click(_byAssemblySources);
-    public void SelectAssemblySource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllAssemblySourcesDisplayed, contentSource);
-    public void EnterDataInAssemblySourceSearchTextbox(string searchText) => ActionsHelper.SendKeys(_byAssemblySearchInput, searchText);
     public void ClickSearchButton() => ActionsHelper.Click(_bySearchButton);
     public void ClickTakeoffButton()
     {
@@ -58,12 +61,13 @@ namespace hcui_e2e.Pages.ContentSearch
 
       WaitHelper.WaitUntilElementIsVisible(_bySubmitButton);
     }
+    public void EnterDataInAssemblySourceSearchTextbox(string searchText) => ActionsHelper.SendKeys(_byAssemblySearchInput, searchText);
     public void EnterDataInContentSourceSearchTextbox(string data) => ActionsHelper.SendKeys(_byContentSearchInput, data);
-    public void EnterDataInQuantityTextbox(string data) => ActionsHelper.SendKeys(_byQuantityTextbox, data);
     public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data);
     public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data);
+    public void EnterDataInQuantityTextbox(string data) => ActionsHelper.SendKeys(_byQuantityTextbox, data);
+    public void SelectAssemblySource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllAssemblySourcesDisplayed, contentSource);
     public void SelectContentSource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllContentSourcesDisplayed, contentSource);
-    public void WaitForSpinnerIconToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_bySpinner);
     public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField, Times.FIVE_SECONDS);
 
     #endregion

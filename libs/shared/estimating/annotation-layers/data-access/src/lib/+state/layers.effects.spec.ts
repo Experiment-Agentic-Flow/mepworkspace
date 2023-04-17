@@ -1,18 +1,21 @@
-import { TestBed, fakeAsync } from '@angular/core/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
-import { LayersEffects } from './layers.effects';
-import * as LayersActions from './layers.actions';
+import { MockService } from 'ng-mocks';
+import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import * as TC from 'trimble-connect-sdk';
 import { LayersStateService } from '../application-services/layers-state.service';
 import { LayersConfig } from '../config/layersConfig';
-import { LayersOrganizerService } from '../services/layers-organizer.service';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { LayersFacade } from './layers.facade';
-import * as TC from 'trimble-connect-sdk';
-import { HttpErrorResponse } from '@angular/common/http';
 import { LayerMetadata, LayerNode } from '../models/layerNode';
+import { LayersOrganizerService } from '../services/layers-organizer.service';
+import * as LayersActions from './layers.actions';
+import { LayersEffects } from './layers.effects';
+import { LayersFacade } from './layers.facade';
 
 describe('LayersEffects', () => {
   let actions: Observable<any>;
@@ -49,9 +52,11 @@ describe('LayersEffects', () => {
     selectedLayerId$: of('active-layer-id'),
   };
 
+  const toastServiceStub = MockService(MepToastService);
+
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [],
+      imports: [TranslocoTestingModule],
       providers: [
         LayersEffects,
         { provide: LayersStateService, useFactory: () => stateService },
@@ -59,6 +64,7 @@ describe('LayersEffects', () => {
         { provide: LayersOrganizerService, useFactory: () => organizerServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: LayersFacade, useFactory: () => layersFacade },
+        { provide: MepToastService, useFactory: () => toastServiceStub },
         provideMockActions(() => actions),
         provideMockStore(),
       ],
@@ -504,6 +510,30 @@ describe('LayersEffects', () => {
 
       expect(effects.loadLayerNodes$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch loadLayerNodesFailure', fakeAsync(() => {
+      const toastService = TestBed.inject(MepToastService);
+      spyOn(toastService, 'error');
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions = actionsSubject.asObservable();
+
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      spyOn(service, 'listNodes').and.callFake(() => {
+        return throwError('failed load layers');
+      });
+
+      const layersEffects = TestBed.inject(LayersEffects);
+      let emittedAction;
+      layersEffects.loadLayerNodes$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      actionsSubject.next(LayersActions.loadLayerNodes());
+
+      tick(5000);
+      expect(toastService.error).toHaveBeenCalledWith('en.layersDataAccess.loadLayersFailed');
+      expect(emittedAction).toEqual(LayersActions.loadLayerNodesFailure({ error: 'failed load layers' }));
     }));
 
     it('should dispatch addLayerNodeFailure when data is empty', fakeAsync(() => {

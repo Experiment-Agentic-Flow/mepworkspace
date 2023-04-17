@@ -11,6 +11,7 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import { CanvasManager } from '../canvas-manager';
 import Config from '../config/config';
 import Calculate from './calculate';
+import { CanvasBackgroundManager } from './canvas-background.manager';
 import { ObjectFactory } from './object-factory';
 import Utilities from './utilities';
 import { PatternUtils } from './utilities.pattern';
@@ -168,16 +169,17 @@ describe('PatternUtils', () => {
         const coords = { x: 10, y: 20 };
         spyOn(Calculate, 'getCanvasCoordsFromPatternCoords').and.returnValue(coords);
         spyOn(Calculate, 'is90DegreesRotation').and.returnValue(is90DegreesRotation);
+        spyOn(CanvasBackgroundManager, 'getDpi').and.returnValue(96);
 
         patternUtils.createSecondarySearchAreaRectangle(command.tool.secondarySearchArea);
         let expectedWidth = is90DegreesRotation
           ? command.tool.secondarySearchArea.height
           : command.tool.secondarySearchArea.width;
-        expectedWidth = expectedWidth / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI);
+        expectedWidth = expectedWidth / (Config.PNG_IMAGE_DPI / 96);
         let expectedHeight = is90DegreesRotation
           ? command.tool.secondarySearchArea.width
           : command.tool.secondarySearchArea.height;
-        expectedHeight = expectedHeight / (Config.PNG_IMAGE_DPI / Config.DRAWING_DPI);
+        expectedHeight = expectedHeight / (Config.PNG_IMAGE_DPI / 96);
 
         expect(spyBuildRectangle).toHaveBeenCalledWith(options, coords.y, coords.x, expectedWidth, expectedHeight);
       })

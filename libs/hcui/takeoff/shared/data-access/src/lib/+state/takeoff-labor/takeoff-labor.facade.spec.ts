@@ -2,24 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
-import { SharedTakeoffState } from '../shared-takeoff.reducer';
 import { TakeoffLaborFacade } from './takeoff-labor.facade';
 import * as TakeoffLaborQuery from './takeoff-labor.selectors';
 
 describe('TakeoffLaborFacade', () => {
   let actions$: ReplaySubject<any>;
-  const initialState: SharedTakeoffState = {
-    activeTakeoff: undefined,
-    isTakeoffMeasureTypeReadOnly: false,
-    isTakeoffPanelOpen: false,
-    isLoaded: false,
-  };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [TakeoffLaborFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
+      providers: [TakeoffLaborFacade, provideMockStore({ }), provideMockActions(() => actions$)],
     });
   });
 

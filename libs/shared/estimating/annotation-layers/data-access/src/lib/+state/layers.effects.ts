@@ -1,16 +1,19 @@
 import { Inject, Injectable } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { fetch } from '@nrwl/angular';
-import * as LayersActions from './layers.actions';
-import { LayersConfig } from '../config/layersConfig';
-import { LayersOrganizerService } from '../services/layers-organizer.service';
-import { LayersFacade } from './layers.facade';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { of } from 'rxjs';
-import { LayerTreeToCreate } from '../models/layerTreeToCreate';
-import { LayersStateService } from '../application-services/layers-state.service';
-import { LayerNode, LayerMetadata } from '../models/layerNode';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { fetch } from '@nrwl/angular';
+import { of } from 'rxjs';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { LayersStateService } from '../application-services/layers-state.service';
+import { LayersConfig } from '../config/layersConfig';
+import { LayerMetadata, LayerNode } from '../models/layerNode';
+import { LayerTreeToCreate } from '../models/layerTreeToCreate';
+import { LayersOrganizerService } from '../services/layers-organizer.service';
+import * as LayersActions from './layers.actions';
+import { LayersFacade } from './layers.facade';
 
 @Injectable()
 export class LayersEffects {
@@ -23,6 +26,8 @@ export class LayersEffects {
     private layersFacade: LayersFacade,
     private stateService: LayersStateService,
     private logsFacade: LogsFacade,
+    private toastService: MepToastService,
+    private translocoService: TranslocoService,
     @Inject(LayersConfig) private layersConfig: LayersConfig
   ) {}
 
@@ -231,6 +236,7 @@ export class LayersEffects {
       withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
       switchMap(([action, forestId, treeId]) => {
         return this.organizerService.listNodes(forestId, treeId, true).pipe(
+          retryRequestWithIncrementalDelay(3, 100),
           map((result) => {
             if (result.response.ok) {
               const resultNode = result.data.items.map(
@@ -253,6 +259,7 @@ export class LayersEffects {
           }),
           catchError((error) => {
             this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.toastService.error(this.translocoService.translate('layersDataAccess.loadLayersFailed'));
             return of(LayersActions.loadLayerNodesFailure({ error }));
           })
         );

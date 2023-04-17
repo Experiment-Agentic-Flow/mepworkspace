@@ -2,7 +2,7 @@
 
 
   <div class="modus-toolbar">
-    <h4>Reports</h4>
+    <h4 id="reports-title">Reports</h4>
     </div>
 
   <div id="tab-wrapper" *ngIf="!showInvalidCustomerError && !showError">
@@ -17,7 +17,11 @@
         routerLinkActive="active"
         customClass="{{template.disabled? 'premium-only' : ''}}">
         <ng-template tabHeading>
-          <span class="tab-title" tooltip="{{template.tooltip}}">{{template.title}}</span>
+          <span class="tab-title"
+            [id]="'reports-tab-' + template.name"
+            tooltip="{{template.tooltip}}">
+              {{template.title}}
+            </span>
         </ng-template>
           <div #reportViews id="{{template.name}}" class="reportView">
             <div *ngIf="template.dormant !== null" class="modus-content p-4">

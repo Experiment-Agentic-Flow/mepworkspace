@@ -64,6 +64,7 @@ export class LabEqDbsFacade {
   getCreatedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getCreatedRateTable));
   createdRateTableId$ = this.store.pipe(select(LabEqDbsQuery.getRateTableCreatedId));
   getUpdatedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRateTable));
+  getUpdatedRateTableSettings$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRateTableSettings));
   updateRateTableError$ = this.store.pipe(select(LabEqDbsQuery.getUpdatedRateTableError));
   deletedRateTable$ = this.store.pipe(select(LabEqDbsQuery.getDeletedRateTable));
 
@@ -276,6 +277,8 @@ export class LabEqDbsFacadeStub {
   get blendedRateTableError$() { return of({}); }
 
   get getUpdatedRateTable$() { return of({}); }
+  get getUpdatedRateTableSettings$() { return of({}); }
+
   get getCreatedRateTable$() { return of({}); }
 
   loadAllLabEqDbs() { }

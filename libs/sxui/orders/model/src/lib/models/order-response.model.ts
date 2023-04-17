@@ -1,0 +1,27 @@
+import { CivicAddress } from "./common/civic-address.model";
+import { ErpSync } from "./common/erp-sync.model";
+import { Status } from "./common/status.model";
+import { OrderStatusEnum } from "./enum/order-status-enum";
+
+export class OrderResponse {
+  id: string;
+  accountNumber: string;
+  billing: CivicAddress;
+  bomName: string;
+  contactEmails: string[];
+  internalNotes: string;
+  isDigital: boolean;
+  isEmailToSupplier: boolean;
+  projectName: string;
+  projectId: string;
+  number: string;
+  requiredByDate: Date;
+  lastModified: Date;
+  delivery: CivicAddress;
+  status: Status<OrderStatusEnum>;
+  supplierId: string;
+  supplierName: string;
+  totalCost: number;
+  totalQuantity: number;
+  erpSync: ErpSync;
+}

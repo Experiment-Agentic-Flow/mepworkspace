@@ -78,7 +78,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
     public void WhenTheEstimatorSelectsTheAnnotationOnResultingCompareToDrawing()
     {
       int[] xyCoords = {
-        208,240
+        205,227
       };
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);

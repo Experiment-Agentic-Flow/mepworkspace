@@ -75,7 +75,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
 
   source = createColumnOptions({
     dataField: 'catalog',
-    caption: this.translocoService.translate('estimateTakeoff.grid.source'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.source'),
     customCellTemplate: {
       templateName: 'sourceTemplate',
       component: SourceCellTemplateComponent,
@@ -87,14 +87,14 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
 
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
-    caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.catalogueNumber'),
     allowSorting: false,
     allowFiltering: true,
   });
 
   itemDescription = createColumnOptions({
     dataField: 'itemDescription',
-    caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.itemDescription'),
     width: 300,
     allowSorting: false,
     allowFiltering: true,
@@ -102,14 +102,21 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
 
   size = createColumnOptions({
     dataField: 'sizeString',
-    caption: this.translocoService.translate('estimateTakeoff.grid.size'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.size'),
+    allowSorting: false,
+    allowFiltering: true,
+  });
+
+  manufacturer = createColumnOptions({
+    dataField: 'manufacturer',
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.manufacturer'),
     allowSorting: false,
     allowFiltering: true,
   });
 
   length = createColumnOptions({
     alignment: 'right',
-    caption: this.translocoService.translate('estimateTakeoff.grid.length'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.length'),
     dataField: 'length',
     name: 'length',
     width: 95,
@@ -125,7 +132,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     editorOptions: { format: '#0.00', step: 0, showClearButton: false },
     validationRules: [
       createCustomRule({
-        message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
+        message: this.translocoService.translate('estimateTakeoffFeature.assemblyQuantityMessage'),
         ignoreEmptyValue: false,
         reevaluate: true,
         validationCallback: this.validateQuantity,
@@ -133,7 +140,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       createRangeRule({
         max: 9999999999.999,
         min: -9999999999.999,
-        message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
+        message: this.translocoService.translate('estimateTakeoffFeature.quantityMessage'),
       }),
     ],
     allowSorting: false,
@@ -145,7 +152,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
 
   count = createColumnOptions({
     alignment: 'right',
-    caption: this.translocoService.translate('estimateTakeoff.grid.count'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.count'),
     dataField: 'count',
     name: 'count',
     width: 95,
@@ -161,7 +168,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     editorOptions: { format: '#0.00', step: 0, showClearButton: false },
     validationRules: [
       createCustomRule({
-        message: this.translocoService.translate('estimateTakeoff.assemblyQuantityMessage'),
+        message: this.translocoService.translate('estimateTakeoffFeature.assemblyQuantityMessage'),
         ignoreEmptyValue: false,
         reevaluate: true,
         validationCallback: this.validateQuantity,
@@ -169,7 +176,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       createRangeRule({
         max: 9999999999.999,
         min: -9999999999.999,
-        message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
+        message: this.translocoService.translate('estimateTakeoffFeature.quantityMessage'),
       }),
     ],
     allowSorting: false,
@@ -184,7 +191,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     dataField: undefined,
     name: 'countlength',
     isBand: true,
-    caption: this.translocoService.translate('estimateTakeoff.grid.quantity'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.quantity'),
     columns: [this.length, this.count],
     allowEditing: true,
     allowFiltering: true,
@@ -195,7 +202,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     alignment: 'right',
     dataField: 'unitPrice',
     allowFiltering: true,
-    caption: this.translocoService.translate('estimateTakeoff.grid.price'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.price'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
@@ -204,7 +211,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   discountMultiplier = createColumnOptions({
     alignment: 'right',
     dataField: 'discountMultiplier',
-    caption: this.translocoService.translate('estimateTakeoff.grid.discountMultiplier'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.discountMultiplier'),
     customCellTemplate: {
       templateName: 'discountMultiplierTemplate',
       component: DiscountMultiplierCellTemplateComponent,
@@ -216,7 +223,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   netPrice = createColumnOptions({
     alignment: 'right',
     dataField: 'netPrice',
-    caption: this.translocoService.translate('estimateTakeoff.grid.netPrice'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.netPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
@@ -226,8 +233,8 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   labor = createColumnOptions({
     alignment: 'right',
     dataField: 'labor',
-    caption: `${this.translocoService.translate('estimateTakeoff.grid.labor')} (${this.translocoService.translate(
-      'estimateTakeoff.grid.hrs'
+    caption: `${this.translocoService.translate('estimateTakeoffFeature.grid.labor')} (${this.translocoService.translate(
+      'estimateTakeoffFeature.grid.hrs'
     )})`,
     cellTemplate: 'precisionThreeCell',
     allowSorting: false,
@@ -238,20 +245,20 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     dataField: 'priceQuantity',
     alignment: 'right',
     allowEditing: false,
-    caption: this.translocoService.translate('estimateTakeoff.grid.priceQuantity'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.priceQuantity'),
   });
 
   laborUnit = createColumnOptions({
     dataField: 'laborQuantity',
     alignment: 'right',
     allowEditing: false,
-    caption: this.translocoService.translate('estimateTakeoff.grid.laborQuantity'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.laborQuantity'),
   });
 
   totalPrice = createColumnOptions({
     alignment: 'right',
     dataField: 'priceTotal',
-    caption: this.translocoService.translate('estimateTakeoff.grid.totalPrice'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
@@ -261,8 +268,8 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   totalLabor = createColumnOptions({
     alignment: 'right',
     dataField: 'laborTotal',
-    caption: `${this.translocoService.translate('estimateTakeoff.grid.totalLabor')} (${this.translocoService.translate(
-      'estimateTakeoff.grid.hrs'
+    caption: `${this.translocoService.translate('estimateTakeoffFeature.grid.totalLabor')} (${this.translocoService.translate(
+      'estimateTakeoffFeature.grid.hrs'
     )})`,
     cellTemplate: 'precisionThreeCell',
     allowSorting: false,
@@ -274,21 +281,21 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     filterOperations: ['contains'],
     calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
     calculateFilterExpression: this.drawingFilterExpression.bind(this),
-    caption: this.translocoService.translate('estimateTakeoff.grid.drawing'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.drawing'),
     allowSorting: true,
     allowFiltering: true,
   });
 
   attachments = createColumnOptions({
     dataField: 'attachments',
-    caption: this.translocoService.translate('estimateTakeoff.grid.attachments'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.attachments'),
     allowSorting: true,
     allowFiltering: false,
   });
 
   origin = createColumnOptions({
     dataField: 'origin',
-    caption: this.translocoService.translate('estimateTakeoff.grid.origin'),
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.origin'),
     allowSorting: true,
     allowFiltering: true,
     calculateFilterExpression: this.originFilterExpression,
@@ -343,7 +350,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     return lineItem.origin === Origin.Model3D
       ? this.selectedEstimatePhysicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
       : drawing == null
-      ? this.translocoService.translate('estimateTakeoff.grid.noDrawing')
+      ? this.translocoService.translate('estimateTakeoffFeature.grid.noDrawing')
       : drawing.name;
   }
 

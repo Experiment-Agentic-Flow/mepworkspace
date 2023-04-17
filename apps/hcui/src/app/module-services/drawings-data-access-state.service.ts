@@ -14,7 +14,6 @@ export class DrawingsDataAccessStateService extends StateService {
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
   currentUserId$ = this.mepAuthenticateFacade.userId$;
   sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
-  isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
   isNoDrawingRequired$ = of(true);
   validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;
 

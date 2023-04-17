@@ -35,6 +35,7 @@ import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowCom
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
+import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
@@ -75,7 +76,8 @@ describe(ItemRowContainerComponent.name, () => {
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }
+        { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
+        { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
       ]
     }).compileComponents();
   });

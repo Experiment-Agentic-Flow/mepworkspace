@@ -102,7 +102,7 @@ describe('FavoriteListsComponent', () => {
       langChanges$: of(),
     };
 
-    const confirmationDialogStub: MepDialogService = <any>{
+    const dialogService: MepDialogService = <any>{
       deleteConfirmation() {},
     };
 
@@ -123,7 +123,7 @@ describe('FavoriteListsComponent', () => {
         { provide: StateService, useFactory: () => itemManagerStateServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: FavouritesGridConfig, useFactory: () => favouritesGridConfigStub },
-        { provide: MepDialogService, useValue: confirmationDialogStub },
+        { provide: MepDialogService, useValue: dialogService },
         {
           provide: TRANSLOCO_LOADER,
           useFactory: () => {
@@ -696,23 +696,23 @@ describe('FavoriteListsComponent', () => {
   });
 
   describe('deleteFavoriteList', () => {
-    let confirmationDialogStub;
-    let itemManagerFacadeStub;
+    let dialogService;
+    let itemManagerFacade;
 
     beforeEach(() => {
-      confirmationDialogStub = TestBed.inject(MepDialogService);
-      itemManagerFacadeStub = TestBed.inject(ItemManagerFacade);
+      dialogService = TestBed.inject(MepDialogService);
+      itemManagerFacade = TestBed.inject(ItemManagerFacade);
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{ name: 'asdf', industry: 'Électricité', companyId: 'abc42', id: 'test' };
       fixture.detectChanges();
 
-      itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
+      itemManagerFacade.setSelectedItem = jasmine.createSpy('setSelectedItem');
     });
 
     it('should call deleteConfirmation if selectedFavoriteList is set', async () => {
       component.dialogFns.custom = jasmine.createSpy('custom');
-      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({
+      const deleteSpy = spyOn(dialogService, 'deleteConfirmation').and.returnValue({
         afterClosed$: of(false),
       });
 
@@ -725,7 +725,7 @@ describe('FavoriteListsComponent', () => {
 
     it('should NOT call deleteConfirmation if selectedFavoriteList is NOT set', async () => {
       component.selectedFavoriteList = null;
-      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation');
+      const deleteSpy = spyOn(dialogService, 'deleteConfirmation');
 
       component.deleteItem();
       fixture.detectChanges();
@@ -736,8 +736,8 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should call itemManagerFacade.deleteFavoriteList with the selectedFavoriteListId if dialogResult is true', async () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
-      const deleteFavoriteSpy = spyOn(itemManagerFacadeStub, 'deleteFavoriteList');
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const deleteFavoriteSpy = spyOn(itemManagerFacade, 'deleteFavoriteList');
 
       component.deleteItem();
       fixture.detectChanges();
@@ -748,7 +748,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should call clearSelectedItem if dialogResult is true', async () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
       const clearSpy = spyOn(component, 'clearSelectedItem');
 
       component.deleteItem();
@@ -760,8 +760,8 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should NOT call itemManagerFacade.deleteFavoriteList with the selectedFavoriteListId if dialogResult is false', async () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
-      const deleteFavoriteSpy = spyOn(itemManagerFacadeStub, 'deleteFavoriteList');
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const deleteFavoriteSpy = spyOn(itemManagerFacade, 'deleteFavoriteList');
 
       component.deleteItem();
       fixture.detectChanges();
@@ -772,7 +772,7 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should NOT call clearSelectedItem if dialogResult is false', async () => {
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
       const clearSpy = spyOn(component, 'clearSelectedItem');
 
       component.deleteItem();

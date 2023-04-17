@@ -51,7 +51,6 @@ namespace sxui_e2e.Hooks
         Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
         ss.SaveAsFile(fileName);
         _specFlowOutputHelper.AddAttachment(fileName);
-        _specFlowOutputHelper.WriteLine("The Step status = " + _scenarioContext.StepContext.Status);
       }
       _specFlowOutputHelper.WriteLine("The Step status = " + _scenarioContext.StepContext.Status);
       _specFlowOutputHelper.WriteLine("The Title = " + _scenarioContext.ScenarioInfo.Title);

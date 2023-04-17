@@ -4,24 +4,24 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { AbstractControl, FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockModule, MockPipe, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
-import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 
 @Component({
   selector: 'mep-item-quantity',
@@ -54,7 +54,7 @@ describe('TakeoffAddItemComponent', () => {
         return of(false);
       },
       isDevAddTakeoffSagaEnabled$: of(false),
-      currentAnnotation$: of(),
+      currentAnnotation$: of({} as AnnotationGroup),
       saveTakeoff() {},
       initializeGraphicalTakeoffStateForSaga() {},
     });
@@ -1029,7 +1029,7 @@ describe('TakeoffAddItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.setIsAutoFittingsToggled({value: true});
+    component.setIsAutoFittingsToggled({ value: true });
 
     expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
   });
@@ -1364,18 +1364,20 @@ describe('TakeoffAddItemComponent', () => {
       drawingId: 'drawingId',
       estimateId: 'estimateId',
       annotations: [],
+      user: {}
     } as AnnotationGroup;
 
     component.isDevAddTakeoffSagaEnabled = true;
     component.generateAutomaticFittings = false;
     component.annotationGroupId = 'id';
     component.currentAnnotation = annotation;
+    const expectedAnnotation = { ...annotation, description: estimateLineItem.itemDescription };
 
     // Button click
     const commitButton = fixture.debugElement.query(By.css('#submitButton'));
     commitButton.nativeElement.click(new Event('click'));
     expect(stateService.saveTakeoff).toHaveBeenCalledTimes(1);
-    expect(stateService.saveTakeoff).toHaveBeenCalledWith([estimateLineItem], annotation);
+    expect(stateService.saveTakeoff).toHaveBeenCalledWith([estimateLineItem], expectedAnnotation);
   });
 
   [false, true].forEach((isDevAddTakeoffSagaEnabled) => {
@@ -1587,7 +1589,7 @@ describe('TakeoffAddItemComponent', () => {
   it('should set the userId and userName on currentAnnotation if isDevAddTakeoffSagaEnabled is true and the current line item has annotations', () => {
     const estimateLineItem = {
       id: null,
-      isAssembly: true,
+      isAssembly: false,
     } as EstimateLineItem;
     const annotation = {
       drawingId: 'drawingId',
@@ -1634,13 +1636,12 @@ describe('TakeoffAddItemComponent', () => {
     } as EstimateLineItem;
 
     const expectedAnnotation = {
-      drawingId: annotation.drawingId,
-      estimateId: annotation.estimateId,
-      annotations: [],
+      ...annotation,
       user: {
         id: userId,
         name: userName,
       },
+      description: estimateLineItem.itemDescription,
     } as AnnotationGroup;
 
     expect(stateService.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);
@@ -1649,7 +1650,7 @@ describe('TakeoffAddItemComponent', () => {
   it('should not set the userId and userName on currentAnnotation if are already set', () => {
     const estimateLineItem = {
       id: null,
-      isAssembly: true,
+      isAssembly: false,
     } as EstimateLineItem;
     const annotation = {
       drawingId: 'drawingId',
@@ -1698,13 +1699,8 @@ describe('TakeoffAddItemComponent', () => {
     } as EstimateLineItem;
 
     const expectedAnnotation = {
-      drawingId: annotation.drawingId,
-      estimateId: annotation.estimateId,
-      annotations: [],
-      user: {
-        id: annotation.user.id,
-        name: annotation.user.name,
-      },
+      ...annotation,
+      description: estimateLineItem.itemDescription,
     } as AnnotationGroup;
 
     expect(stateService.saveTakeoff).toHaveBeenCalledWith([expectedLineItem], expectedAnnotation);

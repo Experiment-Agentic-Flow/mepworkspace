@@ -12,6 +12,7 @@
   "projectDescriptionPlaceholder": "Entrer une description",
   "startDate": "Date de début",
   "endDate": "Date de fin",
+  "modificationDate": "Modification Date",
   "dateDisplayFormat": "dd/MM/yyyy",
   "datePlaceholder": "jj/mm/aaaa",
   "saveProjectFailed": "Erreur lors de l'enregistrement du projet",
@@ -27,11 +28,11 @@
   "name": "Nom",
   "cancel": "Annuler",
   "lastVisited": "Dernier visité",
-  "modifiedOn": "Modifié le",
   "modifiedBy": "Modifié par",
   "selectProject": "Sélectionner un projet",
   "projectPlaceholder": "Sélectionner un projet",
   "createNewProject": "Créer un nouveau projet",
   "send": "Envoyer",
-  "projectOwnership": "Propriété du projet"
+  "projectOwnership": "Propriété du projet",
+  "projectsText": "Projets"
 }

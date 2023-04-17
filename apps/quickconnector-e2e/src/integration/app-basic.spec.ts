@@ -49,7 +49,13 @@ test.describe('Quick connector App - basic tests', () => {
     expect(await element.textContent()).toBe(selectedConnection);
   });
 
-  test('Test 04 - should be "Select a connection to preview" text on detail area', async () => {
+  test('Test 04 - should be "Select a connection to preview" text on detail area when nothing is selected', async () => {
+    await pageObject.getLoadingPanelHidden();
+    await pageObject.waitTimeout(sleepTime);
+
+    const preselectedElement = await pageObject.getElementCountFromGrid(0);
+    await preselectedElement.click();
+
     const element = await pageObject.getNoSelectTextSpan();
     const fStyle = await pageObject.getCssProperty(element, fontStyle);
 
@@ -57,7 +63,13 @@ test.describe('Quick connector App - basic tests', () => {
     expect(fStyle).toBe(italic);
   });
 
-  test('Test 05 - should check if the place button is disabled', async () => {
+  test('Test 05 - should check if the place button is disabled if there is no selection', async () => {
+    await pageObject.getLoadingPanelHidden();
+    await pageObject.waitTimeout(sleepTime);
+
+    const preselectedElement = await pageObject.getElementCountFromGrid(0);
+    await preselectedElement.click();
+
     const element = await pageObject.getConnectButton();
 
     await expect(element).toBeDisabled();
@@ -81,7 +93,13 @@ test.describe('Quick connector App - basic tests', () => {
     expect(await element.textContent()).toBe(cancelButtonText);
   });
 
-  test('Test 09 - should the Connect button be disabled', async () => {
+  test('Test 09 - should the Connect button be disabled when nothing is selected', async () => {
+    await pageObject.getLoadingPanelHidden();
+    await pageObject.waitTimeout(sleepTime);
+
+    const preselectedElement = await pageObject.getElementCountFromGrid(0);
+    await preselectedElement.click();
+    
     const connectButton = await pageObject.getConnectButton();
 
     await expect(connectButton).toBeDisabled();
@@ -101,7 +119,13 @@ test.describe('Quick connector App - basic tests', () => {
     await expect(loadingPanel).toBeUndefined();
   });
 
-  test('Test 12 - should not display web3d panel', async () => {
+  test('Test 12 - should not display web3d panel when nothing is selected', async () => {
+    await pageObject.getLoadingPanelHidden();
+    await pageObject.waitTimeout(sleepTime);
+
+    const preselectedElement = await pageObject.getElementCountFromGrid(0);;
+    await preselectedElement.click();
+
     const selectedSolution = await pageObject.getWeb3dPanel();
 
     expect(selectedSolution).toBeDefined();
@@ -128,5 +152,17 @@ test.describe('Quick connector App - basic tests', () => {
     await pageObject.waitTimeout(sleepTime);
 
     expect(await pageObject.getCssProperty(elementDescription, 'font-weight')).toBe('400');
+  });
+
+  test('Test 15 - should preselect first element', async () => {
+    //Wait for the loading panel to be hidden
+    await pageObject.getLoadingPanelHidden();
+    await pageObject.waitTimeout(sleepTime);
+
+    const connectButton = await pageObject.getConnectButton();
+    const firstElement = await pageObject.getEntityListEntry(0);
+
+    expect(connectButton).toBeEnabled();
+    await expect(firstElement).toHaveClass(/selected-item/);
   });
 });

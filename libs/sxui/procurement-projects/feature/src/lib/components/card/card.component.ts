@@ -17,6 +17,7 @@ export class CardComponent implements OnInit {
 
   openCard() {
     if(this.route){
+      sessionStorage.setItem('previousRoute', JSON.stringify({ route: this.route }));
       this.router.navigateByUrl(this.route);
     }
   }

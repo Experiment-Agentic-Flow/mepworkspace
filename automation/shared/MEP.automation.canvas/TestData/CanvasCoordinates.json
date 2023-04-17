@@ -93,6 +93,26 @@
     // xy1200 Coordinates
     "xCoord": 1200,
     "yCoord": 1200
+  },
+  {
+    //"xy513" "Coordinates"
+    "xCoord": 513,
+    "yCoord": 513
+  },
+  {
+    //"xy462" "Coordinates"
+    "xCoord": 462,
+    "yCoord": 462
+  },
+  {
+    //"xy555" "Coordinates"
+    "xCoord": 555,
+    "yCoord": 555
+  },
+  {
+    //"xy543" "Coordinates"
+    "xCoord": 543,
+    "yCoord": 543
   }
 ]
 

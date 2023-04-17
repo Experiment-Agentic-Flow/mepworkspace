@@ -19,7 +19,7 @@
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
-    [disabled]="isNoDrawing"
+    [disabled]="isNoDrawing || isReviewOnDrawing"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
@@ -163,6 +163,19 @@
     <mep-canvas-alert *ngIf="takeoffEditingDisabled$ | async" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
   </div>
 
+  <div
+    *transloco="let d; read: 'sharedAnnotations.drawingCompare.overlayShownAlert'"
+    class="canvas-alert-container overlay-alert-container"
+  >
+    <mep-canvas-alert
+      *ngIf="currentDrawingOverlay !== null"
+      [message]="d('message')"
+      [closeButtonText]="d('closeButton')"
+      (closeButtonClicked)="onCloseCurrentOverlay()"
+    >
+    </mep-canvas-alert>
+  </div>
+
   <mep-link-takeoff class="action-bar"></mep-link-takeoff>
 
   <mep-debug-tool-panel [isDebugToolsPanelOpen]="isDebugToolsPanelOpen"></mep-debug-tool-panel>
@@ -296,7 +309,6 @@
 
 <mep-annotation-properties
   *ngIf="isAnnotationPropertiesVisible"
-  [style.display]="(isAnnotationPanelEnabled$ | async) ? 'block' : 'none'"
   [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
   [showPointText]="showPointText$ | async"
   [isIsometric]="isIsometric"
@@ -317,6 +329,7 @@
   [isOpen]="isDrawingComparePanelOpen"
   (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
   (compareDrawingClicked)="onCompareDrawingClicked()"
+  (currentOverlayChange)="currentOverlayChanged($event)"
 >
 </mep-drawing-compare-side-panel>
 
@@ -405,7 +418,7 @@
   [mepSpinner]="isStyleSaving$ | async"
   mepSpinnerSize="large"
 >
-  <mep-new-style [style]="style"></mep-new-style>
+  <mep-new-style [style]="style" [styleLevel]="styleLevel"></mep-new-style>
 </dx-popup>
 
 <mep-snackbar

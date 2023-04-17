@@ -11,4 +11,6 @@ export abstract class StateService {
   abstract isDigitalOrdersEnabled$: Observable<boolean>;
 
   abstract selectProject(projectId: string);
+
+  abstract getProject(projectId: string);
 }

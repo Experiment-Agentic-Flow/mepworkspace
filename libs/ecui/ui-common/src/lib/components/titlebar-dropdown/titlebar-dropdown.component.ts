@@ -103,7 +103,10 @@ export class TitleBarDropdownComponent extends BaseDropdown implements OnInit, O
   navigateToItem(id: string) {
     if (id === this.selectedItem.id || ! this.idSelected) 
       return;
-
+    const dropdown = document.getElementById(this.id + "List");
+    if (dropdown && dropdown.classList.contains('show')) {
+        dropdown.classList.remove('show');
+    }
     this.idSelected.emit(id);
   }
 

@@ -86,9 +86,19 @@
 }
 .dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-blue-button {
   background-color: $col_blue;
-  color: white;
+  color: $col_white;
+
   &:hover {
-    background-color: $col_blue_dark;
+    background-color: $col_blue_light;
+  }
+
+  &:focus {
+    outline: none;
+    background-color: $col_trimble_brand_blue_dark;
+  }
+
+  &:disabled {
+    background-color: rgba($col_trimble_brand_blue_dark, 0.3);
   }
 }
 

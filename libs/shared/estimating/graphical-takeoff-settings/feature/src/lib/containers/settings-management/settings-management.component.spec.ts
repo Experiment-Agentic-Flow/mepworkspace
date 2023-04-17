@@ -3,6 +3,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
+import { ScalesSettingsComponent } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
   CanvasSettings,
   PointTexts,
@@ -14,8 +15,12 @@ import {
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { CanvasSettingsComponent } from '../../components/canvas-settings/canvas-settings.component';
+import { PolarSettingsComponent } from '../../components/polar-settings/polar-settings.component';
+import { SettingsToolbarComponent } from '../settings-toolbar/settings-toolbar.component';
 import { SettingsManagementComponent } from './settings-management.component';
 
 describe('SettingsManagementComponent', () => {
@@ -60,16 +65,7 @@ describe('SettingsManagementComponent', () => {
     get enableAddersElevationFeature$() {
       return of(true);
     },
-    get enableShowOnDrawingFeature$() {
-      return of(true);
-    },
     get enableSymbolPointsFeature$() {
-      return of(true);
-    },
-    get enablePerformanceFeature$() {
-      return of(true);
-    },
-    get enableKeyboardShortcutsFeature$() {
       return of(true);
     },
     get userSettings$() {
@@ -96,6 +92,10 @@ describe('SettingsManagementComponent', () => {
         MockUserSettingsManagementComponent,
         MockPerformanceSettingsComponent,
         MockKeyboardShortcutsManagementComponent,
+        MockComponent(PolarSettingsComponent),
+        MockComponent(CanvasSettingsComponent),
+        MockComponent(SettingsToolbarComponent),
+        MockComponent(ScalesSettingsComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -223,7 +223,6 @@ describe('SettingsManagementComponent', () => {
 
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'enableAddersElevationFeature$').and.returnValue(of(false));
-    spyOnProperty(stateService, 'enableShowOnDrawingFeature$').and.returnValue(of(false));
 
     fixture.detectChanges();
     component.settingsToolbarSections = [];
@@ -236,7 +235,6 @@ describe('SettingsManagementComponent', () => {
 
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'enableAddersElevationFeature$').and.returnValue(of(false));
-    spyOnProperty(stateService, 'enableShowOnDrawingFeature$').and.returnValue(of(false));
 
     fixture.detectChanges();
     component.settingsToolbarSections = <any>[{ name: 'userSettings' }];
@@ -244,30 +242,13 @@ describe('SettingsManagementComponent', () => {
   });
 
   describe('performance feature', () => {
-    it('should enable performance features menu when enablePerformanceFeature$', () => {
+    it('should enable performance features menu', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
-
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enablePerformanceFeature$').and.returnValue(of(true));
-
       fixture.detectChanges();
 
       const performanceElement = fixture.debugElement.query(By.css('#performance-settings'));
       expect(performanceElement).toBeDefined();
-    });
-
-    it('should not enable performance features menu when enablePerformanceFeature$ is false', () => {
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enablePerformanceFeature$').and.returnValue(of(false));
-
-      fixture.detectChanges();
-      component.settingsToolbarSections = [];
-      const performanceElement = fixture.debugElement.query(By.css('#performance-settings'));
-      expect(performanceElement).toBeNull();
     });
   });
 
@@ -304,29 +285,6 @@ describe('SettingsManagementComponent', () => {
       ];
       component.setSelectedSettingLink();
       expect(component.isJobStyleLevelVisible).toBeTruthy();
-    });
-  });
-
-  describe('Keyboard Shortcuts feature', () => {
-    it('should not enable keyboardShortcuts features tab when enableKeyboardShortcutsFeature$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableKeyboardShortcutsFeature$').and.returnValue(of(false));
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.settingsToolbarSections = [];
-
-      expect(component.settingsToolbarSections.length).toEqual(0);
-    });
-
-    it('should enable keyboardShortcuts features tab when enableKeyboardShortcutsFeature$', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableKeyboardShortcutsFeature$').and.returnValue(of(true));
-
-      fixture.detectChanges();
-      const performanceElement = fixture.debugElement.query(By.css('#keyboardShortcuts-settings'));
-
-      expect(performanceElement).toBeDefined();
     });
   });
 

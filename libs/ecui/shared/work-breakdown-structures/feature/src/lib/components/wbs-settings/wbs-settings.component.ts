@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, FieldPath, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Subject } from 'rxjs';
@@ -27,6 +27,7 @@ import {
   SnackbarEntryMessageType,
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { WbsHierarchyNotifier, WbsTypeNotifier } from "../../containers/wbs/wbs.component";
 
 @Component({
   selector: 'twineworkspace-wbssettings',
@@ -102,6 +103,8 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   constructor(
     public systemWbsesFacade: SystemwbsesFacade,
     public wbsItemsFacade: WbsItemsFacade,
+    public wbsTypeNotifier: WbsTypeNotifier,
+    private wbsHierarchyNotifier: WbsHierarchyNotifier,        
     private costLibraryService: CostLibraryService,
     private translation: TranslocoService,
     private readonly _snackbarService: SnackbarService
@@ -358,18 +361,39 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
   saveSettings() {
     const patch = new JsonPatch();
-    if (this.wbsType.name !== this.nameLogic.value && !this.nameLogic.hasError) {
-      patch.replace('/name', this.nameLogic.value.trim());
-      this.wbsType.name = this.nameLogic.value.trim();
+    const newWbsName = this.nameLogic.value.trim();
+    if (this.wbsType.name !== newWbsName && !this.nameLogic.hasError) {
+      const oldWbsName = this.wbsType.name;
+      
+      patch.replace('/name', newWbsName);
+      this.wbsType.name = newWbsName;
+      this.wbsTypeNotifier.itemsUpdated.emit({ wbsTypeId: this.wbsType.id, changeType: ChangeType.Update,  fieldName: FieldPath.nameof<WbsTypeVM>("name"), oldValue: oldWbsName, newValue: newWbsName});
+
+      // in case we trimmed of some spaces, update UI 
+      if (this.nameLogic.value != newWbsName)
+        this.nameLogic.setValueDirect(newWbsName);
     }
     patch.replace('/isOnline', this.wbsType.isOnline);
     this.systemWbsesFacade.updateWbsType(this.wbsType.id, patch);
 
-    for (const level of this.levels.filter((level) => level.nameLogic.dirty && !level.nameLogic.hasError)) {
-      const patchLevel = new JsonPatch();
-      patchLevel.replace('/name', level.name);
-      this.systemWbsesFacade.updateWbsType(level.id, patchLevel);
-    }
+    this.levels.forEach((level, ix) => {
+      if (level.nameLogic.dirty && !level.nameLogic.hasError) {
+        const wbsType = this.wbsTypes[ix];
+        const oldWbsName = wbsType.name;
+        const newWbsName = level.nameLogic.value.trim();
+        if (oldWbsName != newWbsName) {
+          const patchLevel = new JsonPatch();
+          patchLevel.replace('/name', newWbsName);
+          wbsType.name = newWbsName;
+          
+          this.wbsTypeNotifier.itemsUpdated.emit({ wbsTypeId: wbsType.id, changeType: ChangeType.Update,  fieldName: FieldPath.nameof<WbsTypeVM>("name"), oldValue: oldWbsName, newValue: newWbsName});
+          this.systemWbsesFacade.updateWbsType(level.id, patchLevel);
+          // in case we trimmed of some spaces, update UI 
+          if (level.nameLogic.value != newWbsName)
+            level.nameLogic.setValueDirect(newWbsName);          
+        }
+      }
+    });
   }
 
   showSpaceAndScrollDown(value: boolean) {

@@ -22,4 +22,12 @@ describe('LinkTakeoffComponent', () => {
   it('should be created', () => {
     expect(component).toBeDefined();
   });
+
+  it('onCloseButtonClicked should emit', () => {
+    spyOn(component.closeButtonClicked, 'emit');
+
+    component.onCloseButtonClicked();
+
+    expect(component.closeButtonClicked.emit).toHaveBeenCalled();
+  });
 });

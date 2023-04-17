@@ -3,6 +3,7 @@ import {
   AssemblyFolder,
   AssemblyItem,
   MeasureType,
+  SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createAction, props } from '@ngrx/store';
@@ -16,11 +17,11 @@ export const loadFoldersFailure = createAction('[Assemblies] Load Folders Failur
 
 export const createFolder = createAction(
   '[Assemblies] Create Folder',
-  props<{ newFolderName: string; parentFolderId: string; addToState: boolean }>()
+  props<{ newFolderName: string; parentFolderId: string }>()
 );
 export const createFolderSuccess = createAction(
   '[Assemblies] Create Folder Success',
-  props<{ newFolder: AssemblyFolder; addToState: boolean }>()
+  props<{ newFolder: AssemblyFolder }>()
 );
 export const createFolderFailure = createAction('[Assemblies] Create Folder Failure', props<{ error: any }>());
 
@@ -29,6 +30,7 @@ export const createFolderStructureSuccess = createAction(
   '[Assemblies] Create Folder Structure Success',
   props<{ folders: AssemblyFolder[] }>()
 );
+export const createFolderStructureFailure = createAction('[Assemblies] Create Folder Structure Failure', props<{ error: any }>());
 
 export const getRootFolders = createAction('[Assemblies] Get Root Folders');
 export const getRootFoldersSuccess = createAction(
@@ -82,7 +84,10 @@ export const deleteFolder = createAction('[Assemblies] Delete Folder', props<{ f
 export const deleteFolderSuccess = createAction('[Assemblies] Delete Folder Success', props<{ folderId: string }>());
 export const deleteFolderFailure = createAction('[Assemblies] Delete Folder Failure', props<{ error: any }>());
 
-export const selectFolder = createAction('[Assemblies] Select Folder', props<{ folder: AssemblyFolder }>());
+export const selectFolder = createAction(
+  '[Assemblies] Select Folder',
+  props<{ selectedFolder: AssemblyFolder; rootFolderId: string }>()
+);
 
 export const resetError = createAction('[Assemblies] Reset error');
 
@@ -182,3 +187,8 @@ export const duplicateAssemblySuccess = createAction(
   props<{ assembly: Assembly }>()
 );
 export const duplicateAssemblyFailure = createAction('[Assemblies] Duplicate Assembly Failure');
+
+export const saveSplitterConfiguration = createAction(
+  '[Assemblies] Save Splitter Configuration',
+  props<{ config: SplitterConfig }>()
+);

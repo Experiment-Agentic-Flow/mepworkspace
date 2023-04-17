@@ -16,6 +16,7 @@ describe('Shared layers feature transloco scope', () => {
       'duplicateName',
       'defaultStyle',
       'selectStyle',
+      'removeDefaultStyle',
       'create',
       'cancel',
       'save',

@@ -25,6 +25,7 @@ export class MepTreeComponent{
   @Input() hasItemsExpr: string | Function;
   @Input() width: Number; // number in pixels
   @Input() rootValue: any;
+  @Input() selectByClick = true;
 
   // custom
   @Input() idPrefix: string;
@@ -37,10 +38,6 @@ export class MepTreeComponent{
   @Output() itemClickEvent = new EventEmitter<any>();
 
   constructor() {}
-
-  getTreeView(): DxTreeViewComponent {
-    return this.treeView;
-  }
 
   onSelectionChanged(e) {
     this.selectionChangedEvent.emit(e);

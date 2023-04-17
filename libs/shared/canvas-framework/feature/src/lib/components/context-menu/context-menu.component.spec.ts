@@ -45,7 +45,6 @@ describe('ContextMenuComponent', () => {
 
   beforeEach(() => {
     stateService = {
-      enableCopyPasteAnnotations$: of(true),
       enableMergeSplitAnnotations$: of(true),
       enableAddersElevation$: of(true),
       enableMultiPageRuns$: of(true),

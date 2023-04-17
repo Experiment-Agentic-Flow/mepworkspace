@@ -5,14 +5,6 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, PipeTransform, ViewChild } from '@angular/core';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { HttpClient } from '@angular/common/http';
-
-// this is the short-term solution to use the 3D viewer
-// after the new version is integrated (when the usage of npmrc is possible for developers)
-// delete the following:
-// the two packages that are imported locally
-// from package(.lock).json: "ismobilejs": "^1.0.2", "lit-element": "^2.1.0", "three": "0.112.0"
-// from tsconfig.json: "skipLibCheck": true
-// web3D assets from angular.json
 import { Fly, Orbit, Pan, QualityPreset, Quaternion, SelectionTool, Web3DViewer, Zoom } from '@technology/web3d';
 import { TrimbimPlugin } from '@technology/web3d-plugin-trimbim';
 import { Color } from 'three/src/math/Color';
@@ -53,10 +45,7 @@ export class EntityDetailsComponent implements OnInit {
   ];
   private readonly index3D = 1;
   private readonly indexImage = 0;
-  private readonly timeOutTime = 50;
-  private readonly whiteColorHexaDecimal = '#FFFFFF';
   private readonly trimBimName = 'model.trb';
-  private readonly blobType = 'blob';
   private readonly unknown = 'Unknown';
   // selectedIndex is index3D because we want on first startup to be 3D used.
   selectedIndex = this.index3D;
@@ -94,6 +83,7 @@ export class EntityDetailsComponent implements OnInit {
    */
   view3D(): void {
     this.showImage = false;
+    this.focusCamera();
   }
 
   /**
@@ -135,6 +125,7 @@ export class EntityDetailsComponent implements OnInit {
    */
   focusCamera() {
     this.viewer.camera.quaternion = this.cameraRotation;
+    this.viewer.camera.fieldOfView = 10;
     this.viewer.camera.fitToView();
   }
 

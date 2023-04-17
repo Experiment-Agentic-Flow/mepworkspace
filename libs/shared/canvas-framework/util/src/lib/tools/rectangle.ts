@@ -1,26 +1,20 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { AnnotationTool } from './tool.annotation';
 
-/** Rectangle Tool
- *  Draws a simple rectangle with no connecting lines, rectangle area and Perimeter are calculated and displayed
- *
- *  canvas.manager.js init calls bindToolRectangle
- *  set self.tool.name = 'rectangle' to activate
- *
- * Note: rectangle is saved in events.object.js onNewObjectAdded  (confusing I know) TODO: make less confusing
- *
+/**
+ * Draws a simple rectangle with no connecting lines. Area and perimeter are calculated and displayed.
+ * @note The drawn rectangle is saved by handling the "newObjectAdded" canvas event.
  */
 export default class RectangleTool extends AnnotationTool {
   private mouseState: 'up' | 'down';
-  private rectangle;
+  private rectangle: fabric.Rect;
   private mouseStartCoord: { x: number; y: number };
   private checkedDetailScale = false;
   private runStarted = false;
@@ -55,24 +49,25 @@ export default class RectangleTool extends AnnotationTool {
         this.options.workspaceId = detailScale.workspaceId;
         this.checkedDetailScale = true;
       }
+
+      this.runStarted = true;
     }
-    this.runStarted = true;
   }
 
-  onMouseUp(event): void {
+  onMouseUp(): void {
     if (this.runStarted) {
       this.mouseState = 'up';
-      const coords = this.canvas.getPointer(event.e);
 
-      if (coords.x == this.mouseStartCoord.x && coords.y == this.mouseStartCoord.y) {
+      if (!this.rectangle.isValidSize()) {
         this.canvas.remove(this.rectangle);
+        this.canvas.requestRenderAll();
+
+        this.resetRun();
       } else {
-        this.runStarted = true;
         this.rectangle.setCoords();
+
         this.canvas.fire(Constants.EVENTS.newObjectAdded, this.rectangle);
-        this.canvas.remove(ActiveCanvas.rectangleAreaText);
-        this.canvas.remove(ActiveCanvas.rectangleLengthText);
-        Utilities.resetActiveTool();
+
         this.resetToolState();
       }
     }
@@ -84,8 +79,9 @@ export default class RectangleTool extends AnnotationTool {
 
       let width = coords.x - this.mouseStartCoord.x;
       let height = coords.y - this.mouseStartCoord.y;
-      let left, top;
 
+      let left: number;
+      let top: number;
       if (event.e.altKey) {
         left = this.mouseStartCoord.x;
         top = this.mouseStartCoord.y;
@@ -95,22 +91,29 @@ export default class RectangleTool extends AnnotationTool {
         left = this.mouseStartCoord.x + 0.5 * width;
         top = this.mouseStartCoord.y + 0.5 * height;
       }
-      this.rectangle.set({ left, top });
-      this.rectangle.setCoords();
 
       Calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
+      this.rectangle.set({ left, top });
+
       Utilities.displayAreaAndPerimeter(this.rectangle);
+
       this.canvas.requestRenderAll();
     }
   }
 
-  protected resetToolState(): void {
+  private resetRun() {
+    this.canvas.remove(ActiveCanvas.rectangleAreaText);
+    this.canvas.remove(ActiveCanvas.rectangleLengthText);
+
     this.rectangle = null;
     this.options.detailScaleMultiplier = 0;
     this.options.workspaceId = '';
     this.checkedDetailScale = false;
     this.runStarted = false;
+  }
 
+  protected resetToolState(): void {
+    this.resetRun();
     super.resetToolState();
   }
 

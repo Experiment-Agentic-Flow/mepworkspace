@@ -24,7 +24,7 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.ClickOnDeleteIcon();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
-      _auditTrailPage.WaitForNotDataTextToBeVisible();
+      _auditTrailPage.WaitForNoDataTextToBeVisible();
     }
     public void CheckItemInAuditTrailGrid(string regionIndustry, CustomItemsData customItemData, int lineItemRowindex)
     {
@@ -57,6 +57,12 @@ namespace hcui_e2e.Helpers.AuditTrail
       Assert.Equal(customItemData.totalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(lineItemRowindex));
       Assert.Equal(customItemData.origin, _auditTrailPage.ReturnTextForOrigin(lineItemRowindex));
       Assert.Equal(customItemData.source, _auditTrailPage.ReturnTextForSource(lineItemRowindex));
+    }
+    public void SelectAnItemToReplace(int index)
+    {
+      _auditTrailPage.ClickOnLineItem(index);
+      _auditTrailPage.WaitForReplaceIconToBeClickableAndVisible();
+      _auditTrailPage.ClickOnReplaceIcon();
     }
   }
 }

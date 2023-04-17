@@ -21,7 +21,7 @@
 .btn-primary:not(:disabled):not(.disabled).active,
 .btn-primary:not(:disabled):not(.disabled):active,
 .show > .btn-primary.dropdown-toggle {
-  background-color: $col_blue_dark;
+  background-color: $col_blue_light;
   &:focus {
     box-shadow: none;
   }
@@ -32,22 +32,47 @@
   color: $col_white;
 
   &:hover:enabled {
-    background-color: $col_blue_dark;
+    background-color: $col_blue_light;
   }
 
+  &:focus {
+    background-color: $col_trimble_brand_blue_dark;
+    box-shadow: none;
+  }
+
+  &:disabled {
+    background-color: rgba($col_trimble_brand_blue_dark, 0.3);
+  }
+}
+
+//Secondary button
+.btn-secondary:not(:disabled):not(.disabled).active,
+.btn-secondary:not(:disabled):not(.disabled):active,
+.show > .btn-secondary.dropdown-toggle {
+  background-color: $col_neutral_gray_0;
+  color: $col_trimble_brand_neutral_gray;
   &:focus {
     box-shadow: none;
   }
 }
 
-//Secondary button
 .btn-secondary {
-  background-color: $col_gray_1;
-  color: $col_trimble_gray;
+  background-color: $col_neutral_gray_1;
+  color: $col_trimble_brand_neutral_gray;
 
   &:hover:enabled {
-    background-color: $col_gray_2;
-    color: $col_trimble_gray;
+    background-color: $col_neutral_gray_0;
+  }
+
+  &:focus {
+    background-color: $col_neutral_gray_2;
+    box-shadow: none;
+    outline: none;
+  }
+
+  &:disabled {
+    background-color: rgba($col_neutral_gray_1, 0.3);
+    color: $col_neutral_gray_1;
   }
 }
 

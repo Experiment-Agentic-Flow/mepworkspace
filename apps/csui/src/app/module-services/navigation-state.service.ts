@@ -3,10 +3,12 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-//import { MenuConfigFactory } from '../menu/menu-config-factory'; // TODO - might be needed when the menu is added
-import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { MenuConfigFactory } from '../menu/menu-config-factory';
+import { combineLatest, Observable, of } from 'rxjs';
+import { filter, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -24,7 +26,9 @@ export class NavigationStateService implements StateService {
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
     private licenseFacade: LicenseFacade,
-    //private readonly menuConfigFactory: MenuConfigFactory // TODO - might be needed when the menu is added
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private readonly menuConfigFactory: MenuConfigFactory,
+    private navigationFacade: NavigationFacade,
   ) {
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
@@ -33,11 +37,14 @@ export class NavigationStateService implements StateService {
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.accountName));
 
-    // TODO - might be needed when the menu is added
-    // this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(
-    //   filter(([menuType, isLoaded]) => menuType && isLoaded),
-    //   switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
-    // );
+    this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(
+      filter(([menuType, isLoaded]) => menuType && isLoaded),
+      switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
+    );
+    this.showMyTrimbleAccountMenuLink$ = of(true);
+
+    this.myTrimbleAccountURI$ = of(environment.ampURI);
+
     this.headerText$ = of();
     this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
