@@ -25,7 +25,7 @@ describe('TakeoffMeasureComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const mockTakeoffMeasureFacade = MockService(TakeoffMeasureFacade, {
-      activeTakeoff$: of(),
+      takeoffMeasure$: of(),
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
       isTakeoffMeasureTypeReadOnly$: of(false),
@@ -83,7 +83,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should update the form value when state changes, without emitting a value change event', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffSubject = new Subject<ActiveTakeoff>();
-        mockTakeoffMeasureFacade.activeTakeoff$ = takeoffSubject.asObservable();
+        mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
 
         const fixture = TestBed.createComponent(TakeoffMeasureComponent);
         const component = fixture.componentInstance;
@@ -215,7 +215,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should update the form value when state changes, without emitting a value change event', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffSubject = new Subject<ActiveTakeoff>();
-        mockTakeoffMeasureFacade.activeTakeoff$ = takeoffSubject.asObservable();
+        mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
 
         const fixture = TestBed.createComponent(TakeoffMeasureComponent);
         const component = fixture.componentInstance;
@@ -390,7 +390,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should update the form value when state changes, without emitting a value change event', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffSubject = new Subject<ActiveTakeoff>();
-        mockTakeoffMeasureFacade.activeTakeoff$ = takeoffSubject.asObservable();
+        mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
 
         const fixture = TestBed.createComponent(TakeoffMeasureComponent);
         const component = fixture.componentInstance;

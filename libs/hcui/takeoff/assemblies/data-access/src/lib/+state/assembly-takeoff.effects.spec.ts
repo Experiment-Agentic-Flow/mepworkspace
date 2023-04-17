@@ -125,7 +125,7 @@ describe('AssemblyTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(
         SharedTakeoffAction.takeoffDetailsLoaded({
-          takeoff: {
+          details: {
             catalog: 'test-catalog',
             itemId: 'item-id',
             catalogNumber: 'cat-no',
