@@ -45,7 +45,6 @@ export class SharedAnnotationStateService extends StateService {
   activeLayerId$: Observable<string>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
-  enableDetachedWindowSelect$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(false);
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
@@ -140,10 +139,6 @@ export class SharedAnnotationStateService extends StateService {
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
-    );
-
-    this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );
 
     this.isIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;

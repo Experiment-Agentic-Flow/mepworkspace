@@ -67,7 +67,8 @@
   cursor: pointer;
   position: inherit;
 
-  &:disabled, &:disabled:hover {
+  &:disabled,
+  &:disabled:hover {
     color: $col_gray_2;
   }
 }
@@ -85,16 +86,20 @@
   font-size: 14px;
 }
 
-#styleLabel {
+#styleLabel,
+#layerLabel {
   padding-left: 7px;
 }
 
-#autoCountStyle {
-  flex: 0 0  15%;
+#autoCountStyle,
+#autoCountLayer {
+  flex: 0 0 15%;
 }
 
-:host ::ng-deep #autoCountStyle {
-  #style-selector {
+:host ::ng-deep #autoCountStyle,
+:host ::ng-deep #autoCountLayer {
+  #style-selector,
+  #layer-selector {
     margin: 7px;
   }
 }

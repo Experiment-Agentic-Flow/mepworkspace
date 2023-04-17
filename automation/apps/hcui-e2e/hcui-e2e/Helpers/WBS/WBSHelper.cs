@@ -1,15 +1,71 @@
 using hcui_e2e.Pages.WBS;
+using MEP.automation.core.Pages;
 
 namespace hcui_e2e.Helpers.WBS
 {
   public class WBSHelper
   {
+    private Spinners _spinner;
     private WBSComboAndSliderPage _wbsComboAndSliderPage;
    
-    public WBSHelper(WBSComboAndSliderPage wbsComboAndSliderPage)
+    public WBSHelper(Spinners spinner, WBSComboAndSliderPage wbsComboAndSliderPage)
     {
+      _spinner = spinner;
       _wbsComboAndSliderPage = wbsComboAndSliderPage;
     }
+
+    public void addWBSTag(string wbsTagName)
+    {
+      if (_wbsComboAndSliderPage.IsEmptyAddWbsTagDisplayed() == true)
+      {
+        _wbsComboAndSliderPage.ClickEmptyAddWbsTag();
+      }
+      else
+      {
+        _wbsComboAndSliderPage.ClickWbsDropDownList();
+        _wbsComboAndSliderPage.ClickManageWbsButton();
+      }
+      _wbsComboAndSliderPage.ClickAddWBSIcon();
+      _wbsComboAndSliderPage.EnterWBSTagName(wbsTagName);
+      _wbsComboAndSliderPage.CloseManageWbsPanel();
+    }
+
+    public void deleteAllWBSTags()
+    {
+      _wbsComboAndSliderPage.ClickWbsDropDownList();
+      _wbsComboAndSliderPage.ClickManageWbsButton();
+      var count = _wbsComboAndSliderPage.ReturnCountOfWbsName();
+      for (int i = 0; i < count; i++)
+      {
+        _wbsComboAndSliderPage.ClickWbsName(i);
+        _wbsComboAndSliderPage.ClickDeleteWbsIcon();
+        _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      }
+      _wbsComboAndSliderPage.CloseManageWbsPanel();
+    }
+
+    public void deleteWBSTag(string wbsTagName)
+    {
+      if (_wbsComboAndSliderPage.IsEmptyAddWbsTagDisplayed() == true)
+      {
+        _wbsComboAndSliderPage.ClickEmptyAddWbsTag();
+      }
+      else
+      {
+        _wbsComboAndSliderPage.ClickWbsDropDownList();
+        _wbsComboAndSliderPage.ClickManageWbsButton();
+      }
+      _wbsComboAndSliderPage.SelectWBSTagRowInManageWbsSlider(wbsTagName);
+      _wbsComboAndSliderPage.ClickDeleteWbsIcon();
+      _wbsComboAndSliderPage.CloseManageWbsPanel();
+    }
+
+    public void SelectWbsTag(string wbsTag)
+    {
+      _wbsComboAndSliderPage.ClickWbsDropDownList();
+      _wbsComboAndSliderPage.SelectWBSTagFromCombo(wbsTag);
+    }
+
     public void SetWBSTag(string wbsTagName)
     {
      if (_wbsComboAndSliderPage.IsEmptyAddWbsTagDisplayed() == true)
@@ -39,43 +95,6 @@ namespace hcui_e2e.Helpers.WBS
           SelectWbsTag(wbsTagName);
         }
       }
-    }
-    public void SelectWbsTag(string wbsTag)
-    {
-      _wbsComboAndSliderPage.ClickWbsDropDownList();
-      _wbsComboAndSliderPage.SelectWBSTagFromCombo(wbsTag);
-    }
-    
-    public void addWBSTag(string wbsTagName)
-    {
-      if (_wbsComboAndSliderPage.IsEmptyAddWbsTagDisplayed() == true)
-      {
-        _wbsComboAndSliderPage.ClickEmptyAddWbsTag();
-      }
-      else
-      {
-        _wbsComboAndSliderPage.ClickWbsDropDownList();
-        _wbsComboAndSliderPage.ClickManageWbsButton();
-      }
-      _wbsComboAndSliderPage.ClickAddWBSIcon();
-      _wbsComboAndSliderPage.EnterWBSTagName(wbsTagName);
-      _wbsComboAndSliderPage.CloseManageWbsPanel();
-    }
-    public void deleteWBSTag(string wbsTagName)
-    {
-      if (_wbsComboAndSliderPage.IsEmptyAddWbsTagDisplayed() == true)
-      {
-        _wbsComboAndSliderPage.ClickEmptyAddWbsTag();
-      }
-      else
-      {
-        _wbsComboAndSliderPage.ClickWbsDropDownList();
-        _wbsComboAndSliderPage.ClickManageWbsButton();
-      }
-      _wbsComboAndSliderPage.SelectWBSTagRowInManageWbsSlider(wbsTagName);
-      _wbsComboAndSliderPage.ClickDeleteWbsIcon();
-      _wbsComboAndSliderPage.WaitForAddTagToCategoryTextVisible();
-      _wbsComboAndSliderPage.CloseManageWbsPanel();
-    }
+    }    
   }
 }
