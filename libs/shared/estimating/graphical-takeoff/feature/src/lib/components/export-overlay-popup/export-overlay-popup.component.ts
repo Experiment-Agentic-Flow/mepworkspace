@@ -38,9 +38,14 @@ export class ExportOverlayPopupComponent implements OnInit, OnDestroy {
     }
   }
 
-  exportOverlay() {
-    const selectedOverlay = this.overlays.find(o => o.id === [...this.selectedOverlays][0]);
-    this.stateService.downloadDrawingOverlay(selectedOverlay);
+  exportSelectedOverlays() {
+    const selectedOverlays = this.overlays.filter(o => this.selectedOverlays.has(o.id));
+    if(selectedOverlays.length === 1) {
+      this.stateService.downloadDrawingOverlay(selectedOverlays[0]);
+    }
+    else {
+      this.stateService.downloadMultipleDrawingOverlays(selectedOverlays)
+    }
   }
 
   cancel() {
