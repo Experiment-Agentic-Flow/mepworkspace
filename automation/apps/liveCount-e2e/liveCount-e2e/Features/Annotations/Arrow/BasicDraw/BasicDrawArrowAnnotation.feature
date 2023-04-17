@@ -1,7 +1,7 @@
 @BasicDrawArrowAnnotation
 Feature: Basic Draw Arrow Annotation
 
-@ignore @basicArrowAnnotation
+@basicArrowAnnotation
 Scenario: Draw a Arrow Annotation with default name and scale on default layer and style
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
