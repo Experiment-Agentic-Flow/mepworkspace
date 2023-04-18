@@ -3,7 +3,7 @@ import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projec
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, merge, Observable, of, Subject } from 'rxjs';
-import { filter, map, pairwise, takeUntil } from 'rxjs/operators';
+import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -122,11 +122,20 @@ export class OrderDetailsComponent implements OnInit {
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
 
-    this.stateService.getProject(this.order.projectId);
+    this.ordersFacade.order$.pipe( 
+        filter((order) => !!order),
+        take(1)
+      ).subscribe((order) => {
 
-    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      this.selectedProject = selectedProject as ProcurementProjectResponse;
-    })
+        this.stateService.getProject(order.projectId);
+
+        this.stateService.selectedProject$.pipe(
+            filter((selectedProject) => selectedProject !== null && selectedProject !== undefined),
+            take(2)
+          ).subscribe((selectedProject) => {
+          this.selectedProject = selectedProject as ProcurementProjectResponse;
+        })
+    });
 
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
