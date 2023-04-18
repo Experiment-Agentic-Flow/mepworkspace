@@ -15,8 +15,45 @@
         (onClick)="NavigateToQuotesAndOrdersGrid()"
       ></dx-button>
     </div>
+    <div class="fx-flex-20 fx-layout-align-end">
+      <dx-button
+        id="respondBtn"
+        stylingMode="contained"
+        text="{{ t('respond') }}"
+        type="default"
+        height="32px"
+        (onClick)="onButtonClick('respond')"
+      >
+      </dx-button>
+      <dx-button
+        id="declineBtn"
+        stylingMode="contained"
+        text="{{ t('decline') }}"
+        type="default"
+        height="32px"
+        (onClick)="onButtonClick('decline')"
+      >
+      </dx-button>
+      <dx-button
+        id="respondWithChangesBtn"
+        stylingMode="contained"
+        text="{{ t('respondWithChanges') }}"
+        type="default"
+        height="32px"
+        (onClick)="onButtonClick('respondWithChanges')"
+      >
+      </dx-button>
+      <dx-button
+        id="confirmAllPricesBtn"
+        stylingMode="contained"
+        text="{{ t('confirmAllPrices') }}"
+        type="default"
+        height="32px"
+        (onClick)="onConfirmAllPricesButtonClick()"
+      >
+      </dx-button>
+    </div>
   </div>
-
   <dx-drawer
     openedStateMode="shrink"
     position="left"
@@ -84,7 +121,7 @@
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="content-wrapper">
                 <label id="deliveryNeedByDateLabel" class="order-detail-label">{{ t('deliveryNeedByDate') }}</label>
-                <div id="deliveryNeedByDateValue" class="order-detail-value">{{ orderOrQuoteDetails.needByDate }}</div>
+                <div id="deliveryNeedByDateValue" class="order-detail-value">{{ orderOrQuoteDetails.needByDate | translocoDate}}</div>
               </div>
             </div>
           </div>
@@ -153,7 +190,7 @@
             </div>
             <div class="fx-flex-15 fx-layout-align-end">
               <div class="content-wrapper">
-                <label id="contractorNotesCountLable" class="order-detail-label"
+                <label id="contractorNotesCountLabel" class="order-detail-label"
                   >{{getContractorNotesLength()}}</label
                 >
               </div>

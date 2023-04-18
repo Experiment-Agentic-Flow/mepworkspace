@@ -24,7 +24,7 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.ClickOnDeleteIcon();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
-      _auditTrailPage.WaitForNotDataTextToBeVisible();
+      _auditTrailPage.WaitForNoDataTextToBeVisible();
     }
     public void CheckItemInAuditTrailGrid(string regionIndustry, CustomItemsData customItemData, int lineItemRowindex)
     {

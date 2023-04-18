@@ -62,7 +62,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator search and selects a custom item to replace and click on Replace Item button")]
     public void WhenTheEstimatorSearchAndSelectsACustomItemToReplaceAndClickOnReplaceItemButton()
     {
-      _searchAndReplacePage.ClickOnLineItem(1);
+      _searchAndReplacePage.ClickOnLineItem(5);
       _searchAndReplacePage.ClickReplaceItemButton();
     }
 
