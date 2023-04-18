@@ -143,10 +143,10 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
         } else {
           sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
         }
+      } else {
+        let isBillingFormValid = this.orderDeliveryForm.status !== "DISABLED" && this.orderDeliveryForm.status !== "INVALID";
+        sessionStorage.setItem('isBillingFormValid', JSON.stringify(isBillingFormValid));
       }
-
-      let isBillingFormValid = this.orderDeliveryForm.status !== "DISABLED" && this.orderDeliveryForm.status !== "INVALID";
-      sessionStorage.setItem('isBillingFormValid', JSON.stringify(isBillingFormValid));
 
       let areFormsValid = JSON.parse(sessionStorage.getItem('isShippingFormValid')) && JSON.parse(sessionStorage.getItem('isBillingFormValid'));
 
