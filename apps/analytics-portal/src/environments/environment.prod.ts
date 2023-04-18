@@ -89,7 +89,7 @@ export const environment = {
       quotes: '0c53c512-836c-450b-9ea1-31f23a5ffb98',
       score: '98d9378e-2d10-4725-8e89-743ead57de1e',
       search: 'f626ca68-c4ba-4cf6-b535-c07e816246e6',
-      engagementTrends: '57e17f22-102c-480b-a0d9-3fa61798f474'
+      models: '413c679d-5cdc-4424-9663-40df7ed399b1'
     }
   },
 

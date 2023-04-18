@@ -22,6 +22,8 @@ export enum EstimatesActionTypes {
   DeleteEstimateError = '[Estimate] Delete Estimate Error',
   ClearUpdatedEstimate = '[Estimate] Clear Updated Estimate',
   ClearCreatedEstimate = '[Estimate] Clear Created Estimate',
+
+  OpeningCanvasTab = '[Estimate] Opening Canvas Tab',
 }
 
 export class LoadEstimates implements Action {
@@ -114,6 +116,10 @@ export class ClearCreatedEstimate implements Action {
   readonly type = EstimatesActionTypes.ClearCreatedEstimate;
 }
 
+export class OpeningCanvasTab implements Action {
+  readonly type = EstimatesActionTypes.OpeningCanvasTab;
+  constructor(public payload: boolean) { }
+}
 
 export type EstimatesAction = 
 LoadEstimates | 
@@ -134,7 +140,8 @@ DeleteEstimateError |
 ClearEstimatesState |
 ClearUpdatedEstimate |
 ClearDeletedEstimate |
-ClearCreatedEstimate;
+ClearCreatedEstimate |
+OpeningCanvasTab;
 
 export const fromEstimatesActions = {
   LoadEstimates,
@@ -155,5 +162,6 @@ export const fromEstimatesActions = {
   ClearDeletedEstimate,
   ClearEstimatesState,
   ClearUpdatedEstimate,
-  ClearCreatedEstimate
+  ClearCreatedEstimate, 
+  OpeningCanvasTab,
 };

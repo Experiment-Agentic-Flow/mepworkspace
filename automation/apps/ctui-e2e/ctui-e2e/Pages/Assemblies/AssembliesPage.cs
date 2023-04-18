@@ -12,6 +12,9 @@ namespace ctui_e2e.Pages.Assemblies
 
     #region By Locators
 
+    private By _byAllAssembliesDisplayed = By.CssSelector("[data-test-field=\"assetName\"]");
+    private By _byAllFoldersDisplayed = By.CssSelector(".dx-row.dx-data-row.dx-column-lines");
+    private By _byArrowToCollapseFolder = By.CssSelector(".dx-treelist-empty-space.dx-treelist-expanded");
     private By _byAssemblyDescription = By.CssSelector("[data-test-field=\"assetName\"]");
     private By _byCancelDeleteFolderButton = By.Id("modalCancel");
     private By _byCancelNewFolderButton = By.Id("btnCancelNewFolder");
@@ -40,6 +43,7 @@ namespace ctui_e2e.Pages.Assemblies
       ActionsHelper.Click(_byClearButton);
     }
     public void ClickAddButton() => ActionsHelper.Click(_byCreateButton);
+    public void ClickArrowToCollapseFolder() => ActionsHelper.Click(_byArrowToCollapseFolder);
     public void ClickCancelCreateFolder() => ActionsHelper.Click(_byCancelNewFolderButton);
     public void ClickCancelDeleteFolder() => ActionsHelper.Click(_byCancelDeleteFolderButton);
     public void ClickCreateAssembly() => ActionsHelper.Click(_byCreateAssemblyButton);
@@ -47,12 +51,25 @@ namespace ctui_e2e.Pages.Assemblies
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
     public void ClickDeleteFolder() => ActionsHelper.Click(_byDeleteFolderButton);
     public void ClickEditButton() => ActionsHelper.Click(_byEditButton);
-   
+    public void ClickFirstAssembly(int index) => ActionsHelper.Click(_byAllAssembliesDisplayed, index: index);
+    public void DoubleClickAssemblyDescription() => ActionsHelper.DoubleClick(_byAssemblyDescription);
+
+    public void DragAndDropAssemblyIntoFolder()
+    {
+      ActionsHelper.DragAndDrop(_byAllAssembliesDisplayed, _byAllFoldersDisplayed, indexSource: 0, indexTarget: 1);
+    }
+
+    public void DragAndDropFolderIntoAnotherFolder()
+    {
+      ActionsHelper.DragAndDrop(_byAllFoldersDisplayed, _byAllFoldersDisplayed, indexSource: 0, indexTarget: 1);
+    }
+
     public void InsertNameFolder(string folderName)
     {
       ActionsHelper.Click(_byInputField);
       ActionsHelper.SendKeys(_byInputField, folderName);
     }
+    public int ReturnNumberOfFolders() => ActionsHelper.ReturnCount(_byFolderName);
     public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyDescription);
     public string ReturnTextForFolderName(int index) => ActionsHelper.ReturnText(_byFolderName, index: index);
     public string ReturnTextForNoDataMessage() => ActionsHelper.ReturnText(_byNoDataMessage);
@@ -62,10 +79,13 @@ namespace ctui_e2e.Pages.Assemblies
       ActionsHelper.Click(_byFolderName, index: index);
     }
     public void WaitForCreateFolderDialogToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byCreateFolderDialog);
+    public void WaitForCollapseArrowToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byArrowToCollapseFolder);
     public void WaitUntilAddFolderButtonExists() => WaitHelper.WaitUntilElementExists(_byCreateButton);
+    public void WaitUntilCreateAssemblyButtonIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byCreateAssemblyButton);
     public void WaitUntilNoAssemblyCardIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoAssemblyCard);
     public void WaitUntilNoDataMessageIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoDataMessage);
     public void WaitUntilNoSelectedFolderCardIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoSelectedFolderCard);
+    
     #endregion
   }
 }

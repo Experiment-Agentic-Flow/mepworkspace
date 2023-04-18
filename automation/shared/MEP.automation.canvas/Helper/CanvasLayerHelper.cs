@@ -16,6 +16,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void CreateCustomLayerWithAssociatedStyle()
     {
+      _canvasLayerPage.WaitUntilLayerDropdownIsVisible();
       _canvasLayerPage.ClickLayerDropdown();
       _canvasLayerPage.ClickManageLayers();
       _canvasLayerPage.ClickAddNewLayerButton();
