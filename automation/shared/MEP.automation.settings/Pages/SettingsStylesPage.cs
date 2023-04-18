@@ -20,11 +20,11 @@ namespace MEP.automation.settings.Pages
     private By _byCloseButtonCreateStyle = By.CssSelector("[class=\"dx-icon dx-icon-close\"]");
     private By _byConfirmStyleDeletionButton = By.Id("modalSubmit");
     private By _byCreateDefinedStyleButton = By.CssSelector("button:nth-of-type(2)");
-    private By _byCreateNewStyleButton = By.XPath("//button[contains(.,'Create Style')]");
+    private By _byCreateNewStyleButton = By.Id("createButton");
     private By _byCustomLCNStyle = By.CssSelector("[title='_LCN AUTO STYLE']");
     private By _byDeleteStyleButton = By.Id("deleteButton");
     private By _byHighlighterWidth = By.CssSelector("[formcontrolname='highlighterWidth']");
-    private By _byLinePatternDropdown = By.CssSelector("[aria-label=\"Select\"]");
+    private By _byLinePatternDropdown = By.CssSelector("[class=\"dx-dropdowneditor-input-wrapper dx-selectbox-container\"]");
     private By _byLinePatternComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byPickFillColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(4) > .colorPicker");
     private By _byPickFillColorBlue = By.CssSelector(".custom-style-content div:nth-of-type(4) div:nth-of-type(18)");
@@ -36,17 +36,18 @@ namespace MEP.automation.settings.Pages
     private By _byPickPointColorOrange = By.CssSelector(".custom-style-content div:nth-of-type(3) div:nth-of-type(13)");
     private By _byPointSizeField = By.CssSelector("[formcontrolname='pointSize']");
     private By _byPointStyleComboBox = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-list-item-content\"]");
-    private By _byPointStyleDropdown = By.CssSelector("[aria-label=\"Select\"]");
+    private By _byPointStyleDropdown = By.CssSelector("[class=\"row point-style-field-container dx-template-wrapper\"]");
     private By _byPointTextField = By.CssSelector("[placeholder=\"Enter Point Text\"]");
     private By _bySettingsOverlayDisabled = By.CssSelector("[class=\"dx-overlay-wrapper dx-popup-wrapper style-dialog dx-overlay-shader\"]");
     private By _bySettingsStyleTab = By.CssSelector("[class=\"navigation-link\"]");
     private By _byStrokeWidthField = By.CssSelector("[placeholder='Enter Stroke Width']");
     private By _byStyleCreationDialog = By.ClassName("custom-style-container");
+    private By _byStyleDropdownContent = By.CssSelector("[class=\"dx-overlay-content dx-popup-normal dx-resizable\"]");
     private By _byStylesListRow = By.CssSelector("[data-test-field=\"name\"]");
     private By _byStylesListSearchField = By.CssSelector("[aria-label='Search in the data grid']");
     private By _byStyleNameField = By.CssSelector("[placeholder=\"Enter Name\"]");
     private By _byTransparencySlider = By.CssSelector(".custom-style-container [formcontrolname='transparency']");
-
+   
     #endregion
 
     // IWebElement elements
@@ -73,9 +74,9 @@ namespace MEP.automation.settings.Pages
     public void ClickSettingsStyleTab() => ActionsHelper.Click(_bySettingsStyleTab, index: 4);
     public void ClickSpecificRecordLinePatternInDropdown(string linePattern) => ActionsHelper.ClickOnEqualText(_byLinePatternComboBox, linePattern);
     public void ClickSpecificRecordStylePointStyleDropdown(string pointStyle) => ActionsHelper.ClickOnEqualText(_byPointStyleComboBox, pointStyle);
-    public bool IsLcnCustomStyleVisible() => ActionsHelper.IsElementVisible(_byCustomLCNStyle, 1000);
+    public bool IsLcnCustomStyleVisible() => ActionsHelper.IsElementVisible(_byCustomLCNStyle, 2000);
     public void IsSettingsOverlayDisabledInvisible() => ActionsHelper.IsElementInvisible(_bySettingsOverlayDisabled);
-    public bool IsStyleCreationDialogVisible() => ActionsHelper.IsElementVisible(_byStyleCreationDialog, 500);
+    public bool IsStyleCreationDialogVisible() => ActionsHelper.IsElementVisible(_byStyleCreationDialog, 1000);
     public void MoveTransparencySlider(int transparencySliderValue)
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
@@ -100,7 +101,8 @@ namespace MEP.automation.settings.Pages
     public void SendKeysStyleNameField(string styleNameField) => ActionsHelper.SendKeys(_byStyleNameField, styleNameField);
     public void SendKeysStylesListSearchField(string styleName) => ActionsHelper.SendKeys(_byStylesListSearchField, styleName);
     public void WaitUntilCustomStyleElementRemoved() => WaitHelper.WaitUntilElementIsInvisible(_byCustomLCNStyle);
-    
+    public void WaitUntilSyleDropdownContentIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byStyleDropdownContent);
+    public void WaitUntilSyleDropdownContentIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStyleDropdownContent);
     #endregion
   }
 }
