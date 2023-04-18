@@ -177,12 +177,17 @@
   [wrapperAttr]="{ class: 'assign-contact-wrapper' }"
   [dragEnabled]="false"
   [hideOnOutsideClick]="true"
-  [showCloseButton]="true"
+  [showCloseButton]="false"
   title="Assign Points of Contact"
   [visible]="isAssignPopupVisible$ | async"
   contentTemplate="popup-content"
   (onHiding)="onAssignPopUpClose()"
 >
+  <dxi-toolbar-item toolbar="top" location="after">
+    <button id="pointOfContactCloseBtn" type="button" class="btn close-icon-holder point-of-contact-close-btn" (click)="onAssignPopUpClose()">
+        <i class="ticons ticons-content_close"></i>
+    </button>
+  </dxi-toolbar-item>
   <div *dxTemplate="let data of 'popup-content'">
     <dx-scroll-view [height]="250" [width]="auto" direction="vertical">
       <mep-sxui-assign-point-of-contact *ngIf="isAssignPopupVisible$ | async"></mep-sxui-assign-point-of-contact>
