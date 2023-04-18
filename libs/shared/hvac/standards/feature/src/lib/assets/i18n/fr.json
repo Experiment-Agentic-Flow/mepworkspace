@@ -65,5 +65,9 @@
   "shops": {
     "createShopError": "Failed to create shop.",
     "getShopsError": "Failed to retrieve list of shops."
+  },
+  "projects": {
+    "title": "Project Standards",
+    "link": "Manage Project Standards"
   }
 }

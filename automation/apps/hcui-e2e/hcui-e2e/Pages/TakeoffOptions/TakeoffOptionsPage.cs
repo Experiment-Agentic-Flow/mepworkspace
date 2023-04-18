@@ -1,33 +1,39 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
-using TechTalk.SpecFlow;
 
 namespace hcui_e2e.Pages.TakeoffOptions
 {
-  [Binding]
   public class TakeoffOptionsPage : BasePageModel
   {
-    private By _byContinueWithoutDrawingButton = By.Id("btnNavigateTicksheet");
-    private IWebElement _continueWithoutDrawingButton => WebDriver.FindElement(_byContinueWithoutDrawingButton);
-    private IWebElement _continueWithDrawingButton => WebDriver.FindElement(By.Id("btnNavigateDrawings"));
-
     public TakeoffOptionsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
+
+    #region By Locators
+
+    private By _byContinueWithDrawingButton = By.Id("btnNavigateDrawings");
+    private By _byContinueWithoutDrawingButton = By.Id("btnNavigateTicksheet");
+
+    #endregion
+
+    #region Methods
+
+    public void ClickContinueWithDrawingButton() => ActionsHelper.Click(_byContinueWithDrawingButton);
+
     public void ClickContinueWithoutDrawingButton()
     {
       WaitHelper.WaitUntilUrlContains("takeoff-options");
-      ActionsHelper.Click(_continueWithoutDrawingButton);
+      ActionsHelper.Click(_byContinueWithoutDrawingButton);
     }
-    public void ClickContinueWithDrawingButton() => ActionsHelper.Click(_continueWithDrawingButton);
 
     public void WaitForPageLoad()
     {
       WaitHelper.WaitUntilUrlContains("/takeoff-options");
       WaitHelper.WaitUntilElementIsVisible(_byContinueWithoutDrawingButton);
-      WaitHelper.WaitUntilElementToBeClickable(_continueWithDrawingButton);
+      WaitHelper.WaitUntilElementToBeClickable(_byContinueWithDrawingButton);
     }
+
+    #endregion
   }
 }

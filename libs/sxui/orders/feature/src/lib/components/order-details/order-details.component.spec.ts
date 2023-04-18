@@ -243,6 +243,56 @@ describe('OrderDetailsComponent', () => {
     );
   });
 
+  it('should update form after project procurement information is obtained', () => {
+    component.orderForm.patchValue = jasmine.createSpy('patchValue');
+
+    const requiredByDate = new Date();
+    orderBehaviorSubject$.next({
+      accountNumber: 'account-no-1',
+      billing: {
+        address1: 'address-1'
+      } as CivicAddress ,
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-1'],
+      id: 'id-1',
+      internalNotes: 'internal-notes-1',
+      isDigital: false,
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      projectId: 'project-id-1',
+      number: 'purchase-order-no-1',
+      requiredByDate,
+      erpSync: mockErp,
+      status: { value: OrderStatusEnum.Draft },
+      supplierId: 'supplierId',
+      supplierName: 'supplier-name-1',
+      totalCost: 1000,
+      totalQuantity: 10,
+      delivery: {
+        address1: 'address-1'
+      } as CivicAddress ,
+      lastModified: new Date()
+    });
+
+    selectedProjectBehaviorSubject$.next({
+      id: "id",
+      name: "name",
+      rootId: "rootId",
+      procurement: {
+        erpJobCode: "erpJobCode",
+        estimator: "estimator",
+        projectManager: "projectManager",
+        accountProjectId: "accountProjectId",
+        internalProjectId: "internalProjectId",
+        suppliers: []
+      }
+    })
+
+    fixture.detectChanges();
+
+    expect(component.selectedProject.procurement.erpJobCode).toEqual('erpJobCode');
+  });
+
   it('should show status as label for digital orders', () => {
     const orderSubject = new Subject<OrderResponse>();
     const ordersFacade = TestBed.inject(OrdersFacade);
@@ -817,6 +867,7 @@ describe('OrderDetailsComponent', () => {
   ].forEach((data) =>
     it('validationChanged event should emit the correct validation status of the order details form as form values are changed', () => {
       component.validationChanged.emit = jasmine.createSpy('emit');
+      component.areOrderDeliveryFormsValid = true;
 
       orderBehaviorSubject$.next({
         accountNumber: 'account-no-1',
@@ -860,7 +911,7 @@ describe('OrderDetailsComponent', () => {
       } as ProcurementProjectResponse)
       component.statusControl.setValue(data.status);
 
-      expect(component.validationChanged.emit).toHaveBeenCalledWith({ isFormValid: data.valid });
+      expect(component.validationChanged.emit).toHaveBeenCalledWith({ isValid: data.valid });
     })
   );
 
@@ -1247,13 +1298,15 @@ describe('OrderDetailsComponent', () => {
           describe('Draft Order >', () => {
             it('should publish a validation passed if the email order option has not been checked and required fields are empty', () => {
               component.order.status.value = OrderStatusEnum.Draft;
+              component.areOrderDeliveryFormsValid = true;
+
               fixture.detectChanges();
 
               const emits = [];
               component.validationChanged.subscribe((isValid) => emits.push(isValid));
               component.submit();
 
-              expect(emits.pop()).toEqual({ isFormValid: true });
+              expect(emits.pop()).toEqual({ isValid: true });
             });
 
             it('should publish a validation failure if the email order option has been checked and required fields are empty', () => {
@@ -1275,11 +1328,13 @@ describe('OrderDetailsComponent', () => {
 
               component.submit();
 
-              expect(emits.pop()).toEqual({ isFormValid: false });
+              expect(emits.pop()).toEqual({ isValid: false });
             });
 
             it('should publish validation passed if the email order option has been checked and required fields are populated', () => {
               component.order.status.value = OrderStatusEnum.Submitted;
+              component.areOrderDeliveryFormsValid = true;
+
               fixture.detectChanges();
 
               const emits = [];
@@ -1292,7 +1347,7 @@ describe('OrderDetailsComponent', () => {
               });
 
               // Assert
-              expect(emits.pop()).toEqual({ isFormValid: true });
+              expect(emits.pop()).toEqual({ isValid: true });
             });
           });
 
@@ -1301,6 +1356,8 @@ describe('OrderDetailsComponent', () => {
               (testOrderStatus) => {
                 it('should publish a validation passed if required fields are populated', () => {
                   component.order.status.value = testOrderStatus;
+                  component.areOrderDeliveryFormsValid = true;
+
                   fixture.detectChanges();
 
                   const emits = [];
@@ -1313,11 +1370,13 @@ describe('OrderDetailsComponent', () => {
                   });
 
                   // Assert
-                  expect(emits.pop()).toEqual({ isFormValid: true });
+                  expect(emits.pop()).toEqual({ isValid: true });
                 });
 
                 it('should publish a validation failure if required fields are empty', () => {
                   component.order.status.value = testOrderStatus;
+                  component.areOrderDeliveryFormsValid = true;
+
                   fixture.detectChanges();
 
                   const emits = [];
@@ -1333,7 +1392,7 @@ describe('OrderDetailsComponent', () => {
                   component.submit();
 
                   // Assert
-                  expect(emits.pop()).toEqual({ isFormValid: false });
+                  expect(emits.pop()).toEqual({ isValid: false });
                 });
               }
             );
@@ -1613,11 +1672,13 @@ describe('OrderDetailsComponent', () => {
 
             component.submit();
 
-            expect(emits.pop()).toEqual({ isFormValid: false });
+            expect(emits.pop()).toEqual({ isValid: false });
           });
 
           it('should publish validation passed if required fields are populated', () => {
             component.order.status.value = OrderStatusEnum.Submitted;
+            component.areOrderDeliveryFormsValid = true;
+
             fixture.detectChanges();
 
             const emits = [];
@@ -1630,7 +1691,7 @@ describe('OrderDetailsComponent', () => {
             });
 
             // Assert
-            expect(emits.pop()).toEqual({ isFormValid: true });
+            expect(emits.pop()).toEqual({ isValid: true });
           });
         });
 
@@ -1638,6 +1699,8 @@ describe('OrderDetailsComponent', () => {
           [OrderStatusEnum.Submitted, OrderStatusEnum.Ordered, OrderStatusEnum.Declined].forEach((testOrderStatus) => {
             it('should publish a validation passed if required fields are populated', () => {
               component.order.status.value = testOrderStatus;
+              component.areOrderDeliveryFormsValid = true;
+
               fixture.detectChanges();
 
               const emits = [];
@@ -1650,11 +1713,13 @@ describe('OrderDetailsComponent', () => {
               });
 
               // Assert
-              expect(emits.pop()).toEqual({ isFormValid: true });
+              expect(emits.pop()).toEqual({ isValid: true });
             });
 
             it('should publish a validation failure if required fields are empty', () => {
               component.order.status.value = testOrderStatus;
+              component.areOrderDeliveryFormsValid = true;
+
               fixture.detectChanges();
 
               const emits = [];
@@ -1669,7 +1734,7 @@ describe('OrderDetailsComponent', () => {
               component.submit();
 
               // Assert
-              expect(emits.pop()).toEqual({ isFormValid: false });
+              expect(emits.pop()).toEqual({ isValid: false });
             });
           });
         });

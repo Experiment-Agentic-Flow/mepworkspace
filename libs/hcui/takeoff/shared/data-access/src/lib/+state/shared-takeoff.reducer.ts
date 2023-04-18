@@ -4,13 +4,18 @@ import { Guid } from 'guid-typescript';
 import {
   takeoffContentLoading,
   takeoffDetailsLoaded,
-  takeoffFinished,
-  takeoffPanelCancelled,
-  takeoffPanelClosed,
-  takeoffPanelDestroyed,
+  takeoffCommitSuccess,
   updateTakeoffCount,
   updateTakeoffLength,
+  takeoffCommitFailure,
 } from './shared-takeoff.actions';
+
+import {
+  takeoffPanelCancelled,
+  takeoffPanelClosed,
+  takeoffPanelCommitted,
+  takeoffPanelDestroyed,
+} from './takeoff-panel/takeoff-panel.actions';
 import { takeoffLaborCalculated, takeoffLaborLoaded } from './takeoff-labor/takeoff-labor.actions';
 import {
   measureTypeSelected,
@@ -27,14 +32,14 @@ export interface SharedTakeoffState {
   activeTakeoff: ActiveTakeoff | undefined;
   isTakeoffMeasureTypeReadOnly: boolean;
   isTakeoffPanelOpen: boolean;
-  isLoaded: boolean;
+  isTakeoffPanelBusy: boolean;
 }
 
 export const initialState: SharedTakeoffState = {
   activeTakeoff: undefined,
   isTakeoffMeasureTypeReadOnly: false,
   isTakeoffPanelOpen: false,
-  isLoaded: false,
+  isTakeoffPanelBusy: false,
 };
 
 export interface SharedTakeoffPartialState {
@@ -47,14 +52,18 @@ export const sharedTakeoffReducer = createReducer(
     ...state,
     activeTakeoff: { ...state.activeTakeoff, ...action.takeoff },
     isTakeoffMeasureTypeReadOnly: false,
-    isLoaded: true,
+    isTakeoffPanelBusy: false,
   })),
   on(takeoffPanelCancelled, takeoffPanelClosed, (state) => ({
     ...state,
     activeTakeoff: undefined,
     isTakeoffMeasureTypeReadOnly: false,
     isTakeoffPanelOpen: false,
-    isLoaded: false,
+    isTakeoffPanelBusy: false,
+  })),
+  on(takeoffPanelCommitted, (state) => ({
+    ...state,
+    isTakeoffPanelBusy: true
   })),
   on(takeoffContentLoading, (state, action) => ({
     ...state,
@@ -82,7 +91,7 @@ export const sharedTakeoffReducer = createReducer(
     },
     isTakeoffMeasureTypeReadOnly: false,
     isTakeoffPanelOpen: true,
-    isLoaded: false,
+    isTakeoffPanelBusy: true,
   })),
   on(takeoffCountCleared, (state) => ({
     ...state,
@@ -205,8 +214,12 @@ export const sharedTakeoffReducer = createReducer(
       },
     };
   }),
-  on(takeoffFinished, () => ({
+  on(takeoffCommitSuccess, () => ({
     ...initialState,
+  })),
+  on(takeoffCommitFailure, (state) => ({
+    ...state,
+    isTakeoffPanelBusy: false
   }))
 );
 
