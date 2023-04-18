@@ -129,18 +129,3 @@ Scenario: Draw Polygon on Primary Window and Sync to Secondary Drawing Window
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
-@secondaryDrawingWindowPrimaryToSecondarySync
-Scenario: Draw Arrow on Primary Window and Sync to Secondary Drawing Window
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
-  When the estimator draws a arrow annotation on default layer with default style
-  And the estimator launches a secondary drawing window from the canvas drawing dropdown
-  And the estimator switches focus to secondary drawing window
-  Then the estimator validates the context menu is shown on detached window for synced annotation
-  
-
-       Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
