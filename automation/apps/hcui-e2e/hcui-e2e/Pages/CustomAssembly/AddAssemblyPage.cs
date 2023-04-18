@@ -12,7 +12,7 @@ namespace hcui_e2e.Pages.CustomAssembly
     #region By locators
 
     private By _byAddButton = By.Id("addButton");
-    private By _byAddCustomItem = By.XPath("//mep-content-search[@data-test='assembly-item-search-library']//button[@id='add-search-item']");
+    private By _byAddCustomItem = By.CssSelector("div[class='custom-items-search-panel'] div button[type='button']");
     private By _byAllContentSourcesDisplayed = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byClosePanel = By.CssSelector("mep-slider-panel[id='estimateTakeoffAssemblyItemSearch'] i[class='ticons ticons-content_close']");
     private By _byContentSources = By.CssSelector(".aseembly-item-search-grid #content-sources");
