@@ -1,13 +1,13 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { Component, EventEmitter, OnInit, PipeTransform } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, PipeTransform } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { ScrollBarResult } from '@hcworkspace/teklamep/shared/entity-list';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import { of, Subject } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { ContentbrowserPropertiesPipe, ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
@@ -36,7 +36,7 @@ import { BoilerMapper } from './categories/boiler-mapper';
   templateUrl: './details.component.html',
   styleUrls: ['./details.component.scss'],
 })
-export class DetailsComponent implements OnInit {
+export class DetailsComponent implements OnInit, OnDestroy {
   showDetailProperties: DetailProperty[] = [];
   showListProperties: DetailProperty[] = [];
 
@@ -60,6 +60,8 @@ export class DetailsComponent implements OnInit {
 
   currentError: any;
 
+  private openSubscriptions: Subscription[] = [];
+
   constructor(
     private readonly errorStore: Store<fromSharedState.ErrorState>,
     private readonly contentBrowserFacade: ContentBrowserFacade,
@@ -74,12 +76,15 @@ export class DetailsComponent implements OnInit {
     this.setFilterProperties();
     this.setViewCreationEmitter();
     if (UserConfig.TrimbleIdForEdit) {
-      this.contentBrowserFacade.editEntity$.pipe(first((item) => item.componentId)).subscribe((editEntity) => {
-        this.firstTimeEdit = true;
-        this.editProduct = editEntity;
-        this.dataService.setImageAndGeometry(this.editProduct);
-      });
+      const sub = this.contentBrowserFacade.editEntity$
+        .pipe(first((item) => item.componentId))
+        .subscribe((editEntity) => {
+          this.firstTimeEdit = true;
+          this.editProduct = editEntity;
+          this.dataService.setImageAndGeometry(this.editProduct);
+        });
       UserConfig.resetEditTrimbleId();
+      this.openSubscriptions.push(sub);
     }
   }
 
@@ -123,29 +128,31 @@ export class DetailsComponent implements OnInit {
    * Sets error
    */
   private setError() {
-    this.errorStore.pipe(select(fromSharedState.getError)).subscribe((error) => {
+    const sub = this.errorStore.pipe(select(fromSharedState.getError)).subscribe((error) => {
       if (error) {
         this.currentError = error;
         this.disableUiInteractions();
       }
     });
+    this.openSubscriptions.push(sub);
   }
 
   /**
    * set view creation emitter
    */
   private setViewCreationEmitter() {
-    this.contentBrowserFacade.isViewCreated$.pipe(distinctUntilChanged()).subscribe((result) => {
+    const sub = this.contentBrowserFacade.isViewCreated$.pipe(distinctUntilChanged()).subscribe((result) => {
       if (result) {
         this.viewCreationEmitter.complete();
       } else {
         this.viewCreationEmitter = new EventEmitter();
       }
     });
+    this.openSubscriptions.push(sub);
   }
 
   private setFilterProperties() {
-    this.contentBrowserFacade.filterProperties$.subscribe((filters) => {
+    const sub = this.contentBrowserFacade.filterProperties$.subscribe((filters) => {
       const previousFilters = this.filterProperties;
       //we must reset the filters at every filters change so the infinite scroll callback function will be called
       this.filterProperties = filters;
@@ -154,6 +161,7 @@ export class DetailsComponent implements OnInit {
         this.initializeFilters();
       }
     });
+    this.openSubscriptions.push(sub);
   }
 
   private createCategoryMapper(): ICategoryMapper {
@@ -307,5 +315,9 @@ export class DetailsComponent implements OnInit {
 
   switchToImageOr3dTrack(option: string) {
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.switchToImageOr3D(option), {});
+  }
+
+  public ngOnDestroy(): void {
+    this.openSubscriptions.forEach((sub) => sub.unsubscribe());
   }
 }

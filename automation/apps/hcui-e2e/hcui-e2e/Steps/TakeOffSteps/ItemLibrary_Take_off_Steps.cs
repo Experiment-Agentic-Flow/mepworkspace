@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.TakeoffOptions;
 using hcui_e2e.Steps.EstimatesSteps;
 using MEP.automation.core.Pages;
@@ -8,7 +9,6 @@ using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.CompilerServices;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -18,6 +18,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
   public class ItemLibrary_Take_off_Steps
   {
     private AuditTrailPage _auditTrailPage;
+    ContentSearchPage _contentSearchPage;
     private ContentSearchHelper _contentSearchHelper;
     private EstimateFeatureSteps _estimateFeatureSteps;
     private ItemLibraryHelper _itemLibraryHelper;
@@ -31,13 +32,16 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
 
+    Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+
     Content naElecFavTradeItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
 
     Content naElecFavAssemblyItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[6];
-    public ItemLibrary_Take_off_Steps(AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, EstimateFeatureSteps estimateFeatureSteps, ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper, Spinners spinners, TakeoffOptionsPage takeoffOptionsPage)
+    public ItemLibrary_Take_off_Steps(AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, ContentSearchPage contentSearchPage, EstimateFeatureSteps estimateFeatureSteps, ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper, Spinners spinners, TakeoffOptionsPage takeoffOptionsPage)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchHelper = contentSearchHelper;
+      _contentSearchPage = contentSearchPage;
       _estimateFeatureSteps = estimateFeatureSteps;
       _itemLibraryHelper = itemLibraryHelper;
       _projectHelper = projectHelper;
@@ -51,7 +55,16 @@ namespace hcui_e2e.Steps.TakeOffSteps
       CommonStepsTillTakeOffWithoutDrawings();
       _contentSearchHelper.SearchForItemLibrary(naElecItem.Source);
       _contentSearchHelper.TakeoffContent(quantity);
+    }
 
+    [When(@"the estimator take off a count based Assembly")]
+    public void WhenTheEstimatorTakeOffACountBasedAssembly()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _contentSearchHelper.SearchForAssembly(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickFirstDataRow();
+      _contentSearchPage.ClickTakeoffButton();
     }
 
     [Then(@"the favorite Trade Service item is displayed in the audit trail")]
@@ -91,7 +104,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
-   
+
     [When(@"the estimator take off a favorite Trade Service item")]
     [When(@"the estimator take off a favorite item")]
     public void WhenTheEstimatorTakeOffAFavoritesItem()
@@ -101,13 +114,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchHelper.TakeoffContent(quantity);
     }
 
- 
+
     [When(@"the estimator take off a favorite Assembly item")]
     public void WhenTheEstimatorTakeOffAFavoritesAssemblyItem()
     {
       CommonStepsTillTakeOffWithoutDrawings();
       _contentSearchHelper.SearchForFavorites();
-      _contentSearchHelper.TakeoffContent(quantity,true);
+      _contentSearchHelper.TakeoffContent(quantity, true);
     }
 
     [Given(@"the estimator has created a project, estimate and take off without drawing")]
@@ -136,14 +149,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
       Assert.Equal(item.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
       Assert.Equal(item.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
 
-      if(item.CountQuantity.Equals(""))
+      if (item.CountQuantity.Equals(""))
       {
         Assert.Equal(item.LengthQuantity, _auditTrailPage.ReturnTextForLength(index));
       }
       else
       {
         Assert.Equal(item.CountQuantity, _auditTrailPage.ReturnTextForCount(index));
-      } 
+      }
     }
     #endregion
 

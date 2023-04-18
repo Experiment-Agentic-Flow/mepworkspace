@@ -11,6 +11,7 @@ import { ErrorService } from '../../services/error.service';
 import { ReportsService } from '../../services/reports.service';
 import { StateService } from '../../services/state.service';
 import { ForecastSelectionComponent } from './forecast-selection.component';
+import { of } from 'rxjs';
 
 describe('ForecastSelectionComponent', () => {
     let component: ForecastSelectionComponent;
@@ -66,5 +67,59 @@ describe('ForecastSelectionComponent', () => {
         const range: Date[]= [new Date(moment().subtract(118, 'days').format('YYYY-MM-DD')), new Date()];
         component.validateDateRange(range);
         expect(component.validDateRange).toBeFalsy();
+    });
+
+    it('should run addFilter() and call getCommoditiesForDropdown()', () => {
+        expect(component).toBeTruthy();
+        spyOn(component, 'getCommoditiesForDropdown');
+
+        component.addFilter({ term: 'yes' });
+        expect(component.loading).toBeTruthy();
+        expect(component.getCommoditiesForDropdown).toHaveBeenCalled();
+    });
+
+    it('should run onScrollToEnd() and call loadMore()', () => {
+        expect(component).toBeTruthy();
+        spyOn(component, 'loadMore');
+
+        component.onScrollToEnd();
+        expect(component.loadMore).toHaveBeenCalled();
+    });
+
+    it('should run onScroll() and call loadMore()', () => {
+        expect(component).toBeTruthy();
+        spyOn(component, 'loadMore');
+
+        component.totalItems = 101;
+        component.onScroll({ end: 98 });
+        expect(component.loadMore).toHaveBeenCalled();
+    });
+
+    it('should run loadMore() and return', () => {
+        expect(component).toBeTruthy();
+        spyOn(component, 'getCommoditiesForDropdown');
+
+        component.loading = true;
+        component.loadMore();
+        expect(component.getCommoditiesForDropdown).not.toHaveBeenCalled();
+    });
+
+    it('should run loadMore() and call getCommoditiesForDropdown()', () => {
+        expect(component).toBeTruthy();
+        spyOn(component, 'getCommoditiesForDropdown');
+
+        component.loading = false;
+        component.totalItems = 0;
+        component.loadMore();
+        expect(component.loading).toBeTruthy();
+        expect(component.getCommoditiesForDropdown).toHaveBeenCalled();
+    });
+
+    it('should run getCommoditiesForDropdown() and call getCommodities()', () => {
+        expect(component).toBeTruthy();
+        spyOn(component.reportService, 'getCommodities').and.returnValue(of());
+
+        component.getCommoditiesForDropdown(1);
+        expect(component.reportService.getCommodities).toHaveBeenCalled();
     });
 });

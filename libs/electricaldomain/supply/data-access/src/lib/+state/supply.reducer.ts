@@ -29,13 +29,7 @@ export const initialSupplyState: SupplyState = supplyAdapter.getInitialState({
 
 const reducer = createReducer(
   initialSupplyState,
-  on(SupplyActions.initSupply, (state) => ({ ...state, loaded: false, error: null })),
-  on(SupplyActions.loadSupplySuccess, (state, { supply }) => supplyAdapter.setAll(supply, { ...state, loaded: true })),
-  on(SupplyActions.loadSupplyFailure, (state, { error }) => ({ ...state, error })),
-  on(SupplyActions.addSupplySuccess, (state, { supply }) => supplyAdapter.addOne(supply, { ...state, selectedId: supply.supplyId })),
-  on(SupplyActions.addSupplyFailure, (state, { error }) => ({ ...state, error })),
-  on(SupplyActions.selectSupplySuccess, (state, { supplyId }) => ({ ...state, selectedId: supplyId })),
-  on(SupplyActions.selectSupplyFailure, (state, { error }) => ({ ...state, error })),
+  on(SupplyActions.initPage, (state) => ({ ...state, loaded: false, error: null })),
   on(SupplyActions.initializeSupply,(state) => ({...state, loaded: false, error: null })),
   on(SupplyActions.initializeSupplySuccess,(state, {supply}) =>({...state, 
                                                                     loaded: true, 
