@@ -26,15 +26,15 @@ import { GenerateLineItemOrchestratorEffects } from './generate-lineitem-orchest
 describe('GenerateLineItemOrchestratorEffects', () => {
   let actions$: ReplaySubject<Action>;
 
-  const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
-    setWbsPropertiesForLineItem: () => {},
-  });
-
-  const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
-    featureDevRefactorTakeoff$: of(true),
-  };
-
   beforeEach(() => {
+    const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
+      setWbsPropertiesForLineItem: () => {},
+    });
+    
+    const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
+      featureDevRefactorTakeoff$: of(true),
+    };
+
     actions$ = new ReplaySubject(1);
 
     let estimatesFacadeStub = {
@@ -320,15 +320,59 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     });
   });
 
-  describe('takeoffFinished$', () => {
-    it('should dispatch the takeoffFinished action', () => {
-      const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
-      const emits = [];
-      effect.takeoffFinished$.subscribe((action) => emits.push(action));
+  describe('takeoffSuccess$', () => {
+    [TakeoffOrchestratorAction.takeoffCreated, EstimateTakeoffAction.createLineItemSuccess].forEach((successAction) => {
+      it('should dispatch the takeoffCommitSuccess when takeoff has been created successfully', () => {
+        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+        const emits = [];
+        effect.takeoffSuccess$.subscribe((action) => emits.push(action));
 
-      actions$.next(TakeoffOrchestratorAction.takeoffCreated);
+        actions$.next(successAction);
 
-      expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffFinished()));
+        expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffCommitSuccess()));
+      });
+    });
+
+    [TakeoffOrchestratorAction.takeoffCreated, EstimateTakeoffAction.createLineItemSuccess].forEach((successAction) => {
+      it('should NOT dispatch the takeoffCommitSuccess action when the refactor flag is disabled', () => {
+        const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+        stateService.featureDevRefactorTakeoff$ = of(false);
+        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+        const emits = [];
+        effect.takeoffSuccess$.subscribe((action) => emits.push(action));
+
+        actions$.next(successAction);
+
+        expect(emits.length).toEqual(0);
+      });
+    });
+  });
+
+  describe('takeoffError$', () => {
+    [TakeoffOrchestratorAction.takeoffError, EstimateTakeoffAction.estimateTakeoffError].forEach((errorAction) => {
+      it('should dispatch the takeoffCommitFailure action when an error occurs creating takeoff', () => {
+        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+        const emits = [];
+        effect.takeoffError$.subscribe((action) => emits.push(action));
+
+        actions$.next(errorAction);
+
+        expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffCommitFailure()));
+      });
+    });
+
+    [TakeoffOrchestratorAction.takeoffError, EstimateTakeoffAction.estimateTakeoffError].forEach((errorAction) => {
+      it('should NOT dispatch the takeoffCommitFailure action when the refactor flag is disabled', () => {
+        const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+        stateService.featureDevRefactorTakeoff$ = of(false);
+        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+        const emits = [];
+        effect.takeoffError$.subscribe((action) => emits.push(action));
+
+        actions$.next(errorAction);
+
+        expect(emits.length).toEqual(0);
+      });
     });
   });
 });
