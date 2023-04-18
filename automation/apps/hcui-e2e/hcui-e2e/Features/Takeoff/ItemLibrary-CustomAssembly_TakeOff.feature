@@ -1,0 +1,23 @@
+Feature: ItemLibrary-CustomAssembly_TakeOff
+   
+Scenario:Convert a Count only assembly to Custom Count only assembly by adding a Count based Item Library item into it
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator creates an item in an item list
+  And the estimator take off a count based Assembly
+  And the estimator choose to add and commit a count based item into the Assembly
+  Then the Custom Count only assembly is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+  Scenario: Convert a Count only assembly to Custom LnC assembly by adding a Length based Item Library item into it
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator creates a Length Based item in an item list
+  And the estimator take off a count based Assembly
+  And the estimator choose to add and commit a length based item into the Assembly
+  Then the Custom LnC assembly is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |

@@ -59,9 +59,18 @@ namespace hcui_e2e.Pages.WBS
       }
       return isDisplayed;
     }
-
-    public bool IsTagToBeSetIsAlreadyAdded(string tagName) => ActionsHelper.IsElementDisplayed(By.CssSelector("div[title='" + tagName + "']"), Times.FIVE_SECONDS);
-
+    public bool IsTagToBeSetIsAlreadyAdded(string tagName)
+    {
+      try
+      {
+        WebDriver.FindElement(By.CssSelector("div[title='" + tagName + "']"));
+        return true;
+      }
+      catch (NoSuchElementException e)
+      {
+        return false;
+      }
+    }
     public bool IsWBSTagDisplayedInCombo(string tagName)
     {
       bool isDisplayed;
