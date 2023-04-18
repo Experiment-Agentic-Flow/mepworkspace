@@ -14,6 +14,7 @@ namespace hcui_e2e.Helpers.CustomAssembly
 
     public CustomAssemblyHelper(AddAssemblyPage addAssemblyPage, Spinners spinner, WaitHelper waitHelper)
     {
+
       _addAssemblyPage = addAssemblyPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
@@ -26,6 +27,21 @@ namespace hcui_e2e.Helpers.CustomAssembly
       _waitHelper.WaitUntilUrlContains("assemblies");
       _addAssemblyPage.WaitForCusomItemLinkToBeClickable();
       _addAssemblyPage.ClickCustomItemLink();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _addAssemblyPage.ClickFirstDataRow();
+      _addAssemblyPage.ClickAddCustomItem();
+      _addAssemblyPage.ClickClosePanel();
+    }
+    public void AddItemLibraryToCustomAssembly(string contentSource)
+    {
+      _addAssemblyPage.ClickAddButton();
+      _addAssemblyPage.WaitforLibraryLinkToBeVisible();
+      _waitHelper.WaitUntilUrlContains("assemblies");
+      _addAssemblyPage.ClickLibraryLink();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assemblies");
+      _addAssemblyPage.ClickContentSourcesDropdownArrow();
+      _addAssemblyPage.SelectContentSource(contentSource);
+      _addAssemblyPage.ClickFirstItemListName();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickFirstDataRow();
       _addAssemblyPage.ClickAddCustomItem();
