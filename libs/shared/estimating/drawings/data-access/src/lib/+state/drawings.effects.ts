@@ -698,9 +698,6 @@ export class DrawingsEffects implements OnInitEffects {
         } else {
           return this.drawingService.saveDrawingOverlay(action[0].overlay).pipe(
             switchMap(() => {
-              return this.drawingService.saveDrawingOverlay(action[0].overlay);
-            }),
-            switchMap(() => {
               return this.drawingService.swapDrawingOverlay(action[0].overlay);
             }),
             map((data) => {

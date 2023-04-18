@@ -1,1 +1,12 @@
-{}
+{
+  "schemaManagement": "Schema Management",
+  "save": "Save",
+  "enhancementType": "Enhancement Type",
+  "jobNumber": "Job Number",
+  "dateSubmitted": "Date Submitted",
+  "submittedBy": "Submitted By",
+  "proposedNewProperty": "Proposed New Property",
+  "definition": "Definition",
+  "approvalStatus": "Approval Status",
+  "apply": "Apply"
+}
