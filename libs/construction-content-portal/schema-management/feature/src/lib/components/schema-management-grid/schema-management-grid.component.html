@@ -1,1 +1,42 @@
-<!-- TODO-CONHI-26990 -->
+<div class="schema-management-grid" *transloco="let t; read: translationBaseSelector">
+  <div class="schema-management-header row">
+    <div class="col-xl-6 schema-management-header-name">{{ t('schemaManagement') }}</div>
+    <div class="col-xl-6 schema-management-header-btns">
+      <div>
+        <dx-button
+          id="schemaSaveBtn"
+          class="save-btn"
+          stylingMode="contained"
+          type="default"
+          text="{{t('save')}}"
+        >
+        </dx-button>
+      </div>
+    </div>
+  </div>
+
+  <dx-data-grid
+    id="schemaManagementGrid"
+    [dataSource]="schemaManagementData"
+    [remoteOperations]="false"
+    [allowColumnReordering]="false"
+    [rowAlternationEnabled]="false"
+    [showBorders]="true"
+    [hoverStateEnabled]="true"
+    [columnMinWidth]="200"
+  >
+    <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
+    <dxo-scrolling mode="infinite"></dxo-scrolling>
+    <dxo-search-panel [visible]="true" [width]="200"></dxo-search-panel>
+
+    <dxi-column [minWidth]="220" caption="{{ t('enhancementType') }}" dataField="enhancementType"></dxi-column>
+    <dxi-column caption="{{ t('jobNumber') }}" dataField="jobNumber"></dxi-column>
+    <dxi-column caption="{{ t('dateSubmitted') }}" dataField="dateSubmitted" dataType="date"></dxi-column>
+    <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy"></dxi-column>
+    <dxi-column caption="{{ t('proposedNewProperty') }}" dataField="proposedNewProperty" [minWidth]="260"></dxi-column>
+    <dxi-column caption="{{ t('definition') }}" dataField="definition"></dxi-column>
+    <dxi-column caption="{{ t('approvalStatus') }}" dataField="approvalStatus" cellTemplate="approvalStatusTemplate"></dxi-column>
+
+    <mep-approval-status-cell-template></mep-approval-status-cell-template>
+  </dx-data-grid>
+</div>
