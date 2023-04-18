@@ -88,7 +88,7 @@ namespace sxui_e2e.Pages
 
     public string ReturnOrderNumber() => ActionsHelper.ReturnText(_byOrderNumber);
 
-    public string ReturnDigitalOrderStatus() => ActionsHelper.ReturnText(_byDigitalOrderStatus, elementType: "notClickable");
+    public string ReturnDigitalOrderStatus() => ActionsHelper.ReturnText(_byDigitalOrderStatus);
 
     public string ReturnOrderStatus() => ActionsHelper.ReturnText(_byOrderStatus);
 
