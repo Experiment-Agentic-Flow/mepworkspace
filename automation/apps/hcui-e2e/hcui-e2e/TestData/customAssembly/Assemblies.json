@@ -1,9 +1,16 @@
 [
-  //Count only Assembly 
+  //Count Assembly
   {
     "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
     "Measure": "",
     "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
-    "Source": "Trimble Assemblies"  
+    "Source": "Trimble Assemblies"
+  },
+  // Length  Assembly
+  {
+    "AssemblyDescription": "2 x 3\" EB Duct Bank",
+    "Measure": "L",
+    "SearchString": "2 x 3\" EB Duct Bank",
+    "Source": "Trimble Assemblies"
   }
 ]
