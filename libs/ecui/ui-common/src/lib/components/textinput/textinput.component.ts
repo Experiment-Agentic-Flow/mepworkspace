@@ -108,6 +108,7 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   @Output() focus = new EventEmitter();
   @Output() focusout = new EventEmitter();
   @Output() editingComplete = new EventEmitter<boolean>();
+  @Output() inputTextChanged = new EventEmitter();  // this notcommiting a change - it simple reports that some change to the content of the text
   @Output() onKey = new EventEmitter<KeyboardEvent>();
   @Output() keyDown = new EventEmitter<KeyboardEvent>(); // in case you need to be more control
   @Output() keyUp = new EventEmitter<KeyboardEvent>(); // in case you need to be more control
@@ -219,6 +220,8 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
       this.textInput.commitChanges();
       this.focusout.emit(); //recieve focusout notification every time text is changed
     }
+
+    this.inputTextChanged.emit()
   }
 
   onClick() {
@@ -415,13 +418,17 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
         }
       }
     } else if ( ! isTab && ! isModifier) {
+      const isTextChangeKey = event.key.length === 1 || event.key === KeyboardEventKey.Backspace || event.key === KeyboardEventKey.Delete;
       // Validate input, but let event bubble
       // moved the validation to the value setter
       //this.textInput.validateKey();
-      this.textInput.userTypedSinceLastCommit = true;
-      if (this.textInput.completeEditAfterMillisecondDelay) {
-          //console.log("start edit timer");
-          this._fieldChangeTimer = window.setTimeout(() => this.fieldChangeTimerExpired(), this.textInput.completeEditAfterMillisecondDelay);
+      if (isTextChangeKey)
+        {
+        this.textInput.userTypedSinceLastCommit = true;
+        if (this.textInput.completeEditAfterMillisecondDelay) {
+            //console.log("start edit timer");
+            this._fieldChangeTimer = window.setTimeout(() => this.fieldChangeTimerExpired(), this.textInput.completeEditAfterMillisecondDelay);
+          }
         }
     }
   }
