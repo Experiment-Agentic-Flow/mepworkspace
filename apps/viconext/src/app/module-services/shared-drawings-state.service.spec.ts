@@ -7,6 +7,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 describe('SharedDrawingsStateService', () => {
@@ -226,4 +227,19 @@ describe('SharedDrawingsStateService', () => {
       })
     );
   });
+
+  describe('enableOrganizeDrawings$', () => {
+    [true, false].forEach((featureFlagValue) =>
+      it(`should provide (${featureFlagValue}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_OrganizeDrawings: featureFlagValue } });
+        environment.features.organizeDrawings = false;
+
+        const subject = TestBed.inject(SharedDrawingsStateService);
+
+        expect(subject.enableOrganizeDrawings$).toBeObservable(hot('a', { a: featureFlagValue }));
+      })
+    );
+  });
+
 });
