@@ -20,6 +20,7 @@ import {
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
+import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
   providerKey = Catalog.Assemblies;
@@ -58,7 +59,7 @@ export class AssembliesContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getSearchColumnDefinitions(),
+                gridOptions: createGridOptions({ columns: this.getSearchColumnDefinitions() }),
               },
             },
           },
@@ -164,12 +165,12 @@ export class AssembliesContentProvider implements ContentProvider {
     return componentName && componentName !== 'NULL' ? componentName : 'No Size';
   }
 
-  private getSearchColumnDefinitions(): GridColumn[] {
+  private getSearchColumnDefinitions(): MEPColumnOptions[] {
     return [
-      {
+      createColumnOptions({
         dataField: 'name',
         caption: this.translocoService.translate(`${scopeName}.assemblies.assemblyDescription`),
-      },
+      }),
     ];
   }
 

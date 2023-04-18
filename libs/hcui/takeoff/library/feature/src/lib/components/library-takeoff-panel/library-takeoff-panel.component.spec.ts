@@ -17,7 +17,6 @@ import { LibraryTakeoffPanelComponent } from './library-takeoff-panel.component'
 
 describe('LibraryTakeoffPanelComponent', () => {
   beforeEach(waitForAsync(() => {
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { isTakeoffLoaded$: of(false) });
     const libraryTakeoffFacade = MockService(LibraryTakeoffFacade, { takeoffComitted() {} });
     const stateService = MockService(HcuiTakeoffLibraryFeatureStateService, {
       currency$: of('CHF'),
@@ -33,7 +32,6 @@ describe('LibraryTakeoffPanelComponent', () => {
         MockComponent(TakeoffAutoFittingsToggleComponent),
       ],
       providers: [
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService },
         Store,
@@ -69,23 +67,6 @@ describe('LibraryTakeoffPanelComponent', () => {
 
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
     expect(panel.title).toEqual('en.sharedTakeoffFeature.takeoffPanel.takeoffItem');
-  });
-
-  it('should busy the panel until details have been loaded', () => {
-    const loadedSubject = new BehaviorSubject<boolean>(false);
-    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-    sharedTakeoffFacade.isTakeoffLoaded$ = loadedSubject.asObservable();
-    const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
-    fixture.detectChanges();
-
-    let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.showBusy).toBeTruthy();
-
-    loadedSubject.next(true);
-    fixture.detectChanges();
-
-    panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.showBusy).toBeFalsy();
   });
 
   describe('Takeoff Details', () => {

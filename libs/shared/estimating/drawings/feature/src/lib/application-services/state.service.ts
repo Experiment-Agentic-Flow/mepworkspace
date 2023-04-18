@@ -17,6 +17,7 @@ export abstract class StateService {
   abstract selectedPhysicalDrawingId$: Observable<string>;
   abstract isMetric$: Observable<boolean>;
   abstract setProjectOnEstimateRoute: string;
+  abstract enableOrganizeDrawings$: Observable<boolean>;
 
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number);
   abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number);
