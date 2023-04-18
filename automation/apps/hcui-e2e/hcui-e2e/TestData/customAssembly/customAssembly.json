@@ -1,0 +1,48 @@
+[
+  // Custom LnC assembly
+  {
+    "itemDescription": "30A 600V Fusible Safety Switch NEMA 1",
+    "catalogueNumber": "",
+    "discountMultiplier": "1.000",
+    "drawing": "No drawing",
+    "labor": "2.040",
+    "measure": "",
+    "netPrice": "547.96",
+    "origin": "Manual",
+    "price": "547.96",
+    "priceUnit": "1",
+    "laborUnit": "1",
+    "quantity": "10.00",
+    "length": "10.00",
+    "count": "10.00",
+    "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
+    "sizes": "",
+    "source": "Custom Assembly",
+    "totalLabor": "20.400",
+    "totalPrice": "5,479.58",
+    "wbsTag": ""
+  },
+  //Custom Length only assembly
+  {
+    "itemDescription": "2 x 3\" EB Duct Bank",
+    "catalogueNumber": "",
+    "discountMultiplier": "1.000",
+    "drawing": "No drawing",
+    "labor": "0.584",
+    "measure": "L",
+    "netPrice": "157.98",
+    "origin": "Manual",
+    "price": "157.98",
+    "priceUnit": "1",
+    "laborUnit": "1",
+    "quantity": "10.00",
+    "length": "10.00",
+    "count": "",
+    "SearchString": "2 x 3\" EB Duct Bank",
+    "sizes": "",
+    "source": "Custom Assembly",
+    "totalLabor": "5.840",
+    "totalPrice": "1,579.76",
+    "wbsTag": ""
+  }
+]

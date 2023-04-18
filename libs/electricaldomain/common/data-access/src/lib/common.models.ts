@@ -201,3 +201,5 @@ export interface FaultLevels{
     re: number;
     xe: number;
 }
+
+export const accessTokenConstant = 'accessToken';
