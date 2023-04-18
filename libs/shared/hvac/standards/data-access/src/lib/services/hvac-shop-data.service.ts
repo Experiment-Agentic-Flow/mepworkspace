@@ -188,7 +188,7 @@ export class HvacShopDataService {
       { standardId: "zs42", name: "zs42 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
       { standardId: "zs43", name: "zs43 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
       { standardId: "zs44", name: "zs44 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs45", name: "zs45 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs45", name: "zs45 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: []},
       { standardId: "zs46", name: "zs46 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
     ];
     return standards;
