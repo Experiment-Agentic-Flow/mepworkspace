@@ -5,49 +5,21 @@
   height: 100%;
   box-sizing: border-box;
 }
-
-.grid-column-header {
-  width: 100%;
+:host ::ng-deep .infographic-container .infographic-content .infographic-img {
+  // Need to investigate better solution to position image
+  margin-top: 20px;
 }
 
-:host ::ng-deep #resultsView .dx-datagrid .dx-column-lines > td {
-  border-left: none;
-  border-right: none;
-}
-
-:host ::ng-deep #resultsView .dx-datagrid-pager.dx-pager {
-  margin-top: -1px;
-  border-style: solid;
-  border-width: 0 1px 1px 1px;
-  border-color: #ddd;
-}
-
-:host ::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row {
-  background-color: $col_white;
-
-  &:hover {
-    background-color: $col_yellow_pale_darkened;
+::ng-deep #resultsView .dx-datagrid {
+  .dx-header-filter-indicator {
+    display: inline-block;
+    padding-top: 13px;
   }
 
-  td,
-  td div.dx-template-wrapper {
-    background-color: transparent;
+  .dx-column-indicators {
+    padding-top: 13px;
+    float: left !important;
   }
-}
-
-:host
-  ::ng-deep
-  #contentSearchResultsGrid
-  .dx-datagrid
-  .dx-datagrid-content
-  tr.dx-data-row.dx-selection.dx-row:not(.dx-row-focused)
-  > td {
-  background-color: $col_blue_pale;
-}
-
-::ng-deep #resultsView .dx-datagrid .dx-column-indicators {
-  padding-top: 13px;
-  float: left !important;
 }
 
 ::ng-deep .dx-header-filter-menu .dx-button {

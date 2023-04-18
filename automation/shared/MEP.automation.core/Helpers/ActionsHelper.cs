@@ -125,6 +125,27 @@ namespace MEP.automation.core.Helpers
     }
 
     #endregion
+    public void DragAndDrop(By source, By target, int? indexSource = null, int? indexTarget = null, double maxWaitMs = Times.MINUTE)
+    {
+      IWebElement sourceElement;
+      IWebElement targetElement;
+      if (indexSource.HasValue && indexTarget.HasValue)
+      {
+        sourceElement = _waitHelper.WaitUntilAllElementsArePresent(source, maxWaitMs).ElementAt(indexSource.Value);
+        targetElement = _waitHelper.WaitUntilAllElementsArePresent(target, maxWaitMs).ElementAt(indexTarget.Value);
+
+        _wait.Until(ExpectedConditions.ElementToBeClickable(sourceElement));
+        _wait.Until(ExpectedConditions.ElementToBeClickable(targetElement));
+      }
+      else
+      {
+        sourceElement = _waitHelper.WaitUntilElementIsClickable(source, maxWaitMs);
+        targetElement = _waitHelper.WaitUntilElementIsClickable(target, maxWaitMs);
+      }
+      _actions.Reset();
+      _actions.DragAndDrop(sourceElement, targetElement).Perform();
+      _actions.Release();
+    }
 
     public bool DoesElementExist(By locator, double maxWaitMs = Times.MINUTE)
     {
