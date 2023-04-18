@@ -3,7 +3,7 @@
  */
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
@@ -491,19 +491,21 @@ describe('ContentBrowserShellComponent', () => {
     expect(component.parsedValue).toEqual('{"trimble_id":"id"}');
   });
 
-  it('change selection index', () => {
+  it('change selection index', fakeAsync(() => {
     component.selectedFilterIds = ['testEvent1', 'testEvent2', 'testEvent3'];
     const expectedResult = ['testEvent1'];
 
     spyOn(contentBrowserFacade, 'updateSelectedFilters');
     spyOn(contentBrowserFacade, 'changeSelectedEntity');
-    spyOn((component as any).router, 'navigate').and.callFake(() => {});
+    spyOn((component as any).router, 'navigate').and.returnValue(Promise.resolve());
     component.selectionIndexChanged(1);
+
+    tick(10);
 
     expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
     expect(contentBrowserFacade.changeSelectedEntity).toHaveBeenCalledWith({});
     expect((component as any).router.navigate).toHaveBeenCalledWith(['/selector']);
-  });
+  }));
 
   [
     { index: 0, facadeFunction: 'LoadPreselectedManufacturer' },

@@ -325,7 +325,7 @@ export class ContentDataService {
 
   getAllComponents(filters: FilterProperties): void {
     if (
-      ContentDataService.components.items &&
+      ContentDataService.components.items?.length &&
       this.areFilterPropertiesEqual(filters, ContentDataService.components.filters)
     ) {
       ContentDataService.components.haveloaded = true;

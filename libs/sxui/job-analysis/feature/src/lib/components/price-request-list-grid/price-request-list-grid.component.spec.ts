@@ -69,29 +69,28 @@ describe('PriceRequestListGridComponent', () => {
     });
   });
 
-  describe('Cell click', () => {
-    const altColumn: any = {
-      column: { dataField: 'alt' }
-    };
-
+  describe('onRowDoubleClick', () => {
     const idColumn: any = {
       column: { caption: 'id' },
       data: { id: 423333 },
     };
 
     it(`should redirect to price request detail page: `, () => {
+      const transloco = TestBed.inject(TranslocoService);
       const fixture = TestBed.createComponent(PriceRequestListGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
-      component.onCellClick(idColumn);
+      component.onRowDoubleClick(idColumn);
       const breadCrumbs = [
         {
-          name: 'job Analysis',
+          id:"jobAnalysisLink",
+          name: transloco?.translate(`jobAnalysis.jobAnalysisListGrid.jobAnalysis`),
           path: '/jobAnalysis',
         },
         {
+          id:"jobAnalysisId",
           name: idColumn.data.id,
           path: '',
         },
@@ -101,13 +100,6 @@ describe('PriceRequestListGridComponent', () => {
           breadCrumbs: breadCrumbs,
         },
       });
-    });
-
-    it(`should not redirect to price request detail page: `, () => {
-      const fixture = TestBed.createComponent(PriceRequestListGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.onCellClick(altColumn);
     });
   });
 });

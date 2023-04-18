@@ -4,7 +4,10 @@ import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
-import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import {
+  CompareDrawingsComponent,
+  MainGraphicalTakeoffComponent,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -32,6 +35,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       declarations: [
         LiveCountGraphicalTakeoffComponent,
         MockComponent(MainGraphicalTakeoffComponent),
+        MockComponent(CompareDrawingsComponent),
         MockDirective(SpinnerDirective),
       ],
       providers: [
