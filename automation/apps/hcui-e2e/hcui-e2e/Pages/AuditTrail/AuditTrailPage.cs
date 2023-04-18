@@ -1,8 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace hcui_e2e.Pages.AuditTrail
 {
@@ -10,97 +9,97 @@ namespace hcui_e2e.Pages.AuditTrail
   {
     public AuditTrailPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
+
     }
 
     #region By elements
+
+    private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
+    private By _byCount = By.CssSelector("[data-test-field='count']");
     private By _byCusomItemLink = By.Id("estimateTakeoffCustomItem");
-    private By _byCatalogNumber = By.CssSelector("[data-test-field=\"catalogNumber\"]");
-    private By _byItemDescription = By.CssSelector("[data-test-field=\"itemDescription\"]");
-    private By _bySize = By.CssSelector("[data-test-field=\"sizeString\"]");
-    private By _byDrawing = By.CssSelector("[data-test-field=\"drawingId\"]");
-    private By _byCount = By.CssSelector("[data-test-field=\"count\"]");
-    private By _byLength = By.CssSelector("[data-test-field=\"length\"]");
-    private By _byQuantity = By.CssSelector("[data-test-field=\"quantity\"]");
-    private By _byPrice = By.CssSelector("[data-test-field=\"unitPrice\"]");
-    private By _byDiscountMultiplier = By.CssSelector("[data-test-field=\"discountMultiplier\"]");
-    private By _byNetPrice = By.CssSelector("[data-test-field=\"netPrice\"]");
-    private By _byLaborHrs = By.CssSelector("[data-test-field=\"labor\"]");
-    private By _byPriceUnit = By.CssSelector("[data-test-field=\"priceQuantity\"]");
-    private By _byLaborUnit = By.CssSelector("[data-test-field=\"laborQuantity\"]");
-    private By _byTotalPrice = By.CssSelector("[data-test-field=\"priceTotal\"]");
-    private By _byTotalLaborHrs = By.CssSelector("[data-test-field=\"laborTotal\"]");
-    private By _byOrigin = By.CssSelector("[data-test-field=\"origin\"]");
-    private By _bySource = By.CssSelector("[data-test-field=\"catalog\"]");
-    private By _byWorkBreakdown = By.CssSelector("[data-test-field=\"workBreakdown1\"]");
-    private By _byNoData = By.Id("noDataSpan");
-    private By _byRowSelector = By.CssSelector(".row-selector.read-only-cell");
+    private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
     private By _byDeleteButton = By.Id("deleteButton");
+    private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byGreenToastMessage = By.Id("dx-toast-message");
-    private By _byAuditTrailDataTable = By.CssSelector("#mepGrid > div > div.dx-datagrid-rowsview.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated > div > div > div.dx-scrollable-content > div > table > tbody");
-    private By _byAllRowsInAuditTrailGrid = By.TagName("tr");
+    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
+    private By _byLaborHrs = By.CssSelector("[data-test-field='labor']");
+    private By _byLaborUnit = By.CssSelector("[data-test-field='laborQuantity']");
+    private By _byLength = By.CssSelector("[data-test-field='length']");
+    private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
+    private By _byNoData = By.Id("noDataSpan");
+    private By _byOrigin = By.CssSelector("[data-test-field='origin']");
+    private By _byPrice = By.CssSelector("[data-test-field='unitPrice']");
+    private By _byPriceUnit = By.CssSelector("[data-test-field='priceQuantity']");
+    private By _byQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byReplaceIcon = By.Id("replace");
-    #endregion
+    private By _bySize = By.CssSelector("[data-test-field='sizeString']");
+    private By _bySource = By.CssSelector("[data-test-field='catalog']");
+    private By _byTotalLaborHrs = By.CssSelector("[data-test-field=\"laborTotal\"]");
+    private By _byTotalPrice = By.CssSelector("[data-test-field=\"priceTotal\"]");
+    private By _byWorkBreakdown = By.CssSelector("[data-test-field=\"workBreakdown1\"]");
 
-    #region IWebElement elements
-    private IWebElement _noDataText => WebDriver.FindElement(_byNoData);
-    private IWebElement _auditTrailGrid => WebDriver.FindElement(By.Id("auditTrailGrid"));
-    private IWebElement _auditTrailDataTable => _auditTrailGrid.FindElement(_byAuditTrailDataTable);
-    #endregion
-
-    #region IReadOnlyCollection<IWebElement elements
-    private IReadOnlyCollection<IWebElement> _allCatalogNumbers => WebDriver.FindElements(_byCatalogNumber);
-    private IReadOnlyCollection<IWebElement> _allItemDescriptions => WebDriver.FindElements(_byItemDescription);
-    private IReadOnlyCollection<IWebElement> _allSizes => WebDriver.FindElements(_bySize);
-    private IReadOnlyCollection<IWebElement> _allDrawings => WebDriver.FindElements(_byDrawing);
-    private IReadOnlyCollection<IWebElement> _allCounts => WebDriver.FindElements(_byCount);
-    private IReadOnlyCollection<IWebElement> _allLengths => WebDriver.FindElements(_byLength);
-    private IReadOnlyCollection<IWebElement> _allQuantities => WebDriver.FindElements(_byQuantity);
-    private IReadOnlyCollection<IWebElement> _allPrices => WebDriver.FindElements(_byPrice);
-    private IReadOnlyCollection<IWebElement> _allDiscountMultipliers => WebDriver.FindElements(_byDiscountMultiplier);
-    private IReadOnlyCollection<IWebElement> _allNetPrices => WebDriver.FindElements(_byNetPrice);
-    private IReadOnlyCollection<IWebElement> _allLaborHrs => WebDriver.FindElements(_byLaborHrs);
-    private IReadOnlyCollection<IWebElement> _allOrigins => WebDriver.FindElements(_byOrigin);
-    private IReadOnlyCollection<IWebElement> _allSources => WebDriver.FindElements(_bySource);
-    private IReadOnlyCollection<IWebElement> _allPriceUnits => WebDriver.FindElements(_byPriceUnit);
-    private IReadOnlyCollection<IWebElement> _allLaborUnits => WebDriver.FindElements(_byLaborUnit);
-    private IReadOnlyCollection<IWebElement> _allTotalLaborHrs => WebDriver.FindElements(_byTotalLaborHrs);
-    private IReadOnlyCollection<IWebElement> _allTotalPrice => WebDriver.FindElements(_byTotalPrice);
-    private IReadOnlyCollection<IWebElement> _allWorkBreakdowns => WebDriver.FindElements(_byWorkBreakdown);
-    private IReadOnlyCollection<IWebElement> _allRowsInAuditTrailGrid => _auditTrailDataTable.FindElements(_byAllRowsInAuditTrailGrid);
-    private IReadOnlyCollection<IWebElement> _allRowSelectors => _auditTrailDataTable.FindElements(_byRowSelector);
     #endregion
 
     #region methods
+
     public void ClickCustomItemsLink() => ActionsHelper.Click(_byCusomItemLink);
-    public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_allCatalogNumbers.ElementAt(index), _byCatalogNumber);
-    public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_allItemDescriptions.ElementAt(index), _byItemDescription);
-    public string ReturnTextForSize(int index) => ActionsHelper.ReturnText(_allSizes.ElementAt(index), _bySize);
-    public string ReturnTextForDrawing(int index) => ActionsHelper.ReturnText(_allDrawings.ElementAt(index), _byDrawing);
-    public string ReturnTextForCount(int index) => ActionsHelper.ReturnText(_allCounts.ElementAt(index), _byCount);
-    public string ReturnTextForLength(int index) => ActionsHelper.ReturnText(_allLengths.ElementAt(index), _byLength);
-    public string ReturnTextForQuantity(int index) => ActionsHelper.ReturnText(_allQuantities.ElementAt(index), _byQuantity);
-    public string ReturnTextForPrice(int index) => ActionsHelper.ReturnText(_allPrices.ElementAt(index), _byPrice);
-    public string ReturnTextForDiscountMultiplier(int index) => ActionsHelper.ReturnText(_allDiscountMultipliers.ElementAt(index), _byDiscountMultiplier);
-    public string ReturnTextForNetPrice(int index) => ActionsHelper.ReturnText(_allNetPrices.ElementAt(index), _byNetPrice);
-    public string ReturnTextForLaborHrs(int index) => ActionsHelper.ReturnText(_allLaborHrs.ElementAt(index), _byLaborHrs);
-    public string ReturnTextForPriceUnit(int index) => ActionsHelper.ReturnText(_allPriceUnits.ElementAt(index), _byPriceUnit);
-    public string ReturnTextForLaborUnit(int index) => ActionsHelper.ReturnText(_allLaborUnits.ElementAt(index), _byLaborUnit);
-    public string ReturnTextForTotalPrice(int index) => ActionsHelper.ReturnText(_allTotalPrice.ElementAt(index), _byTotalPrice);
-    public string ReturnTextForTotalLaborHrs(int index) => ActionsHelper.ReturnText(_allTotalLaborHrs.ElementAt(index), _byTotalLaborHrs);
-    public string ReturnTextForOrigin(int index) => ActionsHelper.ReturnText(_allOrigins.ElementAt(index), _byOrigin);
-    public string ReturnTextForSource(int index) => ActionsHelper.ReturnText(_allSources.ElementAt(index), _bySource);
-    public string ReturnTextForWorkBreakdown(int index) => ActionsHelper.ReturnText(_allWorkBreakdowns.ElementAt(index), _byWorkBreakdown);
-    public string ReturnTextForNoData() => ActionsHelper.ReturnText(_noDataText, _byNoData);
+
     public void ClickOnDeleteIcon() => ActionsHelper.Click(_byDeleteButton);
+
+    public void ClickOnLineItem(int index) => ActionsHelper.Click(_byItemDescription, index: index);
+
     public void ClickOnReplaceIcon() => ActionsHelper.Click(_byReplaceIcon);
-    public void ClickOnLineItem(int index) => ActionsHelper.Click(_allRowSelectors.ElementAt(index));
-    public int ReturnNoOfRowsInGrid() => _allRowsInAuditTrailGrid.Count-1;
+
+    public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.FIVE_SECONDS);
+
+    public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_byCatalogNumber, index: index);
+
+    public string ReturnTextForCount(int index) => ActionsHelper.ReturnText(_byCount, index: index);
+
+    public string ReturnTextForDrawing(int index) => ActionsHelper.ReturnText(_byDrawing, index: index);
+
+    public string ReturnTextForDiscountMultiplier(int index) => ActionsHelper.ReturnText(_byDiscountMultiplier, index: index);
+
+    public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);    
+
+    public string ReturnTextForLaborHrs(int index) => ActionsHelper.ReturnText(_byLaborHrs, index: index);
+
+    public string ReturnTextForLaborUnit(int index) => ActionsHelper.ReturnText(_byLaborUnit, index: index);
+
+    public string ReturnTextForLength(int index) => ActionsHelper.ReturnText(_byLength, index: index);
+
+    public string ReturnTextForNetPrice(int index) => ActionsHelper.ReturnText(_byNetPrice, index: index);
+
+    public string ReturnTextForNoData() => ActionsHelper.ReturnText(_byNoData);
+
+    public string ReturnTextForOrigin(int index) => ActionsHelper.ReturnText(_byOrigin, index: index);
+
+    public string ReturnTextForPrice(int index) => ActionsHelper.ReturnText(_byPrice, index: index);
+
+    public string ReturnTextForPriceUnit(int index) => ActionsHelper.ReturnText(_byPriceUnit, index: index);
+
+    public string ReturnTextForSize(int index) => ActionsHelper.ReturnText(_bySize, index: index);
+
+    public string ReturnTextForSource(int index) => ActionsHelper.ReturnText(_bySource, index: index);
+
+    public string ReturnTextForTotalLaborHrs(int index) => ActionsHelper.ReturnText(_byTotalLaborHrs, index: index);
+
+    public string ReturnTextForTotalPrice(int index) => ActionsHelper.ReturnText(_byTotalPrice, index: index);
+
+    public string ReturnTextForWorkBreakdown(int index) => ActionsHelper.ReturnText(_byWorkBreakdown, index: index);
+
     public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
-    public void WaitForItemDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
-    public void WaitForDeleteIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byDeleteButton);
-    public void WaitForReplaceIconToBeClickableAndVisible()=> WaitHelper.WaitUntilElementIsClickable(_byReplaceIcon);
-    public void WaitForNotDataTextToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoData);
+
+    public void WaitForDeleteIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byDeleteButton);    
+
     public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
+
+    public void WaitForItemDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
+
+    public void WaitForNoDataTextToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoData);
+
+    public void WaitForReplaceIconToBeClickableAndVisible()=> WaitHelper.WaitUntilElementIsClickable(_byReplaceIcon);
+
     #endregion
   }
 }
