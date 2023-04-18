@@ -187,5 +187,32 @@
     "origin": "Manual",
     "source": "Custom",
     "measure": "C"
+  },
+  {
+    "itemDescription": "30A 600V Fusible Safety Switch NEMA 1",
+    "catalogueNumber": "",
+    "itemIs": "Count Based",
+    "quantity": "10.00",
+    "wbsTag": "",
+    "sizeOne": "",
+    "sizeTwo": "",
+    "sizeThree": "",
+    "sizes": "",
+    "itemType": "",
+    "manufacturer": "",
+    "price": "547.96",
+    "priceUnit": "1",
+    "labor": "2.040",
+    "laborUnit": "1",
+    "drawing": "No drawing",
+    "length": "",
+    "count": "10.00",
+    "discountMultiplier": "1.000",
+    "netPrice": "547.96",
+    "totalPrice": "5,479.58",
+    "totalLabor": "20.400",
+    "origin": "Manual",
+    "source": "Custom Assembly",
+    "measure": "C"
   }
 ]
