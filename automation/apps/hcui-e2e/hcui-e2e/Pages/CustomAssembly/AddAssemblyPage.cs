@@ -13,6 +13,7 @@ namespace hcui_e2e.Pages.CustomAssembly
 
     private By _byAddButton = By.Id("addButton");
     private By _byAddCustomItem = By.CssSelector("div[class='custom-items-search-panel'] div button[type='button']");
+    private By _byAddItemButton = By.XPath("//mep-content-search[@data-test='assembly-item-search-library']//button[@id='add-search-item']");
     private By _byAllContentSourcesDisplayed = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byClosePanel = By.CssSelector("mep-slider-panel[id='estimateTakeoffAssemblyItemSearch'] i[class='ticons ticons-content_close']");
     private By _byContentSources = By.CssSelector(".aseembly-item-search-grid #content-sources");
@@ -33,6 +34,7 @@ namespace hcui_e2e.Pages.CustomAssembly
     public void ClickAddButton() => ActionsHelper.Click(_byAddButton);
     public void ClickFirstDataRow() => ActionsHelper.Click(_bySelectFirstRow);
     public void ClickAddCustomItem() => ActionsHelper.Click(_byAddCustomItem);
+    public void ClickAddItem() => ActionsHelper.Click(_byAddItemButton);
     public void ClickClosePanel() => ActionsHelper.Click(_byClosePanel);
     public void ClickFirstItemListName() => ActionsHelper.Click(_byFirstItemListName);
     public void SelectContentSource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllContentSourcesDisplayed, contentSource);
