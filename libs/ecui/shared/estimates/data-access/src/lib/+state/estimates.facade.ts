@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { EstimatesPartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate, ClearUpdatedEstimate, ClearCreatedEstimate } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate, ClearUpdatedEstimate, ClearCreatedEstimate, OpeningCanvasTab } from './estimates.actions';
 import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
 
 // DEV: Please sync up with EstimatesFacadeStub (in spec) whenever you change EstimatesFacade
@@ -19,6 +19,7 @@ export class EstimatesFacade {
   createdEstimate$ = this.store.pipe(select(estimatesQuery.getCreatedEstimateId));
   getUpdated$ = this.store.pipe(select(estimatesQuery.getUpdated));
   selectedEstimateMeasurementSystem$ = this.store.pipe(select(estimatesQuery.getSelectedEstimateMeasurementSystem));
+  isCanvasTabOpening$ = this.store.pipe(select(estimatesQuery.getCanvasTabOpening));
 
   constructor(private store: Store<EstimatesPartialState>) { }
 
@@ -56,5 +57,9 @@ export class EstimatesFacade {
 
   clearCreatedEstimate() {
     this.store.dispatch(new ClearCreatedEstimate());
+  }
+
+  openingCanvasTab(open: boolean) {
+    this.store.dispatch(new OpeningCanvasTab(open));
   }
 }

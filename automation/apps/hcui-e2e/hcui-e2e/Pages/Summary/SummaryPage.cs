@@ -1,64 +1,55 @@
-using hcui_e2e.TestData.Summary;
 using MEP.automation.core;
-using Newtonsoft.Json;
+using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace hcui_e2e.Pages.Summary
 {
   public class SummaryPage : BasePageModel
   {
+
     public SummaryPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
 
     }
 
-    // By element
-    By _bySummaryDataTable = By.CssSelector("#mepGrid > div > div.dx-datagrid-rowsview.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated > div > div > div.dx-scrollable-content > div > table > tbody");
-    By _byAllRowsInSummaryGrid = By.TagName("tr");
-    public By _byGridCellInputBox = By.CssSelector("div.dx-texteditor-input-container > input");
-    By _byFooterRow = By.CssSelector("#mepGrid > div > div.dx-datagrid-total-footer > div > table > tbody > tr");
-    By _byCellEditor = By.XPath("div[@class^='dx-editor-cell']");
-   
-    // IReadOnlyCollection<IWebElement elements
-    private IReadOnlyCollection<IWebElement> _allRowsInSummaryGird => _summaryDataTable.FindElements(_byAllRowsInSummaryGrid);
+    #region By locators
 
+    private By _byDiscountMuliplier = By.CssSelector("[data-test-field='discountMultiplier']");
+    private By _byFooterData = By.CssSelector("[class='dx-datagrid-summary-item dx-datagrid-text-content overall-total']");
+    private By _byGenericInputGridCell = By.CssSelector("[class='dx-texteditor-input']");
+    private By _byLabor = By.CssSelector("[data-test-field='labor']");
+    private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
+    private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
+    private By _byTotalPrice = By.CssSelector("[data-test-field='priceTotal']");
 
-    // IWebElement elements
-    private IWebElement _summaryGrid => WebDriver.FindElement(By.Id("summaryGrid"));
-    private IWebElement _summaryDataTable => _summaryGrid.FindElement(_bySummaryDataTable);
-    public IWebElement _gridCellInputBox => _summaryDataTable.FindElement(_byGridCellInputBox);
-    private IWebElement _footerRow => WebDriver.FindElement(_byFooterRow);
-    private IWebElement _totalPriceOnFooter => _footerRow.FindElement(By.CssSelector("td:nth-child(16) > div"));
-    private IWebElement _totalLaborOnFooter => _footerRow.FindElement(By.CssSelector("td:nth-child(17) > div"));
+    #endregion
 
-    //Methods
-    public IWebElement _getRequiredRow(int rowNumber)
-    {
-      return _allRowsInSummaryGird.ElementAt(rowNumber);
-    }
+    #region Methods
 
-    public By _getByForRequiredColumn(SummaryGridColumns column)
-    {
-      return By.CssSelector("[data-test-field=" + column.ToString() + ']');
-    }
+    public void ClickDiscountMultiplierTextbox(int index) => ActionsHelper.Click(_byDiscountMuliplier, index: index);
 
-    public IWebElement _getRequiredField(int rowNumber, SummaryGridColumns column)
-    {
-      WaitHelper.WaitUntilElementIsClickable(_getByForRequiredColumn(column));
-      return this._getRequiredRow(rowNumber).FindElement(_getByForRequiredColumn(column));
-    }
+    public void ClickLaborTextbox(int index) => ActionsHelper.Click(_byLabor, index: index);
 
-    public void GridCellInputBox(string data) => ActionsHelper.Click(_gridCellInputBox);
-    public string TotalPriceOnFooter() => this._totalPriceOnFooter.Text.Substring(1);
-    public string TotalLaborOnFooter() => this._totalLaborOnFooter.Text;
+    public void ClickNetPriceTextbox(int index) => ActionsHelper.Click(_byNetPrice, index: index);
 
-    public string GetGridCellValue(int rowNumber, SummaryGridColumns column)
-    {
-      WaitHelper.WaitUntilElementIsInvisible(_byCellEditor);
-      return this._getRequiredField(rowNumber, column).Text;
-    }
-    
+    public void EnterDataInDiscountMultiplierTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
+
+    public void EnterDataInLaborTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
+
+    public void EnterDataInNetPriceTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
+
+    public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
+
+    public string ReturnDiscountMultiplier(int index) => ActionsHelper.ReturnText(_byDiscountMuliplier, index: index);    
+
+    public string ReturnNetPrice(int index) => ActionsHelper.ReturnText(_byNetPrice, index: index);
+
+    public string ReturnTotalLaborInFooter() => ActionsHelper.ReturnText(_byFooterData, index: 1);
+
+    public string ReturnTotalPrice(int index) => ActionsHelper.ReturnText(_byTotalPrice, index: index);
+
+    public string ReturnTotalPriceInFooter() => ActionsHelper.ReturnText(_byFooterData, index: 0);
+
+    #endregion
   }
 }

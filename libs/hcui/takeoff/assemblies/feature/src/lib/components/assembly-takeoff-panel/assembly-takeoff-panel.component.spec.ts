@@ -13,8 +13,6 @@ import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.componen
 
 describe('AssemblyTakeoffPanelComponent', () => {
   beforeEach(waitForAsync(() => {
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { isTakeoffLoaded$: of(false) });   
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({})],
       declarations: [
@@ -24,7 +22,6 @@ describe('AssemblyTakeoffPanelComponent', () => {
         MockComponent(TakeoffAutoFittingsToggleComponent),
       ],
       providers: [
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],

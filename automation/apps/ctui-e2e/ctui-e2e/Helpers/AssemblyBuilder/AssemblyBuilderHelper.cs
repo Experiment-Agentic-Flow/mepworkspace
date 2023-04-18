@@ -1,4 +1,3 @@
-using ctui_e2e.Pages.Assemblies;
 using ctui_e2e.Pages.AssemblyBuilder;
 using ctui_e2e.TestData.AssemblyBuilder;
 using MEP.automation.core;
@@ -9,21 +8,22 @@ using System.IO;
 
 namespace ctui_e2e.Helpers.AssemblyBuilder
 {
-  public class AssemblyBuilderHelper
+  public class AssemblyBuilderHelper : BasePageModel
   {
     private WebDriverManager _webDriverManager;
     private WaitHelper _waitHelper;
-    private AssemblyBuilderPage _assemblybuilderpage;
     private Spinners _spinner;
+    private AssemblyBuilderPage _assemblybuilderpage;
+
     AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
     
  
-    public AssemblyBuilderHelper(WebDriverManager webDriverManager, Spinners spinner, WaitHelper waitHelper)
+    public AssemblyBuilderHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, Spinners spinner, AssemblyBuilderPage assemblybuilderpage) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _assemblybuilderpage = new AssemblyBuilderPage(webDriverManager);
-      _spinner = spinner;
       _waitHelper = waitHelper;
+      _spinner = spinner;
+      _assemblybuilderpage = assemblybuilderpage;
     }
 
     public void AddAssemblyName(string assemblyName)

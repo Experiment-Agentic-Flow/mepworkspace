@@ -19,12 +19,12 @@
     "EditedDiscountMultiplier": "0",
     "EditedNetPrice": "333.00",
     "EditedNetlabor": "2",
-    "UpdatedDM": "2.000",
+    "UpdatedDiscountMultiplier": "2.000",
     "UpdatedNetPrice": "8.88",
     "UpdatedTotalPrice": "888.00",
     "UpdatedTotalLabor": "200.000",
     "UpdatedTotalPriceOnFooter": "$888.00",
-    "UpdatedTotalLaborOnFooter": "200.000"
+    "UpdatedTotalLaborOnFooter": "999.900"
   },
   {
     // CAElec Trade Service
@@ -47,12 +47,12 @@
     "EditedDiscountMultiplier": "2",
     "EditedNetPrice": "0.00",
     "EditedNetlabor": "2",
-    "UpdatedDM": "2.000",
+    "UpdatedDiscountMultiplier": "2.000",
     "UpdatedNetPrice": "8.88",
     "UpdatedTotalPrice": "888.00",
     "UpdatedTotalLabor": "0.200",
     "UpdatedTotalPriceOnFooter": "$888.00",
-    "UpdatedTotalLaborOnFooter": "0.200"
+    "UpdatedTotalLaborOnFooter": "0.600"
   },
   {
     // CAMech Trade Service
@@ -75,7 +75,7 @@
     "EditedDiscountMultiplier": "2",
     "EditedNetPrice": "0.00",
     "EditedNetlabor": "0",
-    "UpdatedDM": "2.000",
+    "UpdatedDiscountMultiplier": "2.000",
     "UpdatedNetPrice": "8.88",
     "UpdatedTotalPrice": "888.00",
     "UpdatedTotalLabor": "999.900",
@@ -99,7 +99,7 @@
     "EditedDiscountMultiplier": "2",
     "EditedNetPrice": "0.00",
     "EditedNetlabor": "0",
-    "UpdatedDM": "2.000",
+    "UpdatedDiscountMultiplier": "2.000",
     "UpdatedNetPrice": "8.88",
     "UpdatedTotalPrice": "888.00",
     "UpdatedTotalLabor": "999.900",
@@ -127,7 +127,7 @@
     "EditedDiscountMultiplier": "2",
     "EditedNetPrice": "0.00",
     "EditedNetlabor": "0",
-    "UpdatedDM": "2.000",
+    "UpdatedDiscountMultiplier": "2.000",
     "UpdatedNetPrice": "8.88",
     "UpdatedTotalPrice": "888.00",
     "UpdatedTotalLabor": "999.900",
@@ -156,10 +156,11 @@
     "TotalPrice": "772.87",
     "WorkBreakdown": "",
     "UpdatedANP": "65.01",
+    "UpdatedDiscountMultiplier": "2.000",
     "UpdatedTotalPriceANP": "26.00",
     "UpdatedTotalPriceOnFooterANP": "5,212.10",
     "UpdatedTotalALabor": "0.800",
-    "UpdatedTotalLaborOnAFooter": "13.000",
+    "UpdatedTotalLaborOnFooter": "10.944",
     "UpdatedADM": "0.205",
     "UpdatedAssemblyTotalPrice": "2.66",
     "UpdatedAssemblyTotalPriceOnFooter": "5,188.76"
