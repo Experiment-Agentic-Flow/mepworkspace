@@ -1,4 +1,4 @@
-import { schemaManagementModel } from '@hcworkspace/construction-content-portal/schema-management/model';
+import { SchemaManagementModel } from '@hcworkspace/construction-content-portal/schema-management/model';
 import { Component, OnInit } from '@angular/core';
 import schemaManagementMock from './../../assets/json/schema-management.json';
 
@@ -9,7 +9,7 @@ import schemaManagementMock from './../../assets/json/schema-management.json';
 })
 export class SchemaManagementGridComponent implements OnInit {
   readonly translationBaseSelector = 'schemaManagement';
-  public schemaManagementData: schemaManagementModel[];
+  public schemaManagementData: SchemaManagementModel[];
 
   constructor() { }
 

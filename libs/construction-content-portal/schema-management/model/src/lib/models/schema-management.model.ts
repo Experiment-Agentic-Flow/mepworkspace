@@ -1,4 +1,4 @@
-export interface schemaManagementModel {
+export interface SchemaManagementModel {
   id: number,
   enhancementType: string,
   jobNumber: string,
