@@ -130,7 +130,7 @@ export class OrderDetailsComponent implements OnInit {
         this.stateService.getProject(order.projectId);
 
         this.stateService.selectedProject$.pipe(
-            filter((selectedProject) => selectedProject !== null && selectedProject !== undefined),
+            filter((selectedProject) => selectedProject != null),
             take(2)
           ).subscribe((selectedProject) => {
           this.selectedProject = selectedProject as ProcurementProjectResponse;
