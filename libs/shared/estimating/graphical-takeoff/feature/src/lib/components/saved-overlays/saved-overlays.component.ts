@@ -59,8 +59,8 @@ export class SavedOverlaysComponent {
       if (e.removedItems.length > 0) {
         this.deselectItem(e.removedItems[0]);
       }
+      this.selectedItemChanged.emit(this.selectedKeys.length > 0 ? this.selectedKeys[0] : null);
     }
-    this.selectedItemChanged.emit(this.selectedKeys.length > 0 ? this.selectedKeys[0] : null);
   }
 
   selectItem(key) {
