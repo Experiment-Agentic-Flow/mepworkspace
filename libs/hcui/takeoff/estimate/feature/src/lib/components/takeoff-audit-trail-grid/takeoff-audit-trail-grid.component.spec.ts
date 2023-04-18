@@ -83,7 +83,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isUnlinkedSuccessfully$() {
         return of(false);
       },
-      unlinkAnnotation() {},
+      unlinkLineItemsAnnotation() {},
       startDeleteTakeoff() {},
       get isDeleteTakeoffSagaEnabled$() {
         return EMPTY;
@@ -1739,10 +1739,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
         expect(item.imageSrc).toEqual('assets/estimation/images/link-off.svg');
       });
 
-      it('should call unlinkAnnotation when the icon is clicked', () => {
+      it('should call unlinkLineItemsAnnotation when the icon is clicked', () => {
         const stateService = TestBed.inject(StateService);
         spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
-        const unlinkAnnotationSpy = spyOn(stateService, 'unlinkAnnotation');
+        const unlinkLineItemsAnnotationSpy = spyOn(stateService, 'unlinkLineItemsAnnotation');
 
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
@@ -1758,7 +1758,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         item.itemClicked(undefined);
         fixture.detectChanges();
 
-        expect(unlinkAnnotationSpy).toHaveBeenCalledOnceWith({
+        expect(unlinkLineItemsAnnotationSpy).toHaveBeenCalledOnceWith({
           estimateLineItemId: selectedRow.id,
           annotationGroupId: selectedRow.annotationGroupId,
           estimateId: selectedRow.estimateId,

@@ -12,7 +12,6 @@ import { environment } from '../../environments/environment';
 export class SharedAnnotationsDataAccessStateService {
   userId$: Observable<string>;
   userName$: Observable<string>;
-  enableDetachedWindows$: Observable<boolean>;
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -22,7 +21,6 @@ export class SharedAnnotationsDataAccessStateService {
     const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
-    this.enableDetachedWindows$ = of(false);
   }
 
   notifyActiveAnnotationsUpdated() {

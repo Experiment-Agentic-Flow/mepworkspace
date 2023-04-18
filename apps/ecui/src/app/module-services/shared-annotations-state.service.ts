@@ -44,7 +44,6 @@ export class SharedAnnotationStateService extends StateService {
   activeLayerId$: Observable<string>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
-  enableDetachedWindowSelect$: Observable<boolean>;
   selectedSearchId$: Observable<string>;
   activeDrawingSearches$: Observable<SearchResult[]>;
   isCountedUpdated$: Observable<boolean>;

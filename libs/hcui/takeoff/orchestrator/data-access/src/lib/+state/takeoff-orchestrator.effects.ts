@@ -88,7 +88,7 @@ export class TakeoffOrchestratorEffects {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.successUnlink')
             );
-            return TakeoffOrchestratorActions.unlinkAnnotationSuccess({
+            return TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({
               unlinkInformation: { success: unlinkResultInformation },
             });
           })
@@ -143,9 +143,9 @@ export class TakeoffOrchestratorEffects {
 
   unlinkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.unlinkAnnotation),
+      ofType(TakeoffOrchestratorActions.unlinkLineItemsAnnotation),
       switchMap((action) =>
-        this.takeoffOrchestratorService.unlinkAnnotation(action.unlinkItem).pipe(
+        this.takeoffOrchestratorService.unlinkLineItemsAnnotation(action.unlinkItem).pipe(
           switchMap(() => {
             return EMPTY;
           }),

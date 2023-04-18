@@ -15,7 +15,7 @@ import { EstimateStatus, LaborUnits, MeasurementSystem, PhysicalDrawing, SubJob 
 import { EMPTY, of } from 'rxjs';
 import { EstimatesConfig } from '../config/estimate.config';
 import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
-import { ClearCreatedEstimate, ClearDeletedEstimate, ClearEstimatesState, CreateEstimate, DeleteEstimate, LoadEstimates, SelectEstimate, UpdateEstimate } from './estimates.actions';
+import { ClearCreatedEstimate, ClearDeletedEstimate, ClearEstimatesState, CreateEstimate, DeleteEstimate, LoadEstimates, OpeningCanvasTab, SelectEstimate, UpdateEstimate } from './estimates.actions';
 import { estimatesReducer, EstimatesState, initialEstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 
@@ -174,6 +174,11 @@ describe('EstimatesFacade', () => {
     facade.clearCreatedEstimate();
     expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedEstimate());
 });
+
+  it('openingCanvasTab should dispatch OpeningCanvasTab action', () => {
+    facade.openingCanvasTab(true);
+    expect(dispatchSpy).toHaveBeenCalledWith(new OpeningCanvasTab(true));
+  });
 });
 
 // TODO: Finish
@@ -187,6 +192,7 @@ export class EstimatesFacadeStub {
   get error$() { return of(null); } // Use undefined?
   get createdEstimate$() { return of(undefined); }
   get getUpdated$() { return of(undefined); }
+  get isCanvasTabOpening$() { return of(false); }
 
   loadAll() {}
   deleteEstimate() {}
@@ -197,4 +203,5 @@ export class EstimatesFacadeStub {
   selectEstimate () {}
   clearCreatedEstimate() {}
   clearUpdatedEstimate() {}
+  openingCanvasTab() {}
 }
