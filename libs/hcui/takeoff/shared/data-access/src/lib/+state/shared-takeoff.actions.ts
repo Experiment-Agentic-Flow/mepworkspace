@@ -18,13 +18,9 @@ export const cancelTakeoff = createAction('[Shared Takeoff] Cancel Takeoff');
 export const takeoffContentLoading = createAction(
   '[Shared Takeoff] Content Loading', props<{ catalog: string, itemId: string }>()
 );
-export const takeoffFinished = createAction('[Shared Takeoff] Takeoff Finished');
+export const takeoffCommitSuccess = createAction('[Shared Takeoff] Takeoff Commit Success');
 
-export const takeoffPanelCancelled = createAction('[Shared Takeoff] Takeoff Panel Cancelled');
-
-export const takeoffPanelClosed = createAction('[Shared Takeoff] Takeoff Panel Closed');
-
-export const takeoffPanelDestroyed = createAction('[Shared Takeoff] Takeoff Panel Destroyed');
+export const takeoffCommitFailure = createAction('[Shared Takeoff] Takeoff Commit Failure');
 
 export const takeoffDetailsLoaded = createAction(
   '[Shared Takeoff] Takeoff Details Loaded',
