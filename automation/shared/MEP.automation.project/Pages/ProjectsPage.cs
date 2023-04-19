@@ -32,9 +32,8 @@ namespace MEP.automation.project.Pages
     private By _byInviteEmailInput = By.CssSelector("div.ng-input input");
     private By _byName = By.Id("projectName");
     private By _byNoItemsMessage = By.Id("noItemsMessage");
-    private By _byPagePopUp = By.CssSelector("div.dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height");
-    private By _byPagePopUpTitle = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
-    private By _byPopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
+    private By _byPagePopUp = By.CssSelector(".dx-popup-inherit-height");
+    private By _byPagePopUpTitle = By.CssSelector(".dx-popup-title");
     private By _byProjectName = By.CssSelector("[data-test-field='name']");
     private By _byProjectManager = By.Id("projectManager");
     private By _byProjectsLink = By.Id("menuProjects");
@@ -45,8 +44,6 @@ namespace MEP.automation.project.Pages
     #endregion
 
     #region methods
-
-    // *********************************                   Methods                       *****************************************************
 
     public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
 
@@ -110,11 +107,7 @@ namespace MEP.automation.project.Pages
       ActionsHelper.SendKeys(_byInternalProjectId, internalProjectId);
     }
 
-    public void EditInviteEmail(string email)
-    {
-      ActionsHelper.SendKeys(_byInviteEmailInput, email);
-      ActionsHelper.SendKeys(_byInviteEmailInput, Keys.Enter);
-    }
+    public void EditInviteEmail(string email) => ActionsHelper.SendKeys(_byInviteEmailInput, email + Keys.Enter);
 
     public void EditProjectManager(string projectManager)
     {
@@ -164,19 +157,7 @@ namespace MEP.automation.project.Pages
 
     public bool IsCreateProjectPopUpNotDisplayed() => ActionsHelper.IsElementInvisible(_byPagePopUp);
 
-    public bool IsProjectDisplayedInGrid(string title)
-    {            
-      bool isDisplayed;
-      try
-      {
-        isDisplayed = ActionsHelper.IsElementDisplayed(By.CssSelector("[title=\"" + title + "\"]"));
-      }
-      catch
-      {
-        isDisplayed = false;
-      }
-      return isDisplayed;
-    }
+    public bool IsProjectDisplayedInGrid(string title) => ActionsHelper.IsElementDisplayed(By.CssSelector("[title='" + title + "']"));
 
     // todo - fix this or remove
     public void IsProjectsPageVisible()
@@ -226,8 +207,8 @@ namespace MEP.automation.project.Pages
     public void WaitUntilPopUpCreateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateButton);
 
     public void WaitUntilCreateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateProjectButton);
-
-    public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
+        
+    public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPagePopUpTitle);
 
     public void WaitUntilCreateProjectPopUpIsNotVisible() => WaitHelper.WaitUntilElementIsInvisible(_byPagePopUp);
 

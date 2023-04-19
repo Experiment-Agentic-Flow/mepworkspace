@@ -15,8 +15,56 @@
         (onClick)="NavigateToQuotesAndOrdersGrid()"
       ></dx-button>
     </div>
+    <div class="fx-flex-20 fx-layout-align-end">
+      <dx-button
+        *ngIf="orderOrQuoteDetails.requestType === 'Order'"
+        id="approveBtn"
+        stylingMode="contained"
+        text="{{ t('approve') }}"
+        type="default"
+        height="32px"
+        (onClick)="onButtonClick('approve')"
+      >
+      </dx-button>
+      <dx-button
+        *ngIf="orderOrQuoteDetails.requestType === 'Quote'"
+        id="respondBtn"
+        stylingMode="contained"
+        text="{{ t('respond') }}"
+        type="default"
+        height="32px"
+        (onClick)="onButtonClick('respond')"
+      >
+      </dx-button>
+      <dx-button
+        id="declineBtn"
+        stylingMode="contained"
+        text="{{ t('decline') }}"
+        type="default"
+        height="32px"
+        (onClick)="onButtonClick('decline')"
+      >
+      </dx-button>
+      <dx-button
+        id="respondWithChangesBtn"
+        stylingMode="contained"
+        text="{{ t('respondWithChanges') }}"
+        type="default"
+        height="32px"
+        (onClick)="onButtonClick('respondWithChanges')"
+      >
+      </dx-button>
+      <dx-button
+        id="confirmAllPricesBtn"
+        stylingMode="contained"
+        text="{{ t('confirmAllPrices') }}"
+        type="default"
+        height="32px"
+        (onClick)="onConfirmAllPricesButtonClick()"
+      >
+      </dx-button>
+    </div>
   </div>
-
   <dx-drawer
     openedStateMode="shrink"
     position="left"
@@ -70,7 +118,9 @@
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="content-wrapper">
                 <label id="detailsBranchLabel" class="order-detail-label">{{ t('branch') }}</label>
-                <div id="detailsBranchValue" class="order-detail-value">{{ orderOrQuoteDetails.distributorBranch }}</div>
+                <div id="detailsBranchValue" class="order-detail-value">
+                  {{ orderOrQuoteDetails.distributorBranch }}
+                </div>
               </div>
             </div>
           </div>
@@ -84,7 +134,9 @@
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="content-wrapper">
                 <label id="deliveryNeedByDateLabel" class="order-detail-label">{{ t('deliveryNeedByDate') }}</label>
-                <div id="deliveryNeedByDateValue" class="order-detail-value">{{ orderOrQuoteDetails.needByDate | translocoDate}}</div>
+                <div id="deliveryNeedByDateValue" class="order-detail-value">
+                  {{ orderOrQuoteDetails.needByDate | translocoDate }}
+                </div>
               </div>
             </div>
           </div>
@@ -98,7 +150,9 @@
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="details-wrapper">
                 <label id="priceColumnCodeLabel" class="order-detail-label">{{ t('priceColumnCode') }}</label>
-                <div id="priceColumnCodeValue" class="order-detail-value">{{ orderOrQuoteDetails.priceColumnCode }}</div>
+                <div id="priceColumnCodeValue" class="order-detail-value">
+                  {{ orderOrQuoteDetails.priceColumnCode }}
+                </div>
               </div>
             </div>
           </div>
@@ -117,7 +171,9 @@
             <div class="fx-flex-50 fx-layout-align-start">
               <div class="details-wrapper">
                 <label id="createdByLabel" class="order-detail-label">{{ t('createdBy') }}</label>
-                <div id="createdByValue" class="order-detail-value">{{ orderOrQuoteDetails?.contractorDetails.createdBy }}</div>
+                <div id="createdByValue" class="order-detail-value">
+                  {{ orderOrQuoteDetails?.contractorDetails.createdBy }}
+                </div>
               </div>
             </div>
           </div>
@@ -153,9 +209,9 @@
             </div>
             <div class="fx-flex-15 fx-layout-align-end">
               <div class="content-wrapper">
-                <label id="contractorNotesCountLabel" class="order-detail-label"
-                  >{{getContractorNotesLength()}}</label
-                >
+                <label id="contractorNotesCountLabel" class="order-detail-label">{{
+                  getContractorNotesLength()
+                }}</label>
               </div>
             </div>
           </div>
