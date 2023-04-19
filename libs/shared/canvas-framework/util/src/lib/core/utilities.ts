@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,
@@ -82,7 +82,7 @@ export default class Utilities implements OnDestroy {
     this.setObjectSelectionStyle(object);
 
     switch (object.type) {
-      case 'circle': {
+      case CANVAS_OBJECT_TYPE.circle: {
         if (object.groupType === AnnotationsConstants.GROUP_TYPE.circle) {
           object.hasControls = !object.locked;
           object.hasRotatingPoint = !object.locked;
@@ -100,7 +100,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case 'amorphousVertex': {
+      case CANVAS_OBJECT_TYPE.amorphousVertex: {
         object.hasBorders = true;
         object.hasControls = false;
         object.lockRotation = true;
@@ -111,7 +111,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case 'rect': {
+      case CANVAS_OBJECT_TYPE.rect: {
         object.hasControls = object.hasBorders = !object.locked;
         object.lockScalingX = Boolean(object.locked);
         object.lockScalingY = Boolean(object.locked);
@@ -119,15 +119,15 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case 'group': {
+      case CANVAS_OBJECT_TYPE.group: {
         object.hasControls = object.hasBorders = true;
         object.perPixelTargetFind = false;
         object.lockScalingX = false;
         object.lockScalingY = false;
         break;
       }
-      case 'triangle':
-      case 'polyVertex': {
+      case CANVAS_OBJECT_TYPE.triangle:
+      case CANVAS_OBJECT_TYPE.polyVertex: {
         object.hasControls = false;
         object.lockRotation = true;
         object.lockScalingX = true;
@@ -137,7 +137,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case 'line': {
+      case CANVAS_OBJECT_TYPE.line: {
         object.lockRotation = true;
         object.lockScalingX = true;
         object.lockScalingY = true;
@@ -147,7 +147,12 @@ export default class Utilities implements OnDestroy {
         object.perPixelTargetFind = true;
         break;
       }
-      case 'stickyNote': {
+      case CANVAS_OBJECT_TYPE.path: {
+        object.hasControls = object.hasBorders = false;
+        object.lockMovementY = object.lockMovementX = Boolean(object.locked);
+        break;
+      }
+      case CANVAS_OBJECT_TYPE.stickyNote: {
         object.hasControls = object.hasBorders = !object.locked;
         object.lockScalingX = Boolean(object.locked);
         object.lockScalingY = Boolean(object.locked);
@@ -155,7 +160,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case 'rectangleWorkspace': {
+      case CANVAS_OBJECT_TYPE.rectangleWorkspace: {
         object.hasControls = object.hasBorders = !object.locked;
         object.objectCaching = false;
         object.hasRotatingPoint = !object.locked;
@@ -165,7 +170,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case 'polygonWorkspace': {
+      case CANVAS_OBJECT_TYPE.polygonWorkspace: {
         object.hasControls = object.hasBorders = false;
         object.objectCaching = false;
         object.hasRotatingPoint = false;
@@ -175,7 +180,7 @@ export default class Utilities implements OnDestroy {
         object.lockMovementY = Boolean(object.locked);
         break;
       }
-      case 'polygon': {
+      case CANVAS_OBJECT_TYPE.polygon: {
         object.hasControls = object.hasBorders = false;
         object.objectCaching = false;
         object.hasRotatingPoint = false;

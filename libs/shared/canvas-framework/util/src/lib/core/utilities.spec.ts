@@ -634,6 +634,40 @@ describe('Utilities', () => {
       expect(object.lockScalingY).toBe(true);
     });
 
+    it('should set behavior for unlocked path', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.path,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighter,
+        set: jasmine.createSpy('object.set'),
+        locked: false,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockMovementY).toBe(false);
+    });
+
+    it('should set behavior for locked path', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.path,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighter,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementY).toBe(true);
+    });
+
     it('should set behavior for unlocked sticky note', () => {
       const object = {
         type: CANVAS_OBJECT_TYPE.stickyNote,

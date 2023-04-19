@@ -300,8 +300,6 @@ export default class ConnectedLineTool extends AnnotationTool {
         if (this.objectsToSave[c].decorations) {
           this.objectsToSave[c].showDecorations(false);
         }
-
-        this.objectsToSave[c].locked = false;
       }
 
       //remove extra line from last circle

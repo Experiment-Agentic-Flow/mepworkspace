@@ -78,9 +78,12 @@ export interface CanvasObject {
 export enum CANVAS_OBJECT_TYPE {
   amorphousVertex = 'amorphousVertex',
   circle = 'circle',
+  group = 'group',
   line = 'line',
+  path = 'path',
   polygon = 'polygon',
   polygonWorkspace = 'polygonWorkspace',
+  polyVertex = 'polyVertex',
   rect = 'rect',
   rectangleWorkspace = 'rectangleWorkspace',
   stickyNote = 'stickyNote',
