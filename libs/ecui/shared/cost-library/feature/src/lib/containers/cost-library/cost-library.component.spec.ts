@@ -6,6 +6,7 @@ import { ComponentFixture, TestBed} from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
+import { Key } from '@grapecity/wijmo';
 import { UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostLibraryComponent } from './cost-library.component';
 import { ItemsContainerComponent, Expanded } from '../../components/items/ItemsContainer/ItemsContainerComponent';
@@ -1553,6 +1554,12 @@ describe(CostLibraryComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should close the cost library import dialog popup while clicking on escape', () => {
+    const spy = spyOn(component.costLibraryItemsImportModal, 'hide');
+    component.onKeyUpCostLibraryItemsImport({ key: 'Escape' } as KeyboardEvent);
+    expect(spy).toHaveBeenCalled();
+  });  
+
   it('on disable the Merge button', () => {
     const spy = spyOn(component.mergeModal, 'hide');   
     component.onMergeCancel();
@@ -1598,5 +1605,6 @@ describe(CostLibraryComponent.name, () => {
     component.showCostLibraryItemsImportModal();
     expect(spy).toHaveBeenCalled();
     expect(loadImportFieldsSpy).toHaveBeenCalled();
+    expect(component.costLibraryItemsImportOptions.mappedFieldNames ).toEqual([]);
   });
 });
