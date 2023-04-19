@@ -10,6 +10,7 @@ import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -33,6 +34,10 @@ describe('StandardsComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
+        {
+          provide: MepDialogService,
+          useFactory: () => MockService(MepDialogService, { deleteConfirmation() {} } as any),
+        },
       ],
       imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule],
       declarations: [StandardsComponent, MepSpinnerDirectiveStub, DxPopupTestDoubleComponent],
@@ -143,8 +148,21 @@ describe('StandardsComponent', () => {
         fixture.detectChanges();
 
         component.toolbarItems.find((t) => t.template === 'editAction').itemClicked();
-        expect(component.toolbarItems.length).toBe(2);
+        expect(component.toolbarItems.length).toBe(3);
         expect(openDialogSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('delete', () => {
+      it('should call deleteStandard on item clicked', () => {
+        const deleteSpy = spyOn(component, 'deleteStandard');
+        component.setToolbarItems();
+        fixture.detectChanges();
+        component.selectedStandardItem = {standardId: 'standardId'};
+
+        component.toolbarItems.find((t) => t.template === 'deleteAction').itemClicked();
+        expect(component.toolbarItems.length).toBe(3);
+        expect(deleteSpy).toHaveBeenCalled();
       });
     });
   });
@@ -396,6 +414,61 @@ describe('StandardsComponent', () => {
       component.onItemCollapsed(event);
 
       expect(component.expandedStandards).toEqual(['testId'])
+    });
+  });
+
+  describe('deleteStandard', () => {
+    const standardId = 'standardId';
+    let dialogService;
+    beforeEach(() => {
+      component.selectedStandardItem = { standardId: standardId };
+      component.standardsDataSource = [{standardId: standardId}, {standardId: 'testId'}] as Standard[];
+      dialogService = TestBed.inject(MepDialogService);
+    });
+
+    it('should call hvacStandardsFacade.deleteStandard with the selected standard Id', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+
+      component.deleteStandard(standardId);
+
+      expect(hvacFacade.deleteStandard).toHaveBeenCalledWith(standardId);
+    });
+
+    it('should call set selectedStandardItem to undefined', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+
+      component.deleteStandard(standardId);
+
+      expect(component.selectedStandardItem).toBeUndefined();
+    });
+
+    it('should set isEditDisabled$ to true', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+      component.isEditDisabled$.next(false);
+      
+      component.deleteStandard(standardId);
+
+      expect(component.isEditDisabled$.value).toBeTrue();
+    });
+
+    it('should remove the deleted standard from standardsDataSource', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+      component.isEditDisabled$.next(false);
+      expect(component.standardsDataSource.length).toEqual(2);
+      
+      component.deleteStandard(standardId);
+
+      expect(component.standardsDataSource.length).toEqual(1);
+      expect(component.standardsDataSource.find(x => x.standardId == standardId)).toBeUndefined();
+    });
+
+    it('should not call hvacStandardsFacade.deleteStandard if the deletion is not confirmed', () => {
+      const dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
+      
+      component.deleteStandard(standardId);
+
+      expect(hvacFacade.deleteStandard).not.toHaveBeenCalled();
     });
   });
 
