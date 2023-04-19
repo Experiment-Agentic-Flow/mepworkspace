@@ -1,7 +1,4 @@
 import { Injectable } from '@angular/core';
-import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -19,8 +16,6 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
   selectedEstimateId$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
   currentAnnotation$: Observable<AnnotationGroup>;
-  activeTakeoff$:  Observable<ActiveTakeoff>;
-  isFittingGenerationEnabled$: Observable<boolean>;
   selectedNodesExtended$: Observable<WbsNodeExtended[]>;
 
   constructor(
@@ -28,8 +23,6 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
     private estimateFacade: EstimatesFacade,
     private drawingFacade: DrawingsFacade,
     private annotationsFacade: AnnotationsFacade,
-    private sharedTakeoffFacade: SharedTakeoffFacade,
-    private automaticFittingsFacade: AutomaticFittingsFacade,
     private wbsFacade: WbsFacade   
     ) {
     super();
@@ -38,8 +31,6 @@ export class TakeoffOrchestratorDataAccessStateService extends TakeoffOrchestrat
     this.selectedEstimateId$ = this.estimateFacade.selectedEstimateId$;
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-    this.activeTakeoff$ = this.sharedTakeoffFacade.activeTakeoff$;
-    this.isFittingGenerationEnabled$ = this.automaticFittingsFacade.isFittingGenerationEnabled$;
     this.selectedNodesExtended$ = this.wbsFacade.selectedNodesExtended$;
   }
 }
