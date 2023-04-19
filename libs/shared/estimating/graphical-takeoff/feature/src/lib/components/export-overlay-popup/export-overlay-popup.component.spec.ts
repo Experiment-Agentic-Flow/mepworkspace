@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
@@ -22,7 +23,7 @@ describe('ExportOverlayDialogComponent', () => {
     spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, SharedLegacyUiModule],
       declarations: [ExportOverlayPopupComponent, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective],
       providers: [
         { provide: StateService, useValue: stateService },

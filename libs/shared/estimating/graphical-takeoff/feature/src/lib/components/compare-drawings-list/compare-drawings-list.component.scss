@@ -20,14 +20,6 @@
     }
   }
 
-  & .dx-datagrid tr.dx-row.dx-data-row.disable-data-row td {
-    background-color: $col_gray_neutral_light;
-    pointer-events: none;
-    & div.dx-template-wrapper {
-      background-color: $col_gray_neutral_light;
-    }
-  }
-
   & .dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-selection td {
     color: $col_trimble_gray;
   }
