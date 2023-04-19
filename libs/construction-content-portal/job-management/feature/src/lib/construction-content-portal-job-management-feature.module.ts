@@ -100,7 +100,7 @@ export const jobManagementFeatureRoutes: Route[] = [
     path: 'priceValueMapping',
     component: PriceValueMappingComponent,
     canDeactivate: [CanDeactivateGuard]
-  },
+  }
 ];
 
 @NgModule({

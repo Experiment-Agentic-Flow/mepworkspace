@@ -208,14 +208,14 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.textInputLogic.value = '1';
     takeoffVariable.validateValue();
 
-    component.status = TakeoffCalculatorStatus.Loading;
+    component.currentStatus = TakeoffCalculatorStatus.Loading;
     expect(component.resultPlaceholder).toBeDefined();
     component.onAddClicked();
-    component.status = TakeoffCalculatorStatus.Calculating;
+    component.currentStatus = TakeoffCalculatorStatus.Calculating;
     expect(component.resultPlaceholder).toBeDefined();
     component.onSubtractClicked();
-    component.status = TakeoffCalculatorStatus.None;
-    component.status = TakeoffCalculatorStatus.None;
+    component.currentStatus = TakeoffCalculatorStatus.None;
+    component.currentStatus = TakeoffCalculatorStatus.None;
 
     component.setResultValue = undefined;
 
