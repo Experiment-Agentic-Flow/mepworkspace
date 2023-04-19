@@ -53,6 +53,7 @@
   "linkButtonTooltip": "Artikel mit Anmerkung verknüpfen",
   "disabledLinkButtonTooltip": "Um den Artikel mit der Anmerkung zu verknüpfen, wählen Sie einen unverknüpften Artikel aus",
   "automaticFittingsLabel": "Automatisch generierte Formteile",
+  "takeoff": "Stückliste",
   "grid": {
     "source": "Quelle",
     "catalogueNumber": "Katalognummer",

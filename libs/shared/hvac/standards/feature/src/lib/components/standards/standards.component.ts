@@ -1,9 +1,11 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
   defaultCustomHtmlToolbarItem,
+  defaultDeleteToolbarItem,
   defaultEditToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -31,12 +33,14 @@ export class StandardsComponent implements OnInit, OnDestroy {
   isSpinnerVisible = false;
   selectedStandardItem = undefined;
   treeView: dxTreeView;
+  expandedStandards = [];
   isEditDisabled$ = new BehaviorSubject(true);
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
-    private readonly translocoService: TranslocoService
-  ) {}
+    private readonly translocoService: TranslocoService,
+    private dialogService: MepDialogService
+    ) {}
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
@@ -55,9 +59,16 @@ export class StandardsComponent implements OnInit, OnDestroy {
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedStandardId && this.selectedStandardItem) {
             this.selectedStandardItem.name = standards.find((m) => m.standardId == this.selectedStandardItem.standardId).name;
+            // stops the refresh of TreeView from flashing
+            this.mepTree.treeView.instance.beginUpdate();
             // TreeView doesn't show the existing selected record without this timeout
             setTimeout(() => {
               this.mepTree.treeView.instance.selectItem(selectedStandardId);
+              if(this.expandedStandards.find(s => s == selectedStandardId)) {
+                this.mepTree.treeView.instance.expandItem(selectedStandardId);
+              }
+              // allows the TreeView to repaint after updates
+              this.mepTree.treeView.instance.endUpdate();
             });
           }
         }
@@ -77,6 +88,14 @@ export class StandardsComponent implements OnInit, OnDestroy {
         id: 'selectStandard',
       }),
       createToolbarItem({
+        ...defaultDeleteToolbarItem,
+        id: 'deleteEstimate',
+        disableItem$: this.isEditDisabled$,
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteStandard(this.selectedStandardItem.standardId);
+        },
+      }),
+      createToolbarItem({
         ...defaultEditToolbarItem,
         disableItem$: this.isEditDisabled$,
         tooltipText: this.getEditItemTooltip(),
@@ -86,6 +105,19 @@ export class StandardsComponent implements OnInit, OnDestroy {
         },
       }),
     ] as MEPToolbarItem[];
+  }
+
+  deleteStandard(standardId): void {
+    const deleteDialog = this.dialogService.deleteConfirmation();
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.hvacStandardsFacade.deleteStandard(standardId);
+        this.selectedStandardItem = undefined;
+        this.isEditDisabled$.next(true);
+        this.standardsDataSource = [...this.standardsDataSource.filter(x => x.standardId !== standardId)];
+      }
+    });
   }
 
   openEditDialog(): void {
@@ -136,7 +168,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   editStandard(standardName: string): void {
     const standard = this.standardsDataSource.find(s => s.standardId == this.selectedStandardItem.standardId);
-    const standardReplaceRequest = { name: standardName, metalId: standard.metalId, metalName: standard.metalName } as UpdateStandardRequest;
+    const standardReplaceRequest = { name: standardName, metalId: standard.metalId, metalName: standard.metalName, pressureClasses: standard.pressureClasses } as UpdateStandardRequest;
     this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, standardReplaceRequest);
   }
 
@@ -154,10 +186,21 @@ export class StandardsComponent implements OnInit, OnDestroy {
         // Same item selected, nothing to do
         return;
       }
+      this.mepTree.treeView.instance.expandItem(event.itemData.standardId);
       this.selectedStandardItem = event.itemData;
       this.hvacStandardsFacade.setSelectedStandard(this.selectedStandardItem.standardId);
       this.isEditDisabled$.next(false);
     });
+  }
+
+  onItemCollapsed(event): void {
+    this.expandedStandards = this.expandedStandards.filter(s => s !== event.node.key);
+  }
+
+  onItemExpanded(event): void {
+    if(!this.expandedStandards.includes(event.node.key)) {
+      this.expandedStandards.push(event.node.key);
+    }
   }
 
   ngOnDestroy(): void {

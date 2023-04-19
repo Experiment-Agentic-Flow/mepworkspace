@@ -10,6 +10,7 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-acce
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { environment } from '../../environments/environment';
 
 describe('SharedDrawingsStateService', () => {
   const licenseFacadeStub = <any>{
@@ -217,13 +218,16 @@ describe('SharedDrawingsStateService', () => {
     });
   });
 
-  describe('enableDetachedWindows$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
+  describe('enableOrganizeDrawings$', () => {
+    [true, false].forEach((featureFlagValue) =>
+      it(`should provide (${featureFlagValue}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_OrganizeDrawings: featureFlagValue } });
+        environment.features.organizeDrawings = false;
+
         const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
+
+        expect(subject.enableOrganizeDrawings$).toBeObservable(hot('a', { a: featureFlagValue }));
       })
     );
   });
