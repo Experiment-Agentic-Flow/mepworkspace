@@ -19,15 +19,36 @@
           [ngClass]="{'error': itemName.errors?.duplicateName}"
         />
         <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">{{data.duplicateNameErrorMessage}}</div>
+
+        <div *ngIf="data.selectField">
+          <label id="dialogSelectFieldLabel" class="dialog-label theme-input-label theme-input-required-asterisk" for="dialogSelect">
+            {{ data.selectField.label }}
+          </label>
+
+          <ng-select
+            (change)="data.selectField.onChanged($event)"
+            [clearable]="false"
+            [searchable]="false"
+            bindLabel="data.selectField.bindLabel"
+            bindValue="data.selectField.bindValue"
+            name="dialogSelect"
+            id="dialogSelect"
+            [(ngModel)]="data.selectField.selectedValue"
+          >
+            <ng-option [value]="option[data.selectField.bindValue]" *ngFor="let option of data.selectField.options">
+              <span id="{{ option[data.selectField.bindValue] }}">
+                {{ option[data.selectField.bindLabel] }}
+              </span>
+            </ng-option>
+          </ng-select>
+        </div>
       </div>
-
-
     </div>
     <div id="dialogFooter">
       <button id="dialogCancel" type="button" class="btn btn-secondary dialog-button" (click)="data.secondaryCallback(data)">
         {{ data.cancel }}
       </button>
-      <button id="dialogSubmit" type="submit" class="btn btn-primary dialog-button" (click)="data.primaryCallback(data.input)" [disabled]="!data.submitButtonIsEnabled(data.input) || itemName.errors">
+      <button id="dialogSubmit" type="submit" class="btn btn-primary dialog-button" (click)="data.primaryCallback(data)" [disabled]="!data.submitButtonIsEnabled(data) || itemName.errors">
         {{ data.submit }}
       </button>
     </div>
