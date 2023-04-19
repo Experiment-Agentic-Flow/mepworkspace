@@ -1,0 +1,34 @@
+{
+  "name": "hcui-takeoff-custom-items-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "custom-items",
+  "sourceRoot": "libs/hcui/takeoff/custom-items/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/takeoff/custom-items/feature/**/*.ts", "libs/hcui/takeoff/custom-items/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/custom-items/feature/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/custom-items/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/custom-items/feature/karma.conf.js",
+        "styles": ["apps/hcui/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["trimbleThemes/hcui"]
+        }
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-custom-items-feature"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}
