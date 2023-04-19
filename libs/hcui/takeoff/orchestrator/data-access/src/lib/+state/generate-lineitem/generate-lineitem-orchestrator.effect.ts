@@ -12,11 +12,16 @@ import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../applic
 import { generateLineItem } from '../takeoff-orchestrator.actions';
 import { estimateLineItemMapper } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class GenerateLineItemOrchestratorEffects {
   constructor(
     private actions$: Actions,
+    private sharedTakeoffFacade: SharedTakeoffFacade,
+    private automaticFittingsFacade: AutomaticFittingsFacade,
     private takeoffWbsBuilderService: TakeoffWbsBuilderService,
     private stateService: TakeoffOrchestratorDataAccessStateServiceInterface
   ) {}
@@ -31,12 +36,12 @@ export class GenerateLineItemOrchestratorEffects {
       ofType(generateLineItem),
       switchMap((action) => {
         return zip(
-          this.stateService.activeTakeoff$,
+          this.sharedTakeoffFacade.activeTakeoff$,
           this.stateService.currentAnnotation$,
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
           this.stateService.selectedNodesExtended$,
-          this.stateService.isFittingGenerationEnabled$
+          this.automaticFittingsFacade.isFittingGenerationEnabled$
         ).pipe(
           map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended,isAutoFittingsEnabled]) => {
             const estimateLineItem: EstimateLineItem = {
@@ -51,7 +56,7 @@ export class GenerateLineItemOrchestratorEffects {
 
             //When auto fittings generation has been ENABLED.
             //Dispatch an action to request for automatic fittings to be generated
-            if (isAutoFittingsEnabled){
+            if (isAutoFittingsEnabled && estimateLineItem.measureType === ItemMeasureType.Length){
               return AutomaticFittingsAction.getConnectorPoints({ estimateLineItem: estimateLineItem });
             }
             //When there are annotations associated with the line and auto fittings is DISABLED.
