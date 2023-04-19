@@ -740,13 +740,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   get disabledAddSubtract(): boolean {
     let isDisabled = false;
-    let isDisablingError = 
+    let isDisablingError =
       this.variablesList.any(
         (x) =>
           x.textInputLogic.hasError &&
           x.textInputLogic.errorCode !== TakeoffVariable.valueBelowMinWarnCode &&
-          x.textInputLogic.errorCode !== TakeoffVariable.valueAboveMaxWarnCode && 
-          x.textInputLogic.errorCode !== this.linkedValueDifferentErrorCode 
+          x.textInputLogic.errorCode !== TakeoffVariable.valueAboveMaxWarnCode &&
+          x.textInputLogic.errorCode !== this.linkedValueDifferentErrorCode
       );
 
     if (this.takeoffCalculatorEstimateItem.isAssemblyHeader) {
