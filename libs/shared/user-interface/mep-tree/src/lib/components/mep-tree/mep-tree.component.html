@@ -9,6 +9,9 @@
     ></mep-toolbar>
   </ng-container>
 
+  <!--
+    For additional properties, see: https://js.devexpress.com/Documentation/ApiReference/UI_Components/dxTreeView/
+  -->
   <dx-tree-view
     class="tree-view"
     #treeView
@@ -19,13 +22,20 @@
     [displayExpr]="displayExpr"
     [parentIdExpr]="parentIdExpr"
     [hasItemsExpr]="hasItemsExpr"
+    [itemsExpr]="itemsExpr"
     [selectByClick]="selectByClick"
+    [createChildren]="createChildren"
+    [expandEvent]="expandEvent ?? expandEventEnum.DoubleClick"
+    [expandedExpr]="expandedExpr ?? 'expanded'"
+    [selectNodesRecursive]="selectNodesRecursive"
+    [animationEnabled]="animationEnabled"
     (onSelectionChanged)="onSelectionChanged($event)"
+    (onItemSelectionChanged)="onItemSelectionChanged($event)"
     (onItemCollapsed)="onItemCollapsed($event)"
     (onItemExpanded)="onItemExpanded($event)"
     (onContentReady)="onContentReady($event)"
     (onItemClick)="onItemClick($event)"
-    [rootValue]="rootValue"
+    [rootValue]="rootValue ?? ''"
     [width]="width"
   >
     <!-- A list of pre-defined templates to handle specific implementations -->
