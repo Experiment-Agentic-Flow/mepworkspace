@@ -59,7 +59,7 @@ describe('Discovery NA Electrical Content Provider', () => {
       components: {
         resultsComponent: {
           componentConfig: {
-            columnDefinitions: [],
+            gridOptions: null,
           },
         },
       },
@@ -78,7 +78,9 @@ describe('Discovery NA Electrical Content Provider', () => {
       components: {
         resultsComponent: {
           componentConfig: {
-            columnDefinitions: [],
+            gridOptions: {
+              columns: []
+            },
           },
         },
       },
@@ -89,10 +91,10 @@ describe('Discovery NA Electrical Content Provider', () => {
     const subject = TestBed.inject(DiscoveryNAElectricalContentProvider);
 
     expect(
-      subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions[0].dataField
+      subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[0].dataField
     ).toEqual('modelSources');
     expect(
-      subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions[0].caption
+      subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns[0].caption
     ).toEqual('3D');
   });
 

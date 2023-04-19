@@ -35,7 +35,6 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
 
     public forecastReq: ForecastRequestModel = new ForecastRequestModel();
     public forecastForm: FormGroup;
-    public validDateRange = true;
 
     public itemList: string[] = [];
     public totalItems: number = 0;
@@ -77,15 +76,6 @@ export class ForecastSelectionComponent implements OnInit, OnDestroy {
         this.forecastReq.predictionRange = this.forecastForm.value.forecastPredictionRange;
 
         this.embedReport.emit(this.forecastReq);
-    }
-
-    validateDateRange(event: Date[]): void {
-        if(moment(event[1]).diff(event[0], 'days') < 120 || event[1] > new Date()) {
-            this.validDateRange = false;
-        }
-        else {
-            this.validDateRange = true;
-        }
     }
 
     /**

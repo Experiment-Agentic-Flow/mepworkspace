@@ -196,7 +196,7 @@ describe('QuotesAndOrdersDetailComponent', () => {
   describe('onButtonClick', () => {
     let dialogConfirmation: Subject<boolean>;
     let dialogService: MepDialogService;
-    const typesMockData = ['respond', 'decline', 'respondWithChanges'];
+    const typesMockData = ['approve','respond', 'decline', 'respondWithChanges'];
 
     beforeEach(() => {
       dialogConfirmation = new Subject<boolean>();
