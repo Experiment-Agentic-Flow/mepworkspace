@@ -45,6 +45,14 @@ describe('FeatureCardsComponent', () => {
       });
     });
 
+    describe('onItemSelectionChanged', () => {
+      it('should emit the item selection changed event', () => {
+        spyOn(component.itemSelectionChangedEvent, 'emit');
+        component.onItemSelectionChanged(mockEvent);
+        expect(component.itemSelectionChangedEvent.emit).toHaveBeenCalledWith(mockEvent);
+      });
+    });
+
     describe('onItemCollapsed', () => {
       it('should emit the item collapsed event', () => {
         spyOn(component.itemCollapsedEvent, 'emit');

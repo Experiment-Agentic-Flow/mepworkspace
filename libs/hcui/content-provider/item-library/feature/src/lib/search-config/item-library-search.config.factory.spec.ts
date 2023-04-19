@@ -81,7 +81,7 @@ describe('BuildingDataContentSearchConfig', () => {
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       subject.getSearchConfig(false, false, DiscriminatorIndustry.Electrical).subscribe((result) => (searchConfig = result));
 
-      expect(searchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(expectedColumns);
+      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });
   });
 

@@ -1,3 +1,4 @@
+import { ContractorDetails } from "./contractor-details.model";
 export class QuoteAndOrder {
   requestId: string;
   requestType: string;
@@ -10,4 +11,9 @@ export class QuoteAndOrder {
   submittedOn: string;
   submittedBy: string;
   status: string;
+  statusDate!: string;
+  contractorEmail!: string;
+  priceColumnCode!: string;
+  contractorDetails?: ContractorDetails;
+
 }

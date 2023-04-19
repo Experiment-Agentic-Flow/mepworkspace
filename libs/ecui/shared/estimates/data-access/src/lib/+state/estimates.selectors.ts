@@ -47,6 +47,11 @@ const getSelectedEstimateMeasurementSystem = createSelector(getAllEstimates, get
   const target = estimates.find((pkp) => pkp['id'] === id);
   return target ? target.measurementSystem : undefined;
 });
+
+const getCanvasTabOpening = createSelector(
+  getEstimatesState,
+  (state: EstimatesState) => state.isCanvasTabOpening);
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -56,5 +61,6 @@ export const estimatesQuery = {
   getCreatedEstimateId,
   getUpdated,
   getSelectedId,
-  getSelectedEstimateMeasurementSystem
+  getSelectedEstimateMeasurementSystem,
+  getCanvasTabOpening,
 };
