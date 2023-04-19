@@ -1520,16 +1520,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   onKeyUpCostLibraryItemsImport(event: KeyboardEvent) {
     switch (event.key) {
-      case KeyboardEventKey.Enter:
-        const ops = (this.costLibraryItemsImportOptions = this.costLibraryItemsImportPopup.importOptions);
-        this.importItems(ops);
-        this.costLibraryItemsImportModal.hide();
-        break;
       case KeyboardEventKey.Escape:
         this.costLibraryItemsImportModal.hide();
         break;
     }
   }
+  
   loadImportFields(){
     const wbsTypesForImport: WbsTypeVM[] = [];
     this.systemWbsTypes.forEach((syswt) => {
@@ -1573,7 +1569,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   showCostLibraryItemsImportModal() {
+    // MEPTW-4557 Cleared the mapped field options
     this.loadImportFields();
+    this.costLibraryItemsImportOptions.mappedFieldNames = [];
     this.costLibraryItemsImportModal.show();
   }
 
