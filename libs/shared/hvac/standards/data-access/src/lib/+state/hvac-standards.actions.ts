@@ -93,3 +93,14 @@ export const loadStandardSuccess = createAction(
 export const loadStandardFailure = createAction(
   '[HvacStandards] Load Standard Failure'
 );
+export const deleteStandard = createAction(
+  '[HvacStandards] Delete Standard',
+  props<{ standardId: string }>()
+);
+export const deleteStandardSuccess = createAction(
+  '[HvacStandards] Delete Standard Success',
+  props<{ standardId: string }>()
+);
+export const deleteStandardFailure = createAction(
+  '[HvacStandards] Delete Standard Failure'
+);

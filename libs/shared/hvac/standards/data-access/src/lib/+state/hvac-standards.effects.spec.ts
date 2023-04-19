@@ -32,6 +32,7 @@ describe('HvacStandardsEffects', () => {
       getStandards() { },
       getStandard() { },
       editStandard() { },
+      deleteStandard() { },
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: ToastService = <any>{
@@ -380,6 +381,46 @@ describe('HvacStandardsEffects', () => {
       expect(hvacStandardsEffects.loadStandard$).toBeObservable(
         hot('(a)', {
           a: hvacStandardsActions.loadStandardFailure(),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
+  describe('deleteStandard$', () => {
+    it('should return deleteStandardSuccess action when it is called', () => {
+      const standardId = 'standardId';
+      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standardId }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'deleteStandard').and.returnValue(of(standardId));
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.deleteStandard$).toBeObservable(hot('a', { a: hvacStandardsActions.deleteStandardSuccess({ standardId }) }));
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should redirect to /apiError when an error occurs on deleteStandard', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standardId: 'standardId' }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'deleteStandard').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'en.en.hvacStandards.standards.deleteStandardError', error: 'error!' };
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+      expect(hvacStandardsEffects.deleteStandard$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.deleteStandardFailure(),
         })
       );
 
