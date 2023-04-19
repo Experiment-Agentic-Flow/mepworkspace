@@ -506,6 +506,7 @@
     <Folder Include="Features\DrawingRename\DrawingsPageList\" />
     <Folder Include="Features\CanvasDrawingsList\" />
     <Folder Include="Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\" />
+    <Folder Include="Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\" />
   </ItemGroup>
 
 </Project>
