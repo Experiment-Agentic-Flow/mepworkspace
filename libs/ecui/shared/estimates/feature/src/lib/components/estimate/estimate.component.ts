@@ -242,8 +242,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   public customAutoCompleteEditor: EstimateAutoCompleteCustomEditor;
 
-  public drawingWindow: Window;
-
   // keep track of what needs to be updated
   updatesRequired = {
     refreshGrid: false,
