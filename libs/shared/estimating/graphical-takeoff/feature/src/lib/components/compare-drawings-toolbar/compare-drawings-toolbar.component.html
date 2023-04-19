@@ -1,26 +1,42 @@
 <div class="compare-drawings-toolbar" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
   <div id="leftDiv" class="left-division" [ngClass]="isInManualAlignMode ? 'man-align-mode' : 'normal-mode'">
-    <p id="saveOverlayDrawingNamesText" *ngIf="drawingNamesText && !isInManualAlignMode && saveOverlaysEnabled" class="drawing-name">{{ drawingNamesText }}</p>
-    <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep==='step1'">
+    <p
+      id="saveOverlayDrawingNamesText"
+      *ngIf="drawingNamesText && !isInManualAlignMode && saveOverlaysEnabled"
+      class="drawing-name"
+    >
+      {{ drawingNamesText }}
+    </p>
+    <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step1'">
       <div class="drawing-name-label">{{ t('drawing') }} 1:&nbsp;</div>
       <div class="drawing-name">{{ originalDrawingName }}</div>
     </div>
-    <div id="drawing2Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep==='step2'">
+    <div id="drawing2Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step2'">
       <div class="drawing-name-label">{{ t('drawing') }} 2:&nbsp;</div>
       <div class="drawing-name">{{ revisedDrawingName }}</div>
     </div>
   </div>
 
   <div class="mid-division" [ngClass]="{ rightBorder: !isInManualAlignMode }">
-    <button id="cancelButton" *ngIf="isInManualAlignMode || !saveOverlaysEnabled" class="t-button secondary-color cancel-button" (click)="onCancel()">
+    <button
+      id="cancelButton"
+      *ngIf="isInManualAlignMode || !saveOverlaysEnabled"
+      class="t-button secondary-color cancel-button"
+      (click)="onCancel()"
+    >
       {{ t('cancelButton') }}
     </button>
 
-    <button id="exitButton" *ngIf="!isInManualAlignMode && saveOverlaysEnabled" class="t-button secondary-color cancel-button" (click)="onExit()">
+    <button
+      id="exitButton"
+      *ngIf="!isInManualAlignMode && saveOverlaysEnabled"
+      class="t-button secondary-color cancel-button"
+      (click)="onExit()"
+    >
       {{ t('exitButton') }}
     </button>
 
-    <button 
+    <button
       id="nextButton"
       *ngIf="isInManualAlignMode"
       [disabled]="isNextBtnDisabled"
@@ -33,7 +49,7 @@
     <button
       id="manualAlignButton"
       *ngIf="!isInManualAlignMode"
-      class="t-button "
+      class="t-button"
       (click)="beginManualAlignment()"
       [ngClass]="saveOverlaysEnabled ? 'tertiary-color' : 'secondary-color'"
       [disabled]="!isAutoAlignComplete$ | async"
@@ -50,17 +66,25 @@
       class="t-button secondary-color manual-align-button"
       (click)="onSaveOverlay()"
     >
-    {{ t('saveOverlay') }}
-  </button>
+      {{ t('saveOverlay') }}
+    </button>
     <button
       *ngIf="!isInManualAlignMode"
       id="copyAllAnnotationsButton"
       class="t-button primary-button"
       (click)="onCopyAllAnnotations()"
+      [title]="copyAllAnnotationsEnabled ? '' : t('copyAllAnnotationsButtonRestriction')"
+      [disabled]="!copyAllAnnotationsEnabled"
     >
       {{ t('copyAllAnnotationsButton') }}
     </button>
     <!-- To be removed when save overlays is complete -->
-    <p id="drawingNamesText"*ngIf="drawingNamesText && !isInManualAlignMode && !saveOverlaysEnabled" class="drawing-name">{{ drawingNamesText }}</p>
+    <p
+      id="drawingNamesText"
+      *ngIf="drawingNamesText && !isInManualAlignMode && !saveOverlaysEnabled"
+      class="drawing-name"
+    >
+      {{ drawingNamesText }}
+    </p>
   </div>
 </div>
