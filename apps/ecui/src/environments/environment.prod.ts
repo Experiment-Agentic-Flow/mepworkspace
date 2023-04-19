@@ -81,9 +81,7 @@ export const environment = {
   storeInLocal: false,
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
-  licenseFeatures: [
-    <Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }
-  ],
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
   applicationHome: 'libraries',
   regionLocales: { US: 'en-US', CH: 'nl' },
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
@@ -100,17 +98,14 @@ export const environment = {
     areaTool: true,
     mergeSplit: false,
     drawingCompare: false,
-    keyboardShortcuts: false,
     multiPageRuns: true,
-    detachedWindows: false,
     debugTools: false,
-    selectionOutline: false,
     craftTableAssemblyTakeoff: false,
-    detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
+    organizeDrawings: false,
   },
 };
 

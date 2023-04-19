@@ -1,8 +1,8 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { SupplyEntity, SupplyFacade, addSupply, selectSupply, deleteSupply, initializeSupply, updateSupply, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
+import { SupplyEntity, SupplyFacade, initializeSupply, updateSupply, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { Phase, SelectionOption, SelectionOptions, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { accessTokenConstant, Phase, SelectionOption, SelectionOptions, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -24,6 +24,8 @@ export class SupplyComponent implements OnInit {
     this.systemEarthingOptions = {} as SelectionOptions<SystemEarthing>;
     this.supplyId = route.snapshot.paramMap.get('supplyId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
+    let accessToken = route.snapshot.paramMap.get(accessTokenConstant) ?? '';
+    localStorage.setItem(accessTokenConstant, accessToken );
     }
 
   supplies: SupplyEntity[];
@@ -42,16 +44,16 @@ export class SupplyComponent implements OnInit {
   selectedSupplySystem: string;
 
   ngOnInit(): void {
-    this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
+    // this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
     this.isLoaded$ = this.supplyFacade.isLoaded$;
-    this.supplyFacade.selectedSupply$.pipe().subscribe(supply => {this.selectedSupply = supply;});
+    // this.supplyFacade.selectedSupply$.pipe().subscribe(supply => {this.selectedSupply = supply;});
     console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
     this.initializeSupply( this.projectId, this.supplyId);
   }
 
-  selectSupply(id: string | number): void {
-    this.store.dispatch(selectSupply({supplyId: id}));
-  }
+  // selectSupply(id: string | number): void {
+  //   this.store.dispatch(selectSupply({supplyId: id}));
+  // }
 
   initializeSupply(prjId: string, supId: string): void {
     this.store.dispatch(initializeSupply({projectId: prjId, supplyId: supId}));
