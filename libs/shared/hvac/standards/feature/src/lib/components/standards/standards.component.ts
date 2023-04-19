@@ -112,6 +112,9 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
+        this.mepTree.treeView.instance.collapseItem(standardId);
+        this.mepTree.treeView.instance.unselectItem(standardId);
+        this.expandedStandards = this.expandedStandards.filter(s => s !== standardId);
         this.hvacStandardsFacade.deleteStandard(standardId);
         this.selectedStandardItem = undefined;
         this.isEditDisabled$.next(true);
