@@ -94,6 +94,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasStyleHelper = canvasStyleHelper;
       _drawingsPage = drawingsPage;
+      _canvasSetupHelper = canvasSetupHelper;
     }
 
     [Given(@"the estimator uploads the drawing and set (.*) scale")]

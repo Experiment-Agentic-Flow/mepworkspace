@@ -77,4 +77,11 @@ export class SavedOverlaysComponent {
     this.toggleInProgress = true;
     this.lastItemClicked = itemId;
   }
+
+  deselectAll(){
+    this.selectedKeys = [];
+    this.selectedItem = null;
+    this.currentOverlay?.option('value', false);
+    this.currentOverlay = null;
+  }
 }
