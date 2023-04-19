@@ -155,10 +155,8 @@ import { EstimateViewSortOrGroup } from '../../views/EstimateViewSortOrGroup';
 import { EstimateStatusBar } from './estimate-statusbar';
 import {
   CostCategory,
-  CostCenterDto,
   CostLibraryDto,
   CostLibraryItemService,
-  ItemDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibrariesFacade,
@@ -179,10 +177,7 @@ import { WbsItem } from '../../data/WbsItem';
 import { WbsType } from '../../data/WbsType';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
 import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
-import {
-  selectionInfo,
-  SourceInfo,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
+import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
