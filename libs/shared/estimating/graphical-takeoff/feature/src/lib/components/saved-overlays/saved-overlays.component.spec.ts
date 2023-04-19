@@ -294,4 +294,27 @@ describe('SavedOverlaysComponent', () => {
       expect(component.exportOverlayClicked.emit).toHaveBeenCalled();
     });
   });
+
+  describe('deselectAll', () => {
+    it('should reset the list so no item is toggled and the current overlay is hidden', () => {
+      component.selectedItem = { name: 'Test 1', useAsBackground: false };
+      component.selectedKeys = [{ name: 'Test 2', useAsBackground: false }];
+      let toggleValue = true;
+      let toggleProperty = "";
+      component.currentOverlay = {
+        option(property, value) {
+          toggleValue = value;
+          toggleProperty = property;
+        },
+      };
+
+      component.deselectAll();
+
+      expect(component.selectedKeys).toEqual([]);
+      expect(component.selectedItem).toBeNull();
+      expect(toggleValue).toBeFalse();
+      expect(toggleProperty).toEqual('value');
+      expect(component.currentOverlay).toBeNull();
+    });
+  });
 });

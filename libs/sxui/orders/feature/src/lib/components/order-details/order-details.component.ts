@@ -3,7 +3,7 @@ import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projec
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, merge, Observable, of, Subject } from 'rxjs';
-import { filter, map, pairwise, takeUntil } from 'rxjs/operators';
+import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
@@ -29,7 +29,7 @@ export class OrderDetailsComponent implements OnInit {
 
   @Input() syncOrderEnabled: boolean;
   @Output() detailsChanged = new EventEmitter();
-  @Output() validationChanged = new EventEmitter<{ isFormValid: boolean }>();
+  @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
   @Output() syncOrderValidationChnaged = new EventEmitter<boolean>();
   @Output() deleteOrder = new EventEmitter();
 
@@ -45,9 +45,9 @@ export class OrderDetailsComponent implements OnInit {
   sameAddressIsCheck: boolean;
   selectedProject: ProcurementProjectResponse;
 
-
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+  isEmailToSupplierEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   get isEmailToSupplierControl() {
     return this.orderForm?.get('isEmailToSupplier');
@@ -57,9 +57,6 @@ export class OrderDetailsComponent implements OnInit {
   }
   get requiredByDateControl() {
     return this.orderForm?.get('requiredByDate');
-  }
-  get shippingAddressControl() {
-    return this.orderForm?.get('shippingAddress');
   }
   get glCodeControl() {
     return this.orderForm?.get('glCode');
@@ -73,17 +70,14 @@ export class OrderDetailsComponent implements OnInit {
   get internalNotesControl() {
     return this.orderForm?.get('internalNotes');
   }
-  get billingAddressControl() {
-    return this.orderForm?.get('billingAddress');
-  }
   get statusControl() {
     return this.orderForm?.get('status');
   }
 
-  isSubmitted = false;
+  isSendSubmitted = false;
   isSyncSubmitted = false;
   isSendToERPEnabled$: Observable<boolean>;
-  isDigitalOrdersEnabled$: Observable<boolean>;
+  areOrderDeliveryFormsValid: boolean;
   ordersToolbarItems: MEPToolbarItem[];
 
   constructor(
@@ -97,7 +91,6 @@ export class OrderDetailsComponent implements OnInit {
     private domSanitzer: DomSanitizer,
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
-    this.isDigitalOrdersEnabled$ = this.stateService.isDigitalOrdersEnabled$;
 
     this.matIconRegistry.addSvgIcon(
       'delivery-details',
@@ -111,8 +104,14 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   submit() {
-    this.isSubmitted = true;
+    this.isSendSubmitted = true;
     this.validate();
+
+    let isOrderDetailFormValid = this.contactEmailsControl.valid;
+
+    if(!isOrderDetailFormValid || !this.areOrderDeliveryFormsValid) {
+      this.changeTab(this.areOrderDeliveryFormsValid, isOrderDetailFormValid);
+    }
   }
 
   ngOnInit(): void {
@@ -123,6 +122,21 @@ export class OrderDetailsComponent implements OnInit {
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
 
+    this.ordersFacade.order$.pipe( 
+        filter((order) => !!order),
+        take(1)
+      ).subscribe((order) => {
+
+        this.stateService.getProject(order.projectId);
+
+        this.stateService.selectedProject$.pipe(
+            filter((selectedProject) => selectedProject != null),
+            take(2)
+          ).subscribe((selectedProject) => {
+          this.selectedProject = selectedProject as ProcurementProjectResponse;
+        })
+    });
+
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
         filter(([order, _]) => !!order),
@@ -131,12 +145,6 @@ export class OrderDetailsComponent implements OnInit {
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
         this.checkOrderRequiredByDate(this.order);
-
-        this.stateService.getProject(this.order.projectId);
-
-        this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-          this.selectedProject = selectedProject as ProcurementProjectResponse;
-        })
 
         this.isOrderReadonly =
           this.order.isDigital &&
@@ -150,8 +158,6 @@ export class OrderDetailsComponent implements OnInit {
             isEmailToSupplier: this.order.isEmailToSupplier,
             contactEmails: this.order.contactEmails,
             requiredByDate: this.order.requiredByDate,
-            shippingAddress: this.order.delivery?.address1, //this field will be deleted soon in this task: https://jira.trimble.tools/browse/CONHI-27554
-            billingAddress: this.order.billing?.address1, //this field will be deleted soon in this task: https://jira.trimble.tools/browse/CONHI-27554
             internalNotes: this.order.internalNotes,
             glCode: this.order.erpSync.glCode,
             vendorCode: this.order.erpSync.vendorCode,
@@ -171,10 +177,9 @@ export class OrderDetailsComponent implements OnInit {
     merge(changeOrder$, saveOrderSuccess$, sendOrderSuccess$)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(() => {
-        this.isSubmitted = false;
+        this.isSendSubmitted = false;
         this.orderForm.markAsPristine();
       });
-
   }
 
   submitSyncRequest() {
@@ -184,14 +189,13 @@ export class OrderDetailsComponent implements OnInit {
     this.validateERPFields();
     this.orderDeliveryDetailsComponent.submitSyncRequest();
 
-    let isOrderDeliveryFormValid = this.orderDeliveryDetailsComponent.orderDeliveryForm?.valid;
     let isOrderDetailFormValid = this.erpJobCodeControl.valid && this.glCodeControl.valid && this.vendorCodeControl.valid;
 
-    if(!isOrderDetailFormValid || !isOrderDeliveryFormValid) {
-      this.changeTab(isOrderDeliveryFormValid, isOrderDetailFormValid);
+    if(!isOrderDetailFormValid || !this.areOrderDeliveryFormsValid) {
+      this.changeTab(this.areOrderDeliveryFormsValid, isOrderDetailFormValid);
     }
 
-    this.syncOrderValidationChnaged.emit(isOrderDetailFormValid && isOrderDeliveryFormValid);
+    this.syncOrderValidationChnaged.emit(isOrderDetailFormValid && this.areOrderDeliveryFormsValid);
     this.enableERPValidation = false;
   }
 
@@ -199,21 +203,22 @@ export class OrderDetailsComponent implements OnInit {
     this.deleteOrder.emit();
   }
 
-  onOrderDeliveryDetailsChanged(updatedOrder: OrderResponse) {
+  onOrderDeliveryDetailsChanged(event: any) {
     if(this.sameAddressIsCheck) {
-      this.order.billing = this.order.delivery = updatedOrder.billing;
+      this.order.billing = this.order.delivery = event.updatedOrder.billing;
     } else {
       this.order = {
-        billing: updatedOrder.billing,
-        delivery: updatedOrder.delivery
+        billing: event.updatedOrder.billing,
+        delivery: event.updatedOrder.delivery
       } as OrderResponse;
     }
 
+    this.areOrderDeliveryFormsValid = event.areFormsValid;
     this.ordersFacade.orderDetailsChanged(this.order);
   }
 
   onStatusChanged(_: any) {
-    this.isSubmitted = false;
+    this.isSendSubmitted = false;
     this.isSyncSubmitted = false;
     this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
     this.syncOrderValidationChnaged.emit(false);
@@ -229,7 +234,8 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {
-    this.isSubmitted = false;
+    this.isEmailToSupplierEvent.emit(e.value);
+    this.isSendSubmitted = false;
     this.validate();
   }
 
@@ -238,7 +244,7 @@ export class OrderDetailsComponent implements OnInit {
     const isEmpty = value.length === 0;
 
     if (
-      this.isSubmitted &&
+      this.isSendSubmitted &&
       isEmpty &&
       this.isEmailToSupplierControl?.value &&
       !this.contactSelectComponent?.validateSelectedContacts()
@@ -301,8 +307,6 @@ export class OrderDetailsComponent implements OnInit {
       isEmailToSupplier: false,
       contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
       requiredByDate: [null, [this.requiredValidator.bind(this)]],
-      shippingAddress: [null, [this.requiredValidator.bind(this)]],
-      billingAddress: [null, [this.requiredValidator.bind(this)]],
       glCode: [null, [ERPFieldRequiredValidator]],
       vendorCode: [null, [ERPFieldRequiredValidator]],
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
@@ -318,9 +322,7 @@ export class OrderDetailsComponent implements OnInit {
         this.order.isEmailToSupplier = this.isEmailToSupplierControl.value;
         this.order.contactEmails = this.contactEmailsControl.value;
         this.order.requiredByDate = this.requiredByDateControl.value;
-        this.order.delivery.address1 = this.shippingAddressControl.value;
         this.order.internalNotes = this.internalNotesControl.value;
-        this.order.billing.address1 = this.billingAddressControl.value;
         this.order.erpSync.erpJobCode = this.erpJobCodeControl.value;
         this.order.erpSync.glCode = this.glCodeControl.value;
         this.order.erpSync.vendorCode = this.vendorCodeControl.value;
@@ -329,7 +331,7 @@ export class OrderDetailsComponent implements OnInit {
       });
 
     this.orderForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
-      this.validationChanged.emit({ isFormValid: this.orderForm.valid });
+      this.validationChanged.emit({ isValid: this.orderForm.valid && this.areOrderDeliveryFormsValid });
     });
   }
 
@@ -355,8 +357,6 @@ export class OrderDetailsComponent implements OnInit {
   private validate() {
     this.contactEmailsControl.updateValueAndValidity();
     this.requiredByDateControl.updateValueAndValidity();
-    this.shippingAddressControl.updateValueAndValidity();
-    this.billingAddressControl.updateValueAndValidity();
   }
 
   private isFormValidationEnabled() {

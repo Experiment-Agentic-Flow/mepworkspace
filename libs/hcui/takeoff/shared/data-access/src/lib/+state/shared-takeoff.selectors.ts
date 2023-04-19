@@ -23,14 +23,7 @@ export const getTakeoffLength = createSelector(
   (state: SharedTakeoffState) => state.activeTakeoff?.length
 );
 
-export const getIsTakeoffPanelOpen = createSelector(
-  getSharedTakeoffState,
-  (state: SharedTakeoffState) => state.isTakeoffPanelOpen
-);
-
 export const getIsTakeoffActive = createSelector(
   getSharedTakeoffState,
   (state: SharedTakeoffState) => !!state.activeTakeoff
 );
-
-export const getIsTakeoffLoaded = createSelector(getSharedTakeoffState, (state: SharedTakeoffState) => state.isLoaded);

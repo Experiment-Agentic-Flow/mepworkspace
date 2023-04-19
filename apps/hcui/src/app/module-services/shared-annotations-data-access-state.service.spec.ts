@@ -60,15 +60,4 @@ describe('SharedAnnotationsDataAccessStateService', () => {
 
     expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
   });
-
-  describe('enableDetachedWindows$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
-        sharedAnnotationsDataAccessStateService = TestBed.inject(SharedAnnotationsDataAccessStateService);
-        expect(sharedAnnotationsDataAccessStateService.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
 });

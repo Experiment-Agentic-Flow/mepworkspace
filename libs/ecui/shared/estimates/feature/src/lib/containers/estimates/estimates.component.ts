@@ -767,7 +767,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       if (project) {
         newEst.projectName = project.name;
       }
-      this.estimates.push(newEst);
+      this.estimates = [ newEst, ...this.estimates];
     }
 
     forkJoin([this.getAllHierarchyWbsTypes(), this.getAllWbsItems()]).subscribe(
@@ -789,7 +789,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
             this.duplicatingEstimate = undefined;
             // Sort rows to show new one
             this.columnHeadersLogic.sortRows();
-            this.resortedRows();
           }
         );
 
