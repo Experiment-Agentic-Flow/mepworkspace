@@ -374,7 +374,6 @@ export class CanvasManager {
 
     ActiveCanvas.canvasLock = options.canvasLock;
     ActiveCanvas.detached = options.detached;
-    ActiveCanvas.detachedWindowSelect = options.detachedWindowSelect;
     ActiveCanvas.canvas.stateful = false;
     ActiveRun.valid = options.runValid;
 
@@ -776,12 +775,8 @@ export class CanvasManager {
       }
 
       if (ActiveCanvas.detached) {
-        if (ActiveCanvas.detachedWindowSelect) {
-          this.disableAllTakeoffSelection();
-          this.disableSelectionByGroupType('linkedView');
-        } else {
-          Utilities.disableAll();
-        }
+        this.disableAllTakeoffSelection();
+        this.disableSelectionByGroupType('linkedView');
       } else if (!this.activeCanvasService.takeoffEditingEnabled) {
         this.disableAllTakeoffSelection();
       }
@@ -1029,10 +1024,6 @@ export class CanvasManager {
       Utilities.disableAll();
     } else {
       this.utilities.enableAll();
-    }
-
-    if (ActiveCanvas.detached && !ActiveCanvas.detachedWindowSelect) {
-      ActiveMode.mode.name = MODES.pan;
     }
 
     Utilities.resetCursorForActiveMode();

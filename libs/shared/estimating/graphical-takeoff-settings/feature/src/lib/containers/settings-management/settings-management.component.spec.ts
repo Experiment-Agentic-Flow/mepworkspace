@@ -68,9 +68,6 @@ describe('SettingsManagementComponent', () => {
     get enableSymbolPointsFeature$() {
       return of(true);
     },
-    get enableKeyboardShortcutsFeature$() {
-      return of(true);
-    },
     get userSettings$() {
       return of(settingsData);
     },
@@ -288,29 +285,6 @@ describe('SettingsManagementComponent', () => {
       ];
       component.setSelectedSettingLink();
       expect(component.isJobStyleLevelVisible).toBeTruthy();
-    });
-  });
-
-  describe('Keyboard Shortcuts feature', () => {
-    it('should not enable keyboardShortcuts features tab when enableKeyboardShortcutsFeature$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableKeyboardShortcutsFeature$').and.returnValue(of(false));
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.settingsToolbarSections = [];
-
-      expect(component.settingsToolbarSections.length).toEqual(0);
-    });
-
-    it('should enable keyboardShortcuts features tab when enableKeyboardShortcutsFeature$', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableKeyboardShortcutsFeature$').and.returnValue(of(true));
-
-      fixture.detectChanges();
-      const performanceElement = fixture.debugElement.query(By.css('#keyboardShortcuts-settings'));
-
-      expect(performanceElement).toBeDefined();
     });
   });
 

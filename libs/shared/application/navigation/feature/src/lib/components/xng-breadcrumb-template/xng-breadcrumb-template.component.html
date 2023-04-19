@@ -1,18 +1,11 @@
-<ng-container *transloco="let t; read: 'breadcrumb'">
+<ng-container>
   <div *ngIf="breadCrumbs?.length > 0">
     <span *ngFor="let breadCrumb of breadCrumbs; let firstBreadCrumb = first; let lastBreadCrumb = last">
-      <ng-container *ngIf="
-          breadCrumb.routeTranslationKey != null ? t(breadCrumb.routeTranslationKey) : breadCrumb.name;
-          let breadcrumbText
-        ">
-        <span>
-          <a [class]="firstBreadCrumb && firstBreadCrumb !== lastBreadCrumb ? ' breadcrumb first-breadcrumb' : lastBreadCrumb ? 'breadcrumb last-breadcrumb' : 'breadcrumb'"
-            (click)="breadcrumbNavigateTo(breadCrumb.path, breadCrumb.parentUrl)">
-            {{ breadcrumbText }}
-          </a>
-          <span *ngIf="!lastBreadCrumb" class="separator">></span>
-        </span>
-      </ng-container>
+      <a [class]="firstBreadCrumb && firstBreadCrumb !== lastBreadCrumb ? ' breadcrumb first-breadcrumb' : lastBreadCrumb ? 'breadcrumb last-breadcrumb' : 'breadcrumb'"
+        (click)="breadcrumbNavigateTo(breadCrumb.path, breadCrumb.parentUrl)">
+        {{ breadCrumb.name }}
+      </a>
+      <span *ngIf="!lastBreadCrumb" class="separator">></span>
     </span>
   </div>
 </ng-container>

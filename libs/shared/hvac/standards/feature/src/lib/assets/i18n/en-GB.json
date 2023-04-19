@@ -7,6 +7,10 @@
     "title": "Project HVAC Standards",
     "text": "Each project has its own HVAC standards. You select which company HVAC standards you wish to use per project. You can edit these standards for the project while not editing the company."
   },
+  "navigation": {
+    "landing": "Company HVAC Settings",
+    "materials": "Materials"
+  },
   "standards": {
     "title": "Standards",
     "link": "Manage Standards",
@@ -15,6 +19,7 @@
     "loadStandardsError": "Failed to load standards.",
     "loadStandardError": "Failed to load standard.",
     "editStandardError": "Failed to edit standard.",
+    "deleteStandardError": "Failed to delete standard.",
     "editStandardTooltip": "Edit Standard",
     "editStandardDialog": {
       "editStandard": "Edit Standard",
@@ -61,5 +66,9 @@
   "shops": {
     "createShopError": "Failed to create shop.",
     "getShopsError": "Failed to retrieve list of shops."
+  },
+  "projects": {
+    "title": "Project Standards",
+    "link": "Manage Project Standards"
   }
 }

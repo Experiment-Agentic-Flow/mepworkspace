@@ -152,7 +152,11 @@ export enum DrawingsActionTypes {
 
   DownloadDrawingOverlay = '[Drawings] Download Drawing Overlay',
   DownloadDrawingOverlaySuccess = '[Drawings] Download Drawing Overlay Success',
-  DownloadDrawingOverlayError = '[Drawings] Download Drawing Overlay Error'
+  DownloadDrawingOverlayError = '[Drawings] Download Drawing Overlay Error',
+
+  DownloadMultipleDrawingOverlays = '[Drawings] Download Multiple Drawing Overlays',
+  DownloadMultipleDrawingOverlaysSuccess = '[Drawings] Download Multiple Drawing Overlays Success',
+  DownloadMultipleDrawingOverlaysError = '[Drawings] Download Multiple Drawing Overlays Error'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -696,6 +700,20 @@ export class DownloadDrawingOverlayError implements Action {
   constructor(public error) {}
 }
 
+export class DownloadMultipleDrawingOverlays implements Action {
+  readonly type = DrawingsActionTypes.DownloadMultipleDrawingOverlays;
+  constructor(public drawingOverlays: DrawingOverlay[]) {}
+}
+
+export class DownloadMultipleDrawingOverlaysSuccess implements Action {
+  readonly type = DrawingsActionTypes.DownloadMultipleDrawingOverlaysSuccess;
+}
+
+export class DownloadMultipleDrawingOverlaysError implements Action {
+  readonly type = DrawingsActionTypes.DownloadMultipleDrawingOverlaysError;
+  constructor(public error) {}
+}
+
 export type DrawingsAction =
   | EffectsInit
   | LoadDrawings
@@ -806,6 +824,9 @@ export type DrawingsAction =
   | DownloadDrawingOverlay
   | DownloadDrawingOverlaySuccess
   | DownloadDrawingOverlayError
+  | DownloadMultipleDrawingOverlays
+  | DownloadMultipleDrawingOverlaysSuccess
+  | DownloadMultipleDrawingOverlaysError
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -892,4 +913,8 @@ export const fromDrawingsActions = {
   DownloadDrawingOverlay,
   DownloadDrawingOverlaySuccess,
   DownloadDrawingOverlayError,
+
+  DownloadMultipleDrawingOverlays,
+  DownloadMultipleDrawingOverlaysSuccess,
+  DownloadMultipleDrawingOverlaysError,
 };
