@@ -1,12 +1,12 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { MenuDefinition } from './menu-definition';
 import { MenuJobsConfig } from './menu-jobs-config';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { EMPTY, of } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('MenuJobsConfig', () => {
   let mepAuthenticateFacade;
@@ -19,6 +19,10 @@ describe('MenuJobsConfig', () => {
 
     jobs() {
       return <Menu>{ id: 'menuJobs', link: '/jobs' };
+    },
+
+    attachments() {
+      return <Menu>{ id: 'menuAttachments', link: '/attachments' };
     },
 
     drawings() {
@@ -75,6 +79,27 @@ describe('MenuJobsConfig', () => {
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].id).toEqual('menuJobs');
+    expect(emissions[0].menuTop[3].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[4].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[5].id).toEqual('menuGraphicalTakeoff');
+  });
+
+  it('should include Jobs, Document Manager, Drawings and GraphicalTakeoff when is standalone browser app (has id token) and organize drawings are enabled', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.hasIdToken$ = of(true);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of({ TruEst_LC_OrganizeDrawings: true } as FeatureToggleData);
+    const subject = TestBed.inject(MenuJobsConfig);
+
+    const emissions = [];
+    const menuOptions = subject.getMenuItems();
+    menuOptions.subscribe((opt: MenuOptions) => {
+      emissions.push(opt);
+    });
+
+    expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
+    expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[2].id).toEqual('menuAttachments');
     expect(emissions[0].menuTop[3].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[4].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[5].id).toEqual('menuGraphicalTakeoff');

@@ -6,7 +6,11 @@ import { AttachmentsConfig } from './config/attachments.config';
 import { AttachmentsComponent } from './containers/attachments/attachments.component';
 
 export const attachmentsFeatureRoutes: Route[] = [
-  { path: '', component: AttachmentsComponent, canActivate: [MepAuthenticateGuard] },
+  {
+    path: '',
+    component: AttachmentsComponent,
+    canActivate: [MepAuthenticateGuard],
+  },
 ];
 
 @NgModule({
