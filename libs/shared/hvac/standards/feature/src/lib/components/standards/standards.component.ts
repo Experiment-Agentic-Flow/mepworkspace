@@ -46,7 +46,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService
   ) {
-      this.dialogParametersManager = new DialogParametersManager(hvacStandardsFacade, translocoService, this.isDialogVisible$);
+      this.dialogParametersManager = new DialogParametersManager(hvacStandardsFacade, translocoService, this.isDialogVisible$); // TODO - maybe use DI for simpler UTs
    }
 
   ngOnInit(): void {
@@ -147,7 +147,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     this.isDialogVisible$.next(true);
     this.dialog.instance.show();
   }
-  
+
   private getEditItemTooltip(): string {
     return this.translocoService.translate('hvacStandards.standards.editStandardTooltip');
   }
