@@ -104,6 +104,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   submit() {
+    this.isSyncSubmitted = false;
     this.isSendSubmitted = true;
     this.validate();
 
@@ -175,6 +176,7 @@ export class OrderDetailsComponent implements OnInit {
 
   submitSyncRequest() {
     this.enableERPValidation = true;
+    this.isSendSubmitted = false;
     this.isSyncSubmitted = true;
 
     this.validateERPFields();
@@ -226,7 +228,6 @@ export class OrderDetailsComponent implements OnInit {
 
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {
     this.isEmailToSupplierEvent.emit(e.value);
-    this.isSendSubmitted = false;
     this.validate();
   }
 
