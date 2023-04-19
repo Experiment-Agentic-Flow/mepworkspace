@@ -1,20 +1,22 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Metal, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
+  defaultAddToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { of, Subject, Observable, BehaviorSubject } from 'rxjs';
-import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { of, Subject, BehaviorSubject } from 'rxjs';
+import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
+import { DialogParametersManager } from './dialog-parameters.manager';
 
 @Component({
   selector: 'mep-hvac-standards',
@@ -28,19 +30,24 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject();
   standardsDataSource: Standard[];
+  metalsDataSource: Metal[];
   dialogParameters = undefined;
   toolbarItems = [];
   isSpinnerVisible = false;
-  selectedStandardItem = undefined;
+  selectedStandardItem : Standard = undefined;
   treeView: dxTreeView;
   expandedStandards = [];
   isEditDisabled$ = new BehaviorSubject(true);
+  isDialogVisible$ = new BehaviorSubject(false);
+  dialogParametersManager : DialogParametersManager;
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService
-    ) {}
+  ) {
+      this.dialogParametersManager = new DialogParametersManager(hvacStandardsFacade, translocoService, this.isDialogVisible$);
+   }
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
@@ -101,7 +108,16 @@ export class StandardsComponent implements OnInit, OnDestroy {
         tooltipText: this.getEditItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
-          this.openEditDialog();
+          this.openEditStandardDialog();
+        },
+      }),
+      createToolbarItem({
+        ...defaultAddToolbarItem,
+        tooltipText: this.getAddItemTooltip(),
+        location: 'after',
+        itemClicked: (action: MEPToolbarItem) => {
+          console.log('StandardsComponent', 'add item clicked'); //TODO logging
+          this.openAddStandardDialog();
         },
       }),
     ] as MEPToolbarItem[];
@@ -120,60 +136,24 @@ export class StandardsComponent implements OnInit, OnDestroy {
     });
   }
 
-  openEditDialog(): void {
-    this.dialogParameters = {
-      action: 'edit',
-      input: this.selectedStandardItem.name,
-      title: this.translocoService.translate('hvacStandards.standards.editStandardDialog.editStandard'),
-      label: this.translocoService.translate('hvacStandards.standards.editStandardDialog.standardName'),
-      cancel: this.translocoService.translate('cancelButton'),
-      submit: this.translocoService.translate('saveButton'),
-      submitButtonIsEnabled: this.isSubmitButtonEnabled,
-      primaryCallback: this.dialogCallback.bind(this),
-      secondaryCallback: this.dialogHide.bind(this),
-      maxLength: 128,
-      list$: this.getStandardsForUniqueNameCheck(),
-      duplicateNameErrorMessage: this.translocoService.translate(
-        'hvacStandards.standards.editStandardDialog.duplicateNameMessage'
-      ),
-    };
+  openEditStandardDialog(): void {
+    this.dialogParameters = this.dialogParametersManager.createEditStandardDialog(this.selectedStandardItem);
+    this.isDialogVisible$.next(true); // TODO - maybe move this inside the method? concurrency issues?
     this.dialog.instance.show();
   }
 
-  isSubmitButtonEnabled(input: string): boolean {
-    if (!input) {
-      return false;
-    }
-    return input.trim().length > 0;
+  openAddStandardDialog(): void {
+    this.dialogParameters = this.dialogParametersManager.createAddStandardDialog();
+    this.isDialogVisible$.next(true);
+    this.dialog.instance.show();
   }
-
-  dialogCallback(standardName: string): void {
-    this.editStandard(standardName.trim());
-    this.dialogHide();
-  }
-
-  dialogHide(): void {
-    this.dialog.instance.hide();
-  }
-
-  onDialogHidden(): void {
-    this.dialogParameters.input = null;
-  }
-
-  getStandardsForUniqueNameCheck(): Observable<Standard[]> {
-    return this.hvacStandardsFacade.standards$.pipe(
-      map((standards) => standards.filter((standard) => standard.standardId !== this.selectedStandardItem.standardId))
-    );
-  }
-
-  editStandard(standardName: string): void {
-    const standard = this.standardsDataSource.find(s => s.standardId == this.selectedStandardItem.standardId);
-    const standardReplaceRequest = { name: standardName, metalId: standard.metalId, metalName: standard.metalName, pressureClasses: standard.pressureClasses } as UpdateStandardRequest;
-    this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, standardReplaceRequest);
-  }
-
-  getEditItemTooltip(): string {
+  
+  private getEditItemTooltip(): string {
     return this.translocoService.translate('hvacStandards.standards.editStandardTooltip');
+  }
+
+  private getAddItemTooltip(): string {
+    return this.translocoService.translate('hvacStandards.standards.addStandardTooltip');
   }
 
   // officially recommended solution to disallow deselect:
@@ -206,5 +186,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
     this.unsubscribe$.next();
+    this.dialogParametersManager.unsubscribe$.next();
   }
 }

@@ -4,7 +4,7 @@
 ::ng-deep .dx-edit-dialog .dx-popup-normal {
   padding: 0;
   width: 308px;
-  max-width: 308px;
+  //max-width: 308px;
 
   & .dx-popup-content {
     padding: 16px;
@@ -83,7 +83,7 @@
   }
 
   #dialogInput {
-    max-width: 275px;
+    //max-width: 275px;
 
     &.input-container.error {
       border-bottom-color: $col_red;

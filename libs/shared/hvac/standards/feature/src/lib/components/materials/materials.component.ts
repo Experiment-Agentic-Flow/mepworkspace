@@ -125,15 +125,15 @@ export class MaterialsComponent implements OnInit, OnDestroy {
     this.dialog.instance.show();
   }
 
-  isSubmitButtonEnabled(input: string): boolean {
-    if (!input) {
+  isSubmitButtonEnabled(data: any): boolean {
+    if (!data.input) {
       return false;
     }
-    return input.trim().length > 0;
+    return data.input.trim().length > 0;
   }
 
-  dialogCallback(metalName: string): void {
-    this.editMetal(metalName.trim());
+  dialogCallback(data: any): void {
+    this.editMetal(data.input.trim());
     this.dialogHide();
   }
 

@@ -21,10 +21,13 @@
     "editStandardError": "Failed to edit standard.",
     "deleteStandardError": "Failed to delete standard.",
     "editStandardTooltip": "Edit Standard",
+    "addStandardTooltip": "Add Standard",
     "editStandardDialog": {
       "editStandard": "Edit Standard",
       "standardName": "Standard Name",
-      "duplicateNameMessage": "Standard name must be unique"
+      "duplicateNameMessage": "Standard name must be unique",
+      "createStandard": "Create Standard",
+      "material": "Material"
     },
     "properties": {
       "generalProperties": "General Properties",

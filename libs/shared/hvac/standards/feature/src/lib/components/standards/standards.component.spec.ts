@@ -1,4 +1,4 @@
-import { Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -29,6 +29,7 @@ describe('StandardsComponent', () => {
     hvacFacade.selectedShopId$ = new Observable<string>();
     hvacFacade.selectedStandardId$ = new Observable<string>();
     hvacFacade.standards$ = new Observable<Standard[]>();
+    hvacFacade.metals$ = new Observable<Metal[]>();
 
     TestBed.configureTestingModule({
       providers: [
@@ -113,7 +114,7 @@ describe('StandardsComponent', () => {
       const testValue = [{ standardId: testId, name: testName }, { standardId: 'testId2', name: 'testName2' }] as Standard[];
       hvacFacade.selectedStandardId$ = of(testId);
       hvacFacade.standards$ = of(testValue);
-      component.selectedStandardItem = { standardId: testId, name: 'oldName' };
+      component.selectedStandardItem = { standardId: testId, name: 'oldName' } as Standard;
 
       component.ngOnInit();
       tick();
@@ -129,7 +130,7 @@ describe('StandardsComponent', () => {
       const testValue = [{ standardId: testId, name: testName }, { standardId: 'testId2', name: 'testName2' }] as Standard[];
       hvacFacade.selectedStandardId$ = of(testId);
       hvacFacade.standards$ = of(testValue);
-      component.selectedStandardItem = { standardId: testId, name: 'oldName' };
+      component.selectedStandardItem = { standardId: testId, name: 'oldName' } as Standard;
       component.expandedStandards = [testId];
 
       component.ngOnInit();
@@ -142,13 +143,13 @@ describe('StandardsComponent', () => {
 
   describe('setToolbarItems', () => {
     describe('edit', () => {
-      it('should call openEditDialog on item clicked', () => {
-        const openDialogSpy = spyOn(component, 'openEditDialog');
+      it('should call openEditStandardDialog on item clicked', () => {
+        const openDialogSpy = spyOn(component, 'openEditStandardDialog');
         component.setToolbarItems();
         fixture.detectChanges();
 
         component.toolbarItems.find((t) => t.template === 'editAction').itemClicked();
-        expect(component.toolbarItems.length).toBe(3);
+        expect(component.toolbarItems.length).toBe(4);
         expect(openDialogSpy).toHaveBeenCalled();
       });
     });
@@ -158,10 +159,22 @@ describe('StandardsComponent', () => {
         const deleteSpy = spyOn(component, 'deleteStandard');
         component.setToolbarItems();
         fixture.detectChanges();
-        component.selectedStandardItem = {standardId: 'standardId'};
+        component.selectedStandardItem = {standardId: 'standardId'} as Standard;
 
         component.toolbarItems.find((t) => t.template === 'deleteAction').itemClicked();
-        expect(component.toolbarItems.length).toBe(3);
+        expect(component.toolbarItems.length).toBe(4);
+        expect(deleteSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('add', () => {
+      it('should call openAddStandardDialog on item clicked', () => {
+        const deleteSpy = spyOn(component, 'openAddStandardDialog');
+        component.setToolbarItems();
+        fixture.detectChanges();
+
+        component.toolbarItems.find((t) => t.template === 'addAction').itemClicked();
+        expect(component.toolbarItems.length).toBe(4);
         expect(deleteSpy).toHaveBeenCalled();
       });
     });
@@ -172,11 +185,11 @@ describe('StandardsComponent', () => {
       component.dialog = { instance: { show() { }, hide() { } } } as any;
     });
 
-    describe('openEditDialog', () => {
+    describe('openEditStandardDialog', () => {
       it('should set the expected dialog parameters and show the dialog', () => {
         const showSpy = spyOn(component.dialog.instance, 'show');
         const selectedStandardItemName = 'selectedStandardItemName';
-        component.selectedStandardItem = { name: selectedStandardItemName };
+        component.selectedStandardItem = { name: selectedStandardItemName } as Standard;
 
         const expectedParameters = {
           action: 'edit',
@@ -189,7 +202,7 @@ describe('StandardsComponent', () => {
           duplicateNameErrorMessage: 'en.hvacStandards.standards.editStandardDialog.duplicateNameMessage',
         };
 
-        component.openEditDialog();
+        component.openEditStandardDialog();
 
         expect(component.dialogParameters.action).toBe(expectedParameters.action);
         expect(component.dialogParameters.input).toBe(expectedParameters.input);
@@ -200,89 +213,6 @@ describe('StandardsComponent', () => {
         expect(component.dialogParameters.maxLength).toBe(expectedParameters.maxLength);
         expect(component.dialogParameters.duplicateNameErrorMessage).toBe(expectedParameters.duplicateNameErrorMessage);
         expect(showSpy).toHaveBeenCalledTimes(1);
-      });
-    });
-
-    describe('isSubmitButtonEnabled', () => {
-      [
-        { input: 'string', result: true },
-        { input: '  string  ', result: true },
-        { input: '    ', result: false },
-        { input: '', result: false },
-      ].forEach((testCase) => {
-        it(`should be called with "${testCase.input}" and return ${testCase.result}`, () => {
-          expect(component.isSubmitButtonEnabled(testCase.input)).toEqual(testCase.result);
-        });
-      });
-    });
-
-    describe('dialogCallback', () => {
-      it('should call editStandard with the input string and call dialogHide', () => {
-        const editSpy = spyOn(component, 'editStandard');
-        const hideSpy = spyOn(component, 'dialogHide');
-        const standardName = 'standardName';
-
-        component.dialogCallback(standardName);
-
-        expect(editSpy).toHaveBeenCalledWith(standardName);
-        expect(hideSpy).toHaveBeenCalledTimes(1);
-      });
-    });
-
-    describe('dialogHide', () => {
-      it('should hide the dialog', () => {
-        const hideSpy = spyOn(component.dialog.instance, 'hide');
-
-        component.dialogHide();
-
-        expect(hideSpy).toHaveBeenCalledTimes(1);
-      });
-    });
-
-    describe('onDialogHidden', () => {
-      it('should reset the dialog input parameter', () => {
-        component.dialogParameters = { input: 'testInput' };
-
-        component.onDialogHidden();
-
-        expect(component.dialogParameters.input).toBeNull();
-      });
-    });
-
-    describe('getStandardsForUniqueNameCheck', () => {
-      it('should return the standards from the facade and filter out the selected standard', () => {
-        const standards = [
-          { standardId: 'Standard 1', name: 'Standard 1' },
-          { standardId: 'Standard 2', name: 'Standard 2' },
-          { standardId: 'Standard 3', name: 'Standard 3' },
-        ] as Standard[];
-        component.selectedStandardItem = { standardId: 'Standard 2' };
-
-        hvacFacade.standards$ = of(standards);
-
-        component.getStandardsForUniqueNameCheck().subscribe((filteredStandards) => {
-          expect(filteredStandards.length).toEqual(2);
-          expect(filteredStandards.find((m) => m.standardId == 'Standard 1')).toBeTruthy();
-          expect(filteredStandards.find((m) => m.standardId == 'Standard 2')).toBeFalsy();
-          expect(filteredStandards.find((m) => m.standardId == 'Standard 3')).toBeTruthy();
-        });
-      });
-    });
-
-    describe('editStandard', () => {
-      it('should call editStandard on the facade with the standardId and a standardReplaceRequest', () => {
-        const standardId = 'standardId';
-        const standardName = 'standardName';
-        const metalId = 'metalId';
-        const metalName = 'metalName';
-        const pressureClasses = [{name: 'pressureClass'}];
-        const request = { name: standardName, metalId: metalId, metalName: metalName, pressureClasses: pressureClasses };
-        component.selectedStandardItem = { standardId: standardId };
-        component.standardsDataSource = [{standardId, name: standardName, metalId, metalName, pressureClasses: pressureClasses}];
-
-        component.editStandard(standardName);
-
-        expect(hvacFacade.editStandard).toHaveBeenCalledWith(standardId, request);
       });
     });
 
@@ -324,14 +254,14 @@ describe('StandardsComponent', () => {
       it('should not set selectedStandardItem when the selectedStandardItem.standardId and event.standardId have the same value', fakeAsync(() => {
         let event = { itemData: { standardId: 'standardId' }, component: componentStub };
 
-        let standard = { standardId: 'standardId' };
+        let standard = { standardId: 'standardId' } as Standard;
         component.selectedStandardItem = standard;
 
         component.onItemClick(event);
         tick();
 
         // Expecting to keep the previous standard id
-        expect(component.selectedStandardItem).not.toBe(event.itemData);
+        expect(component.selectedStandardItem).not.toBe(event.itemData as Standard);
         expect(component.selectedStandardItem).toBe(standard);
       }));
 
@@ -341,18 +271,18 @@ describe('StandardsComponent', () => {
         component.onItemClick(event);
         tick();
 
-        expect(component.selectedStandardItem).toBe(event.itemData);
+        expect(component.selectedStandardItem).toBe(event.itemData as Standard);
       }));
 
       it('should set selectedStandardItem when selectedStandardItem.standardId has a different value than event.standardId', fakeAsync(() => {
         let event = { itemData: { standardId: 'newStandardId' }, component: componentStub };
 
-        component.selectedStandardItem = { standardId: 'standardId' };
+        component.selectedStandardItem = { standardId: 'standardId' } as Standard;
 
         component.onItemClick(event);
         tick();
 
-        expect(component.selectedStandardItem).toBe(event.itemData);
+        expect(component.selectedStandardItem).toBe(event.itemData as Standard);
       }));
 
       it('should call setSelectedStandard on the facade with the selected standardId', fakeAsync(() => {
@@ -421,7 +351,7 @@ describe('StandardsComponent', () => {
     const standardId = 'standardId';
     let dialogService;
     beforeEach(() => {
-      component.selectedStandardItem = { standardId: standardId };
+      component.selectedStandardItem = { standardId: standardId } as Standard;
       component.standardsDataSource = [{standardId: standardId}, {standardId: 'testId'}] as Standard[];
       dialogService = TestBed.inject(MepDialogService);
     });
