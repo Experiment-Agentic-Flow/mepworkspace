@@ -5,12 +5,12 @@ export class PriceRequestDetails {
   qty!: number;
   reqUpc!: number;
   reqManufacturer!: string;
-  parentreqManufacturer!: string;
+  parentRequestManufacturer!: string;
   reqManufacturerCatalogCode!: string;
   alt!: number;
   resUpc!: number;
   resManufacturer!: string;
-  parentresManufacturer!: string;
+  parentResponseManufacturer!: string;
   resManufacturerCatalogCode!: string;
   description!: string;
   price!: string;

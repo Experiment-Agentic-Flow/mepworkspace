@@ -759,7 +759,26 @@ describe('DiscoverySearchAdapter', () => {
         subject.loadFilterSubCategories(ProductClassification.manufacturerName, null, []).subscribe();
 
         // Assert
-        expect(classificationSpy).toHaveBeenCalledWith(ProductClassification.manufacturerName, jasmine.anything());
+        expect(classificationSpy).toHaveBeenCalledWith(
+          ProductClassification.manufacturerName,
+          jasmine.anything(),
+          jasmine.anything()
+        );
+      });
+
+      it('should load classification values with a default page size of 1000', () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        const classificationSpy = spyOn(searchService, 'componentClassifications').and.returnValue(
+          of({ classifications: { items: [] } } as any)
+        );
+
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+
+        // Act
+        subject.loadFilterSubCategories(ProductClassification.manufacturerName, null, []).subscribe();
+
+        // Assert
+        expect(classificationSpy).toHaveBeenCalledWith(jasmine.anything(), 1000, jasmine.anything());
       });
 
       [
@@ -788,7 +807,7 @@ describe('DiscoverySearchAdapter', () => {
           subject.loadFilterSubCategories(testCase.classification, ['value'], []).subscribe();
 
           // Assert
-          expect(classificationSpy).toHaveBeenCalledWith(testCase.expectedClassfication, jasmine.anything());
+          expect(classificationSpy).toHaveBeenCalledWith(testCase.expectedClassfication, jasmine.anything(), jasmine.anything());
         });
       });
 
@@ -808,7 +827,7 @@ describe('DiscoverySearchAdapter', () => {
         subject.loadFilterSubCategories(ProductClassification.productClass, ['Clips'], previouslySelected).subscribe();
 
         // Assert
-        expect(classificationSpy).toHaveBeenCalledWith(jasmine.anything(), {
+        expect(classificationSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), {
           filters: [
             { property: ProductClassification.manufacturerName, values: ['ABB'] },
             { property: ProductClassification.componentGroup, values: ['Hangers'] },
