@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { PropertyValueMappingAccordion } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
@@ -12,7 +13,7 @@ import priceValueMappingMock from '../../assets/json/priceValueMappingMock.json'
   templateUrl: './price-value-mapping.component.html',
   styleUrls: ['./price-value-mapping.component.scss']
 })
-export class PriceValueMappingComponent implements OnInit {
+export class PriceValueMappingComponent implements OnInit, CanComponentDeactivate {
 
   readonly translationBaseSelector = 'jobManagement';
   public filterOptions = ['Show All', 'Mapped', 'Not Mapped'];
