@@ -18,7 +18,7 @@ namespace hcui_e2e.Pages.Estimates
     private By _byDeleteEstimate = By.Id("deleteEstimate");
     private By _byEditButton = By.Id("editButton");
     private By _byEstimatesMenu = By.Id("menuEstimates");
-    private By _byEstimateName = By.CssSelector("[data-test-field=\"name\"]");
+    private By _byEstimateName = By.CssSelector("[data-test-field='name']");
     private By _byFilterEstimatesTextbox = By.CssSelector(".dx-texteditor-input");
     private By _byNoEstimatesTextDisplayed = By.Id("noItemsMessage");
     private By _byPopUp = By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title");
@@ -37,8 +37,18 @@ namespace hcui_e2e.Pages.Estimates
     public void ClickDeleteEstimateButton() => ActionsHelper.Click(_byDeleteEstimate);
 
     public void ClickEditEstimateButton() => ActionsHelper.Click(_byEditButton);
-
-    public void ClickEstimatesLink() => ActionsHelper.Click(_byEstimatesMenu);
+        
+    public void ClickEstimatesLink()
+    {
+      try
+      {
+        ActionsHelper.Click(_byEstimatesMenu);
+      }
+      catch (System.Exception)
+      {
+        ActionsHelper.Click(_byEstimatesMenu);
+      }      
+    }
 
     public void ClickFirstEstimateDisplayed(string estimateName) => ActionsHelper.Click(_byEstimateName, index: 0);
 

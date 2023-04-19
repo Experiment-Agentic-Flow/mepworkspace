@@ -1,0 +1,268 @@
+{
+  "dateTimeFormat": "MM/dd/yyyy, HH:mm",
+  "save": "Save",
+  "cancel": "Cancel",
+  "close": "Close",
+  "name": "Name",
+  "edit": "Edit",
+  "remove": "Remove",
+  "start": "Start",
+  "continue": "Continue",
+  "statusLabel": "Status",
+  "ok": "Ok",
+  "clear": "Clear",
+  "cancelButton": "Cancel",
+  "deleteButton": "Delete",
+  "permanentlyDeleteItem": "Permanently Delete Item?",
+  "yesDelete": "Yes, Delete",
+  "currentUser": {
+    "signOut": "Sign Out"
+  },
+  "customer": {
+    "customerSelected": "Customer Selected",
+    "changeSelectedCustomer": "Change Selected Customer",
+    "customerRequired": "Customer is required",
+    "chooseYourCompany": "Choose Your Company",
+    "company": "Company",
+    "continue": "Continue"
+  },
+  "error": {
+    "errorPageTitle": "Oops! Something went wrong.",
+    "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!",
+    "errorPageButtonText": "Log Out"
+  },
+  "menu": {
+    "takeoff": "Takeoff"
+  },
+  "drawings": {
+    "convertDrawing": "Failed to process drawing",
+    "editDrawingName": "Failed to update the drawing name to ",
+    "physicalDrawing": "Physical Drawing",
+    "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
+    "drawingExportError": "The drawing could not be downloaded. Please try again.",
+    "drawingExportSuccess": "The drawing has been successfully downloaded.",
+    "saveDrawingOverlaySuccess": "Overlay was successfully saved",
+    "saveDrawingOverlayError": "Overlay was not saved",
+    "deleteDrawingOverlaySuccess": "Overlay was successfully deleted",
+    "deleteDrawingOverlayError": "Overlay was not deleted"
+  },
+  "ticksheet": {
+    "noDrawing": "No drawing"
+  },
+  "status": {
+    "draft": "Draft",
+    "lost": "Lost",
+    "pending": "Pending",
+    "won": "Won"
+  },
+  "graphicalTakeoff": {
+    "drawingScale": {
+      "noScaleSet": "No Scale Set",
+      "isometricScaleName": "Not To Scale",
+      "meters": "Meter",
+      "feet": "Feet"
+    },
+    "annotationMergeToast": {
+      "toastContent": "Select annotation to merge",
+      "cancelButton": "Cancel"
+    },
+    "annotationSplitToast": {
+      "toastContent": "Select section to keep linked to estimating",
+      "cancelButton": "Cancel"
+    },
+    "split": {
+      "success": "Annotation was successfully split",
+      "failure": "Annotation was not successfully split"
+    }
+  },
+  "estimateTakeoff": {
+    "deleteItem": {
+      "successDeleteGeneric": "Successfully deleted",
+      "failureDelete": "Failed to delete from Estimate"
+    }
+  },
+  "takeoff": {
+    "footer": {
+      "rectangle": "Rectangle",
+      "circle": "Circle",
+      "note": "Note",
+      "pan": "Pan",
+      "select": "Select",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "actualSize": "Actual Size",
+      "fitToWindow": "Fit to Window",
+      "polygon": "Polygon",
+      "area": "Area",
+      "dimension": "Dimension",
+      "arrow": "Arrow",
+      "rectangleWorkspace": "Rectangular Workspace",
+      "polygonWorkspace": "Polygon Workspace",
+      "highlighter": "Highlighter",
+      "freeHandHighlighter": "Freehand Highlighter",
+      "linkedView": "Linked View",
+      "count": "Count",
+      "length": "Length",
+      "autoCount": "Auto Count",
+      "activatePolarMode": "Activate Polar Mode",
+      "deactivatePolarMode": "Deactivate Polar Mode",
+      "searchResults": "Search Results",
+      "activateCrosshair": "Show Crosshairs",
+      "deactivateCrosshair": "Hide Crosshairs",
+      "hideAnnotations": "Hide Annotations",
+      "showAnnotations": "Show Annotations",
+      "keyboardShortcuts": "Keyboard Shortcuts:",
+      "showOrHideHelpMenu": "Show / hide this help menu",
+      "autoCountSearch": "New Auto Count Search",
+      "disconnect": "Disconnected Length Measurement",
+      "uncount": "Uncounted Points",
+      "undo": "Undo",
+      "copy": "Copy",
+      "paste": "Paste",
+      "addToRun": "Add to Run",
+      "previousDrawing": "Previous Drawing",
+      "nextDrawing": "Next Drawing",
+      "previouslySelectedDrawing": "Previously Viewed Drawing",
+      "nextSelectedDrawing": "Subsequently Viewed Drawing",
+      "setActiveStyle": "Set Active Style",
+      "setActiveLayer": "Set Active Layer"
+    },
+    "drawingScale": {
+      "noScale": "No Scale",
+      "noScaleSet": "No Scale Set",
+      "calibrateDrawing": "Calibrate Drawing"
+    }
+  },
+  "canvas": {
+    "endRun": "End Run",
+    "cancelRun": "Cancel Run",
+    "perimeter": "Perimeter",
+    "area": "Area",
+    "rectangleWorkspaceLabel": "Workspace",
+    "polygonWorkspaceLabel": "Polygon Workspace",
+    "calibratedScaleName": "Calibrated",
+    "stickyNoteText": "Enter your note",
+    "drawingCompare": "Drawing Compare",
+    "renameDrawing": "Rename Drawing",
+    "measurementSummary": "Measurement Summary",
+    "downloadActiveDrawing": "Download Active Drawing",
+    "selection": {
+      "onlyPoints": "Only points can be selected",
+      "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
+    },
+    "copy-paste": {
+      "rulesWarningMessages": {
+        "selectMinimumTwoPoints": "You should select minimum 2 points.",
+        "notSelectMultiPagePoints": "You should not include in selection the multi-page run points.",
+        "copyNotSupportedForSelectedAnnotations": "Copy is not supported for the selected annotation(s).",
+        "cannotPasteOnDrawingWithInvalidScale": "Cannot paste on a drawing with an invalid scale.",
+        "cannotPasteOnDrawingWithIsometricScale": "Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
+        "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing."
+      }
+    },
+    "legend": {
+      "show": "Activate Drawing Legend",
+      "hide": "Deactivate Drawing Legend",
+      "header": {
+        "style": "Style",
+        "quantity": "Quantity",
+        "description": "Description",
+        "type": "Type",
+        "estimator": "Estimator"
+      },
+      "itemCount": "Count",
+      "itemLength": "Length"
+    }
+  },
+  "leftNavigation": {
+    "jobs": "Jobs",
+    "drawings": "Drawings",
+    "takeoff": "Takeoff",
+    "settings": "Settings",
+    "projects": "Projects"
+  },
+  "settingsMenu": {
+    "termsOfService": "Terms of Service",
+    "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
+    "manageMyTrimbleAccount": "Manage MyTrimble Account",
+    "tooltip": {
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile",
+      "mcaaTokenExpired": "MCAA token expired"
+    },
+    "companySettings": "Company Settings"
+  },
+  "region": {
+    "UK": "United Kingdom",
+    "US": "United States",
+    "CA": "Canada",
+    "CH": "Switzerland",
+    "mechanical": "Mechanical",
+    "electrical": "Electrical",
+    "hvac": "HVAC",
+    "regionSelectBoxTitle": "Select Region",
+    "regionSelectBoxText": "Choose your country",
+    "industrySelectBoxTitle": "Select Industry",
+    "industriesSelectBoxTitle": "Select Industries",
+    "industrySelectBoxText": "Choose your industry",
+    "selectBoxTextReadOnly": "Region already selected as ",
+    "title": "Company Settings",
+    "continue": "Continue",
+    "validationMessage": "You need to select a region before starting!",
+    "cancel": "Cancel",
+    "save": "Save",
+    "industryResetSuccessfully": "Industry successfully reset",
+    "industriesResetSuccessfully": "Selected industries updated successfully",
+    "industryResetError": "An error occurred, please try again."
+  },
+  "subJob": {
+    "selectSubJob": "Select Sub Job",
+    "continueWithMasterJob": "Continue with Master Job"
+  },
+  "sharedAnnotationsDataAccess": {
+    "split": {
+      "success": "Annotation was successfully split",
+      "failure": "Annotation was not successfully split"
+    },
+    "merge": {
+      "success": "Annotations were successfully merged",
+      "failure": "Annotations were not successfully merged"
+    },
+    "failedSoftDeleteAnnotations": "Failed to delete the annotation(s)",
+    "failedToSaveAnnotations": "Failed to save the annotations",
+    "drawingCompare": {
+      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
+    }
+  },
+  "cannotDeleteTakeoffToast": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating",
+  "linkedView": {
+    "nextStepToast": {
+      "content": "Press Next button when ready to place second node and then place second node",
+      "nextButton": "Next",
+      "cancelButton": "Cancel"
+    }
+  },
+  "invalidLicense": {
+    "title": "Uh-oh. No license was found.",
+    "message": "No LiveCount license associated with this email was found. Don’t let your time with LiveCount end! Contact your system administrator today to renew your license.",
+    "logOut": "Log Out"
+  },
+  "projects": {
+    "selectProjects": "Select Project",
+    "selectProjectsDescription": "In order to upload drawings and use them for takeoff you need to associate this job with a Trimble Connect project. Would you like to choose an existing project or create a new project?",
+    "createNew": "Create New",
+    "selectExisting": "Select Existing",
+    "selectExistingProject": "Select Existing Project",
+    "selectExistingProjectsDescription": "Please choose the existing project you wish to associate the job with.",
+    "cancel": "Cancel",
+    "selectProject": "Select Project",
+    "searchTextForExistingProjects": "Search"
+  },
+  "calendar": {
+    "today": "Today"
+  }
+}

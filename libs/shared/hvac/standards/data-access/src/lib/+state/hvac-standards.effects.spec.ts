@@ -110,8 +110,8 @@ describe('HvacStandardsEffects', () => {
 
   describe('editStandard$ effect', () => {
     const standardId = 'standardId';
-    const request = { name: 'Standard Name 1', metalId: 'MetalId1', metalName: 'Metal 1' };
-    const standard = { standardId: standardId, name: 'New Name', metalId: 'New Metal Id', metalName: 'New Metal Name' };
+    const request = { name: 'Standard Name 1', metalId: 'MetalId1', metalName: 'Metal 1', pressureClasses: [{name: 'pressureClass1'}] };
+    const standard = { standardId: standardId, name: 'New Name', metalId: 'New Metal Id', metalName: 'New Metal Name', pressureClasses: [{name: 'New Pressure Class'}] };
     it('should return editStandardSuccess with the edited standard on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editStandard({ payload: { standardId, request } }) });
 
@@ -309,8 +309,8 @@ describe('HvacStandardsEffects', () => {
     it('should return loadStandardsSuccess action when it is called', () => {
       const shopId = 'shopId';
       const standards: Standard[] = [
-        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
-        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
+        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1', pressureClasses: [{name: 'pressureClass1'}] },
+        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2', pressureClasses: [{name: 'pressureClass2'}] },
       ];
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ shopId }) });
 
@@ -352,7 +352,7 @@ describe('HvacStandardsEffects', () => {
   describe('loadStandard$', () => {
     it('should return loadStandardSuccess action when it is called', () => {
       const standardId = 'standardId';
-      const standard: Standard = { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' };
+      const standard: Standard = { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1', pressureClasses: [{name: 'pressureClass1'}] };
       actions$ = hot('a', { a: hvacStandardsActions.loadStandard({ standardId }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);

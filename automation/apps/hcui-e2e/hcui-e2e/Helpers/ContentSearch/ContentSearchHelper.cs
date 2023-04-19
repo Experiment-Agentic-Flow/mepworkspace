@@ -250,7 +250,7 @@ namespace hcui_e2e.Helpers.Content
       }
     }
 
-    private void CommonStepsForTakeoffContent(Content content, string quantity, bool takeoffAssembly = false)
+    public void CommonStepsForTakeoffContent(Content content, string quantity, bool takeoffAssembly = false)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickFirstDataRow();
