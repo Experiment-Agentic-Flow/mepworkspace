@@ -50,14 +50,15 @@
     "secondarySearchLabel": "Sekundärsuche:",
     "confidenceLabel": "Konfidenz",
     "closeButton": "Schliessen",
-    "drawAndContinue":"Zeichnen & Fortfahren",
+    "drawAndContinue": "Zeichnen & Fortfahren",
     "drawAndCloseResults": "Zeichnen & Schliessen",
     "uncountedResults": "ungezählte Suchergebnisse",
     "reviewOnDrawingButton": "Überprüfung auf Zeichnung",
     "selectAllResults": "Alle Ergebnisse auswählen",
     "deleteSelectedResults": "Ausgewählte Ergebnisse löschen",
     "editSearchButton": "Suche bearbeiten",
-    "styleLabel": "Stil"
+    "styleLabel": "Stil",
+    "layerLabel": "Ebene"
   },
   "repeatSearch": {
     "cancelButton": "Abbrechen",

@@ -101,17 +101,14 @@ export const environment = {
     areaTool: true,
     mergeSplit: false,
     drawingCompare: false,
-    keyboardShortcuts: false,
     multiPageRuns: true,
-    detachedWindows: false,
     debugTools: false,
-    selectionOutline: false,
     craftTableAssemblyTakeoff: false,
-    detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off
+    useLicenseV4: LicenseV4Using.Off,
+    organizeDrawings: false,
   },
 };
 ///log rocket account: vasistan account

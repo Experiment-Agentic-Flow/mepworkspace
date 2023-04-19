@@ -491,6 +491,8 @@ describe('EstimatesComponent', () => {
     component.estimates.push(dup);
 
     component.duplicateEstimateFromData(dup.id);
+    expect(component.estimates.length).toBe(2);
+    expect(component.estimates[1].id).toBe('2');
   });
 
   it('can duplicate - OK w/o WT', () => {

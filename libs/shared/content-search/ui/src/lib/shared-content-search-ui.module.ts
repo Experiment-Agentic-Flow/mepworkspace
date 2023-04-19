@@ -14,13 +14,13 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { BeginYourSearchComponent } from './default-components/begin-your-search/begin-your-search.component';
-import { ContentHostDirective } from './directives/content-host.directive';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ResultFilterComponent } from './default-components/result-filter/result-filter.component';
 import { ResultFilterItemComponent } from './default-components/result-filter/result-filter-item/result-filter-item.component';
 import { AppliedResultFilterComponent } from './default-components/applied-result-filter/applied-result-filter.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { SearchFilterTreeComponent } from './default-components/search-filter-tree/search-filter-tree.component';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @NgModule({
   imports: [
@@ -38,6 +38,7 @@ import { SearchFilterTreeComponent } from './default-components/search-filter-tr
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepChipsModule,
+    SharedUserInterfaceMepGridModule
   ],
   exports: [
     SearchBarComponent,
@@ -46,7 +47,6 @@ import { SearchFilterTreeComponent } from './default-components/search-filter-tr
     CategorySelectorComponent,
     SearchBreadcrumbComponent,
     BeginYourSearchComponent,
-    ContentHostDirective,
     ResultFilterComponent,
     ResultFilterItemComponent,
     AppliedResultFilterComponent,
@@ -59,7 +59,6 @@ import { SearchFilterTreeComponent } from './default-components/search-filter-tr
     CategorySelectorComponent,
     SearchBreadcrumbComponent,
     BeginYourSearchComponent,
-    ContentHostDirective,
     ResultFilterComponent,
     ResultFilterItemComponent,
     AppliedResultFilterComponent,

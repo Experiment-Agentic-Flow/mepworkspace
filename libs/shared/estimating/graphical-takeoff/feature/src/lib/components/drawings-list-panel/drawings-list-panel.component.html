@@ -35,7 +35,7 @@
             <img src="assets/images/has_annotations.svg" title="{{ t('drawingHasAnnotations') }}" />
           </div>
 
-          <div class="open-newTab" *ngIf="!detachedMode && drawing.isDigitalDrawing && enableDetachedWindows$ | async">
+          <div class="open-newTab" *ngIf="!detachedMode && drawing.isDigitalDrawing">
             <a (click)="openInDetachedWindow(drawing.id)" target="_blank" title="{{ t('detachedWindowTooltip') }}">
               <i class="ticons ticons-launch" id="detachedWindow{{ index }}"></i>
             </a>

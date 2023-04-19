@@ -33,9 +33,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isReplaceTakeoffPanelOpen = false;
   duplicateItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
-  isDevAddTakeoffSagaEnabled: boolean = false;
   selectedEstimateId = null;
-  userId: string;
 
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean;
@@ -65,22 +63,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           filterOptions: this.filter,
         };
         this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
-      });
-
-    combineLatest([
-      this.stateService.isDevAddTakeoffSagaEnabled$,
-      this.stateService.selectedEstimateId$,
-      this.stateService.userId$,
-    ])
-      .pipe(
-        take(1),
-        filter(([isDevAddTakeoffSagaEnabled, , ]) => isDevAddTakeoffSagaEnabled)
-      )
-      .subscribe(([isDevAddTakeoffSagaEnabled, selectedEstimateId, userId]) => {
-        this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSagaEnabled;
-        this.selectedEstimateId = selectedEstimateId;
-        this.userId = userId;
-        this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
       });
   }
 
@@ -119,9 +101,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if (this.isDevAddTakeoffSagaEnabled) {
-      this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
-    }
     this.stateService.toggleAttachmentsSlider(false);
     this.alive = false;
   }

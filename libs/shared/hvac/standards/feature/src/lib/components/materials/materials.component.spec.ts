@@ -10,6 +10,7 @@ import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -75,6 +76,14 @@ describe('MaterialsComponent', () => {
       expect(hvacFacade.loadMetals).toHaveBeenCalledWith(testShopId);
     });
 
+    it('should call setupBreadcrumbs once', () => {
+      const breadcrumbSpy = spyOn(component, 'setupBreadcrumbs');
+
+      component.ngOnInit();
+
+      expect(breadcrumbSpy).toHaveBeenCalledTimes(1);
+    });
+
     it('should call setToolbarItems once', () => {
       const toolbarSpy = spyOn(component, 'setToolbarItems');
 
@@ -122,6 +131,26 @@ describe('MaterialsComponent', () => {
 
         expect(openDialogSpy).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('setupBreadcrumbs', () => {
+    it('should set the breadcrumbs to have two items: landing and materials', () => {
+      const expectedBreadcrumbs: Breadcrumb[] = [{
+        id: 'landingPageBreadcrumb',
+        name: 'en.hvacStandards.navigation.landing',
+        path: '/'
+      },
+      {
+        id: 'materialsPageBreadcrumb',
+        name: 'en.hvacStandards.navigation.materials',
+        path: '/materials'
+      }];
+      component.breadcrumbs = [];
+
+      component.setupBreadcrumbs();
+
+      expect(component.breadcrumbs).toEqual(expectedBreadcrumbs);
     });
   });
 
@@ -244,7 +273,7 @@ describe('MaterialsComponent', () => {
       let componentStub;
 
       beforeEach(() => {
-        componentStub = { unselectAll() {}, selectItem(data) {} };
+        componentStub = { unselectAll() { }, selectItem(data) { } };
       });
 
       it('should re-select the item', fakeAsync(() => {

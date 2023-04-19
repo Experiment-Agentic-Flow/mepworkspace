@@ -202,8 +202,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.saveTakeoff(lineItems, annotationGroup);
   }
 
-  unlinkAnnotation(unlinkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
-    this.takeoffOrchestratorFacade.unlinkAnnotation(unlinkItem);
+  unlinkLineItemsAnnotation(unlinkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
+    this.takeoffOrchestratorFacade.unlinkLineItemsAnnotation(unlinkItem);
   }
 
   initializeGraphicalTakeoffStateForSaga() {
@@ -212,14 +212,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string }) {
     this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
-  }
-
-  createTakeoffHubConnection(estimateId: string, userId: string) {
-    this.takeoffOrchestratorFacade.createTakeoffHubConnection(estimateId, userId);
-  }
-
-  disconnectTakeoffHub(estimateId: string, userId: string) {
-    this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
   }
 
   ngOnDestroy() {
