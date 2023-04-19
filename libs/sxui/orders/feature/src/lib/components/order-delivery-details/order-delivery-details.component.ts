@@ -30,9 +30,9 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   order: OrderResponse;
   shippingFormHasValues = false;
   isEmailToSupplierCheck = false;
+  isSameAddressCheck = false;
   isOrderReadonly = false;
   isDraft = false;
-  isOrdered = false;
 
   private unsubscribe$ = new Subject();
 
@@ -75,9 +75,6 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     });
 
     this.loadInformations();
-
-    sessionStorage.setItem('isShippingFormValid', JSON.stringify(false));
-    sessionStorage.setItem('isBillingFormValid', JSON.stringify(false));
   }
 
   ngOnChanges(): void {
@@ -137,7 +134,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
       } as CivicAddress;
 
       if(this.isShippingForm) {
-        if(this.isEmailToSupplierCheck || this.shippingFormHasValues) {
+        if(!this.isSameAddressCheck || this.shippingFormHasValues) {
           let isShippingFormValid = this.orderDeliveryForm.status === "DISABLED" || this.orderDeliveryForm.status !== "INVALID";
           sessionStorage.setItem('isShippingFormValid', JSON.stringify(isShippingFormValid));
         } else {
@@ -157,6 +154,8 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   setupFormStatus() {
     if(this.sameAddressEvent) {
       this.sameAddressEvent.subscribe((event) => {
+        this.isSameAddressCheck = event;
+
         if(event === true) {
           this.orderDeliveryForm.disable();
           this.orderDeliveryForm.reset();
