@@ -242,6 +242,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   public customAutoCompleteEditor: EstimateAutoCompleteCustomEditor;
 
+  public drawingWindow: Window;
+
   // keep track of what needs to be updated
   updatesRequired = {
     refreshGrid: false,
@@ -3423,9 +3425,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.updateItemTakeoffQty(estimateItem, 0, "", results.values, results.passRemark, results.passNumber, changeMethod);
   
         if (estimateItem.isAssemblyHeader) {
-          const memberResults = results.results.slice(1);
-          const numberOfResults = Math.min(estimateItem.childItems.length, memberResults.length);
-          for (let index = 0; index < numberOfResults; ++index) {
+          for (let index = 0; index < estimateItem.childItems.length; ++index) {
             this.updateItemTakeoffQty(estimateItem.childItems[index], 0, "", results.values, results.passRemark, results.passNumber, changeMethod);
           }
         }
@@ -3533,7 +3533,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.replaceItemTakeoffQty(estimateItem, resultValue, resultUnit, variableValues, passRemark, passNumberReplaced);
     } else if (changeMethod === ChangeMethod.RemovePass) {
       this.removeItemTakeoffQty(estimateItem, passNumberReplaced);
-    } else if (resultValue && (changeMethod === ChangeMethod.AddQuantity || changeMethod === ChangeMethod.SubtractQuantity || changeMethod === ChangeMethod.UpdateQuantity)) {
+    } else if (changeMethod === ChangeMethod.AddQuantity || changeMethod === ChangeMethod.SubtractQuantity || changeMethod === ChangeMethod.UpdateQuantity) {
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
       const takeoffUnit = estimateItem.takeoffUnit ?? "";
       const convertedValue = this.unitRepository.doUnitConversion(resultValue, resultUnit, takeoffUnit);
@@ -3544,8 +3544,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       else if (changeMethod === ChangeMethod.UpdateQuantity)
         passType = PassType.Update;
 
-      //on clicking ADD/Sub on assembly header level, a member can have conversion error, so skip add/sub opertaion for the member
-      if (convertedValue) {
+      if (convertedValue != undefined) {
         const fieldName = EstimateItem.nameof("takeoffQuantity");
         const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
         const oldValue = takeoffQuantity;
