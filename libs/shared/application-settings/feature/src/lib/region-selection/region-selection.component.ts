@@ -85,7 +85,7 @@ export class RegionSelectionComponent implements OnInit {
         this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
       }
 
-      this.isRegionSaved = !!appSettings.region;      
+      this.isRegionSaved = Boolean(appSettings.region);
     });
 
     this.industries.forEach((industry) => {
@@ -164,10 +164,10 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   private hasSelectedIndustry(): boolean {
-    return this.applicationSettingsModel.selectedIndustries.length > 0;
+    return this.applicationSettingsModel.selectedIndustries?.length > 0;
   }
 
   private canSubmitApplicationSettings(): boolean {
-    return this.applicationSettingsModel.region && this.hasSelectedIndustry();
+    return Boolean(this.applicationSettingsModel.region) && this.hasSelectedIndustry();
   }
 }
