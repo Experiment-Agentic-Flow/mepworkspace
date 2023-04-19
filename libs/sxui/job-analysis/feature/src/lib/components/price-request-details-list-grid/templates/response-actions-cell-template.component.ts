@@ -1,10 +1,12 @@
 import { Component } from "@angular/core";
-import { PriceRequestDetails, CrossReferencePopUp, AltItem } from '@hcworkspace/sxui/job-analysis/model';
-import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
+import { PriceRequestDetails, AltItem } from '@hcworkspace/sxui/job-analysis/model';
+import { Router } from "@angular/router";
+import { TranslocoService } from "@ngneat/transloco";
+import { Breadcrumb } from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
 
 @Component({
-    selector:'mep-response-actions-cell-template',
-    template:`
+  selector: 'mep-response-actions-cell-template',
+  template: `
     <div
       *dxTemplate="let cell of 'responseActionsCellTemplate'"
       [attr.data-test-row]="cell.rowIndex"
@@ -25,15 +27,25 @@ import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
     </div>
     `
 })
-export class ResponseActionsCellTemplateComponent{
-    constructor(private jobAnalysisFacade: JobAnalysisFacade) {};
+export class ResponseActionsCellTemplateComponent {
 
-    onCrossReferenceClick(data: PriceRequestDetails, altItems:AltItem[]) {
-      data['altItems']  = altItems?.length ? altItems.map((res:any)=>res.data) : [];
-        const crossReferencePopup: CrossReferencePopUp = {
-          flag: true,
-          data
-        };
-        this.jobAnalysisFacade.openCrossReferencePopUp(crossReferencePopup);
+  breadcrumbList: Breadcrumb[] = [];
+
+  constructor(private router: Router, private translocoService: TranslocoService) {
+
+    this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
+    if (!this.breadcrumbList) {
+      this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
     }
+  };
+
+  onCrossReferenceClick(data: PriceRequestDetails, altItems: AltItem[]) {
+    data['altItems'] = altItems?.length ? altItems.map((res: any) => res.data) : [];
+    localStorage.setItem('jobRequestDetails', JSON.stringify(data))
+    this.router.navigate(['/jobAnalysis/priceRequestDetails/alternateItemManagement'], {
+      state: {
+        data: data
+      },
+    });
+  };
 }

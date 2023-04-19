@@ -72,6 +72,7 @@ export const environment: IEnvironment = {
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
+    organizeDrawings: false,
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',

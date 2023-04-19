@@ -35,10 +35,7 @@ export class PriceRequestListGridComponent implements OnInit {
     return count > 1 ? 'jobs' : 'job';
   };
 
-  onCellClick = (e: CellClickEvent) => {
-    if (e.column.dataField === 'alt') {
-      return;
-    }
+  onRowDoubleClick = (e: CellClickEvent) => {
     const breadCrumbs = [
       {
         id:"jobAnalysisLink",
@@ -52,10 +49,10 @@ export class PriceRequestListGridComponent implements OnInit {
       },
     ]
     localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
-    this.router.navigate(['/jobAnalysis/priceRequestDetail'], {
+    this.router.navigate(['/jobAnalysis/priceRequestDetails'], {
       state: {
         breadCrumbs: breadCrumbs,
       },
     });
-  };
+  }
 }

@@ -18,6 +18,7 @@
 
     <ng-template #panelContent>
       <mep-saved-overlays
+        #savedOverlays
         *ngIf="(overlaysForDrawing$ | async)?.length > 0"
         id="savedOverlaysList"
         [overlaysForDrawing]="overlaysForDrawing$ | async"
