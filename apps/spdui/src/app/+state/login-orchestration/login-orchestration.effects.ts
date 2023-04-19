@@ -28,13 +28,7 @@ export class LoginOrchestrationEffects {
   sendGainSightInfo$ = createEffect(
     () =>
       this.actions$.pipe(
-        tap((act) => {
-          console.log('a', act);
-        }),
         ofType(MepAuthenticateActionTypes.AuthenticatedLogin),
-        tap((act) => {
-          console.log('b', act);
-        }),
         withLatestFrom(
           this.authenticateFacade.sessionToken$,
         ),
