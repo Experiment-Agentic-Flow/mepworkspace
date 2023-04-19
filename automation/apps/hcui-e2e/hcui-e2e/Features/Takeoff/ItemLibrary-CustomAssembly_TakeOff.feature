@@ -43,3 +43,14 @@ Given the estimator for <regionIndustry> has logged in
 Examples:
   | regionIndustry |
   | USElec         |
+
+  Scenario: Convert a LnC assembly to Custom LnC assembly by adding a Count based Item Library item into it
+Given the estimator for <regionIndustry> has logged in
+  When the estimator creates an item in an item list
+  And the estimator take off a LnC Assembly
+  And the estimator choose to add and commit a count based item into the Custom LnC assembly
+  Then the audit trail is displayed with the Custom LnC assembly
+
+Examples:
+  | regionIndustry |
+  | USElec         |
