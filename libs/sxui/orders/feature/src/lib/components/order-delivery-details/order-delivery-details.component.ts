@@ -70,11 +70,11 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
 
     this.ordersFacade.order$.pipe(filter((order) => !!order), takeUntil(this.unsubscribe$)).subscribe((order) => {
       this.order = cloneDeep(order);
+      this.loadInformations();
+
       this.isDraft = this.order?.status?.value === OrderStatusEnum.Draft;
       this.isOrderReadonly = this.order?.isDigital && (this.order?.status?.value === OrderStatusEnum.Submitted || this.order?.status?.value === OrderStatusEnum.Resubmitted);
     });
-
-    this.loadInformations();
   }
 
   ngOnChanges(): void {
@@ -132,7 +132,9 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
         stateProvince: selectedState?.abbreviation,
         postalCode: this.postalCodeControl.value
       } as CivicAddress;
+    });
 
+    this.orderDeliveryForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
       if(this.isShippingForm) {
         if(!this.isSameAddressCheck || this.shippingFormHasValues) {
           let isShippingFormValid = this.orderDeliveryForm.status === "DISABLED" || this.orderDeliveryForm.status !== "INVALID";
@@ -179,16 +181,16 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   }
 
   private loadInformations() {
-    if(this.order) {
-      this.orderDeliveryForm.patchValue({
-        country: this.isShippingForm ? this.order.delivery.country : this.order.billing.country,
-        addressLine1: this.isShippingForm ? this.order.delivery.address1 : this.order.billing.address1,
-        addressLine2: this.isShippingForm ? this.order.delivery.address2 : this.order.billing.address2,
-        city: this.isShippingForm ? this.order.delivery.city : this.order.billing.city,
-        state: this.isShippingForm ? this.order.delivery.stateProvince : this.order.billing.stateProvince,
-        postalCode: this.isShippingForm ? this.order.delivery.postalCode : this.order.billing.postalCode
-      });
-    }
+    this.orderDeliveryForm.patchValue({
+      country: this.isShippingForm ? this.order.delivery.country : this.order.billing.country,
+      addressLine1: this.isShippingForm ? this.order.delivery.address1 : this.order.billing.address1,
+      addressLine2: this.isShippingForm ? this.order.delivery.address2 : this.order.billing.address2,
+      city: this.isShippingForm ? this.order.delivery.city : this.order.billing.city,
+      state: this.isShippingForm ? this.getNameOfState(this.order.delivery.stateProvince) : this.getNameOfState(this.order.billing.stateProvince),
+      postalCode: this.isShippingForm ? this.order.delivery.postalCode : this.order.billing.postalCode
+    },{ emitEvent: false });
+
+    this.states = this.countryControl.value === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
   }
 
   validateERPFields() {
@@ -202,5 +204,11 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
 
   private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
     return Object.values(obj).every((val) => val === '' || val === null);
+  }
+
+  private getNameOfState(abbreviation: string) {
+    let result = ProvincesOfCA.find(x => x.abbreviation === abbreviation) ?? StatesOfUS.find(x => x.abbreviation === abbreviation);
+
+    return result?.name;
   }
 }
