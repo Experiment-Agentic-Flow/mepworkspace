@@ -24,6 +24,7 @@ export abstract class StateService {
   abstract featureDevRefactorTakeoff$: Observable<boolean>;
   abstract featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   abstract isDeleteTakeoffSagaEnabled$: Observable<boolean>;
+   abstract featureDevRefactorCustomTakeoff$:  Observable<boolean>;
 
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);
