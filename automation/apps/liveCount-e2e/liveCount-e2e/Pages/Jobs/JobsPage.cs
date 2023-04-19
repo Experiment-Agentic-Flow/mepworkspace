@@ -1,8 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace liveCount_e2e.Pages.Jobs
 {

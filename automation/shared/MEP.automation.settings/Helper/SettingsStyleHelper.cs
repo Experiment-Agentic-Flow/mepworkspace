@@ -67,7 +67,7 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickPointStyleDropdown();
       _settingsStylePage.WaitUntilSyleDropdownContentIsVisible();
       // small sleep to allow dropdown to expand and symbol points to load / display
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
       _settingsStylePage.WaitUntilSyleDropdownContentIsInvisible();
       _settingsStylePage.ClickLinePatternDropdown();

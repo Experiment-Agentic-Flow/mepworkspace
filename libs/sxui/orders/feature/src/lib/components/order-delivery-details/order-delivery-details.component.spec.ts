@@ -522,7 +522,7 @@ describe('OrderDeliveryDetails', () => {
   });
 
   describe('SetupOrderDeliveryForm', () => {
-    it('should set isShippingFormValid and isBillingFormValid to true when form is VALID', () => {
+    it('should set isShippingFormValid to true and isBillingFormValid to false when form is shipping and VALID', () => {
       const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
       const component = fixture.componentInstance;
 
@@ -544,6 +544,31 @@ describe('OrderDeliveryDetails', () => {
       component['setupOrderDeliveryForm']();
 
       expect(JSON.parse(sessionStorage.getItem('isShippingFormValid'))).toEqual(true);
+      expect(JSON.parse(sessionStorage.getItem('isBillingFormValid'))).toEqual(false);
+    });
+
+    it('should set isShippingFormValid to false and isBillingFormValid to true when form is not shipping and VALID', () => {
+      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+      const component = fixture.componentInstance;
+
+      component.isEmailToSupplierCheck = true;
+      component.isShippingForm = false;
+
+      component.order = mockOrder;
+      fixture.detectChanges();
+
+      component.ngOnChanges();
+
+      component.countryControl.setValue(mockData.country);
+      component.addressLine1Control.setValue(mockData.addressLine1);
+      component.addressLine2Control.setValue(mockData.addressLine2);
+      component.cityControl.setValue(mockData.city);
+      component.stateControl.setValue(mockData.state);
+      component.postalCodeControl.setValue(mockData.postalCode);
+
+      component['setupOrderDeliveryForm']();
+
+      expect(JSON.parse(sessionStorage.getItem('isShippingFormValid'))).toEqual(false);
       expect(JSON.parse(sessionStorage.getItem('isBillingFormValid'))).toEqual(true);
     });
 
