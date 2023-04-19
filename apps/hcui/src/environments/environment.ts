@@ -70,7 +70,7 @@ export const environment: IEnvironment = {
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,
   },
-  logRocketKey: 'nrtgow/truest',
+  logRocketKey: 'nrtgow/estimationmeplocal',
   termsCommonTag: 'MEP-COMMON',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
     regionsIndustries: [
