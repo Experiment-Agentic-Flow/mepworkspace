@@ -4543,7 +4543,6 @@ describe('CanvasManager', () => {
       const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject);
 
       ActiveCanvas.detached = true;
-      ActiveCanvas.detachedWindowSelect = true;
 
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(false);
 

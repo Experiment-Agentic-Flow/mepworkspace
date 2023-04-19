@@ -1503,11 +1503,14 @@ describe('EstimateComponent', () => {
     const serializeUrlSpy = spyOn(router, 'serializeUrl');
     spyOn(window, 'open');
 
+    const onOpeningCanvasTabSpy = spyOn(component, 'onOpeningCanvasTab');
+
     component.navigateToDrawingsPage();
 
     let expectedUrlTree = router.createUrlTree(['/drawings'], { queryParams: { estimateId: component.estimate.id } });
 
     expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
+    expect(onOpeningCanvasTabSpy).toHaveBeenCalled();
   });
 
   it('should show simplePopupOk', () => {
@@ -1989,6 +1992,17 @@ describe('EstimateComponent', () => {
 
     expect(sendMessageSpy).toHaveBeenCalledWith('updateEstimate', { estimate: component.mepEst });
     expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
+  });
+
+  it('should update canvas tab opening status based on the estimates store', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'isCanvasTabOpening$', 'get').and.returnValue(of(true));
+
+    fixture = TestBed.createComponent(EstimateComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isCanvasTabOpening).toBeTruthy();
   });
 
   afterEach(() => {

@@ -63,11 +63,41 @@
       </mep-card>
 
     </div>
+  </div>
 
-    <div class="project-settings hvac-section">
-      <div class="title text">{{ t('projectSettings.title') }}</div>
-      <div class="summary text">{{ t('projectSettings.text') }}</div>
+  <div class="project-settings hvac-section">
+    <div class="title text">{{ t('projectSettings.title') }}</div>
+    <div class="summary text">{{ t('projectSettings.text') }}</div>
+
+    <div class="cardholder">
+
+      <mep-card
+        id="projectsCard"
+        [showBorders]="true"
+        [navOnClick]="true"
+        [route]="'#'"
+      >
+
+        <ng-template #headerTemplate>
+          <div class="card-header-text card-non-body card-text">
+            {{ t('projects.title') }}
+          </div>
+        </ng-template>
+
+        <ng-template #bodyTemplate>
+          <div class="card-body">
+            <img src="../../assets/images/folder-project.svg"/>
+          </div>
+        </ng-template>
+
+        <ng-template #footerTemplate>
+          <div class="card-footer-text card-non-body card-text">
+            {{ t('projects.link') }}
+          </div>
+        </ng-template>
+
+      </mep-card>
+
     </div>
-
   </div>
 </div>

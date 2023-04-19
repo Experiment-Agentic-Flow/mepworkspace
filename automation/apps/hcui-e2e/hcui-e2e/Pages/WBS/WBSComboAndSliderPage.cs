@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System;
 
@@ -10,73 +11,66 @@ namespace hcui_e2e.Pages.WBS
     public WBSComboAndSliderPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
-    #region By locators
-    private By _byEmptyAddWbsTag = By.CssSelector("#manageWbsEmpty > i");
-    private By _bySelectWbsComboBox = By.CssSelector(".dx-dropdowneditor-icon");
-    private By _byManageWbsButton = By.Id("manageWbsButton");
-    private By _byAddWbsIcon = By.CssSelector(".add-tag-button > i");
-    private By _byDeleteWbsIcon = By.Id("deleteButton");
-    private By _byCloseManageWbsPanel = By.Id("closePanel");
-    private By _byWbsTagRow = By.XPath("//*[@id='manageExtendedWbsDisplaytemplate']/div/span[text()=' Please add a tag to this category ']");
-    private By _byAddTagToCategoryTextbox => By.XPath("//div[@id='manageExtendedWbsDisplaytemplate'and@data-test-field='nodeName']//span[contains(text(), 'Please add a tag to this category')]");
-    private By _bySelectedTagChip => By.Id("chipText");
-    #endregion
 
-    #region IWebElements
-    private IWebElement emptyAddWbsTag => WebDriver.FindElement(_byEmptyAddWbsTag);
-    private IWebElement _newWbsRowInputBox => WebDriver.FindElement(By.XPath("//*[@id='mepGrid']/div/div[6]/div/div/div[1]/div/table/tbody/tr[last()-1]/td[2]/div/div/div[1]/input"));
-    private IWebElement _selectedTagChip => WebDriver.FindElement(_bySelectedTagChip);
+    #region By locators
+
+    private By _byAddWbsIcon = By.CssSelector(".add-tag-button > i");
+    private By _byEmptyAddWbsTag = By.CssSelector("#manageWbsEmpty > i");
+    private By _byCloseManageWbsPanel = By.Id("closePanel");
+    private By _byDeleteWbsIcon = By.Id("deleteButton");
+    private By _byManageWbsButton = By.Id("manageWbsButton");
+    private By _byNewWbsRowInputBox = By.XPath("//*[@id='mepGrid']/div/div[6]/div/div/div[1]/div/table/tbody/tr[last()-1]/td[2]/div/div/div[1]/input");
+    private By _bySelectedTagChip => By.Id("chipText");
+    private By _bySelectWbsComboBox = By.CssSelector(".dx-dropdowneditor-icon");
+    private By _byWbsName = By.Id("manageExtendedWbsDisplaytemplate");
+    
     #endregion
 
     #region Methods
-    public void ClickEmptyAddWbsTag() => ActionsHelper.Click(_byEmptyAddWbsTag);
-    public void ClickWbsDropDownList() => ActionsHelper.Click(_bySelectWbsComboBox);
-    public void ClickManageWbsButton() => ActionsHelper.Click(_byManageWbsButton);
+
     public void ClickAddWBSIcon() => ActionsHelper.Click(_byAddWbsIcon);
+
     public void ClickDeleteWbsIcon() => ActionsHelper.Click(_byDeleteWbsIcon);
+
+    public void ClickEmptyAddWbsTag() => ActionsHelper.Click(_byEmptyAddWbsTag);
+
+    public void ClickManageWbsButton() => ActionsHelper.Click(_byManageWbsButton);
+
+    public void ClickWbsDropDownList() => ActionsHelper.Click(_bySelectWbsComboBox);
+
+    public void ClickWbsName(int index) => ActionsHelper.Click(_byWbsName, index);
+
     public void CloseManageWbsPanel() => ActionsHelper.Click(_byCloseManageWbsPanel, index: 1);
-    public void WaitForWBSComboToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySelectWbsComboBox);
-    public void WaitForAddTagToCategoryTextVisible() => WaitHelper.WaitUntilElementIsVisible(_byAddTagToCategoryTextbox);
-    public void ClickWBSTagRow() => ActionsHelper.Click(_byWbsTagRow);
-    public void EnterWBSTagName(string wbsTagName) => _newWbsRowInputBox.SendKeys(wbsTagName + Keys.Enter);
-    public bool IsEmptyAddWbsTagDisplayed()
+
+    public void EnterWBSTagName(string wbsTagName) => ActionsHelper.SendKeys(_byNewWbsRowInputBox, wbsTagName + Keys.Enter);
+
+    public bool IsEmptyAddWbsTagDisplayed() => ActionsHelper.IsElementDisplayed(_byEmptyAddWbsTag, Times.FIVE_SECONDS);
+
+    public bool IsSelectedTagChipDisplayed(string tagName)
     {
       bool isDisplayed;
       try
       {
-        isDisplayed = emptyAddWbsTag.Displayed;
+        isDisplayed = ActionsHelper.IsElementDisplayed(_bySelectedTagChip);
       }
       catch (Exception)
       {
         return false;
       }
       return isDisplayed;
-    }
-    public void SelectWBSTagFromCombo(string wbsTagName)
-    {
-      By element = By.CssSelector("div[title=" + wbsTagName + "]");
-      ActionsHelper.Click(element);
-    }
-    public void SelectWBSTagRowInManageWbsSlider(string wbsTagName)
-    {
-      By element = By.XPath("//div[@id='manageExtendedWbsDisplaytemplate'and@data-test-field='nodeName']//span[contains(text(), '" + wbsTagName + "')]");
-      ActionsHelper.Click(element);
     }
     public bool IsTagToBeSetIsAlreadyAdded(string tagName)
     {
-      bool isDisplayed;
-      IWebElement element = WebDriver.FindElement(By.CssSelector("div[title='" + tagName + "']"));
       try
       {
-        isDisplayed = element.Displayed;
+        WebDriver.FindElement(By.CssSelector("div[title='" + tagName + "']"));
+        return true;
       }
-      catch (Exception)
+      catch (NoSuchElementException e)
       {
         return false;
       }
-      return isDisplayed;
     }
-
     public bool IsWBSTagDisplayedInCombo(string tagName)
     {
       bool isDisplayed;
@@ -99,6 +93,7 @@ namespace hcui_e2e.Pages.WBS
       }
       return isDisplayed;
     }
+
     public bool IsWBSTagDisplayedInManageWBSSlider(string tagName)
     {
       bool isDisplayed;
@@ -123,19 +118,19 @@ namespace hcui_e2e.Pages.WBS
       }
       return isDisplayed;
     }
-    public bool IsSelectedTagChipDisplayed(string tagName)
+
+    public int ReturnCountOfWbsName() => ActionsHelper.ReturnCount(_byWbsName);
+
+    public void SelectWBSTagFromCombo(string wbsTagName)
     {
-      bool isDisplayed;
-      try
-      {
-        isDisplayed = _selectedTagChip.Displayed;
-      }
-      catch (Exception)
-      {
-        return false;
-      }
-      return isDisplayed;
+      By element = By.CssSelector("div[title=" + wbsTagName + "]");
+      ActionsHelper.Click(element);
     }
+
+    public void SelectWBSTagRowInManageWbsSlider(string wbsTagName) => ActionsHelper.ClickOnEqualText(_byWbsName, wbsTagName);
+        
+    public void WaitForWBSComboToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySelectWbsComboBox);
+    
     #endregion
   }
 }

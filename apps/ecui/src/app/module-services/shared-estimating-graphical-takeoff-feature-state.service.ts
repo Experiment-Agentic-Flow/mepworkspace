@@ -37,13 +37,14 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   downloadDrawingOverlay = (overlay: DrawingOverlay) => {
     this.drawingsFacade.downloadDrawingOverlay(overlay);
   };
+  downloadMultipleDrawingOverlays = (overlays: DrawingOverlay[]) => {
+    this.drawingsFacade.downloadMultipleDrawingOverlays(overlays);
+  };
   drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
-  enableDetachedWindows$ = of(false);
-  enableDetachedWindowSelect$ = of(false);
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   getDrawingOverlays = (estimateId: string) => {
     this.drawingsFacade.getDrawingOverlays(estimateId);
