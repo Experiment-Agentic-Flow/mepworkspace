@@ -26,7 +26,6 @@ export class AppComponent implements OnInit, OnDestroy {
     )
     .subscribe((x) => {
         this.aptrinsicService.initializeGainsight();
-        console.log(x);
     });
   }
 
