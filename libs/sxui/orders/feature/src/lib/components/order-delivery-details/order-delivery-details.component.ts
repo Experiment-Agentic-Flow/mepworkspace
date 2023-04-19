@@ -4,7 +4,7 @@ import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
 import { CivicAddress, OrderResponse, OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
 import { Subject } from "rxjs";
-import { filter, take, takeUntil } from "rxjs/operators";
+import { filter, takeUntil } from "rxjs/operators";
 import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
@@ -176,11 +176,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   }
 
   setupRequiredField() {
-    if(this.order?.isDigital || this.isEmailToSupplierCheck) {
-      return true;
-    } else {
-      return this.syncOrderEnabled || this.shippingFormHasValues;
-    }
+    return (this.syncOrderEnabled || this.shippingFormHasValues) || (this.order?.isDigital || this.isEmailToSupplierCheck);
   }
 
   private loadInformations() {
