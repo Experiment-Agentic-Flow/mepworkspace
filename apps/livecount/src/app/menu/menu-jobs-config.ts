@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { combineLatest, Observable, of } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { MenuDefinition } from './menu-definition';
 
@@ -23,14 +23,20 @@ export class MenuJobsConfig {
     ]).pipe(
       map(([isStandaloneBrowserApp, featureFlagData]) => {
         const isProjectsFeatureEnabled = featureFlagData?.LC_TrimbleConnectProjects;
+        const isOrganizeDrawingsFeatureEnabled = featureFlagData?.TruEst_LC_OrganizeDrawings;
 
         let menuTopItems: Menu[] = [];
-        if (isStandaloneBrowserApp && isProjectsFeatureEnabled) {
-          menuTopItems = menuTopItems.concat(this.menuDefinition.projects(), this.menuDefinition.separator());
-        }
         if (isStandaloneBrowserApp) {
+          if (isProjectsFeatureEnabled) {
+            menuTopItems = menuTopItems.concat(this.menuDefinition.projects(), this.menuDefinition.separator());
+          }
           menuTopItems = menuTopItems.concat(this.menuDefinition.jobs(), this.menuDefinition.separator());
+
+          if (isOrganizeDrawingsFeatureEnabled) {
+            menuTopItems = menuTopItems.concat(this.menuDefinition.attachments(), this.menuDefinition.separator());
+          }
         }
+        
         menuTopItems = menuTopItems.concat(this.menuDefinition.drawings(), this.menuDefinition.graphicalTakeoff());
 
         const menuBottomItems: Menu[] = [];

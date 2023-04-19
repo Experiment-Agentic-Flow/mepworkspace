@@ -23,15 +23,21 @@ export class MenuProjectsConfig {
     ]).pipe(
       map(([isStandaloneBrowserApp, featureFlagData]) => {
         const isProjectsFeatureEnabled = featureFlagData?.LC_TrimbleConnectProjects;
+        const isOrganizeDrawingsFeatureEnabled = featureFlagData?.TruEst_LC_OrganizeDrawings;
 
-        const menuTopItems: Menu[] = [];
+        let menuTopItems: Menu[] = [];
 
-        if (isStandaloneBrowserApp && isProjectsFeatureEnabled) {
-          menuTopItems.push(this.menuDefinition.projects());
-          menuTopItems.push(this.menuDefinition.separator());
+        if (isStandaloneBrowserApp) {
+          if (isProjectsFeatureEnabled) {
+            menuTopItems = menuTopItems.concat(this.menuDefinition.projects(), this.menuDefinition.separator());
+          }
+
+          menuTopItems.push(this.menuDefinition.jobs());
+
+          if (isOrganizeDrawingsFeatureEnabled) {
+            menuTopItems = menuTopItems.concat(this.menuDefinition.attachments(), this.menuDefinition.separator());
+          }
         }
-
-        menuTopItems.push(this.menuDefinition.jobs());
 
         const menuBottomItems: Menu[] = [];
         menuBottomItems.push(this.menuDefinition.settings());
