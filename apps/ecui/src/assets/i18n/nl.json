@@ -2094,5 +2094,21 @@
     "itemPickerMessage": "nl - No Estimate Item chosen !",
     "cantLinkAnnotationTitle": "nl - Cannot link an annotation",
     "cantLinkAnnotationDescription": "nl - Invalid annotation choosen to link variable"
+  },
+
+  "httpStatus": {
+    "message": {
+      "errorFormulaService": "nl - Error when communicating with Formula service"
+    },
+    "code": {
+      "400": "nl - Bad Request",
+      "401": "nl - Unauthorized",
+      "403": "nl - Forbidden",
+      "404": "nl - Not Found",
+      "408": "nl - Request Timeout",
+      "500": "nl - Internal Server Error",
+      "503": "nl - Service Unavailable"
+    }
   }
+
 }

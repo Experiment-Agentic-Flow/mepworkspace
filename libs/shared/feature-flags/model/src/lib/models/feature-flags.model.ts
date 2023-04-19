@@ -27,10 +27,8 @@ export interface IFeatureToggle {
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_MultiPageRuns: boolean;
-  TruEst_LC_DetachedWindows: boolean;
   TruEst_CX_Procurement: boolean;
   TruEst_LC_FakeLinked: boolean;
-  TruEst_LC_SelectionOutline: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
@@ -44,7 +42,6 @@ export interface IFeatureToggle {
   Twine_WBSQuantities: boolean;
   Twine_KeyQuantities: boolean;
   Twine_LaborRate: boolean;
-  TruEst_LC_DetachedWindowSelect: boolean;
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
@@ -69,6 +66,8 @@ export interface IFeatureToggle {
   TruEst_LinkUnlinkAnnotation: boolean;
   TruEst_DEV_ShowV1Estimates: boolean;
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
+  TruEst_DEV_RefactorCustomTakeoff: boolean;
+  TruEst_LC_OrganizeDrawings: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -103,13 +102,10 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_MergeSplitAnnotations: boolean;
   LC_CreateJobs: boolean;
   TruEst_LC_DrawingCompare: boolean;
-  TruEst_LC_KeyboardShortcuts: boolean;
   TruEst_LC_MultiPageRuns: boolean;
-  TruEst_LC_DetachedWindows: boolean;
   TruEst_CX_Procurement: boolean;
   LC_DebugTools: boolean;
   TruEst_LC_FakeLinked: boolean;
-  TruEst_LC_SelectionOutline: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
@@ -123,7 +119,6 @@ export class FeatureToggleData implements IFeatureToggle {
   Twine_WBSQuantities: boolean;
   Twine_KeyQuantities: boolean;
   Twine_LaborRate: boolean;
-  TruEst_LC_DetachedWindowSelect: boolean;
   TruEst_DEV_NodeSolver: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
@@ -151,6 +146,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_ShowV1Estimates: boolean;
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
   TruEst_DEV_RefactorCustomTakeoff: boolean;
+  TruEst_LC_OrganizeDrawings: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -185,13 +181,10 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_MergeSplitAnnotations: false,
   LC_CreateJobs: false,
   TruEst_LC_DrawingCompare: false,
-  TruEst_LC_KeyboardShortcuts: false,
   TruEst_LC_MultiPageRuns: false,
-  TruEst_LC_DetachedWindows: false,
   TruEst_CX_Procurement: false,
   LC_DebugTools: false,
   TruEst_LC_FakeLinked: false,
-  TruEst_LC_SelectionOutline: false,
   TruEst_CraftTableAssemblyTakeoff: false,
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
@@ -205,7 +198,6 @@ export const initialFeatureData: FeatureToggleData = {
   Twine_WBSQuantities: false,
   Twine_KeyQuantities: false,
   Twine_LaborRate: false,
-  TruEst_LC_DetachedWindowSelect: false,
   TruEst_DEV_NodeSolver: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
@@ -233,4 +225,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_ShowV1Estimates: false,
   TruEst_Dev_DeleteTakeoff_Saga: false,
   TruEst_DEV_RefactorCustomTakeoff: false,
+  TruEst_LC_OrganizeDrawings: false,
 };

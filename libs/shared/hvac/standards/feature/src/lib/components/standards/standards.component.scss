@@ -91,3 +91,49 @@
   letter-spacing: 0.0015em;
   color: black;
 }
+
+// Tree View
+::ng-deep #standardsTreeView {
+  & .dx-treeview-node > .dx-treeview-item {
+    background-color: transparent;
+  }
+
+  & .dx-treeview-toggle-item-visibility {
+    padding-left: 36px;
+  }
+
+  & .dx-treeview-node-container .dx-treeview-node .dx-treeview-item {
+    padding-left: 28px;
+  }
+  
+  & .dx-treeview-node-container .dx-treeview-node-container-opened .dx-treeview-item .flat-template.dx-template-wrapper.dx-item-content.dx-treeview-item-content {
+    padding-left: 12px;
+  }
+  
+  & .dx-state-selected > .dx-treeview-item span {
+    color: $col_trimble_blue;
+    font-weight: 600;
+  }
+
+  & .dx-treeview-node-container .dx-treeview-node-container-opened {
+    margin-left: 2px;
+    list-style-image: url('/assets/images/tree/node.svg');
+
+    & li:last-child {
+      list-style-image: url('/assets/images/tree/last-node.svg');
+      & .dx-item-content {
+        padding-top: 10px;
+      }
+    }
+  }
+
+  & .dx-treeview-node-container .dx-treeview-node-container .dx-treeview-node-is-leaf {
+    height: 32px;
+
+    & .dx-item.dx-treeview-item {
+      position: relative;
+      top: -36px;
+    }
+  }
+}
+

@@ -7,6 +7,7 @@ import { appRoutes } from './app.routes';
 import { supplyConfig } from './module-configs/supply-data-access.config';
 import {
   ElectricaldomainSupplyDataAccessModule,
+  ElectricalDomainAuthInterceptor
 } from '@hcworkspace/electricaldomain/supply/data-access';
 import { StoreModule } from '@ngrx/store';
 import { metaReducers, reducers } from './+state/app.reducer';
@@ -15,6 +16,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import * as env from '../environments/environment';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
 
 @NgModule({
   declarations: [AppComponent],
@@ -35,7 +37,9 @@ import * as env from '../environments/environment';
      StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
      !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     ],
-  providers: [],
+  providers: [
+       {  provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true }
+  ],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

@@ -99,6 +99,12 @@ namespace MEP.automation.core.Helpers
       });
     }
 
+    public void WaitUntilElementToBeClickable(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(ExpectedConditions.ElementToBeClickable(locator));
+    }
+
     [Obsolete("Please use By instead of IWebElement")]
     public void WaitUntilElementToBeClickable(IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
