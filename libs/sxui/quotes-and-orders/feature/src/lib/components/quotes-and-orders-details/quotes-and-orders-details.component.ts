@@ -81,6 +81,9 @@ export class QuotesAndOrdersDetailsComponent implements OnInit {
   onButtonClick(type: string) {
     let message: string;
     switch (type) {
+      case 'approve':
+        message = this.getTranslatedValue(this.translationBaseSelector + '.approvedSuccessfully');
+        break;
       case 'respond':
         message = this.getTranslatedValue(this.translationBaseSelector + '.respondedSuccessfully');
         break;

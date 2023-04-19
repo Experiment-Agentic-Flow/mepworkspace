@@ -17,8 +17,8 @@ import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.confi
 export class DiscoverySearchService {
   constructor(private config: DiscoveryDataAccessConfig, private httpClient: HttpClient) {}
 
-  componentClassifications(classification: string, searchOptions: DiscoverySearchFilter) {
-    const url = `${this.config.topazDiscoveryURI}/discovery/v3/productClassifications?classifyBy=${classification}`;
+  componentClassifications(classification: string, pageSize: number, searchOptions: DiscoverySearchFilter) {
+    const url = `${this.config.topazDiscoveryURI}/discovery/v3/productClassifications?classifyBy=${classification}&pageSize=${pageSize}`;
     return this.httpClient.post<ClassificationsResponse>(url, searchOptions);
   }
 
