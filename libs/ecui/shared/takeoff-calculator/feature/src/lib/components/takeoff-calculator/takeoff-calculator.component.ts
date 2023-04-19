@@ -748,8 +748,18 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
           x.textInputLogic.errorCode !== TakeoffVariable.valueAboveMaxWarnCode && 
           x.textInputLogic.errorCode !== this.linkedValueDifferentErrorCode 
       );
-    
-    if (isDisablingError || this.takeoffCalculatorState.errorMessage)
+
+    if (this.takeoffCalculatorEstimateItem.isAssemblyHeader) {
+      if (this.takeoffCalculatorState.assemblyHeaderError) {
+        isDisabled = true;
+      }
+    } else {
+      if (this.takeoffCalculatorState.errorMessage) {
+        isDisabled = true;
+      }
+    }
+
+    if (isDisablingError)
       isDisabled = true;
 
     return isDisabled;
