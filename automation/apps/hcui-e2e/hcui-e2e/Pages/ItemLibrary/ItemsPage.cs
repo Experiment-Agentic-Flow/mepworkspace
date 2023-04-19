@@ -22,12 +22,12 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byItemType = By.CssSelector("ng-select[id='txtItemType'] input[type='text']");
     private By _byLabor = By.Id("txtLabor");
     private By _byLaborUnit = By.Id("txtLaborQuantity");
+    private By _byLengthBased = By.Id("length-based");
     private By _byManufacturer = By.CssSelector("ng-select[id='txtManufacturer'] input[type='text']");
     private By _byMaterial = By.CssSelector("ng-select[id='txtMaterial'] input[type='text']");
     private By _byPrice = By.Id("txtPrice");
     private By _byPriceUnit = By.Id("txtPriceQuantity");
     private By _byQuantityIs = By.Id("quantity-is");
-    private By _byLengthBased = By.Id("length-based");
     private By _bySizeOne = By.Id("txtSizeOne");
     private By _bySizeThree = By.Id("txtSizeThree");
     private By _bySizeTwo = By.Id("txtSizeTwo");
@@ -44,16 +44,22 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void ClickAddNewCustomItemButton() => ActionsHelper.Click(_byCreateNewCustomItembutton);
 
+    public void EnterCatalogueNumber(string catalogueNumber)
+    {
+      ActionsHelper.Clear(_byCatalogueNumber);
+      ActionsHelper.SendKeys(_byCatalogueNumber, catalogueNumber);
+    }
+
     public void EnterItemDescription(string itemDescription)
     {
       ActionsHelper.Clear(_byItemDescription);
       ActionsHelper.SendKeys(_byItemDescription, itemDescription);
     }
 
-    public void EnterPrice(string Price)
+    public void EnterItemType(string ItemType)
     {
-      ActionsHelper.Clear(_byPrice);
-      ActionsHelper.SendKeys(_byPrice, Price);
+      ActionsHelper.Click(_byItemType);
+      ActionsHelper.SendKeys(_byItemType, ItemType + Keys.Tab);
     }
 
     public void EnterLabor(string Labor)
@@ -62,16 +68,34 @@ namespace hcui_e2e.Pages.ItemLibrary
       ActionsHelper.SendKeys(_byLabor, Labor);
     }
 
-    public void EnterPriceUnit(string PriceUnit)
-    {
-      ActionsHelper.Clear(_byPriceUnit);
-      ActionsHelper.SendKeys(_byPriceUnit, PriceUnit);
-    }
-
     public void EnterLaborUnit(string LaborUnit)
     {
       ActionsHelper.Clear(_byLaborUnit);
       ActionsHelper.SendKeys(_byLaborUnit, LaborUnit);
+    }
+
+    public void EnterManufacturer(string Manufacturer)
+    {
+      ActionsHelper.Click(_byManufacturer);
+      ActionsHelper.SendKeys(_byManufacturer, Manufacturer + Keys.Tab);
+    }
+
+    public void EnterMaterial(string Material)
+    {
+      ActionsHelper.Click(_byMaterial);
+      ActionsHelper.SendKeys(_byMaterial, Material + Keys.Tab);
+    }
+
+    public void EnterPrice(string Price)
+    {
+      ActionsHelper.Clear(_byPrice);
+      ActionsHelper.SendKeys(_byPrice, Price);
+    }
+
+    public void EnterPriceUnit(string PriceUnit)
+    {
+      ActionsHelper.Clear(_byPriceUnit);
+      ActionsHelper.SendKeys(_byPriceUnit, PriceUnit);
     }
 
     public void EnterSizeOne(string Size)
@@ -90,26 +114,8 @@ namespace hcui_e2e.Pages.ItemLibrary
     {
       ActionsHelper.Clear(_bySizeThree);
       ActionsHelper.SendKeys(_bySizeThree, Size);
-
     }
-    public void EnterMaterial(string Material)
-    {
-      ActionsHelper.Click(_byMaterial);
-      ActionsHelper.SendKeys(_byMaterial, Material);
-      ActionsHelper.HitTabKey(_byMaterial);
-    }
-    public void EnterItemType(string ItemType)
-    {
-      ActionsHelper.Click(_byItemType);
-      ActionsHelper.SendKeys(_byItemType, ItemType);
-      ActionsHelper.HitTabKey(_byItemType);
-    }
-    public void EnterManufacturer(string Manufacturer)
-    {
-      ActionsHelper.Click(_byManufacturer);
-      ActionsHelper.SendKeys(_byManufacturer, Manufacturer);
-      ActionsHelper.HitTabKey(_byManufacturer);
-    }
+   
     public void SelectCountQuantityIs(string CountBasedQuantityIs)
     {
       ActionsHelper.ClickOnEqualText(_byQuantityIs, CountBasedQuantityIs);
@@ -119,12 +125,6 @@ namespace hcui_e2e.Pages.ItemLibrary
     {
       ActionsHelper.Click(_byQuantityIs);
       ActionsHelper.ClickOnEqualText(_byLengthBased, LengthBasedQuantityIs);
-    }
-
-    public void EnterCatalogueNumber(string catalogueNumber)
-    {
-      ActionsHelper.Clear(_byCatalogueNumber);
-      ActionsHelper.SendKeys(_byCatalogueNumber, catalogueNumber);
     }
 
     #endregion

@@ -4,14 +4,15 @@ import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transl
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
+import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
   private translationScope: ProviderScope | undefined;
   static columns = [
-    {
+    createColumnOptions({
       dataField: 'name',
-    },
+    }),
   ];
 
   constructor(private translocoService: TranslocoService, @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]) {
