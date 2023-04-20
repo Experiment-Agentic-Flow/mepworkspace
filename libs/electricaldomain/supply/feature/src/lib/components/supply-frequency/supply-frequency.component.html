@@ -1,0 +1,13 @@
+<div *ngIf="frequencyOptions !== undefined">
+    <br>
+    <label>Frequency</label>
+    &nbsp;
+    <select id='frequency' name='Frequency' [(ngModel)]="frequency" (change)="onUpdateFrequency()"
+    [ngStyle]="{'background-color': isValidFrequency ? 'white' : 'pink'}">
+      <option *ngFor="let item of frequencyOptions.availableOptions" [ngValue]="item.value" [selected]="item.value == frequency">
+        {{item.displayValue}}
+      </option>    
+    </select>
+</div>
+<!-- Validation for Frequency -->
+<div *ngIf="!isValidFrequency" class="validationError">{{frequencyValidationError()}}</div>
