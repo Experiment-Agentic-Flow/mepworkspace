@@ -10,6 +10,7 @@ import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -53,6 +54,7 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
     TranslocoModule,
     SharedUserInterfaceMepInfographicModule,
     SharedUserInterfaceToggleButtonModule,
+    SharedUserInterfaceDirectivesModule
   ],
   declarations: [
     MainGraphicalTakeoffComponent,
