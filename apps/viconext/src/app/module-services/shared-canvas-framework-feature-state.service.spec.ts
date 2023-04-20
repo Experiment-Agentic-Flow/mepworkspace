@@ -69,16 +69,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-  describe('enableManualLinkedCountTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_FakeLinked: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableManualLinkedCountTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
   describe('enableManualCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -98,16 +88,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LengthAnnotation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableLengthTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-  describe('enableManualLinkedLengthTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_FakeLinked: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableManualLinkedLengthTool$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
