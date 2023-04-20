@@ -202,7 +202,7 @@ export const estimateTakeoffRoutes = (menuType) => [
     SharedDrawingsFeatureModule,
     DxTooltipModule,
     DxCheckBoxModule,
-    AngularSvgIconModule,
+    AngularSvgIconModule.forRoot(),
     NgbTooltipModule,
     HcuiSharedFeatureModule,
     SharedUserInterfaceMepDialogModule,
