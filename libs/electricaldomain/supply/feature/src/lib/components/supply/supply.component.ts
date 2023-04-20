@@ -30,7 +30,8 @@ export class SupplyComponent implements OnInit {
     // Proprieties used for Validation
     this.isValid = true;
     this.isValidVoltage = true;
-    }
+    this.isValidFrequency = true;
+  }
 
   supplies: SupplyEntity[];
   selectedSupply: SupplyEntity | undefined;
@@ -50,6 +51,7 @@ export class SupplyComponent implements OnInit {
   // Proprieties used for Validation
   isValid: boolean;
   isValidVoltage: boolean;
+  isValidFrequency: boolean;
 
   ngOnInit(): void {
     // this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
@@ -84,8 +86,7 @@ export class SupplyComponent implements OnInit {
     console.log(supply);
   }
 
-  IsFormValid(): boolean {
-    return this.isValidVoltage;
+  isFormValid(): boolean {
+    return this.isValidFrequency && this.isValidVoltage;
   }
-
 }
