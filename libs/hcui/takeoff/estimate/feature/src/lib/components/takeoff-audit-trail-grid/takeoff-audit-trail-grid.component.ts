@@ -23,7 +23,7 @@ import {
 
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, of, Subject } from 'rxjs';
 import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -175,6 +175,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledLinkButtonTooltip')
             )
           ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.linkAnnotation();
+        },
         visible: this.isLinkUnlinkAnnotationEnabled && this.hasGraphicalTakeoff === true,
         imageSrc: 'assets/estimation/images/link.svg',
       },
@@ -443,6 +446,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       annotationGroupId: this.selectedRows.value[0].annotationGroupId,
       estimateId: this.selectedRows.value[0].estimateId,
     });
+  }
+
+  linkAnnotation() {
+debugger;
+this.stateService.isAnnotationLinkEnabled$ = of(true);
+    // this.stateService.unlinkLineItemsAnnotation({
+    //   estimateLineItemId: this.selectedRows.value[0].id,
+    //   annotationGroupId: this.selectedRows.value[0].annotationGroupId,
+    //   estimateId: this.selectedRows.value[0].estimateId,
+    // });
   }
 
   openAttachmentsPanel() {
