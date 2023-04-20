@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 :host ::ng-deep .ng-select.ng-select-single .ng-select-container {
   background-image: url('/assets/estimation/images/highlighterFreehand.svg');
@@ -32,7 +32,7 @@
 .style-select-filter {
   position: relative;
 
-  & div.t-input-icon {
+  & div.theme-input-icon {
     top: 7px;
     left: 8px;
     color: $col_gray_5;

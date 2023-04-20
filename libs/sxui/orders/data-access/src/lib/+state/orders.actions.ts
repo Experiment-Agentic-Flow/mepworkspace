@@ -3,7 +3,7 @@ import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineViewModel,
-  OrderSummary,
+  OrderSummaryResponse,
   Paginated,
   ResolutionEnum,
   ProjectInfo,
@@ -36,7 +36,11 @@ export const deleteOrderSuccess = createAction('[Orders] Delete Order Success', 
 
 export const deleteOrderFailure = createAction('[Orders] Delete Order Failure');
 
-export const deleteOrderLine = createAction('[Orders] Delete Order Line', props<{ id: string }>());
+export const deleteOrderLine = createAction('[Orders] Delete Order Line', props<{ orderLineId: string }>());
+
+export const deleteOrderLineSuccess = createAction('[Orders] Delete Order Line Success', props<{ orderLineId: string }>());
+
+export const deleteOrderLineFailure = createAction('[Orders] Delete Order Line Failure', props<{ errorMessage: any }>());
 
 export const loadOrder = createAction('[Orders] Load Order', props<{ orderId: string, pageNumber?: number; pageSize?: number }>());
 
@@ -54,7 +58,7 @@ export const loadOrderSummaries = createAction(
 
 export const loadOrderSummariesSuccess = createAction(
   '[Orders] Load Order Summaries Success',
-  props<{ orderSummaries: Paginated<OrderSummary> }>()
+  props<{ orderSummaries: Paginated<OrderSummaryResponse> }>()
 );
 
 export const loadOrderSummariesFailure = createAction('[Orders] Load Order Summaries Failure');
@@ -81,7 +85,7 @@ export const loadOrderSummariesByProjectId = createAction(
 
 export const loadOrderSummariesByProjectIdSuccess = createAction(
   '[Orders] Load Order Summaries By ProjectId Success',
-  props<{ orderSummaries: Paginated<OrderSummary> }>()
+  props<{ orderSummaries: Paginated<OrderSummaryResponse> }>()
 );
 
 export const loadOrderSummariesByProjectIdFailure = createAction('[Orders] Load Order Summaries By ProjectId Failure');

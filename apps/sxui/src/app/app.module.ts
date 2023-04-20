@@ -196,8 +196,8 @@ import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-o
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
-        strictActionImmutability: false,
+        strictStateImmutability: true,
+        strictActionImmutability: true,
         strictStateSerializability: false,
         strictActionSerializability: false,
       },

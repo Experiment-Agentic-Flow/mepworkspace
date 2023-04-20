@@ -74,6 +74,7 @@ describe('TakeoffPanelComponent', () => {
       expect(template).toEqual(<any>{ templateName: 'details' });
     });
   });
+
   describe('WBS', () => {
     let fixture;
     const setupFixture = () => {
@@ -126,29 +127,43 @@ describe('TakeoffPanelComponent', () => {
       expect(onSubmitSpy).toHaveBeenCalled();
     });
 
-    it('should subscribe to cancel takeoff close the slider and hide the busy indicator when it emits', () => {
+    it('should subscribe to cancel takeoff close the slider when it emits', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      component.showBusy = true;
       component.isOpen = true;
       fixture.detectChanges();
 
       cancelTakeoffSubject.next();
 
-      expect(component.showBusy).toEqual(false);
       expect(component.isOpen).toEqual(false);
     });
   });
 
+  describe('Panel Busy', () => {
+    it('should busy the panel when the panel busy state changes', () => {
+      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+      takeoffPanelFacade.isTakeoffPanelBusy$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      fixture.componentInstance.isOpen = true;
+      fixture.detectChanges();
+
+      const sharedPanel = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+     
+        expect(sharedPanel.showMepBusy).toBeTrue();
+    });
+  });
+
   describe('onPanelCloseClicked', () => {
-    it('should close the panel and stop the busy indicator and set the panel to closed in state and emit cancel clicked event', () => {
+    it('should close the panel and set the panel to closed in state and emit cancel clicked event', () => {
       const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
       spyOn(takeoffPanelFacade, 'takeoffPanelClosed');
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       component.isOpen = true;
-      component.showBusy = true;
       fixture.detectChanges();
 
       const sharedPanel = fixture.debugElement
@@ -159,33 +174,30 @@ describe('TakeoffPanelComponent', () => {
       component.onPanelCloseClicked();
 
       expect(component.isOpen).toEqual(false);
-      expect(component.showBusy).toEqual(false);
       expect(takeoffPanelFacade.takeoffPanelClosed).toHaveBeenCalled();
     });
   });
 
   describe('onCancelButtonClicked', () => {
-    it('should close the panel and stop the busy indicator and set the panel to closed in state and emit cancel clicked event', () => {
+    it('should close the panel and set the panel to closed in state and emit cancel clicked event', () => {
       const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
       spyOn(takeoffPanelFacade, 'takeoffPanelCancelled');
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       component.isOpen = true;
-      component.showBusy = false;
       fixture.detectChanges();
 
       const cancelButton = fixture.debugElement.query(By.css('#cancelButton')).nativeElement as HTMLButtonElement;
       cancelButton.click();
 
       expect(component.isOpen).toEqual(false);
-      expect(component.showBusy).toEqual(false);
       expect(takeoffPanelFacade.takeoffPanelCancelled).toHaveBeenCalled();
     });
   });
 
   describe('onFormSubmit', () => {
-    it('should log form submitted to the console', () => {
+    it('should emit an event that the panel has been comitted', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       spyOn(component.committed, 'emit');
@@ -193,6 +205,18 @@ describe('TakeoffPanelComponent', () => {
       component.onFormSubmit();
 
       expect(component.committed.emit).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action that the panel has been committed', () => {
+      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+      spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
+
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+
+      component.onFormSubmit();
+
+      expect(takeoffPanelFacade.takeoffPanelCommitted).toHaveBeenCalled();
     });
   });
 });

@@ -1,8 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
 import { CanvasRenderer } from './canvas-renderer';
 import { libs, PointStyleRenderer } from './point-style-renderer';
 import { SymbolPointRenderer } from './symbol-point.renderer';
@@ -31,13 +28,6 @@ describe('Point Style Renderer', () => {
     render() {},
     toSVG() {},
   };
-  const symbolPointsFacadeStub = {
-    allSymbolPoints$: of(),
-    loadSymbolPoints() {},
-    selectedSymbolPointIds$: of(),
-    loadSelectedSymbolPointIds() {},
-    saveSelectedSymbolPointIds() {},
-  };
 
   const ctx = (<any>{
     beginPath() {},
@@ -58,8 +48,6 @@ describe('Point Style Renderer', () => {
         { provide: CanvasRenderer, useFactory: () => canvasRendererStub },
         { provide: SymbolPointRenderer, useFactory: () => symbolPointRendererStub },
         PointStyleRenderer,
-        { provide: SymbolPointsFacade, useFactory: () => symbolPointsFacadeStub },
-        { provide: Store, useFactory: () => ({ select() {} }) },
       ],
     });
   });

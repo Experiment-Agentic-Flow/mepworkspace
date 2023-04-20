@@ -1,4 +1,4 @@
-@import 'theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 .takeoff-audit-trail-container {
   ::ng-deep.dx-datagrid-search-panel {
@@ -9,8 +9,8 @@
       border-bottom: 0;
     }
     .dx-column-indicators {
-      margin-top: 10px;
-      padding: 5px;
+      margin-top: 10px !important;
+      padding: 5px !important;
     }
   }
   ::ng-deep.dx-datagrid-header-panel {

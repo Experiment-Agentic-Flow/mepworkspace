@@ -117,15 +117,17 @@ export class ContentProviderFactory {
       this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_AssembliesDrilldowns)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([customerRegion, isCraftTableAssembliesEnabled, license, selectedEstimate, isAssembliesDrillDownEnabled]) => {
-        return this.getAssembliesContentProviders(
-          customerRegion,
-          isCraftTableAssembliesEnabled,
-          license.features,
-          selectedEstimate.industry,
-          isAssembliesDrillDownEnabled
-        );
-      })
+      map(
+        ([customerRegion, isCraftTableAssembliesEnabled, license, selectedEstimate, isAssembliesDrillDownEnabled]) => {
+          return this.getAssembliesContentProviders(
+            customerRegion,
+            isCraftTableAssembliesEnabled,
+            license.features,
+            selectedEstimate.industry,
+            isAssembliesDrillDownEnabled
+          );
+        }
+      )
     );
 
     this.takeoffAssemblyFavoritesContentProviders$ = of([this.assemblyFavoritesContentProvider]);
@@ -252,7 +254,7 @@ export class ContentProviderFactory {
         } else {
           contentProviders.push(this.assembliesProvider);
         }
-        
+
         if (isCraftTableAssembliesEnabled) {
           contentProviders.push(this.assemblyLibraryProvider);
         }
@@ -287,7 +289,9 @@ export class ContentProviderFactory {
     if (
       isCraftTableAssembliesEnabled &&
       licenseFeatures.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
-      this.assembliesHelper.checkRegionWithIndustries(regionsIndustriesConfig, customerRegion, [estimateIndustry])
+      this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustriesConfig, customerRegion, [
+        estimateIndustry,
+      ])
     ) {
       contentProviders.push(this.assemblyLibraryProvider);
     }

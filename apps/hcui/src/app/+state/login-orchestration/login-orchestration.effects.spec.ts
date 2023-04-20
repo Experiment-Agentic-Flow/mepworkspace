@@ -299,7 +299,7 @@ describe('LoginOrchestrationEffects', () => {
 
         licenseFacade.license$ = of(trimbleLicense);
 
-        (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(true);
+        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
 
         const payload = 'UK';
         actions$ = hot('a', {
@@ -334,7 +334,7 @@ describe('LoginOrchestrationEffects', () => {
           UpdateCompanySettingsLoading when
           TruEst_AccessCraftTable is on ${testCase.featureFlag},
           feature is ${testCase.feature} and
-          checkRegionWithIndustries is ${testCase.checkRegionWithIndustries}`, () => {
+          checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, () => {
           const licenseFacade = TestBed.inject(LicenseFacade);
 
           const featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
@@ -345,7 +345,7 @@ describe('LoginOrchestrationEffects', () => {
           } as TrimbleLicense;
           licenseFacade.license$ = of(trimbleLicense);
 
-          (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(
+          (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
             testCase.checkRegionWithIndustries
           );
 
@@ -388,7 +388,7 @@ describe('LoginOrchestrationEffects', () => {
           features: ['FEA-MEP-CRAFTTABLE'],
         } as TrimbleLicense;
         licenseFacade.license$ = of(trimbleLicense);
-        (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(true);
+        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
 
         const payload = 'UK';
         actions$ = hot('a', {
@@ -423,7 +423,7 @@ describe('LoginOrchestrationEffects', () => {
           UpdateCompanySettingsLoading when
             TruEst_AccessCraftTable is on ${testCase.featureFlag},
             feature is ${testCase.feature} and
-            checkRegionWithIndustries is ${testCase.checkRegionWithIndustries}`, () => {
+            checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, () => {
           const licenseFacade = TestBed.inject(LicenseFacade);
 
           const featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
@@ -433,7 +433,7 @@ describe('LoginOrchestrationEffects', () => {
             features: [testCase.feature],
           } as TrimbleLicense;
           licenseFacade.license$ = of(trimbleLicense);
-          (assembliesHelper.checkRegionWithIndustries as jasmine.Spy).and.returnValue(
+          (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
             testCase.checkRegionWithIndustries
           );
 

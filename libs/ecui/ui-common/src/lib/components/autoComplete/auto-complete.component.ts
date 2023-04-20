@@ -99,7 +99,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
     @Output() suggestionSelected = new EventEmitter<SuggestionSelection>();
     @Output() suggestionEntered = new EventEmitter<string>();
-    @Output() FocusEventAutoComplete = new EventEmitter();
+    @Output() focusEventAutoComplete = new EventEmitter();
     @Output() editingComplete = new EventEmitter<string>();
 
     get backgroundColor() {
@@ -327,8 +327,8 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             setTimeout(() => this.showDropdown(), 250);
         }
         //this.focus.emit(this);
-        if (this.FocusEventAutoComplete) {
-            this.FocusEventAutoComplete.emit();
+        if (this.focusEventAutoComplete) {
+            this.focusEventAutoComplete.emit();
         }
         // Commenting the below line for MEPTW-3619
         // this.suggestionEntered.emit(this.id)

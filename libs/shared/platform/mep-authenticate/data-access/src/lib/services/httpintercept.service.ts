@@ -3,8 +3,8 @@ import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { catchError } from 'rxjs/operators';
+import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +15,6 @@ export class HttpInterceptService implements HttpInterceptor {
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private translocoService: TranslocoService,
-    private logsFacade: LogsFacade
   ) {
     this.mepAuthenticateFacade.token$.pipe().subscribe((data) => {
       this.token = data;
@@ -41,9 +40,6 @@ export class HttpInterceptService implements HttpInterceptor {
 
     return next.handle(finalRequest).pipe(
       catchError((err) => {
-        if (!(err instanceof HttpErrorResponse && (err.status === 401  || err.status === 400))) {
-          this.logsFacade.saveLog(err.message, 'error');
-        }
         return throwError(err);
       })
     );

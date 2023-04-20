@@ -21,7 +21,6 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'number',
           name: 'number',
-          sortOrder: 'asc',
           allowResizing: true,
           minWidth: 50,
           allowSearch: true

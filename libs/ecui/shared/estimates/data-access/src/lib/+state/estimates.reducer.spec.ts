@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateCreated, CreateEstimateError, EstimateSelected, SelectEstimateError, EstimateUpdated, UpdateEstimateError, EstimateDeleted, DeleteEstimateError, ClearDeletedEstimate, ClearEstimatesState, EstimatesLoadError, ClearCreatedEstimate, ClearUpdatedEstimate } from './estimates.actions';
+import { EstimatesLoaded, EstimateCreated, CreateEstimateError, EstimateSelected, SelectEstimateError, EstimateUpdated, UpdateEstimateError, EstimateDeleted, DeleteEstimateError, ClearDeletedEstimate, ClearEstimatesState, EstimatesLoadError, ClearCreatedEstimate, ClearUpdatedEstimate, OpeningCanvasTab } from './estimates.actions';
 import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
 import { MEPEstimateDto } from '../models/dto/estimate';
 import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -142,6 +142,7 @@ describe('Estimates Reducer', () => {
       const updateResult: EstimatesState = estimatesReducer(selectErrorResult, updateAction);
 
       expect(updateResult.estimateList[0].name).toBe('code');
+      expect(updateResult.selectedEstimate.name).toBe(updateEstimate.name);
 
       //update error
       const updateErrorAction = new UpdateEstimateError({error: 'error'});
@@ -191,4 +192,11 @@ describe('Estimates Reducer', () => {
       expect(clearStateResult.estimateList.length).toBe(0);
     })
   });
+
+  it('should set true to isCanvasTabOpening in the state', () => {
+    const openingCanvasTabAction = new OpeningCanvasTab(true);
+    const openingCanvasTabResult: EstimatesState = estimatesReducer(initialEstimatesState, openingCanvasTabAction);
+
+    expect(openingCanvasTabResult).toBeTruthy();
+  })
 });

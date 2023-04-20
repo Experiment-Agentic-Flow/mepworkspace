@@ -28,8 +28,8 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
-  enableDetachedWindows$: Observable<boolean>;
   setProjectOnEstimateRoute = ROUTE_PATHS.SET_PROJECT;
+  enableOrganizeDrawings$: Observable<boolean>;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -55,8 +55,8 @@ export class SharedDrawingsStateService extends StateService {
       map((data) => data.TruEst_ServerlessConversion)
     );
     this.isMetric$ = this.estimatesFacade.isMetric$;
-    this.enableDetachedWindows$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DetachedWindows || environmentFeatures.detachedWindows)
+    this.enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_OrganizeDrawings || environmentFeatures.organizeDrawings)
     );
   }
 

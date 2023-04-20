@@ -5,7 +5,7 @@
   "projectDetails": {
     "startDate": "Startdatum",
     "completionDate": "Abschlussdatum",
-    "createdOn": "Erstellt am",
+    "creationDate": "Creation Date",
     "createdBy": "Erstellt von",
     "address": "Adresse",
     "suppliers": "Lieferanten",

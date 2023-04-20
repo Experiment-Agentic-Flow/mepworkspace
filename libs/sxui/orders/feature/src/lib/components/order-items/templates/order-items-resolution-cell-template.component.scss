@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 .resolution-buttons-wrapper {
   display: flex;
@@ -19,7 +19,7 @@
   background-color: $col_green_pale !important;
 }
 
-.t-input-icon {
+.theme-input-icon {
   position: unset;
   &.ticons-clear {
     color: $col_red !important;

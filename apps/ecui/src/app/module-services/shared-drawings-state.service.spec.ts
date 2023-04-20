@@ -1,15 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { of } from 'rxjs';
-import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { hot } from 'jasmine-marbles/es6';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Router } from '@angular/router';
+import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { TakeoffService } from '@hcworkspace/hcui/legacy/takeoff/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
+import { hot } from 'jasmine-marbles/es6';
+import { EMPTY, of } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 describe('SharedDrawingsStateService', () => {
   const licenseFacadeStub = <any>{
@@ -22,7 +23,12 @@ describe('SharedDrawingsStateService', () => {
   };
 
   const estimatesFacadeStub = <any>{
-    selectedEstimateId$: of(),
+    get selectedEstimateId$() {
+      return EMPTY;
+    },
+    get seletedEstimate$() {
+      return EMPTY;
+    },
     get allEstimates$() {
       return of([]);
     },
@@ -33,17 +39,17 @@ describe('SharedDrawingsStateService', () => {
     drawingsConvertURI: 'test-url',
   };
 
-  const routerStub = <any> {
+  const routerStub = <any>{
     getCurrentNavigation() {
       return {
-        extractedUrl: { 
+        extractedUrl: {
           queryParams: {
-            estimateId: 'Estimate Id 1'
-          }
-        }
-      }
+            estimateId: 'Estimate Id 1',
+          },
+        },
+      };
     },
-  }
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -176,6 +182,26 @@ describe('SharedDrawingsStateService', () => {
     expect(estimateEmits[0]).toEqual(estimate);
   });
 
+  it('should assign selected estimate from estimates store if current navigation is undefined', () => {
+    const router = TestBed.inject(Router);
+    spyOn(router, 'getCurrentNavigation').and.returnValue(null);
+
+    let estimate = new MEPEstimateDto();
+    estimate.id = 'Estimate Id 1';
+
+    spyOnProperty(TestBed.inject(EstimatesFacade), 'selectedEstimateId$', 'get').and.returnValue(of(estimate.id));
+    spyOnProperty(TestBed.inject(EstimatesFacade), 'seletedEstimate$', 'get').and.returnValue(of(estimate));
+
+    const estimateIdEmits = [];
+    const estimateEmits = [];
+    const subject = TestBed.inject(SharedDrawingsStateService);
+    subject.selectedEstimateId$.subscribe((id) => estimateIdEmits.push(id));
+    subject.selectedEstimate$.subscribe((estimate) => estimateEmits.push(estimate));
+
+    expect(estimateIdEmits[0]).toEqual(estimate.id);
+    expect(estimateEmits[0]).toEqual(estimate);
+  });
+
   describe('setProjectOnEstimateRoute', () => {
     [null, 'set-project'].forEach((value) => {
       it(`should return ${value} if ${value ? 'has' : 'has NOT'} redirect route to set project page`, () => {
@@ -185,5 +211,19 @@ describe('SharedDrawingsStateService', () => {
         expect(subject.setProjectOnEstimateRoute).toEqual(value);
       });
     });
+  });
+
+  describe('enableOrganizeDrawings$', () => {
+    [true, false].forEach((featureFlagValue) =>
+      it(`should provide (${featureFlagValue}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_OrganizeDrawings: featureFlagValue } });
+        environment.features.organizeDrawings = false;
+
+        const subject = TestBed.inject(SharedDrawingsStateService);
+
+        expect(subject.enableOrganizeDrawings$).toBeObservable(hot('a', { a: featureFlagValue }));
+      })
+    );
   });
 });
