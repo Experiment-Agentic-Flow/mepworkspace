@@ -1,6 +1,7 @@
 import { AltItem } from "./alt-item.model";
 
 export class PriceRequestDetails {
+  jobId!: string;
   id!: number;
   qty!: number;
   reqUpc!: number;
