@@ -88,7 +88,7 @@ export class ContextMenuComponent implements OnDestroy {
     this.addMenuItemsForAnnotationOrder(contextInfo);
     this.addMenuItemsForLinkToEstimating(contextInfo);
     this.addMenuItemsForActiveRun(contextInfo);
-    this.addMenuItemsForWorkspace(contextInfo);
+    this.addMenuItemForLock(contextInfo);
   }
 
   ngOnDestroy() {
@@ -341,8 +341,8 @@ export class ContextMenuComponent implements OnDestroy {
     );
   }
 
-  private addMenuItemsForWorkspace(contextInfo: ContextInfo) {
-    if (!this.contextProcessor.canToggleLockWorkspace(contextInfo)) {
+  private addMenuItemForLock(contextInfo: ContextInfo) {
+    if (!this.contextProcessor.canToggleLock(contextInfo)) {
       return;
     }
 
@@ -354,9 +354,7 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('canvas.contextMenu.unlock'),
         cssStyle: this.BORDER_TOP_STYLE,
         callback: () => {
-          const direction = selectedObject.selectable ? 'back' : 'front';
-          this.canvasManager.changeAnnotationZOrder(selectedObject, direction);
-          this.canvasManager.toggleAnnotationLock(selectedObject);
+          this.canvasManager.toggleLockAndSaveGroup(selectedObject);
         },
       });
     } else {
@@ -365,9 +363,7 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('canvas.contextMenu.lock'),
         cssStyle: this.BORDER_TOP_STYLE,
         callback: () => {
-          const direction = selectedObject.selectable ? 'back' : 'front';
-          this.canvasManager.changeAnnotationZOrder(selectedObject, direction);
-          this.canvasManager.toggleAnnotationLock(selectedObject);
+          this.canvasManager.toggleLockAndSaveGroup(selectedObject);
         },
       });
     }
