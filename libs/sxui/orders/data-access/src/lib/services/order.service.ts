@@ -69,8 +69,8 @@ export class OrderService {
       isEmailToSupplier: orderResponse.isEmailToSupplier,
       contactEmails: orderResponse.contactEmails,
       requiredByDate: orderResponse.requiredByDate ? orderResponse.requiredByDate.toLocaleString("en-US") : undefined,
-      shipping: orderResponse.delivery,
-      billing: orderResponse.billing,
+      shipping: this.allPropertiesAreNull(orderResponse.delivery) ? null : orderResponse.delivery,
+      billing: this.allPropertiesAreNull(orderResponse.billing) ? null : orderResponse.billing,
       internalNotes: orderResponse.internalNotes,
       erpSync: orderResponse.erpSync
     } as UpdateOrderRequest;
@@ -125,5 +125,9 @@ export class OrderService {
     });
 
     return updateOrderLine;
+  }
+
+  private allPropertiesAreNull(obj: any): boolean {
+    return Object.values(obj).every((val) => val === null);
   }
 }

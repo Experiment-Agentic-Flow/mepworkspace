@@ -120,16 +120,14 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
       let selectedState = ProvincesOfCA.find(x => x.name === this.stateControl.value) ??
         StatesOfUS.find(x => x.name === this.stateControl.value);
 
-      if(this.isShippingForm) {
-        this.shippingFormHasValues = !this.allPropertiesAreNullOrEmpty(this.orderDeliveryForm.value);
-      }
+      this.shippingFormHasValues = !this.allPropertiesAreNullOrEmpty(this.orderDeliveryForm.value);
 
       this.order[this.isShippingForm ? 'delivery' : 'billing'] = {
         country: this.countryControl.value,
         address1: this.addressLine1Control.value,
         address2: this.addressLine2Control.value,
         city: this.cityControl.value,
-        stateProvince: selectedState?.abbreviation,
+        stateProvince: selectedState?.abbreviation ?? null,
         postalCode: this.postalCodeControl.value
       } as CivicAddress;
     });
@@ -207,7 +205,8 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   }
 
   private getNameOfState(abbreviation: string) {
-    let result = ProvincesOfCA.find(x => x.abbreviation === abbreviation) ?? StatesOfUS.find(x => x.abbreviation === abbreviation);
+    let result = ProvincesOfCA.find(x => x.abbreviation === abbreviation) ??
+                 StatesOfUS.find(x => x.abbreviation === abbreviation);
 
     return result?.name;
   }
