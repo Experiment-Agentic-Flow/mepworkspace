@@ -139,9 +139,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     public void WhenTheEstimatorCreatesAndTakeOffAnItemWithoutDrawing()
     {
       WhenTheEstimatorCreatesAnItemInAnItemList();
-
     }
-
 
     [When(@"the estimator creates a Length Based item in an item list")]
     public void WhenTheEstimatorCreatesALengthBasedItemInAnItemList()

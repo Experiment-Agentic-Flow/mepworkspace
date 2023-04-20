@@ -45,6 +45,7 @@ namespace hcui_e2e.Helpers.CustomAssembly
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickFirstDataRow();
       _addAssemblyPage.ClickAddCustomItem();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickClosePanel();
     }
   }
