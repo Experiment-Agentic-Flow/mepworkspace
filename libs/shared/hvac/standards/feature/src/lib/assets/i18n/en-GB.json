@@ -19,6 +19,7 @@
     "loadStandardsError": "Failed to load standards.",
     "loadStandardError": "Failed to load standard.",
     "editStandardError": "Failed to edit standard.",
+    "deleteStandardError": "Failed to delete standard.",
     "editStandardTooltip": "Edit Standard",
     "editStandardDialog": {
       "editStandard": "Edit Standard",

@@ -101,6 +101,17 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
     //expect(emitSpy).toHaveBeenCalled();
   });
 
+  it("should check for duplicate", () => {
+    let br = new BaseRateColumn();
+    br.name = 'NAME'
+    component.baseRateColumnRow.nameLogic.value = 'NAME';
+    component.baseRateColumnRow.name = 'NAME'
+    component.allBaseRateColumnRows.push(new BaseRateColumnRow(br));
+    component.changedName();
+    expect(component.baseRateColumnRow.nameLogic.errorCode).toBe('nameAlreadyExists2');
+
+  });
+
   it("should scroll to view", () => {
     // component.baseRateColumnRow.divSortGroupRow = undefined;
     // component.expandOrCollapseRow();
