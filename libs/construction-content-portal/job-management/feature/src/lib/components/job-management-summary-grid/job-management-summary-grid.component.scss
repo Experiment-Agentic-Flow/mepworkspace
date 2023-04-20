@@ -1,6 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 
-#jobs{
+#jobSummaryTreeList{
   max-height: calc(100vh - 100px) !important;
   min-width: 100%;
 }
@@ -29,8 +29,23 @@
       justify-content: flex-end;
       .create-btn {
         margin-left: 20px;
+        width: 120px;
       }
     }
+  }
+
+  .expand-collapse-btn{
+    margin-right: 7px;
+    margin-left: 8px;
+    width: 120px;
+    height: 36px;
+  }
+
+  .clear-filter-btn {
+    margin-right: 7px;
+    margin-left: 14px;
+    width: 130px;
+    height: 36px;
   }
 
   @media screen and (max-width: 1200px) {
@@ -67,7 +82,7 @@
   }
 }
 
-:host ::ng-deep #jobs {
+:host ::ng-deep #jobSummaryTreeList {
   .dx-row {
     .dx-treelist-text-content {
       font-family: 'Open Sans';
@@ -126,20 +141,20 @@
     background-color: #f1f6f6;
   }
 
-  .dx-toolbar-after {
-    left: 220px;
-    top: -48px;
-  }
-  .dx-toolbar-items-container {
-    height: 0;
-  }
-  .dx-icon-search {
-    display: none;
-  }
-  .dx-searchbox .dx-placeholder::before,
-  .dx-searchbox .dx-texteditor-input {
-    padding-left: 15px;
-  }
+  // .dx-toolbar-after {
+  //   left: 220px;
+  //   top: -48px;
+  // }
+  // .dx-toolbar-items-container {
+  //   height: 0;
+  // }
+  // .dx-icon-search {
+  //   display: none;
+  // }
+  // .dx-searchbox .dx-placeholder::before,
+  // .dx-searchbox .dx-texteditor-input {
+  //   padding-left: 15px;
+  // }
 }
 
 ::ng-deep .dx-overlay-shader {
