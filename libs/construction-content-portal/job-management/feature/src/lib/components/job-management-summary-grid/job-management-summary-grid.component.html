@@ -25,22 +25,43 @@
   </div>
 
   <dx-tree-list
-    id="jobs"
-    cssClass="jobs"
-    [dataSource]="jobs"
-    [rootValue]="-1"
-    keyExpr="id"
-    parentIdExpr="Head_ID"
-    [autoExpandAll]="false"
+    id="jobSummaryTreeList"
+    [dataSource]="jobsDataSource"
+    itemsExpr="propertyGroups"
+    dataStructure="tree"
+    [autoExpandAll]="expanded"
+    [(expandedRowKeys)]="expandedRowKeys"
     [showRowLines]="true"
     [showBorders]="true"
     [hoverStateEnabled]="true"
     [wordWrapEnabled]="true"
     [columnMinWidth]="180"
+    (onContentReady)="onContentReady($event)"
   >
     <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
     <dxo-scrolling mode="infinite"></dxo-scrolling>
-    <dxo-search-panel [visible]="true" [width]="200"></dxo-search-panel>
+    <dxo-search-panel [visible]="true" [width]="230"></dxo-search-panel>
+    <dxo-toolbar>
+      <dxi-item name="searchPanel"></dxi-item>
+      <dxi-item>
+        <dx-button
+          id="clearFilterBtn"
+          class="clear-filter-btn"
+          [text]="t('clearFilter')"
+          (click)="clearFilters()"
+          [disabled]="!disableExpandBtn">
+        </dx-button>
+    </dxi-item>
+      <dxi-item>
+          <dx-button
+            id="expandAllBtn"
+            class="expand-collapse-btn"
+            [text]="expanded ? 'Collapse All' : 'Expand All'"
+            (click)="expandCollapse()"
+            [disabled]="disableExpandBtn">
+          </dx-button>
+      </dxi-item>
+  </dxo-toolbar>
 
     <dxi-column dataField="name" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate" [minWidth]="220"></dxi-column>
     <dxi-column dataField="priceEffectiveDate" dataType="date" [allowSorting]="false"></dxi-column>
