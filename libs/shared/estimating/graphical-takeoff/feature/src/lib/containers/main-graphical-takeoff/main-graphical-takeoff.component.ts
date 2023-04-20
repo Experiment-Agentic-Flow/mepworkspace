@@ -708,15 +708,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
 
-    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isUnlinkedSuccessfully$])
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(
-          ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully]) =>
-            featureLinkUnlinkAnnotation && isUnlinkedSuccessfully
-        )
-      )
-      .subscribe(() => this.refreshGrid());
+    // combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isUnlinkedSuccessfully$])
+    //   .pipe(
+    //     takeUntil(this.unsubscribe$),
+    //     filter(
+    //       ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully]) =>
+    //         featureLinkUnlinkAnnotation && isUnlinkedSuccessfully
+    //     )
+    //   )
+    //   .subscribe(() => this.refreshGrid());
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
