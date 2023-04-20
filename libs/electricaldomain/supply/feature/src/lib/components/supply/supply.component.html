@@ -31,17 +31,16 @@
               </select>
         </div>
       </section>
-<section>
-      <h3>Voltage</h3>
-      <div>
-            <label>Supply (V)</label>
- <br>
-                  <label>3p voltage</label>
-                  <input type="text" [(ngModel)]="supply.nominalThreePhaseVoltage" name="3pVoltage"/>
-                  <label>1p voltage</label>
-                  <input type="text" [(ngModel)]="supply.nominalSinglePhaseVoltage" name="1pVoltage"/>
-       </div>
-</section>
+
+      <mep-supply-voltage
+      [nominalThreePhaseVoltage]="supply.nominalThreePhaseVoltage" (changeNominalThreePhaseVoltage)="supply.nominalThreePhaseVoltage=$event"
+      [nominalSinglePhaseVoltage]="supply.nominalSinglePhaseVoltage" (changeNominalSinglePhaseVoltage)="supply.nominalSinglePhaseVoltage=$event"
+      [optionsNominalThreePhaseVoltage]="supplyEntity.options?.nominalThreePhaseVoltage"
+      [optionsNominalSinglePhaseVoltage]="supplyEntity.options?.nominalSinglePhaseVoltage"
+      (isValidVoltage)="isValidVoltage=$event">
+      </mep-supply-voltage>
+      <!--Test values for 3pVoltage and 1pVoltage-->
+      <!--<label>3p voltage: {{this.supply.nominalThreePhaseVoltage}}</label>&nbsp;&nbsp;&nbsp;&nbsp;<label>1p voltage: {{this.supply.nominalSinglePhaseVoltage}}</label>-->
 
 <section>
 <h3>Fault Conditions</h3>
@@ -59,7 +58,7 @@
 </div>
 </section>
 
-<button type="button" (click)="saveSupply(projectId,supplyId, supply)">Save</button>
+<button type="button" (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!IsFormValid()">Save</button>
 
 </form>
 </ng-container>
