@@ -118,7 +118,7 @@ describe('Favorites Content Provider', () => {
 
     it('should return all the columns', () => {
       const subject = TestBed.inject(FavoritesContentProvider);
-      const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
+      const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.gridOptions.columns;
       expect(columnDefs.length).toEqual(6);
     });
   });

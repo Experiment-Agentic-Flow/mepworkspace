@@ -99,26 +99,6 @@ describe('SharedTakeoffFacade', () => {
     });
   });
 
-  describe('isTakeoffLoaded$', () => {
-    it('should emit whether or not an active takeoff has been loaded', () => {
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffSelectors.getIsTakeoffLoaded, true);
-      const subject = TestBed.inject(SharedTakeoffFacade);
-      const emits = [];
-
-      subject.isTakeoffLoaded$.subscribe((success) => emits.push(success));
-
-      actions$.next(
-        TakeoffActions.takeoffDetailsLoaded(<any>{
-          catalog: Catalog.AssemblyLibrary,
-          itemId: '',
-        })
-      );
-
-      expect(emits[0]).toEqual(true);
-    });
-  });
-
   describe('updateTakeoffCount', () => {
     it('should dispatch an action to update the takeoff count', () => {
       const storeMock = TestBed.inject(MockStore);

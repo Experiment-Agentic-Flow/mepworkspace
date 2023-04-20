@@ -49,7 +49,7 @@ export enum TakeoffCalculatorStatus {
 export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, OnInit {
   readonly linkedValueDifferentErrorCode = "linkedValueDifferent";
   showInputConsoleMessages = true;
-  variablesList: TakeoffVariable[];
+  variablesList: TakeoffVariable[] = [];
   hideVariables = false;
   quantityResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
   passRemarkLogic = new TextInputLogic();
@@ -396,6 +396,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     public stateService: StateService,
     public readonly unitRepository: UnitRepository,
   ) {
+    this.currentStatus = TakeoffCalculatorStatus.Loading;
+
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
     this.unitRepository.getUnits().subscribe(results => {
@@ -676,6 +678,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   ngOnInit() {
     this.showTakeoff2DButton = this.enableTakeoff2D;
     this.updateShowLinkButtons();
+    
+    if (this.currentStatus === TakeoffCalculatorStatus.Loading)
+      this.currentStatus = TakeoffCalculatorStatus.None;
 
   /* moved this to EcuiTakeoffCalculatorComponent
     this.takeoffCalculatorService.changes$.subscribe((change) => {
@@ -727,6 +732,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   // and we system is still busy
   get calculationNotComplete(): boolean {
     return this.currentStatus !== TakeoffCalculatorStatus.None;
+  }
+
+  get isLoading(): boolean {
+    return this.currentStatus === TakeoffCalculatorStatus.Loading || this.takeoffCalculatorState.status === TakeoffCalculatorStatus.Loading;
   }
 
   get disabledAddSubtract(): boolean {
@@ -830,7 +839,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     }
     if (this.isTakeoffCalcValueChanged && !otherFieldsHasError) {
       this.quantityResultLogic.setValueDirect(0);
-      this.currentStatus = TakeoffCalculatorStatus.Calculating;
       this.calculateQuantityResult(this.takeoffCalculatorValues);
     }
   }
@@ -1102,7 +1110,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if (!this.takeoffCalculatorEstimateItem) {
       return;
     }
+    
     if (values) {
+      this.currentStatus = TakeoffCalculatorStatus.Calculating;
       this.takeoffCalculatorState.clearErrorMessage();
       this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
       this.getFormulasFromRepository(this.takeoffCalculatorEstimateItem).subscribe(

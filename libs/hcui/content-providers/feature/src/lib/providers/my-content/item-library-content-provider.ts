@@ -17,6 +17,7 @@ import {
 import { StateService } from '../../application-services/state.service';
 import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
+import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class ItemLibraryContentProvider implements ContentProvider {
@@ -35,11 +36,10 @@ export class ItemLibraryContentProvider implements ContentProvider {
     );
 
     combineLatest([
-      this.stateService.isLicenseLoaded$,
       this.stateService.featureFlagData$,
       this.stateService.selectedEstimate$,
       translationsLoaded$,
-    ]).subscribe(([licenseLoaded, featureFlags, selectedEstimate, _]) => {
+    ]).subscribe(([featureFlags, selectedEstimate, _]) => {
       this.contentSearchConfig = {
         providerName: this.translocoService.translate(`${scopeName}.itemLibrary.providerName`),
         providerKey: this.providerKey,
@@ -47,11 +47,13 @@ export class ItemLibraryContentProvider implements ContentProvider {
         components: {
           resultsComponent: {
             componentConfig: {
-              columnDefinitions: this.getGridColumns(
-                featureFlags.TruEst_UKLicense,
-                featureFlags.TruEst_SwissLicense,
-                selectedEstimate?.industry
-              ),
+              gridOptions: createGridOptions({
+                columns: this.getGridColumns(
+                  featureFlags.TruEst_UKLicense,
+                  featureFlags.TruEst_SwissLicense,
+                  selectedEstimate?.industry
+                ),
+              }),
             },
           },
         },
@@ -83,57 +85,55 @@ export class ItemLibraryContentProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(isUKLicence, isCHLicence, selectedEstimateIndustry) {
-    const allColumns = <any>[
-      {
+  private getGridColumns(isUKLicence, isCHLicence, selectedEstimateIndustry): Array<MEPColumnOptions> {
+    const allColumns = [
+      createColumnOptions({
         dataField: 'catalogNumber',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.catalogNumber`),
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'description',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.itemDescription`),
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'sizeString',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.size`),
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'material',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.material`),
-        allowFiltering: true,
-      },
-      {
+        allowHeaderFiltering: true,
+      }),
+      createColumnOptions({
         dataField: 'itemType',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.itemType`),
-        allowFiltering: true,
-      },
-      {
+        allowHeaderFiltering: true,
+      }),
+      createColumnOptions({
         dataField: 'manufacturer',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.manufacturer`),
-        allowFiltering: true,
-      },
-      {
+        allowHeaderFiltering: true,
+      }),
+      createColumnOptions({
         dataField: 'price',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.price`),
-        precision: 2,
-        cellTextAlign: 'right',
-      },
-      {
+        cellTemplate: 'precisionTwoCell',
+        alignment: 'right',
+      }),
+      createColumnOptions({
         dataField: 'labor',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.labor`),
-        cellTextAlign: 'right',
-        precision: 3,
-      },
-      {
+        alignment: 'right',
+        cellTemplate: 'precisionThreeCell',
+      }),
+      createColumnOptions({
         dataField: 'priceQuantity',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.priceUnit`),
-        cellTextAlign: 'left',
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'laborQuantity',
-        cellTextAlign: 'left',
         caption: this.translocoService.translate(`${scopeName}.itemLibrary.laborUnit`),
-      },
+      }),
     ];
 
     if (isCHLicence) {

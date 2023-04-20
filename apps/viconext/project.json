@@ -1,0 +1,246 @@
+{
+  "name": "viconext",
+  "sourceRoot": "apps/viconext/src",
+  "projectType": "application",
+  "prefix": "mep",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:browser",
+      "options": {
+        "outputPath": "dist/apps/viconext",
+        "index": "apps/viconext/src/index/index.html",
+        "main": "apps/viconext/src/main.ts",
+        "polyfills": "apps/viconext/src/polyfills.ts",
+        "tsConfig": "apps/viconext/tsconfig.app.json",
+        "assets": [
+          "apps/viconext/src/favicon.ico",
+          "apps/viconext/src/assets",
+          {
+            "glob": "**/*",
+            "input": "assets/estimation",
+            "output": "/assets/estimation"
+          },
+          {
+            "glob": "**/*",
+            "input": "assets/shared",
+            "output": "/assets/shared"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+            "output": "/assets"
+          },
+          {
+            "glob": "pdf.worker.*",
+            "input": "node_modules/pdfjs-dist/build/",
+            "output": "/assets"
+          }
+        ],
+        "styles": [
+          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
+          "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "apps/viconext/src/styles.scss"
+        ],
+        "scripts": ["node_modules/jquery/dist/jquery.js"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/viconext/src/styles"]
+        },
+        "allowedCommonJsDependencies": ["devextreme", "flat"],
+        "aot": false,
+        "vendorChunk": true,
+        "extractLicenses": false,
+        "buildOptimizer": false,
+        "sourceMap": true,
+        "optimization": false,
+        "namedChunks": true
+      },
+      "configurations": {
+        "dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/viconext/src/environments/environment.ts",
+              "with": "apps/viconext/src/environments/environment.dev.ts"
+            }
+          ],
+          "index": "apps/viconext/src/index/dev/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/viconext/src/environments/environment.ts",
+              "with": "apps/viconext/src/environments/environment.stg.ts"
+            }
+          ],
+          "index": "apps/viconext/src/index/stg/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/viconext/src/environments/environment.ts",
+              "with": "apps/viconext/src/environments/environment.prod.ts"
+            }
+          ],
+          "index": "apps/viconext/src/index/prod/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod-eu": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/viconext/src/environments/environment.ts",
+              "with": "apps/viconext/src/environments/environment.prod-eu.ts"
+            }
+          ],
+          "index": "apps/viconext/src/index/prod/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "lc-migration": {
+          "fileReplacements": [
+            {
+              "replace": "apps/viconext/src/environments/environment.ts",
+              "with": "apps/viconext/src/environments/environment.lc-migration.ts"
+            }
+          ],
+          "index": "apps/viconext/src/index/dev/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "lc-migration-local": {
+          "fileReplacements": [
+            {
+              "replace": "apps/viconext/src/environments/environment.ts",
+              "with": "apps/viconext/src/environments/environment.lc-migration-local.ts"
+            }
+          ],
+          "index": "apps/viconext/src/index/dev/index.html",
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "aot": true,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        }
+      },
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": ""
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "browserTarget": "viconext:build"
+      },
+      "configurations": {
+        "dev": {
+          "browserTarget": "viconext:build:dev"
+        },
+        "stg": {
+          "browserTarget": "viconext:build:stg"
+        },
+        "prod": {
+          "browserTarget": "viconext:build:prod"
+        },
+        "prod-eu": {
+          "browserTarget": "viconext:build:prod-eu"
+        },
+        "lc-migration-local": {
+          "browserTarget": "viconext:build:lc-migration-local"
+        },
+        "lc-migration": {
+          "browserTarget": "viconext:build:lc-migration"
+        }
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "browserTarget": "viconext:build"
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "apps/viconext/src/test.ts",
+        "polyfills": "apps/viconext/src/polyfills.ts",
+        "tsConfig": "apps/viconext/tsconfig.spec.json",
+        "karmaConfig": "apps/viconext/karma.conf.js",
+        "styles": [],
+        "scripts": ["node_modules/jquery/dist/jquery.js"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/viconext/src/styles"]
+        },
+        "assets": ["apps/viconext/src/favicon.ico", "apps/viconext/src/assets"]
+      },
+      "outputs": ["{workspaceRoot}/testreports/viconext"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["apps/viconext/**/*.ts", "apps/viconext/**/*.html"]
+      }
+    }
+  },
+  "tags": []
+}
