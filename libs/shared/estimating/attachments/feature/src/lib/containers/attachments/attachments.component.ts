@@ -1,9 +1,14 @@
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import * as WorkspaceAPI from 'trimble-connect-workspace-api';
+import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
 import { StateService } from '../../application-services/state.service';
 import { AttachmentsConfig } from '../../config/attachments.config';
+
+export const workspaceAPI = {
+  connect: connect,
+  getConnectEmbedUrl: getConnectEmbedUrl,
+};
 
 @Component({
   selector: 'mep-attachments',
@@ -28,11 +33,11 @@ export class AttachmentsComponent implements OnInit, OnDestroy {
       .subscribe(([token, connectProject]) => {
         var currentIframe = document.getElementById('explorerIframe') as HTMLIFrameElement;
 
-        currentIframe.src = WorkspaceAPI.getConnectEmbedUrl(connectEnvironment);
+        currentIframe.src = workspaceAPI.getConnectEmbedUrl(connectEnvironment);
         currentIframe.hidden = false;
 
         const tokenConfig = {
-            accessToken: token,
+          accessToken: token,
         };
 
         const projectId = connectProject.id;
@@ -42,18 +47,18 @@ export class AttachmentsComponent implements OnInit, OnDestroy {
           folderId,
         };
 
-
-        WorkspaceAPI.connect(
-          currentIframe,
-          (_event: any, args: any): void => {
-            this.messageController (args)
-          },
-          30000
-        ).then(async (API) => {
-          await API.embed.setTokens({ ...tokenConfig });
-          await API.embed.initFileExplorer({ ...explorerConfig });
-          
-        });
+        workspaceAPI
+          .connect(
+            currentIframe,
+            (_event: any, args: any): void => {
+              this.messageController(args);
+            },
+            30000
+          )
+          .then(async (API) => {
+            await API.embed.setTokens({ ...tokenConfig });
+            await API.embed.initFileExplorer({ ...explorerConfig });
+          });
       });
   }
 
@@ -61,7 +66,7 @@ export class AttachmentsComponent implements OnInit, OnDestroy {
     this.unsubscribe.next();
   }
 
-  messageController = (event: { data: { link: string | URL | undefined; }[]; action: string; }) => {
+  messageController = (event: any) => {
     if (event && event.data && event.action) {
       if (event.action === 'file.selected') {
         window.open(event.data[0].link, '_blank');

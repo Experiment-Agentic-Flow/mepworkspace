@@ -84,9 +84,9 @@ describe('MenuJobsConfig', () => {
     expect(emissions[0].menuTop[5].id).toEqual('menuGraphicalTakeoff');
   });
 
-  it('should include Jobs, Document Manager, Drawings and GraphicalTakeoff when is standalone browser app (has id token) and organize drawings are enabled', () => {
+  it('should include Document Manager, Drawings and GraphicalTakeoff when is not standalone browser app (has id token) and organize drawings are enabled', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.hasIdToken$ = of(true);
+    mepAuthenticateFacade.hasIdToken$ = of(false);
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureFlagData$ = of({ TruEst_LC_OrganizeDrawings: true } as FeatureToggleData);
     const subject = TestBed.inject(MenuJobsConfig);
@@ -97,12 +97,10 @@ describe('MenuJobsConfig', () => {
       emissions.push(opt);
     });
 
-    expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
+    expect(emissions[0].menuTop[0].id).toEqual('menuAttachments');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[2].id).toEqual('menuAttachments');
-    expect(emissions[0].menuTop[3].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[4].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[5].id).toEqual('menuGraphicalTakeoff');
+    expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[3].id).toEqual('menuGraphicalTakeoff');
   });
 
   it('should include Job, Drawings and GraphicalTakeoff when is standalone browser app (has id token) and projects are not enabled', () => {
