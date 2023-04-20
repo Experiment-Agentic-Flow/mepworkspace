@@ -55,16 +55,6 @@ export class ToolsService implements OnDestroy {
     stateService.enableDrawingCompare$.pipe(takeWhile(() => this.alive)).subscribe((enableDrawingCompare) => {
       this.enableDrawingCompare = enableDrawingCompare;
     });
-    stateService.enableManualLinkedCountTool$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableManualLinkedCountTool) => {
-        this.enableManualLinkedCountTool = enableManualLinkedCountTool;
-      });
-    stateService.enableManualLinkedLengthTool$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableManualLinkedCountTool) => {
-        this.enableManualLinkedLengthTool = enableManualLinkedCountTool;
-      });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
     });
