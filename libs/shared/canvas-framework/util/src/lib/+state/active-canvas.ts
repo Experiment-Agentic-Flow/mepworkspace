@@ -352,8 +352,6 @@ export default class ActiveCanvas {
     image.applyFilters();
   }
 
-  static locked = false;
-
   static processEvent = {
     select: true,
     added: true,
