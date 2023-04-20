@@ -213,6 +213,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
 
+  isAnnotationLinkVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isAnnotationLinkVisible$ = this.isAnnotationLinkVisibleSubject.asObservable();
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
@@ -701,6 +703,20 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(([estimateId]) => {
         this.stylesFacade.loadJobStyles(estimateId);
       });
+
+    this.stateService.isAnnotationLinkEnabled$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
+      this.snackbarService.toggleLinkedViewNext(showSnackbar);
+    });
+
+    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isUnlinkedSuccessfully$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(
+          ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully]) =>
+            featureLinkUnlinkAnnotation && isUnlinkedSuccessfully
+        )
+      )
+      .subscribe(() => this.refreshGrid());
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -1148,7 +1164,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           const partialGroup = this.annotationSerializer.groupObjects(this.activeRun, this.selectedItemId);
           //Dispatch an action to update the current 'Annotation' object
           //Remove undefined properties
-          Object.keys(partialGroup).forEach(key => partialGroup[key] === undefined ? delete partialGroup[key] : {});
+          Object.keys(partialGroup).forEach((key) => (partialGroup[key] === undefined ? delete partialGroup[key] : {}));
           this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
         }
         break;
@@ -1182,6 +1198,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
         this.handleAddersAndElevations();
+        break;
+      case CANVAS_CALLBACK_NAME.annotationsLinkCallback:
+        this.onAnnotationLinkActivated();
         break;
       case CANVAS_CALLBACK_NAME.activateMergeModeCallback:
         this.onMergeModeActivated();
@@ -1402,7 +1421,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     const deleteTakeoff = <any>{
       itemId: this.takeoffIdToDelete,
       itemDescription: null,
-      annotationGroupIdToDelete: this.annotationGroupIdToDelete
+      annotationGroupIdToDelete: this.annotationGroupIdToDelete,
     };
 
     if (this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {
@@ -1487,6 +1506,23 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private resetActiveTool() {
     const command = this.toolsService.buildSimpleCommand(COMMAND.resetActiveTool, null);
     this.processCommand(command);
+  }
+
+  onAnnotationLinkBtnClicked() {
+    //this.canvasManager.resumeActiveTool();
+  }
+
+  onAnnotationLinkActivated(): void {
+    this.snackbarService.toggleAnnotationLink(true);
+  }
+
+  onAnnotationLinkCancelled(): void {
+    this.cancelAnnotationLink();
+  }
+
+  cancelAnnotationLink() {
+    this.isAnnotationLinkVisibleSubject.next(false);
+    this.snackbarService.toggleAnnotationLink(false);
   }
 
   onMergeModeActivated(): void {

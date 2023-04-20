@@ -24,6 +24,7 @@ export abstract class StateService {
   abstract enableAddersElevation$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
   abstract getDrawingOverlays(estimateId: string);
+  abstract isAnnotationLinkEnabled$: Observable<boolean>;
   abstract isStylesIndustrySelectionEnabled$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;
