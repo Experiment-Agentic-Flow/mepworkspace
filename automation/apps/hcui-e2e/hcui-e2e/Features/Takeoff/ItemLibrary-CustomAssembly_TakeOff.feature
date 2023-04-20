@@ -55,7 +55,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-Scenario: Convert a LnC assembly to Custom LnC assembly by adding a Count based Item Library item into it
+Scenario: Convert a LnC assembly to Custom LnC assembly by adding a length based Item Library item into it
   Given the estimator for <regionIndustry> has logged in
   When the estimator creates a Length Based item in an item list
   And the estimator take off a LnC Assembly
