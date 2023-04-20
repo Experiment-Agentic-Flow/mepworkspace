@@ -1,5 +1,5 @@
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
   AssigneeListModel,
   JobsModel,
@@ -8,19 +8,22 @@ import {
 } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable, Subject } from 'rxjs';
 import assigneeMockData from './../../assets/json/assigneeList.json';
-import jobsList from './../../assets/json/job-summary.json';
+import jobsList from './../../assets/json/job-summary-dashboard.json';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
+import { DxTreeListComponent } from 'devextreme-angular';
 @Component({
   selector: 'mep-job-management-summary-grid',
   templateUrl: './job-management-summary-grid.component.html',
   styleUrls: ['./job-management-summary-grid.component.scss'],
 })
 export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
+
+  @ViewChild(DxTreeListComponent, { static: false }) treeList: DxTreeListComponent;
   readonly translationBaseSelector = 'jobManagement';
   public prioritiesList = ['High', 'Low', 'Medium'];
   public assigneeList: AssigneeListModel[];
-  public jobs: JobsModel[];
+  public jobsDataSource: JobsModel[];
   public isJobImportDialogVisible$: Observable<boolean>;
   public isAddNewMfrDialogVisible$: Observable<boolean>;
   public isConfigExistsFlag = false;
@@ -37,6 +40,9 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     mapStatus: null,
     approvalStatus: null,
   };
+  public expanded: Boolean = false;
+  public expandedRowKeys: Number[] = [];
+  public disableExpandBtn: boolean = false;
 
   constructor(private jobManagamentFacade: JobManagementFacade, private router: Router, private translocoService: TranslocoService) {}
 
@@ -48,7 +54,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
 
   // Using mock data until services are ready...
   public getJobs() {
-    this.jobs = jobsList;
+    this.jobsDataSource = jobsList;
     this.assigneeList = assigneeMockData;
   }
 
@@ -180,5 +186,18 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
 
   public ngOnDestroy(): void {
     this.unsubscribe.next();
+  }
+
+  public expandCollapse(): void {
+    this.expandedRowKeys = [];
+    this.expanded = !this.expanded;
+  }
+
+  public clearFilters(): void {
+    this.treeList.instance.clearFilter();
+  }
+
+  public onContentReady(e) {
+    e.component.getCombinedFilter() ? this.disableExpandBtn = true : this.disableExpandBtn = false;
   }
 }
