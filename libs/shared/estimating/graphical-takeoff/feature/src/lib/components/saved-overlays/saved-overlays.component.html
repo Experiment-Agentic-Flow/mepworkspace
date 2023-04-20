@@ -34,7 +34,7 @@
     <button
       id="deleteOverlayButton"
       [disabled]="selectedKeys.length < 1"
-      class="t-button secondary-color t-input-icon ticons ticons-trash_outline action-icon icon-large"
+      class="theme-button-secondary theme-input-icon ticons ticons-trash_outline action-icon icon-large"
       title="{{ t('selectOverlayToDelete') }}"
       (click)="onDeleteClicked()"
     ></button>
@@ -42,7 +42,7 @@
     <div class="text-buttons">
       <button
         id="exportOverlayButton"       
-        class="t-button secondary-color overlay-buttons"
+        class="theme-button-secondary overlay-buttons"
         mepEllipsify
         (click)="onExportOverlayClicked()"
       >
@@ -51,7 +51,7 @@
 
       <button
         id="compareDrawingsButton"
-        class="t-button primary-button overlay-buttons"
+        class="theme-button-primary overlay-buttons"
         mepEllipsify
         (click)="onCompareDrawingsButtonClicked()"
       >
