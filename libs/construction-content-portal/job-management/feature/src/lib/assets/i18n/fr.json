@@ -118,5 +118,6 @@
   "addNewUOM": "Add New UOM",
   "addNewUOMValue": "Add New UOM Value",
   "uom": "UOM",
-  "description": "Description"
+  "description": "Description",
+  "priceValueMapping": "Price Value Mapping"
 }

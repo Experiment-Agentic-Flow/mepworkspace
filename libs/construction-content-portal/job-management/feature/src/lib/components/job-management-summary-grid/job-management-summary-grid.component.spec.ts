@@ -138,6 +138,17 @@ describe('JobManagementSummaryGridComponent', () => {
         priority: 'High',
         assignee: 'John Doe',
         lastUpdated: '01/01/2023',
+      }, 
+      {
+        id: 7,
+        Head_ID: 2,
+        name: 'Eaton',
+        parentName: 'Signify',
+        mfrName: 'Signify',
+        status: 'Price Value Mapping',
+        priority: 'High',
+        assignee: 'John Doe',
+        lastUpdated: '01/01/2023',
       },
     ];
     cases.forEach((data) => {
@@ -158,7 +169,8 @@ describe('JobManagementSummaryGridComponent', () => {
       'Job Configuration Re-Work Required',
       'Attribute Value Mapping',
       'Core Value Mapping',
-      'Specification Value Mapping'
+      'Specification Value Mapping',
+      'Price Value Mapping'
     ];
     cases.forEach((data) => {
       it('should return true/false based on status', () => {
