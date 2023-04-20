@@ -52,6 +52,30 @@ on(SupplyActions.updateSupplySuccess,(state, {applyResponse}) =>({...state,
   applyErrors: applyResponse.errors})),
 on(SupplyActions.updateSupplyFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
+on(SupplyActions.update1PhaseVoltage, (state) => ({...state, loaded: false, error: null}) ),
+on(SupplyActions.update1PhaseVoltageSuccess,(state, {voltage}) =>({...state, 
+  loaded: true, 
+  supplyEntity: 
+    {...state.supplyEntity, 
+      currentState : 
+      {...state.supplyEntity?.currentState, nominalSinglePhaseVoltage: voltage
+      }
+    }
+  })),
+on(SupplyActions.update1PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+on(SupplyActions.update3PhaseVoltage, (state) => ({...state, loaded: false, error: null}) ),
+on(SupplyActions.update3PhaseVoltageSuccess,(state, {voltage}) =>({...state, 
+  loaded: true, 
+  supplyEntity: 
+    {...state.supplyEntity, 
+      currentState : 
+        {...state.supplyEntity?.currentState, nominalThreePhaseVoltage: voltage
+        }
+    }
+  })),
+on(SupplyActions.update3PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
 );
 
 export function supplyReducer(state: SupplyState | undefined, action: Action) {
