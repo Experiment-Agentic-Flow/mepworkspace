@@ -128,6 +128,6 @@ export class OrderService {
   }
 
   private allPropertiesAreNull(obj: any): boolean {
-    return Object.values(obj).every((val) => val === null);
+    return Object.values(obj).every((val) => val === null || val === "" || val === undefined);
   }
 }
