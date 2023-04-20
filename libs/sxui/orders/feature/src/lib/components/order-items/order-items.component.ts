@@ -312,9 +312,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         if (orderLines.id === event.oldData.id) {
           orderLines.costCode = event.newData.costCode;
         }
-
-        this.ordersFacade.orderLines$ = of({ items: this.orderLines } as Paginated<OrderLineResponse>)
       });
+
+      this.ordersFacade.orderLinesDetailsChanged(this.orderLines);
     }
   };
 
@@ -367,7 +367,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     ];
   }
 
-  initializeERPStatus(order: OrderResponse){   
+  initializeERPStatus(order: OrderResponse){
     switch (order.erpSync.status.value) {
       case ProgressStatusEnum.Completed:
         this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedCompleted`);
