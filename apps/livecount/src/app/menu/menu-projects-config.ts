@@ -33,10 +33,10 @@ export class MenuProjectsConfig {
           }
 
           menuTopItems.push(this.menuDefinition.jobs());
+        }
 
-          if (isOrganizeDrawingsFeatureEnabled) {
-            menuTopItems = menuTopItems.concat(this.menuDefinition.attachments(), this.menuDefinition.separator());
-          }
+        if (isOrganizeDrawingsFeatureEnabled) {
+          menuTopItems = menuTopItems.concat(this.menuDefinition.attachments(), this.menuDefinition.separator());
         }
 
         const menuBottomItems: Menu[] = [];

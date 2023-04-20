@@ -31,12 +31,12 @@ export class MenuJobsConfig {
             menuTopItems = menuTopItems.concat(this.menuDefinition.projects(), this.menuDefinition.separator());
           }
           menuTopItems = menuTopItems.concat(this.menuDefinition.jobs(), this.menuDefinition.separator());
-
-          if (isOrganizeDrawingsFeatureEnabled) {
-            menuTopItems = menuTopItems.concat(this.menuDefinition.attachments(), this.menuDefinition.separator());
-          }
         }
-        
+
+        if (isOrganizeDrawingsFeatureEnabled) {
+          menuTopItems = menuTopItems.concat(this.menuDefinition.attachments(), this.menuDefinition.separator());
+        }
+
         menuTopItems = menuTopItems.concat(this.menuDefinition.drawings(), this.menuDefinition.graphicalTakeoff());
 
         const menuBottomItems: Menu[] = [];

@@ -11,7 +11,6 @@
         "main": "libs/shared/estimating/attachments/feature/src/test.ts",
         "tsConfig": "libs/shared/estimating/attachments/feature/tsconfig.spec.json",
         "karmaConfig": "libs/shared/estimating/attachments/feature/karma.conf.js",
-        "polyfills": ["zone.js", "zone.js/testing"]
       }
     }
   },
