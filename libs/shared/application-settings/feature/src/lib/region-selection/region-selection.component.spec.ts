@@ -23,7 +23,7 @@ describe('RegionSelectionComponent', () => {
   let location: Location;
 
   beforeEach(() => {
-    const translocoServiceStub: TranslocoService = <any>{
+    const translocoServiceStub: TranslocoService = {
       events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
       translate(item) {
         return item;
@@ -37,7 +37,7 @@ describe('RegionSelectionComponent', () => {
         reRenderOnLangChange: false,
       },
       langChanges$: of(),
-    };
+    } as TranslocoService;
 
     const routerStub: Router = <any>{
       navigate: () => {},
@@ -63,7 +63,7 @@ describe('RegionSelectionComponent', () => {
           provide: ApplicationSettingsFacade,
           useFactory: () =>
             MockService(ApplicationSettingsFacade, {
-              applicationSettings$: of(<any>{ region: null }),
+              applicationSettings$: of({ region: null } as ApplicationSettings),
               buildApplicationSettingsByRegion: () => {},
               isApplicationSettingsPending$: of(false),
             }),
@@ -113,11 +113,11 @@ describe('RegionSelectionComponent', () => {
 
     it('should set industry checked to the current industry if selectedIndustries is empty', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{
+      appSettingsFacade.applicationSettings$ = of({
         region: 'UK',
         selectedIndustries: [],
         industry: DiscriminatorIndustry.Electrical,
-      });
+      } as ApplicationSettings);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -132,11 +132,11 @@ describe('RegionSelectionComponent', () => {
 
     it('should set industry checked to the current industry if selectedIndustries is null', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{
+      appSettingsFacade.applicationSettings$ = of({
         region: 'UK',
         selectedIndustries: null,
         industry: DiscriminatorIndustry.Electrical,
-      });
+      } as ApplicationSettings);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -151,11 +151,11 @@ describe('RegionSelectionComponent', () => {
 
     it('should set selectedIndustries to an empty array if current industry has not been set', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{
+      appSettingsFacade.applicationSettings$ = of({
         region: 'UK',
         selectedIndustries: null,
         industry: null,
-      });
+      } as ApplicationSettings);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -167,11 +167,11 @@ describe('RegionSelectionComponent', () => {
 
     it('should set selectedIndustries to the current industry if an industry has been set', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{
+      appSettingsFacade.applicationSettings$ = of({
         region: 'UK',
         selectedIndustries: null,
         industry: DiscriminatorIndustry.Electrical,
-      });
+      } as ApplicationSettings);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -183,11 +183,11 @@ describe('RegionSelectionComponent', () => {
 
     it('should set selectedIndustries to the current industry if an industry has been set, when selectedIndustries=[]', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{
+      appSettingsFacade.applicationSettings$ = of({
         region: 'UK',
         selectedIndustries: [],
         industry: DiscriminatorIndustry.Electrical,
-      });
+      } as ApplicationSettings);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -199,11 +199,11 @@ describe('RegionSelectionComponent', () => {
 
     it('should set industry checked to true if the industry is in the selectedIndustries list ', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{
+      appSettingsFacade.applicationSettings$ = of({
         region: 'UK',
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
         industry: DiscriminatorIndustry.Electrical,
-      });
+      } as ApplicationSettings);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -356,7 +356,7 @@ describe('RegionSelectionComponent', () => {
 
     it('should set isRegionSaved true on init', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{ region: 'UK' });
+      appSettingsFacade.applicationSettings$ = of({ region: 'UK' } as ApplicationSettings);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -427,7 +427,7 @@ describe('RegionSelectionComponent', () => {
   describe('in Edit mode', () => {
     beforeEach(() => {
       const appSettingsFacadeStub = {
-        applicationSettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
+        applicationSettings$: of({ region: 'US', industry: 'Mechanical' } as ApplicationSettings),
         isApplicationSettingsPending$: of(false),
       };
 
