@@ -28,7 +28,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   states: string[];
   countries: string[];
   order: OrderResponse;
-  shippingFormHasValues = false;
+  formHasValues = false;
   isEmailToSupplierCheck = false;
   isSameAddressCheck = false;
   isOrderReadonly = false;
@@ -120,7 +120,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
       let selectedState = ProvincesOfCA.find(x => x.name === this.stateControl.value) ??
         StatesOfUS.find(x => x.name === this.stateControl.value);
 
-      this.shippingFormHasValues = !this.allPropertiesAreNullOrEmpty(this.orderDeliveryForm.value);
+      this.formHasValues = !this.allPropertiesAreNullOrEmpty(this.orderDeliveryForm.value);
 
       this.order[this.isShippingForm ? 'delivery' : 'billing'] = {
         country: this.countryControl.value,
@@ -134,7 +134,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
 
     this.orderDeliveryForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
       if(this.isShippingForm) {
-        if(!this.isSameAddressCheck || this.shippingFormHasValues) {
+        if(!this.isSameAddressCheck || this.formHasValues) {
           let isShippingFormValid = this.orderDeliveryForm.status === "DISABLED" || this.orderDeliveryForm.status !== "INVALID";
           sessionStorage.setItem('isShippingFormValid', JSON.stringify(isShippingFormValid));
         } else {
@@ -175,7 +175,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   }
 
   setupRequiredField() {
-    return (this.syncOrderEnabled || this.shippingFormHasValues) || (this.order?.isDigital || this.isEmailToSupplierCheck);
+    return this.syncOrderEnabled || this.formHasValues || (this.order?.isDigital || this.isEmailToSupplierCheck);
   }
 
   private loadInformations() {
@@ -201,7 +201,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   }
 
   private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
-    return Object.values(obj).every((val) => val === '' || val === null);
+    return Object.values(obj).every((val) => val === '' || val === null || val === undefined);
   }
 
   private getNameOfState(abbreviation: string) {
