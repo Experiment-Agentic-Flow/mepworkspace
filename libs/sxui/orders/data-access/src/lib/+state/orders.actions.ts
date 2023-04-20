@@ -65,16 +65,16 @@ export const loadOrderSummariesFailure = createAction('[Orders] Load Order Summa
 
 export const saveOrder = createAction('[Orders] Save Order');
 
+export const saveOrderSuccess = createAction('[Orders] Save Order Success');
+
+export const saveOrderFailure = createAction('[Orders] Save Order Failure');
+
 export const sendOrder = createAction(
   '[Orders] Send Order',
   props<{ emailRequest: OrderEmailRequestModel }>()
 );
 
 export const refreshStatus = createAction('[Orders] Refresh Status');
-
-export const saveOrderSuccess = createAction('[Orders] Save Order Success');
-
-export const saveOrderFailure = createAction('[Orders] Save Order Failure');
 
 export const loadOrdersByOrderIds = createAction('[Orders] Load Orders By Order Ids', props<{ orderIds: string[] }>());
 

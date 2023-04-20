@@ -152,9 +152,12 @@ export class OrdersEffects {
       ofType(OrdersActions.saveOrder),
       withLatestFrom(this.ordersFacade.order$, this.ordersFacade.orderLines$),
       switchMap(([_, order, orderLines]) => {
-        return this.orderService.saveOrder(order, orderLines).pipe(
-          map((isSaved) => {
-            if (isSaved) {
+        return forkJoin([
+          this.orderService.updateOrder(order),
+          this.orderService.updateOrderLine(order.id, orderLines)
+        ]).pipe(
+          map(([response, batchResponse]) => {
+            if(response.status === 204 && batchResponse.missingCount === 0) {
               return OrdersActions.saveOrderSuccess();
             } else {
               return OrdersActions.saveOrderFailure();
