@@ -1765,6 +1765,56 @@ describe('TakeoffAuditTrailGridComponent', () => {
         });
       });
     });
+
+    it('should call refreshGrid when featureLinkUnlinkAnnotation$ and isUnlinkedSuccessfully$ are true', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(true));
+
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+    });
+
+    [
+      { featureLinkUnlinkAnnotation: false, isUnlinkedSuccessfully: true },
+      { featureLinkUnlinkAnnotation: true, isUnlinkedSuccessfully: false },
+      { featureLinkUnlinkAnnotation: false, isUnlinkedSuccessfully: false },
+    ].forEach((item) => {
+      it('should not call refreshGrid when featureLinkUnlinkAnnotation$ or isUnlinkedSuccessfully$ is false', () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(item.featureLinkUnlinkAnnotation));
+        spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(item.isUnlinkedSuccessfully));
+
+        const component = fixture.componentInstance;
+        component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+        fixture.detectChanges();
+
+        expect(component.refreshGrid).not.toHaveBeenCalled();
+      });
+    });
+
+    it('unlink button should be disabled if unlink succeeded', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(true));
+
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      let disableUnlinkButton: boolean;
+      const unlinkButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'unlink');
+      unlinkButton.disableItem$.subscribe((disabled) => (disableUnlinkButton = disabled));
+
+      expect(disableUnlinkButton).toEqual(true);
+    });
   });
 
   describe('Link audit trail item button', () => {

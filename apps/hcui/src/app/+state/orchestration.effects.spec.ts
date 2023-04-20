@@ -1138,9 +1138,10 @@ describe('Orchestration effects', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
 
+    const estimateLineItemId = 'estimateLineItemId';
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({
-        unlinkInformation: { success: true },
+        unlinkInformation: { success: true, estimateLineItemId: estimateLineItemId },
       }),
     });
 
@@ -1148,7 +1149,13 @@ describe('Orchestration effects', () => {
 
     expect(effect.unlinkAnnotation$).toBeObservable(
       hot('a', {
-        a: AnnotationsActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds: [] }),
+        a: AnnotationsActions.unlinkTakeoffsSuccess({
+          unlinkTakeoffIds: [
+            {
+              takeoffId: estimateLineItemId,
+            },
+          ],
+        }),
       })
     );
   });
