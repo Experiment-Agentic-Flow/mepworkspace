@@ -406,6 +406,7 @@
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],
       "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],
+      "@hcworkspace/sxui/price-file-processing/feature": ["libs/sxui/price-file-processing/feature/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/data-access": ["libs/sxui/procurement-projects/data-access/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/feature": ["libs/sxui/procurement-projects/feature/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/model": ["libs/sxui/procurement-projects/model/src/index.ts"],
