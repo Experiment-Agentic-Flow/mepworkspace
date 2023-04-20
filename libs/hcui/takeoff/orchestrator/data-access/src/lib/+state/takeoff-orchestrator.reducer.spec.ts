@@ -30,8 +30,10 @@ describe('TakeoffOrchestrator Reducer', () => {
   });
 
   it('should set unlinkInformation when unlinkAnnotationSuccess()', () => {
-    const unlinkInformation = { success: true };
-    const action = TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({ unlinkInformation: unlinkInformation });
+    const unlinkInformation = { success: true, estimateLineItemId: 'estimateLineItemId' };
+    const action = TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({
+      unlinkInformation: unlinkInformation,
+    });
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 

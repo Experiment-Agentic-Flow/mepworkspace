@@ -47,9 +47,11 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return unlinkAnnotationSuccess action', () => {
-    expect(TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({ unlinkInformation: { success: true } }).type).toBe(
-      '[TakeoffOrchestrator] Unlink Line Items Annotation Success'
-    );
+    expect(
+      TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({
+        unlinkInformation: { success: true, estimateLineItemId: 'estimateLineItemId' },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Unlink Line Items Annotation Success');
   });
 
   it('should return unlinkAnnotationFailed action', () => {
