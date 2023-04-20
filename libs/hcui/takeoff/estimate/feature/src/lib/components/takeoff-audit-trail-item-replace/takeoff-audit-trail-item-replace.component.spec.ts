@@ -72,7 +72,6 @@ describe('TakeoffReplaceItemComponent', () => {
       selectedEstimateId$: of('testSelectedEstimateId'),
       selectedDrawing$: of(<Drawing>{}),
       featureTopazDiscoveryUK$: of(false),
-      featureDevRefactorCustomTakeoff$: of(false)
     });
 
     const estimateLineItemServiceStub: EstimateLineItemService = <any>{

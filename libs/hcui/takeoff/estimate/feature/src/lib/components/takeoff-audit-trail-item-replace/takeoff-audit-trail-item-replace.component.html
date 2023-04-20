@@ -107,10 +107,6 @@
     ></mep-content-search>
   </ng-template>
   <ng-template #replaceItemSearchCustomItems>
-    <div id="customItemGridContainer" *ngIf="featureDevRefactorCustomTakeoff">
-       <mep-custom-items-takeoff></mep-custom-items-takeoff> 
-     </div>
-     <div id="oldCustomItemGridContainer" *ngIf="!featureDevRefactorCustomTakeoff">
       <mep-custom-item-grid
       [dataSource]="itemsDataSource"
       [isGridEditingDisabled]="true"
@@ -118,6 +114,5 @@
       gridStoreKey="add-replace-custom-item-grid"
       (selectionChanged)="onCustomItemSelectionChanged($event)"
     ></mep-custom-item-grid>
-     </div>
   </ng-template>
 </div>

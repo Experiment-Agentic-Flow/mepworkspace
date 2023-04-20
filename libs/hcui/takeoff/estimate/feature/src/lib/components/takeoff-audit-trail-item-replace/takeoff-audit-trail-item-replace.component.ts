@@ -47,7 +47,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
   private readonly unsubscribe$ = new Subject<void>();
   private featureTopazDiscoveryUK: boolean;
-  featureDevRefactorCustomTakeoff: boolean;
 
   isTooltipVisible = false;
   isReplaceAllEnabled = false;
@@ -108,10 +107,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     this.stateService.featureTopazDiscoveryUK$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((featureTopazDiscoveryUK) => (this.featureTopazDiscoveryUK = featureTopazDiscoveryUK));
-
-    this.stateService.featureDevRefactorCustomTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((featureDevRefactorCustomTakeoff) => {
-      this.featureDevRefactorCustomTakeoff = featureDevRefactorCustomTakeoff;
-    });
 
   }
 
