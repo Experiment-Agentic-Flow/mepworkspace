@@ -19,8 +19,8 @@ export default class RectangleTool extends AnnotationTool {
   private checkedDetailScale = false;
   private runStarted = false;
 
-  constructor(private utilities: Utilities, private workspaceUtil: WorkspaceUtil) {
-    super();
+  constructor(private workspaceUtil: WorkspaceUtil, utilities: Utilities) {
+    super(utilities);
   }
 
   isActive(): boolean {

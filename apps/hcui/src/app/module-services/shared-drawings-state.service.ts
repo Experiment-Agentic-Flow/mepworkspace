@@ -29,6 +29,7 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
   setProjectOnEstimateRoute = null;
+  enableOrganizeDrawings$: Observable<boolean>;
 
   constructor(
     private takeoffService: TakeoffService,
@@ -53,6 +54,9 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
     this.isMetric$ = this.estimatesFacade.isMetric$;
+    this.enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_OrganizeDrawings || environmentFeatures.organizeDrawings)
+    );
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

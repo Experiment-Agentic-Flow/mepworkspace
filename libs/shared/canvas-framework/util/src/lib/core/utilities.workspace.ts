@@ -44,55 +44,51 @@ export default class WorkspaceUtil {
   updateWorkspaceOnObjects(annotations: any[]) {
     const objectsToSave = new Set();
 
-    let processingObjects = groupBy(annotations, 'groupId');
+    const annotationsByGroupId: Record<string, any[]> = groupBy(annotations, 'groupId');
 
-    for (let key in processingObjects) {
-      if (processingObjects.hasOwnProperty(key)) {
-        let groupedAnnotations = processingObjects[key] as any[];
+    Object.values(annotationsByGroupId).forEach((groupedAnnotations) => {
+      if (this.annotationObjectInfo.isWorkspace(groupedAnnotations[0])) {
+        const workspace = groupedAnnotations[0];
 
-        if (this.annotationObjectInfo.isWorkspace(groupedAnnotations[0])) {
-          const workspace = groupedAnnotations[0];
+        objectsToSave.add(workspace);
 
-          objectsToSave.add(workspace);
+        const objectsFromWorkspace = Selector.getAnnotationsByWorkspaceId(workspace.id);
+        const collidingObjects = this.getCollidingObjects(workspace); // get at least the workspace
 
-          const objectsFromWorkspace = Selector.getAnnotationsByWorkspaceId(workspace.id);
-          const collidingObjects = this.getCollidingObjects(workspace); // get at least the workspace
+        const toUpdateScale = collidingObjects.filter((ann) => {
+          objectsToSave.add(ann);
 
-          const toUpdateScale = collidingObjects.filter((ann) => {
-            objectsToSave.add(ann);
+          if (!this.annotationObjectInfo.isWorkspace(ann)) {
+            ann.workspaceId = workspace.id;
+            return true;
+          }
+          return false;
+        });
 
-            if (!this.annotationObjectInfo.isWorkspace(ann)) {
-              ann.workspaceId = workspace.id;
+        this.updateAnnotationsScale(toUpdateScale, workspace.detailScale);
+
+        const toRemoveScale = objectsFromWorkspace.filter((outsideWorkspace) => {
+          if (collidingObjects.indexOf(outsideWorkspace) === -1) {
+            objectsToSave.add(outsideWorkspace);
+
+            if (!this.annotationObjectInfo.isWorkspace(outsideWorkspace)) {
+              outsideWorkspace.workspaceId = null;
+
               return true;
             }
-            return false;
-          });
+          }
+          return false;
+        });
 
-          this.updateAnnotationsScale(toUpdateScale, workspace.detailScale);
+        this.updateAnnotationsScale(toRemoveScale, null);
+      } else {
+        this.setObjectsWorkspace(groupedAnnotations);
 
-          const toRemoveScale = objectsFromWorkspace.filter((outsideWorkspace) => {
-            if (collidingObjects.indexOf(outsideWorkspace) === -1) {
-              objectsToSave.add(outsideWorkspace);
-
-              if (!this.annotationObjectInfo.isWorkspace(outsideWorkspace)) {
-                outsideWorkspace.workspaceId = null;
-
-                return true;
-              }
-            }
-            return false;
-          });
-
-          this.updateAnnotationsScale(toRemoveScale, null);
-        } else {
-          this.setObjectsWorkspace(groupedAnnotations);
-
-          groupedAnnotations.forEach((annotation: any) => {
-            objectsToSave.add(annotation);
-          });
-        }
+        groupedAnnotations.forEach((annotation: any) => {
+          objectsToSave.add(annotation);
+        });
       }
-    }
+    });
 
     return objectsToSave;
   }
@@ -116,19 +112,16 @@ export default class WorkspaceUtil {
 
     objects.forEach((o) => o.setCoords());
 
-    let collidingObjects = [],
-      groupedObjects = groupBy(objects, 'groupId');
+    let collidingObjects = [];
+    const objectsByGroupId: Record<string, any[]> = groupBy(objects, 'groupId');
 
-    for (let key in groupedObjects) {
-      if (groupedObjects.hasOwnProperty(key)) {
-        let groupedElems = groupedObjects[key];
-        let isContained = this.areAnnotationsInWorkspace(groupedElems, workspace);
+    Object.values(objectsByGroupId).forEach((groupedElems) => {
+      let isContained = this.areAnnotationsInWorkspace(groupedElems, workspace);
 
-        if (isContained) {
-          collidingObjects = collidingObjects.concat(groupedElems);
-        }
+      if (isContained) {
+        collidingObjects = collidingObjects.concat(groupedElems);
       }
-    }
+    });
 
     return collidingObjects;
   }

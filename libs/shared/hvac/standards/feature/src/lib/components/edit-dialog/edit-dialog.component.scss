@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 // Not using :host here because it will "box" the style into this child dialog component
 ::ng-deep .dx-edit-dialog .dx-popup-normal {

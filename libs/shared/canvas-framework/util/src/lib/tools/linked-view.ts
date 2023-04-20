@@ -1,5 +1,5 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -7,6 +7,7 @@ import { MODES } from '../config/constants';
 import CallbackInvoker, { CancelRunCallBackData } from '../core/callback-invoker';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 
 /** LinkedView Tool
@@ -22,8 +23,8 @@ import { AnnotationTool } from './tool.annotation';
 export default class LinkedViewTool extends AnnotationTool {
   private currentLinkAnnotations: any[] = [];
 
-  constructor(private dataSerializer: DataSerializer) {
-    super();
+  constructor(private dataSerializer: DataSerializer, utilities: Utilities) {
+    super(utilities);
   }
 
   protected getDefaultOptions() {
