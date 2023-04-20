@@ -484,9 +484,10 @@ export class OrchestrationEffects {
       ofType(TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess),
       withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
       filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
-      //call unlinkTakeoffsSuccess with empty list because the functionality is still in development
-      map(() => {
-        return AnnotationsActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds: [] });
+      map(([action, _]) => {
+        return AnnotationsActions.unlinkTakeoffsSuccess({
+          unlinkTakeoffIds: [{ takeoffId: action.unlinkInformation.estimateLineItemId }],
+        });
       })
     )
   );

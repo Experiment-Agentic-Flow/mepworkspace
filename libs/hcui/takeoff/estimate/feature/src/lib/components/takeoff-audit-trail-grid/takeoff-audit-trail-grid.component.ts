@@ -337,7 +337,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             featureLinkUnlinkAnnotation && isUnlinkedSuccessfully
         )
       )
-      .subscribe(() => this.refreshGrid());
+      .subscribe(() => {
+        this.refreshGrid();
+        const unlinkedLineItem: EstimateLineItem = {
+          ...this.selectedRows.value[0],
+          annotationGroupId: null,
+        };
+        this.selectedRows.next([unlinkedLineItem]);
+      });
 
     combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$, this.stateService.isDeleteTakeoffSuccessfully$])
       .pipe(

@@ -42,7 +42,7 @@ export const unlinkLineItemsAnnotation = createAction(
 
 export const unlinkLineItemsAnnotationSuccess = createAction(
   '[TakeoffOrchestrator] Unlink Line Items Annotation Success',
-  props<{ unlinkInformation: { success: boolean }; }>()
+  props<{ unlinkInformation: { success: boolean; estimateLineItemId: string } }>()
 );
 
 export const unlinkAnnotationFailed = createAction('[TakeoffOrchestrator] Unlink Annotation Failed');
