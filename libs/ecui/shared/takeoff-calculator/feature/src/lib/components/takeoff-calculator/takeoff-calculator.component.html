@@ -1,5 +1,5 @@
 <div *transloco="let tl" style="padding: 0px 1em 1em 1em; height: fit-content;">
-    <div *ngIf="variablesList?.length; else noCalculator">
+    <div *ngIf="variablesList && ! (isLoading || ! takeoffCalculatorEstimateItem); else noCalculator">
       <div *ngIf="!itemPickerVisible && itemTitleVisible" class="row">
         <div class="col-4">
           <span class="item-details">{{takeoffCalculatorEstimateItem.code}}</span>
@@ -307,13 +307,25 @@
     <ng-template #noCalculator>
       <div class="mt-5">
         <twineworkspace-empty-state 
-          [id]="'no-calculator'"
-          [icon]="'calculator-empty-state.svg'"
-          [iconWidth]="'154px'"
+          *ngIf="! takeoffCalculatorEstimateItem || ! variablesList"
+          id="no-calculator-item"
+          icon="calculator-empty-state.svg"
+          iconWidth="154px"
           [isHorizontal]="false"
           maxTextWidth="320px"
-          [title]="'No Variables to Display'"
-          [innerText]="tl('takeoffCalculator.emptyStateInnerText')"
+          [title]="tl('takeoffCalculator.emptyStateNoItemTitle')"
+          [innerText]="tl('takeoffCalculator.emptyStateNoItemInnerText')"
+          [backgroundColor]="transparent">
+        </twineworkspace-empty-state>
+        <twineworkspace-empty-state 
+          *ngIf="isLoading"
+          id="loading-calculator"
+          icon="calculator-empty-state.svg"
+          iconWidth="154px"
+          [isHorizontal]="false"
+          maxTextWidth="320px"
+          [title]="tl('takeoffCalculator.emptyStateLoadingTitle')"
+          [innerText]="tl('takeoffCalculator.emptyStateLoadingInnerText')"
           [backgroundColor]="transparent">
         </twineworkspace-empty-state>
       </div>

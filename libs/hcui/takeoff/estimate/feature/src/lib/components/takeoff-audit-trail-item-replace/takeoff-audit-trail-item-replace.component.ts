@@ -107,6 +107,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
     this.stateService.featureTopazDiscoveryUK$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((featureTopazDiscoveryUK) => (this.featureTopazDiscoveryUK = featureTopazDiscoveryUK));
+
   }
 
   get toolbarOptions() {

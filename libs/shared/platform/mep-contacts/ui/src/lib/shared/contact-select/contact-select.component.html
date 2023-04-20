@@ -65,14 +65,14 @@
   <div>
     <label
       *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.invalidChips"
-      class="t-input-error-message"
+      class="theme-input-error-message"
     >
       {{ t('oneOrMoreContactsHasInvalidEmail') }}
     </label>
     <label
       data-test-error="required"
       *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.required && showRequiredValidatorError && isRequired"
-      class="t-input-error-message"
+      class="theme-input-error-message"
     >
       {{ t('emailAddressRequired') }}
     </label>
