@@ -13,11 +13,9 @@ export class LibraryTakeoffPanelComponent implements OnDestroy {
   @Input() isAutoFittingsEnabled = false;
 
   unsubscribe$ = new Subject();
-  isTakeoffLoaded$ = this.sharedTakeoffFacade.isTakeoffLoaded$;
   currency$: Observable<string>;
 
   constructor(
-    private sharedTakeoffFacade: SharedTakeoffFacade,
     private libraryFacade: LibraryTakeoffFacade,
     private stateService: HcuiTakeoffLibraryFeatureStateService
   ) {}

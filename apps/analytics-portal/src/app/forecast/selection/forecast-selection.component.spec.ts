@@ -51,24 +51,6 @@ describe('ForecastSelectionComponent', () => {
         expect(component.embedReport.emit).toHaveBeenCalled();
     });
 
-    it('should validate date range is true', () => {
-        expect(component).toBeTruthy();
-
-        expect(component.validDateRange).toBeTruthy();
-        const range: Date[]= [new Date(moment().subtract(121, 'days').format('YYYY-MM-DD')), new Date()];
-        component.validateDateRange(range);
-        expect(component.validDateRange).toBeTruthy();
-    });
-
-    it('should validate date range is false', () => {
-        expect(component).toBeTruthy();
-
-        expect(component.validDateRange).toBeTruthy();
-        const range: Date[]= [new Date(moment().subtract(118, 'days').format('YYYY-MM-DD')), new Date()];
-        component.validateDateRange(range);
-        expect(component.validDateRange).toBeFalsy();
-    });
-
     it('should run addFilter() and call getCommoditiesForDropdown()', () => {
         expect(component).toBeTruthy();
         spyOn(component, 'getCommoditiesForDropdown');

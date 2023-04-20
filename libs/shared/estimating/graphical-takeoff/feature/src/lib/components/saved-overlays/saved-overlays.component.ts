@@ -87,4 +87,11 @@ export class SavedOverlaysComponent {
   onCompareDrawingsButtonClicked() {
     this.compareDrawingClicked.emit();
   }
+  
+  deselectAll(){
+    this.selectedKeys = [];
+    this.selectedItem = null;
+    this.currentOverlay?.option('value', false);
+    this.currentOverlay = null;
+  }
 }
