@@ -55,8 +55,10 @@ import { ReplaceSizeCellTemplateComponent } from './components/templates/replace
 import { SourceCellTemplateComponent } from './components/templates/source-cell-template/source-cell-template.component';
 import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { overrideTranslations, scopeLoader } from './transloco.scope';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
+import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { scopeName } from '../translocoFeatureScope';
 
 export const estimateTakeoffRoutes = (menuType) => [
   {
@@ -171,6 +173,17 @@ export const estimateTakeoffRoutes = (menuType) => [
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
+      {
+        path: 'custom-items',
+        loadChildren: () =>
+          import('@hcworkspace/hcui/takeoff/custom-items/feature').then((m) => m.HcuiTakeoffCustomItemsFeatureModule),
+        data: {
+          breadcrumb: { skip: true },
+          estimatesGuard: { redirectTo: 'estimates' },
+          menuType: menuType.estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
+        },
+      },
     ],
   },
 ];
@@ -206,7 +219,8 @@ export const estimateTakeoffRoutes = (menuType) => [
     HcuiSharedFeatureModule,
     SharedUserInterfaceMepDialogModule,
     DxSelectBoxModule,
-    SharedUserInterfaceToggleButtonModule
+    SharedUserInterfaceToggleButtonModule,
+    HcuiTakeoffCustomItemsFeatureModule
   ],
   declarations: [
     EstimateTakeoffComponent,

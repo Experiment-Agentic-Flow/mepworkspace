@@ -60,7 +60,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
   sendOrderButtonDisabledStatus$: Observable<any>;
   isOrderEmailToSupplier$ = new BehaviorSubject<boolean>(false);
-  isOrderDetailsInvalid$ = new BehaviorSubject<boolean>(true);
+  isInvalid$ = new BehaviorSubject<boolean>(true);
   isEditingOrderLine$ = new BehaviorSubject<boolean>(false);
   saveOrder$ = new Subject<void>();
   sendOrder$ = new Subject<void>();
@@ -174,6 +174,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.hasUnsavedChanges$.next(true);
   }
 
+  onClearOrderChanges() {
+    this.hasUnsavedChanges$.next(false);
+  }
+
   onOrderSelected(orderId: string) {
     this.canDeactivate()
       .pipe(take(1))
@@ -185,8 +189,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
   }
 
-  onOrderDetailsValidationChanged(e: { isFormValid: boolean }) {
-    this.isOrderDetailsInvalid$.next(!e.isFormValid);
+  onOrderDetailsValidationChanged(e: { isValid: boolean }) {
+    this.isInvalid$.next(!e.isValid);
   }
 
   calculateSendOrderButtonStatus(isEmailToSupplier: boolean, isDigitalOrder) {
@@ -506,9 +510,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private setupSaveOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
     this.saveOrder$
       .pipe(
-        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
-        filter(([_, isEditingLine, isOrderDetailsInvalid]) =>
-          this.order.status.value !== OrderStatusEnum.Draft ? !isEditingLine && !isOrderDetailsInvalid : !isEditingLine
+        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isInvalid$.asObservable()),
+        filter(([_, isEditingLine, isInvalid]) =>
+          this.order.status.value !== OrderStatusEnum.Draft ? !isEditingLine && !isInvalid : !isEditingLine
         ),
         switchMap((_) => {
           return hasZeroQuantityLines$.pipe(take(1));
@@ -527,8 +531,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private setupSendOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
     this.sendOrder$
       .pipe(
-        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
-        filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
+        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isInvalid$.asObservable()),
+        filter(([_, isEditingLine, isInvalid]) => !isEditingLine && !isInvalid),
         switchMap((_) => {
           return hasZeroQuantityLines$.pipe(take(1));
         }),

@@ -25,7 +25,7 @@ import {
   EstimateItemsFacade,
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { distinctUntilChanged, take, takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import {
   AutoCompleteCustomEditor,
@@ -155,10 +155,8 @@ import { EstimateViewSortOrGroup } from '../../views/EstimateViewSortOrGroup';
 import { EstimateStatusBar } from './estimate-statusbar';
 import {
   CostCategory,
-  CostCenterDto,
   CostLibraryDto,
   CostLibraryItemService,
-  ItemDto,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   CostLibrariesFacade,
@@ -179,10 +177,7 @@ import { WbsItem } from '../../data/WbsItem';
 import { WbsType } from '../../data/WbsType';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
 import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
-import {
-  selectionInfo,
-  SourceInfo,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
+import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
@@ -451,6 +446,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   // tslint:disable-next-line: member-ordering
   public createGroupOrSortHeadingTotals = EstimateViewSortOrGroup.createGroupOrSortHeadingTotals;
   private changesLoaded = false;
+  isCanvasTabOpening = false;
 
   constructor(
     public router: Router,
@@ -1261,6 +1257,20 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         });
       }
     });
+
+    this.estimatesFacade.isCanvasTabOpening$
+      .pipe(
+        filter((isCanvasTabOpening) => isCanvasTabOpening !== undefined),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((isCanvasTabOpening) => {
+        this.isCanvasTabOpening = isCanvasTabOpening;
+        if (this.isCanvasTabOpening) {
+          setTimeout(() => {
+            this.estimatesFacade.openingCanvasTab(false);
+          }, 5000);
+        }
+      });
   }
 
   private selectedEstimateLoading = false;
@@ -1894,6 +1904,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.stateService.clearSelectedAnnotationGroup();
     this.estimateItemFacade.clearEstimateItemsState();
+    this.estimatesFacade.openingCanvasTab(false);
 
     this.destroying = true;
     this.unsubscribe.next();
@@ -3407,9 +3418,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.updateItemTakeoffQty(estimateItem, 0, "", results.values, results.passRemark, results.passNumber, changeMethod);
   
         if (estimateItem.isAssemblyHeader) {
-          const memberResults = results.results.slice(1);
-          const numberOfResults = Math.min(estimateItem.childItems.length, memberResults.length);
-          for (let index = 0; index < numberOfResults; ++index) {
+          for (let index = 0; index < estimateItem.childItems.length; ++index) {
             this.updateItemTakeoffQty(estimateItem.childItems[index], 0, "", results.values, results.passRemark, results.passNumber, changeMethod);
           }
         }
@@ -3517,7 +3526,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.replaceItemTakeoffQty(estimateItem, resultValue, resultUnit, variableValues, passRemark, passNumberReplaced);
     } else if (changeMethod === ChangeMethod.RemovePass) {
       this.removeItemTakeoffQty(estimateItem, passNumberReplaced);
-    } else if (resultValue && (changeMethod === ChangeMethod.AddQuantity || changeMethod === ChangeMethod.SubtractQuantity || changeMethod === ChangeMethod.UpdateQuantity)) {
+    } else if (changeMethod === ChangeMethod.AddQuantity || changeMethod === ChangeMethod.SubtractQuantity || changeMethod === ChangeMethod.UpdateQuantity) {
       const takeoffQuantity = estimateItem.takeoffQuantity ?? 0;
       const takeoffUnit = estimateItem.takeoffUnit ?? "";
       const convertedValue = this.unitRepository.doUnitConversion(resultValue, resultUnit, takeoffUnit);
@@ -3528,8 +3537,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       else if (changeMethod === ChangeMethod.UpdateQuantity)
         passType = PassType.Update;
 
-      //on clicking ADD/Sub on assembly header level, a member can have conversion error, so skip add/sub opertaion for the member
-      if (convertedValue) {
+      if (convertedValue != undefined) {
         const fieldName = EstimateItem.nameof("takeoffQuantity");
         const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
         const oldValue = takeoffQuantity;
@@ -4153,6 +4161,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   navigateToDrawingsPage() {
+    this.onOpeningCanvasTab();
+
     let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
 
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
@@ -4283,5 +4293,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   getCopyOfViewName(name: string): string {
     return FieldUtils.getCopyOfName(name, this.views.map(v => v.name), ViewInfo.constraints.name.maxLength,
       this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
+  }
+
+  estimateHasChildWindow(estimateId: string): boolean {
+    let childWindow = this.multiWindowService.getKnownWindows().find((window) => window.name === estimateId);
+    return !!childWindow;
+  }
+
+  onOpeningCanvasTab() {
+    if (!this.estimateHasChildWindow(this.estimate.id)) {
+      this.estimatesFacade.openingCanvasTab(true);
+    }
   }
 }
