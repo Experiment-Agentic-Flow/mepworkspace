@@ -39,23 +39,6 @@
                     </ng-select>
                 </div>
 
-                <div class="forecast-date-range">
-                    <label for="forecastDateRange">Date Range to Build Model On</label>
-
-                    <input type="text"
-                        placeholder="Daterangepicker"
-                        class="form-control"
-                        id="forecast-date-range"
-                        name="forecastDateRange"
-                        formControlName="forecastDateRange"
-                        bsDaterangepicker
-                        [bsConfig]="{ adaptivePosition: true, containerClass: 'theme-dark-blue' }"
-                        (bsValueChange)="validateDateRange($event)" >
-                        <label *ngIf="!validDateRange" style="color: red;" for="forecastDateRange">
-                            Please choose dates prior to today, and dates that have at least 120 days between them.
-                        </label>
-                </div>
-
                 <div class="forecast-prediction-window">
                     <label for="forecastPredictionRange">Forecast Prediction Range</label>
 
@@ -79,7 +62,7 @@
                 </div>
 
                 <div class="submit">
-                    <button class="btn btn-primary" (click)="submit()" [disabled]="forecastForm.invalid || !validDateRange" type="submit">Submit</button>
+                    <button class="btn btn-primary" (click)="submit()" [disabled]="forecastForm.invalid" type="submit">Submit</button>
                 </div>
             </form>
         </div>

@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
-import DataSource from 'devextreme/data/data_source';
+import { Component, Input, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { PriceRequestDetails, AltItem } from '@hcworkspace/sxui/job-analysis/model';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-alternate-list-grid',
@@ -10,23 +10,27 @@ import { PriceRequestDetails, AltItem } from '@hcworkspace/sxui/job-analysis/mod
 })
 export class AlternateListGridComponent implements OnInit {
 
-  @Input() crossReferencePopUpData: PriceRequestDetails;
-  @Output() showAddItemView = new EventEmitter();
+  @Input() jobRequestDetailsData: PriceRequestDetails;
   disableDeleteIcon: boolean = true;
   selectedAlternateItems: AltItem[] = [];
   showConfirmationPopUp: boolean = false;
 
-  constructor(private translocoService: TranslocoService) { };
+  constructor(private translocoService: TranslocoService, private router: Router) { };
 
   ngOnInit(): void { }
 
-  onAddItemClick(): void {
-    this.showAddItemView.emit(true)
+  onAddItemClick() {
+    localStorage.setItem('jobRequestDetails', JSON.stringify(this.jobRequestDetailsData))
+    this.router.navigate(['/jobAnalysis/priceRequestDetails/addAlternateItem'], {
+      state: {
+        data: this.jobRequestDetailsData
+      },
+    });
   }
 
   getAlternateItemsCountText() {
     let translateText: string;
-    const altItemsLength: number = this.crossReferencePopUpData?.altItems.length;
+    const altItemsLength: number = this.jobRequestDetailsData?.altItems.length;
     if (altItemsLength) {
       translateText = this.translocoService.translate(
         `jobAnalysis.jobAnalysisListGrid.items`
@@ -60,6 +64,6 @@ export class AlternateListGridComponent implements OnInit {
 
   onConfirmDelete() {
     this.showConfirmationPopUp = false;
-    this.crossReferencePopUpData.altItems = this.crossReferencePopUpData?.altItems.filter((item) => !this.selectedAlternateItems.some((duplicateItem) => duplicateItem.id === item.id));
+    this.jobRequestDetailsData.altItems = this.jobRequestDetailsData?.altItems.filter((item) => !this.selectedAlternateItems.some((duplicateItem) => duplicateItem.id === item.id));
   }
 }

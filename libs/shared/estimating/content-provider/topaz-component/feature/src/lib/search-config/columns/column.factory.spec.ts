@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { ColumnFactory } from './column.factory';
-import { BehaviorSubject, of, Subject } from 'rxjs';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
+import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
+import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
@@ -41,13 +41,13 @@ describe('ColumnFactory', () => {
     },
     {
       dataField: 'unitPrice',
-      cellTextAlign: 'right',
-      precision: 2,
+      alignment: 'right',
+      cellTemplate: 'precisionTwoCell',
       caption: 'e'
     },
     {
       dataField: 'laborHours',
-      precision: 3,
+      cellTemplate: 'precisionThreeCell',
       caption: 'f'
     },
     {
@@ -66,7 +66,7 @@ describe('ColumnFactory', () => {
         .and.returnValue(of(expectedColumn.caption));
 
       const subject = TestBed.inject(ColumnFactory);
-      let columns: GridColumn[];
+      let columns: MEPColumnOptions[];
       subject.getColumns().subscribe((result) => (columns = result));
 
       expect(columns).toEqual(jasmine.arrayContaining([jasmine.objectContaining(expectedColumn)]));

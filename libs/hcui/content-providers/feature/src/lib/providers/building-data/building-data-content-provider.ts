@@ -1,6 +1,5 @@
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { Injectable } from '@angular/core';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, filter, switchMap, map } from 'rxjs/operators';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
@@ -18,6 +17,7 @@ import {
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
+import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class BuildingDataContentProvider implements ContentProvider {
@@ -43,7 +43,7 @@ export class BuildingDataContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(),
+                gridOptions: createGridOptions({ columns: this.getGridColumns() }),
               },
             },
           },
@@ -117,43 +117,43 @@ export class BuildingDataContentProvider implements ContentProvider {
     return this.mapMeasureType(itemDetails) === ItemMeasureType.Count ? 'E' : 'Ft';
   }
 
-  private getGridColumns(): GridColumn[] {
+  private getGridColumns(): Array<MEPColumnOptions> {
     return [
-      {
+      createColumnOptions({
         dataField: 'catalogueNumber',
         caption: this.translocoService.translate(`${scopeName}.buildingData.catalogNumber`),
         allowFiltering: true,
         allowSorting: true,
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'longDescription',
         caption: this.translocoService.translate(`${scopeName}.buildingData.itemDescription`),
         allowSorting: true,
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'materialName',
         caption: this.translocoService.translate(`${scopeName}.buildingData.material`),
         allowFiltering: true,
         allowSorting: true,
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'installType',
         caption: this.translocoService.translate(`${scopeName}.buildingData.installMethod`),
         allowFiltering: true,
         allowSorting: true,
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'product',
         caption: this.translocoService.translate(`${scopeName}.buildingData.itemType`),
         allowFiltering: true,
         allowSorting: true,
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'manufacturerName',
         caption: this.translocoService.translate(`${scopeName}.buildingData.manufacturer`),
         allowFiltering: true,
         allowSorting: true,
-      },
+      }),
     ];
   }
 }

@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick, waitF
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SpecificationValueMappingComponent } from './specification-value-mapping.component';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('specificationValueMappingComponent', () => {
   let component: SpecificationValueMappingComponent;
@@ -74,9 +76,17 @@ describe('specificationValueMappingComponent', () => {
   beforeEach(waitForAsync(() => {
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      imports: [
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+      ],
       declarations: [SpecificationValueMappingComponent],
-      providers: [],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     })
     .compileComponents();
 
@@ -244,7 +254,15 @@ describe('specificationValueMappingComponent', () => {
   });
 
   it('should close add new UOM dialog on submit', () => {
+    let data = {
+      id: 1,
+      sourceSpecificationValue: 'Pound',
+      specificationValue: null,
+      specificationUOM: null,
+      mapStatus: 'User Input',
+    };
     component.isUOMDialogVisible = true;
+    component.newSpecification = data;
     spyOn(component, 'onSubmitNewPropertyValue').and.callThrough();
     component.onSubmitNewPropertyValue();
     expect(component.isUOMDialogVisible).toBeFalsy();
@@ -290,6 +308,43 @@ describe('specificationValueMappingComponent', () => {
         expect(component.filterPropertyMappingData).toHaveBeenCalled();
       })
     })
+  });
+
+  describe('canDeactivate Confirmation', () => {
+    [true, false].forEach((flag) => {
+      it('should close popup with confrimation Yes / No', () => {
+        const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
+          return {
+            show: () => {
+              return Promise.resolve(flag);
+            },
+          };
+        }));
+        fixture.detectChanges();
+        component.canDeactivate();
+
+        const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+        expect(confirmSpy).toHaveBeenCalled();
+        expect(dialogButtons[0].onClick(null)).toBeTruthy();
+        expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
+        expect(dialogButtons[1].onClick(null)).toBeFalsy();
+
+        const showFunc = {
+          show: (): Promise<boolean> => {
+            return Promise.resolve(flag);
+          },
+        };
+        confirmSpy.and.returnValue(showFunc);
+        expect(component.canDeactivate).toBeTruthy();
+      });
+    });
+  });
+
+  it('should close add new UOM dialog', () => {
+    component.isUOMDialogVisible = true;
+    spyOn(component, 'onAddNewUOMDialogClose').and.callThrough();
+    component.onAddNewUOMDialogClose();
+    expect(component.isUOMDialogVisible).toBeFalsy();
   });
 
 });

@@ -191,15 +191,9 @@ namespace MEP.automation.core.Helpers
     }
    
     public string GetUrl() => _webDriverManager.WebDriver.Url;
-
-    // DO NOT DELETE due to zero references - instead move the calls from Obsolete method below to this one
-    public void HitTabKey(By locator, double maxWaitMs = Times.MINUTE)
-    {
-      var element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
-      element.SendKeys(Keys.Tab);
-    }
-
-    [Obsolete("Please use only By. No need to pass IWebElement")]
+    
+    // Example of SendKeys call that should be used - ActionsHelper.SendKeys(_byName, ProjectName + Keys.Tab);
+    [Obsolete("Please add Keys.Tab to end of SendKeys Call instead of calling this method")]
     public void HitTabKey() => _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
     
     public bool IsElementDisplayed(By locator, double maxWaitMs = Times.MINUTE)
@@ -421,7 +415,7 @@ namespace MEP.automation.core.Helpers
     //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
     //example: ActionsHelper.ReturnText(_byLinkExistingTakeoffAnnotationButton, index: 1);
     //example2: ActionsHelper.ReturnText(_byFolderName, index: index);    
-    public string ReturnText(By locator, double maxWaitMs = Times.MINUTE, int? index = null, string elementType = null)
+    public string ReturnText(By locator, double maxWaitMs = Times.MINUTE, int? index = null)
     {
       IWebElement element;
 
@@ -429,15 +423,10 @@ namespace MEP.automation.core.Helpers
       {
         element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
       }
-      // Element type added to accomodate instance when you need text from a non-clickable field and waiting until clickable won't work
-      else if (elementType == "notClickable")
+      else
       {
         element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       }
-      else
-      {
-        element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
-      }     
       return element.Text;
     }
 
