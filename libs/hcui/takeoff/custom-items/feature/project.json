@@ -1,7 +1,7 @@
 {
   "name": "hcui-takeoff-custom-items-feature",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-  "projectType": "custom-items",
+  "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/custom-items/feature/src",
   "prefix": "mep",
   "targets": {
