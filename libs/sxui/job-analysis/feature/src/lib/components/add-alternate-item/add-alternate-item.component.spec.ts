@@ -1,14 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AddAlternateItemComponent } from './add-alternate-item.component';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('AddAlternateItemComponent', () => {
   let component: AddAlternateItemComponent;
-  let fixture: ComponentFixture<AddAlternateItemComponent>;
+  let fixture: ComponentFixture<AddAlternateItemComponent>; 
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AddAlternateItemComponent ]
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), RouterTestingModule],
+      declarations: [ AddAlternateItemComponent ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },]
     })
     .compileComponents();
 
