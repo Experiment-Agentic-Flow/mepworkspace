@@ -3,9 +3,7 @@ import { initialState, SharedTakeoffPartialState, SHARED_TAKEOFF_FEATURE_KEY } f
 import {
   getActiveTakeoff,
   getIsTakeoffActive,
-  getIsTakeoffLoaded,
   getIsTakeoffMeasureTypeReadOnly,
-  getIsTakeoffPanelOpen,
   getTakeoffCount,
   getTakeoffLength
 } from './shared-takeoff.selectors';
@@ -63,16 +61,6 @@ describe('Shared Takeoff Selectors', () => {
     });
   });
 
-  describe('getIsTakeoffPanelOpen', () => {
-    it('should return isTakeoffPanelOpen status', () => {
-      state[SHARED_TAKEOFF_FEATURE_KEY].isTakeoffPanelOpen = true;
-
-      const result = getIsTakeoffPanelOpen(state);
-
-      expect(result).toEqual(true);
-    });
-  });
-
   describe('getIsTakeoffActive', () => {
     it('should return false if activeTakeoff is NOT set', () => {
       const result = getIsTakeoffActive(state);
@@ -88,22 +76,6 @@ describe('Shared Takeoff Selectors', () => {
       };
 
       const result = getIsTakeoffActive(state);
-
-      expect(result).toEqual(true);
-    });
-  });
-
-  describe('getIsTakeoffLoaded', () => {
-    it('should return false if isLoaded is NOT set', () => {
-      const result = getIsTakeoffActive(state);
-
-      expect(result).toEqual(false);
-    });
-
-    it('should return true if isLoaded is set', () => {
-      state[SHARED_TAKEOFF_FEATURE_KEY].isLoaded = true;
-
-      const result = getIsTakeoffLoaded(state);
 
       expect(result).toEqual(true);
     });

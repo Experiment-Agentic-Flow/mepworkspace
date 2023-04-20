@@ -84,7 +84,10 @@ describe('GraphicalTakeoffStateService', () => {
       license$: of(),
       get featureDeleteTakeoffSaga$() {
         return EMPTY;
-      }
+      },
+      get featureDevRefactorCustomTakeoff$() {
+        return EMPTY;
+      },
     };
 
     const wbsFacadeStub = <any>{
@@ -93,6 +96,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const mepAuthenticateFacade = <any>{
       userId$: of(),
+      username$: of()
     };
 
     const applicationSettingsStub = <any>{
@@ -525,6 +529,20 @@ describe('GraphicalTakeoffStateService', () => {
     expect(result[0]).toEqual(userId);
   });
 
+  it('should set username$ with the username$ from MepAuthenticateFacade', () => {
+    const username = 'test user';
+
+    const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.userName$ = of(username);
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.username$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual('test user');
+  });
+
+
   it('should return featureHvacIndustry$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureHvacIndustry$ = of(true);
@@ -600,5 +618,18 @@ describe('GraphicalTakeoffStateService', () => {
     service.disconnectTakeoffHub(estimateId, userId);
 
     expect(takeoffOrchestratorFacade.disconnectTakeoffHub).toHaveBeenCalledWith(estimateId, userId);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevRefactorCustomTakeoff$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDevRefactorCustomTakeoff$').and.returnValue(of(testcase));
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.featureDevRefactorCustomTakeoff$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
   });
 });

@@ -1,0 +1,508 @@
+import { TestBed } from '@angular/core/testing';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { NotificationsHandler } from '../+state/notifications/notifications.handler';
+import { environment } from '../../environments/environment';
+import { SharedAnnotationStateService } from './shared-annotations-state.service';
+import { SharedDrawingsStateService } from './shared-drawings-state.service';
+import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+
+describe('SharedAnnotationStateService', () => {
+  const drawingsService = {
+    getDrawingsForEstimate() {},
+    drawingNameExists() {},
+    downloadDrawingOverlay() {},
+  };
+
+  let notificationsHandler: NotificationsHandler;
+
+  beforeEach(() => {
+    const annotationsFacade = MockService(AnnotationsFacade);
+    const viewsFacade = MockService(ViewsFacade);
+    const autocountFacade = MockService(AutocountFacade);
+
+    const drawingFacade = MockService(DrawingsFacade);
+    drawingFacade.activeDrawingScale$ = of();
+    drawingFacade.drawingsListFilterText$ = of();
+    drawingFacade.saveDrawingOverlay = (x) => {};
+
+    const estimatesFacade = MockService(EstimatesFacade);
+
+    const layersFacade = MockService(LayersFacade);
+    layersFacade.setActiveLayer = () => {};
+
+    const licenseFacade = MockService(LicenseFacade);
+    licenseFacade.featureFlagData$ = of();
+    licenseFacade.featureDevDiffLevelsStyles$ = of();
+
+    notificationsHandler = MockService(NotificationsHandler);
+    spyOnAllFunctions(notificationsHandler);
+
+    const scalesFacade = MockService(ScalesFacade);
+
+    const stylesFacade = MockService(StylesFacade);
+
+    const sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService);
+    sharedGraphicalTakeoffSettingsStateService.userSettings$ = of();
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        SharedAnnotationStateService,
+        { provide: AutocountFacade, useValue: autocountFacade },
+        { provide: DrawingsFacade, useValue: drawingFacade },
+        { provide: HcuiEstimatesFacade, useValue: estimatesFacade },
+        { provide: LayersFacade, useValue: layersFacade },
+        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: MepAuthenticateFacade, useValue: {} },
+        { provide: NotificationsHandler, useValue: notificationsHandler },
+        { provide: ScalesFacade, useValue: scalesFacade },
+        { provide: SharedDrawingsStateService, useValue: {} },
+        {
+          provide: SharedGraphicalTakeoffSettingsStateService,
+          useValue: sharedGraphicalTakeoffSettingsStateService,
+        },
+        { provide: StylesFacade, useValue: stylesFacade },
+        { provide: DrawingsService, useValue: drawingsService },
+        { provide: ViewsFacade, useValue: viewsFacade },
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+      ],
+    });
+  });
+
+  it('should be created', () => {
+    const subject = TestBed.inject(SharedAnnotationStateService);
+    expect(subject).toBeTruthy();
+  });
+
+  describe('setScaleOnDrawing', () => {
+    it('Should call drawingsFacade.editDrawingScale if scale and active drawing are truthy', () => {
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      drawingFacadeStub.editDrawingScale = () => {};
+
+      const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setScaleOnDrawing({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
+
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' } as Scale, 'activeDrawScaleId');
+    });
+
+    it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activeDrawing is Truthy', () => {
+      const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      drawingFacadeStub.editDrawingScale = () => {};
+
+      const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setScaleOnDrawing('', { id: 'activeDrawId' });
+
+      expect(editDrawingScaleSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should call loadAllScales on the drawingsFacade', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    drawingFacadeStub.loadAllScales = () => {};
+
+    const facadeSpy = spyOn(drawingFacadeStub, 'loadAllScales');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.loadAllScales();
+
+    expect(facadeSpy).toHaveBeenCalled();
+  });
+
+  it('should call selectDrawing on the drawingsFacade when selectDrawing is called', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    drawingFacadeStub.selectDrawing = () => {};
+
+    const facadeSpy = spyOn(drawingFacadeStub, 'selectDrawing');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.selectDrawing('test');
+
+    expect(facadeSpy).toHaveBeenCalled();
+  });
+
+  it('Should call canDeleteLinkedAnnotations to toBeFalsy', () => {
+    const subject = TestBed.inject(SharedAnnotationStateService);
+    subject.canDeleteLinkedAnnotations();
+
+    expect(subject.canDeleteLinkedAnnotations()).toBeFalsy();
+  });
+
+  describe('enableAddersElevation$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.addersElevation = false;
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableUnlinkedFeature$', () => {
+    [
+      [true, true],
+      [true, false],
+      [false, true],
+      [false, false],
+    ].forEach((value) =>
+      it(`should provide value (${value[0] || value[1]}) based on feature flag`, () => {
+        environment.features.manualCountTool = false;
+        environment.features.lengthTool = false;
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', {
+          a: { TruEst_LC_ManualCountAnnotation: value[0], TruEst_LC_LengthAnnotation: value[1] },
+        });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.enableUnlinkedFeature$).toBeObservable(hot('a', { a: value[0] || value[1] }));
+      })
+    );
+  });
+
+  it('should call saveCalibratedDrawingScale on the drawingsFacade when saveCalibratedDrawingScale is called', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    drawingFacadeStub.saveCalibratedDrawingScale = () => {};
+
+    const facadeSpy = spyOn(drawingFacadeStub, 'saveCalibratedDrawingScale');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.saveCalibratedDrawingScale(<any>{});
+
+    expect(facadeSpy).toHaveBeenCalled();
+  });
+
+  describe('allNewScales$', () => {
+    const mockScales = of([
+      {
+        id: '132557',
+        name: '1/39 = 1',
+        screenLength: 1,
+        screenLengthUoM: 'Inches',
+        drawingLength: 5,
+        drawingUoM: null,
+        category: 'Imperial',
+        scaleType: ScaleType.Imperial,
+      },
+      {
+        id: '132558',
+        name: '1/39 = 1',
+        screenLength: 1,
+        screenLengthUoM: 'Inches',
+        drawingLength: 5,
+        drawingUoM: null,
+        category: 'Metric',
+        scaleType: ScaleType.Metric,
+      },
+    ]);
+
+    it('should return only Imperial Scales when US Scale system is selected', () => {
+      const scalesFacadeStub = TestBed.inject(ScalesFacade);
+      scalesFacadeStub.scales$ = mockScales;
+      const estimatesFacadeStub = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
+
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      const emits = [];
+      subject.allNewScales$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual([
+        {
+          id: '132557',
+          name: '1/39 = 1',
+          screenLength: 1,
+          screenLengthUoM: 'Inches',
+          drawingLength: 5,
+          drawingUoM: null,
+          category: 'Imperial',
+          scaleType: ScaleType.Imperial,
+        },
+      ]);
+    });
+
+    it('should return only Metric Scales when UK Scale system is selected', () => {
+      const scalesFacadeStub = TestBed.inject(ScalesFacade);
+      scalesFacadeStub.scales$ = mockScales;
+
+      const estimatesFacadeStub = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
+
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      const emits = [];
+      subject.allNewScales$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual([
+        {
+          id: '132558',
+          name: '1/39 = 1',
+          screenLength: 1,
+          screenLengthUoM: 'Inches',
+          drawingLength: 5,
+          drawingUoM: null,
+          category: 'Metric',
+          scaleType: ScaleType.Metric,
+        },
+      ]);
+    });
+  });
+
+  describe('featureSaveOverlays$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SaveOverlays: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.featureSaveOverlays$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('isIndustrySelectionEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureDevDiffLevelsStyles$ = of(value);
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        let result: boolean;
+        subject.isIndustrySelectionEnabled$.subscribe((res) => (result = res));
+        expect(result).toEqual(value);
+      })
+    );
+  });
+
+  it('should call the setActiveLayer on the layersFacade when setActiveStyle is called', () => {
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    const facadeSpy = spyOn(layersFacadeStub, 'setActiveLayer');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.setActiveLayer('test');
+
+    expect(facadeSpy).toHaveBeenCalledWith('test');
+  });
+
+  it('should return style id not based on active layer if styleReferenceId is undefined', () => {
+    const mockLayer = { id: 'node-id', metadata: { styleReferenceId: undefined } };
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
+    const stylesFacadeStub = TestBed.inject(StylesFacade);
+    stylesFacadeStub.activeStyleId$ = of('1');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emits = [];
+    subject.activeStyleId$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual('1');
+  });
+
+  it('should return style id not based on active layer if metadata is undefined', () => {
+    const mockLayer = { id: 'node-id', metadata: undefined };
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
+    const stylesFacadeStub = TestBed.inject(StylesFacade);
+    stylesFacadeStub.activeStyleId$ = of('1');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emits = [];
+    subject.activeStyleId$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual('1');
+  });
+
+  it('should return style id not based on active layer if layer is undefined', () => {
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    layersFacadeStub.activeLayer$ = of(undefined);
+    const stylesFacadeStub = TestBed.inject(StylesFacade);
+    stylesFacadeStub.activeStyleId$ = of('1');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emits = [];
+    subject.activeStyleId$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual('1');
+  });
+
+  it('should return active layer id based on active layer on state', () => {
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    layersFacadeStub.activeLayerId$ = of('1');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emits = [];
+    subject.activeLayerId$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual('1');
+  });
+
+  describe('AutocountFacade', () => {
+    it('should call the setSelectedSearchId on the AutocountFacade when setSelectedSearchId is called', () => {
+      const autocountFacadeStub = TestBed.inject(AutocountFacade);
+      const facadeSpy = spyOn(autocountFacadeStub, 'setSelectedSearchId');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setSelectedSearchId('searchId');
+
+      expect(facadeSpy).toHaveBeenCalledWith('searchId');
+    });
+
+    it('should call the updateSelectedMatches on the AutocountFacade when updateSelectedMatches is called', () => {
+      const autocountFacadeStub = TestBed.inject(AutocountFacade);
+      const facadeSpy = spyOn(autocountFacadeStub, 'updateSelectedMatches');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      const selectedMatches: MatchSelection[] = [
+        {
+          searchId: 'search-Id1',
+          className: 'match1',
+          selected: false,
+        },
+      ];
+
+      subject.updateSelectedMatches(selectedMatches);
+
+      expect(facadeSpy).toHaveBeenCalledWith(selectedMatches);
+    });
+
+    it('should call the updateCounts on the AutocountFacade when updateCounts is called', () => {
+      const autocountFacadeStub = TestBed.inject(AutocountFacade);
+      const facadeSpy = spyOn(autocountFacadeStub, 'updateCounts');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      const counts: Count[] = [];
+
+      subject.updateCounts('_test_', counts);
+
+      expect(facadeSpy).toHaveBeenCalledWith('_test_', counts);
+    });
+  });
+  
+  describe('createLinkedView', () => {
+    it('Should call viewsFacade.createLinkedView', () => {
+      const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
+      spyOn(viewsFacade, 'createLinkedView');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.createLinkedView({ id: 'opening_link' } as View, { id: 'closing_link' } as View);
+
+      expect(viewsFacade.createLinkedView).toHaveBeenCalledWith(
+        { id: 'opening_link' } as View,
+        { id: 'closing_link' } as View
+      );
+    });
+  });
+
+  describe('loadViewsForEstimate', () => {
+    it('Should call viewsFacade.loadViewsForEstimate', () => {
+      const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
+      spyOn(viewsFacade, 'loadViewsForEstimate');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.loadViewsForEstimate('est_123');
+
+      expect(viewsFacade.loadViewsForEstimate).toHaveBeenCalledWith('est_123');
+    });
+  });
+
+  it('Should call getDrawingsForEstimate and get drawings from drawings service', () => {
+    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const drawingsServiceSpy = spyOn(drawingsService, 'getDrawingsForEstimate');
+    subject.getDrawingsForEstimate('drawing1');
+
+    expect(drawingsServiceSpy).toHaveBeenCalled();
+  });
+
+  it('Should call editDrawingName and rename drawing through drawings service', () => {
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+    const editDrawingNameSpy = spyOn(drawingFacadeStub, 'editDrawingName');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+    subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
+
+    expect(editDrawingNameSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('Should get drawingNameExists observable from drawings service', () => {
+    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
+    const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+    subject.checkDrawingNameExistance('drawingId', 'drawing1');
+
+    expect(drawingNameExists).toHaveBeenCalledTimes(1);
+  });
+
+  it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {
+    const estimate: Estimate = <any>{
+      id: 'id',
+      name: 'name',
+    };
+    const estimatesFacadeStub = TestBed.inject(HcuiEstimatesFacade);
+    estimatesFacadeStub.selectedEstimate$ = of(estimate);
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emit = [];
+    subject.selectedEstimate$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(estimate);
+  });
+
+  it('Should call update and updateCurrentAdderOrElevationValue drawing through the annotations facade', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.updateCurrentAdderOrElevationValue(123);
+
+    expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledOnceWith(123);
+  });
+
+  it('should set currentAdderOrElevationValue$ with the currentAdderOrElevationValue$ from the AnnotationsFacade', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.currentAdderOrElevationValue$ = of(456);
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emit = [];
+    subject.currentAdderOrElevationValue$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(456);
+  });
+
+  it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
+    const searchText = 'searchText';
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.drawingsListFilterText$ = of(searchText);
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.drawingsListFilterText$.subscribe((text) => {
+      expect(text).toEqual(searchText);
+      done();
+    });
+  });
+});

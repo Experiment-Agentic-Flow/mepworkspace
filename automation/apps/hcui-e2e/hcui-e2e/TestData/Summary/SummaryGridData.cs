@@ -20,7 +20,7 @@ namespace hcui_e2e.TestData.Summary
     public string EditedNetPrice { get; set; }
     public string EditedDiscountMultiplier { get; set; }
     public string EditedNetlabor { get; set; }
-    public string UpdatedDM { get; set; }
+    public string UpdatedDiscountMultiplier { get; set; }
     public string UpdatedNetPrice { get; set; }
     public string UpdatedTotalPrice { get; set; }
     public string UpdatedTotalPriceOnFooter { get; set; }
