@@ -32,10 +32,11 @@ namespace hcui_e2e.Steps.TakeOffSteps
     CustomItemsData customLengthOnlyAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[1];
     CustomItemsData customLnCAssembly_2 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[2];
     CustomItemsData customLnCAssembly_3 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[3];
+
     Content countAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
     Content lengthAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
     Content lncAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[2];
-    Content lncAssembly_03 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[3];
+    Content lncAssembly_2 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[3];
     Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     ItemLibrary countItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     ItemLibrary lengthItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
@@ -82,9 +83,10 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator choose to add and commit a count based item into the Custom LnC assembly")]
     public void WhenTheEstimatorChooseToAddAndCommitACountBasedItemIntoTheCustomLnCAssembly()
     {
-      _customAssemblyHelper.AddItemLibraryToCustomAssembly(countItem.Source);
-      _contentSearchHelper.TakeoffCustomAssembly(lncAssembly_03, quantity, true);
+      _customAssemblyHelper.AddItemLibraryToCustomAssembly(lengthItem.Source);
+      _contentSearchHelper.TakeoffCustomAssembly(lncAssembly_2, quantity, true);
     }
+
 
     [Then(@"the Custom Count only assembly is displayed in the audit trail")]
     public void ThenTheCustomCountOnlyAssemblyIsDisplayedInTheAuditTrail()
@@ -132,11 +134,10 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
 
       _itemLibraryHelper.DeleteAllItemLists();
-
     }
 
-    [Then(@"the LnC assembly that converts to Custom LnC assembly is displayed in the audit trail")]
-    public void ThenTheLnCAssemblyThatConvertsToCustomLnCAssemblyIsDisplayedInTheAuditTrail()
+    [Then(@"the audit trail is displayed with the Custom LnC assembly")]
+    public void ThenTheAuditTrailIsDisplayedWithTheCustomLnCAssembly()
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
@@ -146,7 +147,5 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
       _itemLibraryHelper.DeleteAllItemLists();
     }
-
-
   }
 }
