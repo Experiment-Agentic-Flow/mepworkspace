@@ -1,0 +1,335 @@
+import { NgZone } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DeleteDrawingsSuccess, DeleteDrawingSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import {
+  createCompanyStyleForNewLayerSuccess,
+  createJobStyleForNewLayerSuccess,
+  setActiveStyle,
+} from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { createAction, Store } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { hubNotFound, ISignalRHub, SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED } from 'ngrx-signalr';
+import { Observable, of } from 'rxjs';
+import { NOTIFICATION_COMMANDS } from './models/notification-commands';
+import { ReceivedNotificationMessage, SentNotificationMessage } from './models/notification-message';
+import * as NotificationsActions from './notifications.actions';
+import { ngrxSignalr, NotificationEffects, notificationsSettings } from './notifications.effects';
+import { NotificationsHandler } from './notifications.handler';
+import { NotificationsSender } from './notifications.sender';
+
+describe('NotificationEffects', () => {
+  let actions$: Observable<any>;
+  let mepAuthenticationFacade: MepAuthenticateFacade;
+  let notificationEffects: NotificationEffects;
+  let notificationsHandler: NotificationsHandler;
+  let notificationsSender: NotificationsSender;
+
+  beforeEach(() => {
+    notificationsSettings.hubName = 'test-hub-name';
+    notificationsSettings.url = 'test-notifications-url';
+
+    spyOn(ngrxSignalr, 'findHub');
+    spyOn(ngrxSignalr, 'startSignalRHub');
+
+    mepAuthenticationFacade = MockService(MepAuthenticateFacade);
+    mepAuthenticationFacade.userId$ = of('fake-userId');
+    mepAuthenticationFacade.token$ = of('fake-authToken');
+    spyOnAllFunctions(mepAuthenticationFacade);
+
+    notificationsHandler = MockService(NotificationsHandler);
+    spyOnAllFunctions(notificationsHandler);
+
+    notificationsSender = MockService(NotificationsSender);
+    spyOnAllFunctions(notificationsSender);
+
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        NotificationEffects,
+        provideMockActions(() => actions$),
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticationFacade },
+        { provide: NotificationsHandler, useValue: notificationsHandler },
+        { provide: NotificationsSender, useValue: notificationsSender },
+        provideMockStore({}),
+      ],
+    });
+  });
+
+  describe('hubUnstarted$', () => {
+    it('should start hub and handle "ReceiveMessageToUser" events within an Angular zone', () => {
+      // send null as first values to verify that it does not attempt to connect before it has a valid user id and auth token
+      mepAuthenticationFacade.userId$ = hot('ab|', { a: null, b: 'fake-userId' });
+      mepAuthenticationFacade.token$ = hot('ab|', { a: null, b: 'fake-authToken' });
+
+      const ngZone = TestBed.inject(NgZone);
+      const ngZoneRunSpy = spyOn(ngZone, 'run');
+      const hub = {
+        on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
+          if (eventName === 'ReceiveMessageToUser') {
+            const message: ReceivedNotificationMessage = {
+              action: NOTIFICATION_COMMANDS.setDrawingActive,
+              actionParams: { drawingId: 'fake-drawingId' },
+            };
+            return of(JSON.stringify(message));
+          }
+        }),
+      };
+      spyOn(ngrxSignalr, 'mergeMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+      (ngrxSignalr.startSignalRHub as any as jasmine.Spy).and.callFake((_hub: ISignalRHub) => {
+        expect(_hub.extendedOptions).toEqual({
+          qs: { userId: 'fake-userId', authToken: 'fake-authToken' },
+        });
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      });
+
+      actions$ = hot('a|', {
+        a: createAction(SIGNALR_HUB_UNSTARTED),
+      });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.hubUnstarted$).toBeObservable(
+        hot('ab|', {
+          a: NotificationsActions.receivedMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingActive,
+            actionParams: { drawingId: 'fake-drawingId' },
+          }),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+      expect(notificationsHandler.handle).not.toHaveBeenCalled();
+      ngZoneRunSpy.calls.mostRecent().args[0](); // notificationsHandler.handle should be called within zone
+      expect(notificationsHandler.handle).toHaveBeenCalledWith({
+        action: NOTIFICATION_COMMANDS.setDrawingActive,
+        actionParams: { drawingId: 'fake-drawingId' },
+      });
+    });
+  });
+
+  describe('connected$', () => {
+    it('should send connectionReady on SIGNALR_CONNECTED and initialize notifications sender once', () => {
+      const store = TestBed.inject(Store);
+      const dispatch = spyOn(store, 'dispatch');
+
+      actions$ = hot('-a-b-|', { a: createAction(SIGNALR_CONNECTED), b: createAction(SIGNALR_CONNECTED) });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.connected$).toBeObservable(
+        hot('-a-b-|', {
+          a: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.connectionReady,
+            actionParams: {},
+          }),
+          b: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.connectionReady,
+            actionParams: {},
+          }),
+        })
+      );
+
+      expect(notificationsSender.initialize).toHaveBeenCalledTimes(1);
+
+      const sendMessage = (notificationsSender.initialize as jasmine.Spy).calls.mostRecent().args[0];
+      const message: SentNotificationMessage = {
+        action: NOTIFICATION_COMMANDS.setDrawingActive,
+        actionParams: { drawingId: 'test-drawingId' },
+      };
+      sendMessage(message);
+      expect(dispatch).toHaveBeenCalledWith(
+        NotificationsActions.sendMessage({
+          action: NOTIFICATION_COMMANDS.setDrawingActive,
+          actionParams: { drawingId: 'test-drawingId' },
+        })
+      );
+    });
+  });
+
+  describe('sendScaleChanged', () => {
+    it('should send scaleChanged message', () => {
+      actions$ = hot('-a-|', { a: updateAnnotationScaleSuccess('test-drawing-id', 1.5) });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.sendScaleChanged$).toBeObservable(
+        hot('-a-|', {
+          a: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.scaleChanged,
+            actionParams: { drawingId: 'test-drawing-id' },
+          }),
+        })
+      );
+    });
+  });
+
+  describe('sendMessageToUser$', () => {
+    it('should send message if hub is found', () => {
+      const hub = {
+        send: jasmine
+          .createSpy('hub.send')
+          .and.callFake((methodName: string, ...args: any[]) => of({ type: 'fake hub sent', methodName, args })),
+      };
+      (ngrxSignalr.findHub as jasmine.Spy).and.returnValue(hub);
+
+      actions$ = hot('-a-|', {
+        a: NotificationsActions.sendMessage({
+          action: NOTIFICATION_COMMANDS.setDrawingActive,
+          actionParams: { drawingId: 'fake-drawingId' },
+        }),
+      });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.sendMessageToUser$).toBeObservable(
+        hot('-a-|', {
+          a: {
+            type: 'fake hub sent',
+            methodName: 'SendMessageToUser',
+            args: [
+              'fake-userId',
+              JSON.stringify(
+                NotificationsActions.sendMessage({
+                  action: NOTIFICATION_COMMANDS.setDrawingActive,
+                  actionParams: { drawingId: 'fake-drawingId' },
+                })
+              ),
+            ],
+          },
+        })
+      );
+
+      expect(ngrxSignalr.findHub as jasmine.Spy).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+    });
+
+    it('should return hubNotFound if hub is not found', () => {
+      (ngrxSignalr.findHub as jasmine.Spy).and.returnValue(undefined);
+
+      actions$ = hot('-a-|', {
+        a: NotificationsActions.sendMessage({
+          action: NOTIFICATION_COMMANDS.setDrawingActive,
+          actionParams: { drawingId: 'fake-drawingId' },
+        }),
+      });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.sendMessageToUser$).toBeObservable(
+        hot('-a-|', {
+          a: hubNotFound({
+            hubName: 'test-hub-name',
+            url: 'test-notifications-url',
+          }),
+        })
+      );
+
+      expect(ngrxSignalr.findHub as jasmine.Spy).toHaveBeenCalledWith('test-hub-name', 'test-notifications-url');
+    });
+  });
+
+  describe('sendUpdateStyleForLayer$', () => {
+    it('should send setLayerStyle message when createCompanyStyleForNewLayerSuccess', () => {
+      const testStyle = {
+        id: 'test-style-id',
+      } as Style;
+
+      actions$ = hot('-a-|', {
+        a: createCompanyStyleForNewLayerSuccess({
+          style: testStyle,
+          layerId: 'test-layer-id',
+          layerName: 'test-layer-name',
+        }),
+      });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.setNewLayerStyle$).toBeObservable(
+        hot('-a-|', {
+          a: setLayerStyle({ styleId: testStyle.id, layerId: 'test-layer-id', layerName: 'test-layer-name' }),
+        })
+      );
+    });
+
+    it('should send setLayerStyle message when createJobStyleForNewLayerSuccess', () => {
+      const testStyle = {
+        id: 'test-style-id',
+      } as Style;
+
+      actions$ = hot('-a-|', {
+        a: createJobStyleForNewLayerSuccess({
+          style: testStyle,
+          layerId: 'test-layer-id',
+          layerName: 'test-layer-name',
+        }),
+      });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.setNewLayerStyle$).toBeObservable(
+        hot('-a-|', {
+          a: setLayerStyle({ styleId: testStyle.id, layerId: 'test-layer-id', layerName: 'test-layer-name' }),
+        })
+      );
+    });
+  });
+
+  describe('setStyleForLayer$', () => {
+    it('should send setActiveStyle message', () => {
+      actions$ = hot('-a-|', { a: setLayerStyleSuccess({ layerId: 'test-layer-id', styleId: 'test-style-id' }) });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.setActiveStyleForNewLayer$).toBeObservable(
+        hot('-a-|', {
+          a: setActiveStyle({ styleId: 'test-style-id' }),
+        })
+      );
+    });
+  });
+
+  describe('sendDrawingDeleted$', () => {
+    it('should send setDrawingDeleted message', () => {
+      actions$ = hot('-a-|', { a: new DeleteDrawingSuccess('test-drawing-id') });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.sendDrawingDeleted$).toBeObservable(
+        hot('-a-|', {
+          a: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            actionParams: { drawingId: 'test-drawing-id', deleted: true, message: '' },
+          }),
+        })
+      );
+    });
+  });
+
+  describe('sendDrawingDeleted$', () => {
+    it('should send multiple setDrawingDeleted messages', () => {
+      const drawingIds = ['drawing-Id-1', 'drawing-Id-2', 'drawing-Id-3'];
+
+      actions$ = hot('-a-----|', { a: new DeleteDrawingsSuccess(drawingIds) });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.sendDrawingsDeleted$).toBeObservable(
+        hot('-(bcd)-|', {
+          b: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            actionParams: { drawingId: drawingIds[0], deleted: true, message: '' },
+          }),
+          c: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            actionParams: { drawingId: drawingIds[1], deleted: true, message: '' },
+          }),
+          d: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            actionParams: { drawingId: drawingIds[2], deleted: true, message: '' },
+          }),
+        })
+      );
+    });
+  });
+});

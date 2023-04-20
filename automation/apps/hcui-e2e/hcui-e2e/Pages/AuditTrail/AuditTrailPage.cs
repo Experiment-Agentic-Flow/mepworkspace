@@ -16,10 +16,10 @@ namespace hcui_e2e.Pages.AuditTrail
 
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byCount = By.CssSelector("[data-test-field='count']");
-    private By _byCusomItemLink = By.Id("estimateTakeoffCustomItem");
-    private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
+    private By _byCusomItemLink = By.Id("estimateTakeoffCustomItem");    
     private By _byDeleteButton = By.Id("deleteButton");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
+    private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
     private By _byGreenToastMessage = By.Id("dx-toast-message");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byLaborHrs = By.CssSelector("[data-test-field='labor']");
@@ -30,7 +30,6 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byOrigin = By.CssSelector("[data-test-field='origin']");
     private By _byPrice = By.CssSelector("[data-test-field='unitPrice']");
     private By _byPriceUnit = By.CssSelector("[data-test-field='priceQuantity']");
-    private By _byQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byReplaceIcon = By.Id("replace");
     private By _bySize = By.CssSelector("[data-test-field='sizeString']");
     private By _bySource = By.CssSelector("[data-test-field='catalog']");

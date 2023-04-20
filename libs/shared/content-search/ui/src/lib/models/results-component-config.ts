@@ -1,7 +1,7 @@
-import { GridColumn } from "./grid-column";
+import { MEPGridOptions } from "@hcworkspace/shared/user-interface/mep-grid";
 
 export interface ResultsComponentConfig {
-  columnDefinitions: GridColumn[];
+  gridOptions?: MEPGridOptions
   /**
   * Title text that will appear in the results panel before a search has taken place. This will revert to the default title if not set.   
   **/

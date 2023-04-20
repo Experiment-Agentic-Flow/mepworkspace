@@ -1569,7 +1569,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   showCostLibraryItemsImportModal() {
+    // MEPTW-4557 Cleared the mapped field options
     this.loadImportFields();
+    this.costLibraryItemsImportOptions.mappedFieldNames = [];
     this.costLibraryItemsImportModal.show();
   }
 
