@@ -1,7 +1,7 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   OrderStatusEnum,
-  OrderSummary,
+  OrderSummaryResponse,
   Paginated,
   ProjectInfo,
   OrderResponse,
@@ -18,7 +18,7 @@ export const ORDERS_FEATURE_KEY = 'orders';
 export interface OrdersState {
   orderIds: string[];
   order: OrderResponse;
-  orderSummaries: Paginated<OrderSummary>;
+  orderSummaries: Paginated<OrderSummaryResponse>;
   orderLines: Paginated<OrderLineResponse>;
   ordersBreadcrumbs: Breadcrumb[];
   projectInfo: ProjectInfo;
@@ -52,15 +52,10 @@ const ordersReducer = createReducer(
     order: undefined,
     orderLines: undefined,
   })),
-  on(OrdersActions.deleteOrderLine, (state, { id }) => {
-    const orderLines = cloneDeep(state.orderLines);
-    const orderLine = orderLines.items.find((orderLine) => orderLine.id === id);
-    orderLine.isDeleted = true;
-    return {
-      ...state,
-      orderLines: orderLines,
-    };
-  }),
+  on(OrdersActions.deleteOrderLine, (state, action) => ({
+    ...state,
+    orderLines: { items: state.orderLines.items.filter((orderLine) => orderLine.id !== action.orderLineId) } as Paginated<OrderLineResponse>
+  })),
   on(OrdersActions.loadOrder, (state) => ({ ...state, order: undefined, orderLines: undefined })),
   on(OrdersActions.loadOrderSuccess, (state, { orderResponse, orderLineResponse }) => ({
     ...state,

@@ -63,7 +63,7 @@ export class BondingConductorSettingsOptions implements IBondingConductorSetting
         this._cableSize = value;
     }
     cableTypeId!: SelectionOptions<string>;
-    nonEditableProperties: string[] = ['restance','reactance'];
+    nonEditableProperties: string[] = ['resistance','reactance'];
 
     constructor(cblLen: NumberOptions, cblSize: NumberOptions, cblTypeId: SelectionOptions<string>){
         this.cableLength = cblLen;
@@ -201,3 +201,5 @@ export interface FaultLevels{
     re: number;
     xe: number;
 }
+
+export const accessTokenConstant = 'accessToken';

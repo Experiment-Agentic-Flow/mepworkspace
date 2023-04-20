@@ -86,7 +86,7 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
   });
 
   it("changedName", () => {
-    component.rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string}>();
+    component.rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string, oldValue: 'name1'}>();
     component.baseRateColumnRow.name = "hello";
     component.baseRateColumnRow.nameLogic.value = "hello!";
     //const emitSpy = spyOn(component, "rowUpdated");
@@ -99,6 +99,17 @@ describe(LabEqBaseRateColumnRowComponent.name, () => {
     expect(component.baseRateColumnRow.name).toBe("hello");
 
     //expect(emitSpy).toHaveBeenCalled();
+  });
+
+  it("should check for duplicate", () => {
+    let br = new BaseRateColumn();
+    br.name = 'NAME'
+    component.baseRateColumnRow.nameLogic.value = 'NAME';
+    component.baseRateColumnRow.name = 'NAME'
+    component.allBaseRateColumnRows.push(new BaseRateColumnRow(br));
+    component.changedName();
+    expect(component.baseRateColumnRow.nameLogic.errorCode).toBe('nameAlreadyExists2');
+
   });
 
   it("should scroll to view", () => {

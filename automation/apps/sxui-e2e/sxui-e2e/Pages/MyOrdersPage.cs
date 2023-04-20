@@ -13,10 +13,10 @@ namespace sxui_e2e.Pages
 
     #region By Locators
 
-    private By _byNoDataMessage = By.ClassName("dx-datagrid-nodata");
-    private By _byOrderNumber = By.ClassName("dx-datagrid-search-text");
+    private By _byNoDataMessage = By.CssSelector(".dx-datagrid-nodata");
+    private By _byOrderNumber = By.CssSelector(".dx-datagrid-search-text");
     private By _byOrderRow = By.CssSelector("div[data-test-field=number]");
-    private By _bySearchBox = By.ClassName("dx-texteditor-input");    
+    private By _bySearchBox = By.CssSelector(".dx-texteditor-input");
 
     #endregion
 
@@ -33,6 +33,8 @@ namespace sxui_e2e.Pages
     public int ReturnOrderCount() => ActionsHelper.ReturnCount(_byOrderRow, Times.FIVE_SECONDS);
 
     public string ReturnOrderNumber() => ActionsHelper.ReturnText(_byOrderNumber, index: 0);
+
+    public void WaitUntilSearchedOrderNumberVisible() => WaitHelper.WaitUntilElementIsVisible(_byOrderNumber);
 
     public void WaitUntilOrderNumberIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byOrderRow);
 

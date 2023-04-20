@@ -26,7 +26,7 @@ export class DrawingsDataAccessStateService extends StateService {
     super();
     // Using location href because data access state service will be invoked before the router renders
     let estimateId = location.href.split('=')[1];
-    this.selectedEstimateId$ = of(estimateId);
+    this.selectedEstimateId$ = estimateId ? of(estimateId) : this.estimatesFacade.selectedEstimateId$;
   }
 
   loadAnnotationsForDrawing(drawingId: string): Observable<Object> {

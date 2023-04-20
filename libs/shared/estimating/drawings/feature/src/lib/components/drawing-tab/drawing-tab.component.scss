@@ -99,7 +99,7 @@ i.drawing-select-toggle {
 .drawing-select-filter {
   position: relative;
 
-  & div.t-input-icon {
+  & div.theme-input-icon {
     top: 7px;
     left: 8px;
     color: $col_gray_5;
@@ -186,7 +186,7 @@ i.drawing-select-toggle {
     display: flex;
     align-items: center;
 
-    & .t-button {
+    & .theme-button-primary {
       font-size: 16px;
 
       & .ticons {

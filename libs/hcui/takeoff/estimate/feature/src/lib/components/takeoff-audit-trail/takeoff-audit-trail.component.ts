@@ -9,7 +9,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/takeoff/estimate/data-access';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
@@ -33,6 +33,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isReplaceTakeoffPanelOpen = false;
   duplicateItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
+  selectedEstimateId = null;
 
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean;

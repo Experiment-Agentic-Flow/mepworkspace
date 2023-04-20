@@ -73,19 +73,16 @@ interface IEnvironmentFeatures {
   mergeSplit: boolean;
   createJobs: boolean;
   drawingCompare: boolean;
-  keyboardShortcuts: boolean;
   multiPageRuns: boolean;
-  detachedWindows: boolean;
   fakeLinked: boolean;
   debugTools: boolean;
   subJobs: boolean;
-  selectionOutline: boolean;
   craftTableAssemblyTakeoff: boolean;
-  detachedWindowSelect: boolean;
   measurementSummary: boolean;
   renderPDFOnCanvas: boolean;
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
+  organizeDrawings: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it

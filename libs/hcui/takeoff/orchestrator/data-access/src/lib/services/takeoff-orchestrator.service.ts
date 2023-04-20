@@ -24,7 +24,15 @@ export class TakeoffOrchestratorService {
     return this.httpClient.post<any>(this.takeoffOrchestratorConfig.takeoffOrchestratorURI, request);
   }
 
-  unlinkAnnotation(unlinkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string }) {
-    return this.httpClient.post<any>(`${this.takeoffOrchestratorConfig.takeoffOrchestratorURI}/unlink`, unlinkItem);
+  unlinkLineItemsAnnotation(unlinkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
+    const request = {
+      ...unlinkItem,
+      correlationId: Guid.create().toString(),
+    };
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorConfig.takeoffOrchestratorURI}/unlink`, request);
+  }
+
+  deleteTakeoff(deleteItem: { estimateLineItemIdList: string[], annotationGroupId: string, estimateId: string }) {
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorConfig.takeoffOrchestratorURI}/delete`, deleteItem);
   }
 }

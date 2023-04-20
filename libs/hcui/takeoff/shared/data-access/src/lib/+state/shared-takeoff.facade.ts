@@ -4,8 +4,9 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { ActiveTakeoff } from 'libs/hcui/takeoff/shared/model/src';
 import { Observable } from 'rxjs';
-import { mapTo, switchMap, take, tap } from 'rxjs/operators';
+import { switchMap, take } from 'rxjs/operators';
 import * as TakeoffActions from './shared-takeoff.actions';
+import * as TakeoffPanelActions from './takeoff-panel/takeoff-panel.actions';
 import * as TakeoffQuery from './shared-takeoff.selectors';
 import * as TakeoffMeasureActions from './takeoff-measure/takeoff-measure.actions';
 
@@ -13,7 +14,6 @@ import * as TakeoffMeasureActions from './takeoff-measure/takeoff-measure.action
 export class SharedTakeoffFacade {
   activeTakeoff$: Observable<ActiveTakeoff>;
   takeoffStarted$: Observable<ActiveTakeoff>;
-  isTakeoffLoaded$: Observable<boolean>;
   measureTypeChanged$: Observable<{ measureType: ItemMeasureType }>;
   takeoffQuantityCleared$: Observable<void>;
   takeoffCancelled$: Observable<void>;
@@ -26,19 +26,16 @@ export class SharedTakeoffFacade {
       ofType(TakeoffActions.takeoffDetailsLoaded),
       switchMap(() => this.store.select(TakeoffQuery.getActiveTakeoff).pipe(take(1))),
     );
-
-    this.isTakeoffLoaded$ = this.store.select(TakeoffQuery.getIsTakeoffLoaded);
-
     this.measureTypeChanged$ = this.actions$.pipe(ofType(TakeoffMeasureActions.measureTypeSelected));
 
     this.takeoffQuantityCleared$ = this.actions$.pipe(
       ofType(TakeoffMeasureActions.takeoffCountCleared, TakeoffMeasureActions.takeoffLengthCleared)
     );
 
-    this.takeoffCancelled$ = this.actions$.pipe(ofType(TakeoffActions.takeoffPanelCancelled));
+    this.takeoffCancelled$ = this.actions$.pipe(ofType(TakeoffPanelActions.takeoffPanelCancelled));
 
     this.takeoffFinished$ = this.actions$.pipe(
-      ofType(TakeoffActions.takeoffPanelCancelled, TakeoffActions.takeoffPanelClosed, TakeoffActions.takeoffFinished)
+      ofType(TakeoffPanelActions.takeoffPanelCancelled, TakeoffPanelActions.takeoffPanelClosed, TakeoffActions.takeoffCommitSuccess)
     );
   }
 

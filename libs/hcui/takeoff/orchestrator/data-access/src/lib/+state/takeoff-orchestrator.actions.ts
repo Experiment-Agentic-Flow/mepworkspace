@@ -35,18 +35,36 @@ export const saveTakeoff = createAction(
   props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>()
 );
 
-export const unlinkAnnotation = createAction(
-  '[TakeoffOrchestrator] Unlink Annotation',
+export const unlinkLineItemsAnnotation = createAction(
+  '[TakeoffOrchestrator] Unlink Line Items Annotation',
   props<{ unlinkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string } }>()
 );
 
-export const unlinkAnnotationSuccess = createAction(
-  '[TakeoffOrchestrator] Unlink Annotation Success',
+export const unlinkLineItemsAnnotationSuccess = createAction(
+  '[TakeoffOrchestrator] Unlink Line Items Annotation Success',
   props<{ unlinkInformation: { success: boolean }; }>()
 );
 
 export const unlinkAnnotationFailed = createAction('[TakeoffOrchestrator] Unlink Annotation Failed');
 export const unlinkAnnotationCompleted = createAction('[TakeoffOrchestrator] Unlink Annotation Completed');
+
+export const startDeleteTakeoff = createAction(
+  '[TakeoffOrchestrator] Start Delete Takeoff',
+  props<{ deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string } }>()
+);
+
+export const deleteTakeoff = createAction(
+  '[TakeoffOrchestrator] Delete Takeoff',
+  props<{ deleteItem: { estimateLineItemIdList: string []; annotationGroupId: string; estimateId: string } }>()
+);
+
+export const deleteTakeoffSuccess = createAction(
+  '[TakeoffOrchestrator] Delete Takeoff Success',
+  props<{ deleteInformation: { success: boolean, annotationGroupId: string }; }>()
+);
+
+export const deleteTakeoffFailed = createAction('[TakeoffOrchestrator] Delete Takeoff Failed');
+export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');
 
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
@@ -54,10 +72,15 @@ const takeoffOrchestratorActions = union({
   takeoffCreated,
   takeoffError,
   saveTakeoff,
-  unlinkAnnotation,
-  unlinkAnnotationSuccess,
+  unlinkLineItemsAnnotation,
+  unlinkLineItemsAnnotationSuccess,
   unlinkAnnotationFailed,
-  unlinkAnnotationCompleted
+  unlinkAnnotationCompleted,
+  startDeleteTakeoff,
+  deleteTakeoff,
+  deleteTakeoffSuccess,
+  deleteTakeoffFailed,
+  deleteTakeoffCompleted
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

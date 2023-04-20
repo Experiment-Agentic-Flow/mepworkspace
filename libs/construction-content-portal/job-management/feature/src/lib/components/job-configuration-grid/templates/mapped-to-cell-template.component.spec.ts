@@ -25,9 +25,7 @@ describe('MappedToCellTemplateComponent', () => {
   beforeEach(waitForAsync(() => {
 
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {}
+      handleAddNewPropertyDialog: () => {}
     });
 
     TestBed.configureTestingModule({
@@ -65,10 +63,6 @@ describe('MappedToCellTemplateComponent', ()=> {
 
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
-      handleJobImportDialog: () => {},
-      handleAddNewMfrDialog: () => {},
-      handleJobConfigDialog: () => {},
-      handleAddNewHeaderDialog: () => {},
       handleAddNewPropertyDialog: () => {}
     });
 

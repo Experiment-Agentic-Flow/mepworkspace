@@ -7,39 +7,38 @@ using sxui_e2e.Pages;
 using sxui_e2e.TestData;
 using TechTalk.SpecFlow;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace sxui_e2e.Steps
 {
   [Binding]
-  public sealed class OrderSteps
-  {    
+  public class OrderSteps
+  {
+    private ITestOutputHelper _outputHelper;
     private MyOrdersPage _myOrdersPage;
     private OrderDetailPage _orderDetailPage;
-    private OrderHelper _orderHelper;  
+    private OrderHelper _orderHelper;
     private Spinners _spinner;
 
+    public string actualDate;
     public string expectedOrder;
     public int numberOfOrders;
 
-    public OrderSteps(MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, Spinners spinner)
+    public OrderSteps(ITestOutputHelper outputHelper, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, Spinners spinner)
     {
       _myOrdersPage = myOrdersPage;
       _orderDetailPage = orderDetailPage;
-      _orderHelper = orderHelper;   
-      _spinner = spinner;     
+      _orderHelper = orderHelper;
+      _outputHelper = outputHelper;
+      _spinner = spinner;
     }
 
     [When(@"the user creates an order")]
     public void WhenTheUserCreatesAnOrder()
     {
       _orderHelper.SetupOrder("manual");
-      expectedOrder = _orderDetailPage.ReturnOrderNumber();      
-      _orderDetailPage.ClickSaveButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _orderDetailPage.ClickMyOrdersButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _myOrdersPage.ClickSearchBox();
-      _myOrdersPage.EnterOrderNumber(expectedOrder);
+      expectedOrder = _orderDetailPage.ReturnOrderNumber();
+      _orderHelper.SaveAndFindOrder(expectedOrder);  
     }
 
     [Then(@"the order is created")]
@@ -53,7 +52,7 @@ namespace sxui_e2e.Steps
     public void WhenTheUserSubmitsAnOrder()
     {
       _orderHelper.SetupOrder("manual");
-      _orderHelper.SendOrder();          
+      _orderHelper.SendOrder();
     }
 
     [Then(@"the order is submitted")]
@@ -82,11 +81,8 @@ namespace sxui_e2e.Steps
     [When(@"the user deletes an order")]
     public void WhenTheUserDeletesAnOrder()
     {
-      _orderHelper.SetupOrder("manual");     
-      _orderDetailPage.ClickSaveButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _orderDetailPage.ClickMyOrdersButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _orderHelper.SetupOrder("manual");
+      _orderHelper.SaveAndGoToOrders();
       _orderHelper.DeleteAllOrders();
     }
 
@@ -95,6 +91,34 @@ namespace sxui_e2e.Steps
     {
       Messages message = JsonConvert.DeserializeObject<List<Messages>>(File.ReadAllText(@"TestData/Messages.json"))[0];      
       Assert.Equal(message.NoDataMessage, _myOrdersPage.ReturnNoDataMessage());
+    }
+
+    [When(@"the user edits an order")]
+    public void WhenTheUserEditsAnOrder()
+    {
+      _orderHelper.SetupOrder("manual");
+      expectedOrder = _orderDetailPage.ReturnOrderNumber();
+      _outputHelper.WriteLine("Expected Order = " + expectedOrder);
+      _orderHelper.SaveAndFindOrder(expectedOrder);
+      _outputHelper.WriteLine("save and found order");
+      _myOrdersPage.ClickOrderNumber();
+      _outputHelper.WriteLine("Opened order back up and ready to edit");
+      _orderHelper.EditOrder();
+      _outputHelper.WriteLine("order has been edited");
+      _orderHelper.SaveAndFindOrder(expectedOrder);
+      _myOrdersPage.ClickOrderNumber();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    [Then(@"the order is edited")]
+    public void ThenTheOrderIsEdited()
+    {     
+      var attributeValue = "value";
+      actualDate = _orderDetailPage.ReturnRequiredByDate(attributeValue);
+      _outputHelper.WriteLine("Actual Date = " + actualDate);      
+      var OrderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[1];
+      Assert.Equal(OrderFieldsData.RequiredDate, actualDate);
+      _orderHelper.DeleteAllOrders();
     }
   }
 }

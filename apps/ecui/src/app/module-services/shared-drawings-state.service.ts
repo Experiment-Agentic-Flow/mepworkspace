@@ -28,8 +28,8 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
-  enableDetachedWindows$: Observable<boolean>;
   setProjectOnEstimateRoute = null;
+  enableOrganizeDrawings$: Observable<boolean>;
 
   constructor(
     // private takeoffService: TakeoffService,
@@ -47,11 +47,13 @@ export class SharedDrawingsStateService extends StateService {
     this.accessToken$ = this.mepAuthenticateFacade.token$;
 
     let estimateId = this.router.getCurrentNavigation()?.extractedUrl?.queryParams?.estimateId;
-    this.selectedEstimateId$ = of(estimateId);
+    this.selectedEstimateId$ = estimateId ? of(estimateId) : this.estimatesFacade.selectedEstimateId$;
 
-    this.selectedEstimate$ = this.estimatesFacade.allEstimates$.pipe(
-      map((estimates) => estimates.find((estimate) => estimate.id === estimateId))
-    );
+    this.selectedEstimate$ = estimateId
+      ? this.estimatesFacade.allEstimates$.pipe(
+          map((estimates) => estimates.find((estimate) => estimate.id === estimateId))
+        )
+      : this.estimatesFacade.seletedEstimate$;
 
     // this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
@@ -63,7 +65,10 @@ export class SharedDrawingsStateService extends StateService {
       map((data) => data.TruEst_ServerlessConversion)
     );
     this.isMetric$ = of(false);
-    this.enableDetachedWindows$ = of(false);
+
+    this.enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_OrganizeDrawings || environmentFeatures.organizeDrawings)
+    );
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

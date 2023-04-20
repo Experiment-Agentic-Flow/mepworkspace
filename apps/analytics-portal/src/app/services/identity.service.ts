@@ -75,7 +75,7 @@ export class IdentityService {
         this.incrementLoginCountAndDateForUser(user);
         this.licenseCheck();
         this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
-        this.stateService.effectiveChildCustomer);
+        this.stateService.effectiveChildCustomer, true);
       },
       async (error) => {
         switch (error.status) {
@@ -91,7 +91,7 @@ export class IdentityService {
     );
   }
 
-  public async addCustomerIdClaims(parentCustomer: CustomerModel, childCustomer: CustomerModel){
+  public async addCustomerIdClaims(parentCustomer: CustomerModel, childCustomer: CustomerModel, login = false){
     const claims = [
       {
         type: ClaimType.parentCustomerId,
@@ -137,15 +137,15 @@ export class IdentityService {
           }
         },
         error => {
-          //clear everything then toast
-          this.storageService.clearReportRoleChoice();
-          this.storageService.clearParentCustomer();
-          this.storageService.clearChildCustomer();
-          this.stateService.setEffectiveRole(null);
-          this.stateService.setEffectiveParentCustomer(null);
-          this.stateService.setEffectiveChildCustomer(null);
+          this.stateService.setEffectiveRole(this.stateService.effectiveParentCustomer.role);
+
           this.stateService.setSettingClaims(false);
-          this.toastService.error('Error setting company.');
+          if(login ){
+            this.handleUserServiceError();
+          }
+          else{
+            this.toastService.error('Error setting company.');
+          }
         }
       )
     );
@@ -171,6 +171,8 @@ export class IdentityService {
     this.createNewUser(response).subscribe((newUser: UserViewModel) => {
       this.stateService.setCurrentUser(newUser);
       this.licenseCheck();
+      this.addCustomerIdClaims(this.stateService.effectiveParentCustomer,
+        this.stateService.effectiveChildCustomer, true);
     },
       async (error) => {
         this.licenseCheck();

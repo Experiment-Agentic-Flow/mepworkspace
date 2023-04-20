@@ -61,12 +61,19 @@ namespace MEP.automation.settings.Helper
       DeleteCustomStyleIfOneExists();
       _settingsStylePage.ClickCreateNewStyleButton();
       // small sleep to let dialog render
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);
+      _waitHelper.PowerNap();
       _settingsStylePage.ClickPointStyleDropdown();
+      _settingsStylePage.WaitUntilSyleDropdownContentIsVisible();
+      // small sleep to allow dropdown to expand and symbol points to load / display
+      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
+      _settingsStylePage.WaitUntilSyleDropdownContentIsInvisible();
       _settingsStylePage.ClickLinePatternDropdown();
+      _settingsStylePage.WaitUntilSyleDropdownContentIsVisible();
       _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(customStyleProperties.linePattern);
+      _settingsStylePage.WaitUntilSyleDropdownContentIsInvisible();
       _settingsStylePage.SendKeysPointSizeField(customStyleProperties.pointSize);
       _settingsStylePage.SendKeysStrokeWidthField(customStyleProperties.strokeWidth);
       _settingsStylePage.SendKeysPointTextField(customStyleProperties.pointText);
@@ -81,8 +88,7 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickPickFillColorSelector();
       _settingsStylePage.ClickPickFillColorBlue();
       _settingsStylePage.ClickCreateDefinedStyleButton();
-      _waitHelper.PowerNap();
-
+      _settingsStylePage.IsSettingsOverlayDisabledInvisible();
     }
 
     public void DeleteStyleByName()

@@ -61,6 +61,7 @@ describe('AutocountService', () => {
           rotations: [0],
           url: 'test-url',
           name: 'My Fixture',
+          delta: 100,
         })
         .subscribe((result) => {
           expect(result).toEqual({ data: true });
@@ -79,7 +80,7 @@ describe('AutocountService', () => {
         rotations: [0],
         imageurl: 'test-url',
         name: 'My Fixture',
-        delta: 50,
+        delta: 100,
         points: undefined,
         styleId: undefined,
       });
