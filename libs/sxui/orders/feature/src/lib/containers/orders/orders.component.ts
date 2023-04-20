@@ -396,7 +396,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private confirmSendOrder() {
-    console.log('in confirm send order');
     const deleteOrderConfirmationKey = 'orders.sendConfirmation';
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(`${deleteOrderConfirmationKey}.title`),
