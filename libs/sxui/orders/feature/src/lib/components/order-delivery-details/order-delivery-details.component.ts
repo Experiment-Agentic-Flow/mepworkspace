@@ -205,9 +205,9 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   }
 
   private getNameOfState(abbreviation: string) {
-    let result = ProvincesOfCA.find(x => x.abbreviation === abbreviation) ??
-                 StatesOfUS.find(x => x.abbreviation === abbreviation);
+    let result = ProvincesOfCA.find(x => x.abbreviation === abbreviation)?.name ??
+                 StatesOfUS.find(x => x.abbreviation === abbreviation)?.name;
 
-    return result?.name;
+    return result ?? null;
   }
 }
