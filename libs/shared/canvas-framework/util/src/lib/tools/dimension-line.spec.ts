@@ -20,6 +20,8 @@ describe('DimensionLineTool', () => {
   let workspaceUtil: WorkspaceUtil;
   let canvas: Canvas;
   let dataSerializer: DataSerializer;
+  let objectFactory: ObjectFactory;
+  let utilities: Utilities;
 
   let spyResults;
 
@@ -29,6 +31,12 @@ describe('DimensionLineTool', () => {
 
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     spyResults = {
       canvas: {
@@ -77,18 +85,17 @@ describe('DimensionLineTool', () => {
 
     spyOn(Calculate, 'lineAngle');
 
-    spyOn(ObjectFactory, 'buildAmorphousVertex').and.callFake(() =>
+    (objectFactory.buildAmorphousVertex as jasmine.Spy).and.callFake(() =>
       Object.assign({}, spyResults.ObjectFactory.buildAmorphousVertex)
     );
     spyOn(ObjectFactory, 'buildLine').and.callFake(() => Object.assign({}, spyResults.ObjectFactory.buildLine));
 
-    spyOn(Utilities, 'resetActiveTool');
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
 
     ActiveMode.mode.name = MODES.select;
     ActiveMode.isPanning = false;
 
-    subject = new DimensionLineTool(connection, dataSerializer, decoration, workspaceUtil);
+    subject = new DimensionLineTool(connection, dataSerializer, decoration, objectFactory, workspaceUtil, utilities);
     subject.initialize(canvas);
   });
 
@@ -162,7 +169,7 @@ describe('DimensionLineTool', () => {
         expect(canvasRemoveCalls[1].args[0]).toBe(startVertex);
         expect(canvasRemoveCalls[2].args[0]).toBe(endVertex);
 
-        expect(Utilities.resetActiveTool).toHaveBeenCalled();
+        expect(utilities.resetActiveTool).toHaveBeenCalled();
 
         expect(result.isExternal).toBe(isExternal);
       });
