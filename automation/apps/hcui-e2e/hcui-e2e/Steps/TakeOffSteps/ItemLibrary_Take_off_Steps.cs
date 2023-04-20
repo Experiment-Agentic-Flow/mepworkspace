@@ -32,6 +32,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     Content lengthAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
 
+    Content LnCAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[3];
+
     Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
 
     Content naElecFavTradeItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
@@ -72,6 +74,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
     }
 
+    [When(@"the estimator take off a LnC Assembly")]
+    public void WhenTheEstimatorTakeOffALnCAssembly()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _contentSearchHelper.SearchForAssembly(LnCAssembly.Source, LnCAssembly.SearchString);
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+    }
 
     [Then(@"the favorite Trade Service item is displayed in the audit trail")]
     public void ThenTheFavoriteTradeServiceItemIsDisplayedInTheAuditTrail()
