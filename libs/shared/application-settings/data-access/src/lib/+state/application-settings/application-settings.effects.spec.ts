@@ -98,6 +98,7 @@ describe('ApplicationSettingsEffects', () => {
         isEditMode: false,
         selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
       }) as ApplicationSettings;
+
       const applicationSettingsWithIndustry: ApplicationSettings = {
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
@@ -163,14 +164,14 @@ describe('ApplicationSettingsEffects', () => {
   describe('saveApplicationSettings$', () => {
     it('should call saveApplicationSettings from service and return saveApplicationSettingsSuccess action', () => {
       const euSettings: RegionalSettings = {};
-      const settings: ApplicationSettings = (<any>{
+      const settings: ApplicationSettings = {
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: euSettings,
         isEditMode: false,
         selectedIndustries: [DiscriminatorIndustry.Mechanical],
-      }) as ApplicationSettings;
+      } as ApplicationSettings;
 
       actions$ = of(ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }));
 
@@ -190,13 +191,14 @@ describe('ApplicationSettingsEffects', () => {
 
     it('should call toast service when Industry is updated successfully', () => {
       const euSettings: RegionalSettings = {};
-      const settings: ApplicationSettings = <any>{
+      const settings: ApplicationSettings = {
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: euSettings,
         isEditMode: true,
-      };
+        selectedIndustries: [],
+      } as ApplicationSettings;
 
       actions$ = of(ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }));
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
@@ -214,13 +216,14 @@ describe('ApplicationSettingsEffects', () => {
 
     it('should return a different toast message when Industry is updated successfully', () => {
       const euSettings: RegionalSettings = {};
-      const settings: ApplicationSettings = <any>{
+      const settings: ApplicationSettings = {
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: euSettings,
         isEditMode: true,
-      };
+        selectedIndustries: [],
+      } as ApplicationSettings;
 
       actions$ = of(ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }));
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
@@ -238,13 +241,14 @@ describe('ApplicationSettingsEffects', () => {
     });
 
     it('should emit ApplicationSettingsError when an error happens', () => {
-      const settings: ApplicationSettings = <any>{
+      const settings: ApplicationSettings = {
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: {},
         isEditMode: true,
-      };
+        selectedIndustries: [],
+      } as ApplicationSettings;
 
       actions$ = hot('a', { a: ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }) });
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
@@ -258,13 +262,14 @@ describe('ApplicationSettingsEffects', () => {
     });
 
     it('should emit ApplicationSettingsError and call toast service when setting is in edit mode and an error happens', () => {
-      const settings: ApplicationSettings = <any>{
+      const settings: ApplicationSettings = {
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: {},
         isEditMode: true,
-      };
+        selectedIndustries: [],
+      } as ApplicationSettings;
 
       actions$ = hot('a', { a: ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }) });
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
@@ -287,13 +292,14 @@ describe('ApplicationSettingsEffects', () => {
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const regionalSettings: RegionalSettings = {};
-      const applicationSettings: ApplicationSettings = <any>{
+      const applicationSettings: ApplicationSettings = {
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: regionalSettings,
         isEditMode: false,
-      };
+        selectedIndustries: [],
+      } as ApplicationSettings;
 
       const regionalSettingsService = TestBed.inject(RegionalSettingsService);
       const serviceSpy = spyOn(regionalSettingsService, 'buildSettings').and.returnValue(
@@ -317,13 +323,14 @@ describe('ApplicationSettingsEffects', () => {
     });
 
     it('should emit ApplicationSettingsError when an error happens', () => {
-      const settings: ApplicationSettings = <any>{
+      const settings: ApplicationSettings = {
         region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: {},
         isEditMode: true,
-      };
+        selectedIndustries: [],
+      } as ApplicationSettings;
 
       actions$ = hot('a', {
         a: ApplicationSettingsActions.buildApplicationSettings({ applicationSettings: settings }),
