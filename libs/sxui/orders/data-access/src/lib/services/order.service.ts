@@ -68,7 +68,7 @@ export class OrderService {
       status: orderResponse.status.value,
       isEmailToSupplier: orderResponse.isEmailToSupplier,
       contactEmails: orderResponse.contactEmails,
-      requiredByDate: orderResponse.requiredByDate.toString(),
+      requiredByDate: orderResponse.requiredByDate ? orderResponse.requiredByDate.toLocaleString("en-US") : undefined,
       shipping: orderResponse.delivery,
       billing: orderResponse.billing,
       internalNotes: orderResponse.internalNotes,
