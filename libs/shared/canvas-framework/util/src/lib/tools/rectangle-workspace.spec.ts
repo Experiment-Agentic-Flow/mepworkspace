@@ -29,7 +29,6 @@ describe('RectangleWorkspaceTool', () => {
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
-    spyOn(Utilities, 'resetActiveTool');
 
     spyOn(Calculate, 'setRectangleDimensions');
 
@@ -112,7 +111,7 @@ describe('RectangleWorkspaceTool', () => {
         expect(canvas.requestRenderAll).toHaveBeenCalled();
         expect(Object.getPrototypeOf(subject).endWorkspaceRun).not.toHaveBeenCalled();
 
-        expect(Utilities.resetActiveTool).not.toHaveBeenCalled();
+        expect(utilities.resetActiveTool).not.toHaveBeenCalled();
         (canvas.add as jasmine.Spy).calls.reset();
         subject.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
         expect(canvas.add).toHaveBeenCalled(); // mouse down adding to canvas again proves we reset the run correctly

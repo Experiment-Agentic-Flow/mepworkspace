@@ -28,7 +28,7 @@ getSupplyOptionsWithCurrentState(projectId: string, supplyId: string, currentSta
 }
 
 getSinglePhaseNominalVoltage(threePhaseVoltage: number): Observable<number>{
-    return this.httpClient.get<number>(`${this.env.supplyLogic_URI}/${CALC_ENDPOINT}/singlePhaseVoltage/${threePhaseVoltage}`);
+    return this.httpClient.get<number>(`${this.env.supplyLogic_URI}/${CALC_ENDPOINT}/singlephasenominalvoltage/${threePhaseVoltage}`);
 }
 
 getThreePhaseNominalVoltage(singlePhaseVoltage: number): Observable<number>{

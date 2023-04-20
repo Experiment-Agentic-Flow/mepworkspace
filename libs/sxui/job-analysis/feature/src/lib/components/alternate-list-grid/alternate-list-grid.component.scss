@@ -49,6 +49,7 @@
   .Items-count-container {
     border-bottom: 1px solid #CBCDD6;
     padding: 10px 16px;
+    background-color: $col-white;
 
     .item-count-div {
       display: flex;
@@ -91,6 +92,7 @@
 
 .distributor-div {
   border-bottom: 1px solid #CBCDD6;
+  background-color: $col-white;
 }
 
 :host ::ng-deep #gridContainer {
