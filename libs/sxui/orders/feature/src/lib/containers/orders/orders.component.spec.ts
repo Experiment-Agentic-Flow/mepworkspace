@@ -810,14 +810,13 @@ describe('OrdersComponent', () => {
           orderLinesSubject.next(validOrderLines);
           component.hasUnsavedChanges$.next(false);
 
-          const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
-          sendOrderToolbarItem.itemClicked(null);
+          component.sendOrderFromDetailsPage();
           fixture.detectChanges();
 
           expect(dialogSpy).not.toHaveBeenCalled();
         });
 
-        it('should display unsaved changes modal if unsaved changes', () => {
+        it('should display unsaved changes modal if unsaved changes and send order on true', () => {
           const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
           const validOrderLines = <any>[{ quantity: 10 }];
           const ordersFacade = TestBed.inject(OrdersFacade);
@@ -825,18 +824,40 @@ describe('OrdersComponent', () => {
           ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
           const dialogFacade = TestBed.inject(MepDialogService);
 
-          var dialogSpy = spyOn(dialogFacade, 'customDialog');
+          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(true)});
 
           initComponent();
 
           orderLinesSubject.next(validOrderLines);
           component.hasUnsavedChanges$.next(true);
 
-          const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
-          sendOrderToolbarItem.itemClicked(null);
+          component.sendOrderFromDetailsPage();
           fixture.detectChanges();
 
           expect(dialogSpy).toHaveBeenCalled();
+          expect(component.isBusy).toBeTrue();
+        });
+
+        it('should display unsaved changes modal if unsaved changes and not send order on false', () => {
+          const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
+          const validOrderLines = <any>[{ quantity: 10 }];
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+          ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
+          const dialogFacade = TestBed.inject(MepDialogService);
+
+          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(false)});
+
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
+          component.hasUnsavedChanges$.next(true);
+
+          component.sendOrderFromDetailsPage();
+          fixture.detectChanges();
+
+          expect(dialogSpy).toHaveBeenCalled();
+          expect(component.isBusy).toBeFalse();
         });
       });
 
