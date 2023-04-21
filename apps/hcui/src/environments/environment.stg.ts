@@ -68,7 +68,7 @@ export const environment: IEnvironment = {
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,
   },
-  logRocketKey: 'nrtgow/truest',
+  logRocketKey: 'nrtgow/estimationmepstg',
   termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
