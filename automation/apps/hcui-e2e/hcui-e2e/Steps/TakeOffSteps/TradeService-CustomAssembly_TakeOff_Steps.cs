@@ -56,9 +56,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchHelper.TakeoffCustomAssembly(naElecAssembliesContent, quantity, true);
     }
 
-
-    [When(@"the  estimator choose to Take off a length based trade service item")]
-    public void WhenTheEstimatorChooseToTakeOffALengthBasedTradeServiceItem()
+    [When(@"the  estimator choose to Take off a Custom LnC assembly")]
+    public void WhenTheEstimatorChooseToTakeOffACustomLnCAssembly()
     {
       _contentSearchHelper.CommonStepsToSearchForAssemblies(count_Assembly.Source, count_Assembly.SearchString);
 
