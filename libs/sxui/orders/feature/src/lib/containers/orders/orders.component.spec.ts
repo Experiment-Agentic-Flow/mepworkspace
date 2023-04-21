@@ -471,6 +471,10 @@ describe('OrdersComponent', () => {
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as OrderResponse);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+
+        sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
+        sessionStorage.setItem('isBillingFormValid', JSON.stringify(true));
+
         initComponent();
 
         component.onOrderDetailsValidationChanged({ isValid: true });
@@ -484,6 +488,8 @@ describe('OrdersComponent', () => {
         // Assert
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
+
+        sessionStorage.clear();
       });
     });
 
@@ -529,6 +535,10 @@ describe('OrdersComponent', () => {
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as any);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+
+        sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
+        sessionStorage.setItem('isBillingFormValid', JSON.stringify(true));
+
         initComponent();
 
         component.onOrderDetailsValidationChanged({ isValid: false });
@@ -540,6 +550,8 @@ describe('OrdersComponent', () => {
 
         // Assert
         expect(ordersFacade.saveOrder).toHaveBeenCalled();
+
+        sessionStorage.clear();
       });
 
       it('should display a warning dialog when there are zero quantity items AND status is NOT Draft', () => {
@@ -549,6 +561,9 @@ describe('OrdersComponent', () => {
 
         const dialogService = TestBed.inject(MepDialogService);
         spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+
+        sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
+        sessionStorage.setItem('isBillingFormValid', JSON.stringify(true));
 
         initComponent();
 
@@ -569,6 +584,8 @@ describe('OrdersComponent', () => {
           dialogMinHeight: defaultDialogOptions.dialogMinHeight,
           dialogWidth: defaultDialogOptions.dialogWidth,
         } as MEPDialogOptions);
+
+        sessionStorage.clear();
       });
 
       it('should NOT display the dialog when there are zero quantity items AND status is Draft', () => {
@@ -598,6 +615,13 @@ describe('OrdersComponent', () => {
         ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
         ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+
+        sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
+        sessionStorage.setItem('isBillingFormValid', JSON.stringify(true));
+      });
+
+      afterEach(() => {
+        sessionStorage.clear();
       });
 
       it('should stop the busy spinner', () => {
@@ -665,6 +689,13 @@ describe('OrdersComponent', () => {
         ordersFacade.isSaveOrderFailure$ = saveFailureSubject.asObservable();
         ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
+
+        sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
+        sessionStorage.setItem('isBillingFormValid', JSON.stringify(true));
+      });
+
+      afterEach(() => {
+        sessionStorage.clear();
       });
 
       it('should stop the busy spinner', () => {
