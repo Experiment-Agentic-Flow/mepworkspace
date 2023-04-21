@@ -223,8 +223,8 @@ import {
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { 
-  StateService as GraphicalTakeoffStateServiceInterface
-} from '@hcworkspace/takeoff/graphical/model';
+  StateService as GraphicalTakeoffStateServiceInterface, HcuiTakeoffGraphicalDataAccessModule
+} from '@hcworkspace/takeoff/graphical/data-access';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
@@ -602,6 +602,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedStylesDataAccessModule.forRoot(stylesConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
+    HcuiTakeoffGraphicalDataAccessModule,
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig),
