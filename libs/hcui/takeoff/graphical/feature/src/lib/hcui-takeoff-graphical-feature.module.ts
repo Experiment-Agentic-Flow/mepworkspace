@@ -17,6 +17,7 @@ import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/t
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { HcuiTakeoffGraphicalDataAccessModule } from '@hcworkspace/takeoff/graphical/data-access';
+import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -41,7 +42,8 @@ export const graphicalTakeoffRoutes: Route[] = [
     HcuiTakeoffHvacFeatureModule,
     HcuiTakeoffLibraryFeatureModule,
     HcuiTakeoffAssembliesFeatureModule,
-    HcuiTakeoffGraphicalDataAccessModule
+    HcuiTakeoffGraphicalDataAccessModule,
+    HcuiTakeoffCustomItemsFeatureModule
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent],
   exports: [RouterModule],

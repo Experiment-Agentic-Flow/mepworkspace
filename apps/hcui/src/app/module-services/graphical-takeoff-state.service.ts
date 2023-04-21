@@ -42,6 +42,7 @@ export class GraphicalTakeoffStateService extends StateService {
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
   isDeleteTakeoffSagaEnabled$: Observable<boolean>;
+  featureDevRefactorCustomTakeoff$:  Observable<boolean>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -102,6 +103,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
     this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
+    this.featureDevRefactorCustomTakeoff$ = this.licenseFacade.featureDevRefactorCustomTakeoff$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
