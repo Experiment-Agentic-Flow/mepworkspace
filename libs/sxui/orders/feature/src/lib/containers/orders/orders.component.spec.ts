@@ -795,13 +795,20 @@ describe('OrdersComponent', () => {
       });
 
       describe('Confirm Unsaved Changes', () =>{
-        it('should not display unsaved changes modal if no unsaved changes', () => {
-          const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-          const validOrderLines = <any>[{ quantity: 10 }];
+        var orderLinesSubject;
+        var dialogFacade;
+        var validOrderLines;
+
+        beforeEach(() => {
+          orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
+          validOrderLines = <any>[{ quantity: 10 }];
           const ordersFacade = TestBed.inject(OrdersFacade);
           ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
           ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
-          const dialogFacade = TestBed.inject(MepDialogService);
+          dialogFacade = TestBed.inject(MepDialogService);
+        })
+        it('should not display unsaved changes modal if no unsaved changes', () => {
+          
 
           var dialogSpy = spyOn(dialogFacade, 'customDialog');
 
@@ -817,12 +824,6 @@ describe('OrdersComponent', () => {
         });
 
         it('should display unsaved changes modal if unsaved changes and send order on true', () => {
-          const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-          const validOrderLines = <any>[{ quantity: 10 }];
-          const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
-          ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
-          const dialogFacade = TestBed.inject(MepDialogService);
 
           var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(true)});
 
@@ -839,12 +840,6 @@ describe('OrdersComponent', () => {
         });
 
         it('should display unsaved changes modal if unsaved changes and not send order on false', () => {
-          const orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
-          const validOrderLines = <any>[{ quantity: 10 }];
-          const ordersFacade = TestBed.inject(OrdersFacade);
-          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
-          ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
-          const dialogFacade = TestBed.inject(MepDialogService);
 
           var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(false)});
 
