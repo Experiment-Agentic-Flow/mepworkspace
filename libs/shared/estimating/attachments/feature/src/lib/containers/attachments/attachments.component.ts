@@ -1,6 +1,6 @@
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Subject, combineLatest } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
 import { StateService } from '../../application-services/state.service';
 import { AttachmentsConfig } from '../../config/attachments.config';
@@ -24,12 +24,13 @@ export class AttachmentsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.stateService.clearSelectedEstimate();
-
     const connectEnvironment = this.attachmentsConfig.trimbleConnectEnvironment as ConnectEnvironment;
 
     combineLatest([this.stateService.accessToken$, this.stateService.connectProject$])
-      .pipe(takeUntil(this.unsubscribe))
+      .pipe(
+        filter(([_, connectProject]) => Boolean(connectProject)),
+        takeUntil(this.unsubscribe)
+      )
       .subscribe(([token, connectProject]) => {
         var currentIframe = document.getElementById('explorerIframe') as HTMLIFrameElement;
 

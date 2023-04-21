@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -11,33 +12,41 @@ import { MenuDefinition } from './menu-definition';
 })
 export class MenuJobsConfig {
   constructor(
+    private estimatesFacade: EstimatesFacade,
+    private licenseFacade: LicenseFacade,
     private menuDefinition: MenuDefinition,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade
+    private mepAuthenticateFacade: MepAuthenticateFacade
   ) {}
 
   public getMenuItems(): Observable<MenuOptions> {
     return combineLatest([
       this.mepAuthenticateFacade.hasIdToken$.pipe(take(1)),
       this.licenseFacade.featureFlagData$.pipe(take(1)),
+      this.estimatesFacade.selectedEstimateId$.pipe(take(1)),
     ]).pipe(
-      map(([isStandaloneBrowserApp, featureFlagData]) => {
+      map(([isStandaloneBrowserApp, featureFlagData, selectedEstimateId]) => {
         const isProjectsFeatureEnabled = featureFlagData?.LC_TrimbleConnectProjects;
         const isOrganizeDrawingsFeatureEnabled = featureFlagData?.TruEst_LC_OrganizeDrawings;
 
-        let menuTopItems: Menu[] = [];
+        const menuTopItems: Menu[] = [];
         if (isStandaloneBrowserApp) {
           if (isProjectsFeatureEnabled) {
-            menuTopItems = menuTopItems.concat(this.menuDefinition.projects(), this.menuDefinition.separator());
+            menuTopItems.push(this.menuDefinition.projects(), this.menuDefinition.separator());
           }
-          menuTopItems = menuTopItems.concat(this.menuDefinition.jobs(), this.menuDefinition.separator());
+
+          menuTopItems.push(this.menuDefinition.jobs());
         }
 
         if (isOrganizeDrawingsFeatureEnabled) {
-          menuTopItems = menuTopItems.concat(this.menuDefinition.attachments(), this.menuDefinition.separator());
+          menuTopItems.push(this.menuDefinition.attachments());
         }
 
-        menuTopItems = menuTopItems.concat(this.menuDefinition.drawings(), this.menuDefinition.graphicalTakeoff());
+        if (selectedEstimateId) {
+          if (menuTopItems.length > 0) {
+            menuTopItems.push(this.menuDefinition.separator());
+          }
+          menuTopItems.push(this.menuDefinition.drawings(), this.menuDefinition.graphicalTakeoff());
+        }
 
         const menuBottomItems: Menu[] = [];
         menuBottomItems.push(this.menuDefinition.settings());

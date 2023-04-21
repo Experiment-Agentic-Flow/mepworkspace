@@ -13,8 +13,8 @@ import { StateService } from '../application-services/state.service';
 })
 export class DrawingsResolver implements Resolve<boolean> {
   constructor(
-    private drawingsFacade: DrawingsFacade,
     private actions$: Actions,
+    private drawingsFacade: DrawingsFacade,
     private router: Router,
     private stateService: StateService
   ) {}
@@ -40,6 +40,12 @@ export class DrawingsResolver implements Resolve<boolean> {
 
       if (!selectedEstimate?.projectId) {
         this.router.navigate([this.stateService.setProjectOnEstimateRoute]);
+      } else {
+        this.stateService.selectedProject$.pipe(take(1)).subscribe((selectedProject) => {
+          if (selectedEstimate && selectedEstimate.projectId !== selectedProject?.id) {
+            this.stateService.getProjectAndSelect(selectedEstimate.projectId);
+          }
+        });
       }
     }
 

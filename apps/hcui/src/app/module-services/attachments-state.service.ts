@@ -23,8 +23,4 @@ export class AttachmentsStateService extends StateService {
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.connectProject$ = this.projectsFacade.selectedProject$;
   }
-
-  clearSelectedEstimate() {
-    this.estimatesFacade.clearSelectedEstimate();
-  }
 }
