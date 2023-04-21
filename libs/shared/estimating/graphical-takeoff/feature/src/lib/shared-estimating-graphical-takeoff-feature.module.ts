@@ -32,7 +32,6 @@ import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphic
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { OverlaySettingsComponent } from './components/overlay-settings/overlay-settings.component';
-import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 
 @NgModule({
   imports: [
