@@ -100,7 +100,6 @@ export const environment = {
     createJobs: false,
     areaTool: true,
     mergeSplit: false,
-    drawingCompare: false,
     multiPageRuns: true,
     debugTools: false,
     craftTableAssemblyTakeoff: false,
