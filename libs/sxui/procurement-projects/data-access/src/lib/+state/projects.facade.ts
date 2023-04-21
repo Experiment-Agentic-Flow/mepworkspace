@@ -34,7 +34,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.loadBoms(projectId));
   }
 
-  getProjectAndSelect(projectId: string) {
+  getProject(projectId: string) {
     this.store.dispatch(ProjectsActions.getProject(projectId));
   }
 

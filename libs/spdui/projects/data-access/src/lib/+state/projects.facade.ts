@@ -14,7 +14,7 @@ export class SharedProjectsDesktopUiProjectsFacade extends ProjectsFacade {
 
   selectedProjectEvent$ = this.store.select(projectsQuery.getSelectedProjectEvent);
 
-  getProjectAndSelect(projectId: string) {
+  getProject(projectId: string) {
     this.store.dispatch(ProjectsActions.getProject(projectId));
   }
 

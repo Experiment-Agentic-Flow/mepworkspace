@@ -13,7 +13,7 @@ export class ProjectDetailsResolverService implements Resolve<boolean> {
   constructor(private projectsFacade: SxuiProjectsFacade, private actions$: Actions) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    this.projectsFacade.getProjectAndSelect(route.params.projectId);
+    this.projectsFacade.getProject(route.params.projectId);
 
     const success$ = this.actions$.pipe(ofType(ProjectsActions.getProjectSuccess), mapTo(true));
 

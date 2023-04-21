@@ -1,10 +1,10 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import {
-  DrawingScalesLoaded,
-  DrawingsFacade,
-  DrawingsLoaded,
-  DrawingsLoadError,
+    DrawingScalesLoaded,
+    DrawingsFacade,
+    DrawingsLoaded,
+    DrawingsLoadError,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -48,7 +48,7 @@ describe('DrawingsResolverService', () => {
       selectedProject$: EMPTY,
       featureFlags$: EMPTY,
       setProjectOnEstimateRoute: '',
-      getProjectAndSelect: () => {},
+      getProject: () => {},
     });
     spyOnAllFunctions(stateService);
 
@@ -262,6 +262,6 @@ describe('DrawingsResolverService', () => {
 
     subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
 
-    expect(stateService.getProjectAndSelect).toHaveBeenCalledOnceWith(projectId);
+    expect(stateService.getProject).toHaveBeenCalledOnceWith(projectId);
   });
 });
