@@ -1,5 +1,5 @@
 export interface TakeoffLabor {
   labor: number;
-  laborUnit: number;
+  laborQuantity: number;
   laborTotal: number;
 }

@@ -33,7 +33,7 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
   imports: [
     CommonModule,
     AngularSplitModule,
-    AngularSvgIconModule,
+    AngularSvgIconModule.forRoot(),
     SharedPlatformProjectsFeatureModule,
     DxPopupModule,
     DxTemplateModule,

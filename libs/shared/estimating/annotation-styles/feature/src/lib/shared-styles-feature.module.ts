@@ -43,7 +43,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     NgSelectModule,
     ReactiveFormsModule,
     SharedLegacyUiModule,
-    AngularSvgIconModule,
+    AngularSvgIconModule.forRoot(),
     FormsModule,
     SharedCanvasFrameworkFeatureModule,
     NgxTrimDirectiveModule,
