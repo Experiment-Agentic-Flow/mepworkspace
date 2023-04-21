@@ -2,6 +2,7 @@ import { DialogRef } from '@ngneat/dialog';
 import { Subject } from 'rxjs';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-app-create-bom',
@@ -52,5 +53,9 @@ export class CreateBomComponent implements OnInit {
 
   onCancelClick(): void {
     this.dialogRef.close(undefined);
+  }
+
+  submit(){
+    
   }
 }
