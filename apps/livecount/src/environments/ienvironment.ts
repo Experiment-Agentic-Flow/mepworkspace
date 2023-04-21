@@ -74,7 +74,6 @@ interface IEnvironmentFeatures {
   createJobs: boolean;
   drawingCompare: boolean;
   multiPageRuns: boolean;
-  fakeLinked: boolean;
   debugTools: boolean;
   subJobs: boolean;
   craftTableAssemblyTakeoff: boolean;

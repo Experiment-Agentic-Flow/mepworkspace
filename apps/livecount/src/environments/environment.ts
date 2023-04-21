@@ -109,7 +109,6 @@ export const environment: IEnvironment = {
     createJobs: false,
     drawingCompare: false,
     multiPageRuns: true,
-    fakeLinked: false,
     debugTools: false,
     subJobs: true,
     craftTableAssemblyTakeoff: false,

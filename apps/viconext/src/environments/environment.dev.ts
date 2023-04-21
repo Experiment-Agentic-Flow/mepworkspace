@@ -67,7 +67,6 @@ export const environment: IEnvironment = {
     keyboardShortcuts: false,
     multiPageRuns: true,
     detachedWindows: false,
-    fakeLinked: false,
     debugTools: false,
     subJobs: true,
     selectionOutline: false,
