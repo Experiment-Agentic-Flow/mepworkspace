@@ -1472,7 +1472,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         tcv.annotationId = passValue.annotationId;
         }
     });
-
+    
     this.quantityResultLogic.setValueDirect(this.convertValue(pass.result.value, pass.result.unit, this.resultUnit));
     this.passRemarkLogic.setValueDirect(pass.remark);
 
@@ -1496,8 +1496,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         tv.annotationId = passValue.annotationId;
         }
     });
-
-    this.quantityResultLogic.setValueDirect(this.convertValue(pass.result.value, pass.result.unit, this.resultUnit));
+    // Need to pass updated value instead of empty value
+    // this.quantityResultLogic.setValueDirect(this.convertValue(pass.result.value, pass.result.unit, this.resultUnit));
     this.passRemarkLogic.setValueDirect(pass.remark);
   }  
 
