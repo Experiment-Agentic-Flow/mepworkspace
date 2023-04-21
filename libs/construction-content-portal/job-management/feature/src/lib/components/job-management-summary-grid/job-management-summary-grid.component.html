@@ -1,28 +1,4 @@
 <div class="job-management-grid" *transloco="let t; read: translationBaseSelector">
-  <div class="job-management-header row">
-    <div class="col-xl-6 job-management-header-name">{{ t('title') }}</div>
-    <div class="col-xl-6 job-management-header-btns">
-      <div>
-        <dx-button
-          class="save-btn"
-          stylingMode="contained"
-          type="default"
-          text="{{t('save')}}"
-        >
-        </dx-button>
-      </div>
-      <div>
-        <dx-button
-          class="create-btn"
-          stylingMode="contained"
-          type="default"
-          text="{{t('createJob')}}"
-          (click)="onJobImportDialogOpen()"
-        >
-        </dx-button>
-      </div>
-    </div>
-  </div>
 
   <dx-tree-list
     id="jobSummaryTreeList"
@@ -42,7 +18,8 @@
     <dxo-scrolling mode="infinite"></dxo-scrolling>
     <dxo-search-panel [visible]="true" [width]="230"></dxo-search-panel>
     <dxo-toolbar>
-      <dxi-item name="searchPanel"></dxi-item>
+      <dxi-item location="before"><div class="job-management-header-name">{{ t('title') }}</div></dxi-item>
+      <dxi-item location="before" name="searchPanel"></dxi-item>
       <dxi-item>
         <dx-button
           id="clearFilterBtn"
@@ -51,15 +28,36 @@
           (click)="clearFilters()"
           [disabled]="!disableExpandBtn">
         </dx-button>
-    </dxi-item>
+      </dxi-item>
       <dxi-item>
           <dx-button
             id="expandAllBtn"
             class="expand-collapse-btn"
-            [text]="expanded ? 'Collapse All' : 'Expand All'"
+            [text]="expanded ? t('collapseAll') : t('expandAll')"
             (click)="expandCollapse()"
             [disabled]="disableExpandBtn">
           </dx-button>
+      </dxi-item>
+      <dxi-item>
+          <dx-button
+            id="summarySaveBtn"
+            class="save-btn"
+            stylingMode="contained"
+            type="default"
+            text="{{t('save')}}"
+          >
+          </dx-button>
+      </dxi-item>
+      <dxi-item>
+        <dx-button
+          id="summaryCreateBtn"
+          class="create-btn"
+          stylingMode="contained"
+          type="default"
+          text="{{t('createJob')}}"
+          (click)="onJobImportDialogOpen()"
+       >
+        </dx-button>
       </dxi-item>
   </dxo-toolbar>
 
