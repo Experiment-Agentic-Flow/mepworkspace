@@ -1,3 +1,24 @@
 <div id="overlaySettingsContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
   <h3 class="subtitle" id="overlaySettingsHeaderSubtitle">{{ t('overlaySettings') }}</h3>
+  <div class="settings-container">
+    <div class="drawing-names" id="activeDrawingNameHeader">{{ activeDrawingName }}</div>
+    <div id="hideHeader">Hide</div>
+    <div class="hide-toggle-container">
+      <mep-toggle-button 
+        class="drawing-hide-toggle"
+        (valueChanged)="onToggleImage(false, $event.value)"
+      > </mep-toggle-button>
+    </div>
+  </div>
+
+  <div class="settings-container">
+    <div class="drawing-names" id="overlayDrawingNameHeader">{{ overlayDrawingName }}</div>
+    <div id="hideHeader">Hide</div>
+    <div class="hide-toggle-container">
+      <mep-toggle-button 
+        class="drawing-hide-toggle"
+        (valueChanged)="onToggleImage(true, $event.value)"
+      > </mep-toggle-button>
+    </div>
+  </div>
 </div>
