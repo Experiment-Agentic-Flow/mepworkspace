@@ -1,4 +1,3 @@
-using liveCount_e2e.Helper;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -8,7 +7,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using TechTalk.SpecFlow;
-using Xunit;
 
 
 namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
@@ -19,13 +17,13 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
     #region Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
+    CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
     CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
     #endregion
 
     #region Private Variables
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasContextMenuPage _canvasContextMenuPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private SecondaryDrawingWindowHelper _secondaryDrawingWindowHelper;
@@ -36,7 +34,6 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
     public SyncDrawnAnnotationsFromSecondaryToPrimaryFeatureSteps
      (
      CanvasAnnotationHelper canvasAnnotationHelper,
-     CanvasContextMenuPage canvasContextMenuPage,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      SecondaryDrawingWindowHelper secondaryDrawingWindowHelper,
@@ -44,19 +41,12 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
      )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _canvasContextMenuPage = canvasContextMenuPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _secondaryDrawingWindowHelper = secondaryDrawingWindowHelper;
       _waitHelper = waitHelper;
     }
     #endregion
-
-    [When(@"the estimator switches focus to primary drawing window")]
-    public void WhenTheEstimatorSwitchesFocusToPrimaryDrawingWindow()
-    {
-      _secondaryDrawingWindowHelper.SwitchToSecondaryDrawingWindowTab(0);
-    }
 
     [When(@"the estimator draws an unlinked area annotation on seconadry window using default layer and style")]
     public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationOnSeconadryWindowUsingDefaultLayerAndStyle()
@@ -81,9 +71,9 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
         //start xy
         xy85CanvasCoordinates.xCoord,
         //end xy
-        xy85CanvasCoordinates.yCoord,
-
+        70,
       };
+      _secondaryDrawingWindowHelper.SwitchToSecondaryDrawingWindowTab(0);
       _waitHelper.PowerNap("large");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       Thread.Sleep(4000);
@@ -96,7 +86,68 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromSecondaryToPrimary
       _secondaryDrawingWindowHelper.CloseOpenSecondaryDrawingTabs();
     }
 
+    [When(@"the estimator draws an unlinked count annotation on seconadry window using default layer and style")]
+    public void WhenTheEstimatorDrawsAnUnlinkedCountAnnotationOnSeconadryWindowUsingDefaultLayerAndStyle()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+      };
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedManualCount", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    [When(@"the estimator draws an unlinked length annotation on seconadry window using default layer and style")]
+    public void WhenTheEstimatorDrawsAnUnlinkedLengthAnnotationOnSeconadryWindowUsingDefaultLayerAndStyle()
+    {
+      int[] xyCoords = {
+
+        xy85CanvasCoordinates.xCoord,  xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+      };
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
 
 
+    [When(@"the estimator draws a polygon on seconadry window using default layer and style")]
+    public void WhenTheEstimatorDrawsAPolygonOnSeconadryWindowUsingDefaultLayerAndStyle()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,  xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord,  xy250CanvasCoordinates.yCoord,
+      };
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Polygon", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    [When(@"the estimator draws a rectangle on seconadry window using default layer and style")]
+    public void WhenTheEstimatorDrawsARectangleOnSeconadryWindowUsingDefaultLayerAndStyle()
+    {
+      int[] xyCoords = {
+        //start xy
+        xy85CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
+        //end xy
+        xy200CanvasCoordinates.xCoord,
+        xy200CanvasCoordinates.yCoord
+      };
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
+    }
   }
 }
