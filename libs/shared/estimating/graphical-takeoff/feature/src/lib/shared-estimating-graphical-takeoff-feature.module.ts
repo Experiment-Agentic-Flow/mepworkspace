@@ -31,6 +31,8 @@ import { CompareDrawingsComponent } from './containers/compare-drawings/compare-
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
+import { OverlaySettingsComponent } from './components/overlay-settings/overlay-settings.component';
+import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 
 @NgModule({
   imports: [
@@ -69,6 +71,7 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
     CompareDrawingsToolbarComponent,
     CompareDrawingsListComponent,
     ExportOverlayPopupComponent,
+    OverlaySettingsComponent
   ],
   exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
   providers: [DetachedGraphicalTakeoffStore],

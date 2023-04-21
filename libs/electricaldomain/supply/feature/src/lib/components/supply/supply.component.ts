@@ -26,6 +26,10 @@ export class SupplyComponent implements OnInit {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     let accessToken = route.snapshot.paramMap.get(accessTokenConstant) ?? '';
     localStorage.setItem(accessTokenConstant, accessToken );
+
+    // Proprieties used for Validation
+    this.isValid = true;
+    this.isValidVoltage = true;
     }
 
   supplies: SupplyEntity[];
@@ -42,6 +46,10 @@ export class SupplyComponent implements OnInit {
   isLoaded$ : Observable<boolean>;
   systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
   selectedSupplySystem: string;
+
+  // Proprieties used for Validation
+  isValid: boolean;
+  isValidVoltage: boolean;
 
   ngOnInit(): void {
     // this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
@@ -74,6 +82,10 @@ export class SupplyComponent implements OnInit {
 
     this.store.dispatch(updateSupply({projectId: projectId, supplyId: supplyId, viewSupply: supply}));
     console.log(supply);
+  }
+
+  IsFormValid(): boolean {
+    return this.isValidVoltage;
   }
 
 }

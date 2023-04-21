@@ -136,6 +136,7 @@
   "drawingCompare": {
     "title": "Comparaison de dessins",
     "savedOverlays": "Superpositions enregistrées",
+    "overlaySettings": "Paramètres de superposition",    
     "compareButton": "Comparer",
     "cancelButton": "Annuler",
     "exitButton": "Quitter",

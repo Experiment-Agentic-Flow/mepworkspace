@@ -1,16 +1,18 @@
-import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
 
 @Component({
   selector: 'mep-drawing-compare-side-panel',
   templateUrl: './compare-drawing-side-panel.component.html',
   styleUrls: ['./compare-drawing-side-panel.component.scss'],
 })
-export class DrawingCompareSidePanelComponent implements OnDestroy {
+export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
+  @ViewChild('savedOverlays') savedOverlaysComponent: SavedOverlaysComponent;
   @Input() isOpen: boolean;
 
   @Output() drawingComparePanelCancelled = new EventEmitter();
@@ -25,6 +27,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
   allOverlaysForEstimate$: Observable<DrawingOverlay[]>;
   overlaysForDrawing: DrawingOverlay[];
   activeDrawing: Drawing;
+  selectedItem: DrawingOverlay = null;
 
   isExportOverlayPopupOpen = false;
 
@@ -35,10 +38,14 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
 
     this.allOverlaysForEstimate$ = stateService.drawingOverlays$.pipe(takeUntil(this.unsubscribe));
 
-    this.overlaysForDrawing$ = combineLatest([stateService.drawingOverlays$, stateService.selectedDrawing$]).pipe(
+    
+  }
+  ngOnInit(): void {
+    this.overlaysForDrawing$ = combineLatest([this.stateService.drawingOverlays$, this.stateService.selectedDrawing$]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
         this.activeDrawing = selectedDrawing;
+        this.savedOverlaysComponent?.deselectAll();
         this.overlaysForDrawing = savedOverlays.filter(
           (overlay) =>
             overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id
@@ -56,12 +63,16 @@ export class DrawingCompareSidePanelComponent implements OnDestroy {
     this.compareDrawingClicked.emit();
   }
 
-  onDeleteClicked(e) {
-    if (this.currentOverlay?.id === e.id) {
+  onSelectedItemChanged(item){
+    this.selectedItem = item;
+  }
+
+  onDeleteClicked() {
+    if (this.currentOverlay?.id === this.selectedItem?.id) {
       this.currentOverlay = null;
       this.setCurrentOverlay(null);
     }
-    this.stateService.deleteDrawingOverlay(e.id);
+    this.stateService.deleteDrawingOverlay(this.selectedItem?.id);
   }
 
   onShowOverlayClicked(e) {

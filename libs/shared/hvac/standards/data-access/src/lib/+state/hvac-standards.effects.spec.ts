@@ -404,13 +404,12 @@ describe('HvacStandardsEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should redirect to /apiError when an error occurs on deleteStandard', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+    it('should return deleteStandardFailure with the error message on failure', () => {
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
+      const standardId = 'standardId';
 
-      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standardId: 'standardId' }) });
+      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standardId }) });
 
       const hvacShopDataService = TestBed.inject(HvacShopDataService);
       const serviceSpy = spyOn(hvacShopDataService, 'deleteStandard').and.returnValue(cold('#', {}, 'error!'));
@@ -425,7 +424,6 @@ describe('HvacStandardsEffects', () => {
       );
 
       expect(serviceSpy).toHaveBeenCalled();
-      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
       expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
     });
   });
