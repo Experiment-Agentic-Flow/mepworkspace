@@ -35,7 +35,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   treeView: dxTreeView;
   expandedStandards = [];
   isEditDisabled$ = new BehaviorSubject(true);
-  isPressureClassSelected = new BehaviorSubject(false);
+  isPressureClassSelected$ = new BehaviorSubject(false);
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
@@ -196,13 +196,12 @@ export class StandardsComponent implements OnInit, OnDestroy {
         console.log('d', this.selectedStandardItem.standardId);
         this.hvacStandardsFacade.setSelectedStandard(this.selectedStandardItem.standardId);
         this.hvacStandardsFacade.setSelectedPressureClass(undefined);
-        this.isPressureClassSelected.next(false);
+        this.isPressureClassSelected$.next(false);
       }
       else if(!this.selectedStandardItem.metalId) {
         console.log('e', this.selectedStandardItem.pressureClassId);
         this.hvacStandardsFacade.setSelectedPressureClass(this.selectedStandardItem.pressureClassId);
-        this.hvacStandardsFacade.setSelectedStandard(undefined);
-        this.isPressureClassSelected.next(true);
+        this.isPressureClassSelected$.next(true);
       }
       this.isEditDisabled$.next(false);
     });

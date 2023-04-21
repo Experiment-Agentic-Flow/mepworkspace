@@ -12,9 +12,11 @@ export class HvacStandardsFacade {
   metals$ = this.store.select(hvacStandardsQuery.getMetals);
   gauges$ = this.store.select(hvacStandardsQuery.getGauges);
   standards$ = this.store.select(hvacStandardsQuery.getStandards);
+  pressureClasses$ = this.store.select(hvacStandardsQuery.getPressureClasses);
   selectedMaterialId$ = this.store.select(hvacStandardsQuery.getSelectedMaterialId);
   selectedShopId$ = this.store.select(hvacStandardsQuery.getSelectedShopId);
   selectedStandardId$ = this.store.select(hvacStandardsQuery.getSelectedStandardId);
+  selectedPressureClassId$ = this.store.select(hvacStandardsQuery.getSelectedPressureClassId);
 
   editMetal(metalId: string, request: UpdateMetalRequest) {
     this.store.dispatch(hvacStandardsActions.editMetal({ payload: { metalId, request } }));

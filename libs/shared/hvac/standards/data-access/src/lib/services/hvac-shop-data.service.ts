@@ -227,13 +227,16 @@ export class HvacShopDataService {
   }
 
   // adding this so that it can be deleted and all logging will fail, making cleanup easier
-  private debugLogger(action: string, args): void {
+  private debugLogger(action: string, params): void {
      // TODO remove logging
-     if(!args) {
+     if(!params) {
       console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action}`);
      }
+     else if(typeof params[Symbol.iterator] === 'function' && params.length > 1) {
+      console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action} with parameters `, ...params);
+     }
      else {
-      console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action} with args `, ...args);
+      console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action} with parameter `, params);
      }
   }
 }
