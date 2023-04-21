@@ -25,7 +25,7 @@ describe('TakeoffMeasureComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const mockTakeoffMeasureFacade = MockService(TakeoffMeasureFacade, {
-      activeTakeoff$: of(),
+      takeoffMeasure$: of(),
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
       isTakeoffMeasureTypeReadOnly$: of(false),
@@ -83,7 +83,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should update the form value when state changes, without emitting a value change event', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffSubject = new Subject<ActiveTakeoff>();
-        mockTakeoffMeasureFacade.activeTakeoff$ = takeoffSubject.asObservable();
+        mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
 
         const fixture = TestBed.createComponent(TakeoffMeasureComponent);
         const component = fixture.componentInstance;
@@ -284,7 +284,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should update the form value when state changes, without emitting a value change event', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffSubject = new Subject<ActiveTakeoff>();
-        mockTakeoffMeasureFacade.activeTakeoff$ = takeoffSubject.asObservable();
+        mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -298,7 +298,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should ignore count updates received via the command stream when the current measure type is Length', () => {
         const measureFacade = TestBed.inject(TakeoffMeasureFacade);
-        measureFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
+        measureFacade.takeoffMeasure$ = of({ measureType: ItemMeasureType.Length } as any);
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -512,7 +512,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should update the form value when state changes, without emitting a value change event', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffSubject = new Subject<ActiveTakeoff>();
-        mockTakeoffMeasureFacade.activeTakeoff$ = takeoffSubject.asObservable();
+        mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -527,7 +527,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should ignore length updates received via the command stream when the current measure type is Count', () => {
         const measureFacade = TestBed.inject(TakeoffMeasureFacade);
-        measureFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Count } as any);
+        measureFacade.takeoffMeasure$ = of({ measureType: ItemMeasureType.Count } as any);
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -540,7 +540,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should ignore length updates received via the command stream when the length field is disabled', async () => {
         const measureFacade = TestBed.inject(TakeoffMeasureFacade);
-        measureFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
+        measureFacade.takeoffMeasure$ = of({ measureType: ItemMeasureType.Length } as any);
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
