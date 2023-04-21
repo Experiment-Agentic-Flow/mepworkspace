@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 ::ng-deep #QuoteAndOrderDetailsBreadcrumbs {
   height: 49px;
@@ -65,7 +65,6 @@
   margin-left: 10px !important;
   margin-right: 10px;
   background-color: $col-white;
-
 }
 
 :host ::ng-deep .drawer-close .dx-drawer-panel-content {
@@ -73,7 +72,6 @@
   margin-left: 10px !important;
   margin-right: 10px;
   background-color: $col-white;
-
 }
 
 :host ::ng-deep #ordersAndQuoteDetailsSideDrawer {
@@ -91,14 +89,12 @@
 
     .side-drawer-header {
       padding: 22px 16px;
-      border-bottom: 1px solid #CBCDD6;
+      border-bottom: 1px solid #cbcdd6;
     }
   }
-
 }
 
 :host ::ng-deep #ordersAndQuoteDetailsDrawerContent {
-
   .details-header {
     font-size: $font-size-18;
     font-weight: $font-weight-semi-bold;
@@ -126,7 +122,7 @@
 
   .order-details {
     margin: 18px;
-    border-bottom: 1px solid #CBCDD6;
+    border-bottom: 1px solid #cbcdd6;
   }
 
   .contractor-details {
@@ -140,7 +136,6 @@
       padding-bottom: 12px;
     }
   }
-
 }
 
 :host ::ng-deep #ordersDetailsListGrid {
@@ -163,7 +158,6 @@
     background-color: $col-white;
     font-family: $sans-serif;
   }
-
 
   .dx-header-row td {
     background-color: $col_gray_12;
@@ -190,7 +184,7 @@
   .dx-datagrid .dx-datagrid-headers {
     border-top: none;
 
-    tr:nth-child(1).dx-column-lines>td {
+    tr:nth-child(1).dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
     }
 
@@ -198,7 +192,7 @@
       border-top: 1px solid $col_gray_11;
     }
 
-    tr:nth-child(2).dx-column-lines>td {
+    tr:nth-child(2).dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
     }
 
@@ -210,7 +204,6 @@
   .dx-datagrid-focus-overlay {
     border: none;
   }
-
 }
 
 :host ::ng-deep .dx-editor-cell .dx-texteditor .dx-texteditor-input {
@@ -241,7 +234,6 @@
       .footer-total-value {
         margin: 30px;
         width: 100px !important;
-
       }
     }
   }
@@ -268,5 +260,14 @@
     font-size: $font-size-14;
     font-style: normal;
     font-weight: $font-weight-regular;
+  }
+}
+
+:host ::ng-deep .confirmation-wrapper {
+  .dx-popup-title.dx-toolbar .dx-toolbar-label {
+    font-size: $font-size-16;
+    font-weight: 600;
+    color: #252a2e;
+    font-family: $sans-serif;
   }
 }

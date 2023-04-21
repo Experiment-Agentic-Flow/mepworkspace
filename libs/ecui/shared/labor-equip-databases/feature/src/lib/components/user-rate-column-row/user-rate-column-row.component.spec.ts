@@ -221,6 +221,16 @@ describe(LabEqUserRateColumnRowComponent.name, () => {
     component.allBaseRateColumnChanged({newValue: [br.id, baserateColumn.id], allSelected: true});
     expect(updateSpy).toHaveBeenCalled();
   });
+  it("should check for duplicate", () => {
+    let ur = new UserRateColumn();
+    ur.name = 'NAME'
+    component.userRateColumnRow.nameLogic.value = 'NAME';
+    component.userRateColumnRow.name = 'NAME'
+    component.allUserRateColumnRows.push(new UserRateColumnRow(ur));
+    component.changedName();
+    expect(component.userRateColumnRow.nameLogic.errorCode).toBe('nameAlreadyExists2');
+
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();
