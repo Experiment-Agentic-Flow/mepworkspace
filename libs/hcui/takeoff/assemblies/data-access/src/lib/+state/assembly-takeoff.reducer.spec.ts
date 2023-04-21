@@ -2,6 +2,7 @@ import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './assembly-takeoff.reducer';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyTakeoffReducer', () => {
   let state: AssemblyTakeoffState;
@@ -29,6 +30,17 @@ describe('AssemblyTakeoffReducer', () => {
       );
 
       expect(result.contentCatalog).toEqual(contentCatalog);
+    });
+  });
+
+  describe('assemblyDetailsLoaded', () => {
+    it('should set the assembly type', () => {
+      const result = assemblyTakeoffReducer(
+        state,
+        AssemblyTakeoffAction.assemblyDetailsLoaded({ details: { assemblyType: AssemblyType.LengthAndCount } })
+      );
+
+      expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
     });
   });
 });

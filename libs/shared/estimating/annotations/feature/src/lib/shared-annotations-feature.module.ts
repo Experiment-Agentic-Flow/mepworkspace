@@ -80,7 +80,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DxTextBoxModule,
     DxListModule,
     SharedUserInterfaceMepInfographicModule,
-    AngularSvgIconModule,
+    AngularSvgIconModule.forRoot(),
     SharedLegacyUiModule,
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceDirectivesModule,

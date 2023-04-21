@@ -354,6 +354,10 @@ describe('StandardsComponent', () => {
       component.selectedStandardItem = { standardId: standardId } as Standard;
       component.standardsDataSource = [{standardId: standardId}, {standardId: 'testId'}] as Standard[];
       dialogService = TestBed.inject(MepDialogService);
+      component.mepTree = { treeView: { instance: { 
+        collapseItem(standardId) { },
+        unselectItem(standardId) { },
+      } } } as any;
     });
 
     it('should call hvacStandardsFacade.deleteStandard with the selected standard Id', () => {
@@ -390,6 +394,31 @@ describe('StandardsComponent', () => {
 
       expect(component.standardsDataSource.length).toEqual(1);
       expect(component.standardsDataSource.find(x => x.standardId == standardId)).toBeUndefined();
+    });
+
+    it('should remove the deleted standard from expandedStandards', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+      component.isEditDisabled$.next(false);
+      component.expandedStandards = [standardId, 'testId'];
+
+      expect(component.expandedStandards.length).toEqual(2);
+      
+      component.deleteStandard(standardId);
+
+      expect(component.expandedStandards.length).toEqual(1);
+      expect(component.expandedStandards.find(x => x.standardId == standardId)).toBeUndefined();
+    });
+
+    it('should collapse and unselect the deleted standard', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+      const collapseSpy = spyOn(component.mepTree.treeView.instance, 'collapseItem');
+      const unselectSpy = spyOn(component.mepTree.treeView.instance, 'unselectItem');
+      component.isEditDisabled$.next(false);
+      
+      component.deleteStandard(standardId);
+
+      expect(collapseSpy).toHaveBeenCalledWith(standardId);
+      expect(unselectSpy).toHaveBeenCalledWith(standardId);
     });
 
     it('should not call hvacStandardsFacade.deleteStandard if the deletion is not confirmed', () => {
