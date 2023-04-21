@@ -50,6 +50,7 @@ export class OrderDetailsComponent implements OnInit {
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
   isEmailToSupplierEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+  saveOrderEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   get isEmailToSupplierControl() {
     return this.orderForm?.get('isEmailToSupplier');
@@ -176,6 +177,10 @@ export class OrderDetailsComponent implements OnInit {
         this.isSendSubmitted = false;
         this.orderForm.markAsPristine();
       });
+  }
+
+  saveOrder() {
+    this.saveOrderEvent.emit();
   }
 
   submitSyncRequest() {

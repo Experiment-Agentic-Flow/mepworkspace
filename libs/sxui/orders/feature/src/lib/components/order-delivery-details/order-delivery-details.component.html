@@ -32,7 +32,7 @@
         </label>
 
         <label
-          *ngIf="orderDeliveryForm.get('country').errors?.required && isSendSubmitted "
+          *ngIf="orderDeliveryForm.get('country').errors?.required && displayErrorMessage()"
           class="t-input-error-message"
           data-test-error="country"
           >
@@ -79,7 +79,7 @@
           </label>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine1').errors?.required && isSendSubmitted"
+            *ngIf="orderDeliveryForm.get('addressLine1').errors?.required && displayErrorMessage()"
             class="t-input-error-message"
             data-test-error="addressLine1"
             >
@@ -153,7 +153,7 @@
                 </label>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('city').errors?.required && isSendSubmitted"
+                  *ngIf="orderDeliveryForm.get('city').errors?.required && displayErrorMessage()"
                   class="t-input-error-message"
                   data-test-error="city"
                   >
@@ -204,7 +204,7 @@
                 </label>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('state').errors?.required && isSendSubmitted"
+                  *ngIf="orderDeliveryForm.get('state').errors?.required && displayErrorMessage()"
                   class="t-input-error-message"
                   data-test-error="state"
                   >
@@ -245,7 +245,7 @@
                 </label>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('postalCode').errors?.required && isSendSubmitted"
+                  *ngIf="orderDeliveryForm.get('postalCode').errors?.required && displayErrorMessage()"
                   class="t-input-error-message"
                   data-test-error="shipping-address"
                   >

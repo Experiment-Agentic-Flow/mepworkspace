@@ -22,17 +22,19 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   @Input() isSendSubmitted: boolean;
   @Input() sameAddressEvent: EventEmitter<boolean>;
   @Input() isEmailToSupplierEvent: EventEmitter<boolean>;
+  @Input() saveOrderEvent: EventEmitter<boolean>;
 
   orderDeliveryForm: FormGroup;
   tooltipText: string;
   states: string[];
   countries: string[];
   order: OrderResponse;
-  formHasValues = false;
   isEmailToSupplierCheck = false;
   isSameAddressCheck = false;
   isOrderReadonly = false;
   isDraft = false;
+  isBillingValid = true;
+  isShippingValid = true;
 
   private unsubscribe$ = new Subject();
 
@@ -75,11 +77,14 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
       this.isDraft = this.order?.status?.value === OrderStatusEnum.Draft;
       this.isOrderReadonly = this.order?.isDigital && (this.order?.status?.value === OrderStatusEnum.Submitted || this.order?.status?.value === OrderStatusEnum.Resubmitted);
     });
+
+    this.areFormsEmpty();
   }
 
   ngOnChanges(): void {
     this.setupFormStatus();
     this.isEmailToSupplier();
+    this.saveOrder();
   }
 
   ngOnDestroy(): void {
@@ -92,6 +97,28 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
 
   public submitSyncRequest() {
     this.validateERPFields();
+  }
+
+  public saveOrder() {
+    this.saveOrderEvent.subscribe((_) => {
+      let isBillingFormEmpty = JSON.parse(sessionStorage.getItem('isBillingFormEmpty'));
+      let isShippingFormEmpty = JSON.parse(sessionStorage.getItem('isShippingFormEmpty'));
+
+      if(isBillingFormEmpty) {
+        sessionStorage.setItem('isBillingFormValid', JSON.stringify(true));
+      } else {
+        this.validateBillingForm();
+      }
+
+      if(isShippingFormEmpty) {
+        sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
+      } else {
+        this.validateShippingForm();
+      }
+
+      this.isBillingValid = JSON.parse(sessionStorage.getItem('isBillingFormValid'));
+      this.isShippingValid =JSON.parse(sessionStorage.getItem('isShippingFormValid'));
+    });
   }
 
   public updateTextOfTooltip(event: any) {
@@ -120,8 +147,6 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
       let selectedState = ProvincesOfCA.find(x => x.name === this.stateControl.value) ??
         StatesOfUS.find(x => x.name === this.stateControl.value);
 
-      this.formHasValues = !this.allPropertiesAreNullOrEmpty(this.orderDeliveryForm.value);
-
       this.order[this.isShippingForm ? 'delivery' : 'billing'] = {
         country: this.countryControl.value,
         address1: this.addressLine1Control.value,
@@ -130,19 +155,23 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
         stateProvince: selectedState?.abbreviation ?? null,
         postalCode: this.postalCodeControl.value
       } as CivicAddress;
+
+      this.areFormsEmpty();
     });
 
     this.orderDeliveryForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
+      this.isShippingValid = this.isBillingValid = true;
+
       if(this.isShippingForm) {
-        if(!this.isSameAddressCheck || this.formHasValues) {
-          let isShippingFormValid = this.orderDeliveryForm.status === "DISABLED" || this.orderDeliveryForm.status !== "INVALID";
-          sessionStorage.setItem('isShippingFormValid', JSON.stringify(isShippingFormValid));
-        } else {
+        let isShippingFormEmpty = JSON.parse(sessionStorage.getItem('isShippingFormEmpty'));
+
+        if(this.isSameAddressCheck || isShippingFormEmpty) {
           sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
+        } else {
+          this.validateShippingForm();
         }
       } else {
-        let isBillingFormValid = this.orderDeliveryForm.status !== "DISABLED" && this.orderDeliveryForm.status !== "INVALID";
-        sessionStorage.setItem('isBillingFormValid', JSON.stringify(isBillingFormValid));
+        this.validateBillingForm();
       }
 
       let areFormsValid = JSON.parse(sessionStorage.getItem('isShippingFormValid')) && JSON.parse(sessionStorage.getItem('isBillingFormValid'));
@@ -175,7 +204,11 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   }
 
   setupRequiredField() {
-    return this.syncOrderEnabled || this.formHasValues || (this.order?.isDigital || this.isEmailToSupplierCheck);
+    return this.syncOrderEnabled || (this.order?.isDigital || this.isEmailToSupplierCheck);
+  }
+
+  displayErrorMessage() {
+    return this.isSendSubmitted || (this.isShippingForm && !this.isShippingValid) || (!this.isBillingValid && !this.isShippingForm);
   }
 
   private loadInformations() {
@@ -209,5 +242,25 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
                  StatesOfUS.find(x => x.abbreviation === abbreviation)?.name;
 
     return result ?? null;
+  }
+
+  private areFormsEmpty() {
+    if(this.isShippingForm){
+      let isShippingFormEmpty = this.allPropertiesAreNullOrEmpty(this.orderDeliveryForm.value);
+      sessionStorage.setItem('isShippingFormEmpty', JSON.stringify(isShippingFormEmpty));
+    } else {
+      let isBillingFormEmpty = this.allPropertiesAreNullOrEmpty(this.orderDeliveryForm.value);
+      sessionStorage.setItem('isBillingFormEmpty', JSON.stringify(isBillingFormEmpty));
+    }
+  }
+
+  private validateShippingForm() {
+    let isShippingFormValid = this.orderDeliveryForm.status === "DISABLED" || this.orderDeliveryForm.status !== "INVALID";
+    sessionStorage.setItem('isShippingFormValid', JSON.stringify(isShippingFormValid));
+  }
+
+  private validateBillingForm() {
+    let isBillingFormValid = this.orderDeliveryForm.status !== "DISABLED" && this.orderDeliveryForm.status !== "INVALID";
+    sessionStorage.setItem('isBillingFormValid', JSON.stringify(isBillingFormValid));
   }
 }
