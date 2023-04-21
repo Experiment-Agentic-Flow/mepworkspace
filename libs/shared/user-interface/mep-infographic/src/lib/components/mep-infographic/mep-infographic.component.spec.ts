@@ -11,7 +11,7 @@ describe('MepInfographicComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AngularSvgIconModule, HttpClientTestingModule],
+      imports: [AngularSvgIconModule.forRoot(), HttpClientTestingModule],
       declarations: [MepInfographicComponent],
     }).compileComponents();
   });

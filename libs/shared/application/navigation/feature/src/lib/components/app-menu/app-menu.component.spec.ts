@@ -13,7 +13,7 @@ import { AppMenuComponent } from './app-menu.component';
 describe('AppMenuComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, AngularSvgIconModule, HttpClientTestingModule],
+      imports: [RouterTestingModule, AngularSvgIconModule.forRoot(), HttpClientTestingModule],
       providers: [
         {
           provide: Router,
