@@ -26,7 +26,7 @@ import mappedToMock from '../../../assets/json/mappedToProperty.json'
             (change)="updateMappedToColumn()"
             >
             <ng-template ng-footer-tmp *ngIf="showAddNewProperty">
-              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyValueDialogOpen(cell)">
+              <button id="btnCreateNewProjectOption" class="theme-button-ghost" (click)="onAddNewPropertyValueDialogOpen(cell)">
                 <i class="ticons ticons-add small-icon"></i>
                 <span>{{t('addNewPropertyValue')}}</span>
               </button>
@@ -57,12 +57,12 @@ export class MappedToPropertyTemplateComponent {
     // Manually closing ng-select dropdown on button click inside dropdown
     this.closeDropdown = false;
     setTimeout(() => {
-    // Resetting the 'isOpen' dropdown value
+      // Resetting the 'isOpen' dropdown value
       this.closeDropdown = null;
     }, 500);
   }
 
-  public updateMappedToColumn(){
+  public updateMappedToColumn() {
     this.emitMappedToValue.emit();
   }
 }

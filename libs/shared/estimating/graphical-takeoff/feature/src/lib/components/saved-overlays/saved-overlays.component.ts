@@ -9,6 +9,7 @@ import { SavedOverlaysService } from '../../services/saved-overlays.service';
 export class SavedOverlaysComponent {
   @Input() overlaysForDrawing: any[];
 
+  @Output() selectedItemChanged = new EventEmitter();
   @Output() compareDrawingClicked = new EventEmitter();
   @Output() deleteClicked = new EventEmitter();
   @Output() showOverlayClicked = new EventEmitter<{
@@ -58,6 +59,7 @@ export class SavedOverlaysComponent {
       if (e.removedItems.length > 0) {
         this.deselectItem(e.removedItems[0]);
       }
+      this.selectedItemChanged.emit(this.selectedKeys.length > 0 ? this.selectedKeys[0] : null);
     }
   }
 
@@ -76,18 +78,6 @@ export class SavedOverlaysComponent {
     this.lastItemClicked = itemId;
   }
 
-  onDeleteClicked() {
-    this.deleteClicked.emit(this.selectedKeys[0]);
-  }
-
-  onExportOverlayClicked() {
-    this.exportOverlayClicked.emit();
-  }
-
-  onCompareDrawingsButtonClicked() {
-    this.compareDrawingClicked.emit();
-  }
-  
   deselectAll(){
     this.selectedKeys = [];
     this.selectedItem = null;
