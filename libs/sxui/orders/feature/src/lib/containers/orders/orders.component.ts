@@ -396,12 +396,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private confirmSendOrder() {
-    const deleteOrderConfirmationKey = 'orders.sendConfirmation';
+    const sendOrderConfirmationKey = 'orders.sendConfirmation';
     const dialogOptions = createDialogOptions({
-      title: this.translocoService.translate(`${deleteOrderConfirmationKey}.title`),
-      message: this.translocoService.translate(`${deleteOrderConfirmationKey}.message`),
-      primaryButtonText: this.translocoService.translate(`${deleteOrderConfirmationKey}.continue`),
-      secondaryButtonText: this.translocoService.translate(`${deleteOrderConfirmationKey}.cancel`),
+      title: this.translocoService.translate(`${sendOrderConfirmationKey}.title`),
+      message: this.translocoService.translate(`${sendOrderConfirmationKey}.message`),
+      primaryButtonText: this.translocoService.translate(`${sendOrderConfirmationKey}.continue`),
+      secondaryButtonText: this.translocoService.translate(`${sendOrderConfirmationKey}.cancel`),
     });
 
     const result = this.dialogService.customDialog(dialogOptions);
@@ -424,8 +424,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   public sendOrderFromDetailsPage(){
     if (this.hasUnsavedChanges$.getValue()){
       this.confirmSendOrder();
-    }
-    else{
+    } else {
       this.sendOrder();
     }
   }
