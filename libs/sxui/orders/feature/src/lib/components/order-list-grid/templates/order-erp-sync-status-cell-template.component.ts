@@ -22,7 +22,7 @@ enum BorderColor {
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-
+      <div>
         <mep-chip *ngIf="cell.data.erpSyncStatus?.value"
           id="order-status-{{ cell.rowIndex }}"
           text="{{ cell.data.erpSyncStatus.value }}"
@@ -33,13 +33,16 @@ enum BorderColor {
         </mep-chip>
 
         <dx-tooltip *ngIf="cell.data.erpSyncStatus?.reason" [target]="erpStatusElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-            <p>
-              {{ cell.data.erpSyncStatus.reason }}
-            </p>
+          <span>{{ cell.data.erpSyncStatus.reason }}</span>
         </dx-tooltip>
-
+      </div>
     </div>
-  `
+  `,
+  styles: [`
+    .dx-template-wrapper {
+      height: 24px !important;
+    }
+  `]
 })
 
 export class OrderErpSyncStatusCellTemplateComponent {
