@@ -113,9 +113,6 @@ describe('CanvasToolbarComponent', () => {
     (toolsService.getModeTools as jasmine.Spy).and.returnValue([{ id: 'mode-tool' } as CanvasCommand]);
     (toolsService.getDrawingTools as jasmine.Spy).and.returnValue([{ id: 'drawing-tool' } as CanvasCommand]);
     (toolsService.getDebugTools as jasmine.Spy).and.returnValue([{ id: 'debug-tool' } as CanvasCommand]);
-    (toolsService.getLinkedTakeoffTools as jasmine.Spy).and.returnValue([
-      { id: 'linked-takeoff-tool' } as CanvasCommand,
-    ]);
     (toolsService.getShortcutTools as jasmine.Spy).and.returnValue([{ id: 'shortcut-tool' } as CanvasCommand]);
 
     await TestBed.configureTestingModule({

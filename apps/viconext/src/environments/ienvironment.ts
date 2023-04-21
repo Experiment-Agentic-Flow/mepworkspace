@@ -76,7 +76,6 @@ interface IEnvironmentFeatures {
   keyboardShortcuts: boolean;
   multiPageRuns: boolean;
   detachedWindows: boolean;
-  fakeLinked: boolean;
   debugTools: boolean;
   subJobs: boolean;
   selectionOutline: boolean;

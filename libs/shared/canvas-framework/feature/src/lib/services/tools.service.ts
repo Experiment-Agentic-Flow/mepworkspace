@@ -21,8 +21,6 @@ import { ToolsProvider } from './tools.provider';
 export class ToolsService implements OnDestroy {
   private enableDrawingCompare = false;
   private enableManualCountTool = false;
-  private enableManualLinkedCountTool = false;
-  private enableManualLinkedLengthTool = false;
   private enableLengthTool = false;
   private enableAutoCountTool = false;
   private enableAreaTool = false;
@@ -579,17 +577,5 @@ export class ToolsService implements OnDestroy {
 
     return tools;
   }
-
-  getLinkedTakeoffTools(): CanvasCommand[] {
-    const tools: CanvasCommand[] = [];
-
-    if (this.enableManualLinkedCountTool) {
-      tools.push(this.toolsProvider.linkedPointGroup);
-    }
-    if (this.enableManualLinkedLengthTool) {
-      tools.push(this.toolsProvider.linkedConnectedLine);
-    }
-
-    return tools;
-  }
+ 
 }
