@@ -136,4 +136,8 @@ describe('Orders Actions', () => {
   it('should return Order Details Changed action', () => {
     expect(OrdersActions.orderDetailsChanged.type).toEqual('[Orders] Order Details Changed');
   });
+
+  it('should return Order Lines Details Changed action', () => {
+    expect(OrdersActions.orderLinesDetailsChanged.type).toEqual('[Orders] Order Lines Details Chnaged');
+  });
 });

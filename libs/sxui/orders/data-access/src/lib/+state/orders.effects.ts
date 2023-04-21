@@ -147,7 +147,7 @@ export class OrdersEffects {
     )
   );
 
-  saveOrder$ = createEffect(() =>
+  updateOrder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.saveOrder),
       withLatestFrom(this.ordersFacade.order$, this.ordersFacade.orderLines$),

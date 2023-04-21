@@ -631,6 +631,19 @@ describe('OrdersFacade', () => {
     });
   });
 
+  describe('orderLinesDetailsChanged', () => {
+    it('should dispatch an action to order lines details changed', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+
+      subject.orderLinesDetailsChanged([mockOrderLine]);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.orderLinesDetailsChanged({ orderLines: [mockOrderLine] }));
+    });
+  });
+
   describe('projectInfo$', () => {
     it('should return projectInfo', () => {
       const store = TestBed.inject(Store);
