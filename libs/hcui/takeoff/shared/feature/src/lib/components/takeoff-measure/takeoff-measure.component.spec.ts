@@ -298,7 +298,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should ignore count updates received via the command stream when the current measure type is Length', () => {
         const measureFacade = TestBed.inject(TakeoffMeasureFacade);
-        measureFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
+        measureFacade.takeoffMeasure$ = of({ measureType: ItemMeasureType.Length } as any);
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -527,7 +527,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should ignore length updates received via the command stream when the current measure type is Count', () => {
         const measureFacade = TestBed.inject(TakeoffMeasureFacade);
-        measureFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Count } as any);
+        measureFacade.takeoffMeasure$ = of({ measureType: ItemMeasureType.Count } as any);
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
@@ -540,7 +540,7 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should ignore length updates received via the command stream when the length field is disabled', async () => {
         const measureFacade = TestBed.inject(TakeoffMeasureFacade);
-        measureFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
+        measureFacade.takeoffMeasure$ = of({ measureType: ItemMeasureType.Length } as any);
 
         const { fixture, component } = setupFixture();
         fixture.detectChanges();
