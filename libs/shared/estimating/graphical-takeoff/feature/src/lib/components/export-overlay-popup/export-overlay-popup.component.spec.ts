@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
+import { MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs/internal/observable/of';
 import { StateService } from '../../application-services/state.service';
 import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
@@ -23,8 +23,8 @@ describe('ExportOverlayDialogComponent', () => {
     spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, SharedLegacyUiModule],
-      declarations: [ExportOverlayPopupComponent, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective],
+      imports: [TranslocoTestingModule],
+      declarations: [ExportOverlayPopupComponent, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective, MockDirective(SpinnerDirective)],
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
