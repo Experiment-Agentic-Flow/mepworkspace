@@ -1,0 +1,35 @@
+import { Injectable } from '@angular/core';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { StateService } from '@hcworkspace/shared/application/navigation/feature';
+import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
+
+@Injectable({ providedIn: 'root' })
+export class NavigationStateService implements StateService {
+  isAuthenticated$: Observable<boolean>;
+  canSignOut$: Observable<boolean>;
+  userName$: Observable<string>;
+  companyName$: Observable<string>;
+  showMyTrimbleAccountMenuLink$: Observable<boolean>;
+  myTrimbleAccountURI$: Observable<string>;
+  menuOptions$: Observable<MenuOptions>;
+  headerText$: Observable<string>;
+  featureDevBreadcrumbs$: Observable<boolean>;
+
+  constructor(private mepAuthenticationFacade: MepAuthenticateFacade) {
+    this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
+    this.canSignOut$ = of(true);
+    this.userName$ = this.mepAuthenticationFacade.userName$;
+    this.headerText$ = of("VicoNext");
+  }
+
+  logout() {
+    this.mepAuthenticationFacade.logout();
+  }
+
+  getHeaderIcon() {
+    return '../assets/favicons/liveCountFavicon.svg';
+  }
+}
