@@ -25,18 +25,18 @@ export class MenuProjectsConfig {
         const isProjectsFeatureEnabled = featureFlagData?.LC_TrimbleConnectProjects;
         const isOrganizeDrawingsFeatureEnabled = featureFlagData?.TruEst_LC_OrganizeDrawings;
 
-        let menuTopItems: Menu[] = [];
+        const menuTopItems: Menu[] = [];
 
         if (isStandaloneBrowserApp) {
           if (isProjectsFeatureEnabled) {
-            menuTopItems = menuTopItems.concat(this.menuDefinition.projects(), this.menuDefinition.separator());
+            menuTopItems.push(this.menuDefinition.projects(), this.menuDefinition.separator());
           }
 
           menuTopItems.push(this.menuDefinition.jobs());
         }
 
         if (isOrganizeDrawingsFeatureEnabled) {
-          menuTopItems = menuTopItems.concat(this.menuDefinition.attachments(), this.menuDefinition.separator());
+          menuTopItems.push(this.menuDefinition.attachments());
         }
 
         const menuBottomItems: Menu[] = [];

@@ -1,6 +1,7 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
@@ -11,6 +12,7 @@ import { MenuJobsConfig } from './menu-jobs-config';
 describe('MenuJobsConfig', () => {
   let mepAuthenticateFacade;
   let licenseFacade: LicenseFacade;
+  let estimatesFacade: EstimatesFacade;
 
   const menuDefinitionStub = {
     projects() {
@@ -43,19 +45,28 @@ describe('MenuJobsConfig', () => {
   };
 
   beforeEach(() => {
-    mepAuthenticateFacade = MockService(MepAuthenticateFacade);
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
+      hasIdToken$: EMPTY,
+    });
     spyOnAllFunctions(mepAuthenticateFacade);
-    mepAuthenticateFacade.hasIdToken$ = of();
 
-    licenseFacade = MockService(LicenseFacade);
-    licenseFacade.featureFlagData$ = EMPTY;
+    licenseFacade = MockService(LicenseFacade, {
+      featureFlagData$: EMPTY,
+    });
+
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimateId$: of('selectedEstimateId'),
+      selectedEstimate$: EMPTY,
+    });
+    spyOnAllFunctions(estimatesFacade);
 
     TestBed.configureTestingModule({
       providers: [
         MenuJobsConfig,
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: LicenseFacade, useValue: licenseFacade },
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
       ],
     });
   });

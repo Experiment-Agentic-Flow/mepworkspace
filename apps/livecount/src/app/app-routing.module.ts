@@ -249,7 +249,7 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard],
     data: {
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
-      menuType: menuType.projects,
+      menuType: menuType.jobs,
       menuItemIds: ['menuAttachments'],
     },
   },

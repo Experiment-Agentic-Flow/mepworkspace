@@ -35,7 +35,6 @@ describe('AttachmentsComponent', () => {
     stateService = MockService(StateService, {
       accessToken$: of('testToken'),
       connectProject$: of({ id: 'connectProjectId', name: 'connectProjectName', rootId: 'connectProjectRootId' }),
-      clearSelectedEstimate: () => {},
     });
     spyOnAllFunctions(stateService);
 
@@ -66,18 +65,11 @@ describe('AttachmentsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should clear currently selected estimate if any', () => {
-    createComponent();
-
-    expect(stateService.clearSelectedEstimate).toHaveBeenCalled();
-  });
-
   it('should set token and initialize file explorer on Trimble WorkspaceAPI', fakeAsync(() => {
     createComponent();
 
     tick();
 
-    expect(stateService.clearSelectedEstimate).toHaveBeenCalled();
     expect(workspaceAPI.connect).toHaveBeenCalled();
     expect(trimbleWorkspaceAPI.embed.setTokens).toHaveBeenCalledWith({ accessToken: 'testToken' });
     expect(trimbleWorkspaceAPI.embed.initFileExplorer).toHaveBeenCalledWith({

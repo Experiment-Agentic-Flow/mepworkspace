@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
+
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -30,6 +32,7 @@ export class SharedDrawingsStateService extends StateService {
   isMetric$: Observable<boolean>;
   setProjectOnEstimateRoute = null;
   enableOrganizeDrawings$: Observable<boolean>;
+  selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
 
   constructor(
     // private takeoffService: TakeoffService,
@@ -38,7 +41,7 @@ export class SharedDrawingsStateService extends StateService {
     private annotationsFacade: AnnotationsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private estimatesFacade: EstimatesFacade,
-    private config: DrawingsDataAccessConfig,
+    private projectsFacade: ProjectsFacade,
     private router: Router
   ) {
     super();
@@ -99,5 +102,9 @@ export class SharedDrawingsStateService extends StateService {
 
   selectPhysicalDrawing(drawingId: string) {
     // this.estimatesFacade.selectPhysicalDrawing(drawingId);
+  }
+
+  getProjectAndSelect(projectId: string) {
+    this.projectsFacade.getProjectAndSelect(projectId);
   }
 }

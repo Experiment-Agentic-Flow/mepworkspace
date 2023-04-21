@@ -1,16 +1,16 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
-import {
-  defaultCreateToolbarItem,
-  defaultSelectToolbarItem,
-  MEPToolbarItem,
-} from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+    MEPToolbarItem,
+    defaultCreateToolbarItem,
+    defaultSelectToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 @Component({
   selector: 'mep-spdui-projects',
@@ -125,7 +125,7 @@ export class ProjectsComponent implements OnInit {
 
   onEditClick(event) {
     this.token = this.messageHandler.sendRequest('OnStartProjectEdit');
-    this.projectsFacade.getProject(event);
+    this.projectsFacade.getProjectAndSelect(event);
   }
 
   editProject(e) {

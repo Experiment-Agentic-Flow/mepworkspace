@@ -87,10 +87,9 @@ describe('MenuProjectsConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(3);
+    expect(emissions[0].menuTop.length).toEqual(2);
     expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
     expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
-    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
   });
 
   it(`should get the Home menu with only Jobs when LiveCount is in browser mode and feature flags for Projects and Document Manager are not set`, () => {
