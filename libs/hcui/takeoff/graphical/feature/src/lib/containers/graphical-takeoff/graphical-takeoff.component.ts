@@ -16,7 +16,7 @@ import {
   takeUntil,
   withLatestFrom,
 } from 'rxjs/operators';
-import { StateService } from '@hcworkspace/takeoff/graphical/model';
+import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
