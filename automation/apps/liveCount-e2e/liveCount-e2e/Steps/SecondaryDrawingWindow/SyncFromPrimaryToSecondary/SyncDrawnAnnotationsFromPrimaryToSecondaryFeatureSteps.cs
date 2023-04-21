@@ -46,13 +46,6 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow.SyncFromPrimaryToSecondary
     [Then(@"the estimator validates the context menu is shown on detached window for synced annotation")]
     public void ThenTheEstimatorValidatesTheContextMenuIsShownOnDetachedWindowForSyncedAnnotation()
     {
-      int[] xyCoords = {
-        //start xy
-        xy85CanvasCoordinates.xCoord,
-        //end xy
-        xy85CanvasCoordinates.yCoord,
-     
-      };
       Thread.Sleep(3000);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordRightClick(100, 100);
