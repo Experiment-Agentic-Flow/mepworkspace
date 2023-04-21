@@ -16,6 +16,13 @@ export const initializeFilters = createAction(
 );
 
 /**
+ * Reset filters
+ */
+export const resetFilters = createAction(
+  '[Filters] Reset filters',  props<{ editComponent: any; commonProperties: any; disciplines: FilterItem[] }>,
+);
+
+/**
  * Load Filters action
  */
 export const loadDisciplinesSuccess = createAction(
@@ -54,6 +61,13 @@ export const changeFiltersDisabledStatus = createAction(
   props<{ newValue: boolean }>()
 );
 
+
+/** Change ProductLine Action */
+export const resetTreeView= createAction(
+  '[TreeView] ResetTreeView'
+);
+
+
 /** Change ProductLine Action */
 export const changeProductLine = createAction(
   '[TreeView] ChangeProductLine',
@@ -74,6 +88,11 @@ export const showTreeViewLoadingScreen = createAction(
     manufacturers: Array<Manufacturer>;
     noContent: boolean;
   }>()
+);
+
+/** Show Selectable Properties Loading Screen Action */
+export const resetSelectableProperties = createAction(
+  '[SelectableProperties] Reset Selected Properties'
 );
 
 /** Show Selectable Properties Loading Screen Action */
@@ -108,6 +127,10 @@ export const loadToBeEditedComponentSuccess = createAction(
   props<{ editComponent: any }>()
 );
 
+export const resetEditState = createAction(
+  '[EditComponent] Reset Edit State'
+);
+
 export const loadToBeEditedComponentFail = createAction(
   '[EditComponent] Load Edit Component Fail',
   props<{ errorObject: any; errorType: string }>()
@@ -126,6 +149,10 @@ export const loadCommonProperties = createAction(
 export const changeSelectedItemManufacturer = createAction(
   '[Selected Item] Change manufacturer',
   props<{ manufacturer: string }>()
+);
+
+export const resetSelectedItem = createAction(
+  '[Selected Item] Reset Selected Item'
 );
 
 export const changeSelectedItemProductLine = createAction(

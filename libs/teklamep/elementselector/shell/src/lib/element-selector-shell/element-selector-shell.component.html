@@ -3,6 +3,10 @@
     id="shell-filters-list"
     class="filter-list"
   ></hcworkspace-element-selector-filters>
+     <button (click)="clickEdit()">Edit</button>  
+ <button (click)="clickBC()">Batch changer</button>
+   <button (click)="clickRec()">Click rectangular ducts</button>
+  <!-- <button (click)="clickFitting()">Fitting</button> -->
   <div
     id="shell-selectable-properties"
     [ngClass]="{
@@ -44,7 +48,7 @@
   >
   </hcworkspace-ok-cancel-buttons>
   <mep-insights-reconsider id="user-consent" [consent]="consent"></mep-insights-reconsider>
-  <button (click)="clickEdit()">Edit</button> 
+  <!-- <button (click)="clickEdit()">Edit</button>  -->
   <!-- <button (click)="clickBC()">Batch changer</button>
   <button (click)="clickRec()">Click rectangular ducts</button> -->
   <!-- <button (click)="clickFitting()">Fitting</button> -->

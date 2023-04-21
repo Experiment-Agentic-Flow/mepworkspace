@@ -101,24 +101,25 @@ export class ElementSelectorEffects {
   loadCategories$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadShapesSuccess),
-      withLatestFrom(this.store$.select((store) => store.filters)),
-      switchMap(([action, store]) =>
+      withLatestFrom(this.store$.select((store) => store.filters), 
+      this.store$.select((storeEdit) => storeEdit.editComponent)),
+      switchMap(([_, store, storeEdit]) =>
         this.filtersService.loadCategories(store.discipline, store.shape).pipe(
           map((categoriesQueryResult) => {
             let newFittingValue = categoriesQueryResult.defaultFitting;
 
-            if (action.editComponent) {
-              newFittingValue = action.editComponent.product.type.toLocaleLowerCase().includes(saddleFittingName)
+            if (storeEdit.editComponent) {
+              newFittingValue = storeEdit.editComponent.product.type.toLocaleLowerCase().includes(saddleFittingName)
                 ? saddleFittingName 
-                : action.editComponent.product.class.toLocaleLowerCase();
+                : storeEdit.editComponent.product.class.toLocaleLowerCase();
             } else if (
-              action.commonProperties &&
-              action.commonProperties.productType &&
-              action.commonProperties.productType.toLocaleLowerCase().includes(saddleFittingName)
+              storeEdit.commonProperties &&
+              storeEdit.commonProperties.productType &&
+              storeEdit.commonProperties.productType.toLocaleLowerCase().includes(saddleFittingName)
             ) {
               newFittingValue = saddleFittingName;
-            } else if (action.commonProperties && action.commonProperties.productClass) {
-              newFittingValue = action.commonProperties.productClass.toLocaleLowerCase();
+            } else if (storeEdit.commonProperties && storeEdit.commonProperties.productClass) {
+              newFittingValue = storeEdit.commonProperties.productClass.toLocaleLowerCase();
             }
             return actions.loadFittingsSuccess({
               fittingsMap: categoriesQueryResult.categoriesMap,

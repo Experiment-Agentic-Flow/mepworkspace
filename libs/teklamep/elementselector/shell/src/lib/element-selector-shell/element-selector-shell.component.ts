@@ -53,6 +53,7 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>,
     private readonly storeSelectedItem: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
+    private readonly storeTreeView: Store<fromESState.TreeViewState>,
     private readonly aptrinsicService: AptrinsicService,
     private readonly gainsightHelper: GainsightHelper,
     private readonly cacheService: CacheService,
@@ -86,6 +87,14 @@ export class ElementSelectorShellComponent implements OnInit {
 
 
   initializeWhenIsUnhide(){
+
+    this.storeEditComponent.dispatch(fromESShellAction.resetEditState());
+    this.storeSelectedItem.dispatch(fromESShellAction.resetSelectedItem());
+    this.storeFilters.dispatch(fromESShellAction.resetFilters());
+    this.storeTreeView.dispatch(fromESShellAction.resetTreeView());
+    this.storeSelProps.dispatch(fromESShellAction.resetSelectableProperties());
+
+
     this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
 
     if (UserConfig.ClearCache) {
@@ -97,15 +106,12 @@ export class ElementSelectorShellComponent implements OnInit {
 
 clickRec() {
   //These inputs are for fitting ES
-
-   (UserConfig as any).openMode = 'forflowpaths';
+  UserConfig.ResetUserConfigParameters();
    (UserConfig as any).discipline = 'Sheet metal';
    (UserConfig as any).shape = 'Rectangular';
    (UserConfig as any).isShapeGiven = true;
    (UserConfig as any).isDisciplineGiven = true;  
-   (UserConfig as any).editTrimbleId = undefined;
-   (UserConfig as any).isEditMode = false;
-   (UserConfig as any).commonProperties = undefined;
+ 
 
 this.initializeWhenIsUnhide();
 }
@@ -128,35 +134,24 @@ this.initializeWhenIsUnhide();
 
   clickEdit(){
     //These inputs are for edit mode 
-    (UserConfig as any).openMode = 'forflowpaths';
-    
-    (UserConfig as any).discipline = 'Piping';
-    
-    (UserConfig as any).isDisciplineGiven = true;
-    (UserConfig as any).shape = "Round";
-    (UserConfig as any).isShapeGiven = true;
+     UserConfig.ResetUserConfigParameters();
     (UserConfig as any).editTrimbleId = 'bb78e6f7-ef9b-4fd4-94c3-90f16b280a22';
     (UserConfig as any).isEditMode = true;
-    
-   (UserConfig as any).commonProperties = undefined;
     this.initializeWhenIsUnhide();
   }
 
   clickBC(){
     // These inputs are for  common properties
-    
+    UserConfig.ResetUserConfigParameters();
     const testRecord: Record<string, string> = {
-      shape:"Round",
+      shape:"Round",  
+      productType: 'pipe',
+      productClass: 'pipe',
       manufacturerName: 'Trimble Generic',
-      productLine: 'Steel',
+      productLine: 'Copper',
     };
-    (UserConfig as any).openMode = 'forflowpaths';
     (UserConfig as any).commonProperties = testRecord;
-    (UserConfig as any).discipline = 'Piping';
-    (UserConfig as any).isDisciplineGiven = true;
-    
-   (UserConfig as any).editTrimbleId = undefined;
-   (UserConfig as any).isEditMode = false;
+
     this.initializeWhenIsUnhide();
   }
   /**
@@ -166,7 +161,7 @@ this.initializeWhenIsUnhide();
     if (UserConfig.TrimbleIdForEdit) {
       this.storeEditComponent.dispatch(
         fromESShellAction.loadToBeEditedComponent({
-          id: UserConfig.TrimbleIdForEdit,
+          id: UserConfig.TrimbleIdForEdit
         })
       );
     } else if (UserConfig.CommonProperties && Object.keys(UserConfig.CommonProperties).length) {
