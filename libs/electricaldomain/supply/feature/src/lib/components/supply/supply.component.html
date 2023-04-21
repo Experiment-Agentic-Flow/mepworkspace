@@ -14,7 +14,6 @@
       </section>
       <section id="connection-section">
         <h3>Connection</h3>
-
         <mep-supply-phase 
         [phase]="supply.phase" (changePhase)="supply.phase=$event"
         [phaseOptions]="phaseOptions"
@@ -22,9 +21,10 @@
         </mep-supply-phase>
         <!-- Test value for phase -->
         <!-- <label>Phase: {{this.supply.phase}}</label> -->
-        
+        <br>
         <div class="block" *ngIf="frequencyOptions !== undefined">
             <label>Frequency</label>
+            &nbsp;
               <select id='frequency' name='Frequency' [(ngModel)]="supply.frequency">
                   <option *ngFor="let item of frequencyOptions.availableOptions" [ngValue]="item.value" [selected]="item.value == supply.frequency">
                     {{item.displayValue}}
