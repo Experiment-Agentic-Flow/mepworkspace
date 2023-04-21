@@ -1,0 +1,13 @@
+<div *ngIf="phaseOptions !== undefined">
+    <br>
+    <label>Phase</label>
+    &nbsp;
+    <select id='phase' name='Phase' [(ngModel)]="phase" (change)="onUpdatePhase()"
+    [ngStyle]="{'background-color': isValidPhase ? 'white' : 'pink'}">
+      <option *ngFor="let item of phaseOptions.availableOptions" [ngValue]="item.value" [selected]="item.value == phase">
+        {{item.displayValue}}
+      </option>    
+    </select>
+    <!-- Validation for Phase -->
+    <div *ngIf="!isValidPhase" class="validationError">{{phaseValidationError()}}</div>
+</div>

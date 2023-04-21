@@ -1,0 +1,57 @@
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+
+@Component({
+  selector: 'mep-supply-phase',
+  templateUrl: './supply-phase.component.html',
+  styleUrls: ['./supply-phase.component.scss', '../supply/supply.component.scss'],
+})
+export class SupplyPhaseComponent implements OnInit {
+  constructor() {
+    this.isValidPhase = true;
+  }
+
+  @Input() phase: number | undefined;
+  @Output() changePhase = new EventEmitter();
+
+  @Input() phaseOptions: SelectionOptions<number> | undefined;
+
+  @Output() isValid = new EventEmitter();
+
+  isValidPhase : boolean;
+
+  ngOnInit(): void {
+    this.isValidPhase = this.isPhasePresentInPhaseOptions();
+
+    // Update the isValid output
+    this.isValid.emit(this.isValidPhase);
+  }
+
+  isPhasePresentInPhaseOptions(): boolean {
+    return this.phaseOptions?.availableOptions.some(phaseOption => phaseOption.value === this.phase)!;
+  }
+
+  onUpdatePhase(): void {
+    // Update the phase output
+    this.changePhase.emit(this.phase)
+
+    this.isValidPhase = this.isPhasePresentInPhaseOptions();
+
+    // Update the isValid output
+    this.isValid.emit(this.isValidPhase);
+  }
+
+  phaseValidationError(): string {
+    var phaseValidationError = "The " + this.phase + " phase is not present in the list of available phases (";
+
+    this.phaseOptions?.availableOptions.forEach((phaseOption) => {
+      phaseValidationError += phaseOption.value + ", "
+    });
+
+    // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available phase Option)
+    phaseValidationError = phaseValidationError.slice(0,-2);
+    phaseValidationError += ")."
+
+    return phaseValidationError;
+  }
+}

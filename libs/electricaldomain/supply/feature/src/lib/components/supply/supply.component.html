@@ -13,15 +13,16 @@
         </div>
       </section>
       <section id="connection-section">
-            <h3>Connection</h3>
-        <div class="block" *ngIf="phaseOptions !== undefined">
-            <label>Phase</label>
-              <select id='phase' name='Phase' [(ngModel)]="supply.phase">
-                  <option *ngFor="let item of phaseOptions.availableOptions" [ngValue]="item.value" [selected]="item.value == supply.phase">
-                    {{item.displayValue}}
-                  </option>    
-              </select>
-        </div>
+        <h3>Connection</h3>
+
+        <mep-supply-phase 
+        [phase]="supply.phase" (changePhase)="supply.phase=$event"
+        [phaseOptions]="phaseOptions"
+        (isValid)="isValidPhase=$event">
+        </mep-supply-phase>
+        <!-- Test value for phase -->
+        <!-- <label>Phase: {{this.supply.phase}}</label> -->
+        
         <div class="block" *ngIf="frequencyOptions !== undefined">
             <label>Frequency</label>
               <select id='frequency' name='Frequency' [(ngModel)]="supply.frequency">
@@ -39,8 +40,8 @@
       [optionsNominalSinglePhaseVoltage]="nominalSinglePhaseVoltageOptions"
       (isValidVoltage)="isValidVoltage=$event">
       </mep-supply-voltage>
-      <!--Test values for 3pVoltage and 1pVoltage-->
-      <!--<label>3p voltage: {{this.supply.nominalThreePhaseVoltage}}</label>&nbsp;&nbsp;&nbsp;&nbsp;<label>1p voltage: {{this.supply.nominalSinglePhaseVoltage}}</label>-->
+      <!-- Test values for 3pVoltage and 1pVoltage -->
+      <!-- <label>3p voltage: {{this.supply.nominalThreePhaseVoltage}}</label>&nbsp;&nbsp;&nbsp;&nbsp;<label>1p voltage: {{this.supply.nominalSinglePhaseVoltage}}</label> -->
 
 <section>
 <h3>Fault Conditions</h3>
@@ -58,7 +59,7 @@
 </div>
 </section>
 
-<button type="button" (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!IsFormValid()">Save</button>
+<button type="button" (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!isFormValid()">Save</button>
 
 </form>
 </ng-container>
