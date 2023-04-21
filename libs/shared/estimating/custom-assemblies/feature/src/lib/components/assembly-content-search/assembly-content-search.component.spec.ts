@@ -36,7 +36,7 @@ describe('AssemblyContentSearchComponent', () => {
         MockComponent(ContentSearchComponent),
         MockComponent(AssemblyDetailsGridComponent),
       ],
-      imports: [DxToolbarModule, AngularSvgIconModule, HttpClientTestingModule, TranslocoTestingModule],
+      imports: [DxToolbarModule, AngularSvgIconModule.forRoot(), HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         {
           provide: StateService,
