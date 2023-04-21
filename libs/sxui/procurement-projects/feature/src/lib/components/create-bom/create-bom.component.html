@@ -149,6 +149,7 @@
           id="createButton"
           class="theme-button-primary"
           [disabled]="createBomForm.invalid"
+          (click)="submit()"
         >
         {{ t("procurementProjects.createBomDialog.createBom")}}
         </button>

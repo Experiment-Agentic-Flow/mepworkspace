@@ -26,6 +26,10 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.deleteProjectDistributor(relationshipId));
   }
 
+  createBom(bom: BomModel) {
+    this.store.dispatch(SxuiProjectsActions.createBom( bom ));
+  }
+
   loadBom(bomId: string) {
     this.store.dispatch(SxuiProjectsActions.loadBom({ bomId }));
   }
