@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
@@ -8,13 +8,13 @@ import {
   RegionRecord,
 } from '@hcworkspace/shared/application-settings/model';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { Observable, Subject } from 'rxjs';
-import { filter, take } from 'rxjs/operators';
+import { filter, map, take } from 'rxjs/operators';
 
 import { StateService } from '../application-services/state.service';
-import { scopeName } from '../transloco.scope';
+import { featureScopeName } from '../transloco.scope';
 
 @Component({
   selector: 'mep-region-selection',
@@ -42,25 +42,21 @@ export class RegionSelectionComponent implements OnInit {
   isApplicationSettingsPending$: Observable<boolean> = this.appSettingsFacade.isApplicationSettingsPending$;
   productSKU: string;
   allowedRegions: string[] = null;
-  regions: { region: string; localisedRegion: string }[];
+  regions: { region: string; localisedRegion: string }[] = [];
   unsubscribe$ = new Subject();
   private isHvacEnabled: boolean;
+  private translationScope: ProviderScope | undefined;
 
   constructor(
     private appSettingsStateService: StateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
     private translocoService: TranslocoService,
-    private location: Location
+    private location: Location,
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
-
-    this.translocoService.events$
-      .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
-        take(1)
-      )
-      .subscribe((_) => this.initRegionsAndIndustries());
+    this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
   ngOnInit() {
@@ -72,6 +68,7 @@ export class RegionSelectionComponent implements OnInit {
 
     this.appSettingsStateService.hvacIndustryEnabled$.pipe(take(1)).subscribe((isHvacEnabled) => {
       this.isHvacEnabled = isHvacEnabled;
+      this.initIndustries();
     });
 
     this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
@@ -95,40 +92,31 @@ export class RegionSelectionComponent implements OnInit {
       industry.checked = this.applicationSettingsModel.selectedIndustries.includes(industry.industry);
     });
 
-    const isTranslationsLoaded = this.verifyTranslationsLoaded();
-    if (this.regions === undefined && isTranslationsLoaded) {
-      this.initRegionsAndIndustries();
-    }
+    this.initRegions();
   }
 
-  verifyTranslationsLoaded(): boolean {
-    const translations = this.translocoService.getTranslation();
+  initRegions() {
+    const regionKeys = ['UK', 'US', 'CA', 'CH'];
 
-    let translationFound = false;
-
-    for (const item of translations.values()) {
-      if (item['region.UK'] != null) {
-        translationFound = true;
-      }
-    }
-    return translationFound;
+    regionKeys.map((region) => {
+      return this.translocoService.selectTranslate(`${region}`, {}, this.translationScope).pipe(
+        map((localizedTranslation) => ({ region: region, localisedRegion: localizedTranslation } as { region: string; localisedRegion: string })),
+        take(1),
+      ).subscribe((translationMap) => {
+        this.regions.push(translationMap);
+      })
+    })
   }
 
-  initRegionsAndIndustries() {
-    const regionsRecord: RegionRecord = {
-      UK: this.translocoService.translate(`${scopeName}.UK`),
-      US: this.translocoService.translate(`${scopeName}.US`),
-      CA: this.translocoService.translate(`${scopeName}.CA`),
-      CH: this.translocoService.translate(`${scopeName}.CH`),
-    };
-
-    this.regions = Object.entries(regionsRecord).map(([regionKey, regionValue]) => {
-      return { region: regionKey, localisedRegion: regionValue };
-    });
+  initIndustries() {
     for (const industry in DiscriminatorIndustry) {
       if (industry !== DiscriminatorIndustry.HVAC || this.isHvacEnabled) {
-        const localised = this.translocoService.translate(`${scopeName}.${industry.toLowerCase()}`);
-        this.industries.push(<any>{ industry: industry, localisedIndustry: localised, checked: false });
+        this.translocoService.selectTranslate(`${industry.toLowerCase()}`, {}, this.translationScope).pipe(
+          map((localizedTranslation) => ({ industry: industry, localisedIndustry: localizedTranslation, checked: false })),
+          take(1),
+        ).subscribe((translationMap) => {
+          this.industries.push(translationMap);
+        }); 
       }
     }
   }
