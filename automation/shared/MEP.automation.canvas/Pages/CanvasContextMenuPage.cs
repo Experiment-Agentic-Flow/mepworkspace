@@ -44,6 +44,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickPasteContextMenu() => ActionsHelper.Click(_byPasteContextMenu);
     public void ClickSplitContextMenu() => ActionsHelper.Click(_bySplitContextMenu);
     public void ClickUndoContextMenu() => ActionsHelper.Click(_byUndoContextMenu);
+    public bool IsContextMenuVisible() => ActionsHelper.IsElementVisible(_byCanvasContextMenu);
     public void WaitForVisibilityOfCanvasContextMenu() => WaitHelper.WaitUntilElementIsVisible(_byCanvasContextMenu);
 
     #endregion

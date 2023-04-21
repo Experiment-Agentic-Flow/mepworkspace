@@ -44,5 +44,52 @@
     "totalLabor": "5.840",
     "totalPrice": "1,579.76",
     "wbsTag": ""
+  },
+  //Custom Length and count only assembly
+  {
+    "itemDescription": "2 x 3\" EB Duct Bank",
+    "catalogueNumber": "",
+    "discountMultiplier": "1.000",
+    "drawing": "No drawing",
+    "labor": "0.584",
+    "measure": "",
+    "netPrice": "157.98",
+    "origin": "Manual",
+    "price": "157.98",
+    "priceUnit": "1",
+    "laborUnit": "1",
+    "quantity": "10.00",
+    "length": "10.00",
+    "count": "10.00",
+    "SearchString": "2 x 3\" EB Duct Bank",
+    "sizes": "",
+    "source": "Custom Assembly",
+    "totalLabor": "5.840",
+    "totalPrice": "1,579.76",
+    "wbsTag": ""
+  },
+  //Custom LnC Assembly
+  {
+    "itemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
+    "catalogueNumber": "",
+    "discountMultiplier": "1.000",
+    "drawing": "No drawing",
+    "labor": "0.955",
+    "measure": "",
+    "netPrice": "48.73",
+    "origin": "Manual",
+    "price": "48.73",
+    "priceUnit": "1",
+    "laborUnit": "1",
+    "quantity": "10.00",
+    "length": "10.00",
+    "count": "10.00",
+    "SearchString": "3/4\" PVC in Trench 6 #12 THHN Copper",
+    "sizes": "",
+    "source": "Custom Assembly",
+    "totalLabor": "9.547",
+    "totalPrice": "487.27",
+    "wbsTag": ""
   }
+
 ]

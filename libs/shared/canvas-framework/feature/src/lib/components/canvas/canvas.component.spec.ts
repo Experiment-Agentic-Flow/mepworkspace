@@ -493,8 +493,8 @@ describe('CanvasComponent', () => {
 
           component.ngOnInit();
           fixture.detectChanges();
-          expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
-          expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+          expect(component.canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
+          expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
         });
 
         it('should enable takeoff linked annotations if is in link to estimating step', () => {
@@ -505,8 +505,8 @@ describe('CanvasComponent', () => {
 
           component.ngOnInit();
           fixture.detectChanges();
-          expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalled();
-          expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+          expect(component.canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
+          expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
         });
 
         it('should enable takeoff linked annotations if is in link to estimating step', () => {
@@ -517,8 +517,8 @@ describe('CanvasComponent', () => {
 
           component.ngOnInit();
           fixture.detectChanges();
-          expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalled();
-          expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+          expect(component.canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
+          expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
         });
 
         [{ takeoffId: 'id1', isLinkToEstimatingStep: false }, null].forEach((nextTakeOff) =>
@@ -531,8 +531,8 @@ describe('CanvasComponent', () => {
 
             component.ngOnInit();
             fixture.detectChanges();
-            expect(component.canvasManager.enableAllTakeoff).toHaveBeenCalled();
-            expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
+            expect(component.canvasManager.resetTakeoffSelectionBehavior).toHaveBeenCalled();
+            expect(component.canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
           })
         );
       });
@@ -550,11 +550,11 @@ describe('CanvasComponent', () => {
             fixture.detectChanges();
 
             if (value) {
-              expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalled();
-              expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+              expect(component.canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
+              expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
             } else {
-              expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
-              expect(component.canvasManager.enableAllTakeoff).toHaveBeenCalled();
+              expect(component.canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
+              expect(component.canvasManager.resetTakeoffSelectionBehavior).toHaveBeenCalled();
             }
           });
         });

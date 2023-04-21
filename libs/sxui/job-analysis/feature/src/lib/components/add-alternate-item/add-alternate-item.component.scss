@@ -1,0 +1,14 @@
+@import 'trimbleThemes/theme.scss';
+::ng-deep .add-alternate-item-wrapper {
+  .add-alternate-item-breadcrumb {
+    height: 49px;
+    padding: 12px 24px;
+    font-size: 16px;
+    background-color: $col-white;
+
+    .breadcrumb .breadcrumb-inactive {
+      color: #0063a3;
+      cursor: pointer;
+    }
+  }
+}

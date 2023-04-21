@@ -3,6 +3,7 @@ import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { DxTreeViewComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { MEPTreeItem } from './models/tree-item';
+import { ExpandEvent } from './models/expand-event.enum';
 
 @Component({
   selector: 'mep-tree',
@@ -23,15 +24,22 @@ export class MepTreeComponent{
   @Input() displayExpr: string | Function;
   @Input() parentIdExpr: string | Function;
   @Input() hasItemsExpr: string | Function;
+  @Input() itemsExpr: string | Function;
   @Input() width: Number; // number in pixels
   @Input() rootValue: any;
   @Input() selectByClick = true;
+  @Input() createChildren: Function;
+  @Input() expandEvent: ExpandEvent;
+  @Input() expandedExpr: string | Function;
+  @Input() selectNodesRecursive: Boolean;
+  @Input() animationEnabled: Boolean;
 
   // custom
   @Input() idPrefix: string;
   @Input() itemTemplates: MEPTreeItem[];
 
   @Output() selectionChangedEvent = new EventEmitter<any>();
+  @Output() itemSelectionChangedEvent = new EventEmitter<any>();
   @Output() itemCollapsedEvent = new EventEmitter<any>();
   @Output() itemExpandedEvent = new EventEmitter<any>();
   @Output() contentReadyEvent = new EventEmitter<any>();
@@ -41,6 +49,10 @@ export class MepTreeComponent{
 
   onSelectionChanged(e) {
     this.selectionChangedEvent.emit(e);
+  }
+
+  onItemSelectionChanged(e) {
+    this.itemSelectionChangedEvent.emit(e);
   }
 
   onItemCollapsed(e) {
@@ -57,6 +69,10 @@ export class MepTreeComponent{
 
   onItemClick(e) {
     this.itemClickEvent.emit(e);
+  }
+
+  get expandEventEnum() {
+    return ExpandEvent;
   }
 
 }

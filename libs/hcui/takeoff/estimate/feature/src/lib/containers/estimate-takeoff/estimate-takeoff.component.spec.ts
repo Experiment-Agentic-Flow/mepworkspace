@@ -25,6 +25,7 @@ describe('EstimateTakeoffComponent', () => {
       isAssembliesTakeoffEnabled$: of(false),
       featureDevRefactorTakeoff$: of(false),
       featureDevRefactorAssemblyTakeoff$: of(false),
+      featureDevRefactorCustomTakeoff$: of(false)
     });
 
     TestBed.configureTestingModule({
@@ -51,12 +52,25 @@ describe('EstimateTakeoffComponent', () => {
   });
 
   describe('Custom item side panel', () => {
-    it('should navigate to /estimate-takeoff/custom-item on onTakeOffToolbarCustomItem call', () => {
+    it('should navigate to /estimate-takeoff/custom-item on onTakeOffToolbarCustomItem call with featureDevRefactorCustomTakeoff false', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevRefactorCustomTakeoff$ = of(false);
       component.onTakeoffToolbarCustomItem();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/custom-item');
+    });
+
+    it('should navigate to /estimate-takeoff/custom-items/takeoff on onTakeoffToolbarSearch call with featureDevRefactorCustomTakeoff on', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
+      
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDevRefactorCustomTakeoff$ = of(true);
+      component.onTakeoffToolbarCustomItem();
+
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/custom-items/takeoff');
     });
 
     it('should navigate to /estimate-takeoff/search on onTakeoffToolbarSearch call with featureDevRefactorTakeoff off', () => {

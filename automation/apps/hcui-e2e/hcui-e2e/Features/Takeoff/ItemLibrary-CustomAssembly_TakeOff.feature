@@ -32,3 +32,36 @@ Examples:
 Examples:
   | regionIndustry |
   | USElec         |
+
+  Scenario: Convert a Length only assembly to Custom LnC assembly by adding a Count based Item Library item into it
+Given the estimator for <regionIndustry> has logged in
+  When the estimator creates an item in an item list
+  And the estimator take off a length based Assembly
+  And the estimator choose to add and commit a length based item into the Custom LnC assembly
+  Then the Custom LnC assembly that includes a count based item is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+  Scenario: Convert a LnC assembly to Custom LnC assembly by adding a Count based Item Library item into it
+Given the estimator for <regionIndustry> has logged in
+  When the estimator creates an item in an item list
+  And the estimator take off a LnC Assembly
+  And the estimator choose to add and commit a count based item into the Custom LnC assembly
+  Then the audit trail is displayed with the Custom LnC assembly
+
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+Scenario: Convert a LnC assembly to Custom LnC assembly by adding a length based Item Library item into it
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator creates a Length Based item in an item list
+  And the estimator take off a LnC Assembly
+  And the estimator choose to add and commit a length based item into the Custom assembly
+  Then the LnC assembly that converts to Custom LnC assembly is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |

@@ -1,6 +1,7 @@
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import cloneDeep from 'lodash/cloneDeep';
 import * as SharedTakeoffAction from './shared-takeoff.actions';
+import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 import { clearFeatureState, initialState, sharedTakeoffReducer, SharedTakeoffState } from './shared-takeoff.reducer';
 import * as TakeoffLaborAction from './takeoff-labor/takeoff-labor.actions';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
@@ -65,7 +66,7 @@ describe('SharedTakeoffReducer', () => {
       state.isTakeoffMeasureTypeReadOnly = true;
       state.activeTakeoff = <any>{ id: '1234' };
 
-      const result = sharedTakeoffReducer(state, SharedTakeoffAction.takeoffPanelClosed());
+      const result = sharedTakeoffReducer(state, TakeoffPanelAction.takeoffPanelClosed());
 
       expect(result.isTakeoffPanelOpen).toEqual(false);
       expect(result.isTakeoffMeasureTypeReadOnly).toEqual(false);
@@ -79,7 +80,7 @@ describe('SharedTakeoffReducer', () => {
       state.isTakeoffMeasureTypeReadOnly = true;
       state.activeTakeoff = <any>{ id: '1234' };
 
-      const result = sharedTakeoffReducer(state, SharedTakeoffAction.takeoffPanelCancelled());
+      const result = sharedTakeoffReducer(state, TakeoffPanelAction.takeoffPanelCancelled());
 
       expect(result.isTakeoffPanelOpen).toEqual(false);
       expect(result.isTakeoffMeasureTypeReadOnly).toEqual(false);
@@ -342,20 +343,39 @@ describe('SharedTakeoffReducer', () => {
     });
   });
 
-  describe('takeoffFinished', () => {
-    it('should leave state unchanged', () => {
-      const result = sharedTakeoffReducer(state, SharedTakeoffAction.takeoffFinished);
+  describe('takeoffPanelCommitted', () => {
+    it('should busy the panel', () => {
+      state.isTakeoffPanelBusy = false;
+      const result = sharedTakeoffReducer(state, TakeoffPanelAction.takeoffPanelCommitted);
 
-      expect(result).toEqual(state);
+      expect(result.isTakeoffPanelBusy).toBeTrue();
+    });
+  });
+
+  describe('takeoffCommitSuccess', () => {
+    it('should reset state to initial', () => {
+      state.isTakeoffPanelOpen = true;
+      const result = sharedTakeoffReducer(state, SharedTakeoffAction.takeoffCommitSuccess);
+
+      expect(result).toEqual(initialState);
+    });
+  });
+
+  describe('takeoffCommitFailure', () => {
+    it('should unbusy the takeoff panel', () => {
+      state.isTakeoffPanelBusy = true;
+      const result = sharedTakeoffReducer(state, SharedTakeoffAction.takeoffCommitFailure);
+
+      expect(result.isTakeoffPanelBusy).toBeFalse();
     });
   });
 
   describe('Metareducer clearFeatureState', () => {
-    [SharedTakeoffAction.takeoffPanelDestroyed, SharedTakeoffAction.takeoffPanelCancelled].forEach((clearAction) => {
+    [TakeoffPanelAction.takeoffPanelDestroyed, TakeoffPanelAction.takeoffPanelCancelled].forEach((clearAction) => {
       it('should clear the state when a clear state action type is received', () => {
         const populatedState = cloneDeep(state) as SharedTakeoffState;
         populatedState.activeTakeoff = { id: 'id' } as any;
-        populatedState.isLoaded = true;
+        populatedState.isTakeoffPanelBusy = true;
 
         const reducer = clearFeatureState(sharedTakeoffReducer);
         const reducedState = reducer(populatedState, clearAction);
@@ -367,7 +387,7 @@ describe('SharedTakeoffReducer', () => {
     it('should NOT clear the state when a regular action is received', () => {
       const populatedState = cloneDeep(state) as SharedTakeoffState;
       populatedState.activeTakeoff = { id: 'id' } as any;
-      populatedState.isLoaded = true;
+      populatedState.isTakeoffPanelBusy = true;
 
       const reducer = clearFeatureState(sharedTakeoffReducer);
       const reducedState = reducer(populatedState, { type: 'action' });

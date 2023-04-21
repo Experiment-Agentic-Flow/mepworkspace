@@ -228,6 +228,13 @@ describe('TakeoffCalculatorComponent', () => {
     component.variablesList[0].textInputLogic.errorCode = 'other';
     expect(component.disabledAddSubtract).toBeTruthy();
     component.onChangeVariableValue(component.variablesList[0]);
+
+    component.takeoffCalculatorEstimateItem = new EstimateItem('eid', '1');
+    component.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
+
+    component.takeoffCalculatorEstimateItem.childItems = [new EstimateItem('eid', '2')];  
+    component.takeoffCalculatorState.assemblyHeaderError = 'error';
+    expect(component.disabledAddSubtract).toBeTruthy();
   });
 
   it('should scroll on focus',() => {

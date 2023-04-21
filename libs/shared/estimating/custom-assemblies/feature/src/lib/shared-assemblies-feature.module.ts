@@ -49,7 +49,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedAssembliesModelModule,
     SharedContentSearchFeatureModule,
     DxToolbarModule,
-    AngularSvgIconModule,
+    AngularSvgIconModule.forRoot(),
     DxTooltipModule,
     SharedUserInterfaceMepDialogModule,
   ],
