@@ -740,16 +740,26 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   get disabledAddSubtract(): boolean {
     let isDisabled = false;
-    let isDisablingError = 
+    let isDisablingError =
       this.variablesList.any(
         (x) =>
           x.textInputLogic.hasError &&
           x.textInputLogic.errorCode !== TakeoffVariable.valueBelowMinWarnCode &&
-          x.textInputLogic.errorCode !== TakeoffVariable.valueAboveMaxWarnCode && 
-          x.textInputLogic.errorCode !== this.linkedValueDifferentErrorCode 
+          x.textInputLogic.errorCode !== TakeoffVariable.valueAboveMaxWarnCode &&
+          x.textInputLogic.errorCode !== this.linkedValueDifferentErrorCode
       );
-    
-    if (isDisablingError || this.takeoffCalculatorState.errorMessage)
+
+    if (this.takeoffCalculatorEstimateItem && this.takeoffCalculatorEstimateItem.isAssemblyHeader) {
+      if (this.takeoffCalculatorState.assemblyHeaderError) {
+        isDisabled = true;
+      }
+    } else {
+      if (this.takeoffCalculatorState.errorMessage) {
+        isDisabled = true;
+      }
+    }
+
+    if (isDisablingError)
       isDisabled = true;
 
     return isDisabled;
@@ -1462,7 +1472,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         tcv.annotationId = passValue.annotationId;
         }
     });
-
+    
     this.quantityResultLogic.setValueDirect(this.convertValue(pass.result.value, pass.result.unit, this.resultUnit));
     this.passRemarkLogic.setValueDirect(pass.remark);
 
@@ -1486,8 +1496,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         tv.annotationId = passValue.annotationId;
         }
     });
-
-    this.quantityResultLogic.setValueDirect(this.convertValue(pass.result.value, pass.result.unit, this.resultUnit));
+    // Need to pass updated value instead of empty value
+    // this.quantityResultLogic.setValueDirect(this.convertValue(pass.result.value, pass.result.unit, this.resultUnit));
     this.passRemarkLogic.setValueDirect(pass.remark);
   }  
 
