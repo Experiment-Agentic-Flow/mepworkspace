@@ -45,4 +45,17 @@ export class AssemblyTakeoffEffects {
       )
     )
   );
+
+  assemblyDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.contentDetailsLoaded),
+      map((action) =>
+        AssemblyTakeoffAction.assemblyDetailsLoaded({
+          details: {
+            assemblyType: action.content.assemblyType,
+          },
+        })
+      )
+    )
+  );
 }

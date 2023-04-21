@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 :host :ng-deep .project-select.ng-dropdown-panel:not(.ignore-overrides) {
   //due to a bug with the 'appendTo' functionality of the ng-select that ignores existing overrides
@@ -59,6 +59,8 @@
   font-weight: $font-weight-regular;
   height: 40px;
   color: $col_trimble_gray;
+  display: flex;
+  align-items: center;
 
   &:hover {
     font-weight: $font-weight-semi-bold;

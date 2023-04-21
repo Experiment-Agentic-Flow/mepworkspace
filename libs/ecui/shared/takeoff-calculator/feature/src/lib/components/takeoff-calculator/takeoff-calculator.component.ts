@@ -49,7 +49,7 @@ export enum TakeoffCalculatorStatus {
 export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, OnInit {
   readonly linkedValueDifferentErrorCode = "linkedValueDifferent";
   showInputConsoleMessages = true;
-  variablesList: TakeoffVariable[];
+  variablesList: TakeoffVariable[] = [];
   hideVariables = false;
   quantityResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
   passRemarkLogic = new TextInputLogic();
@@ -396,6 +396,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     public stateService: StateService,
     public readonly unitRepository: UnitRepository,
   ) {
+    this.currentStatus = TakeoffCalculatorStatus.Loading;
+
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
     this.unitRepository.getUnits().subscribe(results => {
@@ -676,6 +678,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   ngOnInit() {
     this.showTakeoff2DButton = this.enableTakeoff2D;
     this.updateShowLinkButtons();
+    
+    if (this.currentStatus === TakeoffCalculatorStatus.Loading)
+      this.currentStatus = TakeoffCalculatorStatus.None;
 
   /* moved this to EcuiTakeoffCalculatorComponent
     this.takeoffCalculatorService.changes$.subscribe((change) => {
@@ -729,18 +734,32 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return this.currentStatus !== TakeoffCalculatorStatus.None;
   }
 
+  get isLoading(): boolean {
+    return this.currentStatus === TakeoffCalculatorStatus.Loading || this.takeoffCalculatorState.status === TakeoffCalculatorStatus.Loading;
+  }
+
   get disabledAddSubtract(): boolean {
     let isDisabled = false;
-    let isDisablingError = 
+    let isDisablingError =
       this.variablesList.any(
         (x) =>
           x.textInputLogic.hasError &&
           x.textInputLogic.errorCode !== TakeoffVariable.valueBelowMinWarnCode &&
-          x.textInputLogic.errorCode !== TakeoffVariable.valueAboveMaxWarnCode && 
-          x.textInputLogic.errorCode !== this.linkedValueDifferentErrorCode 
+          x.textInputLogic.errorCode !== TakeoffVariable.valueAboveMaxWarnCode &&
+          x.textInputLogic.errorCode !== this.linkedValueDifferentErrorCode
       );
-    
-    if (isDisablingError || this.takeoffCalculatorState.errorMessage)
+
+    if (this.takeoffCalculatorEstimateItem && this.takeoffCalculatorEstimateItem.isAssemblyHeader) {
+      if (this.takeoffCalculatorState.assemblyHeaderError) {
+        isDisabled = true;
+      }
+    } else {
+      if (this.takeoffCalculatorState.errorMessage) {
+        isDisabled = true;
+      }
+    }
+
+    if (isDisablingError)
       isDisabled = true;
 
     return isDisabled;
@@ -830,7 +849,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     }
     if (this.isTakeoffCalcValueChanged && !otherFieldsHasError) {
       this.quantityResultLogic.setValueDirect(0);
-      this.currentStatus = TakeoffCalculatorStatus.Calculating;
       this.calculateQuantityResult(this.takeoffCalculatorValues);
     }
   }
@@ -1102,7 +1120,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if (!this.takeoffCalculatorEstimateItem) {
       return;
     }
+    
     if (values) {
+      this.currentStatus = TakeoffCalculatorStatus.Calculating;
       this.takeoffCalculatorState.clearErrorMessage();
       this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
       this.getFormulasFromRepository(this.takeoffCalculatorEstimateItem).subscribe(
@@ -1452,7 +1472,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         tcv.annotationId = passValue.annotationId;
         }
     });
-
+    
     this.quantityResultLogic.setValueDirect(this.convertValue(pass.result.value, pass.result.unit, this.resultUnit));
     this.passRemarkLogic.setValueDirect(pass.remark);
 
@@ -1476,8 +1496,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         tv.annotationId = passValue.annotationId;
         }
     });
-
-    this.quantityResultLogic.setValueDirect(this.convertValue(pass.result.value, pass.result.unit, this.resultUnit));
+    // Need to pass updated value instead of empty value
+    // this.quantityResultLogic.setValueDirect(this.convertValue(pass.result.value, pass.result.unit, this.resultUnit));
     this.passRemarkLogic.setValueDirect(pass.remark);
   }  
 
