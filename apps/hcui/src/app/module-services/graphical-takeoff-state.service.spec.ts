@@ -81,6 +81,9 @@ describe('GraphicalTakeoffStateService', () => {
       get featureDeleteTakeoffSaga$() {
         return EMPTY;
       },
+      get featureDevRefactorCustomTakeoff$() {
+        return EMPTY;
+      },
     };
 
     const wbsFacadeStub = <any>{
@@ -607,5 +610,18 @@ describe('GraphicalTakeoffStateService', () => {
     service.disconnectTakeoffHub(estimateId, userId);
 
     expect(takeoffOrchestratorFacade.disconnectTakeoffHub).toHaveBeenCalledWith(estimateId, userId);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevRefactorCustomTakeoff$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDevRefactorCustomTakeoff$').and.returnValue(of(testcase));
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.featureDevRefactorCustomTakeoff$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
   });
 });

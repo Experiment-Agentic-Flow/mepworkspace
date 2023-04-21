@@ -98,6 +98,12 @@
       "continue": "Ja, entfernen",
       "cancel": "Abbrechen"
     },
+    "sendConfirmation": {
+      "title": "Send Order",
+      "message": "Do you want to save changes and send order?",
+      "continue": "Yes",
+      "cancel": "Cancel"
+    },
     "deleteSuccess": "Der Artikel wurde erfolgreich aus der Bestellung entfernt",
     "deleteFailure": "Der Artikel konnte nicht aus der Bestellung entfernt werden",
     "syncConfirmation": {

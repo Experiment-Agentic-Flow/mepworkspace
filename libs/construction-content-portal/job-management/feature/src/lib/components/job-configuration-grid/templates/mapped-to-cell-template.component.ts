@@ -26,7 +26,7 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
             (change)="updateMappedToColumn()"
             >
             <ng-template ng-footer-tmp>
-              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen(cell)">
+              <button id="btnCreateNewProjectOption" class="theme-button-ghost" (click)="onAddNewPropertyDialogOpen(cell)">
                 <i class="ticons ticons-add small-icon"></i>
                 <span>{{t('addNewHeaderMap')}}</span>
               </button>
@@ -56,12 +56,12 @@ export class MappedToCellTemplateComponent {
     // Manually closing ng-select dropdown on button click inside dropdown
     this.closeDropdown = false;
     setTimeout(() => {
-    // Resetting the 'isOpen' dropdown value
+      // Resetting the 'isOpen' dropdown value
       this.closeDropdown = null;
     }, 500);
   }
 
-  public updateMappedToColumn(){
+  public updateMappedToColumn() {
     this.emitMappedToValue.emit();
   }
 }

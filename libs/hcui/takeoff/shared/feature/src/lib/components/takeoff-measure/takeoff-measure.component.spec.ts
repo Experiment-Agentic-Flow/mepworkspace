@@ -25,7 +25,7 @@ describe('TakeoffMeasureComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const mockTakeoffMeasureFacade = MockService(TakeoffMeasureFacade, {
-      activeTakeoff$: of(),
+      takeoffMeasure$: of(),
       countUpdated: (x) => {},
       lengthUpdated: (x) => {},
       isTakeoffMeasureTypeReadOnly$: of(false),
@@ -83,7 +83,7 @@ describe('TakeoffMeasureComponent', () => {
       it('should update the form value when state changes, without emitting a value change event', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffSubject = new Subject<ActiveTakeoff>();
-        mockTakeoffMeasureFacade.activeTakeoff$ = takeoffSubject.asObservable();
+        mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
 
         const fixture = TestBed.createComponent(TakeoffMeasureComponent);
         const component = fixture.componentInstance;
@@ -91,8 +91,8 @@ describe('TakeoffMeasureComponent', () => {
         fixture.detectChanges();
         const setValueSpy = spyOn(component.measureForm.controls.measureType, 'setValue').and.callThrough();
         takeoffSubject.next(<any>{ measureType: ItemMeasureType.Length });
-        
-        expect(setValueSpy).toHaveBeenCalledWith(ItemMeasureType.Length, { emitEvent: false});
+
+        expect(setValueSpy).toHaveBeenCalledWith(ItemMeasureType.Length, { emitEvent: false });
         expect(component.measureForm.controls.measureType.value).toEqual(ItemMeasureType.Length);
       });
 
@@ -164,6 +164,62 @@ describe('TakeoffMeasureComponent', () => {
         });
       });
     });
+
+    describe('Measure Type Hidden', () => {
+      it('should also clear the length value when the count is cleared', () => {
+        const measureFacade = TestBed.inject(TakeoffMeasureFacade);
+        spyOn(measureFacade, 'takeoffLengthCleared');
+        const { fixture, component } = setupFixture();
+        component.isMeasureTypeVisible = false;
+
+        component.onCountCleared();
+        fixture.detectChanges();
+
+        expect(measureFacade.takeoffLengthCleared).toHaveBeenCalled();
+      });
+
+      it('should also clear count value when length is cleared', () => {
+        const measureFacade = TestBed.inject(TakeoffMeasureFacade);
+        spyOn(measureFacade, 'takeoffCountCleared');
+        const { fixture, component } = setupFixture();
+        component.isMeasureTypeVisible = false;
+
+        component.onLengthCleared();
+        fixture.detectChanges();
+
+        expect(measureFacade.takeoffCountCleared).toHaveBeenCalled();
+      });
+
+      it('should pass validation when both the count and length value are valid', () => {
+        const { fixture, component } = setupFixture();
+        component.isMeasureTypeVisible = false;
+        component.measureForm.controls.count.setValue(1);
+        component.measureForm.controls.length.setValue(2);
+        fixture.detectChanges();
+
+        expect(component.measureForm.valid).toBeTrue();
+      });
+
+      it('should fail validation when the count value is not valid', () => {
+        const { fixture, component } = setupFixture();
+        component.isMeasureTypeVisible = false;
+        component.measureForm.controls.count.setValue(-1);
+        component.measureForm.controls.length.setValue(2);
+        fixture.detectChanges();
+
+        expect(component.measureForm.valid).toBeFalse();
+      });
+
+      it('should fail validation when the length value is not valid', () => {
+        const { fixture, component } = setupFixture();
+        component.isMeasureTypeVisible = false;
+        component.measureForm.controls.count.setValue(1);
+        component.measureForm.controls.length.setValue(-2);
+        fixture.detectChanges();
+
+        expect(component.measureForm.valid).toBeFalse();
+      });
+    });
   });
 
   describe('Count Control', () => {
@@ -192,22 +248,35 @@ describe('TakeoffMeasureComponent', () => {
         expect(component.measureForm.controls.count.valid).toBeFalse();
       });
 
-      it('should pass validation when value is zero', () => {
+      it('should fail validation when value does not meet the minimum count value', async () => {
         const { fixture, component } = setupFixture();
+        component.minCountValue = 1;
+        fixture.detectChanges();
 
-        component.measureForm.controls.count.setValue(0);
+        component.measureForm.controls.length.setValue(0);
+        fixture.detectChanges();
+
+        expect(component.measureForm.controls.count.valid).toBeFalse();
+      });
+
+      it('should pass validation when value meets the minimum count value', async () => {
+        const { fixture, component } = setupFixture();
+        component.minCountValue = 1;
+        fixture.detectChanges();
+
+        component.measureForm.controls.count.setValue(2);
         fixture.detectChanges();
 
         expect(component.measureForm.controls.count.valid).toBeTrue();
       });
 
-      it('should pass validation when value is non-zero', () => {
+      it('should NOT cause form validation to fail when control is flagged as disabled and valid length value exists', async () => {
         const { fixture, component } = setupFixture();
-
-        component.measureForm.controls.count.setValue(123);
+        component.ngOnChanges({ isCountDisabled: { currentValue: true } } as any);
+        component.measureForm.controls.length.setValue(1);
         fixture.detectChanges();
 
-        expect(component.measureForm.controls.count.valid).toBeTrue();
+        expect(component.measureForm.valid).toBeTrue();
       });
     });
 
@@ -215,26 +284,44 @@ describe('TakeoffMeasureComponent', () => {
       it('should update the form value when state changes, without emitting a value change event', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffSubject = new Subject<ActiveTakeoff>();
-        mockTakeoffMeasureFacade.activeTakeoff$ = takeoffSubject.asObservable();
+        mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
 
-        const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-        const component = fixture.componentInstance;
-        component.takeoffForm = new FormGroup({});
+        const { fixture, component } = setupFixture();
         fixture.detectChanges();
         const setValueSpy = spyOn(component.measureForm.controls.count, 'setValue').and.callThrough();
 
         takeoffSubject.next({ count: 1 } as any);
 
-        expect(setValueSpy).toHaveBeenCalledWith(1, { emitEvent: false});
+        expect(setValueSpy).toHaveBeenCalledWith(1, { emitEvent: false });
         expect(component.measureForm.controls.count.value).toEqual(1);
       });
 
+      it('should ignore count updates received via the command stream when the current measure type is Length', () => {
+        const measureFacade = TestBed.inject(TakeoffMeasureFacade);
+        measureFacade.takeoffMeasure$ = of({ measureType: ItemMeasureType.Length } as any);
+
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        const setCountValueSpy = spyOn(component.measureForm.controls.count, 'setValue');
+        updateTakeoffCountSubject$.next({ quantity: 1 });
+
+        expect(setCountValueSpy).not.toHaveBeenCalled();
+      });
+
+      it('should ignore count updates received via the command stream when the current count field is flagged disabled', () => {
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+        component.ngOnChanges({ isCountDisabled: { currentValue: true } } as any);
+
+        const setCountValueSpy = spyOn(component.measureForm.controls.count, 'setValue');
+        updateTakeoffCountSubject$.next({ quantity: 1 });
+
+        expect(setCountValueSpy).not.toHaveBeenCalled();
+      });
+
       it('should update the form value when a count update is received via the command stream', () => {
-        const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-        const component = fixture.componentInstance;
-        component.focusQuantityInput = () => {};
-        component.takeoffForm = new FormGroup({});
-        component.measureForm.controls.measureType.setValue(ItemMeasureType.Count, { emitEvent: true });
+        const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
         const setCountValueSpy = spyOn(component.measureForm.controls.count, 'setValue');
@@ -243,12 +330,23 @@ describe('TakeoffMeasureComponent', () => {
         expect(setCountValueSpy).toHaveBeenCalledWith(1);
       });
 
+      it('should clear the form value when a count update is received via the command stream that is below minimum count value', () => {
+        const { fixture, component } = setupFixture();
+        component.minCountValue = 1;
+        fixture.detectChanges();
+        fixture.detectChanges();
+
+        const setCountValueSpy = spyOn(component.measureForm.controls.count, 'setValue');
+        updateTakeoffCountSubject$.next({ quantity: 0 });
+
+        expect(setCountValueSpy).toHaveBeenCalledWith(undefined);
+      });
+
       it('should update the count value in state when the form value is changed', () => {
         const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const countUpdateSpy = spyOn(takeoffMeasureFacade, 'countUpdated');
-        const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-        const component = fixture.componentInstance;
-        component.takeoffForm = new FormGroup({});
+
+        const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
         component.measureForm.controls.count.setValue(3);
@@ -261,9 +359,7 @@ describe('TakeoffMeasureComponent', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const spyTakeoffCountCleared = spyOn(mockTakeoffMeasureFacade, 'takeoffCountCleared');
 
-        const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-        const component = fixture.componentInstance;
-        component.takeoffForm = new FormGroup({});
+        const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
         component.onCountCleared();
@@ -274,9 +370,7 @@ describe('TakeoffMeasureComponent', () => {
 
     describe('Visibility', () => {
       it('should show the Count control when isMeasureTypeVisible is false, regardless of measure type value', () => {
-        const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-        const component = fixture.componentInstance;
-        component.takeoffForm = new FormGroup({});
+        const { fixture, component } = setupFixture();
         component.isMeasureTypeVisible = false;
         component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
         fixture.detectChanges();
@@ -313,6 +407,21 @@ describe('TakeoffMeasureComponent', () => {
             .injector.get(DxNumberBoxComponent);
           expect(countInput.readOnly).toBe(testCase.updatedReadOnlyState);
         });
+      });
+    });
+
+    describe('Placeholder Text', () => {
+      it('should hide the placeholder text when disabled', () => {
+        const { fixture, component } = setupFixture();
+        spyOnProperty(component.measureForm.controls.count, 'disabled').and.returnValue(true);
+        fixture.detectChanges();
+
+        // Assert
+        const countInput = fixture.debugElement
+          .query(By.css(`[data-test-input='count']`))
+          .injector.get(DxNumberBoxComponent);
+
+        expect(countInput.placeholder).toBeFalsy();
       });
     });
   });
@@ -367,22 +476,35 @@ describe('TakeoffMeasureComponent', () => {
         expect(component.measureForm.controls.length.valid).toBeFalse();
       });
 
-      it('should pass validation when value is zero', () => {
+      it('should fail validation when value does not meet the minimum length value', async () => {
         const { fixture, component } = setupFixture();
+        component.minLengthValue = 0.1;
+        fixture.detectChanges();
 
-        component.measureForm.controls.length.setValue(0);
+        component.measureForm.controls.length.setValue(0.05);
+        fixture.detectChanges();
+
+        expect(component.measureForm.controls.length.valid).toBeFalse();
+      });
+
+      it('should pass validation when value meets the minimum length value', async () => {
+        const { fixture, component } = setupFixture();
+        component.minLengthValue = 0.1;
+        fixture.detectChanges();
+
+        component.measureForm.controls.length.setValue(0.1);
         fixture.detectChanges();
 
         expect(component.measureForm.controls.length.valid).toBeTrue();
       });
 
-      it('should pass validation when value is non-zero', () => {
+      it('should NOT fail form validation when control has been flagged as disabled and a valid count value exists', () => {
         const { fixture, component } = setupFixture();
-
-        component.measureForm.controls.length.setValue(123);
+        component.ngOnChanges({ isLengthDisabled: { currentValue: true } } as any);
+        component.measureForm.controls.count.setValue(1);
         fixture.detectChanges();
 
-        expect(component.measureForm.controls.length.valid).toBeTrue();
+        expect(component.measureForm.valid).toBeTrue();
       });
     });
 
@@ -390,26 +512,49 @@ describe('TakeoffMeasureComponent', () => {
       it('should update the form value when state changes, without emitting a value change event', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const takeoffSubject = new Subject<ActiveTakeoff>();
-        mockTakeoffMeasureFacade.activeTakeoff$ = takeoffSubject.asObservable();
+        mockTakeoffMeasureFacade.takeoffMeasure$ = takeoffSubject.asObservable();
 
-        const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-        const component = fixture.componentInstance;
-        component.takeoffForm = new FormGroup({});
+        const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
         const setValueSpy = spyOn(component.measureForm.controls.length, 'setValue').and.callThrough();
 
         takeoffSubject.next({ length: 2 } as any);
 
-        expect(setValueSpy).toHaveBeenCalledWith(2, { emitEvent: false});
+        expect(setValueSpy).toHaveBeenCalledWith(2, { emitEvent: false });
         expect(component.measureForm.controls.length.value).toEqual(2);
       });
 
+      it('should ignore length updates received via the command stream when the current measure type is Count', () => {
+        const measureFacade = TestBed.inject(TakeoffMeasureFacade);
+        measureFacade.takeoffMeasure$ = of({ measureType: ItemMeasureType.Count } as any);
+
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+
+        const setLengthValueSpy = spyOn(component.measureForm.controls.length, 'setValue');
+        updateTakeoffLengthSubject$.next({ quantity: 1 });
+
+        expect(setLengthValueSpy).not.toHaveBeenCalled();
+      });
+
+      it('should ignore length updates received via the command stream when the length field is disabled', async () => {
+        const measureFacade = TestBed.inject(TakeoffMeasureFacade);
+        measureFacade.takeoffMeasure$ = of({ measureType: ItemMeasureType.Length } as any);
+
+        const { fixture, component } = setupFixture();
+        fixture.detectChanges();
+        component.ngOnChanges({ isLengthDisabled: { currentValue: true } } as any);
+
+        const setLengthValueSpy = spyOn(component.measureForm.controls.length, 'setValue');
+        
+        updateTakeoffLengthSubject$.next({ quantity: 1 });
+
+        expect(setLengthValueSpy).not.toHaveBeenCalled();
+      });
+
       it('should update the form value when a length update is received via the command stream', () => {
-        const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-        const component = fixture.componentInstance;
-        component.focusQuantityInput = () => {};
-        component.takeoffForm = new FormGroup({});
+        const { fixture, component } = setupFixture();
         component.measureForm.controls.measureType.setValue(ItemMeasureType.Length, { emitEvent: true });
         fixture.detectChanges();
 
@@ -419,12 +564,23 @@ describe('TakeoffMeasureComponent', () => {
         expect(setLengthValueSpy).toHaveBeenCalledWith(1);
       });
 
+      it('should clear the form value when a length update is received via the command stream that is below minimum length value', () => {
+        const { fixture, component } = setupFixture();
+        component.minLengthValue = 1;
+        component.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
+        fixture.detectChanges();
+
+        const setLengthValueSpy = spyOn(component.measureForm.controls.length, 'setValue');
+        updateTakeoffLengthSubject$.next({ quantity: 0 });
+
+        expect(setLengthValueSpy).toHaveBeenCalledWith(undefined);
+      });
+
       it('should update the length value in state when the form value is changed', () => {
         const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const lengthpdateSpy = spyOn(takeoffMeasureFacade, 'lengthUpdated');
-        const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-        const component = fixture.componentInstance;
-        component.takeoffForm = new FormGroup({});
+
+        const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
         component.measureForm.controls.length.setValue(5);
@@ -437,9 +593,7 @@ describe('TakeoffMeasureComponent', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const spyTakeoffLengthCleared = spyOn(mockTakeoffMeasureFacade, 'takeoffLengthCleared');
 
-        const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-        const component = fixture.componentInstance;
-        component.takeoffForm = new FormGroup({});
+        const { fixture, component } = setupFixture();
         fixture.detectChanges();
 
         component.onLengthCleared();
@@ -450,9 +604,7 @@ describe('TakeoffMeasureComponent', () => {
 
     describe('Visibility', () => {
       it('should show the Length control when isMeasureTypeVisible is false, regardless of measure type value', () => {
-        const fixture = TestBed.createComponent(TakeoffMeasureComponent);
-        const component = fixture.componentInstance;
-        component.takeoffForm = new FormGroup({});
+        const { fixture, component } = setupFixture();
         component.isMeasureTypeVisible = false;
         component.measureForm.controls.measureType.setValue(ItemMeasureType.Count);
         fixture.detectChanges();
@@ -468,7 +620,7 @@ describe('TakeoffMeasureComponent', () => {
         { initialReadOnlyState: false, updatedReadOnlyState: true },
         { initialReadOnlyState: true, updatedReadOnlyState: false },
       ].forEach((testCase) => {
-        it('should make the count control read only when the measure is marked as as readonly from state', () => {
+        it('should be read only when the measure is marked as as readonly i.e. locked for user input from state', () => {
           const isTakeoffMeasureTypeReadOnly = new Subject<boolean>();
           const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
           mockTakeoffMeasureFacade.isTakeoffMeasureTypeReadOnly$ = isTakeoffMeasureTypeReadOnly.asObservable();
@@ -490,6 +642,22 @@ describe('TakeoffMeasureComponent', () => {
             .injector.get(DxNumberBoxComponent);
           expect(countInput.readOnly).toBe(testCase.updatedReadOnlyState);
         });
+      });
+    });
+
+    describe('Placeholder Text', () => {
+      it('should hide the placeholder text when disabled', () => {
+        const { fixture, component } = setupFixture();
+        fixture.componentInstance.measureForm.controls.measureType.setValue(ItemMeasureType.Length);
+        spyOnProperty(component.measureForm.controls.length, 'disabled').and.returnValue(true);
+        fixture.detectChanges();
+
+        // Assert
+        const countInput = fixture.debugElement
+          .query(By.css(`[data-test-input='length']`))
+          .injector.get(DxNumberBoxComponent);
+          
+        expect(countInput.placeholder).toBeFalsy();
       });
     });
   });
