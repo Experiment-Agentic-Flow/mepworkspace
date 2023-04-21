@@ -26,3 +26,5 @@ export const fetchedPhaseOptions= createSelector(getSupplyState, (state: SupplyS
 export const fetchedFrequencyOptions= createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.frequency);
 export const isLoaded = createSelector(getSupplyState, (state: SupplyState) => state.loaded);
 export const fetchedSystemEarthingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.systemEarthing);
+export const fetchedNominalThreePhaseVoltageOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.nominalThreePhaseVoltage);
+export const fetchedNominalSinglePhaseVoltageOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.nominalSinglePhaseVoltage);
