@@ -42,10 +42,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
-    [When(@"the  estimator choose to Take off a count based trade service item")]
-    public void WhenTheEstimatorChooseToTakeOffACountBasedTradeServiceItem()
+    [When(@"the  estimator choose to Take off a Custom count only Assembly")]
+    public void WhenTheEstimatorChooseToTakeOffACustomCountOnlyAssembly()
     {
-
       _contentSearchHelper.CommonStepsToSearchForAssemblies(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
 
       _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
@@ -53,8 +52,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecContent.Source, naElecContent.CatalogNumber);
 
       _contentSearchHelper.TakeoffCustomAssembly(naElecAssembliesContent, quantity, true);
-     
     }
+
 
     [When(@"the  estimator choose to Take off a length based trade service item")]
     public void WhenTheEstimatorChooseToTakeOffALengthBasedTradeServiceItem()
