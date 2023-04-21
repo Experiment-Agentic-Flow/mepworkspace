@@ -30,33 +30,4 @@
       </div>
     </dx-list>
   </div>
-  <div class="buttonRow">
-    <button
-      id="deleteOverlayButton"
-      [disabled]="selectedKeys.length < 1"
-      class="theme-button-secondary theme-input-icon ticons ticons-trash_outline action-icon icon-large"
-      title="{{ t('selectOverlayToDelete') }}"
-      (click)="onDeleteClicked()"
-    ></button>
-
-    <div class="text-buttons">
-      <button
-        id="exportOverlayButton"       
-        class="theme-button-secondary overlay-buttons"
-        mepEllipsify
-        (click)="onExportOverlayClicked()"
-      >
-        <span>{{ t('exportOverlay') }}</span>
-      </button>
-
-      <button
-        id="compareDrawingsButton"
-        class="theme-button-primary overlay-buttons"
-        mepEllipsify
-        (click)="onCompareDrawingsButtonClicked()"
-      >
-        <span>{{ t('compareDrawings') }}</span>
-      </button>
-    </div>
-  </div>
 </div>
