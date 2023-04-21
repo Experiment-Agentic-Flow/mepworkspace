@@ -62,7 +62,7 @@
 
               <label
                 *ngIf="orderForm.get('erpJobCode').errors?.maxlength && isSyncSubmitted"
-                class="t-input-error-message"
+                class="theme-input-error-message"
                 data-test-error="erp-job-code"
               >
                 {{ t('orderItems.erpJobCodeLenghtWarning') }}
@@ -70,7 +70,7 @@
 
               <label
                 *ngIf="orderForm.get('erpJobCode').errors?.required && isSyncSubmitted"
-                class="t-input-error-message"
+                class="theme-input-error-message"
                 data-test-error="erp-job-code"
               >
                 {{ t('orderItems.requiredWarning') }}
@@ -96,7 +96,7 @@
 
               <label
                 *ngIf="orderForm.get('glCode').errors?.required && isSyncSubmitted"
-                class="t-input-error-message"
+                class="theme-input-error-message"
                 data-test-error="gl-code"
               >
                 {{ t('orderItems.requiredWarning') }}
@@ -134,7 +134,7 @@
 
               <label
                 *ngIf="orderForm.get('vendorCode').errors?.required && isSyncSubmitted"
-                class="t-input-error-message"
+                class="theme-input-error-message"
                 data-test-error="vendor-code"
 
               >
@@ -248,7 +248,7 @@
 
                 <label
                   *ngIf="orderForm.get('requiredByDate').errors?.required && (isSendSubmitted || isSyncSubmitted)"
-                  class="t-input-error-message"
+                  class="theme-input-error-message"
                   data-test-error="required-date"
                 >
                   {{ t('requiredByDateWarning') }}
