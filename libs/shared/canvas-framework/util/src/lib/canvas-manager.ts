@@ -2250,4 +2250,17 @@ export class CanvasManager {
 
     return result;
   }
+
+  showHideImage(isOverlayImage: boolean, hideImage: boolean) {
+    if (isOverlayImage){
+      const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+      image.opacity = hideImage ? 0 : 0.65;
+    }
+    else{
+      const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+      image.opacity = hideImage ? 0 : 1;
+    }
+    ActiveCanvas.backgroundCanvas.renderAll();
+  }
+
 }

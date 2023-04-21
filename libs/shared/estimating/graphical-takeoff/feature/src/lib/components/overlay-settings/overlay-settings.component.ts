@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({
   selector: 'mep-overlay-settings',
@@ -6,6 +7,13 @@ import { Component } from '@angular/core';
   styleUrls: ['./overlay-settings.component.scss'],
 })
 export class OverlaySettingsComponent {
-  
-  constructor(){}
+
+  @Input() activeDrawingName: string;
+  @Input() overlayDrawingName: string;
+
+  constructor(private canvasManager: CanvasManager){}
+
+  onToggleImage(isOverlayImage, hideOverlay) {
+   this.canvasManager.showHideImage(isOverlayImage,hideOverlay);
+  }
 }

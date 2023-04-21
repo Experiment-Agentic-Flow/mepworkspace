@@ -28,6 +28,10 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   overlaysForDrawing: DrawingOverlay[];
   activeDrawing: Drawing;
   selectedItem: DrawingOverlay = null;
+  allDrawings: Drawing[];
+  activeDrawingName: string;
+  overlayDrawingName: string;
+
 
   isExportOverlayPopupOpen = false;
 
@@ -35,6 +39,9 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.stateService.getDrawingOverlays(estimateId);
     });
+
+    stateService.allDrawings$.pipe(takeUntil(this.unsubscribe))
+      .subscribe(allDrawings => this.allDrawings = allDrawings);
 
     this.allOverlaysForEstimate$ = stateService.drawingOverlays$.pipe(takeUntil(this.unsubscribe));
 
@@ -107,10 +114,12 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     let overlayDrawingPath: string;
     let overlayMatrix: TransformMatrix;
     let invertOverlayMatrix = false;
+    this.activeDrawingName = this.activeDrawing.name;
+
     if (drawingOverlay.revisedDrawingId === this.activeDrawing.id) {
       // revised is active => overlay is the initial
       overlayDrawingPath = drawingOverlay.initialDrawingPath;
-
+      this.overlayDrawingName = this.getDrawingName(drawingOverlay.initialDrawingId);
       if (this.activeDrawing.transformMatrix) {
         overlayMatrix = drawingOverlay.initialDrawingMatrix;
       } else {
@@ -123,6 +132,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       // original is active => overlay is the revised
       overlayDrawingPath = drawingOverlay.revisedDrawingPath;
       overlayMatrix = drawingOverlay.revisedDrawingMatrix;
+      this.overlayDrawingName = this.getDrawingName(drawingOverlay.revisedDrawingId);
     }
 
     this.canvasManager
@@ -136,5 +146,16 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       .catch(() => {
         console.error('Setting overlay image on canvas failed.');
       });
+  }
+
+  private getDrawingName(drawingId): string {
+    const drawing = this.allDrawings.find(drawing => drawing.id === drawingId);
+
+    if (drawing){
+      return drawing.name;
+    }
+    else{
+      return "Overlay Drawing"
+    }
   }
 }

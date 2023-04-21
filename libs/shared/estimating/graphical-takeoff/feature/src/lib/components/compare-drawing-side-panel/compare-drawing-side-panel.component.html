@@ -26,7 +26,10 @@
         (selectedItemChanged)="onSelectedItemChanged($event)"
       ></mep-saved-overlays>
 
-      <mep-overlay-settings *ngIf="currentOverlay"> </mep-overlay-settings>
+      <mep-overlay-settings *ngIf="currentOverlay"
+        [activeDrawingName]="activeDrawingName"
+        [overlayDrawingName]="overlayDrawingName"
+      > </mep-overlay-settings>
 
       <div id="noSavedOverlays" *ngIf="(overlaysForDrawing$ | async)?.length < 1">
         <mep-infographic
