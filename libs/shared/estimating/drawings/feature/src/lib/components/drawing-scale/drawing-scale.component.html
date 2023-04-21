@@ -59,7 +59,7 @@
         (onValueChanged)="onScaleChanged($event)"
       >
       </dx-select-box>
-      <button class="btn btn-secondary btn-block --small" id="btnSetScale2" (click)="setScale()">
+      <button class="btn btn-secondary btn-block" id="btnSetScale2" (click)="setScale()">
         {{ t('drawingScale.setScale') }}
       </button>
     </div>
@@ -99,7 +99,7 @@
     <div class="col">
       <button
         *ngIf="customScale"
-        class="btn btn-primary btn-block --small"
+        class="btn btn-primary btn-block"
         id="btnSetCalibratedScale2"
         [disabled]="!calculatedScale || knownLength.value <= 0"
         (click)="setCalibratedScale()"
@@ -110,7 +110,7 @@
       <button
         *ngIf="customScale"
         id="btnSelectPresetScale"
-        class="btn btn-secondary btn-block --small"
+        class="btn btn-secondary btn-block"
         (click)="customScale = false; cancelCalibrate()"
       >
         {{ 'cancel' | transloco }}
@@ -119,7 +119,7 @@
       <button
         *ngIf="!customScale"
         id="btnMeasureScale"
-        class="btn btn-primary btn-block --small"
+        class="btn btn-primary btn-block"
         (click)="customScale = true"
       >
         {{ t('drawingScale.drawScale') }}
@@ -132,7 +132,7 @@
       <button
         *ngIf="!customScale"
         id="btnCancelEditScale"
-        class="btn btn-secondary btn-block --small"
+        class="btn btn-secondary btn-block"
         (click)="customScale = false; cancelEditScale()"
       >
         {{ 'cancel' | transloco }}

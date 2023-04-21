@@ -867,7 +867,10 @@
     "clickToUnlink": "Click to unlink",
     "showLink": "Show linked Annotation",
     "linked": "Linked",
-    "emptyStateInnerText": "Dimension variables associated with selected estimate items will be shown here."
+    "emptyStateNoItemTitle": "No Estimate Item is selected",
+    "emptyStateNoItemInnerText": "The Takeoff Calculator has nothing to display",
+    "emptyStateLoadingTitle": "The Takeoff Calculator is loading",
+    "emptyStateLoadingInnerText": "Variables associated with the selected estimate item will be shown here."
   },
   "insertColumns": {
     "title": "Select Fields to Insert",

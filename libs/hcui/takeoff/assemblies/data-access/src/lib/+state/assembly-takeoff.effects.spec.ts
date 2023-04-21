@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
@@ -133,6 +133,27 @@ describe('AssemblyTakeoffEffects', () => {
             measureType: ItemMeasureType.Count,
             manufacturer: 'Trimble',
           } as any,
+        })
+      );
+    });
+  });
+
+  describe('assemblyDetails$', () => {
+    it('should map content details loaded action into assembly details loaded action', () => {
+      const contentDetails = {
+        assemblyType: AssemblyType.LengthAndCount,
+      };
+      actions$.next(AssemblyTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.assemblyDetails$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        AssemblyTakeoffAction.assemblyDetailsLoaded({
+          details: {
+            assemblyType: AssemblyType.LengthAndCount,
+          },
         })
       );
     });
