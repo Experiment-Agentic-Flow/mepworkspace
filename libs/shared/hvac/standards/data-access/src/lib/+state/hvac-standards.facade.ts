@@ -51,4 +51,8 @@ export class HvacStandardsFacade {
   setSelectedStandard(standardId: string) {
     this.store.dispatch(hvacStandardsActions.setSelectedStandard({ standardId }));
   }
+
+  deleteStandard(standardId: string) {
+    this.store.dispatch(hvacStandardsActions.deleteStandard({ standardId }));
+  }
 }

@@ -1,5 +1,5 @@
 <div *transloco="let tl" style="padding: 0px 1em 1em 1em; height: fit-content;">
-    <div *ngIf="variablesList?.length; else noCalculator">
+    <div *ngIf="variablesList && ! (isLoading || ! takeoffCalculatorEstimateItem); else noCalculator">
       <div *ngIf="!itemPickerVisible && itemTitleVisible" class="row">
         <div class="col-4">
           <span class="item-details">{{takeoffCalculatorEstimateItem.code}}</span>
@@ -9,8 +9,14 @@
         </div>
       </div>
       
+      <div *ngIf="formulaName" class="row">
+        <div class="col">
+          <span class="formula-name">{{formulaName}}</span>
+        </div>
+      </div>
+
       <div #variableField id="variableField" class="row" style="overflow: auto; height: auto; min-height: 137px">
-        <div *ngFor="let item of variablesList; let ix = index" class="col-12" style="padding-top: 25px; height: auto">
+        <div *ngFor="let item of variablesList; let ix = index" class="col-12" style="padding-top: 10px; height: auto">
           <div *ngIf=" ! hideVariables" class="row">
             <div [ngClass]="showLinkButtons ? 'col-9' : 'col-12'" style="margin-bottom: 6px">
           <text-input
@@ -34,6 +40,7 @@
             [restoreFocusOnError]="false"
             [isReadOnly]="item.linked"
             (focus)="onFocusVariable(item)"
+            (inputTextChanged)="onEnteringVariableValue($event, item)"
             (editingComplete)="onChangeVariableValue(item)"
           >
           </text-input>
@@ -78,7 +85,7 @@
         #addSubtract
         id="addSubtract"
         class="row"
-        style="padding-top: 20px"
+        style="padding-top: 15px"
       >
         <div [ngClass]="showLinkButtons ? 'col-9' : 'col-12'">
           <div class="row" #qtyResult id="qtyResult">
@@ -136,7 +143,7 @@
               </div>
             </div>
           </div>
-          <div *ngIf="showPassRemark" class="row" #passRemark id="remark">
+          <div *ngIf="showPassRemark" class="row" style="padding-top: 10px"  #passRemark id="remark">
             <div class="col-12">
               <text-input
                 id="passRemark"
@@ -300,13 +307,25 @@
     <ng-template #noCalculator>
       <div class="mt-5">
         <twineworkspace-empty-state 
-          [id]="'no-calculator'"
-          [icon]="'calculator-empty-state.svg'"
-          [iconWidth]="'154px'"
+          *ngIf="! takeoffCalculatorEstimateItem || ! variablesList"
+          id="no-calculator-item"
+          icon="calculator-empty-state.svg"
+          iconWidth="154px"
           [isHorizontal]="false"
           maxTextWidth="320px"
-          [title]="'No Variables to Display'"
-          [innerText]="tl('takeoffCalculator.emptyStateInnerText')"
+          [title]="tl('takeoffCalculator.emptyStateNoItemTitle')"
+          [innerText]="tl('takeoffCalculator.emptyStateNoItemInnerText')"
+          [backgroundColor]="transparent">
+        </twineworkspace-empty-state>
+        <twineworkspace-empty-state 
+          *ngIf="isLoading"
+          id="loading-calculator"
+          icon="calculator-empty-state.svg"
+          iconWidth="154px"
+          [isHorizontal]="false"
+          maxTextWidth="320px"
+          [title]="tl('takeoffCalculator.emptyStateLoadingTitle')"
+          [innerText]="tl('takeoffCalculator.emptyStateLoadingInnerText')"
           [backgroundColor]="transparent">
         </twineworkspace-empty-state>
       </div>

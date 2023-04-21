@@ -117,9 +117,9 @@ export class HomeManufacturerComponent implements OnInit, OnDestroy, AfterViewIn
       {title: 'Quotes', name: 'quotes',
         premium: false, report: null, element: null,
         buttonLink: '/reports/quotes'},
-      {title: 'Analytics Score', name: 'score',
+      {title: 'Models', name: 'models',
         premium: true, report: null, element: null,
-        buttonLink: null}
+        buttonLink: '/reports/models'}
     ];
   }
 
