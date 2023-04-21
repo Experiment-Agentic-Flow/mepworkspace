@@ -18,21 +18,11 @@
   </div>
 
   <div class="mid-division" [ngClass]="{ rightBorder: !isInManualAlignMode }">
-    <button
-      id="cancelButton"
-      *ngIf="isInManualAlignMode || !saveOverlaysEnabled"
-      class="t-button secondary-color cancel-button"
-      (click)="onCancel()"
-    >
+    <button id="cancelButton" *ngIf="isInManualAlignMode || !saveOverlaysEnabled" class="theme-button-secondary cancel-button" (click)="onCancel()">
       {{ t('cancelButton') }}
     </button>
 
-    <button
-      id="exitButton"
-      *ngIf="!isInManualAlignMode && saveOverlaysEnabled"
-      class="t-button secondary-color cancel-button"
-      (click)="onExit()"
-    >
+    <button id="exitButton" *ngIf="!isInManualAlignMode && saveOverlaysEnabled" class="theme-button-secondary cancel-button" (click)="onExit()">
       {{ t('exitButton') }}
     </button>
 
@@ -40,7 +30,7 @@
       id="nextButton"
       *ngIf="isInManualAlignMode"
       [disabled]="isNextBtnDisabled"
-      class="t-button primary-button"
+      class="theme-button-primary"
       (click)="onManualAlignNext()"
     >
       {{ t('next') }}
@@ -49,7 +39,7 @@
     <button
       id="manualAlignButton"
       *ngIf="!isInManualAlignMode"
-      class="t-button"
+      class="theme-button-primary "
       (click)="beginManualAlignment()"
       [ngClass]="saveOverlaysEnabled ? 'tertiary-color' : 'secondary-color'"
       [disabled]="!isAutoAlignComplete$ | async"
@@ -63,7 +53,7 @@
     <button
       *ngIf="!isInManualAlignMode && saveOverlaysEnabled"
       id="saveOverlayButton"
-      class="t-button secondary-color manual-align-button"
+      class="theme-button-secondary manual-align-button"
       (click)="onSaveOverlay()"
     >
       {{ t('saveOverlay') }}
@@ -71,7 +61,7 @@
     <button
       *ngIf="!isInManualAlignMode"
       id="copyAllAnnotationsButton"
-      class="t-button primary-button"
+      class="theme-button-primary"
       (click)="onCopyAllAnnotations()"
       [title]="copyAllAnnotationsEnabled ? '' : t('copyAllAnnotationsButtonRestriction')"
       [disabled]="!copyAllAnnotationsEnabled"

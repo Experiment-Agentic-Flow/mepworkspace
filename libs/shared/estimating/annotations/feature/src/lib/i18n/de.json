@@ -136,6 +136,7 @@
   "drawingCompare": {
     "title": "Zeichnung vergleichen",
     "savedOverlays": "Gespeicherte Überlagerungen",
+    "overlaySettings": "Überlagerungseinstellungen",    
     "compareButton": "Vergleichen",
     "cancelButton": "Abbrechen",
     "exitButton": "Beenden",
