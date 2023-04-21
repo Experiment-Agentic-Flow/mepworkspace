@@ -7,7 +7,10 @@ import * as TakeoffPanelAction from './takeoff-panel.actions';
 import * as TakeoffPanelQuery from './takeoff-panel.selectors';
 
 
-
+/**
+ * Ngrx facade for the TakeoffPanelComponent 
+ * @remarks For use by the component only
+ */
 @Injectable({ providedIn: 'any' })
 export class TakeoffPanelFacade {
   isTakeoffPanelBusy$: Observable<boolean>;
