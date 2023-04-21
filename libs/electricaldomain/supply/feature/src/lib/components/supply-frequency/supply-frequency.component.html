@@ -8,6 +8,7 @@
         {{item.displayValue}}
       </option>    
     </select>
+    <!-- Validation for Frequency -->
+    <div *ngIf="!isValidFrequency" class="validationError">{{frequencyValidationError()}}</div>
 </div>
-<!-- Validation for Frequency -->
-<div *ngIf="!isValidFrequency" class="validationError">{{frequencyValidationError()}}</div>
+
