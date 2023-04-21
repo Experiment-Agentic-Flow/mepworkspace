@@ -322,13 +322,13 @@
 
     <div class="footer" *transloco="let t; read:'summary.footer'">
       <button id="priced-items-grid-export-button" type="button" (click)="exportToExcel()"
-        class="t-button outlined --small">
+        class="t-button outlined">
         {{ (selectedPricedItems$ | async)?.length > 0 ? t('downloadSelectedItems') : t('downloadBom') }}
       </button>
 
       <mep-apply-discount *ngIf="allowEditing$ | async" class="align-self-center" [selectedPricedItemsList]="selectedPricedItems"></mep-apply-discount>
 
-      <button id="send-quote-button" class="t-button --small specialty-color" (click)="showSendGroupPanel()"
+      <button id="send-quote-button" class="t-button specialty-color" (click)="showSendGroupPanel()"
         *ngIf="(selectedPricedItems$ | async)?.length > 0">
         {{ts('sendQuote.sendForQuote')}}
       </button>

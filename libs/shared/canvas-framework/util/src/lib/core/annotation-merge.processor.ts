@@ -117,16 +117,17 @@ export class AnnotationMergeProcessor {
     const propertySetSource =
       firstPointOfEndGroup.takeoffId && !lastPointOfStartGroup.takeoffId ? firstPointOfEndGroup : lastPointOfStartGroup;
     [
-      'groupType',
+      'description',
       'groupId',
+      'groupType',
       'industry',
       'layer',
       'layerId',
+      'locked',
       'opacity',
       'subJobId',
       'takeoffId',
       'takeoffItem',
-      'description',
     ].forEach((prop) => {
       commonPropertySet[prop] = propertySetSource[prop];
     });

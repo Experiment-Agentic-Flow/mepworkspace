@@ -236,7 +236,6 @@ import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { AssetManager } from '@trimble-creator/assembly';
-import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
@@ -537,7 +536,6 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     DxTooltipModule,
     DxMenuModule,
-    AngularSvgIconModule,
     HcuiEstimatesFeatureModule.overrideTranslations({}),
     HcuiLegacyTakeoffFeatureModule,
     HcuiLegacyTakeoffDataAccessModule.forRoot(takeoffConfig),
