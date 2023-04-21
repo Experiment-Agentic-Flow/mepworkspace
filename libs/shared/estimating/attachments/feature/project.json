@@ -5,13 +5,23 @@
   "sourceRoot": "libs/shared/estimating/attachments/feature/src",
   "prefix": "mep",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/attachments/feature/**/*.ts",
+          "libs/shared/estimating/attachments/feature/**/*.html"
+        ]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/shared/estimating/attachments/feature/src/test.ts",
         "tsConfig": "libs/shared/estimating/attachments/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/attachments/feature/karma.conf.js",
-      }
+        "karmaConfig": "libs/shared/estimating/attachments/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-attachments-feature"]
     }
   },
   "generators": {
