@@ -54,9 +54,9 @@ export class GenerateLineItemOrchestratorEffects {
               estimateId: estimateId,
             } as EstimateLineItem;
 
-            //When auto fittings generation has been ENABLED.
+            //When auto fittings generation has been ENABLED and has a length based annotation that was drawing on the canvas.
             //Dispatch an action to request for automatic fittings to be generated
-            if (isAutoFittingsEnabled && estimateLineItem.measureType === ItemMeasureType.Length){
+            if (isAutoFittingsEnabled && estimateLineItem.annotationGroupId && estimateLineItem.measureType === ItemMeasureType.Length){
               return AutomaticFittingsAction.getConnectorPoints({ estimateLineItem: estimateLineItem });
             }
             //When there are annotations associated with the line and auto fittings is DISABLED.
