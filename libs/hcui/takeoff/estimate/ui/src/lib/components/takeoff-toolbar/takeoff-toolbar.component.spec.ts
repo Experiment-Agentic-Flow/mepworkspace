@@ -15,7 +15,7 @@ describe('TakeoffToolbarComponent', () => {
       imports: [
         TranslocoTestingModule,
         DxToolbarModule,
-        AngularSvgIconModule,
+        AngularSvgIconModule.forRoot(),
         RouterTestingModule,
         HttpClientTestingModule,
       ],
