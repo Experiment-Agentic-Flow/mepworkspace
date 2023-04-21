@@ -143,6 +143,10 @@ describe('CanvasToolbarComponent', () => {
     fixture.detectChanges();
   });
 
+  it('should create', () => {    
+    expect(component).toBeTruthy();
+  });
+
   it('should initialize tools', () => {
     expect(component.workspaceTools).toEqual([{ id: 'workspace-tool', enabled: true } as CanvasCommand]);
     expect(component.takeoffTools).toEqual([{ id: 'takeoff-tool' } as CanvasCommand]);
@@ -150,7 +154,6 @@ describe('CanvasToolbarComponent', () => {
     expect(component.modeTools).toEqual([{ id: 'mode-tool' } as CanvasCommand]);
     expect(component.drawingTools).toEqual([{ id: 'drawing-tool' } as CanvasCommand]);
     expect(component.debugTools).toEqual([{ id: 'debug-tool' } as CanvasCommand]);
-    expect(component.linkedTakeoffTools).toEqual([{ id: 'linked-takeoff-tool' } as CanvasCommand]);
     expect(component.shortcutTools).toEqual([{ id: 'shortcut-tool' } as CanvasCommand]);
   });
 

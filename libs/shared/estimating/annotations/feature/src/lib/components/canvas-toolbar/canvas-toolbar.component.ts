@@ -52,8 +52,6 @@ export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnCha
   workspaceTools: CanvasCommand[];
   drawingTools: CanvasCommand[];
   debugTools: CanvasCommand[];
-  linkedTakeoffTools: CanvasCommand[];
-
   takeoffEditingDisabled = false;
 
   constructor(

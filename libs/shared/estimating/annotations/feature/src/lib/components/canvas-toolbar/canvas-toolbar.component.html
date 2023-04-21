@@ -63,11 +63,6 @@
     <canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="drawingTools" (toolSelectedEvent)="onToolSelected($event)">
     </canvas-toolbar>
   </div>
-  <div class="control-section" *ngIf="linkedTakeoffTools.length > 0">
-    <canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="linkedTakeoffTools"
-      (toolSelectedEvent)="onToolSelected($event)">
-    </canvas-toolbar>
-  </div>
 
   <canvas-toolbar [readOnly]="!_selectedScaleId" [tools]="shortcutTools" (toolSelectedEvent)="onToolSelected($event)">
   </canvas-toolbar>
