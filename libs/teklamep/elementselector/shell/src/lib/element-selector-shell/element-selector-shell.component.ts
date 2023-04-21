@@ -81,21 +81,84 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setError();
     this.setSelectedItem();
     this.initialize();
-    this.setDiscipline();
+    this.setDiscipline();        
   }
 
-  click() {
-    const testRecord: Record<string, string> = {
-      manufacturerName: 'Air Spiralo',
-      productLine: 'Air Spiralo',
-    };
-    (UserConfig as any).commonProperties = testRecord;
-    (UserConfig as any).discipline = 'sheet metal';
-    (UserConfig as any).isDisciplineGiven = true;
-    // (UserConfig as any).openMode = 'forfittings';
+
+  initializeWhenIsUnhide(){
+    this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
+
+    if (UserConfig.ClearCache) {
+      this.cacheService.clearCache();
+    }
+    this.setPrimaryButtonText();
     this.initialize();
+}
+
+clickRec() {
+  //These inputs are for fitting ES
+
+   (UserConfig as any).openMode = 'forflowpaths';
+   (UserConfig as any).discipline = 'Sheet metal';
+   (UserConfig as any).shape = 'Rectangular';
+   (UserConfig as any).isShapeGiven = true;
+   (UserConfig as any).isDisciplineGiven = true;  
+   (UserConfig as any).editTrimbleId = undefined;
+   (UserConfig as any).isEditMode = false;
+   (UserConfig as any).commonProperties = undefined;
+
+this.initializeWhenIsUnhide();
+}
+
+
+  clickFitting() {
+    //These inputs are for fitting ES
+     (UserConfig as any).openMode = 'forfittings';
+     (UserConfig as any).discipline = 'sheet metal';
+     (UserConfig as any).shape = 'Rectangular';
+     (UserConfig as any).isShapeGiven = true;
+     (UserConfig as any).isDisciplineGiven = true;  
+     
+   (UserConfig as any).editTrimbleId = undefined;
+   (UserConfig as any).isEditMode = false;
+   (UserConfig as any).commonProperties = undefined;
+
+  this.initializeWhenIsUnhide();
   }
 
+  clickEdit(){
+    //These inputs are for edit mode 
+    (UserConfig as any).openMode = 'forflowpaths';
+    
+    (UserConfig as any).discipline = 'Piping';
+    
+    (UserConfig as any).isDisciplineGiven = true;
+    (UserConfig as any).shape = "Round";
+    (UserConfig as any).isShapeGiven = true;
+    (UserConfig as any).editTrimbleId = 'bb78e6f7-ef9b-4fd4-94c3-90f16b280a22';
+    (UserConfig as any).isEditMode = true;
+    
+   (UserConfig as any).commonProperties = undefined;
+    this.initializeWhenIsUnhide();
+  }
+
+  clickBC(){
+    // These inputs are for  common properties
+    
+    const testRecord: Record<string, string> = {
+      shape:"Round",
+      manufacturerName: 'Trimble Generic',
+      productLine: 'Steel',
+    };
+    (UserConfig as any).openMode = 'forflowpaths';
+    (UserConfig as any).commonProperties = testRecord;
+    (UserConfig as any).discipline = 'Piping';
+    (UserConfig as any).isDisciplineGiven = true;
+    
+   (UserConfig as any).editTrimbleId = undefined;
+   (UserConfig as any).isEditMode = false;
+    this.initializeWhenIsUnhide();
+  }
   /**
    * Loads edit component
    */

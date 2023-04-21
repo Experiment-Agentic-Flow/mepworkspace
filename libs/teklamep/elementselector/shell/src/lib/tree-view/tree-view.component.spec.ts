@@ -220,7 +220,7 @@ describe('TreeViewComponent', () => {
   using
     .cases(
       // deselect
-      [{ itemData: TreeViewComponentMocks.productLine }, TreeViewComponentMocks.deselectItem, true, 3],
+      [{ itemData: TreeViewComponentMocks.productLine }, TreeViewComponentMocks.deselectItem, 3],
       // clicking on a manufacturer
       [
         {
@@ -230,17 +230,15 @@ describe('TreeViewComponent', () => {
           },
         },
         TreeViewComponentMocks.clickOnManufacturerItem,
-        true,
         0,
       ],
       // select
-      [{ itemData: { ...TreeViewComponentMocks.productLine, id: '2' } }, TreeViewComponentMocks.selectItem, false, 4]
+      [{ itemData: { ...TreeViewComponentMocks.productLine, id: '2' } }, TreeViewComponentMocks.selectItem, 4]
     )
-    .it('test select item event', (event, expectedResult, preselectionValue, preselectionCallTimes) => {
+    .it('test select item event', (event, expectedResult, preselectionCallTimes) => {
       spyOn((component as any).filtersStore, 'dispatch');
 
       const manufacturerName = 'testManufacturer';
-      (component as any).initialPreselection = preselectionValue;
       component.manufacturers = [
         {
           id: event.itemData.manufacturerId,
