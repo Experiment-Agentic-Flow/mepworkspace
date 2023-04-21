@@ -2,11 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/application/navigation/feature';
-import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -19,10 +17,6 @@ describe('AppComponent', () => {
   const navigationFacadeStub = {
     menuType$: EMPTY,
     isMenuTypeLoaded$: EMPTY,
-  };
-
-  const estimationsFacadeStub = <EstimatesFacade>{
-    selectedEstimate$: of(<Estimate>{}),
   };
 
   beforeEach(async () => {
