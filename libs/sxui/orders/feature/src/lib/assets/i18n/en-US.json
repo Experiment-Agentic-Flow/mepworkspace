@@ -136,6 +136,7 @@
     "totalOrderAmount": "Total Cost of Order",
     "totalOfItems": "Total Quantity of Order",
     "status": "Status",
+    "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "MM/dd/yyyy",
     "noData": "No data"
   },
