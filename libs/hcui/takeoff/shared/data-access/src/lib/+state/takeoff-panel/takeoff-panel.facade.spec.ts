@@ -5,8 +5,8 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import * as SharedTakeoffAction from '../shared-takeoff.actions';
 import * as TakeoffPanelAction from './takeoff-panel.actions';
-import { getIsTakeoffPanelOpen, getIsTakeoffPanelBusy } from './takeoff-panel.selectors';
 import { TakeoffPanelFacade } from './takeoff-panel.facade';
+import { getIsTakeoffPanelBusy, getIsTakeoffPanelOpen } from './takeoff-panel.selectors';
 
 describe('SharedTakeoffPanelFacade', () => {
   let actions$: ReplaySubject<any>;
