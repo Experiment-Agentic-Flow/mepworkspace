@@ -12,7 +12,7 @@
   "medium": "Medium",
   "high": "High",
   "apply": "Apply",
-  "clearFilter": "Clear filter",
+  "clearFilter": "Clear Filter(s)",
   "jobConfiguration": "Job Configuration",
   "createMfr": "Create New Manufacturer",
   "addNewHeaderMap": "Add New Header Map",
@@ -119,5 +119,7 @@
   "addNewUOMValue": "Add New UOM Value",
   "uom": "UOM",
   "description": "Description",
-  "priceValueMapping": "Price Value Mapping"
+  "priceValueMapping": "Price Value Mapping",
+  "expandAll": "Expand All",
+  "collapseAll": "Collapse All"
 }

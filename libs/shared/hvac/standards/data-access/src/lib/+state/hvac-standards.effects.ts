@@ -159,7 +159,7 @@ export class HvacStandardsEffects {
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacStandards.standards.deleteStandardError', error);
-            this.showApiError(innerError);
+            this.showErrorNotification(innerError);
             return of(hvacStandardsActions.deleteStandardFailure());
           })
         );
