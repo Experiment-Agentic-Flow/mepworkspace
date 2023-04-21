@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/takeoff/estimate/feature';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { StateService } from '@hcworkspace/takeoff/graphical/model';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 
 @Component({

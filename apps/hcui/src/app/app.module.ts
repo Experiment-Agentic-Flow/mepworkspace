@@ -222,11 +222,9 @@ import {
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
-import {
-  HcuiTakeoffGraphicalDataAccessModule,
-  StateService as GraphicalTakeoffDataAccessStateServiceInterface,
-} from '@hcworkspace/takeoff/graphical/data-access';
-import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/takeoff/graphical/feature';
+import { 
+  StateService as GraphicalTakeoffStateServiceInterface
+} from '@hcworkspace/takeoff/graphical/model';
 import {
   HcuiTakeoffOrchestratorDataAccessModule,
   TakeoffOrchestratorDataAccessStateServiceInterface,
@@ -322,7 +320,6 @@ import { EstimateExportStateService as EstimateExportStateServiceInterface } fro
 import { EstimateTakeoffDataAccessStateService } from './module-services/estimate-takeoff-data-access-state.service';
 import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
 import { EstimatesStateService } from './module-services/estimates-state.service';
-import { GraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { HcuiDiscoveryNAStateService } from './module-services/hcui-discovery-na-state.service';
 import { ItemManagerDataAccessStateService } from './module-services/item-manager-data-access-state.service';
@@ -398,7 +395,6 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
     { provide: CloseoutStateServiceInterface, useExisting: CloseoutStateApiService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
-    { provide: GraphicalTakeoffDataAccessStateServiceInterface, useExisting: GraphicalTakeoffDataAccessStateService },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: EstimateExportStateService, useExisting: EstimateExportStateServiceInterface },
@@ -600,7 +596,6 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
-    HcuiTakeoffGraphicalDataAccessModule,
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),

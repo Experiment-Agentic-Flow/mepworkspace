@@ -16,7 +16,7 @@ import {
   takeUntil,
   withLatestFrom,
 } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { StateService } from '@hcworkspace/takeoff/graphical/model';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
@@ -201,7 +201,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.estimateLineItem = cloneDeep(lineItem);
       });
 
-    combineLatest([this.stateService.userId$, this.stateService.username$])
+    combineLatest([this.stateService.userId$, this.stateService.userName$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([userId, username]) => {
         this.userId = userId;

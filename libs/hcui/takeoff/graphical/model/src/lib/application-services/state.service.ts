@@ -19,7 +19,7 @@ export abstract class StateService {
   abstract isAutoFittingsToggled$: Observable<boolean>;
   abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
-  abstract username$: Observable<string>;
+  abstract userName$: Observable<string>;
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract featureDevBreadcrumbs$: Observable<boolean>;
   abstract featureDevRefactorTakeoff$: Observable<boolean>;
@@ -29,6 +29,7 @@ export abstract class StateService {
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);
   abstract clearSelectedLineItem();
+  abstract notifyActiveAnnotationsUpdated();
   abstract resetCurrentTakeoff();
   abstract updateSelectedLineItemQuantity(quantity: number);
   abstract updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number);

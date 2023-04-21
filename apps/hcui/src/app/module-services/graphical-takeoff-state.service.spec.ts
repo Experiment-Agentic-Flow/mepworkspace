@@ -23,6 +23,7 @@ import { MockService } from 'ng-mocks';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -112,6 +113,10 @@ describe('GraphicalTakeoffStateService', () => {
       disconnectTakeoffHub() {}
     };
 
+    const notifyDetachedWindowService = <any> {
+      notifyActiveAnnotationsUpdated() { }
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -130,7 +135,8 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsStub },
         { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
-        { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub }
+        { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub },
+        { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService }
       ],
     });
   });
@@ -187,6 +193,16 @@ describe('GraphicalTakeoffStateService', () => {
     service.updateSelectedAssemblyQuantities(6, 7);
 
     expect(estimateTakeoffFacade.updateSelectedAssemblyQuantities).toHaveBeenCalledWith(6, 7);
+  });
+
+  it('should call notifyDetachedWindowService.notifyActiveAnnotationsUpdated() to notify detached window', () => {
+    const service : GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const notifyDetachedWindowService: NotifyDetachedWindowService = TestBed.inject(NotifyDetachedWindowService);
+    spyOn(notifyDetachedWindowService, 'notifyActiveAnnotationsUpdated');
+
+    service.notifyActiveAnnotationsUpdated();
+
+    expect(notifyDetachedWindowService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
   });
 
   describe('isAssembliesTakeoffEnabled$', () => {
@@ -534,7 +550,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
     const result = [];
-    service.username$.subscribe((res) => result.push(res));
+    service.userName$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual('test user');
   });
