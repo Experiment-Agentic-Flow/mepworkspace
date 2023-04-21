@@ -138,6 +138,7 @@
   "drawingCompare": {
     "title": "Drawing Compare",
     "savedOverlays": "Saved Overlays",
+    "overlaySettings": "Overlay Settings",    
     "compareButton": "Compare",
     "cancelButton": "Cancel",
     "exitButton": "Exit",

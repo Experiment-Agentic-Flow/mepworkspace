@@ -41,7 +41,7 @@
 
         <label
           *ngIf="orderDeliveryForm.get('country').errors?.maxlength"
-          class="t-input-error-message"
+          class="theme-input-error-message"
           data-test-error="country"
           >
             {{ t('orderItems.countryLenghtWarning') }}
@@ -88,7 +88,7 @@
 
           <label
             *ngIf="orderDeliveryForm.get('addressLine1').errors?.maxlength"
-            class="t-input-error-message"
+            class="theme-input-error-message"
             data-test-error="addressLine1"
           >
             {{ t('orderItems.address1LenghtWarning') }}
@@ -112,7 +112,7 @@
 
           <label
             *ngIf="orderDeliveryForm.get('addressLine2').errors?.maxlength"
-            class="t-input-error-message"
+            class="theme-input-error-message"
             data-test-error="addressLine2"
           >
             {{ t('orderItems.address2LenghtWarning') }}
@@ -162,7 +162,7 @@
 
                 <label
                   *ngIf="orderDeliveryForm.get('city').errors?.minlength || orderDeliveryForm.get('city').errors?.maxlength"
-                  class="t-input-error-message"
+                  class="theme-input-error-message"
                   data-test-error="city"
                 >
                   {{ t('orderItems.cityLenghtWarning') }}
@@ -254,7 +254,7 @@
 
                 <label
                   *ngIf=" orderDeliveryForm.get('postalCode').errors?.minlength || orderDeliveryForm.get('postalCode').errors?.maxlength"
-                  class="t-input-error-message"
+                  class="theme-input-error-message"
                   data-test-error="postalCode"
                 >
                   {{ t('orderItems.postalCodeLenghtWarning') }}

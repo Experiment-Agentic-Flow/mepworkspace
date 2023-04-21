@@ -11,8 +11,13 @@
         [idPrefix]="'standards'"
         [displayExpr]="'name'"
         [keyExpr]="'standardId'"
+        [itemsExpr]="'pressureClasses'"
         [width]="284"
+        [selectNodesRecursive]="false"
+        [animationEnabled]="false"
         (itemClickEvent)="onItemClick($event)"
+        (itemCollapsedEvent)="onItemCollapsed($event)"
+        (itemExpandedEvent)="onItemExpanded($event)"
         >
       </mep-tree>
     </as-split-area>

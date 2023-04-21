@@ -11,7 +11,7 @@
           #declineButton
           [class.declined]="isResolutionDeclined(cell)"
           [class.gray-icon]="isResolutionAccepted(cell)"
-          class="t-input-icon clear ticons ticons-clear"
+          class="theme-input-icon clear ticons ticons-clear"
         ></button>
         <dx-tooltip [target]="declineButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
           <div *dxTemplate="let data of 'content'">
@@ -25,7 +25,7 @@
           #acceptButton
           [class.accepted]="isResolutionAccepted(cell)"
           [class.gray-icon]="isResolutionDeclined(cell)"
-          class="t-input-icon clear ticons ticons-check"
+          class="theme-input-icon clear ticons ticons-check"
         ></button>
         <dx-tooltip [target]="acceptButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
           <div *dxTemplate="let data of 'content'">
