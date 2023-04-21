@@ -32,7 +32,7 @@ export class SupplyFrequencyComponent implements OnInit {
   }
 
   onUpdateFrequency(): void {
-    // Update the Frequency output
+    // Update the frequency output
     this.changeFrequency.emit(this.frequency)
 
     this.isValidFrequency = this.isFrequencyPresentInFrequencyOptions();
