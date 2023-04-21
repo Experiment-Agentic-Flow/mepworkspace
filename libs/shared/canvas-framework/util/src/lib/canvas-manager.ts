@@ -2252,15 +2252,32 @@ export class CanvasManager {
   }
 
   showHideImage(isOverlayImage: boolean, hideImage: boolean) {
-    if (isOverlayImage){
-      const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-      image.opacity = hideImage ? 0 : 0.65;
+    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
+    if (hideImage){
+      //set which ever is the visible image to full opacity
+      if (isOverlayImage){
+        overlayImage.opacity = 0;
+        backgroundImage.opacity = backgroundImage.opacity === 0 ? 0 : 1;
+      }
+      else{
+        overlayImage.opacity = overlayImage.opacity === 0 ? 0 : 1;
+        backgroundImage.opacity = 0;
+      }
     }
     else{
-      const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-      image.opacity = hideImage ? 0 : 1;
+      //If only one image is visible, make the image is full opacity
+      //Make sure that when both images are showing, the overlayed image is a little transparent
+      if (isOverlayImage){
+        overlayImage.opacity = backgroundImage.opacity === 1 ? 0.65 : 1;
+      }
+      else{
+        backgroundImage.opacity = 1;
+        overlayImage.opacity = overlayImage.opacity === 1 ? 0.65 : overlayImage.opacity;
+      }
     }
+ 
     ActiveCanvas.backgroundCanvas.renderAll();
   }
-
 }
