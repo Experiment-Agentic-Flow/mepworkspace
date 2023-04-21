@@ -6,7 +6,7 @@ describe('SharedUserInterfaceMepToolbarModule', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [SharedUserInterfaceMepInfographicModule, AngularSvgIconModule],
+        imports: [SharedUserInterfaceMepInfographicModule, AngularSvgIconModule.forRoot()],
       }).compileComponents();
     })
   );

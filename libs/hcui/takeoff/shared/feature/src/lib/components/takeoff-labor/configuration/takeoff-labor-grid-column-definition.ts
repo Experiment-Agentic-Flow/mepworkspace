@@ -18,13 +18,13 @@ export class TakeoffLaborGridColumnDefinition {
     width: '33%'
   });
 
-  laborUnit = createColumnOptions({
+  laborQuantity = createColumnOptions({
     alignment: 'right',
     allowResizing: false,
     allowSorting: false,
-    dataField: 'laborUnit',
+    dataField: 'laborQuantity',
     cellTemplate: 'defaultCell',
-    caption: this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.laborUnit'),
+    caption: this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.laborQuantity'),
     minWidth: 100,
     width: '33%'
   });

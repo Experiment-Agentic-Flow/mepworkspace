@@ -24,7 +24,7 @@ import { XngBreadcrumbTemplateComponent } from './components/xng-breadcrumb-temp
     TranslocoLocaleModule.forRoot(),
     DxTooltipModule,
     HotkeyModule.forRoot(),
-    AngularSvgIconModule,
+    AngularSvgIconModule.forRoot(),
     SharedLegacyUiModule,
     SharedUserInterfaceXngBreadcrumbModule,
   ],
