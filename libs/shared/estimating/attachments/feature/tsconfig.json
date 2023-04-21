@@ -1,7 +1,5 @@
 {
-  "compilerOptions": {
-    "target": "es2020"
-  },
+  "extends": "../../../../../tsconfig.base.json",
   "files": [],
   "include": [],
   "references": [
@@ -12,11 +10,7 @@
       "path": "./tsconfig.spec.json"
     }
   ],
-  "extends": "../../../../../tsconfig.base.json",
-  "angularCompilerOptions": {
-    "enableI18nLegacyMessageIdFormat": false,
-    "strictInjectionParameters": true,
-    "strictInputAccessModifiers": true,
-    "strictTemplates": true
+  "compilerOptions": {
+    "target": "es2020"
   }
 }
