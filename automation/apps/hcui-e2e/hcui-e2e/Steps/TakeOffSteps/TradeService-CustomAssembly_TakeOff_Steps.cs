@@ -26,9 +26,11 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     private string quantity = "  10  ";
     CustomItemsData countAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[4];
-
+    CustomItemsData cusLnCAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[5];
+    Content count_Assembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
     Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     Content naElecContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
+    Content naElecTradeServiceItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     public TradeService_CustomAssembly_TakeOff_Steps(AuditTrailHelper auditTrailHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CustomAssemblyHelper customAssemblyHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
   {
       _auditTrailHelper = auditTrailHelper;
@@ -54,6 +56,18 @@ namespace hcui_e2e.Steps.TakeOffSteps
      
     }
 
+    [When(@"the  estimator choose to Take off a length based trade service item")]
+    public void WhenTheEstimatorChooseToTakeOffALengthBasedTradeServiceItem()
+    {
+      _contentSearchHelper.CommonStepsToSearchForAssemblies(count_Assembly.Source, count_Assembly.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecTradeServiceItem.Source, naElecTradeServiceItem.CatalogNumber);
+
+      _contentSearchHelper.TakeoffCustomAssembly(count_Assembly, quantity, true);
+    }
+
     [Then(@"the Custom count only Assembly by adding a Count based Trade Service item is displayed in the audit trail")]
     public void ThenTheCustomCountOnlyAssemblyByAddingACountBasedTradeServiceItemIsDisplayedInTheAuditTrail()
     {
@@ -63,6 +77,17 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
       _projectHelper.DeleteAllProjects();
     }
+
+    [Then(@"the Custom LnC assembly by adding a Length based Trade Service item is displayed in the audit trail")]
+    public void ThenTheCustomLnCAssemblyByAddingALengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
 
   }
 }
