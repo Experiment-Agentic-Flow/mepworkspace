@@ -35,6 +35,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   treeView: dxTreeView;
   expandedStandards = [];
   isEditDisabled$ = new BehaviorSubject(true);
+  isPressureClassSelected = new BehaviorSubject(false);
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
@@ -180,15 +181,29 @@ export class StandardsComponent implements OnInit, OnDestroy {
   // https://supportcenter.devexpress.com/ticket/details/t846469/treeview-how-to-prevent-unselect-for-current-selected-item
   onItemClick(event): void {
     setTimeout(() => {
+      console.log('a', event);
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
       if (this.selectedStandardItem?.standardId === event.itemData.standardId) {
         // Same item selected, nothing to do
+        console.log('b', this.selectedStandardItem);
         return;
       }
       this.mepTree.treeView.instance.expandItem(event.itemData.standardId);
       this.selectedStandardItem = event.itemData;
-      this.hvacStandardsFacade.setSelectedStandard(this.selectedStandardItem.standardId);
+      console.log('c', this.selectedStandardItem);
+      if(this.selectedStandardItem.metalId) {
+        console.log('d', this.selectedStandardItem.standardId);
+        this.hvacStandardsFacade.setSelectedStandard(this.selectedStandardItem.standardId);
+        this.hvacStandardsFacade.setSelectedPressureClass(undefined);
+        this.isPressureClassSelected.next(false);
+      }
+      else if(!this.selectedStandardItem.metalId) {
+        console.log('e', this.selectedStandardItem.pressureClassId);
+        this.hvacStandardsFacade.setSelectedPressureClass(this.selectedStandardItem.pressureClassId);
+        this.hvacStandardsFacade.setSelectedStandard(undefined);
+        this.isPressureClassSelected.next(true);
+      }
       this.isEditDisabled$.next(false);
     });
   }

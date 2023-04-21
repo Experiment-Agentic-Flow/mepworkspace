@@ -28,6 +28,7 @@ import { SharedHvacStandardsModelModule } from '@hcworkspace/shared/hvac/standar
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { PressureClassesComponent } from './components/pressure-classes/pressure-classes.component';
 
 @NgModule({
   imports: [
@@ -64,6 +65,7 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
     StandardsComponent,
     StandardPropertiesComponent,
     GeneralPropertiesComponent,
+    PressureClassesComponent,
   ],
   providers: [
     DatePipe,
