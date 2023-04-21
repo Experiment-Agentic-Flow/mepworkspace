@@ -94,7 +94,7 @@
     [width]="660"
     [height]="'auto'"
     [dragEnabled]="false"
-    [maxHeight]="600"
+    [maxHeight]="'80%'"
     [showTitle]="true"
     [title]="t('createJob')"
     [visible]="isJobImportDialogVisible$ | async"
@@ -109,7 +109,8 @@
   <dx-popup
     [position]="'top'"
     [width]="450"
-    [height]="'auto'"
+    [height]="'80%'"
+    [maxHeight]="680"
     [dragEnabled]="false"
     [showTitle]="true"
     [title]="t('createMfr')"

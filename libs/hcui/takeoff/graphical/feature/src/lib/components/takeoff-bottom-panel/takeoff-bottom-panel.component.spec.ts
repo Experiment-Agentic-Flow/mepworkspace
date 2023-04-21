@@ -20,6 +20,7 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
+import { CustomItemsTakeoffComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 
 
 describe('GraphicalPanelBottomComponent', () => {
@@ -33,6 +34,7 @@ describe('GraphicalPanelBottomComponent', () => {
       selectedEstimateId$: of(),
       featureDevRefactorTakeoff$: of(false),
       featureDevRefactorAssemblyTakeoff$: of(false),
+      featureDevRefactorCustomTakeoff$: of(false)
     };
 
     const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
@@ -47,6 +49,7 @@ describe('GraphicalPanelBottomComponent', () => {
         MockComponent(CustomItemsOverviewComponent),
         MockComponent(HvacTakeoffComponent),
         MockComponent(LibraryTakeoffComponent),
+        MockComponent(CustomItemsTakeoffComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -71,6 +74,7 @@ describe('GraphicalPanelBottomComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
         stateService.featureDevRefactorAssemblyTakeoff$ = of(true);
+        stateService.featureDevRefactorCustomTakeoff$ = of(false);
         fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
         component = fixture.componentInstance;
         component.activePanel = TakeoffBottomPanelType.Library;
