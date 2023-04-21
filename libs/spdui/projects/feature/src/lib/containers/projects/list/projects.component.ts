@@ -125,7 +125,7 @@ export class ProjectsComponent implements OnInit {
 
   onEditClick(event) {
     this.token = this.messageHandler.sendRequest('OnStartProjectEdit');
-    this.projectsFacade.getProjectAndSelect(event);
+    this.projectsFacade.getProject(event);
   }
 
   editProject(e) {

@@ -90,7 +90,7 @@ export class SharedDrawingsStateService extends StateService {
     this.estimatesFacade.selectPhysicalDrawing(drawingId);
   }
 
-  getProjectAndSelect(projectId: string) {
-    this.projectsFacade.getProjectAndSelect(projectId);
+  getProject(projectId: string) {
+    this.projectsFacade.getProject(projectId);
   }
 }

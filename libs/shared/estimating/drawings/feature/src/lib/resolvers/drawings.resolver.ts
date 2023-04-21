@@ -43,7 +43,7 @@ export class DrawingsResolver implements Resolve<boolean> {
       } else {
         this.stateService.selectedProject$.pipe(take(1)).subscribe((selectedProject) => {
           if (selectedEstimate && selectedEstimate.projectId !== selectedProject?.id) {
-            this.stateService.getProjectAndSelect(selectedEstimate.projectId);
+            this.stateService.getProject(selectedEstimate.projectId);
           }
         });
       }

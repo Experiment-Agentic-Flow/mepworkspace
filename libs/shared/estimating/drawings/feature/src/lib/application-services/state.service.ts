@@ -28,5 +28,5 @@ export abstract class StateService {
   abstract saveEstimate(estimate);
   abstract loadEstimate(id: string);
   abstract selectPhysicalDrawing(drawingId: string);
-  abstract getProjectAndSelect(projectId: string);
+  abstract getProject(projectId: string);
 }

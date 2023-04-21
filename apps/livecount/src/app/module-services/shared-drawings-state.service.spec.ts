@@ -35,7 +35,7 @@ describe('SharedDrawingsStateService', () => {
   beforeEach(() => {
     projectsFacade = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
-      getProjectAndSelect: () => {},
+      getProject: () => {},
     });
     spyOnAllFunctions(projectsFacade);
 
@@ -247,14 +247,14 @@ describe('SharedDrawingsStateService', () => {
     );
   });
 
-  describe('getProjectAndSelect()', () => {
+  describe('getProject()', () => {
     it('should get and select the project', () => {
       const projectId = 'projectId';
       const subject = TestBed.inject(SharedDrawingsStateService);
 
-      subject.getProjectAndSelect(projectId);
+      subject.getProject(projectId);
 
-      expect(projectsFacade.getProjectAndSelect).toHaveBeenCalledOnceWith(projectId);
+      expect(projectsFacade.getProject).toHaveBeenCalledOnceWith(projectId);
     });
   });
 });

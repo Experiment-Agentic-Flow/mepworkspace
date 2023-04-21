@@ -35,7 +35,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   onEditClick(event) {
-    this.projectsFacade.getProjectAndSelect(event);
+    this.projectsFacade.getProject(event);
   }
 
   getPagingConfig() {
