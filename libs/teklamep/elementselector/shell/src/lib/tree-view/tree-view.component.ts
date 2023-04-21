@@ -72,11 +72,15 @@ export class TreeViewComponent implements OnInit {
    * on init
    */
   ngOnInit() {
-    this.initialPreselection = true;
     this.firstSelectablePropsLoad = true;
     this.storeEditComponent.pipe(select(fromESState.getEditComponentLoadingStatus)).subscribe((result) => {
       this.isComponentLoading = result;
     });
+
+    this.storeEditComponent.pipe(select(fromESState.getInitialPreselectionState)).subscribe((preselectionState) => {
+      this.initialPreselection = preselectionState;
+    });
+  
 
     this.productsStore.pipe(select(fromESState.getTreeViewManufacturers)).subscribe((result) => {
       // after reading the result from state we must create a deep colone
@@ -87,10 +91,9 @@ export class TreeViewComponent implements OnInit {
         this.sortProductLinesAndSetTags(data);
         this.manufacturers = data.manufacturers;
 
-        if (this.initialPreselection) {
+       if (this.initialPreselection) {
           this.preselectProductLine();
-          this.initialPreselection = false;
-        } else {
+         } else {
           this.selectedProductLine = this.emptyProductLine;
         }
       }
