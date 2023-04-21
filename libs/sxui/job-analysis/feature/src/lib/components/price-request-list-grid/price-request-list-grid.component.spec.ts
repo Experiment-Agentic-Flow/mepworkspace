@@ -95,7 +95,7 @@ describe('PriceRequestListGridComponent', () => {
           path: '',
         },
       ]
-      expect(router.navigate).toHaveBeenCalledWith(['/jobAnalysis/priceRequestDetail'], {
+      expect(router.navigate).toHaveBeenCalledWith(['/jobAnalysis/priceRequestDetails'], {
         state: {
           breadCrumbs: breadCrumbs,
         },
