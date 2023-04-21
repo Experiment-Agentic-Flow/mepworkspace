@@ -1,5 +1,5 @@
 import { Action, on, createReducer } from '@ngrx/store';
-import { Gauge, Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, PressureClass, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import * as hvacStandardsActions from './hvac-standards.actions';
 
 export const HVAC_STANDARDS_FEATURE_KEY = 'hvac-standards';
@@ -12,18 +12,22 @@ export interface HvacStandardsState {
   gauges: Gauge[];
   metals: Metal[];
   standards: Standard[];
+  pressureClasses: PressureClass[];
   selectedMaterialId: string;
   selectedShopId: string;
   selectedStandardId: string;
+  selectedPressureClassId: string;
 }
 
 export const initialState: HvacStandardsState = {
   gauges: null,
   metals: null,
   standards: null,
+  pressureClasses: null,
   selectedMaterialId: null,
   selectedShopId: null,
   selectedStandardId: null,
+  selectedPressureClassId: null,
 };
 
 export const hvacStandardsReducer = createReducer(
@@ -52,6 +56,14 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     standards: [...state.standards.filter((standard) => standard.standardId !== action.standard.standardId), action.standard],
   })),
+  on(hvacStandardsActions.loadPressureClassesSuccess, (state, action) => ({
+    ...state,
+    pressureClasses: action.pressureClasses,
+  })),
+  on(hvacStandardsActions.loadPressureClassSuccess, (state, action) => ({
+    ...state,
+    pressureClasses: [...state.pressureClasses.filter((pressureClass) => pressureClass.pressureClassId !== action.pressureClass.pressureClassId), action.pressureClass],
+  })),
   on(hvacStandardsActions.setGauges, (state, action) => ({
     ...state,
     gauges: action.gauges,
@@ -63,6 +75,10 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.setSelectedStandard, (state, action) => ({
     ...state,
     selectedStandardId: action.standardId,
+  })),
+  on(hvacStandardsActions.setSelectedPressureClass, (state, action) => ({
+    ...state,
+    selectedPressureClassId: action.pressureClassId,
   })),
   on(hvacStandardsActions.deleteStandardSuccess, (state, action) => ({
     ...state,
