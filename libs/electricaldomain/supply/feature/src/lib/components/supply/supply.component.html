@@ -35,8 +35,8 @@
       <mep-supply-voltage
       [nominalThreePhaseVoltage]="supply.nominalThreePhaseVoltage" (changeNominalThreePhaseVoltage)="supply.nominalThreePhaseVoltage=$event"
       [nominalSinglePhaseVoltage]="supply.nominalSinglePhaseVoltage" (changeNominalSinglePhaseVoltage)="supply.nominalSinglePhaseVoltage=$event"
-      [optionsNominalThreePhaseVoltage]="supplyEntity.options?.nominalThreePhaseVoltage"
-      [optionsNominalSinglePhaseVoltage]="supplyEntity.options?.nominalSinglePhaseVoltage"
+      [optionsNominalThreePhaseVoltage]="nominalThreePhaseVoltageOptions"
+      [optionsNominalSinglePhaseVoltage]="nominalSinglePhaseVoltageOptions"
       (isValidVoltage)="isValidVoltage=$event">
       </mep-supply-voltage>
       <!--Test values for 3pVoltage and 1pVoltage-->
