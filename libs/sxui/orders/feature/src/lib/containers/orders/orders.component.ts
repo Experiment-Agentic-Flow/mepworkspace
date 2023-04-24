@@ -174,6 +174,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.hasUnsavedChanges$.next(true);
   }
 
+  onClearOrderChanges() {
+    this.hasUnsavedChanges$.next(false);
+  }
+
   onOrderSelected(orderId: string) {
     this.canDeactivate()
       .pipe(take(1))
@@ -391,8 +395,38 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
   }
 
+  private confirmSendOrder() {
+    const sendOrderConfirmationKey = 'orders.sendConfirmation';
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${sendOrderConfirmationKey}.title`),
+      message: this.translocoService.translate(`${sendOrderConfirmationKey}.message`),
+      primaryButtonText: this.translocoService.translate(`${sendOrderConfirmationKey}.continue`),
+      secondaryButtonText: this.translocoService.translate(`${sendOrderConfirmationKey}.cancel`),
+    });
+
+    const result = this.dialogService.customDialog(dialogOptions);
+
+    result.afterClosed$
+      .pipe(
+        filter((isConfirmed) => !!isConfirmed),
+        take(1),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.sendOrder();
+      });
+  }
+
   public deleteFromOrderDetailsPage(){
     this.confirmDeleteOrder();
+  }
+
+  public sendOrderFromDetailsPage(){
+    if (this.hasUnsavedChanges$.getValue()){
+      this.confirmSendOrder();
+    } else {
+      this.sendOrder();
+    }
   }
 
   private deleteOrder(selectedOrderId: string, nextSelectionOrderId: string) {
@@ -506,7 +540,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         if (hasZeroQuantityLines) {
           this.showZeroQuantityItemsErrorDialog();
         } else {
-          this.sendOrder();
+          this.sendOrderFromDetailsPage();
         }
       });
   }

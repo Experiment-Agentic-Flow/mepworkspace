@@ -139,6 +139,20 @@ describe('CompareDrawingsComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    [true, false].forEach((hasAnnotationsValue) => {
+      it(`should set value of copyAllAnnotationsEnabled to ${!hasAnnotationsValue}`, () => {
+        component.drawingCompareConfig = <any>{
+          originalDrawing: { name: 'abc' },
+          revisedDrawing: { name: 'def', hasAnnotations: hasAnnotationsValue },
+        };
+        fixture.detectChanges();
+
+        component.ngOnInit();
+
+        expect(component.copyAllAnnotationsEnabled).toBe(!hasAnnotationsValue);
+      });
+    });
+
     it('should ensure all snackbars are hidden', () => {
       component.ngOnInit();
 
@@ -1287,7 +1301,7 @@ describe('CompareDrawingsComponent', () => {
       });
 
       describe('If overlay already exists with the same original and revised id', () => {
-        it(`should show a confirmation message to the user explaing that an overlay already exists and will be deleted 
+        it(`should show a confirmation message to the user explaing that an overlay already exists and will be deleted
         - on ok replace the DrawingOverlay with a DrawingOverlay constructed from the drawing compare config and the modal input`, () => {
           const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
           spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(true) });
@@ -1346,7 +1360,7 @@ describe('CompareDrawingsComponent', () => {
           expect(component.modal.instance.hide).toHaveBeenCalled();
         });
 
-        it(`should show a confirmation message to the user explaing that an overlay already exists and will be deleted 
+        it(`should show a confirmation message to the user explaing that an overlay already exists and will be deleted
         - on cancel not save a new overlay`, () => {
           const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
           spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(false) });

@@ -26,10 +26,10 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
   ) {
     this.topazComponentSearchConfigFactory
       .getSearchConfig(TopazComponentProvider.ElectricalNA)
-      .pipe(withLatestFrom(stateService.access3DViewer$))
+      .pipe(withLatestFrom(this.stateService.access3DViewer$))
       .subscribe(([config, access3DViewer]) => {
         if (access3DViewer) {
-          config.components.resultsComponent.componentConfig.columnDefinitions = [
+          config.components.resultsComponent.componentConfig.gridOptions.columns = [
             {
               dataField: 'modelSources',
               caption: '3D',
@@ -39,7 +39,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
                 component: ModelSourcesTemplateComponent,
               },
             },
-            ...config.components.resultsComponent.componentConfig.columnDefinitions,
+            ...config.components.resultsComponent.componentConfig.gridOptions.columns,
           ];
         }
         this.contentSearchConfig = config;

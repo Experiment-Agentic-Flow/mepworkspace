@@ -2,31 +2,44 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import * as TakeoffActions from '../shared-takeoff.actions';
-import * as TakeoffQuery from '../shared-takeoff.selectors';
+import * as SharedTakeoffAction from '../shared-takeoff.actions';
+import * as TakeoffPanelAction from './takeoff-panel.actions';
+import * as TakeoffPanelQuery from './takeoff-panel.selectors';
 
+
+/**
+ * Ngrx facade for the TakeoffPanelComponent 
+ * @remarks For use by the component only
+ */
 @Injectable({ providedIn: 'any' })
 export class TakeoffPanelFacade {
-  readonly isTakeoffPanelOpen$: Observable<boolean>;
-  readonly commitTakeoff$: Observable<void>;
-  readonly cancelTakeoff$: Observable<void>;
+  isTakeoffPanelBusy$: Observable<boolean>;
+  isTakeoffPanelOpen$: Observable<boolean>;
+
+  commitTakeoff$: Observable<void>;
+  cancelTakeoff$: Observable<void>;
 
   constructor(private store: Store<any>, private actions$: Actions) {
-    this.isTakeoffPanelOpen$ = this.store.select(TakeoffQuery.getIsTakeoffPanelOpen);
+    this.isTakeoffPanelBusy$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelBusy);
+    this.isTakeoffPanelOpen$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelOpen);
 
-    this.commitTakeoff$ = this.actions$.pipe(ofType(TakeoffActions.commitTakeoff));
-    this.cancelTakeoff$ = this.actions$.pipe(ofType(TakeoffActions.cancelTakeoff));
+    this.commitTakeoff$ = this.actions$.pipe(ofType(SharedTakeoffAction.commitTakeoff));
+    this.cancelTakeoff$ = this.actions$.pipe(ofType(SharedTakeoffAction.cancelTakeoff));
+  }
+
+  takeoffPanelCommitted() {
+    this.store.dispatch(TakeoffPanelAction.takeoffPanelCommitted());
   }
 
   takeoffPanelCancelled() {
-    this.store.dispatch(TakeoffActions.takeoffPanelCancelled());
+    this.store.dispatch(TakeoffPanelAction.takeoffPanelCancelled());
   }
 
   takeoffPanelClosed() {
-    this.store.dispatch(TakeoffActions.takeoffPanelClosed());
+    this.store.dispatch(TakeoffPanelAction.takeoffPanelClosed());
   }
 
   takeoffPanelDestroyed() {
-    this.store.dispatch(TakeoffActions.takeoffPanelDestroyed());
+    this.store.dispatch(TakeoffPanelAction.takeoffPanelDestroyed());
   }
 }

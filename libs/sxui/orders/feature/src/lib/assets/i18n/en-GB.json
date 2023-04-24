@@ -43,6 +43,12 @@
     "continue": "Yes, Delete",
     "cancel": "Cancel"
   },
+  "sendConfirmation": {
+    "title": "Send Order",
+    "message": "Do you want to save changes and send order?",
+    "continue": "Yes",
+    "cancel": "Cancel"
+  },
   "saveOrderSuccess": "The order was successfully saved",
   "saveOrderFailure": "Failed to save the order",
   "orderNotSaved": "There are unsaved changes to the purchase order.",
@@ -107,6 +113,9 @@
       "cancel": "No, do not sync"
     },
     "syncCompleted": "Sync to ERP Completed",
+    "erpSyncedCompleted": "ERP Sync Completed",
+    "erpSyncedFailed": "ERP Sync Failed",
+    "erpSyncedSubmitted": "ERP Sync Submitted",
     "syncFailed": "Purchase Order {{orderNumber}} sync failed",
     "dateTimeFormat": "dd/MM/yyyy @ h:mma z",
     "syncedOn": "Synced on",

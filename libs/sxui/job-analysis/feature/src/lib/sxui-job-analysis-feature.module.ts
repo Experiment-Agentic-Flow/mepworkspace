@@ -33,8 +33,16 @@ export const JobAnalysisFeatureRoute: Route[] = [
     component: PriceRequestListGridComponent,
   },
   {
-    path: 'priceRequestDetail',
+    path: 'priceRequestDetails',
     component: PriceRequestDetailsListGridComponent,
+  },
+  {
+    path: 'priceRequestDetails/alternateItemManagement',
+    component: CrossReferenceListGridComponent,
+  },
+  {
+    path: 'priceRequestDetails/addAlternateItem',
+    component: AddAlternateItemComponent,
   },
 ];
 

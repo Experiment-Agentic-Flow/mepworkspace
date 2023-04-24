@@ -98,6 +98,12 @@
       "continue": "Ja, entfernen",
       "cancel": "Abbrechen"
     },
+    "sendConfirmation": {
+      "title": "Send Order",
+      "message": "Do you want to save changes and send order?",
+      "continue": "Yes",
+      "cancel": "Cancel"
+    },
     "deleteSuccess": "Der Artikel wurde erfolgreich aus der Bestellung entfernt",
     "deleteFailure": "Der Artikel konnte nicht aus der Bestellung entfernt werden",
     "syncConfirmation": {
@@ -108,6 +114,9 @@
     },
     "syncCompleted": "Sync to ERP Completed",
     "syncFailed": "Purchase Order {{orderNumber}} sync failed",
+    "erpSyncedCompleted": "ERP Sync Completed",
+    "erpSyncedFailed": "ERP Sync Failed",
+    "erpSyncedSubmitted": "ERP Sync Submitted",
     "dateTimeFormat": "dd.MM.yyyy @ h:mma z",
     "syncedOn": "Synced on",
     "priceOfItemWarning": "The price of item is 0. Please remove this item.",

@@ -1,6 +1,4 @@
 import { Component, Input, OnDestroy } from '@angular/core';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -10,11 +8,8 @@ import { Subject } from 'rxjs';
 })
 export class AssemblyTakeoffPanelComponent implements OnDestroy {
   isDestroyed$ = new Subject<void>();
-  isTakeoffLoaded$ = this.sharedTakeoffFacade.isTakeoffLoaded$;
 
-  takeoffDetail: ActiveTakeoff;
-
-  constructor(private sharedTakeoffFacade: SharedTakeoffFacade) {}
+  constructor() {}
 
   ngOnDestroy() {
     this.isDestroyed$.next();
