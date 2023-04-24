@@ -338,6 +338,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         )
       )
       .subscribe(() => {
+        // stop the spinner because the unlink was done on the server
+        this.mepGrid.dxGrid.instance.endCustomLoading();
         this.refreshGrid();
         const unlinkedLineItem: EstimateLineItem = {
           ...this.selectedRows.value[0],
@@ -445,6 +447,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   unlinkAnnotation() {
+    // show spinner while unlinking is done on the server
+    this.mepGrid.dxGrid.instance.beginCustomLoading('');
     this.stateService.unlinkLineItemsAnnotation({
       estimateLineItemId: this.selectedRows.value[0].id,
       annotationGroupId: this.selectedRows.value[0].annotationGroupId,

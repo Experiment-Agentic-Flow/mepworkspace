@@ -1733,7 +1733,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
         const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
 
         expect(item.imageSrc).toEqual('assets/estimation/images/link-off.svg');
@@ -1745,6 +1746,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const unlinkLineItemsAnnotationSpy = spyOn(stateService, 'unlinkLineItemsAnnotation');
 
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+        const dataGridStub = { dxGrid: { instance: { beginCustomLoading: jasmine.createSpy('beginCustomLoading') } } };
+        Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
         fixture.detectChanges();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
@@ -1764,6 +1768,23 @@ describe('TakeoffAuditTrailGridComponent', () => {
           estimateId: selectedRow.estimateId,
         });
       });
+
+      it('should show the spinner while unlinking is done on the server', () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const component = fixture.componentInstance;
+
+        const dataGridStub = { dxGrid: { instance: { beginCustomLoading: jasmine.createSpy('beginCustomLoading') } } };
+        Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
+
+        fixture.detectChanges();
+
+        const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRow] });
+
+        component.unlinkAnnotation();
+
+        expect((component.mepGrid.dxGrid.instance.beginCustomLoading as jasmine.Spy).calls.argsFor(0)).toEqual(['']);
+      });
     });
 
     it('should call refreshGrid when featureLinkUnlinkAnnotation$ and isUnlinkedSuccessfully$ are true', () => {
@@ -1774,10 +1795,25 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const component = fixture.componentInstance;
       component.refreshGrid = jasmine.createSpy('refreshGrid');
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ endCustomLoading() {} } } };
 
       fixture.detectChanges();
 
       expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+    });
+
+    it('should stop the spinner when featureLinkUnlinkAnnotation$ and isUnlinkedSuccessfully$ are true', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(true));
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ endCustomLoading() {} } } };
+      const endCustomLoadingSpy = spyOn(component.mepGrid.dxGrid.instance, 'endCustomLoading');
+
+      fixture.detectChanges();
+
+      expect(endCustomLoadingSpy).toHaveBeenCalledTimes(1);
     });
 
     [
