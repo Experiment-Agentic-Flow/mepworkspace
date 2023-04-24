@@ -31,7 +31,7 @@ describe('SharedTakeoffFacade', () => {
       };
 
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, activeTakeoff);
+      storeMock.overrideSelector(TakeoffSelectors.getTakeoff, activeTakeoff);
 
       const subject = TestBed.inject(SharedTakeoffFacade);
       const emits = [];
@@ -42,7 +42,7 @@ describe('SharedTakeoffFacade', () => {
 
     it('should emit when there is no currently active takeoff', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, null);
+      storeMock.overrideSelector(TakeoffSelectors.getTakeoff, null);
 
       const subject = TestBed.inject(SharedTakeoffFacade);
       const emits = [];
@@ -57,7 +57,7 @@ describe('SharedTakeoffFacade', () => {
       const activeTakeoff = <any>{ count: 1, length: 2 };
 
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, activeTakeoff);
+      storeMock.overrideSelector(TakeoffSelectors.getTakeoff, activeTakeoff);
       const subject = TestBed.inject(SharedTakeoffFacade);
       const emits = [];
 

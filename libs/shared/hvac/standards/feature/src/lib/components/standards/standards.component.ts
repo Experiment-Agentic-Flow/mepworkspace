@@ -1,9 +1,11 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
   defaultCustomHtmlToolbarItem,
+  defaultDeleteToolbarItem,
   defaultEditToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -36,8 +38,9 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
-    private readonly translocoService: TranslocoService
-  ) {}
+    private readonly translocoService: TranslocoService,
+    private dialogService: MepDialogService
+    ) {}
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
@@ -85,6 +88,14 @@ export class StandardsComponent implements OnInit, OnDestroy {
         id: 'selectStandard',
       }),
       createToolbarItem({
+        ...defaultDeleteToolbarItem,
+        id: 'deleteEstimate',
+        disableItem$: this.isEditDisabled$,
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteStandard(this.selectedStandardItem.standardId);
+        },
+      }),
+      createToolbarItem({
         ...defaultEditToolbarItem,
         disableItem$: this.isEditDisabled$,
         tooltipText: this.getEditItemTooltip(),
@@ -94,6 +105,24 @@ export class StandardsComponent implements OnInit, OnDestroy {
         },
       }),
     ] as MEPToolbarItem[];
+  }
+
+  deleteStandard(standardId): void {
+    const deleteDialog = this.dialogService.deleteConfirmation();
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        // reset the state of the standard to be deleted in case of failure
+        this.mepTree.treeView.instance.collapseItem(standardId);
+        this.mepTree.treeView.instance.unselectItem(standardId);
+        
+        this.expandedStandards = this.expandedStandards.filter(s => s !== standardId);
+        this.hvacStandardsFacade.deleteStandard(standardId);
+        this.selectedStandardItem = undefined;
+        this.isEditDisabled$.next(true);
+        this.standardsDataSource = [...this.standardsDataSource.filter(x => x.standardId !== standardId)];
+      }
+    });
   }
 
   openEditDialog(): void {

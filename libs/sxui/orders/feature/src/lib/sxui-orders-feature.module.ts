@@ -33,6 +33,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
 import { OrderItemsResolutionCellTemplateComponent } from './components/order-items/templates/order-items-resolution-cell-template.component';
 import {MatIconModule} from '@angular/material/icon';
 import {MatExpansionModule} from '@angular/material/expansion';
+import { OrderErpSyncStatusCellTemplateComponent } from './components/order-list-grid/templates/order-erp-sync-status-cell-template.component';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -97,7 +98,8 @@ export const ordersFeatureRoutes: Route[] = [
     PurchaseOrderCellTemplateComponent,
     OrderProjectNameCellTemplateComponent,
     BomCellTemplateComponent,
-    OrderDeliveryDetailsComponent
+    OrderDeliveryDetailsComponent,
+    OrderErpSyncStatusCellTemplateComponent
   ],
   providers: [
     {
