@@ -69,9 +69,4 @@ export class SupplyPhaseComponent implements OnInit {
 
     return phaseValidationError;
   }
-
-  isThreePhase(): boolean {
-    // Phase correspondence: L1 -> 1, L2 -> 2, L3 -> 3, L123 -> 4. Thus, if phase is 4 then it is three phase.
-    return this.phase === 4
-  }
 }
