@@ -11,9 +11,33 @@ export class OverlaySettingsComponent {
   @Input() activeDrawingName: string;
   @Input() overlayDrawingName: string;
 
+  activeImageToggle;
+  overlayImageToggle;
+  resetInProgress = false;
+
   constructor(private canvasManager: CanvasManager){}
 
-  onToggleImage(isOverlayImage, hideOverlay) {
-   this.canvasManager.showHideImage(isOverlayImage,hideOverlay);
+  onToggleImage(e, isOverlayImage ) {
+    if (!this.resetInProgress){
+      if (e.value){
+        this.canvasManager.hideImage(isOverlayImage);
+      }
+      else{
+        this.canvasManager.showImage(isOverlayImage);
+      }
+
+      if (isOverlayImage){
+        this.overlayImageToggle = e.component;
+      }else{
+        this.activeImageToggle = e.component;
+      }
+    }
+  }
+
+  resetSettings(){
+    this.resetInProgress = true;
+    this.activeImageToggle?.option('value', false);
+    this.overlayImageToggle?.option('value', false);
+    this.resetInProgress = false;
   }
 }

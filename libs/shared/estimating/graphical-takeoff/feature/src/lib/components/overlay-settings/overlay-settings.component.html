@@ -6,7 +6,7 @@
     <div class="hide-toggle-container">
       <mep-toggle-button 
         class="drawing-hide-toggle"
-        (valueChanged)="onToggleImage(false, $event.value)"
+        (valueChanged)="onToggleImage($event, false)"
       > </mep-toggle-button>
     </div>
   </div>
@@ -17,7 +17,7 @@
     <div class="hide-toggle-container">
       <mep-toggle-button 
         class="drawing-hide-toggle"
-        (valueChanged)="onToggleImage(true, $event.value)"
+        (valueChanged)="onToggleImage($event, true)" 
       > </mep-toggle-button>
     </div>
   </div>

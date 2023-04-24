@@ -172,6 +172,7 @@
       "unsuccessful": "Der Zeichnungsvergleich war nicht erfolgreich. Bitte versuchen Sie es erneut."
     },
     "drawing": "Zeichnung",
+    "deletedDrawing": "Gelöschte Zeichnung",
     "noSavedOverlays": "Keine gespeicherten Überlagerungen",
     "noSavedOverlaysPrompt": "Starten Sie den Zeichnungsvergleichsprozess, um eine neue Überlagerung zu speichern",
     "compareDrawings": "Zeichnungen vergleichen",

@@ -5,6 +5,8 @@ import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
+import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.component';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-drawing-compare-side-panel',
@@ -13,6 +15,8 @@ import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.compone
 })
 export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   @ViewChild('savedOverlays') savedOverlaysComponent: SavedOverlaysComponent;
+  @ViewChild('overlaySettings') overlaySettingsComponent: OverlaySettingsComponent;
+  
   @Input() isOpen: boolean;
 
   @Output() drawingComparePanelCancelled = new EventEmitter();
@@ -35,7 +39,11 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
 
   isExportOverlayPopupOpen = false;
 
-  constructor(private stateService: StateService, private canvasManager: CanvasManager) {
+  constructor(
+    private stateService: StateService, 
+    private canvasManager: CanvasManager,
+    private translocoService: TranslocoService,
+  ) {
     stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.stateService.getDrawingOverlays(estimateId);
     });
@@ -92,6 +100,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       this.canvasManager.removeOverlayImage();
     } else {
       this.setOverlayImageOnCanvas(drawingOverlay);
+      this.overlaySettingsComponent?.resetSettings();
     }
     this.currentOverlay = drawingOverlay;
     this.currentOverlayChange.emit(drawingOverlay);
@@ -155,7 +164,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       return drawing.name;
     }
     else{
-      return "Overlay Drawing"
+      return this.translocoService.translate('sharedAnnotations.drawingCompare.deletedDrawing');
     }
   }
 }
