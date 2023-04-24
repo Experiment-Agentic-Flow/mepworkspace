@@ -15,7 +15,6 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
-import { emit } from 'process';
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('OrderDetailsComponent', () => {
@@ -40,6 +39,15 @@ describe('OrderDetailsComponent', () => {
     city: "delivery-city",
     postalCode: "delivery-postalCode",
     country: "delivery-country"
+  } as CivicAddress;
+
+  const mockSameAddress = {
+    address1: "address-1",
+    address2: "address-2",
+    stateProvince: "state",
+    city: "city",
+    postalCode: "postalCode",
+    country: "country"
   } as CivicAddress;
 
   const mockErp = {
@@ -893,7 +901,9 @@ describe('OrderDetailsComponent', () => {
         supplierName: 'supplier-name-1',
         totalCost: 1000,
         totalQuantity: 10,
-        lastModified: new Date()
+        lastModified: new Date(),
+        billing: mockSameAddress,
+        delivery: mockSameAddress
       } as OrderResponse);
 
       selectedProjectBehaviorSubject$.next({
@@ -1835,6 +1845,7 @@ describe('OrderDetailsComponent', () => {
       expect(deleteSpy).toHaveBeenCalled();
     });
   });
+
   describe('Order RequiredByDate', () => {
 
     [
@@ -1854,5 +1865,54 @@ describe('OrderDetailsComponent', () => {
       })
 
     });
-  })
+  });
+
+  describe('Addresses Are Null', () => {
+    it('should set isCheck to ture when addresses are equal', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+
+      component.order.billing = component.order.delivery = mockSameAddress;
+
+      fixture.detectChanges();
+
+      component.addressesAreNull();
+
+      expect(component.isChecked).toEqual(true);
+    });
+
+    it('should set isCheck to false when addresses are not equal', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+
+      component.order.billing = mockBillingAddress;
+      component.order.delivery = mockDeliveryAddress;
+
+      fixture.detectChanges();
+
+      component.addressesAreNull();
+
+      expect(component.isChecked).toEqual(false);
+    });
+
+    it('should set isCheck to false when addresses are null', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+
+      Object.keys(mockOrder.billing).forEach(key => {
+        mockOrder.billing[key as keyof CivicAddress] = null;
+      });
+
+      Object.keys(mockOrder.delivery).forEach(key => {
+        mockOrder.delivery[key as keyof CivicAddress] = null;
+      });
+
+      component.order = mockOrder;
+      fixture.detectChanges();
+
+      component.addressesAreNull();
+
+      expect(component.isChecked).toEqual(false);
+    });
+  });
 });

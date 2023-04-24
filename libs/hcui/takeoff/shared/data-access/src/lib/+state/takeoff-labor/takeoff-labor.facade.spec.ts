@@ -4,6 +4,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import { TakeoffLaborFacade } from './takeoff-labor.facade';
 import * as TakeoffLaborQuery from './takeoff-labor.selectors';
+import { TakeoffLabor } from '@hcworkspace/hcui/takeoff/shared/model';
 
 describe('TakeoffLaborFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -27,9 +28,9 @@ describe('TakeoffLaborFacade', () => {
 
   describe('takeoffLabor$', () => {
     it('should emit the currently active takeoffs labor model', () => {
-      const labor = <any>{
+      const labor = <TakeoffLabor>{
         labor: 24.77,
-        laborUnit: 1,
+        laborQuantity: 1,
         laborTotal: 247.7,
       };
       const storeMock = TestBed.inject(MockStore);
