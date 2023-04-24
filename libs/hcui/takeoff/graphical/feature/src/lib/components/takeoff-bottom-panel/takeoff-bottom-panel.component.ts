@@ -55,13 +55,15 @@ export class TakeoffBottomPanelComponent {
   @Input() isPanelOpen = true;
   @Input() isQuantityReadOnly: boolean;
 
+  //Align add takeoff item
+  @Input() annotationGroupId: string;
+
   @Output() close = new EventEmitter<boolean>();
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
   @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
-  //Align add takeoff item
-  @Input() annotationGroupId: string;
+  @Output() annotationLinkChange = new EventEmitter<boolean>();
 
   @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
@@ -118,6 +120,10 @@ export class TakeoffBottomPanelComponent {
 
   onTakeoffCancelled() {
     this.takeoffCancelled.emit();
+  }
+
+  onLinkChange(isOpen: boolean) {
+    this.annotationLinkChange.emit(isOpen);
   }
 
   get takeoffBottomPanelType() {

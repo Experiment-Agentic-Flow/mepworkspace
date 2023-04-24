@@ -34,6 +34,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   duplicateItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
   selectedEstimateId = null;
+  isAnnotationLinkOpen = false;
 
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean;
@@ -41,6 +42,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
   @Output() removeRow = new EventEmitter<any>();
   @Output() selectedItemId = new EventEmitter<string>();
+  @Output() annotationLinkOpenChange = new EventEmitter<boolean>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
   constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
@@ -91,7 +93,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     }
   }
 
-  onShowAttachments(_:any) {
+  onShowAttachments(_: any) {
     // add logic to provide estimate line item data to slider panel
     this.stateService.toggleAttachmentsSlider(true);
   }
@@ -124,5 +126,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       return true;
     }
     return false;
+  }
+
+  onAnnotationLinkClicked(isOpen) {
+    this.annotationLinkOpenChange.emit(isOpen);
+    this.isAnnotationLinkOpen = true;
   }
 }
