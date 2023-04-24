@@ -352,21 +352,22 @@ export class UserConfig {
   /**
    * Reset parameters with the default values
    */
-  static resetParameters(): void {
-
+  static resetParametersToDefault(): void {
     this.openMode = OpenMode.ForFlowpaths;
     this.featureFlags = {};
     this.consent = this.stringEmpty;
-    this.resultBoundObjectName = undefined;
+    this.resultBoundObjectName = this.stringEmpty;
     this.isDisciplineGiven = false;
-    this.discipline = undefined;
+    this.discipline = this.stringEmpty;
     this.isEditMode = false;
-    this.editTrimbleId = undefined;
-    this.preselectedProductType = undefined;
-    this.preselectedComponentGroup = undefined;
+    this.editTrimbleId = this.stringEmpty;
+    this.preselectedProductType = this.stringEmpty;
+    this.preselectedComponentGroup = this.stringEmpty;
     this.commonProperties = {};
     this.isShapeGiven = false;
-    this.shape = undefined;
+    this.shape = this.stringEmpty;
+    this.content = this.stringEmpty;
+    this.preselectedDiscipline = this.stringEmpty;
   }
 
   /**
