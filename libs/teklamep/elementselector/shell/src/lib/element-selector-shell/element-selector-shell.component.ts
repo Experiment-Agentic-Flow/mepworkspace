@@ -85,22 +85,9 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setDiscipline();        
   }
 
-
-  initializeWhenLayoutChange (){
-
-    this.storeFilters.dispatch(fromESShellAction.resetAll());
-    this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
-
-    if (UserConfig.ClearCache) {
-      this.cacheService.clearCache();
-    }
-    this.setPrimaryButtonText();
-    this.initialize();
-}
-
 clickRec() {
   //These inputs are for fitting ES
-  UserConfig.resetParameters();
+  UserConfig.resetParametersToDefault();
    (UserConfig as any).discipline = 'Sheet metal';
    (UserConfig as any).shape = 'Rectangular';
    (UserConfig as any).isShapeGiven = true;
@@ -128,7 +115,7 @@ this.initializeWhenLayoutChange ();
 
   clickEdit(){
     //These inputs are for edit mode 
-     UserConfig.resetParameters();
+     UserConfig.resetParametersToDefault();
     (UserConfig as any).editTrimbleId = 'bb78e6f7-ef9b-4fd4-94c3-90f16b280a22';
     (UserConfig as any).isEditMode = true;
     this.initializeWhenLayoutChange ();
@@ -136,7 +123,7 @@ this.initializeWhenLayoutChange ();
 
   clickBC(){
     // These inputs are for  common properties
-    UserConfig.resetParameters();
+    UserConfig.resetParametersToDefault();
     const testRecord: Record<string, string> = {
       shape:"Round",  
       productType: 'pipe',
@@ -165,6 +152,21 @@ this.initializeWhenLayoutChange ();
     } else {
       this.storeFilters.dispatch(fromESShellAction.initializeFilters({ editComponent: null, commonProperties: null }));
     }
+  }
+
+   /**
+   * Initializes when layout changes
+   */
+   initializeWhenLayoutChange() {
+
+    this.storeFilters.dispatch(fromESShellAction.resetAll());
+    this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
+
+    if (UserConfig.ClearCache) {
+      this.cacheService.clearCache();
+    }
+    this.setPrimaryButtonText();
+    this.initialize();
   }
 
   /**
