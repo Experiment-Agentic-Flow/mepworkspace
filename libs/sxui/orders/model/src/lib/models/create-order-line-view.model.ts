@@ -2,9 +2,9 @@ export interface CreateOrderLineViewModel {
   bomLineId: string;
   catalogNumber: string;
   componentId: string;
-  description: string;
+  componentName: string;
   currency: string;
-  manufacturer: string;
+  manufacturerName: string;
   quantity: number;
   size: string;
   supplierId: string;

@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 #contractorsListContainer {
   box-sizing: border-box;
@@ -292,4 +292,9 @@
 
 ::ng-deep .list-count {
   padding: 0px 16px !important;
+}
+
+.point-of-contact-close-btn {
+  padding: 0px;
+  font-size: 23px;
 }

@@ -14,7 +14,7 @@
       <input
         type="number"
         id="paneInput"
-        class="t-input pane-input-field form-control input-with-icon input-with-clear"
+        class="theme-input pane-input-field form-control input-with-icon input-with-clear"
         [placeholder]="inputPlaceholderText"
         [required]="isInputRequired"
         (focus)="onInputChanged($event)"
@@ -28,7 +28,7 @@
       <button
         id="clearInputButton"
         *ngIf="!!paneInput.value"
-        class="t-input-icon clear ticons ticons-clear"
+        class="theme-input-icon clear ticons ticons-clear"
         (click)="clearPaneInput()"
         placement="top"
         ngbTooltip="{{ t('clear') }}"
@@ -36,10 +36,10 @@
     </div>
   </form>
   <div class="pane-button-container" id="paneButtonContainer">
-    <button id="pane-button-secondary" class="t-button secondary-color" (click)="cancel($event)">
+    <button id="pane-button-secondary" class="theme-button-secondary" (click)="cancel($event)">
       {{ cancelText }}
     </button>
-    <button id="pane-button-primary" class="t-button" (click)="submit($event)" [disabled]="isSubmitDisabled">
+    <button id="pane-button-primary" class="theme-button-primary" (click)="submit($event)" [disabled]="isSubmitDisabled">
       {{ submitText }}
     </button>
   </div>

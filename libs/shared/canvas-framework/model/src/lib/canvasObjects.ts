@@ -77,15 +77,18 @@ export interface CanvasObject {
 
 export enum CANVAS_OBJECT_TYPE {
   amorphousVertex = 'amorphousVertex',
-  line = 'line',
-  rect = 'rect',
   circle = 'circle',
+  group = 'group',
+  line = 'line',
+  path = 'path',
+  polygon = 'polygon',
+  polygonWorkspace = 'polygonWorkspace',
+  polyVertex = 'polyVertex',
+  rect = 'rect',
+  rectangleWorkspace = 'rectangleWorkspace',
+  stickyNote = 'stickyNote',
+  triangle = 'triangle',
 }
-
-// export enum AUDIT_DATA_TYPE {
-//   takeoff = 'takeoff',
-//   auditTrail = 'auditTrail'
-// }
 
 export enum CANVAS_OBJECT_GROUP_TYPE {
   connectedLine = 'connectedLine',

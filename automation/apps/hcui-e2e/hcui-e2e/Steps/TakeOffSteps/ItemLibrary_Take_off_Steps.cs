@@ -8,7 +8,6 @@ using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.CompilerServices;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -31,6 +30,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
 
+    Content lengthAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
+
+    Content lncAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
+
+    Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+
     Content naElecFavTradeItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[5];
 
     Content naElecFavAssemblyItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[6];
@@ -51,7 +56,30 @@ namespace hcui_e2e.Steps.TakeOffSteps
       CommonStepsTillTakeOffWithoutDrawings();
       _contentSearchHelper.SearchForItemLibrary(naElecItem.Source);
       _contentSearchHelper.TakeoffContent(quantity);
+    }
 
+    [When(@"the estimator take off a count based Assembly")]
+    public void WhenTheEstimatorTakeOffACountBasedAssembly()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _contentSearchHelper.SearchForAssembly(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+    }
+
+    [When(@"the estimator take off a length based Assembly")]
+    public void WhenTheEstimatorTakeOffALengthBasedAssembly()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _contentSearchHelper.SearchForAssembly(lengthAssembly.Source, lengthAssembly.SearchString);
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+    }
+
+    [When(@"the estimator take off a LnC Assembly")]
+    public void WhenTheEstimatorTakeOffALnCAssembly()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _contentSearchHelper.SearchForAssembly(lncAssembly.Source, lncAssembly.SearchString);
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
     }
 
     [Then(@"the favorite Trade Service item is displayed in the audit trail")]
@@ -91,7 +119,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
-   
+
     [When(@"the estimator take off a favorite Trade Service item")]
     [When(@"the estimator take off a favorite item")]
     public void WhenTheEstimatorTakeOffAFavoritesItem()
@@ -101,13 +129,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchHelper.TakeoffContent(quantity);
     }
 
- 
+
     [When(@"the estimator take off a favorite Assembly item")]
     public void WhenTheEstimatorTakeOffAFavoritesAssemblyItem()
     {
       CommonStepsTillTakeOffWithoutDrawings();
       _contentSearchHelper.SearchForFavorites();
-      _contentSearchHelper.TakeoffContent(quantity,true);
+      _contentSearchHelper.TakeoffContent(quantity, true);
     }
 
     [Given(@"the estimator has created a project, estimate and take off without drawing")]
@@ -136,14 +164,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
       Assert.Equal(item.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(index));
       Assert.Equal(item.TotalLaborHrs, _auditTrailPage.ReturnTextForTotalLaborHrs(index));
 
-      if(item.CountQuantity.Equals(""))
+      if (item.CountQuantity.Equals(""))
       {
         Assert.Equal(item.LengthQuantity, _auditTrailPage.ReturnTextForLength(index));
       }
       else
       {
         Assert.Equal(item.CountQuantity, _auditTrailPage.ReturnTextForCount(index));
-      } 
+      }
     }
     #endregion
 

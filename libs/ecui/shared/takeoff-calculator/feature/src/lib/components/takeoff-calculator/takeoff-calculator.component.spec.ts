@@ -208,14 +208,14 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.textInputLogic.value = '1';
     takeoffVariable.validateValue();
 
-    component.status = TakeoffCalculatorStatus.Loading;
+    component.currentStatus = TakeoffCalculatorStatus.Loading;
     expect(component.resultPlaceholder).toBeDefined();
     component.onAddClicked();
-    component.status = TakeoffCalculatorStatus.Calculating;
+    component.currentStatus = TakeoffCalculatorStatus.Calculating;
     expect(component.resultPlaceholder).toBeDefined();
     component.onSubtractClicked();
-    component.status = TakeoffCalculatorStatus.None;
-    component.status = TakeoffCalculatorStatus.None;
+    component.currentStatus = TakeoffCalculatorStatus.None;
+    component.currentStatus = TakeoffCalculatorStatus.None;
 
     component.setResultValue = undefined;
 
@@ -228,6 +228,13 @@ describe('TakeoffCalculatorComponent', () => {
     component.variablesList[0].textInputLogic.errorCode = 'other';
     expect(component.disabledAddSubtract).toBeTruthy();
     component.onChangeVariableValue(component.variablesList[0]);
+
+    component.takeoffCalculatorEstimateItem = new EstimateItem('eid', '1');
+    component.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
+
+    component.takeoffCalculatorEstimateItem.childItems = [new EstimateItem('eid', '2')];  
+    component.takeoffCalculatorState.assemblyHeaderError = 'error';
+    expect(component.disabledAddSubtract).toBeTruthy();
   });
 
   it('should scroll on focus',() => {
