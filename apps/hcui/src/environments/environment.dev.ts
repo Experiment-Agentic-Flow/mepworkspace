@@ -58,7 +58,6 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
-    drawingCompare: false,
     multiPageRuns: false,
     debugTools: false,
     craftTableAssemblyTakeoff: false,
@@ -68,7 +67,7 @@ export const environment: IEnvironment = {
     useLicenseV4: LicenseV4Using.Off,
     organizeDrawings: false,
   },
-  logRocketKey: 'nrtgow/truest',
+  logRocketKey: 'nrtgow/estimationmepdev',
   termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',

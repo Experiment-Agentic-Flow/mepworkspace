@@ -22,11 +22,11 @@
         *ngIf="(overlaysForDrawing$ | async)?.length > 0"
         id="savedOverlaysList"
         [overlaysForDrawing]="overlaysForDrawing$ | async"
-        (compareDrawingClicked)="onCompareDrawingsButtonClicked()"
-        (deleteClicked)="onDeleteClicked($event)"
         (showOverlayClicked)="onShowOverlayClicked($event)"
-        (exportOverlayClicked)="onExportOverlayClicked()"
+        (selectedItemChanged)="onSelectedItemChanged($event)"
       ></mep-saved-overlays>
+
+      <mep-overlay-settings *ngIf="currentOverlay"> </mep-overlay-settings>
 
       <div id="noSavedOverlays" *ngIf="(overlaysForDrawing$ | async)?.length < 1">
         <mep-infographic
@@ -39,7 +39,7 @@
           <ng-template #buttonTemplate>
             <div class="no-saved-overlays-btn">
               <button
-                id="compareDrawingsButton"
+                id="compareDrawingsButtonInfoGraphic"
                 class="theme-button-primary"
                 (click)="onCompareDrawingsButtonClicked()"
               >
@@ -48,7 +48,7 @@
             </div>
           </ng-template>
         </mep-infographic>
-      
+
         <div class="center-contents">
           <button
             id="exportOverlayButtonNoOverlays"
@@ -63,7 +63,37 @@
       </div>
     </ng-template>
 
-    <ng-template #panelFooter> </ng-template>
+    <ng-template #panelFooter>
+      <div class="buttonRow" *ngIf="(overlaysForDrawing$ | async)?.length > 0">
+        <button
+          id="deleteOverlayButton"
+          [disabled]="!selectedItem"
+          class="t-button secondary-color t-input-icon ticons ticons-trash_outline action-icon icon-large"
+          title="{{ t('selectOverlayToDelete') }}"
+          (click)="onDeleteClicked()"
+        ></button>
+
+        <div class="text-buttons">
+          <button
+            id="exportOverlayButton"
+            class="t-button secondary-color overlay-buttons"
+            mepEllipsify
+            (click)="onExportOverlayClicked()"
+          >
+            <span>{{ t('exportOverlay') }}</span>
+          </button>
+
+          <button
+            id="compareDrawingsButton"
+            class="t-button primary-button overlay-buttons"
+            mepEllipsify
+            (click)="onCompareDrawingsButtonClicked()"
+          >
+            <span>{{ t('compareDrawings') }}</span>
+          </button>
+        </div>
+      </div>
+    </ng-template>
   </mep-slider-panel>
 </div>
 

@@ -1,6 +1,4 @@
 import { Component, Input, OnDestroy } from '@angular/core';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { Subject } from 'rxjs';
 
 @Component({
