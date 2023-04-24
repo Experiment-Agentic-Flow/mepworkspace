@@ -202,7 +202,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
+  @Input() isAnnotationLinkVisible: boolean = false;
   @Input() drawingViewToolbarPosition = 'center';
+
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
@@ -323,6 +325,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
+    if (this.isAnnotationLinkVisible) {
+          this.snackbarService.toggleAnnotationLink(this.isAnnotationLinkVisible);
+    }
   }
 
   getScalesData() {
@@ -707,16 +712,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.isAnnotationLinkEnabled$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
       this.snackbarService.toggleLinkedViewNext(showSnackbar);
     });
-
-    // combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isUnlinkedSuccessfully$])
-    //   .pipe(
-    //     takeUntil(this.unsubscribe$),
-    //     filter(
-    //       ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully]) =>
-    //         featureLinkUnlinkAnnotation && isUnlinkedSuccessfully
-    //     )
-    //   )
-    //   .subscribe(() => this.refreshGrid());
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
