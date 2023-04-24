@@ -142,6 +142,7 @@
     "totalOrderAmount": "Gesamtkosten der Bestellung",
     "totalOfItems": "Gesamtmenge der Bestellung",
     "status": "Status",
+    "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "dd.MM.yyyy",
     "noData": "Keine Daten"
   },
