@@ -1,7 +1,8 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { SupplyEntity, update1PhaseVoltage, update3PhaseVoltage } from '@hcworkspace/electricaldomain/supply/data-access';
+import { SupplyEntity, update3PhaseVoltage } from '@hcworkspace/electricaldomain/supply/data-access';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { SupplyComponent } from "../supply/supply.component";
 
 @Component({
   selector: 'mep-supply-phase',
@@ -49,7 +50,7 @@ export class SupplyPhaseComponent implements OnInit {
     // Update the isValid output
     this.isValid.emit(this.isValidPhase);
 
-    if(this.isThreePhase() && this.nominalSinglePhaseVoltage !== undefined){
+    if(SupplyComponent.isThreePhase(this.phase!) && this.nominalSinglePhaseVoltage !== undefined){
       console.log("Called the \"update3PhaseVoltage\" service");
       this.store.dispatch(update3PhaseVoltage({voltage: this.nominalSinglePhaseVoltage}));
     }
