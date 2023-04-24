@@ -1938,6 +1938,7 @@ export class CanvasManager {
     await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, { crossOrigin: 'anonymous' });
 
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    activeImage.opacity = 1;
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
 
@@ -1949,6 +1950,7 @@ export class CanvasManager {
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    ActiveCanvas.backgroundCanvas.renderAll();
   }
 
   async removeOverlayImage() {
@@ -2250,32 +2252,36 @@ export class CanvasManager {
 
     return result;
   }
-
-  showHideImage(isOverlayImage: boolean, hideImage: boolean) {
+ 
+  hideImage(isOverlayImage: boolean) {
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-
-    if (hideImage){
-      //set which ever is the visible image to full opacity
-      if (isOverlayImage){
-        overlayImage.opacity = 0;
-        backgroundImage.opacity = backgroundImage.opacity === 0 ? 0 : 1;
-      }
-      else{
-        overlayImage.opacity = overlayImage.opacity === 0 ? 0 : 1;
-        backgroundImage.opacity = 0;
-      }
+   
+    //set which ever is the visible image to full opacity
+    if (isOverlayImage){
+      overlayImage.opacity = 0;
+      backgroundImage.opacity = backgroundImage.opacity === 0 ? 0 : 1;
     }
     else{
-      //If only one image is visible, make the image is full opacity
-      //Make sure that when both images are showing, the overlayed image is a little transparent
-      if (isOverlayImage){
-        overlayImage.opacity = backgroundImage.opacity === 1 ? 0.65 : 1;
-      }
-      else{
-        backgroundImage.opacity = 1;
-        overlayImage.opacity = overlayImage.opacity === 1 ? 0.65 : overlayImage.opacity;
-      }
+      overlayImage.opacity = overlayImage.opacity === 0 ? 0 : 1;
+      backgroundImage.opacity = 0;
+    }
+    
+    ActiveCanvas.backgroundCanvas.renderAll();
+  }
+
+  showImage(isOverlayImage: boolean) {
+    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    
+    //If only one image is visible, make the image full opacity
+    //Make sure that when both images are showing, the overlayed image is a little transparent
+    if (isOverlayImage){
+      overlayImage.opacity = backgroundImage.opacity === 1 ? 0.65 : 1;
+    }
+    else{
+      backgroundImage.opacity = 1;
+      overlayImage.opacity = overlayImage.opacity === 1 ? 0.65 : overlayImage.opacity;
     }
  
     ActiveCanvas.backgroundCanvas.renderAll();

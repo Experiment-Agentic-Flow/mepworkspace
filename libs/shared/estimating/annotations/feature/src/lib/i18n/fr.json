@@ -172,6 +172,7 @@
       "unsuccessful": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
     },
     "drawing": "Dessin",
+    "deletedDrawing": "Dessin supprimé",
     "noSavedOverlays": "Aucune superposition enregistrée",
     "noSavedOverlaysPrompt": "Lancez le processus de comparaison des dessins pour enregistrer une nouvelle superposition",
     "compareDrawings": "Comparer les dessins",
