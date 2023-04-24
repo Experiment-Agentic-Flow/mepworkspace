@@ -111,6 +111,7 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _customItemPage.EnterDataInLaborTextbox(editCustomItemData.labor);
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.EnterDataInPriceUnitTextbox(editCustomItemData.priceUnit);
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.EnterDataInLaborUnitTextbox(editCustomItemData.laborUnit);
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }

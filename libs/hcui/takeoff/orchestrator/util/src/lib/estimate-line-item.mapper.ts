@@ -13,7 +13,7 @@ const mapToEstimateLineItem = (takeoff: ActiveTakeoff): Partial<EstimateLineItem
     itemId: takeoff.itemId,
     itemType: takeoff.itemType,
     labor: takeoff.labor.labor,
-    laborQuantity: takeoff.labor.laborUnit,
+    laborQuantity: takeoff.labor.laborQuantity,
     laborTotal: takeoff.labor.laborTotal,
     manufacturer: takeoff.manufacturer,
     measureType: takeoff.measureType,

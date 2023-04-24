@@ -4,7 +4,7 @@ import { MepInfographicComponent } from './components/mep-infographic/mep-infogr
 import { AngularSvgIconModule } from 'angular-svg-icon';
 
 @NgModule({
-  imports: [CommonModule, AngularSvgIconModule],
+  imports: [CommonModule, AngularSvgIconModule.forRoot()],
   declarations: [MepInfographicComponent],
   exports:[MepInfographicComponent]
 })
