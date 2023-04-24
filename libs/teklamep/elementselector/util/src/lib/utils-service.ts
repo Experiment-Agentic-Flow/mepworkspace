@@ -59,7 +59,7 @@ export class UtilsService {
     this.isGenericElement = false;
     let components = [];
 
-     if(fittingsMap === undefined || !productLine || !fitting) {
+     if(!fittingsMap|| !productLine || !fitting) {
       return of({ components, selectableItems: {} })
      }
      

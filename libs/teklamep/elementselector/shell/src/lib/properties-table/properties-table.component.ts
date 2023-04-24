@@ -77,12 +77,6 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       this.properties = data.selectablePropertiesHeader;
       this.selectableProperties = data.selectablePropertiesContent;
 
-      if (!this.properties || 
-        !this.selectableProperties || Object.keys(this.selectableProperties).length === 0 || 
-        Object.keys(this.properties).length === 0 
-        ){
-        return;
-      }
       this.dataLists = data.components;
       this.resetDataAndTrimbleId();
       if (this.selectedProductLineName) {
