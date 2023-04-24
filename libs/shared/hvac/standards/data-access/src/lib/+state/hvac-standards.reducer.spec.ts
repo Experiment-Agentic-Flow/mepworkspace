@@ -139,6 +139,52 @@ describe('HvacStandards Reducer', () => {
     expect(result.standards.length).toEqual(2);
   });
 
+  it('should delete standard on deleteStandardSuccess', () => {
+    const previousState: HvacStandardsState = <any>{
+      termsOfService: null,
+      standards: [
+        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
+        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
+      ],
+    };
+
+    const standardId = 'standardId1';
+
+    const action = hvacStandardsActions.deleteStandardSuccess({ standardId });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    // the state order is not necessarily preserved, so finding them by index won't work
+    const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+    expect(standard2.name).toEqual('Standard 2');
+    expect(standard2.metalId).toEqual('MetalId2');
+    expect(standard2.metalName).toEqual('Metal 2');
+    expect(result.standards.length).toEqual(1);
+  });
+
+  it('should reset state on deleteStandardFailure', () => {
+    const previousState: HvacStandardsState = <any>{
+      termsOfService: null,
+      standards: [
+        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
+        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
+      ],
+    };
+
+    const action = hvacStandardsActions.deleteStandardFailure();
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    // the state order is not necessarily preserved, so finding them by index won't work
+    const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
+    const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+    expect(standard1.name).toEqual('Standard 1');
+    expect(standard1.metalId).toEqual('MetalId1');
+    expect(standard1.metalName).toEqual('Metal 1');
+    expect(standard2.name).toEqual('Standard 2');
+    expect(standard2.metalId).toEqual('MetalId2');
+    expect(standard2.metalName).toEqual('Metal 2');
+    expect(result.standards.length).toEqual(2);
+  });
+
   it('should set gauges on setGauges', () => {
     const previousState: HvacStandardsState = <any>{
       gauges: null,

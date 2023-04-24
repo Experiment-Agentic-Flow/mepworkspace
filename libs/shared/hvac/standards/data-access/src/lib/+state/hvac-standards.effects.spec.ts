@@ -32,6 +32,7 @@ describe('HvacStandardsEffects', () => {
       getStandards() { },
       getStandard() { },
       editStandard() { },
+      deleteStandard() { },
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
     const toastService: ToastService = <any>{
@@ -385,6 +386,44 @@ describe('HvacStandardsEffects', () => {
 
       expect(serviceSpy).toHaveBeenCalled();
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
+
+  describe('deleteStandard$', () => {
+    it('should return deleteStandardSuccess action when it is called', () => {
+      const standardId = 'standardId';
+      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standardId }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'deleteStandard').and.returnValue(of(standardId));
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.deleteStandard$).toBeObservable(hot('a', { a: hvacStandardsActions.deleteStandardSuccess({ standardId }) }));
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should return deleteStandardFailure with the error message on failure', () => {
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+      const standardId = 'standardId';
+
+      actions$ = hot('a', { a: hvacStandardsActions.deleteStandard({ standardId }) });
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'deleteStandard').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'en.en.hvacStandards.standards.deleteStandardError', error: 'error!' };
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+      expect(hvacStandardsEffects.deleteStandard$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.deleteStandardFailure(),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
     });
   });

@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
@@ -13,7 +14,12 @@ import Utilities from './utilities';
  * Takes objects physical parameters (radius, points, width, height, etc.) and optional set of parameters
  * (has defaults if parameters are not supplied) and adjusts some parameters to fix visibilty issues.
  */
+@Injectable({
+  providedIn: 'root',
+})
 export class ObjectFactory {
+  constructor(private utilities: Utilities) {}
+
   static getDefaults() {
     const defaults = {
       id: '',
@@ -77,21 +83,21 @@ export class ObjectFactory {
   }
 
   //standard circle with optional connections
-  static buildCircle(options: any, left: number, top: number) {
-    const properties = this.buildProperties(options);
+  buildCircle(options: any, left: number, top: number) {
+    const properties = ObjectFactory.buildProperties(options);
 
     properties.left = left;
     properties.top = top;
     properties.stroke = properties.vertexStroke;
 
     const circle = new fabric.Circle(properties);
-    Utilities.setObjectSelectionBehavior(circle);
+    this.utilities.setObjectSelectionBehavior(circle);
     return circle;
   }
 
   //simple circle with no connections used for search results preview
-  static buildCircleForReview(options: any, left: number, top: number, radius: number) {
-    const properties = this.buildProperties(options);
+  buildCircleForReview(options: any, left: number, top: number, radius: number) {
+    const properties = ObjectFactory.buildProperties(options);
 
     if (properties.strokeWidth > 4) properties.strokeWidth = 4;
 
@@ -102,13 +108,13 @@ export class ObjectFactory {
     properties.circleStyle = 'circle';
 
     var circle = new fabric.Circle(properties);
-    Utilities.setObjectSelectionBehavior(circle);
+    this.utilities.setObjectSelectionBehavior(circle);
     return circle;
   }
 
   // vertex that changes shape based on lineEnding property see object.amorphouseVertex.js
-  static buildAmorphousVertex(options: any, left: number, top: number) {
-    const properties = this.buildProperties(options);
+  buildAmorphousVertex(options: any, left: number, top: number) {
+    const properties = ObjectFactory.buildProperties(options);
 
     if (properties.strokeWidth > 4) properties.strokeWidth = 4;
 
@@ -120,7 +126,7 @@ export class ObjectFactory {
     properties.strokeDashArray = null;
 
     var amorphousVertex = new fabric.AmorphousVertex(properties);
-    Utilities.setObjectSelectionBehavior(amorphousVertex);
+    this.utilities.setObjectSelectionBehavior(amorphousVertex);
     return amorphousVertex;
   }
 
@@ -183,7 +189,7 @@ export class ObjectFactory {
     properties.width = width;
     properties.height = height;
     properties.stroke = properties.vertexStroke;
-    
+
     var triangle = new fabric.Triangle(properties);
     return triangle;
   }
