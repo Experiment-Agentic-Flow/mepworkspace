@@ -22,6 +22,11 @@ export class NavigationStateService implements StateService {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;
+    const menuOptions: MenuOptions = {
+      menuTop: [],
+      menuBottom: [],
+    };
+    this.menuOptions$ = of(menuOptions);
     this.headerText$ = of("VicoNext");
   }
 

@@ -13,4 +13,5 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   type: 'dev',
+  aptrinsicKey: ' ',
 };

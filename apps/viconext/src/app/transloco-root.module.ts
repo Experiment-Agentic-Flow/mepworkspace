@@ -39,12 +39,10 @@ const avaialbleLanguages = ['en-US'];
       useValue: translocoConfig({
         availableLangs: avaialbleLanguages,
         defaultLang: avaialbleLanguages.some((language) => language === browserLang) ? browserLang : 'en-US',
-        fallbackLang: avaialbleLanguages.some((language) => language === browserLang) ? browserLang : 'en-US',
-        // Remove this option if your application doesn't support changing language in runtime.
-        reRenderOnLangChange: true,
+        fallbackLang: 'en-US',
         missingHandler: {
           useFallbackTranslation: true,
-          logMissingKey: true,
+          logMissingKey: false,
         },
         prodMode: environment.production,
       }),

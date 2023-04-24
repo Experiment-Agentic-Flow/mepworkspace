@@ -6,7 +6,6 @@ import { Component, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 })
 export class AppComponent implements OnInit, OnDestroy {
   title = 'viconext';
-  constructor() {}
   ngOnInit() {}
   ngOnDestroy(): void {}
 }
