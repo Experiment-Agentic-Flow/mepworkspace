@@ -54,10 +54,10 @@ enum BorderColor {
 export class OrderErpSyncStatusCellTemplateComponent {
   public getTextColor(cellValue: string): string {
     return this.getEnumValue(TextColor, cellValue);
-  }
+  };
 
   public getBorderColor = (cellValue: string) => {
-    return this.getEnumValue(BorderColor, cellValue)
+    return this.getEnumValue(BorderColor, cellValue);
   };
 
   private getEnumValue<T>(enumObject: T, cellValue: string) {
@@ -65,5 +65,5 @@ export class OrderErpSyncStatusCellTemplateComponent {
     const key = keys.find((key: string) => key.toLowerCase() === cellValue.toLowerCase());
 
     return key ? enumObject[key] : '';
-  }
+  };
 }
