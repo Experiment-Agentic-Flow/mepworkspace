@@ -349,12 +349,31 @@ export class UserConfig {
         : undefined;
     }
   }
+  /**
+   * Reset parameters with the default values
+   */
+  static resetParameters(): void {
+
+    this.openMode = OpenMode.ForFlowpaths;
+    this.featureFlags = {};
+    this.consent = this.stringEmpty;
+    this.resultBoundObjectName = undefined;
+    this.isDisciplineGiven = false;
+    this.discipline = undefined;
+    this.isEditMode = false;
+    this.editTrimbleId = undefined;
+    this.preselectedProductType = undefined;
+    this.preselectedComponentGroup = undefined;
+    this.commonProperties = {};
+    this.isShapeGiven = false;
+    this.shape = undefined;
+  }
 
   /**
    * Initialize parameters with the default values
    */
   private static initializeParameters() {
-    this.resultBoundObjectName = undefined;
+    this.resultBoundObjectName = undefined; 
     this.accessToken = this.protractorAccessToken ? this.protractorAccessToken : undefined;
     this.editTrimbleId = this.protractorTrimbleId ? this.protractorTrimbleId : undefined;
   }

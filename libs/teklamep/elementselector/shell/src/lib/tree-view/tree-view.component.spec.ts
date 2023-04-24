@@ -220,7 +220,7 @@ describe('TreeViewComponent', () => {
   using
     .cases(
       // deselect
-      [{ itemData: TreeViewComponentMocks.productLine }, TreeViewComponentMocks.deselectItem, 3],
+      [{ itemData: TreeViewComponentMocks.productLine }, TreeViewComponentMocks.deselectItem, 4],
       // clicking on a manufacturer
       [
         {
@@ -799,9 +799,9 @@ describe('TreeViewComponent', () => {
           },
           false,
           undefined,
-          2,
+          1,
         ],
-        [undefined, false, { manufacturerName: 'manufacturer_2', productLine: 'test' }, 2]
+        [undefined, false, { manufacturerName: 'manufacturer_2', productLine: 'test' }, 1]
       )
       .it(
         'preselectProductLine',
