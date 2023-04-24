@@ -24,6 +24,9 @@ import { navigationConfig } from './module-configs/navigation.config';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoRootModule } from './transloco-root.module';
+import { CommonModule } from '@angular/common';
+import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { gainsightConfig } from './module-configs/gainsight.config';
 
 @NgModule({
   declarations: [
@@ -31,6 +34,7 @@ import { TranslocoRootModule } from './transloco-root.module';
   ],
   imports: [
     BrowserModule,
+    CommonModule,
     AppRoutingModule,
     HttpClientModule,
     SharedApplicationNavigationFeatureModule,
@@ -45,11 +49,11 @@ import { TranslocoRootModule } from './transloco-root.module';
     }),
     EffectsModule.forRoot([MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-    SharedApplicationNavigationFeatureModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     TranslocoRootModule,
+    SharedGainsightDataAccessModule,
   ],
   providers: [
     {
@@ -60,6 +64,10 @@ import { TranslocoRootModule } from './transloco-root.module';
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
+    },
+    {
+      provide: GainsightConfigService,
+      useValue: gainsightConfig,
     },
   ],
   bootstrap: [AppComponent]
