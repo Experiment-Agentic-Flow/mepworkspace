@@ -135,6 +135,28 @@
     "totalLabor": "15.512",
     "totalPrice": "5,209.32",
     "wbsTag": ""
+  },
+  //Custom Length Only assembly
+  {
+    "itemDescription": "2 x 3\" EB Duct Bank",
+    "catalogueNumber": "",
+    "discountMultiplier": "1.000",
+    "drawing": "No drawing",
+    "labor": "0.095",
+    "measure": "L",
+    "netPrice": "130.95",
+    "origin": "Manual",
+    "price": "130.95",
+    "priceUnit": "1",
+    "laborUnit": "1",
+    "quantity": "10.00",
+    "length": "10.00",
+    "SearchString": "2 x 3\" EB Duct Bank",
+    "sizes": "",
+    "source": "Custom Assembly",
+    "totalLabor": "0.952",
+    "totalPrice": "1,309.50",
+    "wbsTag": ""
   }
 
 ]
