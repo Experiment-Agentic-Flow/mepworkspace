@@ -28,6 +28,10 @@ describe('OrderErpSyncStatusCellTemplateComponent', () => {
       {
         status: ProgressStatusEnum.Failed,
         expectedTextColor: '#AB1F26'
+      },
+      {
+        status: 'unknown',
+        expectedTextColor: ''
       }
     ];
 
@@ -60,6 +64,10 @@ describe('OrderErpSyncStatusCellTemplateComponent', () => {
       {
         status: ProgressStatusEnum.Failed,
         expectedBorderColor: '#DA212C'
+      },
+      {
+        status: 'unknown',
+        expectedBorderColor: ''
       }
     ];
 
