@@ -85,56 +85,6 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setDiscipline();        
   }
 
-clickRec() {
-  //These inputs are for fitting ES
-  UserConfig.resetParametersToDefault();
-   (UserConfig as any).discipline = 'Sheet metal';
-   (UserConfig as any).shape = 'Rectangular';
-   (UserConfig as any).isShapeGiven = true;
-   (UserConfig as any).isDisciplineGiven = true;  
- 
-
-this.initializeWhenLayoutChange ();
-}
-
-
-  clickFitting() {
-    //These inputs are for fitting ES
-     (UserConfig as any).openMode = 'forfittings';
-     (UserConfig as any).discipline = 'sheet metal';
-     (UserConfig as any).shape = 'Rectangular';
-     (UserConfig as any).isShapeGiven = true;
-     (UserConfig as any).isDisciplineGiven = true;  
-     
-   (UserConfig as any).editTrimbleId = undefined;
-   (UserConfig as any).isEditMode = false;
-   (UserConfig as any).commonProperties = undefined;
-
-  this.initializeWhenLayoutChange ();
-  }
-
-  clickEdit(){
-    //These inputs are for edit mode 
-     UserConfig.resetParametersToDefault();
-    (UserConfig as any).editTrimbleId = 'bb78e6f7-ef9b-4fd4-94c3-90f16b280a22';
-    (UserConfig as any).isEditMode = true;
-    this.initializeWhenLayoutChange ();
-  }
-
-  clickBC(){
-    // These inputs are for  common properties
-    UserConfig.resetParametersToDefault();
-    const testRecord: Record<string, string> = {
-      shape:"Round",  
-      productType: 'pipe',
-      productClass: 'pipe',
-      manufacturerName: 'Trimble Generic',
-      productLine: 'Copper',
-    };
-    (UserConfig as any).commonProperties = testRecord;
-
-    this.initializeWhenLayoutChange ();
-  }
   /**
    * Loads edit component
    */
