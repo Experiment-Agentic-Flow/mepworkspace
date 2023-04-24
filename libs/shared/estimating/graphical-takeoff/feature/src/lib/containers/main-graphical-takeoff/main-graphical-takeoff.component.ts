@@ -202,8 +202,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
-  @Input() isAnnotationLinkVisible: boolean = false;
   @Input() drawingViewToolbarPosition = 'center';
+  @Input() isLinkSnackBarVisible$: BehaviorSubject<boolean>;
 
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
@@ -215,8 +215,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
 
-  isAnnotationLinkVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  isAnnotationLinkVisible$ = this.isAnnotationLinkVisibleSubject.asObservable();
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
@@ -325,9 +323,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
-    if (this.isAnnotationLinkVisible) {
-          this.snackbarService.toggleAnnotationLink(this.isAnnotationLinkVisible);
-    }
+
+    this.isLinkSnackBarVisible$
+      ?.pipe(
+        takeUntil(this.unsubscribe),
+      )
+      .subscribe((isVisible) => {
+        this.snackbarService.toggleAnnotationLink(isVisible);
+      });
   }
 
   getScalesData() {
@@ -1516,7 +1519,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   cancelAnnotationLink() {
-    this.isAnnotationLinkVisibleSubject.next(false);
     this.snackbarService.toggleAnnotationLink(false);
   }
 
