@@ -41,6 +41,11 @@ export class FabricExtensionsActiveSelection {
       const objectsToSelect = filterObjectsToSelect(objects, options.canvas);
       options = initializeOptions(options);
 
+      if (objectsToSelect.some((obj) => obj.locked)) {
+        options.lockMovementX = true;
+        options.lockMovementY = true;
+      }
+
       base.initialize.call(this, objectsToSelect, options);
     }
 

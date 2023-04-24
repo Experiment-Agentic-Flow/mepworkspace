@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import {
-  CanvasCommand,
-  CanvasTool,
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
   CANVAS_OBJECT_TYPE,
   COMMAND,
+  CanvasCommand,
+  CanvasTool,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   ToolStyle,
@@ -29,9 +29,8 @@ import {
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
@@ -134,18 +133,18 @@ export class CanvasManager {
     private annotationToolsHandler: AnnotationToolsHandler,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
-    private dialogService: MepDialogService,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
+    private dialogService: MepDialogService,
     private drawingCompareProcessor: DrawingCompareProcessor,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private objectEventsHandler: ObjectEventsHandler,
+    private objectFactory: ObjectFactory,
     private panZoomEventsHandler: PanZoomEventsHandler,
     private patternUtils: PatternUtils,
-    private toastService: ToastService,
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
@@ -375,7 +374,6 @@ export class CanvasManager {
 
     ActiveCanvas.canvasLock = options.canvasLock;
     ActiveCanvas.detached = options.detached;
-    ActiveCanvas.detachedWindowSelect = options.detachedWindowSelect;
     ActiveCanvas.canvas.stateful = false;
     ActiveRun.valid = options.runValid;
 
@@ -386,39 +384,49 @@ export class CanvasManager {
     this.panZoomEventsHandler.bindPanZoomEvents();
 
     this.annotationToolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
-      new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
-      new HighlighterLineTool(this.connection, this.dataSerializer),
-      new LinkedViewTool(this.dataSerializer),
+      new DimensionLineTool(
+        this.connection,
+        this.dataSerializer,
+        this.decoration,
+        this.objectFactory,
+        this.workspaceUtil,
+        this.utilities
+      ),
+      new HighlighterLineTool(this.connection, this.dataSerializer, this.objectFactory, this.utilities),
+      new LinkedViewTool(this.dataSerializer, this.utilities),
       new RectangleWorkspaceTool(this.annotationObjectStyler, this.utilities),
-      new PointGroupTool(this.annotationQuantityProcessor, this.dataSerializer, this.utilities, this.decoration),
-      new PointGroupDrawingCompareTool(),
+      new PointGroupTool(
+        this.annotationQuantityProcessor,
+        this.dataSerializer,
+        this.decoration,
+        this.objectFactory,
+        this.utilities
+      ),
+      new PointGroupDrawingCompareTool(this.utilities),
       new ConnectedLineTool(
         this.annotationQuantityProcessor,
         this.connection,
         this.cursorEventsProcessor,
         this.dataSerializer,
         this.decoration,
-        this.utilities,
-        this.workspaceUtil
+        this.objectFactory,
+        this.workspaceUtil,
+        this.utilities
       ),
-      new PolygonTool(this.dataSerializer, this.utilities, this.workspaceUtil),
-      new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
-      new HighlighterTool(this.annotationObjectStyler, this.dataSerializer),
-      new PatternSearchTool(
-        this.patternUtils,
-        this.toastService,
-        this.translocoService,
-        this.utilities,
-        this.workspaceUtil
-      ),
-      new ArrowLineTool(this.connection, this.dataSerializer),
-      new RectangleTool(this.utilities, this.workspaceUtil),
-      new SearchResultsTool(this.dataSerializer, this.utilities, this.decoration),
-      new CircleTool(this.utilities, this.workspaceUtil),
-      new StickyNoteTool(),
+      new PolygonTool(this.dataSerializer, this.workspaceUtil, this.utilities),
+      new PolygonWorkspaceTool(this.workspaceUtil, this.utilities),
+      new HighlighterTool(this.annotationObjectStyler, this.dataSerializer, this.utilities),
+      new PatternSearchTool(this.patternUtils, this.workspaceUtil, this.utilities),
+      new ArrowLineTool(this.connection, this.dataSerializer, this.objectFactory, this.utilities),
+      new RectangleTool(this.workspaceUtil, this.utilities),
+      new SearchResultsTool(this.dataSerializer, this.decoration, this.objectFactory, this.utilities),
+      new CircleTool(this.objectFactory, this.workspaceUtil, this.utilities),
+      new StickyNoteTool(this.utilities),
     ]);
 
-    this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, [new CalibrateScaleTool(this.connection)]);
+    this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, [
+      new CalibrateScaleTool(this.connection, this.objectFactory, this.utilities),
+    ]);
 
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
@@ -448,6 +456,8 @@ export class CanvasManager {
   }
 
   teardown() {
+    ActiveCanvas.disposeFilterBackend();
+
     this.activeCanvasService.toggleIsCanvasViewportSet(false);
     this.activeCanvasService.resetInitializedCanvasManager();
     this.loadedDrawingIdBehaviorSubject.next(null);
@@ -681,13 +691,12 @@ export class CanvasManager {
     });
 
     if (!originalImage || !revisedImage) {
-
       const dialogOptions = createDialogOptions({
         message: this.translocoService.translate('sharedAnnotations.drawingCompare.errorNotification.unsuccessful'),
         primaryButtonText: this.translocoService.translate('ok'),
-        isCloseDisabled: true
+        isCloseDisabled: true,
       });
-  
+
       const result = this.dialogService.customDialog(dialogOptions);
       result.afterClosed$.subscribe((confirmed) => {
         if (confirmed) {
@@ -766,14 +775,10 @@ export class CanvasManager {
       }
 
       if (ActiveCanvas.detached) {
-        if (ActiveCanvas.detachedWindowSelect) {
-          this.disableAllTakeoff();
-          this.disableByGroupType('linkedView', false);
-        } else {
-          Utilities.disableAll();
-        }
+        this.disableAllTakeoffSelection();
+        this.disableSelectionByGroupType('linkedView');
       } else if (!this.activeCanvasService.takeoffEditingEnabled) {
-        this.disableAllTakeoff();
+        this.disableAllTakeoffSelection();
       }
 
       enlivenedObjects.forEach((obj) => {
@@ -931,7 +936,7 @@ export class CanvasManager {
     }
 
     if (tool.secondarySearchArea) {
-      this.drawSecondarySearchArea(tool.secondarySearchArea);
+      this.calculatePositionForSecondarySearchArea(tool.secondarySearchArea);
     }
 
     this.activeCanvasService.setSecondarySearchAreaInProgress(!!tool.secondarySearchArea);
@@ -963,7 +968,7 @@ export class CanvasManager {
       Utilities.disableAll();
     } else {
       ActiveRun.inProgress = false;
-      Utilities.enableAll();
+      this.utilities.enableAll();
     }
 
     Utilities.resetCursorForActiveMode();
@@ -984,10 +989,8 @@ export class CanvasManager {
     ActiveTool.tool.paused = false;
   }
 
-  private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
+  private calculatePositionForSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
     const rectangle = this.patternUtils.createSecondarySearchAreaRectangle({ ...secondarySearchArea });
-    ActiveCanvas.canvas.add(rectangle);
-    ActiveCanvas.canvas.requestRenderAll();
 
     const viewport = {
       width: ActiveCanvas.backgroundCanvas.getWidth(),
@@ -1020,11 +1023,7 @@ export class CanvasManager {
     if (ActiveMode.mode.name === MODES.pan) {
       Utilities.disableAll();
     } else {
-      Utilities.enableAll();
-    }
-
-    if (ActiveCanvas.detached && !ActiveCanvas.detachedWindowSelect) {
-      ActiveMode.mode.name = MODES.pan;
+      this.utilities.enableAll();
     }
 
     Utilities.resetCursorForActiveMode();
@@ -1630,70 +1629,56 @@ export class CanvasManager {
     }
   }
 
-  disableByGroupType(groupType: any, renderCanvas: any) {
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].groupType === groupType) {
-          objects[obj].set({
-            selectable: false,
-            hasControls: false,
-            hasBorders: false,
-            locked: true,
-          });
-        }
+  disableSelectionByGroupType(groupType: string) {
+    this.forEachObject((obj) => {
+      if (obj.groupType === groupType) {
+        obj.set({
+          selectable: false,
+          hasControls: false,
+          hasBorders: false,
+        });
       }
-    }
-    if (renderCanvas) ActiveCanvas.canvas.requestRenderAll();
+    });
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
-  disableAllTakeoff() {
+  disableAllObjectsSelection() {
+    this.forEachObject((obj) => {
+      obj.set({
+        selectable: false,
+        hasControls: false,
+        hasBorders: false,
+        lockMovementX: true,
+        lockMovementY: true,
+      });
+    });
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  private forEachObject(func: (obj) => void) {
+    ActiveCanvas.canvas.getObjects().forEach(func);
+  }
+
+  disableAllTakeoffSelection() {
     this.clearSelection();
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (this.annotationObjectInfo.isLinked(objects[obj])) {
-          objects[obj].set({
-            selectable: false,
-            hasControls: false,
-            hasBorders: false,
-            locked: true,
-          });
-        }
+    this.forEachObject((obj) => {
+      if (this.annotationObjectInfo.isLinked(obj)) {
+        obj.set({
+          selectable: false,
+          hasControls: false,
+          hasBorders: false,
+        });
       }
-    }
+    });
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  enableAllTakeoff() {
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (this.annotationObjectInfo.isLinked(objects[obj])) {
-          objects[obj].set({
-            locked: false,
-          });
-          Utilities.setObjectSelectionBehavior(objects[obj]);
-        }
+  resetTakeoffSelectionBehavior() {
+    this.forEachObject((obj) => {
+      if (this.annotationObjectInfo.isLinked(obj)) {
+        this.utilities.setObjectSelectionBehavior(obj);
       }
-    }
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  disableAllExcept(groupId: string) {
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-    for (var obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        if (objects[obj].groupId && objects[obj].groupId.toLowerCase() !== groupId.toLowerCase()) {
-          objects[obj].set({
-            selectable: false,
-            hasControls: false,
-            hasBorders: false,
-            locked: true,
-          });
-        }
-      }
-    }
+    });
     ActiveCanvas.canvas.requestRenderAll();
   }
 
@@ -1702,7 +1687,7 @@ export class CanvasManager {
   }
 
   resetActiveTool() {
-    Utilities.resetActiveTool();
+    this.utilities.resetActiveTool();
   }
 
   resetZoom() {
@@ -1822,6 +1807,7 @@ export class CanvasManager {
 
     DataSerializer.deleteTemporaryObjects(reviewGroupId);
     Utilities.showAnnotations();
+    this.utilities.enableAll();
   }
 
   deleteAnnotationById(annotationId: string) {
@@ -1863,7 +1849,7 @@ export class CanvasManager {
   cleanupCalibration() {
     ActiveCanvas.canvas.fire(Constants.EVENTS.cleanupCalibration);
 
-    Utilities.enableAll();
+    this.utilities.enableAll();
   }
 
   setDrawingScale(scale: any) {
@@ -1946,6 +1932,7 @@ export class CanvasManager {
       ? ActiveCanvas.invertTransformMatrix(options.overlayMatrix)
       : options.overlayMatrix;
 
+    ActiveCanvas.backgroundCanvas.overlayImage?.dispose();
     // if setOverlayImageAsync rejects, then setOverlayImage rejects, and is the
     // responsibility of the caller to catch the error
     await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, { crossOrigin: 'anonymous' });
@@ -1965,7 +1952,8 @@ export class CanvasManager {
   }
 
   async removeOverlayImage() {
-    if (ActiveCanvas.backgroundCanvas) {
+    if (ActiveCanvas.backgroundCanvas?.overlayImage) {
+      ActiveCanvas.backgroundCanvas.overlayImage.dispose();
       ActiveCanvas.backgroundCanvas.overlayImage = null;
     }
     this.activeOverlayColorSubject$.next(null);
@@ -1996,6 +1984,8 @@ export class CanvasManager {
     options.groupType = 'searchResults';
     options.ordinal = 0;
     options.version = ActiveCanvas.annotationVersion;
+    options.layer = results.layer;
+    options.layerId = results.layer?.id;
     const resultsToSave = [];
 
     for (const obj in matches) {
@@ -2019,7 +2009,7 @@ export class CanvasManager {
         options.top = coords.y;
         options.ordinal += 1;
         // build a new shape and add to canvas for each object in results
-        const newShape = ObjectFactory.buildCircle(options, options.left, options.top) as any;
+        const newShape = this.objectFactory.buildCircle(options, options.left, options.top) as any;
         this.utilities.setObjectSpecialStyle(newShape);
 
         ActiveCanvas.canvas.add(newShape);
@@ -2038,7 +2028,6 @@ export class CanvasManager {
 
   drawReviewResults(results: ResultsToDraw) {
     this.activeCanvasService.setReviewOnDrawingInProgress(true);
-
     const matches = results.matches;
     const searchId = results.searchId;
     const options: any = {};
@@ -2086,13 +2075,20 @@ export class CanvasManager {
       options.ordinal += 1;
       options.counted = match.counted;
       // build a new shape and add to canvas for each object in results
-      const newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
+      const newShape = this.objectFactory.buildCircleForReview(
+        options,
+        options.left,
+        options.top,
+        options.radius
+      ) as any;
       newShape.reviewCircle = true;
       this.utilities.setObjectSpecialStyle(newShape);
       ActiveCanvas.canvas.add(newShape);
       newShape.className = match.className;
       reviewAnnotations.push(newShape);
     });
+
+    this.disableAllObjectsSelection();
 
     this.utilities.hideAnnotations([
       AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
@@ -2155,12 +2151,16 @@ export class CanvasManager {
     this.dataSerializer.saveObjects(objectsToSave, options);
   }
 
-  toggleAnnotationLock(obj) {
-    obj.selectable = !obj.selectable;
-    obj.locked = !obj.selectable;
-    obj.hoverCursor = obj.locked ? 'default' : 'move';
+  toggleLockAndSaveGroup(objToLock) {
+    const locked = !objToLock.locked;
 
-    this.saveObjects([obj], {});
+    const group = Selector.getGroupByObject(objToLock);
+    group.forEach((obj) => {
+      obj.locked = locked;
+      this.utilities.setObjectSelectionBehavior(obj);
+    });
+
+    this.saveObjects(group, {});
   }
 
   connectObject(object: any, connections: ObjectConnection[]) {

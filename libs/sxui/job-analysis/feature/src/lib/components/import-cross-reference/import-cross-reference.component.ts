@@ -77,7 +77,7 @@ export class ImportCrossReferenceComponent implements OnInit {
   }
   onImport() {
     this.closePopUp();
-    this.toastService.success(this.translocoService.translate(`${this.translationBaseSelector}.importSuccess`));
+    this.toastService.success(this.translocoService.translate(`${this.translationBaseSelector}.importSuccess`),"jobAnalysisImportSuccess");
   }
 
   closePopUp() {

@@ -46,8 +46,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   @Output() synOrderButtonClicked = new EventEmitter<boolean>();
   @Output() editingChanged = new EventEmitter<boolean>();
-  @Output() orderLineDeleted = new EventEmitter<string>();
   @Output() orderLineChanged = new EventEmitter<string>();
+  @Output() clearOrderChanges = new EventEmitter();
 
   private mepGrid: MEPGridComponent;
   private unsubscribe$ = new Subject();
@@ -56,8 +56,16 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   syncDateTime: Date;
   isOrderSync = false;
   isDigitalAndChangesPending: boolean;
+  erpStatusDisplay = '';
+  erpStatusColor = '';
+  erpStatusTooltip = '';
+  erpDateDisplay = false;
+  erpStatusFailed = false;
 
   readonly translationBaseSelector = 'orders.orderItems';
+  readonly completedColor = '#006638';
+  readonly pendingColor = '#217cbb';
+  readonly failedColor = '#da212c';
 
   gridOptions: MEPGridOptions;
   selectedRows$ = new BehaviorSubject<OrderLineResponse[]>([]);
@@ -110,6 +118,17 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.setGridColumnCaption(order);
         this.mepGrid.dxGrid.instance.endUpdate();
       });
+
+    combineLatest([this.ordersFacade.order$])
+    .pipe(
+      filter(([order]) => !!order),
+      takeUntil(this.unsubscribe$)
+    )
+    .subscribe(([order]) => {
+      if(order.erpSync.status !== undefined){
+        this.initializeERPStatus(order);
+      }
+    });
   }
 
   ngOnChanges(): void {
@@ -348,10 +367,33 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     ];
   }
 
+  initializeERPStatus(order: OrderResponse){   
+    switch (order.erpSync.status.value) {
+      case ProgressStatusEnum.Completed:
+        this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedCompleted`);
+        this.erpStatusColor = this.completedColor;
+        this.erpDateDisplay = true;
+        break;
+      case ProgressStatusEnum.Pending:
+        this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedSubmitted`);
+        this.erpStatusColor = this.pendingColor;
+        break;
+      case ProgressStatusEnum.Failed:
+        this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedFailed`);
+        this.erpStatusColor = this.failedColor;
+        this.erpStatusFailed = true;
+        this.erpStatusTooltip = order.erpSync.status.reason;
+        break;
+      default:
+        break;
+    }
+  }
+
   private deleteOrderLine(orderLineId: string) {
+    let numberOfItems = this.orderLines.length;
+
     const confirmationDialogTitle = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.title`);
-    const confirmationDialogMessage =
-      this.orderLines.length > 1
+    const confirmationDialogMessage = numberOfItems > 1
         ? this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.message`)
         : this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.lastItemWarning`);
     const confirmationDialogContinue = this.translocoService.translate(`${this.translationBaseSelector}.deleteConfirmation.continue`);
@@ -372,15 +414,13 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         take(1)
       )
       .subscribe(() => {
-        if (this.orderLines.length > 1) {
-          this.deleteOrderItem(orderLineId);
-        } else {
-          this.deleteLastOrderItem(orderLineId);
-        }
+        this.deleteOrderItem(orderLineId, numberOfItems);
       });
   }
 
   syncOrderEvent = (event: boolean) => {
+    this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedSubmitted`);
+    this.erpStatusColor = this.pendingColor;
     this.synOrderButtonClicked.emit(event);
   };
 
@@ -415,10 +455,16 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
           this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
             this.syncDateTime = this.order.erpSync.syncDateTime;
+            this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedSubmitted`);
+            this.erpStatusColor = this.pendingColor;
           });
 
           this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
             const orderNumber = this.order.number;
+            this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedFailed`);
+            this.erpStatusColor = this.failedColor;
+            this.erpStatusFailed = true;
+            this.erpStatusTooltip = this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber });
 
             this.toastService.error(
               this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })
@@ -428,40 +474,47 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  private deleteOrderItem(orderLineId: string) {
-    this.ordersFacade.deleteOrderLine(orderLineId);
-    this.orderLineDeleted.emit(orderLineId);
+  private deleteOrderItem(orderLineId: string, numberOfItems: number) {
 
-    this.toastService.success(this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`));
+    if(numberOfItems === 1) {
+      this.clearOrderChanges.emit();
+    }
+
+    this.ordersFacade.deleteOrderLine(orderLineId);
+
+    this.ordersFacade.isDeleteOrderLineSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.displaySuccessMessage();
+
+      if(numberOfItems === 1) {
+        setTimeout(() => {
+          this.deleteOrder(this.order.id);
+        }, 600);
+      }
+    });
+
+    this.ordersFacade.isDeleteOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.displayErrorMessage();
+    });
   }
 
-  private deleteLastOrderItem(orderLineId: string) {
-    if(this.isOrderSaved === true) {
-      this.ordersFacade.deleteOrderLine(orderLineId);
-      this.ordersFacade.saveOrder();
+  private displaySuccessMessage() {
+    this.toastService.success(this.translocoService.translateObject(`${this.translationBaseSelector}.deleteSuccess`), null, 750);
+  }
 
-      this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.deleteOrder(this.order.id);
-      });
-
-      this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-        this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'));
-      });
-    } else {
-      this.toastService.error(this.translocoService.translateObject('orders.orderNotSaved'));
-    }
+  private displayErrorMessage() {
+    this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.deleteFailure`));
   }
 
   private deleteOrder(selectedOrderId: string) {
     this.ordersFacade.deleteOrder(selectedOrderId);
 
     this.ordersFacade.isDeleteOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.success(this.translocoService.translateObject('orders.deleteOrderSuccess'));
+      this.toastService.success(this.translocoService.translateObject('orders.deleteOrderSuccess'), null, 800);
       this.navigateToPreviousPage();
     });
 
     this.ordersFacade.isDeleteOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'));
+      this.toastService.error(this.translocoService.translateObject('orders.deleteOrderFailure'), null, 800);
     });
   }
 
@@ -504,7 +557,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.isSendToERPEnabled$ = combineLatest([
       this.stateService.isSendToERPEnabled$,
       this.ordersFacade.order$.pipe(map((order) => {
-        return order.erpSync.syncDateTime && order.erpSync.syncDateTime.toString() !== this.defaultDate ? true : false;
+        return order?.erpSync.syncDateTime && order?.erpSync.syncDateTime.toString() !== this.defaultDate ? true : false;
       })),
     ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
   }

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { StateService } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';

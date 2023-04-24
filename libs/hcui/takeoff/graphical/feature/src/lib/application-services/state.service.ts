@@ -19,10 +19,13 @@ export abstract class StateService {
   abstract isAutoFittingsToggled$: Observable<boolean>;
   abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
+  abstract username$: Observable<string>;
   abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract featureDevBreadcrumbs$: Observable<boolean>;
   abstract featureDevRefactorTakeoff$: Observable<boolean>;
   abstract featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
+  abstract isDeleteTakeoffSagaEnabled$: Observable<boolean>;
+   abstract featureDevRefactorCustomTakeoff$:  Observable<boolean>;
 
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);
@@ -30,4 +33,7 @@ export abstract class StateService {
   abstract resetCurrentTakeoff();
   abstract updateSelectedLineItemQuantity(quantity: number);
   abstract updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number);
+  abstract startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string });
+  abstract createTakeoffHubConnection(estimateId: string, userId: string);
+  abstract disconnectTakeoffHub(estimateId: string, userId: string);
 }

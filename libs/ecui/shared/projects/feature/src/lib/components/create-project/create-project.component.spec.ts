@@ -94,6 +94,12 @@ describe('CreateProjectComponent', () => {
 
       const unitRepositoryStub = <any>{
         getUnits: () => of([]),
+        getBaseLengthUnit: () => { 
+          return "ft";
+        },
+        getBaseAreaUnit: () => { 
+          return "sqft";
+        },        
       };
 
       const routerStub = {

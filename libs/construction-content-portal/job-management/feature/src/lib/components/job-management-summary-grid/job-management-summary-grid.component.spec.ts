@@ -1,11 +1,10 @@
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementSummaryGridComponent } from './job-management-summary-grid.component';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
@@ -20,11 +19,6 @@ describe('JobManagementSummaryGridComponent', () => {
       handleAddNewHeaderDialog: () => {},
       handleAddNewPropertyDialog: () => {},
       handleAddNewPropertyValueDialog: () => {},
-      handleConfirmationDialog: () => {},
-      isConfirmationDialogVisible$: of({
-        flag: true,
-        parentName: 'Job Import',
-      }),
     });
 
     TestBed.configureTestingModule({
@@ -123,6 +117,28 @@ describe('JobManagementSummaryGridComponent', () => {
         assignee: 'John Doe',
         lastUpdated: '01/01/2023',
       },
+      {
+        id: 5,
+        Head_ID: 1,
+        name: 'Signify1',
+        parentName: 'Signify',
+        mfrName: 'Signify',
+        status: 'Core Value Mapping',
+        priority: 'High',
+        assignee: 'John Doe',
+        lastUpdated: '01/01/2023',
+      },
+      {
+        id: 6,
+        Head_ID: 2,
+        name: 'Eaton',
+        parentName: 'Signify',
+        mfrName: 'Signify',
+        status: 'Specification Value Mapping',
+        priority: 'High',
+        assignee: 'John Doe',
+        lastUpdated: '01/01/2023',
+      },
     ];
     cases.forEach((data) => {
       it('should on Job Name Click', () => {
@@ -140,7 +156,9 @@ describe('JobManagementSummaryGridComponent', () => {
       'Derived Header in progress',
       'Configuration Approval Pending',
       'Job Configuration Re-Work Required',
-      'Attribute Value Mapping'
+      'Attribute Value Mapping',
+      'Core Value Mapping',
+      'Specification Value Mapping'
     ];
     cases.forEach((data) => {
       it('should return true/false based on status', () => {
@@ -163,33 +181,40 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(component.isConfigExistsFlag).toBeFalsy();
   });
 
-  it('handle confirmation dialog on button click no', () => {
-    spyOn(component, 'onConfirmDialogNo').and.callThrough();
-    component.onConfirmDialogNo();
-    expect(component.onConfirmDialogNo).toHaveBeenCalled();
+  it('should expand/collapse the tree list', () => {
+    component.expanded = false;
+    spyOn(component, 'expandCollapse').and.callThrough();
+    component.expandCollapse();
+    expect(component.expanded).toBeTruthy();
   });
 
-  describe('handle confirmation dialog on button click yes', () => {
-    const cases: any = [
+  it('should clear the filter for tree list', () => {
+    component.treeList = { instance: { clearFilter() { } } } as any;
+    const selectItemSpy = spyOn(component.treeList.instance, 'clearFilter');
+    spyOn(component, 'clearFilters').and.callThrough();
+    component.clearFilters();
+    expect(component.clearFilters).toHaveBeenCalled();
+    expect(selectItemSpy).toHaveBeenCalled();
+  });
+
+  describe('expand/collapse button behaviour', ()=> {
+   const cases = [
       {
-        flag: true,
-        parentName: 'Job Import',
+        data: {component: { getCombinedFilter () {}}} as any,
+        expected: false
       },
       {
-        flag: true,
-        parentName: 'Add New MFR',
+        data: {component: { getCombinedFilter () { return 'abc'}}} as any,
+        expected: true
       }
-    ];
-
-    cases.forEach((data: any) => {
-      it('should close respective parent dialog', fakeAsync(() => {
-        component.isConfirmationDialogVisible$ = of(data);
-        spyOn(component, 'onConfirmDialogYes').and.callThrough();
-        component.onConfirmDialogYes();
-        tick(100);
-        expect(component.onConfirmDialogYes).toHaveBeenCalled();
-        discardPeriodicTasks();
-      }));
-    });
-  });
+    ]
+    cases.forEach(e=>{
+      it('should enable/disable expand button based on applied filter', () => {
+        spyOn(component, 'onContentReady').and.callThrough();
+        component.onContentReady(e.data);
+        expect(component.disableExpandBtn).toBe(e.expected);
+      });
+    })
+  })
+  
 });

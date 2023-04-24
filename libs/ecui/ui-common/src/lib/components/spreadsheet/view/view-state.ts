@@ -1314,7 +1314,7 @@ export class ViewState {//extends SpreadsheetViewState {
         return changed;
     }
     
-    public applyUserTrackableChange(viewRec: ViewRec, trackableChangeUpdate: TrackableChangeUpdate, uiContext?: object): boolean {
+    public applyUserTrackableChange(viewRec: ViewRec, trackableChangeUpdate: TrackableChangeUpdate, forceChange: boolean, uiContext?: object): boolean {
       //const recTypeId = this.viewTable.viewRecTypeId;
       let changed = false;
       // change the record in the estimate so that recalc gets forced.  The grid will push the value to the record (eventually)
@@ -1327,7 +1327,7 @@ export class ViewState {//extends SpreadsheetViewState {
           if (recTypesMatch && this.fieldChangeAllowed(viewRec, fieldName, method)) {
             const fromValue = FieldPath.getValueFromPropertyPath(trackableChangeUpdate.fromValues, fieldName);
             const toValue = FieldPath.getValueFromPropertyPath(trackableChangeUpdate.toValues, fieldName);
-            if (this.userChangedField(viewRec, fieldName, fromValue, toValue)) {
+            if (forceChange || this.userChangedField(viewRec, fieldName, fromValue, toValue)) {
                   changed = true;
                   // For unit AC, it's called when deleting unit in AC
                   this.viewRecManager.fieldWasChangedTrackableChange(viewRec, trackableChangeUpdate, uiContext);

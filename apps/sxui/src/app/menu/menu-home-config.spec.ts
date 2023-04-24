@@ -25,6 +25,9 @@ describe('MenuHomeConfig', () => {
     quotesAndOrders() {
       return <any>{ id: 'menuQuotesAndOrders' };
     },
+    priceFileProcessing() {
+      return <any>{ id: 'menuPriceFileProcessing' };
+    },
   };
 
   const StateServiceStub: any = <any>{
@@ -52,6 +55,14 @@ describe('MenuHomeConfig', () => {
     icon: '',
     items: [],
   }
+  const priceFileProcessingMockData = {
+    id: 'menuPriceFileProcessing',
+    text: '',
+    link: '',
+    icon: '',
+    items: [],
+  }
+
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -75,7 +86,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(5);
+    expect(emissions[0].menuTop.length).toEqual(6);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
   });
 
@@ -87,7 +98,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(5);
+    expect(emissions[0].menuTop.length).toEqual(6);
     expect(emissions[0].menuTop[1].id).toEqual('menuMyOrders');
   });
 
@@ -111,7 +122,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(5);
+    expect(emissions[0].menuTop.length).toEqual(6);
     expect(emissions[0].menuTop[2].id).toEqual('menuContractorManagement');
   });
 
@@ -141,7 +152,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(5);
+    expect(emissions[0].menuTop.length).toEqual(6);
     expect(emissions[0].menuTop[3].id).toEqual('menujobAnalysis');
   });
 
@@ -153,8 +164,20 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(5);
+    expect(emissions[0].menuTop.length).toEqual(6);
     expect(emissions[0].menuTop[4].id).toEqual('menuQuotesAndOrders');
+  });
+
+  it('should get the home menu with price file processing', () => {
+    const subject = TestBed.inject(MenuHomeConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(6);
+    expect(emissions[0].menuTop[5].id).toEqual('menuPriceFileProcessing');
   });
 
   it('should allow to push in array ', () => {
@@ -190,6 +213,24 @@ describe('MenuHomeConfig', () => {
     const subject = TestBed.inject(MenuHomeConfig);
     subject.menuTopItems = mockData;
     const results = subject.menuDuplicateChecker(quotesAndOrdersMockData);
+    expect(results).toBeFalsy();
+  });
+
+  it('should allow to push price file processing in array ', () => {
+    const mockData = [];
+
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(priceFileProcessingMockData);
+    expect(results).toBeTruthy();
+  });
+
+  it('should not allow to push price file processing in array', () => {
+    const mockData = [priceFileProcessingMockData];
+
+    const subject = TestBed.inject(MenuHomeConfig);
+    subject.menuTopItems = mockData;
+    const results = subject.menuDuplicateChecker(priceFileProcessingMockData);
     expect(results).toBeFalsy();
   });
 });

@@ -2,9 +2,9 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from "@angular/core";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
-import { CivicAddress, OrderResponse } from "@hcworkspace/sxui/orders/model";
+import { CivicAddress, OrderResponse, OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
 import { Subject } from "rxjs";
-import { filter, takeUntil } from "rxjs/operators";
+import { filter, take, takeUntil } from "rxjs/operators";
 import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
@@ -17,16 +17,22 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   @Output() deliveryDetailsChanged = new EventEmitter();
 
   @Input() syncOrderEnabled: boolean;
+  @Input() isSyncSubmitted: boolean;
   @Input() isShippingForm: boolean;
+  @Input() isSendSubmitted: boolean;
   @Input() sameAddressEvent: EventEmitter<boolean>;
+  @Input() isEmailToSupplierEvent: EventEmitter<boolean>;
 
   orderDeliveryForm: FormGroup;
-  isSyncSubmitted = false;
   tooltipText: string;
   states: string[];
   countries: string[];
   order: OrderResponse;
   shippingFormHasValues = false;
+  isEmailToSupplierCheck = false;
+  isOrderReadonly = false;
+  isDraft = false;
+  isOrdered = false;
 
   private unsubscribe$ = new Subject();
 
@@ -60,16 +66,23 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     private ordersFacade: OrdersFacade) { }
 
   ngOnInit(): void {
+    this.setupOrderDeliveryForm();
+
     this.ordersFacade.order$.pipe(filter((order) => !!order), takeUntil(this.unsubscribe$)).subscribe((order) => {
       this.order = cloneDeep(order);
+      this.isDraft = this.order?.status?.value === OrderStatusEnum.Draft;
+      this.isOrderReadonly = this.order?.isDigital && (this.order?.status?.value === OrderStatusEnum.Submitted || this.order?.status?.value === OrderStatusEnum.Resubmitted);
     });
 
-    this.setupOrderDeliveryForm();
     this.loadInformations();
+
+    sessionStorage.setItem('isShippingFormValid', JSON.stringify(false));
+    sessionStorage.setItem('isBillingFormValid', JSON.stringify(false));
   }
 
   ngOnChanges(): void {
     this.setupFormStatus();
+    this.isEmailToSupplier();
   }
 
   ngOnDestroy(): void {
@@ -81,7 +94,6 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   }
 
   public submitSyncRequest() {
-    this.isSyncSubmitted = true;
     this.validateERPFields();
   }
 
@@ -124,7 +136,21 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
         postalCode: this.postalCodeControl.value
       } as CivicAddress;
 
-      this.deliveryDetailsChanged.emit(this.order);
+      if(this.isShippingForm) {
+        if(this.isEmailToSupplierCheck || this.shippingFormHasValues) {
+          let isShippingFormValid = this.orderDeliveryForm.status === "DISABLED" || this.orderDeliveryForm.status !== "INVALID";
+          sessionStorage.setItem('isShippingFormValid', JSON.stringify(isShippingFormValid));
+        } else {
+          sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
+        }
+      } else {
+        let isBillingFormValid = this.orderDeliveryForm.status !== "DISABLED" && this.orderDeliveryForm.status !== "INVALID";
+        sessionStorage.setItem('isBillingFormValid', JSON.stringify(isBillingFormValid));
+      }
+
+      let areFormsValid = JSON.parse(sessionStorage.getItem('isShippingFormValid')) && JSON.parse(sessionStorage.getItem('isBillingFormValid'));
+
+      this.deliveryDetailsChanged.emit({updatedOrder: this.order, areFormsValid: areFormsValid});
     });
   }
 
@@ -141,6 +167,22 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     }
   }
 
+  isEmailToSupplier() {
+    if(this.isEmailToSupplierEvent) {
+      this.isEmailToSupplierEvent.subscribe((event) => {
+        this.isEmailToSupplierCheck = event;
+      });
+    }
+  }
+
+  setupRequiredField() {
+    if(this.order?.isDigital || this.isEmailToSupplierCheck) {
+      return true;
+    } else {
+      return this.syncOrderEnabled || this.shippingFormHasValues;
+    }
+  }
+
   private loadInformations() {
     if(this.order) {
       this.orderDeliveryForm.patchValue({
@@ -154,7 +196,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
     }
   }
 
-  private validateERPFields() {
+  validateERPFields() {
     this.countryControl.updateValueAndValidity();
     this.addressLine1Control.updateValueAndValidity();
     this.addressLine2Control.updateValueAndValidity();

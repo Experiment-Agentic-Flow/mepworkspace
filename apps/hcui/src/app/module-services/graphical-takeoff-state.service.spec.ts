@@ -22,6 +22,7 @@ import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assembli
 import { MockService } from 'ng-mocks';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -81,6 +82,12 @@ describe('GraphicalTakeoffStateService', () => {
       featureAutomaticFittings$: of(),
       featureDevAddTakeoffSaga$: of(),
       license$: of(),
+      get featureDeleteTakeoffSaga$() {
+        return EMPTY;
+      },
+      get featureDevRefactorCustomTakeoff$() {
+        return EMPTY;
+      },
     };
 
     const wbsFacadeStub = <any>{
@@ -89,6 +96,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const mepAuthenticateFacade = <any>{
       userId$: of(),
+      username$: of()
     };
 
     const applicationSettingsStub = <any>{
@@ -99,6 +107,12 @@ describe('GraphicalTakeoffStateService', () => {
       checkIfSelectedRegionAndIndustriesAreSupported() {
         return false;
       },
+    };
+
+    const takeoffOrchestratorFacadeStub = <any>{
+      startDeleteTakeoff() { },
+      createTakeoffHubConnection() {},
+      disconnectTakeoffHub() {}
     };
 
     TestBed.configureTestingModule({
@@ -119,6 +133,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsStub },
         { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
+        { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub }
       ],
     });
   });
@@ -514,6 +529,20 @@ describe('GraphicalTakeoffStateService', () => {
     expect(result[0]).toEqual(userId);
   });
 
+  it('should set username$ with the username$ from MepAuthenticateFacade', () => {
+    const username = 'test user';
+
+    const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.userName$ = of(username);
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    const result = [];
+    service.username$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual('test user');
+  });
+
+
   it('should return featureHvacIndustry$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureHvacIndustry$ = of(true);
@@ -534,6 +563,71 @@ describe('GraphicalTakeoffStateService', () => {
 
       const emit = [];
       subject.featureDevBreadcrumbs$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isDeleteTakeoffSagaEnabled$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDeleteTakeoffSaga$').and.returnValue(of(testcase));
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.isDeleteTakeoffSagaEnabled$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  it('should call startDeleteTakeoff on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'startDeleteTakeoff');
+    const deleteInformation = {
+      estimateLineItemId: 'eliId1',
+      estimateId: 'estId1',
+      annotationGroupId: 'annotationGroupId1',
+    };
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.startDeleteTakeoff(deleteInformation);
+
+    expect(takeoffOrchestratorFacade.startDeleteTakeoff).toHaveBeenCalledWith(deleteInformation);
+  });
+
+  it('should call createTakeoffHubConnection on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
+    const estimateId = 'estId1';
+    const userId = 'uId1';
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.createTakeoffHubConnection(estimateId, userId);
+
+    expect(takeoffOrchestratorFacade.createTakeoffHubConnection).toHaveBeenCalledWith(estimateId, userId);
+  });
+
+  it('should call disconnectTakeoffHub on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
+    const estimateId = 'estId1';
+    const userId = 'uId1';
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.disconnectTakeoffHub(estimateId, userId);
+
+    expect(takeoffOrchestratorFacade.disconnectTakeoffHub).toHaveBeenCalledWith(estimateId, userId);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevRefactorCustomTakeoff$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDevRefactorCustomTakeoff$').and.returnValue(of(testcase));
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.featureDevRefactorCustomTakeoff$.subscribe((result) => emit.push(result));
 
       expect(emit[0]).toEqual(testcase);
     });

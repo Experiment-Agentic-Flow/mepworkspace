@@ -119,7 +119,10 @@ import {
   ReplaceDrawingOverlayError,
   DownloadDrawingOverlay,
   DownloadDrawingOverlaySuccess,
-  DownloadDrawingOverlayError
+  DownloadDrawingOverlayError,
+  DownloadMultipleDrawingOverlays,
+  DownloadMultipleDrawingOverlaysSuccess,
+  DownloadMultipleDrawingOverlaysError
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { DrawingsState } from './drawings.reducer';
@@ -695,9 +698,6 @@ export class DrawingsEffects implements OnInitEffects {
         } else {
           return this.drawingService.saveDrawingOverlay(action[0].overlay).pipe(
             switchMap(() => {
-              return this.drawingService.saveDrawingOverlay(action[0].overlay);
-            }),
-            switchMap(() => {
               return this.drawingService.swapDrawingOverlay(action[0].overlay);
             }),
             map((data) => {
@@ -758,6 +758,22 @@ export class DrawingsEffects implements OnInitEffects {
           catchError((err) => {
             console.error(err);
             return of(new DownloadDrawingOverlayError(err));
+          })
+        );
+      })
+    )
+  );
+
+  downloadMultipleDrawingOverlays$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<DownloadMultipleDrawingOverlays>(DrawingsActionTypes.DownloadMultipleDrawingOverlays),
+      switchMap((action) => {
+        return this.exportService.exportMultipleOverlays(action.drawingOverlays).pipe(
+          map(() => {
+            return new DownloadMultipleDrawingOverlaysSuccess()}),
+          catchError((err) => {
+            console.error(err);
+            return of(new DownloadMultipleDrawingOverlaysError(err));
           })
         );
       })
