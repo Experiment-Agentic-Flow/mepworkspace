@@ -68,4 +68,14 @@ export class MenuDefinition {
       items: [],
     };
   }
+
+  priceFileProcessing(): Menu {
+    return {
+      id: 'menuPriceFileProcessing',
+      text: this.translocoService.translate('leftNavigation.priceFileProcessing'),
+      link: '/priceFileProcessing',
+      icon: 'icon-price-file-processing.svg',
+      items: [],
+    };
+  }
 }

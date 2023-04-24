@@ -16,7 +16,7 @@ describe('FavoriteItemsToolbarComponent', () => {
       imports: [
         TranslocoTestingModule,
         DxToolbarModule,
-        AngularSvgIconModule,
+        AngularSvgIconModule.forRoot(),
         HttpClientTestingModule,
 
       ],
