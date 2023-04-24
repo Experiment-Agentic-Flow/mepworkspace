@@ -4,13 +4,17 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { hot } from 'jasmine-marbles';
-import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 describe('SharedDrawingsStateService', () => {
+  let projectsFacade: ProjectsFacade;
+
   const mepAuthenticateFacadeStub = <any>{
     userId$: of(),
     token$: of(),
@@ -34,6 +38,12 @@ describe('SharedDrawingsStateService', () => {
   };
 
   beforeEach(() => {
+    projectsFacade = MockService(ProjectsFacade, {
+      selectedProject$: EMPTY,
+      getProject: () => {},
+    });
+    spyOnAllFunctions(projectsFacade);
+
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
@@ -43,6 +53,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ProjectsFacade, useValue: projectsFacade },
       ],
     });
   });
@@ -242,4 +253,14 @@ describe('SharedDrawingsStateService', () => {
     );
   });
 
+  describe('getProject()', () => {
+    it('should get and select the project', () => {
+      const projectId = 'projectId';
+      const subject = TestBed.inject(SharedDrawingsStateService);
+
+      subject.getProject(projectId);
+
+      expect(projectsFacade.getProject).toHaveBeenCalledOnceWith(projectId);
+    });
+  });
 });

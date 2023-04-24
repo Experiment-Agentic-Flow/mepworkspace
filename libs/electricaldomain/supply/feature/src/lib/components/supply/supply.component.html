@@ -25,15 +25,13 @@
         <!-- Test value for phase -->
         <!-- <label>Phase: {{this.supply.phase}}</label> -->
         <br>
-        <div class="block" *ngIf="frequencyOptions !== undefined">
-            <label>Frequency</label>
-            &nbsp;
-              <select id='frequency' name='Frequency' [(ngModel)]="supply.frequency">
-                  <option *ngFor="let item of frequencyOptions.availableOptions" [ngValue]="item.value" [selected]="item.value == supply.frequency">
-                    {{item.displayValue}}
-                  </option>    
-              </select>
-        </div>
+        <mep-supply-frequency 
+        [frequency]="supply.frequency" (changeFrequency)="supply.frequency=$event"
+        [frequencyOptions]="frequencyOptions"
+        (isValid)="isValidFrequency=$event">
+        </mep-supply-frequency>
+        <!-- Test value for frequency -->
+        <!-- <label>Frequency: {{this.supply.frequency}} Hz</label> -->
       </section>
 
       <mep-supply-voltage

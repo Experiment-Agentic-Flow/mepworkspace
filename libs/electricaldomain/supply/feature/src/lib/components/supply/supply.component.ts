@@ -30,6 +30,7 @@ export class SupplyComponent implements OnInit {
     // Proprieties used for Validation
     this.isValid = true;
     this.isValidPhase = true;
+    this.isValidFrequency = true;
     this.isValid3pVoltage = true;
     this.isValid1pVoltage = true;
   }
@@ -54,6 +55,7 @@ export class SupplyComponent implements OnInit {
   // Proprieties used for Validation
   isValid: boolean;
   isValidPhase: boolean;
+  isValidFrequency: boolean;
   isValid3pVoltage: boolean;
   isValid1pVoltage: boolean;
 
@@ -93,12 +95,11 @@ export class SupplyComponent implements OnInit {
   }
 
   isFormValid(): boolean {
-    var isFormValid = this.isValidPhase && this.isValid1pVoltage;
+    var isFormValid = this.isValidPhase && this.isValidFrequency && this.isValid1pVoltage;
 
     if(SupplyComponent.isThreePhase(this.supply.phase!)){
       isFormValid = isFormValid && this.isValid3pVoltage;
     }
-
     return isFormValid;
   }
 

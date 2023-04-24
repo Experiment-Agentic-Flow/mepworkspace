@@ -8,6 +8,7 @@ import {MatProgressBarModule } from '@angular/material/progress-bar';
 import {MatRadioModule, MAT_RADIO_DEFAULT_OPTIONS} from '@angular/material/radio';
 import { SupplyVoltageComponent } from './components/supply-voltage/supply-voltage.component';
 import { SupplyPhaseComponent } from './components/supply-phase/supply-phase.component';
+import { SupplyFrequencyComponent } from './components/supply-frequency/supply-frequency.component';
 
 export const supplyRoutes: Route[] = [
   {
@@ -32,7 +33,8 @@ export const supplyRoutes: Route[] = [
   declarations: [
     SupplyComponent,
     SupplyVoltageComponent,
-    SupplyPhaseComponent
+    SupplyPhaseComponent,
+    SupplyFrequencyComponent
   ],
   exports: [
     SupplyComponent
