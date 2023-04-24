@@ -124,9 +124,9 @@ describe('SyncOrderService', () => {
         subject.syncOrder(mockOrder, mockOrderLineViews, mockSessionToken).subscribe((result) => results.push(result));
 
         const request = httpTestingController.expectOne('http://contractorintegrationuri/purchaseOrders');
-        request.flush('1');
+        request.flush(mockOrder.id);
 
-        expect(results[0]).toEqual('1');
+        expect(results[0]).toEqual(mockOrder.id);
         expect(request.request.method).toEqual('POST');
         expect(request.request.url).toEqual('http://contractorintegrationuri/purchaseOrders');
       });
@@ -153,9 +153,9 @@ describe('SyncOrderService', () => {
       subject.syncOrder(mockOrder, mockOrderLineViews, mockSessionToken).subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne('http://contractorintegrationuri/purchaseOrders');
-      request.flush('1');
+      request.flush(mockOrder.id);
 
-      expect(results[0]).toEqual('1');
+      expect(results[0]).toEqual(mockOrder.id);
       expect(request.request.method).toEqual('POST');
       expect(request.request.url).toEqual('http://contractorintegrationuri/purchaseOrders');
     });
