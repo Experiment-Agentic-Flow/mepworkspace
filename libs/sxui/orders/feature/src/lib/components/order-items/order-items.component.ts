@@ -367,8 +367,8 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     ];
   }
 
-  initializeERPStatus(order: OrderResponse){   
-    switch (order.erpSync.status.value) {
+  initializeERPStatus(order: OrderResponse){
+    switch (order.erpSync?.status?.value) {
       case ProgressStatusEnum.Completed:
         this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedCompleted`);
         this.erpStatusColor = this.completedColor;
