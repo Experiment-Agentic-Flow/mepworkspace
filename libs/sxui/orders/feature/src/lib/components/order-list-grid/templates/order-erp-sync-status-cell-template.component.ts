@@ -33,7 +33,7 @@ enum BorderColor {
         </mep-chip>
 
         <dx-tooltip *ngIf="cell.data.erpSyncStatus?.reason" [target]="erpStatusElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-          <span>{{ cell.data.erpSyncStatus.reason }}</span>
+          <div class="multiline">{{ cell.data.erpSyncStatus.reason }}</div>
         </dx-tooltip>
       </div>
     </div>
@@ -41,6 +41,12 @@ enum BorderColor {
   styles: [`
     .dx-template-wrapper {
       height: 24px !important;
+    }
+
+    .multiline {
+      max-width: 200px;
+      white-space: normal;
+      word-wrap: break-word;
     }
   `]
 })
