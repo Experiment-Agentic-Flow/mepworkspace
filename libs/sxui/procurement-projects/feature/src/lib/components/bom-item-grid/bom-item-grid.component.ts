@@ -283,7 +283,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       bomId: this.selectedBom.id,
       bomName: this.selectedBom.name,
       items: items,
-      erpSync: new ErpSync(),
+      erpSync: undefined,
       applicationName: this.selectedBom.applicationName
     });
 
