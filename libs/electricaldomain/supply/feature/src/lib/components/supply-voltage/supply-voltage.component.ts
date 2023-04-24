@@ -28,7 +28,8 @@ export class SupplyVoltageComponent implements OnInit {
   @Input() optionsNominalThreePhaseVoltage: NumberOptions | undefined;
   @Input() optionsNominalSinglePhaseVoltage: NumberOptions | undefined;
 
-  @Output() isValidVoltage = new EventEmitter();
+  @Output() changeIsValid3pVoltage = new EventEmitter();
+  @Output() changeIsValid1pVoltage = new EventEmitter();
   isValid3pVoltage: boolean;
   isValid1pVoltage: boolean;
 
@@ -55,15 +56,19 @@ export class SupplyVoltageComponent implements OnInit {
       if(this.isValueValid(this.nominalThreePhaseVoltage, this.optionsNominalThreePhaseVoltage)){
         console.log("Called the \"update1PhaseVoltage\" service");
         this.store.dispatch(update1PhaseVoltage({voltage: this.nominalThreePhaseVoltage}));
+        
         this.isValid3pVoltage = true;
+
         this.isValid1pVoltage = true;
+        // Update the changeIsValid1pVoltage output
+        this.changeIsValid1pVoltage.emit(this.isValid1pVoltage);
       }
       else{
         this.isValid3pVoltage = false;
       }
 
-      // Update the isValidVoltage output
-      this.isValidVoltage.emit(this.isValid1pVoltage && this.isValid3pVoltage)
+      // Update the changeIsValid3pVoltage and changeIsValid1pVoltage outputs
+      this.changeIsValid3pVoltage.emit(this.isValid3pVoltage);
     }
   }
 
@@ -87,19 +92,21 @@ export class SupplyVoltageComponent implements OnInit {
 
       if(this.isValueValid(this.nominalSinglePhaseVoltage, this.optionsNominalSinglePhaseVoltage)){
         this.isValid1pVoltage = true;
-        
+
         if(SupplyComponent.isThreePhase(this.phase!)){
           console.log("Called the \"update3PhaseVoltage\" service");
           this.store.dispatch(update3PhaseVoltage({voltage: this.nominalSinglePhaseVoltage}));
           this.isValid3pVoltage = true;
+          // Update the changeIsValid3pVoltage output
+          this.changeIsValid3pVoltage.emit(this.isValid3pVoltage);
         }
       }
       else{
         this.isValid1pVoltage = false;
       }
 
-      // Update the isValidVoltage output
-      this.isValidVoltage.emit(this.isValid1pVoltage && this.isValid3pVoltage)
+      // Update the changeIsValid1pVoltage output
+      this.changeIsValid1pVoltage.emit(this.isValid1pVoltage);
     }
   }
 
@@ -127,6 +134,10 @@ export class SupplyVoltageComponent implements OnInit {
     return (threePhase ? "3p Voltage must be " : "1p Voltage must be ") +
     (numberOptions!.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions!.minValue + " V and " +
     (numberOptions!.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions!.maxValue + " V.";
+  }
+
+  show3pVoltageValidationError(): boolean {
+    return SupplyComponent.isThreePhase(this.phase!) && !this.isValid3pVoltage;
   }
 
   hideEntireVoltageForm(): boolean {

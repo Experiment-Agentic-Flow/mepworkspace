@@ -17,9 +17,10 @@
         <mep-supply-phase 
         [phase]="supply.phase" (changePhase)="supply.phase=$event"
         [phaseOptions]="phaseOptions"
-        [isValidVoltage]="isValidVoltage"
+        [isValid1pVoltage]="isValid1pVoltage"
         [nominalSinglePhaseVoltage]="supply.nominalSinglePhaseVoltage"
-        (isValid)="isValidPhase=$event">
+        (isValid)="isValidPhase=$event"
+        (isValid3pVoltage)="isValid3pVoltage=$event">
         </mep-supply-phase>
         <!-- Test value for phase -->
         <!-- <label>Phase: {{this.supply.phase}}</label> -->
@@ -41,7 +42,8 @@
       [phase]="supply.phase"
       [optionsNominalThreePhaseVoltage]="nominalThreePhaseVoltageOptions"
       [optionsNominalSinglePhaseVoltage]="nominalSinglePhaseVoltageOptions"
-      (isValidVoltage)="isValidVoltage=$event">
+      (changeIsValid3pVoltage)="isValid3pVoltage=$event"
+      (changeIsValid1pVoltage)="isValid1pVoltage=$event">
       </mep-supply-voltage>
       <!-- Test values for 3pVoltage and 1pVoltage -->
       <!-- <label>3p voltage: {{this.supply.nominalThreePhaseVoltage}}</label>&nbsp;&nbsp;&nbsp;&nbsp;<label>1p voltage: {{this.supply.nominalSinglePhaseVoltage}}</label> -->

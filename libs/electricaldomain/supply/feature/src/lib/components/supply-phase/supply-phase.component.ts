@@ -12,7 +12,7 @@ import { SupplyComponent } from "../supply/supply.component";
 export class SupplyPhaseComponent implements OnInit {
   constructor(private readonly store: Store<SupplyEntity>) {
     this.isValidPhase = true;
-    this.isValidVoltage = true;
+    this.isValid1pVoltage = true;
   }
 
   @Input() phase: number | undefined;
@@ -20,11 +20,13 @@ export class SupplyPhaseComponent implements OnInit {
 
   @Input() phaseOptions: SelectionOptions<number> | undefined;
 
-  @Input() isValidVoltage: boolean;
+  @Input() isValid1pVoltage: boolean;
 
   @Input() nominalSinglePhaseVoltage: number | undefined;
 
   @Output() isValid = new EventEmitter();
+
+  @Output() isValid3pVoltage = new EventEmitter();
 
   isValidPhase : boolean;
 
@@ -50,9 +52,12 @@ export class SupplyPhaseComponent implements OnInit {
     // Update the isValid output
     this.isValid.emit(this.isValidPhase);
 
-    if(SupplyComponent.isThreePhase(this.phase!) && this.nominalSinglePhaseVoltage !== undefined){
+    if(SupplyComponent.isThreePhase(this.phase!) && this.isValid1pVoltage && this.nominalSinglePhaseVoltage !== undefined){
       console.log("Called the \"update3PhaseVoltage\" service");
       this.store.dispatch(update3PhaseVoltage({voltage: this.nominalSinglePhaseVoltage}));
+
+      // Update the isValid3pVoltage output
+      this.isValid3pVoltage.emit(true);
     }
   }
 
