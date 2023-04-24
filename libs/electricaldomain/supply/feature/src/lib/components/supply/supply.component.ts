@@ -29,8 +29,9 @@ export class SupplyComponent implements OnInit {
 
     // Proprieties used for Validation
     this.isValid = true;
-    this.isValidVoltage = true;
     this.isValidPhase = true;
+    this.isValid3pVoltage = true;
+    this.isValid1pVoltage = true;
   }
 
   supplies: SupplyEntity[];
@@ -52,8 +53,9 @@ export class SupplyComponent implements OnInit {
 
   // Proprieties used for Validation
   isValid: boolean;
-  isValidVoltage: boolean;
   isValidPhase: boolean;
+  isValid3pVoltage: boolean;
+  isValid1pVoltage: boolean;
 
   ngOnInit(): void {
     // this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
@@ -91,7 +93,13 @@ export class SupplyComponent implements OnInit {
   }
 
   isFormValid(): boolean {
-    return this.isValidPhase && this.isValidVoltage;
+    var isFormValid = this.isValidPhase && this.isValid1pVoltage;
+
+    if(SupplyComponent.isThreePhase(this.supply.phase!)){
+      isFormValid = isFormValid && this.isValid3pVoltage;
+    }
+
+    return isFormValid;
   }
 
   static isThreePhase(phase: number): boolean {
