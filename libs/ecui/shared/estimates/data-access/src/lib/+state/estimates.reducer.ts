@@ -23,6 +23,7 @@ export interface EstimatesState {
   createdEstimateId?: string;
   updated?: MEPEstimateDto;
   selectedId?: string;
+  isCanvasTabOpening?: boolean;
 }
 
 export interface EstimatesPartialState {
@@ -186,6 +187,13 @@ export function estimatesReducer(state: EstimatesState = initialEstimatesState, 
         error: undefined
       };
       break;
+    }
+
+    case EstimatesActionTypes.OpeningCanvasTab: {
+      state = {
+        ...state,
+        isCanvasTabOpening: action.payload
+      }
     }
   }
   return state;

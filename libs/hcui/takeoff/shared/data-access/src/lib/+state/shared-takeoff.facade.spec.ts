@@ -2,10 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject } from 'rxjs';
+import { BehaviorSubject, ReplaySubject } from 'rxjs';
 import * as TakeoffActions from './shared-takeoff.actions';
 import { SharedTakeoffFacade } from './shared-takeoff.facade';
-import { SharedTakeoffState } from './shared-takeoff.reducer';
 import * as TakeoffSelectors from './shared-takeoff.selectors';
 
 describe('SharedTakeoffFacade', () => {
@@ -32,7 +31,7 @@ describe('SharedTakeoffFacade', () => {
       };
 
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, activeTakeoff);
+      storeMock.overrideSelector(TakeoffSelectors.getTakeoff, activeTakeoff);
 
       const subject = TestBed.inject(SharedTakeoffFacade);
       const emits = [];
@@ -43,7 +42,7 @@ describe('SharedTakeoffFacade', () => {
 
     it('should emit when there is no currently active takeoff', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, null);
+      storeMock.overrideSelector(TakeoffSelectors.getTakeoff, null);
 
       const subject = TestBed.inject(SharedTakeoffFacade);
       const emits = [];
@@ -58,7 +57,7 @@ describe('SharedTakeoffFacade', () => {
       const activeTakeoff = <any>{ count: 1, length: 2 };
 
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, activeTakeoff);
+      storeMock.overrideSelector(TakeoffSelectors.getTakeoff, activeTakeoff);
       const subject = TestBed.inject(SharedTakeoffFacade);
       const emits = [];
 
@@ -73,16 +72,18 @@ describe('SharedTakeoffFacade', () => {
 
       expect(emits[0]).toEqual(activeTakeoff);
     });
-  });
 
-  describe('isTakeoffLoaded$', () => {
-    it('should emit whether or not an active takeoff has been loaded', () => {
+    it('should NOT continue to emit when takeoff details change', () => {
+      const takeofSubject = new BehaviorSubject(<any>{ count: 1, length: 2 });
+      
+
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffSelectors.getIsTakeoffLoaded, true);
+      spyOn(storeMock, 'select').and.returnValue(takeofSubject.asObservable());
+
       const subject = TestBed.inject(SharedTakeoffFacade);
       const emits = [];
 
-      subject.isTakeoffLoaded$.subscribe((success) => emits.push(success));
+      subject.takeoffStarted$.subscribe((success) => emits.push(success));
 
       actions$.next(
         TakeoffActions.takeoffDetailsLoaded(<any>{
@@ -91,7 +92,10 @@ describe('SharedTakeoffFacade', () => {
         })
       );
 
-      expect(emits[0]).toEqual(true);
+      takeofSubject.next({ count: 2, length: 2 });
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toEqual({ count: 1, length: 2 });
     });
   });
 

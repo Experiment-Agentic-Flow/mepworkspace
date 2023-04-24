@@ -3,39 +3,33 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
   AssigneeListModel,
   JobsModel,
-  ConfirmationDialog,
   JobManagementStatus,
-  DialogNameEnum,
   JobConfigurationModel,
 } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 import assigneeMockData from './../../assets/json/assigneeList.json';
-import jobsList from './../../assets/json/job-summary.json';
+import jobsList from './../../assets/json/job-summary-dashboard.json';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
+import { DxTreeListComponent } from 'devextreme-angular';
 @Component({
   selector: 'mep-job-management-summary-grid',
   templateUrl: './job-management-summary-grid.component.html',
   styleUrls: ['./job-management-summary-grid.component.scss'],
 })
 export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
+
+  @ViewChild(DxTreeListComponent, { static: false }) treeList: DxTreeListComponent;
   readonly translationBaseSelector = 'jobManagement';
   public prioritiesList = ['High', 'Low', 'Medium'];
   public assigneeList: AssigneeListModel[];
-  public jobs: JobsModel[];
+  public jobsDataSource: JobsModel[];
   public isJobImportDialogVisible$: Observable<boolean>;
   public isAddNewMfrDialogVisible$: Observable<boolean>;
-  public isConfirmationDialogVisible$: Observable<ConfirmationDialog>;
   public isConfigExistsFlag = false;
   public manufacturerName: string;
   private unsubscribe = new Subject<void>();
   public parentDialogName: string;
-
-  public confirmDialogObj: ConfirmationDialog = {
-    flag: false,
-    parentName: '',
-  };
   public jobConfigData: JobConfigurationModel = {
     id: null,
     importedFileHeader: null,
@@ -46,6 +40,9 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     mapStatus: null,
     approvalStatus: null,
   };
+  public expanded: Boolean = false;
+  public expandedRowKeys: Number[] = [];
+  public disableExpandBtn: boolean = false;
 
   constructor(private jobManagamentFacade: JobManagementFacade, private router: Router, private translocoService: TranslocoService) {}
 
@@ -53,12 +50,11 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     this.getJobs();
     this.isJobImportDialogVisible$ = this.jobManagamentFacade.isJobImportDialogVisible$;
     this.isAddNewMfrDialogVisible$ = this.jobManagamentFacade.isAddNewMfrDialogVisible$;
-    this.isConfirmationDialogVisible$ = this.jobManagamentFacade.isConfirmationDialogVisible$;
   }
 
   // Using mock data until services are ready...
   public getJobs() {
-    this.jobs = jobsList;
+    this.jobsDataSource = jobsList;
     this.assigneeList = assigneeMockData;
   }
 
@@ -123,6 +119,24 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
           },
         })
         break;
+      case JobManagementStatus.CoreValueMapping:
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.coreValueMapping`) + ' (' + this.manufacturerName + ')', path: '' });
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/coreValueMapping'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
+        break;
+        case JobManagementStatus.SpecificationValueMapping:
+          breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.specificationValueMapping`) + ' (' + this.manufacturerName + ')', path: '' });
+          localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+          this.router.navigate(['/jobManagement/specificationValueMapping'], {
+            state: {
+              breadCrumbs: breadCrumbs,
+            },
+          })
+          break;
     }
   }
 
@@ -139,6 +153,10 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       case JobManagementStatus.ConfigurationReworkRequired:
         return true;
       case JobManagementStatus.AttributeValueMapping:
+        return true;
+      case JobManagementStatus.CoreValueMapping:
+        return true;
+      case JobManagementStatus.SpecificationValueMapping:
         return true;
     }
   }
@@ -166,28 +184,20 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     })
   }
 
-  public onConfirmDialogYes() {
-    this.isConfirmationDialogVisible$.pipe(takeUntil(this.unsubscribe)).subscribe((res) => {
-      this.parentDialogName = res.parentName;
-    });
-
-    switch (this.parentDialogName) {
-      case DialogNameEnum.JobImport:
-        this.jobManagamentFacade.handleJobImportDialog(false);
-      case DialogNameEnum.AddNewMfr:
-        this.jobManagamentFacade.handleAddNewMfrDialog(false);
-    }
-
-    setTimeout(() => {
-      this.jobManagamentFacade.handleConfirmationDialog(this.confirmDialogObj);
-    }, 100);
-  }
-
-  public onConfirmDialogNo() {
-    this.jobManagamentFacade.handleConfirmationDialog(this.confirmDialogObj);
-  }
-
   public ngOnDestroy(): void {
     this.unsubscribe.next();
+  }
+
+  public expandCollapse(): void {
+    this.expandedRowKeys = [];
+    this.expanded = !this.expanded;
+  }
+
+  public clearFilters(): void {
+    this.treeList.instance.clearFilter();
+  }
+
+  public onContentReady(e) {
+    e.component.getCombinedFilter() ? this.disableExpandBtn = true : this.disableExpandBtn = false;
   }
 }

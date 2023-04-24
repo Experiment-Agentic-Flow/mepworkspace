@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 #drawing-list-panel {
   margin: 8px;
@@ -15,7 +15,7 @@
   position: relative;
   margin-bottom: 16px;
 
-  & div.t-input-icon {
+  & div.theme-input-icon {
     top: 7px;
     left: 8px;
     color: $col_gray_5;

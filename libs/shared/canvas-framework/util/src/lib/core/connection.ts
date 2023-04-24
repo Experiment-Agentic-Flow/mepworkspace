@@ -201,7 +201,6 @@ export default class Connection {
           mirrorObj,
         };
         this.connect(obj, [connection]);
-        obj.updateConnections(true);
       });
     });
   }

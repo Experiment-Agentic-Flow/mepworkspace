@@ -1,6 +1,4 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -21,14 +19,8 @@ export default class PatternSearchTool extends AnnotationTool {
   private rectangle: fabric.Rect;
   private mouseStartCoord: { x: number; y: number };
 
-  constructor(
-    private patternUtilities: PatternUtils,
-    private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
-  ) {
-    super();
+  constructor(private patternUtilities: PatternUtils, private workspaceUtil: WorkspaceUtil, utilities: Utilities) {
+    super(utilities);
   }
 
   isActive(): boolean {
@@ -105,27 +97,6 @@ export default class PatternSearchTool extends AnnotationTool {
       this.isValidCoordinate(patternX) &&
       this.isValidCoordinate(patternY)
     ) {
-      if (ActiveTool.tool.secondarySearchArea) {
-        const objects = ActiveCanvas.canvas.getObjects();
-        const secondarySearchAreaRect = objects.find(
-          (obj: any) => obj.groupType === AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle
-        ) as fabric.Rect;
-        const searchableAreaACoords = secondarySearchAreaRect.aCoords;
-        const searchableAreaPoints = this.getACoordsPoints(searchableAreaACoords);
-
-        const aCoords = this.rectangle.aCoords;
-        const rectanglePoints = this.getACoordsPoints(aCoords);
-
-        const isInside = rectanglePoints.every((point: { x: number; y: number }): boolean => {
-          return Calculate.isPointInPolygon(point, searchableAreaPoints);
-        });
-        if (!isInside) {
-          this.toastService.warning(this.translocoService.translate('autoCount.toast.secondarySearchAreaOutside'));
-          this.canvas.clear();
-          return;
-        }
-      }
-
       let points = [] as { x: number; y: number }[];
       const workspace = this.workspaceUtil.getWorkspaceForAnnotation(this.rectangle);
 
@@ -163,16 +134,6 @@ export default class PatternSearchTool extends AnnotationTool {
   private isValidCoordinate(coordinate: number): boolean {
     return !isNaN(coordinate) && coordinate !== 0;
   }
-
-  private getACoordsPoints(aCoords) {
-    return [
-      { x: aCoords.tl.x, y: aCoords.tl.y },
-      { x: aCoords.bl.x, y: aCoords.bl.y },
-      { x: aCoords.br.x, y: aCoords.br.y },
-      { x: aCoords.tr.x, y: aCoords.tr.y },
-    ];
-  }
-
   private calculatePatternArea(object: fabric.Rect) {
     const { x, y } = Calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
     const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / CanvasBackgroundManager.getDpi();

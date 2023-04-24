@@ -48,10 +48,13 @@ import { DerivedValueGridComponent } from './components/job-transformation/dragg
 import { JobConfigurationReworkComponent } from './components/job-configuration-rework/job-configuration-rework.component';
 import { JobsPreviewGridComponent } from './components/jobs-preview-grid/jobs-preview-grid.component';
 import { AttributeValueMappingComponent } from './components/attribute-value-mapping/attribute-value-mapping.component';
+import { CoreValueMappingComponent } from './components/core-value-mapping/core-value-mapping.component';
+import { SpecificationValueMappingComponent } from './components/specification-value-mapping/specification-value-mapping.component';
 import { PropertyValueMappingComponent } from './components/property-value-mapping/property-value-mapping.component';
 import { AddNewHeaderMapComponent } from './components/add-new-header-map/add-new-header-map.component';
 import { AddNewPropertyValueComponent } from './components/add-new-property-value/add-new-property-value.component';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -60,23 +63,38 @@ export const jobManagementFeatureRoutes: Route[] = [
   },
   {
     path: 'jobConfiguration',
-    component: JobConfigurationComponent
+    component: JobConfigurationComponent,
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'jobConfigurationRework',
-    component: JobConfigurationReworkComponent
+    component: JobConfigurationReworkComponent,
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'jobConfigurationReview',
-    component: JobConfigurationReviewComponent
+    component: JobConfigurationReviewComponent,
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'jobTransformation',
-    component: JobTransformationComponent
+    component: JobTransformationComponent,
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'attributeValueMapping',
-    component: AttributeValueMappingComponent
+    component: AttributeValueMappingComponent,
+    canDeactivate: [CanDeactivateGuard]
+  },
+  {
+    path: 'coreValueMapping',
+    component: CoreValueMappingComponent,
+    canDeactivate: [CanDeactivateGuard]
+  },
+  {
+    path: 'specificationValueMapping',
+    component: SpecificationValueMappingComponent,
+    canDeactivate: [CanDeactivateGuard]
   }
 ];
 
@@ -131,6 +149,8 @@ export const jobManagementFeatureRoutes: Route[] = [
     DerivedUomGridComponent,
     JobConfigurationReworkComponent,
     AttributeValueMappingComponent,
+    CoreValueMappingComponent,
+    SpecificationValueMappingComponent,
     PropertyValueMappingComponent,
     AddNewHeaderMapComponent,
     AddNewPropertyValueComponent

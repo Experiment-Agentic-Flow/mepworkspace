@@ -336,7 +336,7 @@ describe('DiscoverySearchService', () => {
   });
 
   describe('componentClassifications', () => {
-    it('should send request to retreieve the component classifications using the specified filters', () => {
+    it('should send request to retreieve the component classifications using the specified filters and page size', () => {
       const searchOptions = <DiscoverySearchFilter>{
         filters: [
           {
@@ -354,10 +354,10 @@ describe('DiscoverySearchService', () => {
       const subject = TestBed.inject(DiscoverySearchService);
       const emits = [];
 
-      subject.componentClassifications('classification', searchOptions).subscribe((items) => emits.push(items));
+      subject.componentClassifications('classification', 1000, searchOptions).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/productClassifications?classifyBy=classification`;
+      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/productClassifications?classifyBy=classification&pageSize=1000`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = <ClassificationsResponse>{};
       testRequest.flush(expectedResult);

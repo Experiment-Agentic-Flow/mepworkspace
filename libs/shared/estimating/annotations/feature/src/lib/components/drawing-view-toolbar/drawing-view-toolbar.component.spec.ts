@@ -34,12 +34,11 @@ describe('DrawingViewToolbarComponent', () => {
 
     stateService = MockService(StateService, {
       featureFlagData$: of({} as FeatureToggleData),
-      enableDetachedWindowSelect$: of(true),
     });
     spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
-      imports: [FeatureToggleModule, TranslocoTestingModule, MockModule(AngularSvgIconModule)],
+      imports: [FeatureToggleModule, TranslocoTestingModule, MockModule(AngularSvgIconModule.forRoot())],
       declarations: [
         DrawingViewToolbarComponent,
         MockComponent(ToolbarComponent),
@@ -115,21 +114,6 @@ describe('DrawingViewToolbarComponent', () => {
       component.ngOnInit();
 
       expect(component.navigationTools.length).toEqual(4);
-    });
-
-    it('should not show select mode when enableDetachedWindowSelectMode feature flag is false ', () => {
-      stateService.enableDetachedWindowSelect$ = of(false);
-
-      const tools = [{ id: 'canvasToolSelect' }, { id: 'test' }] as CanvasCommand[];
-      const toolsService = TestBed.inject(ToolsService);
-      spyOn(toolsService, 'getNavigationTools').and.returnValue(tools);
-
-      createComponent();
-
-      component.detachedMode = true;
-      component.ngOnInit();
-
-      expect(component.navigationTools.length).toEqual(1);
     });
 
     it('should set tool state value depending on active annotation mode (select)', () => {

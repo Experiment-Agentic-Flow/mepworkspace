@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { GraphicalTakeoffUtils, TakeoffCalculatorComponent, TakeoffCalculatorStatus, TakeoffQuantityResultKey } from './takeoff-calculator.component';
+import { AnnotationsChange, GraphicalTakeoffUtils, PassesChange, TakeoffCalculatorComponent, TakeoffCalculatorResult, TakeoffCalculatorStatus, TakeoffCalculatorMessageKey } from './takeoff-calculator.component';
 import { TakeoffVariable } from './takeoffVariable';
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
@@ -63,6 +63,12 @@ describe('TakeoffCalculatorComponent', () => {
       getUnits: () => {
         return of([]);
       },
+      getBaseLengthUnit: () => { 
+        return "ft";
+      },
+      getBaseAreaUnit: () => { 
+        return "sqft";
+      },      
     };    
     
     const formulaEngineServiceStub = <any>{
@@ -73,8 +79,11 @@ describe('TakeoffCalculatorComponent', () => {
     };
 
     stateService = MockService(StateService);
-    stateService.annotationLength$ = EMPTY;
-    stateService.annotationCount$ = EMPTY;
+    //stateService.annotationLength$ = EMPTY;
+    //stateService.annotationCount$ = EMPTY;
+    stateService.getAnnotationGroupCount = () => { return 1; }
+    stateService.getAnnotationGroupLength = () => { return 1; }
+    stateService.getAnnotationGroupArea = () => { return 1; }
     stateService.annotationsSaved$ = EMPTY;
     stateService.annotationGroups$ = EMPTY;
     stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
@@ -152,11 +161,11 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
   it('should emit value on changed quantity result', () => {
-    component.setResultValue = new FormulaResult("", "", NaN, "ft");
+    component.setResultValue(new FormulaResult("", "", NaN, "ft"));
 
-    component.setResultValue = new FormulaResult("", "", 2, "ft");
-    component.set_variablesList = undefined;
-    expect(component.set_variablesList).toBeUndefined();
+    component.setResultValue(new FormulaResult("", "", 2, "ft"));
+    component.setVariablesList(undefined);
+    //expect(component.set_variablesList).toBeUndefined();
     component.isActive = true;
 
     const variable = new Variable();
@@ -170,7 +179,7 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.variable = variable;
     component.takeoffCalculatorState = new TakeoffCalculatorState(undefined, undefined, undefined);
     component.takeoffCalculatorState.variablesList = [variable];
-    component.set_variablesList = [variable];
+    component.setVariablesList([variable]);
 
     const spy = spyOn(component,'onValueChange');
     component.onChangeVariableValue(takeoffVariable);
@@ -199,26 +208,33 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.textInputLogic.value = '1';
     takeoffVariable.validateValue();
 
-    component.status = TakeoffCalculatorStatus.Loading;
+    component.currentStatus = TakeoffCalculatorStatus.Loading;
     expect(component.resultPlaceholder).toBeDefined();
     component.onAddClicked();
-    component.status = TakeoffCalculatorStatus.Calculating;
+    component.currentStatus = TakeoffCalculatorStatus.Calculating;
     expect(component.resultPlaceholder).toBeDefined();
     component.onSubtractClicked();
-    component.status = TakeoffCalculatorStatus.None;
-    component.status = TakeoffCalculatorStatus.None;
+    component.currentStatus = TakeoffCalculatorStatus.None;
+    component.currentStatus = TakeoffCalculatorStatus.None;
 
     component.setResultValue = undefined;
 
     const vars = [new Variable(), new Variable()];
     vars[0].id = '1';
     vars[1].id = '2';
-    component.set_variablesList = vars;
+    component.setVariablesList(vars);
     component.isActive = true;
 
     component.variablesList[0].textInputLogic.errorCode = 'other';
     expect(component.disabledAddSubtract).toBeTruthy();
     component.onChangeVariableValue(component.variablesList[0]);
+
+    component.takeoffCalculatorEstimateItem = new EstimateItem('eid', '1');
+    component.takeoffCalculatorEstimateItem.isAssemblyHeader = true;
+
+    component.takeoffCalculatorEstimateItem.childItems = [new EstimateItem('eid', '2')];  
+    component.takeoffCalculatorState.assemblyHeaderError = 'error';
+    expect(component.disabledAddSubtract).toBeTruthy();
   });
 
   it('should scroll on focus',() => {
@@ -367,7 +383,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.allUnits = [unitWithCode];
 
     const annotationLength = 10;
-    component.annotationLength = annotationLength;
+    //component.annotationLength = annotationLength;
 
     //let onLinkingVariableEmitSpy = spyOn(component.onLinkingVariable,'emit');
     let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationLength);
@@ -399,7 +415,7 @@ describe('TakeoffCalculatorComponent', () => {
     component.allUnits = [unitWithCode];
 
     const annotationLength = 10;
-    component.annotationLength = annotationLength;
+    //component.annotationLength = annotationLength;
 
     //let onLinkingVariableEmitSpy = spyOn(component.onLinkingVariable,'emit');
     let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationLength);
@@ -431,8 +447,8 @@ describe('TakeoffCalculatorComponent', () => {
     const unitWithCode = UnitWithCode.createBasic("sqft", "Square Feet", "Length", "");
     component.allUnits = [unitWithCode];
 
-    component.annotationLength = undefined;
-    component.annotationCount = undefined;
+    //component.annotationLength = undefined;
+    //component.annotationCount = undefined;
 
     //let spy = spyOn(component.onLinkingVariable,'emit');
     let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationLength);
@@ -464,8 +480,8 @@ describe('TakeoffCalculatorComponent', () => {
     component.allUnits = [unitWithCode];
 
     const annotationCount = 10;
-    component.annotationLength = undefined;
-    component.annotationCount = { counted: annotationCount, totalCount: annotationCount + 1 };
+    //component.annotationLength = undefined;
+    //component.annotationCount = { counted: annotationCount, totalCount: annotationCount + 1 };
 
     //let onLinkingVariableEmitSpy = spyOn(component.onLinkingVariable,'emit');
     let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion');
@@ -498,8 +514,8 @@ describe('TakeoffCalculatorComponent', () => {
     const unitWithCode = UnitWithCode.createBasic("sqft", "Square Feet", "Length", "");
     component.allUnits = [unitWithCode];
 
-    component.annotationCount = undefined;
-    component.annotationLength = undefined;
+    //component.annotationCount = undefined;
+    //component.annotationLength = undefined;
 
     //let onLinkingVariableEmitSpy = spyOn(component.onLinkingVariable,'emit');
     let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationArea);
@@ -530,8 +546,8 @@ describe('TakeoffCalculatorComponent', () => {
     const annotationCount = 10;
     component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
     component.selectedAnnotationGroup.annotations = [{ takeoffId: null } as Annotation] as Annotation[];
-    component.annotationCount = { counted: annotationCount, totalCount: annotationCount + 1 };
-    component.annotationLength = undefined;
+    //component.annotationCount = { counted: annotationCount, totalCount: annotationCount + 1 };
+    //component.annotationLength = undefined;
 
     //const emitSpy = spyOn(component.isInvalidLink, 'emit');
     component.onLinkButtonClick(takeoffVariable);
@@ -558,8 +574,8 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.selectedAnnotationGroup = { id: 'group-id', drawingId: 'drawing-id' } as AnnotationGroup;
     component.selectedAnnotationGroup.annotations = [{ takeoffId: null } as Annotation] as Annotation[];
-    component.annotationLength = undefined;
-    component.annotationCount = undefined;
+    //component.annotationLength = undefined;
+    //component.annotationCount = undefined;
 
     //const emitSpy = spyOn(component.isInvalidLink, 'emit');
     component.onLinkButtonClick(takeoffVariable);
@@ -589,8 +605,8 @@ describe('TakeoffCalculatorComponent', () => {
     const unitWithCode = UnitWithCode.createBasic("sqft", "Square Feet", "Length", "");
     component.allUnits = [unitWithCode];
 
-    component.annotationLength = undefined;
-    component.annotationCount = undefined;
+    //component.annotationLength = undefined;
+    //component.annotationCount = undefined;
 
     //let emitSpy = spyOn(component.onLinkingVariable, 'emit');
     //let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationLength);
@@ -633,25 +649,25 @@ describe('TakeoffCalculatorComponent', () => {
     //expect(onLinkingVariableEmitSpy).toHaveBeenCalledWith(true);
   });
 
-  it('should set annotation length value from store', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.annotationLength$ = of(10);
-    createComponent();
+  // it('should set annotation length value from store', () => {
+  //   const stateService = TestBed.inject(StateService);
+  //   stateService.annotationLength$ = of(10);
+  //   createComponent();
 
-    fixture.detectChanges();
+  //   fixture.detectChanges();
 
-    expect(component.annotationLength).toBe(10);
-  })
+  //   expect(component.annotationLength).toBe(10);
+  // })
 
-  it('should set annotation count value from store', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.annotationCount$ = of({counted: 10, totalCount: 11});
-    createComponent();
+  // it('should set annotation count value from store', () => {
+  //   const stateService = TestBed.inject(StateService);
+  //   stateService.annotationCount$ = of({counted: 10, totalCount: 11});
+  //   createComponent();
 
-    fixture.detectChanges();
+  //   fixture.detectChanges();
 
-    expect(component.annotationCount).toEqual({counted: 10, totalCount: 11});
-  })
+  //   expect(component.annotationCount).toEqual({counted: 10, totalCount: 11});
+  // })
 
   it('should set annotation groups and assign selected annotation group if undefined', () => {
     const mockAnnotationGroups = [
@@ -794,13 +810,13 @@ describe('TakeoffCalculatorComponent', () => {
     const unitWithCode = UnitWithCode.createBasic("sqft", "Square Feet", "Length", "");
     component.allUnits = [unitWithCode];
 
-    component.annotationLength = undefined;
-    component.annotationCount = undefined;
+    //component.annotationLength = undefined;
+    //component.annotationCount = undefined;
     component.takeoffCalculatorEstimateItem = estimateItem;
 
     let doUnitConversionSpy = spyOn(component.unitRepository, 'doUnitConversion').and.returnValue(annotationLength);
 
-    component.setSelectedAnnotationGroup = selectedAnnotationGroup;
+    component.setSelectedAnnotationGroup(selectedAnnotationGroup); 
 
     expect(component.selectedAnnotationGroup).toBe(selectedAnnotationGroup);
     expect(component.variablesList[0].linked).toBeTruthy();
@@ -839,8 +855,8 @@ describe('TakeoffCalculatorComponent', () => {
     const unitWithCode = UnitWithCode.createBasic("sqft", "Square Feet", "Length", "");
     component.allUnits = [unitWithCode];
 
-    component.annotationLength = undefined;
-    component.annotationCount = undefined;
+    //component.annotationLength = undefined;
+    //component.annotationCount = undefined;
     component.takeoffCalculatorEstimateItem = estimateItem;
     component.canLinkVariables = true;
 
@@ -848,7 +864,7 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.takeoffCalculatorValues = variableValues;
 
-    component.setSelectedAnnotationGroup = selectedAnnotationGroup;
+    component.setSelectedAnnotationGroup(selectedAnnotationGroup);
 
     expect(component.selectedAnnotationGroup).toBe(selectedAnnotationGroup);
     expect(component.variablesList[0].linked).toBeFalsy();
@@ -888,4 +904,65 @@ describe('TakeoffCalculatorComponent', () => {
     expect(tv1.textInputLogic.floatingPointValue).toBe(10);
 
   });   
+
+  it('should LinkUnlink', () => {
+
+    const v = new Variable("1", "Wall Length", "ft");
+    component.canLinkVariables = true;
+    component.onUnlinkButtonClick(new TakeoffVariable(v));
+    component.onShowLinkButtonClick(new TakeoffVariable(v));
+  });
+
+   
+  it('should set selected annotation group', () => {
+    const annotationGroup = { id: 'b-123', drawingId: 'd-123' } as AnnotationGroup;
+    component.setSelectedAnnotationGroup(annotationGroup);
+    expect(component.selectedAnnotationGroup).toBe(annotationGroup);
+  });
+
+  it('should set passes', () => {
+    const passKey = Pass.passNumberFieldNamePrefix + "1";
+    const passes = {};
+    passes[passKey] = new Pass(PassType.Add, 1);
+
+    component.setPasses(passes);
+    expect(component.passTable.passes.length).toBe(2); // we add a New Pass, so it's 2 
+  });
+
+  it('should coverage', () => {
+
+    //component.applyVariableValueChanges([ pv1 ]);
+
+    expect(component.numberOfPassesTitle).toBeTruthy();
+    expect(component.numberOfOutOfSyncPassesTitle).toBeTruthy();
+    expect(component.currentPassTitle).toBeTruthy();
+
+    component.passPanelExpancCollapeClicked();
+    expect(component.passPanelIsExpanded).toBeTruthy();
+
+    const res = new TakeoffCalculatorResult()
+    expect(res).toBeTruthy();
+
+    const pc = new PassesChange("1", {});
+
+    expect(pc.estimateItemId).toBe("1");
+
+    const ac = new AnnotationsChange("1", [], []);
+    expect(ac.takeoffId).toBe("1");
+
+    expect(component.getDrawingAreaUnit()).toBeTruthy();    
+    expect(component.getDrawingLengthUnit()).toBeTruthy();    
+    expect(component.trimAnnotationValue(1.12345)).toBe(1.123);    
+
+    component.getAnnotationValueByUnit(undefined, "ft"); 
+    component.getAnnotationValueByUnitTypeName(undefined, "ft", "Length"); 
+   
+    component.onChangeRemark();    
+    component.passRemarkLogic.errorCode = "error";
+    
+    expect(component.isNearlyEqual(1, 1.000001)).toBe(true);
+    expect(component.isNearlyEqual(1, 1.02)).toBe(false);
+
+  });
+   
 });

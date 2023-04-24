@@ -14,6 +14,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -33,11 +34,14 @@ export class GraphicalTakeoffStateService extends StateService {
   isAutoFittingsToggled$: Observable<boolean>;
   selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   userId$: Observable<string>;
+  username$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
   featureDevBreadcrumbs$: Observable<boolean>;
   featureDevRefactorTakeoff$: Observable<boolean>;
   featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
+  isDeleteTakeoffSagaEnabled$: Observable<boolean>;
+  featureDevRefactorCustomTakeoff$:  Observable<boolean>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -54,7 +58,8 @@ export class GraphicalTakeoffStateService extends StateService {
     private licenseFacade: LicenseFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private assembliesHelper: AssembliesHelper
+    private assembliesHelper: AssembliesHelper,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
@@ -87,6 +92,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
+    this.username$ = this.mepAuthenticationFacade.userName$;
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
@@ -94,10 +100,24 @@ export class GraphicalTakeoffStateService extends StateService {
 
     this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
+    this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
+    this.featureDevRefactorCustomTakeoff$ = this.licenseFacade.featureDevRefactorCustomTakeoff$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
     return this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(assemblyLength, assemblyCount);
+  }
+
+  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
+    return this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
+  }
+
+  createTakeoffHubConnection(estimateId: string, userId: string) {
+    this.takeoffOrchestratorFacade.createTakeoffHubConnection(estimateId, userId);
+  }
+
+  disconnectTakeoffHub(estimateId: string, userId: string) {
+    this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
   }
 
   ngOnDestroy() {

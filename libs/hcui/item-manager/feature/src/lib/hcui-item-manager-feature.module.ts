@@ -144,7 +144,7 @@ export const itemManagerRoutes: Route[] = [
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedUserInterfaceMepSliderPanelModule,
-    AngularSvgIconModule,
+    AngularSvgIconModule.forRoot(),
     SharedUserInterfaceMepDialogModule,
   ],
   providers: [

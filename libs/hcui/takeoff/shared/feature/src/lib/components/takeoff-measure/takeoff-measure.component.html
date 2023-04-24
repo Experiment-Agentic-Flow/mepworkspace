@@ -7,6 +7,7 @@
         formControlName="measureType"
         data-test-select="measureType"
         [clearable]="false"
+        [readonly]="isMeasureReadOnly$ | async"
         [searchable]="false"
         (change)="onMeasureTypeChange()"
       >
@@ -19,12 +20,12 @@
     <div class="count-length-div" [ngClass]="isMeasureTypeVisible ? 'with-type-selector-parent' : 'no-type-selector-parent'">
       <div *ngIf="!isMeasureTypeVisible || measureForm.controls.measureType.value === 'length'"
            class="length-div" [ngClass]="isMeasureTypeVisible ? 'with-type-selector-child' : 'no-type-selector-child'">
-        <label class="theme-input-label theme-input-required-asterisk" data-test-label="length">{{ t('length') }}</label>
+        <label class="theme-input-label" [class.theme-input-required-asterisk]="!isLengthDisabled" data-test-label="length">{{ t('length') }}</label>
         <dx-number-box
           #lengthInput
           id="lengthInput"
           class="length-input"
-          [placeholder]="t('lengthPlaceholder')"
+          [placeholder]="measureForm.controls.length.disabled ? '' : t('lengthPlaceholder')"
           [alwaysShowClearButton]="true"
           (clearButtonClicked)="onLengthCleared()"
           valueChangeEvent="keyup"
@@ -32,26 +33,20 @@
           data-test-input="length"
           format="#,##0.##"
           mepClearButton
-          [disabled]="isTakeoffMeasureTypeReadOnly"
+          [readOnly]="measureForm.controls.length.disabled  || (isMeasureReadOnly$ | async)"
+          [min]="minLengthValue"
         >
         </dx-number-box>
-        <div
-          *ngIf="measureForm.controls.length.errors?.required && measureForm.controls.length.touched && isValidationEnabled"
-          class="t-input-error-message"
-          data-test-error="length"
-        >
-          {{ t('lengthRequired') }}
-        </div>
       </div>
 
       <div *ngIf="!isMeasureTypeVisible || measureForm.controls.measureType.value === 'count'"
            class="count-div" [ngClass]="isMeasureTypeVisible ? 'with-type-selector-child' : 'no-type-selector-child'">
-        <label class="theme-input-label theme-input-required-asterisk" data-test-label="count">{{ t('count') }}</label>
+        <label class="theme-input-label" [class.theme-input-required-asterisk]="!isCountDisabled" data-test-label="count">{{ t('count') }}</label>
         <dx-number-box
           #countInput
           id="countInput"
           class="count-input"
-          [placeholder]="t('countPlaceholder')"
+          [placeholder]="measureForm.controls.count.disabled ? '' : t('countPlaceholder')"
           [alwaysShowClearButton]="true"
           (clearButtonClicked)="onCountCleared()"
           valueChangeEvent="keyup"
@@ -59,16 +54,10 @@
           data-test-input="count"
           format="#,##0.##"
           mepClearButton
-          [disabled]="isTakeoffMeasureTypeReadOnly"
+          [readOnly]="measureForm.controls.count.disabled || (isMeasureReadOnly$ | async)"
+          [min]="minCountValue"
         >
         </dx-number-box>
-        <div
-          *ngIf="measureForm.controls.count.errors?.required && measureForm.controls.count.touched && isValidationEnabled"
-          class="t-input-error-message"
-          data-test-error="count"
-        >
-          {{ t('countRequired') }}
-        </div>
       </div>
     </div>
   </div>

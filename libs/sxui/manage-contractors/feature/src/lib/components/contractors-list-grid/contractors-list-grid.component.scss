@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 #contractorsListContainer {
   box-sizing: border-box;
@@ -48,7 +48,7 @@
     color: #464b52;
   }
 
-  .dx-datagrid-text-content {
+  .dx-datagrid-text-content, .custom-column-header {
     font-family: $sans-serif;
     font-style: normal !important;
     font-size: $font-size-14;
@@ -222,7 +222,7 @@
   }
 }
 
-:host ::ng-deep #manageContractorsHeaderPannel {
+:host ::ng-deep #manageContractorsHeaderPanel {
   padding: 24px 32px;
   background-color: #f1f1f6;
 
@@ -292,4 +292,9 @@
 
 ::ng-deep .list-count {
   padding: 0px 16px !important;
+}
+
+.point-of-contact-close-btn {
+  padding: 0px;
+  font-size: 23px;
 }
