@@ -825,6 +825,68 @@ describe('OrdersComponent', () => {
         expect(busySpinner.mepSpinner).toBeTruthy();
       });
 
+      describe('Confirm Unsaved Changes', () =>{
+        var orderLinesSubject;
+        var dialogFacade;
+        var validOrderLines;
+
+        beforeEach(() => {
+          orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
+          validOrderLines = <any>[{ quantity: 10 }];
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+          ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
+          dialogFacade = TestBed.inject(MepDialogService);
+        })
+        it('should not display unsaved changes modal if no unsaved changes', () => {
+          
+
+          var dialogSpy = spyOn(dialogFacade, 'customDialog');
+
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
+          component.hasUnsavedChanges$.next(false);
+
+          component.sendOrderFromDetailsPage();
+          fixture.detectChanges();
+
+          expect(dialogSpy).not.toHaveBeenCalled();
+        });
+
+        it('should display unsaved changes modal if unsaved changes and send order on true', () => {
+
+          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(true)});
+
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
+          component.hasUnsavedChanges$.next(true);
+
+          component.sendOrderFromDetailsPage();
+          fixture.detectChanges();
+
+          expect(dialogSpy).toHaveBeenCalled();
+          expect(component.isBusy).toBeTrue();
+        });
+
+        it('should display unsaved changes modal if unsaved changes and not send order on false', () => {
+
+          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(false)});
+
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
+          component.hasUnsavedChanges$.next(true);
+
+          component.sendOrderFromDetailsPage();
+          fixture.detectChanges();
+
+          expect(dialogSpy).toHaveBeenCalled();
+          expect(component.isBusy).toBeFalse();
+        });
+      });
+
       describe('Non-Digital', () => {
         it('should be disabled with tooltip when the email to supplier option has not been checked', () => {
           const expectedStatus = {

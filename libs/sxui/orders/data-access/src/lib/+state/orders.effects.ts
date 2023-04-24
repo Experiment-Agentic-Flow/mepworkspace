@@ -156,8 +156,8 @@ export class OrdersEffects {
           this.orderService.updateOrder(order),
           this.orderService.updateOrderLine(order.id, orderLines)
         ]).pipe(
-          map(([response, batchResponse]) => {
-            if(response.status === 204 && batchResponse.missingCount === 0) {
+          map(([updateOrderResponse, updateOrderLineResponse]) => {
+            if(updateOrderResponse.status === 204 && updateOrderLineResponse.missingCount === 0) {
               return OrdersActions.saveOrderSuccess();
             } else {
               return OrdersActions.saveOrderFailure();

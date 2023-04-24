@@ -8,5 +8,6 @@
   "proposedNewProperty": "Proposed New Property",
   "definition": "Definition",
   "approvalStatus": "Approval Status",
-  "apply": "Apply"
+  "apply": "Apply",
+  "clearFilter": "Clear Filter(s)"
 }
