@@ -67,7 +67,7 @@ export class SupplyVoltageComponent implements OnInit {
         this.isValid3pVoltage = false;
       }
 
-      // Update the changeIsValid3pVoltage and changeIsValid1pVoltage outputs
+      // Update the changeIsValid3pVoltage output
       this.changeIsValid3pVoltage.emit(this.isValid3pVoltage);
     }
   }
@@ -96,6 +96,7 @@ export class SupplyVoltageComponent implements OnInit {
         if(SupplyComponent.isThreePhase(this.phase!)){
           console.log("Called the \"update3PhaseVoltage\" service");
           this.store.dispatch(update3PhaseVoltage({voltage: this.nominalSinglePhaseVoltage}));
+          
           this.isValid3pVoltage = true;
           // Update the changeIsValid3pVoltage output
           this.changeIsValid3pVoltage.emit(this.isValid3pVoltage);
