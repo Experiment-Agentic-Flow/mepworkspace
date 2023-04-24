@@ -27,6 +27,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   allOverlaysForEstimate$: Observable<DrawingOverlay[]>;
   overlaysForDrawing: DrawingOverlay[];
   activeDrawing: Drawing;
+  selectedItem: DrawingOverlay = null;
 
   isExportOverlayPopupOpen = false;
 
@@ -62,12 +63,16 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     this.compareDrawingClicked.emit();
   }
 
-  onDeleteClicked(e) {
-    if (this.currentOverlay?.id === e.id) {
+  onSelectedItemChanged(item){
+    this.selectedItem = item;
+  }
+
+  onDeleteClicked() {
+    if (this.currentOverlay?.id === this.selectedItem?.id) {
       this.currentOverlay = null;
       this.setCurrentOverlay(null);
     }
-    this.stateService.deleteDrawingOverlay(e.id);
+    this.stateService.deleteDrawingOverlay(this.selectedItem?.id);
   }
 
   onShowOverlayClicked(e) {

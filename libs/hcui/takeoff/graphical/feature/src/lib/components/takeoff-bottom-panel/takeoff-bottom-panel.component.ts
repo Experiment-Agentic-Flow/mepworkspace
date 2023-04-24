@@ -47,6 +47,13 @@ export class TakeoffBottomPanelComponent {
         return isAutoFittingsFeatureEnabled && isDrawingSelected && isLengthMeasure;
       })
     );
+
+    stateService.featureDevRefactorCustomTakeoff$
+      .pipe(take(1))
+      .subscribe(
+        (featureDevRefactorCustomTakeoff) =>
+          (this.featureDevRefactorCustomTakeoff = featureDevRefactorCustomTakeoff)
+    );
   }
 
   @ViewChild(TakeoffAuditTrailComponent) auditTrail: TakeoffAuditTrailComponent;
@@ -75,7 +82,7 @@ export class TakeoffBottomPanelComponent {
 
   featureDevRefactorTakeoff = false;
   featureDevRefactorAssemblyTakeoff = false;
-
+  featureDevRefactorCustomTakeoff = false;
   isAutoFittingsEnabled$: Observable<boolean>;
 
   closePanel() {

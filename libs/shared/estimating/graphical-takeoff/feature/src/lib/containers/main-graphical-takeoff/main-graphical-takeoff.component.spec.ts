@@ -81,7 +81,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxoPositionTestDoubleComponent,
@@ -382,7 +382,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AnnotationFlyoutComponent),
         MockComponent(DrawingCompareSidePanelComponent),
       ],
-      imports: [TranslocoTestingModule, MultiWindowModule],
+      imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
@@ -2271,9 +2271,12 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('getCurrentRunCallBack', () => {
       it('should update the count and call updateCurrentAnnotationGroup with all raw shape data but remove any properties that are undefined', () => {
-        component.selectedItemId = "123456"
+        component.selectedItemId = '123456';
 
-        const dummyRawShapes: Annotation[] = [<Annotation>{ id: "123", type: 'circle' }, <Annotation>{ id: "456", type: 'circle' }];
+        const dummyRawShapes: Annotation[] = [
+          <Annotation>{ id: '123', type: 'circle' },
+          <Annotation>{ id: '456', type: 'circle' },
+        ];
         const partialGroup = {
           annotations: [...dummyRawShapes],
           customDescription: undefined,
@@ -2282,7 +2285,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           multiPageId: null,
           subJobId: undefined,
           totalIsoLength: 0,
-          workspaceId: undefined
+          workspaceId: undefined,
         };
 
         (annotationSerializer.groupObjects as jasmine.Spy).and.returnValue(partialGroup);
@@ -2299,11 +2302,11 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.onNotifyUser(dummyEvent);
         fixture.detectChanges();
 
-        expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(<any>dummyRawShapes,"123456");
+        expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(<any>dummyRawShapes, '123456');
         expect(annotationsFacade.updateCurrentAnnotationGroup).toHaveBeenCalledWith({
           annotations: dummyRawShapes,
           multiPageId: null,
-          totalIsoLength: 0
+          totalIsoLength: 0,
         });
       });
 
@@ -3519,7 +3522,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(canvasAnnotationsDeletedSpy).toHaveBeenCalledWith({
         itemId: expectedTakeoffIdToDelete,
         itemDescription: null,
-        annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete
+        annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete,
       });
     });
 
@@ -3545,7 +3548,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         itemId: '123',
         itemDescription: null,
         takeoffIdsToDelete: ['123', '456'],
-        annotationGroupIdToDelete: null
+        annotationGroupIdToDelete: null,
       });
     });
   });

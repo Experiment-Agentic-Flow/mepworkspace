@@ -38,7 +38,6 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
-    drawingCompare: false,
     multiPageRuns: false,
     debugTools: false,
     craftTableAssemblyTakeoff: false,

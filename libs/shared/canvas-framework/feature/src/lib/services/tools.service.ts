@@ -19,7 +19,6 @@ import { ToolsProvider } from './tools.provider';
   providedIn: 'root',
 })
 export class ToolsService implements OnDestroy {
-  private enableDrawingCompare = false;
   private enableManualCountTool = false;
   private enableManualLinkedCountTool = false;
   private enableManualLinkedLengthTool = false;
@@ -51,9 +50,6 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableLegend$.pipe(takeWhile(() => this.alive)).subscribe((enableLegend) => {
       this.enableLegend = enableLegend;
-    });
-    stateService.enableDrawingCompare$.pipe(takeWhile(() => this.alive)).subscribe((enableDrawingCompare) => {
-      this.enableDrawingCompare = enableDrawingCompare;
     });
     stateService.enableManualLinkedCountTool$
       .pipe(takeWhile(() => this.alive))
@@ -567,11 +563,9 @@ export class ToolsService implements OnDestroy {
 
   getDrawingTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
-
-    if (this.enableDrawingCompare) {
-      tools.push(this.toolsProvider.drawingCompare);
-    }
+    tools.push(this.toolsProvider.drawingCompare);
     tools.push(this.toolsProvider.renameCurrentDrawing);
+    
     if (this.isMeasurementSummary) {
       tools.push(this.toolsProvider.measurementSummary);
     }
