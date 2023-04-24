@@ -180,5 +180,41 @@ describe('JobManagementSummaryGridComponent', () => {
     component.onConfigExistsDialogClose();
     expect(component.isConfigExistsFlag).toBeFalsy();
   });
+
+  it('should expand/collapse the tree list', () => {
+    component.expanded = false;
+    spyOn(component, 'expandCollapse').and.callThrough();
+    component.expandCollapse();
+    expect(component.expanded).toBeTruthy();
+  });
+
+  it('should clear the filter for tree list', () => {
+    component.treeList = { instance: { clearFilter() { } } } as any;
+    const selectItemSpy = spyOn(component.treeList.instance, 'clearFilter');
+    spyOn(component, 'clearFilters').and.callThrough();
+    component.clearFilters();
+    expect(component.clearFilters).toHaveBeenCalled();
+    expect(selectItemSpy).toHaveBeenCalled();
+  });
+
+  describe('expand/collapse button behaviour', ()=> {
+   const cases = [
+      {
+        data: {component: { getCombinedFilter () {}}} as any,
+        expected: false
+      },
+      {
+        data: {component: { getCombinedFilter () { return 'abc'}}} as any,
+        expected: true
+      }
+    ]
+    cases.forEach(e=>{
+      it('should enable/disable expand button based on applied filter', () => {
+        spyOn(component, 'onContentReady').and.callThrough();
+        component.onContentReady(e.data);
+        expect(component.disableExpandBtn).toBe(e.expected);
+      });
+    })
+  })
   
 });
