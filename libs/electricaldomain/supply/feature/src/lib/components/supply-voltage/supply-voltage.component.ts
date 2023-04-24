@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SupplyEntity, update1PhaseVoltage, update3PhaseVoltage } from '@hcworkspace/electricaldomain/supply/data-access';
 import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
+import { SupplyComponent } from "../supply/supply.component";
 
 @Component({
   selector: 'mep-supply-voltage',
@@ -87,7 +88,7 @@ export class SupplyVoltageComponent implements OnInit {
       if(this.isValueValid(this.nominalSinglePhaseVoltage, this.optionsNominalSinglePhaseVoltage)){
         this.isValid1pVoltage = true;
         
-        if(this.isThreePhase()){
+        if(SupplyComponent.isThreePhase(this.phase!)){
           console.log("Called the \"update3PhaseVoltage\" service");
           this.store.dispatch(update3PhaseVoltage({voltage: this.nominalSinglePhaseVoltage}));
           this.isValid3pVoltage = true;
@@ -139,7 +140,7 @@ export class SupplyVoltageComponent implements OnInit {
   }
 
   hide3pVoltageForm(): boolean {
-    var show3pVoltageForm = this.isThreePhase() && this.optionsNominalThreePhaseVoltage !== undefined && this.optionsNominalThreePhaseVoltage.available;
+    var show3pVoltageForm = SupplyComponent.isThreePhase(this.phase!) && this.optionsNominalThreePhaseVoltage !== undefined && this.optionsNominalThreePhaseVoltage.available;
     if(!show3pVoltageForm){
       console.log(this.hide3pVoltageFormReason());
     }
@@ -153,7 +154,7 @@ export class SupplyVoltageComponent implements OnInit {
   hide3pVoltageFormReason(): string {
     var hide3pVoltageFormReason = "The 3p Voltage form is hidden owing to the fact that:\n";
 
-    if(!this.isThreePhase()){
+    if(!SupplyComponent.isThreePhase(this.phase!)){
       hide3pVoltageFormReason += "- Phase should be three phase.\n"
     }
     
@@ -196,10 +197,5 @@ export class SupplyVoltageComponent implements OnInit {
     }
 
     return hideVoltageFormReason;
-  }
-
-  isThreePhase(): boolean {
-    // Phase correspondence: L1 -> 1, L2 -> 2, L3 -> 3, L123 -> 4. Thus, if phase is 4 then it is three phase.
-    return this.phase === 4
   }
 }
