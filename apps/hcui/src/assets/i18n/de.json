@@ -579,6 +579,11 @@
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt"
     },
+    "annotationLinkToast": {
+      "toastContent": "Wählen Sie eine Anmerkung zur Verknüpfung mit Ihrem Stücklistenartikel aus",
+      "linkButton": "Verknüpfen",
+      "cancelButton": "Abbrechen"
+    },
     "annotationMergeToast": {
       "toastContent": "Zusammenzuführende Anmerkung auswählen",
       "cancelButton": "Abbrechen"
