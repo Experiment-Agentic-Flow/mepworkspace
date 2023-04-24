@@ -10,7 +10,7 @@ import * as actions from './elementselector-shell.actions';
 import * as sharedActions from '@hcworkspace/teklamep/shared/state';
 import {  Discipline, ductRoundCategories, RoundShape, saddleFittingName, UtilsService } from '@hcworkspace/teklamep/elementselector/util';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
+import { switchMap, map, withLatestFrom, catchError, filter } from 'rxjs/operators';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 
 import { FiltersService } from '../filters/filters.service';
@@ -101,25 +101,24 @@ export class ElementSelectorEffects {
   loadCategories$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadShapesSuccess),
-      withLatestFrom(this.store$.select((store) => store.filters), 
-      this.store$.select((storeEdit) => storeEdit.editComponent)),
-      switchMap(([_, store, storeEdit]) =>
+      withLatestFrom(this.store$.select((store) => store.filters)),
+      switchMap(([action, store, ]) =>
         this.filtersService.loadCategories(store.discipline, store.shape).pipe(
           map((categoriesQueryResult) => {
             let newFittingValue = categoriesQueryResult.defaultFitting;
 
-            if (storeEdit.editComponent) {
-              newFittingValue = storeEdit.editComponent.product.type.toLocaleLowerCase().includes(saddleFittingName)
+            if (action.editComponent) {
+              newFittingValue = action.editComponent.product.type.toLocaleLowerCase().includes(saddleFittingName)
                 ? saddleFittingName 
-                : storeEdit.editComponent.product.class.toLocaleLowerCase();
+                : action.editComponent.product.class.toLocaleLowerCase();
             } else if (
-              storeEdit.commonProperties &&
-              storeEdit.commonProperties.productType &&
-              storeEdit.commonProperties.productType.toLocaleLowerCase().includes(saddleFittingName)
+              action.commonProperties &&
+              action.commonProperties.productType &&
+              action.commonProperties.productType.toLocaleLowerCase().includes(saddleFittingName)
             ) {
               newFittingValue = saddleFittingName;
-            } else if (storeEdit.commonProperties && storeEdit.commonProperties.productClass) {
-              newFittingValue = storeEdit.commonProperties.productClass.toLocaleLowerCase();
+            } else if (action.commonProperties && action.commonProperties.productClass) {
+              newFittingValue = action.commonProperties.productClass.toLocaleLowerCase();
             }
             return actions.loadFittingsSuccess({
               fittingsMap: categoriesQueryResult.categoriesMap,
@@ -268,7 +267,7 @@ export class ElementSelectorEffects {
       ofType(actions.changeProductLine),
       withLatestFrom(this.store$.select((store) => store.filters)),
       switchMap(([_, storeFilters]) =>
-        this.utilService
+       this.utilService
           .getSelectableProperties(
             storeFilters.discipline,
             storeFilters.shape.name,
@@ -285,7 +284,7 @@ export class ElementSelectorEffects {
               })
             )
           )
-      ),
+          ),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
   );

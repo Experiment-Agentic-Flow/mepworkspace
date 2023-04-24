@@ -293,10 +293,9 @@ export const getTrimbleId = createSelector(getSelectedItemState, (state: Selecte
 const treeViewReducer = createReducer(
   initialTreeViewState,
   on(
-    ESActions.resetTreeView,
-    (state): TreeViewState => ({
-      ...initialTreeViewState,
-    })
+    ESActions.resetAll,
+    (state): TreeViewState => 
+    initialTreeViewState
   ),
   on(
     ESActions.loadManufacturersSuccess,
@@ -320,11 +319,9 @@ const treeViewReducer = createReducer(
 const filtersReducer = createReducer(
   initialFiltersState,
   on(
-    ESActions.resetFilters,
-    (state): FiltersState => ({
-      ...initialFiltersState
-    })
-  ),
+    ESActions.resetAll,
+    (state): FiltersState => 
+      initialFiltersState),
   on(
     ESActions.loadFittingsSuccess,
     (state, { fittingsMap, newFitting }): FiltersState => ({
@@ -398,10 +395,9 @@ const filtersReducer = createReducer(
 const selectablePropertiesReducer = createReducer(
   initialSelectablePropertiesState,
   on(
-    ESActions.resetSelectableProperties,
-    (state): SelectablePropertiesState => ({
-      ...initialSelectablePropertiesState
-    })
+    ESActions.resetAll,
+    (state): SelectablePropertiesState => 
+    initialSelectablePropertiesState
   ),
   on(
     ESActions.loadSelectablePropertiesContentSuccess,
@@ -434,12 +430,8 @@ const selectablePropertiesReducer = createReducer(
 const editComponentReducer = createReducer(
   initialEditComponentState,
   on(
-    ESActions.resetEditState,
-    (state): EditComponentState => ({
-      ...initialEditComponentState, 
-      initialPreselection :true
-    })
-  ),
+    ESActions.resetAll,
+    (state): EditComponentState => initialEditComponentState),
   on(
     ESActions.loadToBeEditedComponentSuccess,
     (state, { editComponent }): EditComponentState => ({
@@ -477,9 +469,7 @@ const editComponentReducer = createReducer(
 
 const selectedItemReducer = createReducer(
   initialSelectedItemState,
-  on(ESActions.resetSelectedItem, (state) => ({
-    ...initialSelectedItemState
-  })),
+  on(ESActions.resetAll, (state) => initialSelectedItemState),
   on(ESActions.changeSelectedItemManufacturer, (state, { manufacturer }) => ({
     ...state,
     manufacturerName: manufacturer,

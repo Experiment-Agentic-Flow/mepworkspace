@@ -86,15 +86,9 @@ export class ElementSelectorShellComponent implements OnInit {
   }
 
 
-  initializeWhenIsUnhide(){
+  initializeWhenLayoutChange (){
 
-    this.storeEditComponent.dispatch(fromESShellAction.resetEditState());
-    this.storeSelectedItem.dispatch(fromESShellAction.resetSelectedItem());
-    this.storeFilters.dispatch(fromESShellAction.resetFilters());
-    this.storeTreeView.dispatch(fromESShellAction.resetTreeView());
-    this.storeSelProps.dispatch(fromESShellAction.resetSelectableProperties());
-
-
+    this.storeFilters.dispatch(fromESShellAction.resetAll());
     this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
 
     if (UserConfig.ClearCache) {
@@ -106,14 +100,14 @@ export class ElementSelectorShellComponent implements OnInit {
 
 clickRec() {
   //These inputs are for fitting ES
-  UserConfig.ResetUserConfigParameters();
+  UserConfig.resetParameters();
    (UserConfig as any).discipline = 'Sheet metal';
    (UserConfig as any).shape = 'Rectangular';
    (UserConfig as any).isShapeGiven = true;
    (UserConfig as any).isDisciplineGiven = true;  
  
 
-this.initializeWhenIsUnhide();
+this.initializeWhenLayoutChange ();
 }
 
 
@@ -129,20 +123,20 @@ this.initializeWhenIsUnhide();
    (UserConfig as any).isEditMode = false;
    (UserConfig as any).commonProperties = undefined;
 
-  this.initializeWhenIsUnhide();
+  this.initializeWhenLayoutChange ();
   }
 
   clickEdit(){
     //These inputs are for edit mode 
-     UserConfig.ResetUserConfigParameters();
+     UserConfig.resetParameters();
     (UserConfig as any).editTrimbleId = 'bb78e6f7-ef9b-4fd4-94c3-90f16b280a22';
     (UserConfig as any).isEditMode = true;
-    this.initializeWhenIsUnhide();
+    this.initializeWhenLayoutChange ();
   }
 
   clickBC(){
     // These inputs are for  common properties
-    UserConfig.ResetUserConfigParameters();
+    UserConfig.resetParameters();
     const testRecord: Record<string, string> = {
       shape:"Round",  
       productType: 'pipe',
@@ -152,7 +146,7 @@ this.initializeWhenIsUnhide();
     };
     (UserConfig as any).commonProperties = testRecord;
 
-    this.initializeWhenIsUnhide();
+    this.initializeWhenLayoutChange ();
   }
   /**
    * Loads edit component
