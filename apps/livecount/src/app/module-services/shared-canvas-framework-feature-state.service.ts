@@ -36,7 +36,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableLegend$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableAddersElevation$: Observable<boolean>;
-  enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   showSegmentLength$: Observable<boolean>;
   showVerticalLength$: Observable<string>;
@@ -64,9 +63,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
     this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
-    );
-    this.enableDrawingCompare$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
     );
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
