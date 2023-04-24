@@ -53,7 +53,6 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>,
     private readonly storeSelectedItem: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
-    private readonly storeTreeView: Store<fromESState.TreeViewState>,
     private readonly aptrinsicService: AptrinsicService,
     private readonly gainsightHelper: GainsightHelper,
     private readonly cacheService: CacheService,
