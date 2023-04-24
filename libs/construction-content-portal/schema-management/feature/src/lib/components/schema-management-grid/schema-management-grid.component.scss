@@ -23,6 +23,9 @@
 }
 
 :host ::ng-deep #schemaManagementGrid {
+  .dx-datagrid-search-panel{
+    width: 230px !important;
+  }
   .dx-toolbar-items-container {
     background-color: $col_gray_12;
   }
