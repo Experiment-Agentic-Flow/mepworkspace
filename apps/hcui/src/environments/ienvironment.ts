@@ -114,7 +114,6 @@ interface IEnvironmentFeatures {
   autoCountTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
-  drawingCompare: boolean;
   multiPageRuns: boolean;
   debugTools: boolean;
   craftTableAssemblyTakeoff: boolean;
