@@ -85,4 +85,5 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects/project',
+  trimbleConnectEnvironment: 'stage',
 };
