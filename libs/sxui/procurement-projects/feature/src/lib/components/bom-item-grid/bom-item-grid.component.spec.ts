@@ -1077,7 +1077,7 @@ describe('BomGridComponent', () => {
         projectId: 'project-id-1',
         projectName: 'project-name-1',
         applicationName: 'application-name-1',
-        erpSync: new ErpSync(),
+        erpSync: undefined,
         items: [
           {
             bomLineId: 'bom-line-id-1',
@@ -1156,7 +1156,7 @@ describe('BomGridComponent', () => {
         projectId: 'project-id-1',
         projectName: 'project-name-1',
         applicationName: 'application-name-1',
-        erpSync: new ErpSync(),
+        erpSync: undefined,
         items: [
           {
             bomLineId: 'bom-line-id-1',
