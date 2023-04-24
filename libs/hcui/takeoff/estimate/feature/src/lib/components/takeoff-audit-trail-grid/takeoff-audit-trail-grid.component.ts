@@ -450,7 +450,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   linkAnnotation() {
-    debugger;
     this.annotationLinkClicked.emit(true);
   }
 
