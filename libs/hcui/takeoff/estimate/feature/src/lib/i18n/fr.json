@@ -183,5 +183,8 @@
   },
   "unlinkAnnotation": {
     "successUnlink": "[Successfully unlinked item from annotation]"
+  },
+  "linkAnnotation": {
+    "successLink": "L'article a bien été associé à l'annotation"
   }
 }

@@ -76,6 +76,9 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'DeleteTakeoffCompleted') {
               return EMPTY;
             }
+            if (eventName === 'LinkAnnotationCompleted') {
+              return EMPTY;
+            }
           }),
         };
         spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -140,6 +143,9 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'DeleteTakeoffCompleted') {
               return EMPTY;
             }
+            if (eventName === 'LinkAnnotationCompleted') {
+              return EMPTY;
+            }
           }),
         };
         spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -200,6 +206,9 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'DeleteTakeoffCompleted') {
             return EMPTY;
           }
+          if (eventName === 'LinkAnnotationCompleted') {
+            return EMPTY;
+          }
         }),
       };
       spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -252,6 +261,9 @@ describe('TakeoffOrchestratorEffects', () => {
             return of(unlinkResult);
           }
           if (eventName === 'DeleteTakeoffCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'LinkAnnotationCompleted') {
             return EMPTY;
           }
         }),
@@ -309,6 +321,9 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'DeleteTakeoffCompleted') {
             return of(deleteResult);
           }
+          if (eventName === 'LinkAnnotationCompleted') {
+            return EMPTY;
+          }
         }),
       };
       spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -332,6 +347,64 @@ describe('TakeoffOrchestratorEffects', () => {
         hot('(ab|)', {
           a: TakeoffOrchestratorActions.deleteTakeoffSuccess({
             deleteInformation: deleteResult,
+          }),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+      expect(toastService.success).toHaveBeenCalledTimes(1);
+      expect(toastService.success).toHaveBeenCalledWith(message);
+    });
+
+    it('should start hub, handle "LinkAnnotationCompleted" event and show a success toast message', () => {
+      const message = 'Successfully unlinked item from annotation';
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.success = jasmine.createSpy('success');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoffFeature.linkAnnotation.successLink')
+        .and.returnValue(message);
+
+      const linkResult = true;
+      const hub = {
+        on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
+          if (eventName === 'CreateLineItemsAnnotationCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'CreateLineItemsAnnotationError') {
+            return EMPTY;
+          }
+          if (eventName === 'UnlinkAnnotationCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'DeleteTakeoffCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'LinkAnnotationCompleted') {
+            return of(linkResult);
+          }
+        }),
+      };
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: createAction(SIGNALR_HUB_UNSTARTED),
+      });
+
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: TakeoffOrchestratorActions.linkLineItemsAnnotationSuccess({
+            linkInformation: { success: linkResult },
           }),
           b: { type: 'fake-startSignalRHub', hub },
         })
@@ -570,6 +643,56 @@ describe('TakeoffOrchestratorEffects', () => {
           })
         );
       });
+    });
+  });
+
+  describe('linkLineItemsAnnotation$', () => {
+    it('should trigger the saga orchestration workflow by performing a request using linkAnnotation() method', () => {
+      const item = {
+        annotationGroupId: 'annotationGroupId1',
+        count: 3,
+        estimateId: 'estId1',
+        estimateLineItemId: 'estimateLineItemId1',
+        length: 0
+      };
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.linkLineItemsAnnotation({ linkItem: item }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'linkLineItemsAnnotation').and.returnValue(of(<any>{}));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.linkAnnotation$).toBeObservable(cold(''));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch linkAnnotationFailed when there is an error thrown by takeoffOrchestratorService.linkAnnotation()', () => {
+      const item = {
+        annotationGroupId: 'annotationGroupId1',
+        count: 3,
+        estimateId: 'estId1',
+        estimateLineItemId: 'estimateLineItemId1',
+        length: 0
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.linkLineItemsAnnotation({ linkItem: item }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const errorMessage = <any>{ message: 'Server error' };
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'linkLineItemsAnnotation').and.returnValue(throwError(errorMessage));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.linkAnnotation$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.linkAnnotationFailed(),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 });
