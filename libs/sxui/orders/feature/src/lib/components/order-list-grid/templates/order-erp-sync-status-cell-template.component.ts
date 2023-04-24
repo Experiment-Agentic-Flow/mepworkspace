@@ -52,35 +52,18 @@ enum BorderColor {
 })
 
 export class OrderErpSyncStatusCellTemplateComponent {
-  public getTextColor = (cellValue: string) => {
-    switch(cellValue.toLocaleLowerCase()) {
-      case ProgressStatusEnum.Pending.toLocaleLowerCase():
-        return TextColor.Pending;
-
-      case ProgressStatusEnum.InProgress.toLocaleLowerCase():
-        return TextColor.InProgress;
-
-      case ProgressStatusEnum.Completed.toLocaleLowerCase():
-        return TextColor.Completed;
-
-      case ProgressStatusEnum.Failed.toLocaleLowerCase():
-        return TextColor.Failed;
-    };
-  };
+  public getTextColor(cellValue: string): string {
+    return this.getEnumValue(TextColor, cellValue);
+  }
 
   public getBorderColor = (cellValue: string) => {
-    switch(cellValue.toLocaleLowerCase()) {
-      case ProgressStatusEnum.Pending.toLocaleLowerCase():
-        return BorderColor.Pending;
-
-      case ProgressStatusEnum.InProgress.toLocaleLowerCase():
-        return BorderColor.InProgress;
-
-      case ProgressStatusEnum.Completed.toLocaleLowerCase():
-        return BorderColor.Completed;
-
-      case ProgressStatusEnum.Failed.toLocaleLowerCase():
-        return BorderColor.Failed;
-    };
+    return this.getEnumValue(BorderColor, cellValue)
   };
+
+  private getEnumValue<T>(enumObject: T, cellValue: string) {
+    const keys = Object.keys(enumObject);
+    const key = keys.find((key: string) => key.toLowerCase() === cellValue.toLowerCase());
+
+    return key ? enumObject[key] : '';
+  }
 }
