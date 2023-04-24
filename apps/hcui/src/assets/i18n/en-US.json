@@ -579,6 +579,11 @@
     "drawingScale": {
       "noScaleSet": "No Scale Set"
     },
+    "annotationLinkToast": {
+      "toastContent": "Select an annotation to link to your Audit Trail item",
+      "linkButton": "Link",
+      "cancelButton": "Cancel"
+    },
     "annotationMergeToast": {
       "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
