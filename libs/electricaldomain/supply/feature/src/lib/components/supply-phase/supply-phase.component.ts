@@ -1,4 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { SupplyEntity, update1PhaseVoltage, update3PhaseVoltage } from '@hcworkspace/electricaldomain/supply/data-access';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
@@ -7,14 +9,19 @@ import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/l
   styleUrls: ['./supply-phase.component.scss', '../supply/supply.component.scss'],
 })
 export class SupplyPhaseComponent implements OnInit {
-  constructor() {
+  constructor(private readonly store: Store<SupplyEntity>) {
     this.isValidPhase = true;
+    this.isValidVoltage = true;
   }
 
   @Input() phase: number | undefined;
   @Output() changePhase = new EventEmitter();
 
   @Input() phaseOptions: SelectionOptions<number> | undefined;
+
+  @Input() isValidVoltage: boolean;
+
+  @Input() nominalSinglePhaseVoltage: number | undefined;
 
   @Output() isValid = new EventEmitter();
 
@@ -32,6 +39,8 @@ export class SupplyPhaseComponent implements OnInit {
   }
 
   onUpdatePhase(): void {
+    console.log("Entered the \"onUpdatePhase\" function");
+
     // Update the phase output
     this.changePhase.emit(this.phase)
 
@@ -39,6 +48,11 @@ export class SupplyPhaseComponent implements OnInit {
 
     // Update the isValid output
     this.isValid.emit(this.isValidPhase);
+
+    if(this.isThreePhase() && this.nominalSinglePhaseVoltage !== undefined){
+      console.log("Called the \"update3PhaseVoltage\" service");
+      this.store.dispatch(update3PhaseVoltage({voltage: this.nominalSinglePhaseVoltage}));
+    }
   }
 
   phaseValidationError(): string {
@@ -53,5 +67,10 @@ export class SupplyPhaseComponent implements OnInit {
     phaseValidationError += ")."
 
     return phaseValidationError;
+  }
+
+  isThreePhase(): boolean {
+    // Phase correspondence: L1 -> 1, L2 -> 2, L3 -> 3, L123 -> 4. Thus, if phase is 4 then it is three phase.
+    return this.phase === 4
   }
 }
