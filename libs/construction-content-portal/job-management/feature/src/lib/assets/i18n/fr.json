@@ -121,5 +121,10 @@
   "description": "Description",
   "priceValueMapping": "Price Value Mapping",
   "expandAll": "Expand All",
-  "collapseAll": "Collapse All"
+  "collapseAll": "Collapse All",
+  "downloadText": "Download Text",
+  "downloadExcel": "Download Excel",
+  "downloadWord": "Download Word",
+  "fileDownload": "File downloaded successfully",
+  "actions": "Actions"
 }
