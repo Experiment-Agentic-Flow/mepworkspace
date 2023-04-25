@@ -1,22 +1,26 @@
-<h3>Voltage</h3>
-<div>
+<div *ngIf="!hideEntireVoltageForm()">
+  <h3>Voltage</h3>
+  <div>
     <label>Supply (V)</label>
     <br><br>
-    <label>3p voltage</label>
-    &nbsp;
-    <!-- (change) occurs when the contents of the element have changed and the element loses the focus or when pressing return (Enter). 
-         (input) occurs when the text content of an element is changed through the user interface. -->
-    <input type="number" [(ngModel)]="nominalThreePhaseVoltage" name="3pVoltage" (change)="onUpdate3pVoltage()" 
-    [ngStyle]="{'background-color': isValid3pVoltage ? 'white' : 'pink'}" />
-    &nbsp;&nbsp;&nbsp;&nbsp;
-    <label>1p voltage</label>
+    <span *ngIf="!hide3pVoltageForm()">
+      <label>3p Voltage</label>
+      &nbsp;
+      <!-- (change) occurs when the contents of the element have changed and the element loses the focus or when pressing return (Enter). 
+           (input) occurs when the text content of an element is changed through the user interface.-->
+      <input type="number" [(ngModel)]="nominalThreePhaseVoltage" name="3pVoltage" (change)="onUpdate3pVoltage()" 
+      [ngStyle]="{'background-color': !show3pVoltageValidationError() ? 'white' : 'pink'}" />
+      &nbsp;&nbsp;&nbsp;&nbsp;
+    </span>
+    <label>1p Voltage</label>
     &nbsp;
     <input type="number" [(ngModel)]="nominalSinglePhaseVoltage" name="1pVoltage" (change)="onUpdate1pVoltage()"
     [ngStyle]="{'background-color': isValid1pVoltage ? 'white' : 'pink'}"/>
-</div>
-<!-- Validations for 3pVoltage and 1pVoltage -->
-<div *ngIf="!isValid3pVoltage || !isValid1pVoltage">
-  <br>
-  <div *ngIf="!isValid3pVoltage" class="validationError">{{voltageValidationError(true, this.optionsNominalThreePhaseVoltage)}}</div>
-  <div *ngIf="!isValid1pVoltage" class="validationError">{{voltageValidationError(false, this.optionsNominalSinglePhaseVoltage)}}</div>
+  </div>
+  <!--Validations for 3pVoltage and 1pVoltage-->
+  <div *ngIf="show3pVoltageValidationError() || !isValid1pVoltage">
+    <br>
+    <div *ngIf="show3pVoltageValidationError()" class="validationError">{{voltageValidationError(true, this.optionsNominalThreePhaseVoltage)}}</div>
+    <div *ngIf="!isValid1pVoltage" class="validationError">{{voltageValidationError(false, this.optionsNominalSinglePhaseVoltage)}}</div>
+  </div>
 </div>
