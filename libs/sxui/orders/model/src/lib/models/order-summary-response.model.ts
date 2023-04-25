@@ -15,5 +15,5 @@ export class OrderSummaryResponse {
   totalCost: number;
   totalQuantity: number;
   status: OrderStatusEnum;
-  erpSyncStatus: Status<ProgressStatusEnum>
+  erpSyncStatus: Status<ProgressStatusEnum>;
 }

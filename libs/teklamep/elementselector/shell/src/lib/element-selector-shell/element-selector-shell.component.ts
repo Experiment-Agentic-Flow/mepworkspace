@@ -81,7 +81,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setError();
     this.setSelectedItem();
     this.initialize();
-    this.setDiscipline();
+    this.setDiscipline();        
   }
 
   /**
@@ -91,7 +91,7 @@ export class ElementSelectorShellComponent implements OnInit {
     if (UserConfig.TrimbleIdForEdit) {
       this.storeEditComponent.dispatch(
         fromESShellAction.loadToBeEditedComponent({
-          id: UserConfig.TrimbleIdForEdit,
+          id: UserConfig.TrimbleIdForEdit
         })
       );
     } else if (UserConfig.CommonProperties && Object.keys(UserConfig.CommonProperties).length) {
@@ -101,6 +101,21 @@ export class ElementSelectorShellComponent implements OnInit {
     } else {
       this.storeFilters.dispatch(fromESShellAction.initializeFilters({ editComponent: null, commonProperties: null }));
     }
+  }
+
+   /**
+   * Initializes when layout changes
+   */
+   initializeWhenLayoutChange() {
+
+    this.storeFilters.dispatch(fromESShellAction.resetAll());
+    this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
+
+    if (UserConfig.ClearCache) {
+      this.cacheService.clearCache();
+    }
+    this.setPrimaryButtonText();
+    this.initialize();
   }
 
   /**
