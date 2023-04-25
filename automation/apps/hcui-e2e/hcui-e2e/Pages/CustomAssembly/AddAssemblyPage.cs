@@ -1,5 +1,5 @@
-using hcui_e2e.Helpers.Content;
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.CustomAssembly
@@ -14,13 +14,15 @@ namespace hcui_e2e.Pages.CustomAssembly
 
     private By _byAddButton = By.Id("addButton");
     private By _byAddCustomItem = By.CssSelector("div[class='custom-items-search-panel'] div button[type='button']");
-    private By _byAddItemButton = By.XPath("//mep-content-search[@data-test='assembly-item-search-library']//button[@id='add-search-item']");
+    private By _byAddItemButton = By.CssSelector("mep-content-search[data-test='assembly-item-search-favorites'] button[id='add-search-item']");
     private By _byAllContentSourcesDisplayed = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byClosePanel = By.CssSelector("mep-slider-panel[id='estimateTakeoffAssemblyItemSearch'] i[class='ticons ticons-content_close']");
     private By _byContentSearchInput = By.CssSelector("mep-content-search[data-test='assembly-item-search-library'] input[id='contentSearchInput']");
     private By _byContentSources = By.CssSelector(".aseembly-item-search-grid #content-sources");
     private By _byCustomItemLink = By.CssSelector(".aseembly-item-search-toolbar #estimateTakeoffCustomItem");
     private By _byEstimateTakeoffSearch = By.Id("estimateTakeoffSearch");
+    private By _byFavoritesLink = By.CssSelector("mep-takeoff-toolbar[ng-reflect-show-audit-trail='false'] a[id='favoritesTakeoff']");
+    private By _byFavoritesFirstItem = By.XPath("//div[contains(text(),'TestFirstListName')]");
     private By _byFirstItemListName = By.XPath("//div[contains(text(),'TestItemListName')]");
     private By _byItemDescription = By.CssSelector("[data-test-field=\"itemDescription\"]");
     private By _byLibraryLink = By.CssSelector(".aseembly-item-search-toolbar #estimateTakeoffSearch");
@@ -33,6 +35,8 @@ namespace hcui_e2e.Pages.CustomAssembly
 
     public void ClickCustomItemLink() => ActionsHelper.Click(_byCustomItemLink);
     public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
+    public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesLink);
+    public void ClickFavoritesFirstItem() => ActionsHelper.Click(_byFavoritesFirstItem);
     public void ClickContentSourcesDropdownArrow() => ActionsHelper.Click(_byContentSources);
     public void ClickAddButton() => ActionsHelper.Click(_byAddButton);
     public void ClickFirstDataRow() => ActionsHelper.Click(_bySelectFirstRow);
