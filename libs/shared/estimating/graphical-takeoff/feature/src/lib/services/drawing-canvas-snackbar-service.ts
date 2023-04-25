@@ -1,14 +1,17 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+//import { scopeName } from '../../transloco.scope';
+import { combineLatest } from 'rxjs';
+import { map, take } from 'rxjs/operators';
+import { scopeName } from '../transloco.scope';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'any',
 })
 export class DrawingCanvasSnackbarService {
-  constructor(private translocoService: TranslocoService) {}
-
+  
   linkedViewNextConfig: SnackbarConfig = null;
   annotationLinkConfig: SnackbarConfig = null;
   annotationMergeConfig: SnackbarConfig = null;
@@ -21,6 +24,41 @@ export class DrawingCanvasSnackbarService {
   multiPageRunSelectConfig: SnackbarConfig = null;
   multiPageRunInProgressConfig: SnackbarConfig = null;
   multiPageRunNoScaleConfig: SnackbarConfig = null;
+  private scopes: ProviderScope[];
+
+  //constructor(private translocoService: TranslocoService) {}
+
+  constructor(
+    private translocoService: TranslocoService,
+    @Inject(TRANSLOCO_SCOPE) translocoScopes: ProviderScope[]
+  ) {
+    //const scope = translocoScopes.find((scope) => scope.scope === scopeName);
+    this.scopes = translocoScopes;
+    // const translationKeys = ['toastContent', 'linkButton', 'cancelButton'];
+    // combineLatest(
+    //   translationKeys.map((key) =>
+    //     this.translocoService.selectTranslate(`annotationLinkToast.${key}`, {}, scope)
+    //   )
+    // )
+    //   .pipe(
+    //     take(1),
+    //     map((translatedValues) => {
+    //       const translation: any = {};
+    //       translationKeys.forEach((key, index) => (translation[key] = translatedValues[index]));
+
+    //       return translation;
+    //     })
+    //   )
+    //   .subscribe((translation) => {
+    //     this.annotationLinkConfig = {
+    //       id: SnackbarNames.AnnotationLink,
+    //       content: translation.toastContent,
+    //       type: 'snack-info',
+    //       okBtnText: translation.linkButton,
+    //       cancelBtnText: translation.cancelButton,
+    //     };
+    //   });
+  }
 
   toggleLinkedViewNext(isShown) {
     if (isShown) {
@@ -38,13 +76,36 @@ export class DrawingCanvasSnackbarService {
 
   toggleAnnotationLink(isShown) {
     if (isShown) {
-      this.annotationLinkConfig = {
-        id: SnackbarNames.AnnotationLink,
-        content: this.translocoService.translate('graphicalTakeoff.annotationLinkToast.toastContent'),
-        type: 'snack-info',
-        okBtnText: this.translocoService.translate('graphicalTakeoff.annotationLinkToast.linkButton'),
-        cancelBtnText: this.translocoService.translate('graphicalTakeoff.annotationLinkToast.cancelButton'),
-      };
+      const scope = this.scopes.find((scope) => scope.scope === scopeName);
+      const translationKeys = ['toastContent', 'linkButton', 'cancelButton'];
+      combineLatest(
+        translationKeys.map((key) => this.translocoService.selectTranslate(`annotationLinkToast.${key}`, {}, scope))
+      )
+        .pipe(
+          take(1),
+          map((translatedValues) => {
+            const translation: any = {};
+            translationKeys.forEach((key, index) => (translation[key] = translatedValues[index]));
+
+            return translation;
+          })
+        )
+        .subscribe((translation) => {
+          this.annotationLinkConfig = {
+            id: SnackbarNames.AnnotationLink,
+            content: translation.toastContent,
+            type: 'snack-info',
+            okBtnText: translation.linkButton,
+            cancelBtnText: translation.cancelButton,
+          };
+        });
+      // this.annotationLinkConfig = {
+      //   id: SnackbarNames.AnnotationLink,
+      //   content: this.translocoService.translate('graphicalTakeoff.annotationLinkToast.toastContent'),
+      //   type: 'snack-info',
+      //   okBtnText: this.translocoService.translate('graphicalTakeoff.annotationLinkToast.linkButton'),
+      //   cancelBtnText: this.translocoService.translate('graphicalTakeoff.annotationLinkToast.cancelButton'),
+      // };
     } else {
       this.annotationLinkConfig = null;
     }
