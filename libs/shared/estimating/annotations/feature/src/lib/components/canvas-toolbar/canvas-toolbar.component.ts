@@ -42,6 +42,7 @@ export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnCha
   @Input() disabled = false;
 
   @Input() isAutoCountResultsEnabled: boolean;
+  @Input() isAutomateTakeoffPanelOpen: boolean;
   @Input() isDebugToolsEnabled: boolean;
   @Input() isRenameDrawingEnabled: boolean;
 
@@ -123,6 +124,14 @@ export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnCha
       this.takeoffTools.forEach((tool) => {
         if (tool.command === COMMAND.toggleAutoCountResults) {
           tool.state = changes.isAutoCountResultsEnabled.currentValue;
+        }
+      });
+    }
+
+    if (changes.isAutomateTakeoffPanelOpen) {
+      this.takeoffTools.forEach((tool) => {
+        if (tool.command === COMMAND.toggleAutomateTakeoffPanel) {
+          tool.state = changes.isAutomateTakeoffPanelOpen.currentValue;
         }
       });
     }

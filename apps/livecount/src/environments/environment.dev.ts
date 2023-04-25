@@ -60,6 +60,7 @@ export const environment: IEnvironment = {
     manualCountTool: true,
     lengthTool: true,
     autoCountTool: false,
+    automateTakeoffTool: false,
     areaTool: true,
     mergeSplit: true,
     createJobs: false,

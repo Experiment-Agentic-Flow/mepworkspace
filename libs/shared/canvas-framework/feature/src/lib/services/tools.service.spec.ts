@@ -26,6 +26,7 @@ describe('ToolsService', () => {
       enableManualCountTool$: of(true),
       enableLengthTool$: of(true),
       enableAutoCountTool$: of(true),
+      enableAutomateTakeoffTool$: of(true),
       enableAddersElevation$: of(true),
       enableMultiPageRuns$: of(true),
       enableManualLinkedCountTool$: of(true),
@@ -292,6 +293,7 @@ describe('ToolsService', () => {
       stateService.enableManualCountTool$ = of(true);
       stateService.enableLengthTool$ = of(true);
       stateService.enableAutoCountTool$ = of(true);
+      stateService.enableAutomateTakeoffTool$ = of(true);
       stateService.enableAreaTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
@@ -301,6 +303,7 @@ describe('ToolsService', () => {
         toolsProvider.pointGroup,
         toolsProvider.connectedLine,
         toolsProvider.autoCount,
+        toolsProvider.automateTakeoff
       ]);
     });
 
@@ -308,6 +311,7 @@ describe('ToolsService', () => {
       stateService.enableManualCountTool$ = of(true);
       stateService.enableLengthTool$ = of(true);
       stateService.enableAutoCountTool$ = of(true);
+      stateService.enableAutomateTakeoffTool$ = of(true);
       stateService.enableAreaTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getTakeoffTools(true);
@@ -331,6 +335,12 @@ describe('ToolsService', () => {
       stateService.enableAutoCountTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
       expect(tools).not.toContain(toolsProvider.autoCount);
+    });
+
+    it('should not include automate takeoff if not enabled', () => {
+      stateService.enableAutomateTakeoffTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.automateTakeoff);
     });
 
     it('should not include area if not enabled', () => {

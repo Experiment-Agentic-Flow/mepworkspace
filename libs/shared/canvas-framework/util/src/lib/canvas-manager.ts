@@ -2171,6 +2171,10 @@ export class CanvasManager {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback);
   }
 
+  toggleAutomateTakeoffPanel() {
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback);
+  }
+
   toggleDebugTools() {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
   }

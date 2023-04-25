@@ -56,6 +56,7 @@ export const environment: IEnvironment = {
     manualCountTool: false,
     lengthTool: false,
     autoCountTool: false,
+    automateTakeoffTool: false,
     areaTool: false,
     mergeSplit: false,
     multiPageRuns: false,
