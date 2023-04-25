@@ -24,11 +24,11 @@
         <dxi-column [minWidth]="270" caption="{{ t('manufacturer') }}" dataField="manufacturer"></dxi-column>
         <dxi-column caption="{{ t('productName') }}" dataField="productName"></dxi-column>
         <dxi-column [minWidth]="220" caption="{{ t('componentName') }}" dataField="componentName"></dxi-column>
-        <dxi-column caption="{{ t('header') }}" dataField="header" cellTemplate="headersCellTemplate"></dxi-column>
-        <dxi-column caption="{{ t('before') }}" dataField="before" cellTemplate="beforeCellTemplate"></dxi-column>
-        <dxi-column caption="{{ t('after') }}" dataField="after" cellTemplate="afterCellTemplate"></dxi-column>
-        <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate"></dxi-column>
-        <dxi-column caption="{{ t('authorisingAgent') }}" [minWidth]="220" dataField="authorisingAgent" cellTemplate="authorisingAgentCellTemplate"></dxi-column>
+        <dxi-column caption="{{ t('header') }}" dataField="header" cellTemplate="headersCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
+        <dxi-column caption="{{ t('before') }}" dataField="before" cellTemplate="beforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
+        <dxi-column caption="{{ t('after') }}" dataField="after" cellTemplate="afterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
+        <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
+        <dxi-column caption="{{ t('authorisingAgent') }}" [minWidth]="220" dataField="authorisingAgent" cellTemplate="authorisingAgentCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
         <dxi-column caption="{{ t('notes') }}" dataField="notes"></dxi-column>
 
         <div *dxTemplate="let cell of 'headersCellTemplate'">
