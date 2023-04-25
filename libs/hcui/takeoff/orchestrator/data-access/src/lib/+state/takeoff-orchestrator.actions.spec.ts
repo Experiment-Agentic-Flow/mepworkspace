@@ -42,7 +42,7 @@ describe('TakeoffOrchestrator Actions', () => {
           estimateId: 'estimateId',
         },
       }).type
-    ).toBe('[TakeoffOrchestrator] Unlink Line Items Annotation');
+    ).toBe('[TakeoffOrchestrator] Unlink Line Item Annotation');
   });
 
   it('should return unlinkAnnotationSuccess action', () => {
@@ -50,7 +50,7 @@ describe('TakeoffOrchestrator Actions', () => {
       TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess({
         unlinkInformation: { success: true, estimateLineItemId: 'estimateLineItemId' },
       }).type
-    ).toBe('[TakeoffOrchestrator] Unlink Line Items Annotation Success');
+    ).toBe('[TakeoffOrchestrator] Unlink Line Item Annotation Success');
   });
 
   it('should return unlinkAnnotationFailed action', () => {
