@@ -147,7 +147,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         })
 	      break;
       case JobManagementStatus.JobReviewPublish:
-        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.jobReviewPublish`) + ' (' + this.manufacturerName + ')', path: '' });
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.changeSummary`) + ' (' + this.manufacturerName + ')', path: '' });
         localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
         this.router.navigate(['/jobManagement/jobReviewPublish'], {
           state: {
