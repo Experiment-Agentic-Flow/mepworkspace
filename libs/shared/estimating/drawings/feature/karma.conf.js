@@ -5,21 +5,15 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('shared/estimating/drawings/feature');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-estimating-drawings-feature',
-      outputFile: 'shared-estimating-drawings-feature.xml',
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../../testreports/shared-estimating-drawings-feature/coverage'),
       check: {
         global: {
           statements: 95,
-          branches: 85,
+          branches: 94,
           functions: 92,
           lines: 96,
         },

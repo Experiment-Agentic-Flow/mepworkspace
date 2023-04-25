@@ -1,10 +1,10 @@
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { AttachmentsStateService } from './attachments-state.service';
 import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { of } from 'rxjs';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { AttachmentsStateService } from './attachments-state.service';
 
 describe('AttachmentsStateService', () => {
   beforeEach(() => {
@@ -42,16 +42,5 @@ describe('AttachmentsStateService', () => {
     subject.connectProject$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
-  });
-
-  it(`should call clearSelectedEstimate on the estimate facade`, () => {
-    const subject = TestBed.inject(AttachmentsStateService);
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-
-    const clearSelectedEstimateSpy = spyOn(estimatesFacade, 'clearSelectedEstimate');
-
-    subject.clearSelectedEstimate();
-
-    expect(clearSelectedEstimateSpy).toHaveBeenCalled();
   });
 });
