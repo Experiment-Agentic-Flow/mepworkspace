@@ -6,19 +6,22 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ExportOverlayPopupComponent } from '../export-overlay-popup/export-overlay-popup.component';
 import { OverlaySettingsComponent } from './overlay-settings.component';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 
 describe('OverlaySettingsComponent', () => {
   let component: OverlaySettingsComponent;
   let fixture: ComponentFixture<OverlaySettingsComponent>;
   let savedOverlaysService;
+  let canvasManager: CanvasManager;
 
   beforeEach(async () => {
+    canvasManager = MockService(CanvasManager);
     savedOverlaysService = {
       notifyOverlayClosed$: new Subject(),
     };
@@ -37,6 +40,7 @@ describe('OverlaySettingsComponent', () => {
       declarations: [OverlaySettingsComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: CanvasManager, useValue: canvasManager },
       ],
     }).compileComponents();
   });
