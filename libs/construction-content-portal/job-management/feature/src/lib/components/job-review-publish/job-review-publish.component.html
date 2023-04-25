@@ -48,15 +48,14 @@
         </div>
         <div *dxTemplate="let cell of 'statusCellTemplate'" class="approval-status">
           <div class="showBordersRows" *ngFor="let col of cell.data.status; let i = index">
-            <!-- {{col.state}} -->
               <button
-                [ngClass]="col.state === 'Not Approved' ? 'close-icon-reject' : 'close-icon'"
+                [ngClass]="col.state === approvalStatusEnum.NotApproved ? 'close-icon-reject' : 'close-icon'"
                 (click)="approvalStatus(cell, i)"
               >
                 <i class="modus-icons">close</i>
               </button>
               <button (click)="approvalStatus(cell)"
-                [ngClass]="col.state === 'Approved' ? 'check-icon-approve' : 'check-icon'"
+                [ngClass]="col.state === approvalStatusEnum.Approved ? 'check-icon-approve' : 'check-icon'"
                 (click)="approvalStatus(cell, i)"
               >
                 <i class="modus-icons">check</i>

@@ -77,11 +77,65 @@ describe('JobReviewPublishComponent', () => {
   describe('should toggle approval status', () => {
     const cases = [
       {
-        data: { status: { state: 'Approved'} },
+        data: {
+          id: 1,
+          manufacturer: 'Manufacturer 1',
+          productName: 'Product 1',
+          componentName: 'Component Name 1',
+          header: [],
+          before: [],
+          after: [],
+          status: [
+            {
+              state: 'Approved',
+            },
+            {
+              state: 'Approved',
+            },
+            {
+              state: 'Approved',
+            },
+            {
+              state: 'Approved',
+            },
+            {
+              state: 'Approved',
+            },
+          ],
+          authorisingAgent: [],
+          notes: '',
+        },
       },
       {
-        data: { status: { state: 'Not Approved'} },
-      },
+       data: {
+          id: 2,
+          manufacturer: 'Manufacturer 2',
+          productName: 'Product 2',
+          componentName: 'Component Name 2',
+          header: [],
+          before: [],
+          after: [ ],
+          status: [
+            {
+              state: 'Not Approved',
+            },
+            {
+              state: 'Not Approved',
+            },
+            {
+              state: 'Not Approved',
+            },
+            {
+              state: 'Not Approved',
+            },
+            {
+              state: 'Not Approved',
+            },
+          ],
+          authorisingAgent: [],
+          notes: '',
+        },
+      }
     ];
     cases.forEach((data, i) => {
       it('should change the approval status', () => {
