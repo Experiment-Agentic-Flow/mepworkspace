@@ -30,6 +30,9 @@ describe('OrderListGridConfig', () => {
       totalOfItems: {
         dataField: 'totalOfItems'
       },
+      erpSyncStatus: {
+        dataField: 'erpSyncStatus'
+      },
       status: {
         dataField: 'status'
       }
@@ -55,6 +58,7 @@ describe('OrderListGridConfig', () => {
       'lastModified',
       'totalOrderAmount',
       'totalOfItems',
+      'erpSyncStatus',
       'status'
     ];
     const allowedPageSizes: number[] = [25, 50, 100];

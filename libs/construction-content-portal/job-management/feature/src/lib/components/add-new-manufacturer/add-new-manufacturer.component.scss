@@ -25,14 +25,21 @@
     margin-top: 10px;
   }
   &-btns{
-    display: flex;
-    margin-top: 25px;
-    flex-direction: row-reverse;
-    .btn-outline-dark {
-      border: 1px solid $col_gray_13;
+    text-align: end;
+    margin-bottom: 5px;
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 21px;
+    .btn-outline-primary {
+      background: $col_gray_1;
     }
     .btn-primary{
-      margin-left: 10px;
+      margin-left: 20px;
+    }
+    .btn-outline-dark {
+      border: 1px solid #252a2e;
     }
   }
   label{

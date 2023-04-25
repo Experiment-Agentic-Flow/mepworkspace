@@ -2,7 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { SupplyEntity, SupplyFacade, initializeSupply, updateSupply, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { accessTokenConstant, Phase, SelectionOption, SelectionOptions, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { accessTokenConstant, NumberOptions, Phase, SelectionOption, SelectionOptions, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -30,7 +30,8 @@ export class SupplyComponent implements OnInit {
     // Proprieties used for Validation
     this.isValid = true;
     this.isValidVoltage = true;
-    }
+    this.isValidFrequency = true;
+  }
 
   supplies: SupplyEntity[];
   selectedSupply: SupplyEntity | undefined;
@@ -45,11 +46,14 @@ export class SupplyComponent implements OnInit {
   frequencyOptions: SelectionOptions<number> | undefined;
   isLoaded$ : Observable<boolean>;
   systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
+  nominalThreePhaseVoltageOptions: NumberOptions | undefined;
+  nominalSinglePhaseVoltageOptions: NumberOptions | undefined;
   selectedSupplySystem: string;
 
   // Proprieties used for Validation
   isValid: boolean;
   isValidVoltage: boolean;
+  isValidFrequency: boolean;
 
   ngOnInit(): void {
     // this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
@@ -72,6 +76,8 @@ export class SupplyComponent implements OnInit {
     this.supplyFacade.fetchedPhaseOptions$.pipe().subscribe(phaseOptions => {this.phaseOptions = phaseOptions});
     this.supplyFacade.fetchedFrequencyOptions$.pipe().subscribe(frqOpts => {this.frequencyOptions = frqOpts});
     this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarth => {this.systemEarthingOptions = sysEarth});
+    this.supplyFacade.fetchedNominalThreePhaseVoltageOptions$.pipe().subscribe(nominal3pVoltageOpts => {this.nominalThreePhaseVoltageOptions = nominal3pVoltageOpts});
+    this.supplyFacade.fetchedNominalSinglePhaseVoltageOptions$.pipe().subscribe(nominal1pVoltageOpts => {this.nominalSinglePhaseVoltageOptions = nominal1pVoltageOpts});
   }
 
   saveSupply(projectId: string, supplyId: string, supply: ViewSupply): void {
@@ -84,8 +90,7 @@ export class SupplyComponent implements OnInit {
     console.log(supply);
   }
 
-  IsFormValid(): boolean {
-    return this.isValidVoltage;
+  isFormValid(): boolean {
+    return this.isValidFrequency && this.isValidVoltage;
   }
-
 }

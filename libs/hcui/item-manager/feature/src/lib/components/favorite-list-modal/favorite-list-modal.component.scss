@@ -92,9 +92,10 @@ button.btn.btn-primary.modalButton:disabled {
 
 :host ::ng-deep #modalForm .ng-select {
   & .ng-dropdown-panel {
-    margin-top: 4px;
+    margin: 0px;
     font-family: $sans-serif;
     font-size: 14px;
+    top: -2px;
   }
 
   & .ng-option {

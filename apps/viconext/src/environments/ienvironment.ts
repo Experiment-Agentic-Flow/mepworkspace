@@ -72,7 +72,6 @@ interface IEnvironmentFeatures {
   areaTool: boolean;
   mergeSplit: boolean;
   createJobs: boolean;
-  drawingCompare: boolean;
   keyboardShortcuts: boolean;
   multiPageRuns: boolean;
   detachedWindows: boolean;
