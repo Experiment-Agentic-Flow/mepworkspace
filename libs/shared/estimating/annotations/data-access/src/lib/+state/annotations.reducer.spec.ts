@@ -2676,6 +2676,24 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('linkAnnotationSuccess', () => {
+    it('should update the annotationGroups with linkedAnnotationGroup on linkAnnotationSuccess', () => {
+      const linkedAnnotationGroup: AnnotationGroup = {
+        id: '111',
+        annotations: [],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: '999',
+        measureType: 'count',
+      };
+
+      const action = annotationsActions.linkAnnotationSuccess(linkedAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+
+      expect(result.annotationGroups).toEqual([linkedAnnotationGroup]);
+    });
+  });
+
   /** Freezes given object and nested objects (useful in testing immutability). */
   function deepFreeze<T>(obj: T) {
     Object.values(obj).forEach((value) => Object.isFrozen(value) || deepFreeze(value));

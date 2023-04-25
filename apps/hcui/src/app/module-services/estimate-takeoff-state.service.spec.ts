@@ -127,7 +127,11 @@ describe('EstimateTakeoffStateService', () => {
     get isDeleteTakeoffSuccessfully$() {
       return EMPTY;
     },
-    startDeleteTakeoff() { }
+    startDeleteTakeoff() { },
+    get isLinkedSuccessfully$() {
+      return EMPTY;
+    },
+    linkLineItemsAnnotation() {},
   };
 
   const projectsFacadeStub = <any>{
@@ -973,5 +977,35 @@ describe('EstimateTakeoffStateService', () => {
 
       expect(emit[0]).toEqual(testcase);
     });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isLinkedSuccessfully$', () => {
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      spyOnProperty(takeoffOrchestratorFacade, 'isLinkedSuccessfully$').and.returnValue(of(testcase));
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.isLinkedSuccessfully$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  it('should call linkLineItemsAnnotation on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'linkLineItemsAnnotation');
+    const linkInformation = {
+      estimateLineItemId: 'eliId1',
+      estimateId: 'estId1',
+      annotationGroupId: 'annotationGroupId1',
+      count: 3,
+      length: 0
+    };
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    service.linkLineItemsAnnotation(linkInformation);
+
+    expect(takeoffOrchestratorFacade.linkLineItemsAnnotation).toHaveBeenCalledWith(linkInformation);
   });
 });
