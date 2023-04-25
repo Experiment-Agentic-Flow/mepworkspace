@@ -126,5 +126,13 @@
   "downloadExcel": "Download Excel",
   "downloadWord": "Download Word",
   "fileDownload": "File downloaded successfully",
-  "actions": "Actions"
+  "actions": "Actions",
+  "manufacturer": "Manufacturer",
+  "productName": "Product",
+  "componentName": "Component",
+  "header": "Header",
+  "before": "Before",
+  "after": "After",
+  "authorisingAgent": "Authorising Agent",
+  "jobReviewPublish": "Change Summary"
 }
