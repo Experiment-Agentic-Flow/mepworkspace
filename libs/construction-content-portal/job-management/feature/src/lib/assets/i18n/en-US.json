@@ -121,5 +121,6 @@
   "description": "Description",
   "priceValueMapping": "Price Value Mapping",
   "expandAll": "Expand All",
-  "collapseAll": "Collapse All"
+  "collapseAll": "Collapse All",
+  "containsPrice": "Does this file contain Pricing"
 }
