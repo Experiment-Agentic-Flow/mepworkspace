@@ -15,7 +15,6 @@ import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service'
 import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
-import { emit } from 'process';
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('OrderDetailsComponent', () => {
@@ -40,6 +39,15 @@ describe('OrderDetailsComponent', () => {
     city: "delivery-city",
     postalCode: "delivery-postalCode",
     country: "delivery-country"
+  } as CivicAddress;
+
+  const mockSameAddress = {
+    address1: "address-1",
+    address2: "address-2",
+    stateProvince: "state",
+    city: "city",
+    postalCode: "postalCode",
+    country: "country"
   } as CivicAddress;
 
   const mockErp = {
@@ -115,7 +123,7 @@ describe('OrderDetailsComponent', () => {
       isSendToERPEnabled$: EMPTY,
       selectedProject$: EMPTY,
       getProject: () => mockSelectedProject,
-      selectProject: () => {}
+      selectProject: () => { }
     });
 
     TestBed.configureTestingModule({
@@ -144,7 +152,7 @@ describe('OrderDetailsComponent', () => {
 
     selectedProjectBehaviorSubject$ = new Subject<ProcurementProjectResponse>();
     const stateService = TestBed.inject(StateService);
-    stateService.selectedProject$ =selectedProjectBehaviorSubject$.asObservable();
+    stateService.selectedProject$ = selectedProjectBehaviorSubject$.asObservable();
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
     component = fixture.componentInstance;
@@ -191,6 +199,66 @@ describe('OrderDetailsComponent', () => {
       accountNumber: 'account-no-1',
       billing: {
         address1: 'address-1'
+      } as CivicAddress,
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-1'],
+      id: 'id-1',
+      internalNotes: 'internal-notes-1',
+      isDigital: false,
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      projectId: 'project-id-1',
+      number: 'purchase-order-no-1',
+      requiredByDate,
+      erpSync: mockErp,
+      status: { value: OrderStatusEnum.Draft },
+      supplierId: 'supplierId',
+      supplierName: 'supplier-name-1',
+      totalCost: 1000,
+      totalQuantity: 10,
+      delivery: {
+        address1: 'address-1'
+      } as CivicAddress,
+      lastModified: new Date()
+    });
+
+    selectedProjectBehaviorSubject$.next({
+      id: "id",
+      name: "name",
+      rootId: "rootId",
+      procurement: {
+        erpJobCode: "erpJobCode",
+        estimator: "estimator",
+        projectManager: "projectManager",
+        accountProjectId: "accountProjectId",
+        internalProjectId: "internalProjectId",
+        suppliers: []
+      }
+    })
+
+    expect(component.orderForm.patchValue).toHaveBeenCalledWith(
+      {
+        status: OrderStatusEnum.Draft,
+        isEmailToSupplier: false,
+        contactEmails: ['contact-email-1'],
+        requiredByDate,
+        internalNotes: 'internal-notes-1',
+        erpJobCode: 'erpJobCode',
+        glCode: 'glCode',
+        vendorCode: 'vendorCode',
+      },
+      jasmine.anything()
+    );
+  });
+
+  it('should update form after project procurement information is obtained', () => {
+    component.orderForm.patchValue = jasmine.createSpy('patchValue');
+
+    const requiredByDate = new Date();
+    orderBehaviorSubject$.next({
+      accountNumber: 'account-no-1',
+      billing: {
+        address1: 'address-1'
       } as CivicAddress ,
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-1'],
@@ -228,19 +296,9 @@ describe('OrderDetailsComponent', () => {
       }
     })
 
-    expect(component.orderForm.patchValue).toHaveBeenCalledWith(
-      {
-        status: OrderStatusEnum.Draft,
-        isEmailToSupplier: false,
-        contactEmails: ['contact-email-1'],
-        requiredByDate,
-        internalNotes: 'internal-notes-1',
-        erpJobCode: 'erpJobCode',
-        glCode: 'glCode',
-        vendorCode: 'vendorCode',
-      },
-      jasmine.anything()
-    );
+    fixture.detectChanges();
+
+    expect(component.selectedProject.procurement.erpJobCode).toEqual('erpJobCode');
   });
 
   it('should show status as label for digital orders', () => {
@@ -262,7 +320,7 @@ describe('OrderDetailsComponent', () => {
       accountNumber: 'account-no-2',
       billing: {
         address1: 'address-1'
-      } as CivicAddress ,
+      } as CivicAddress,
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-2'],
       id: 'id-1',
@@ -275,8 +333,8 @@ describe('OrderDetailsComponent', () => {
       erpSync: mockErp,
       delivery: {
         address1: 'address-1'
-      } as CivicAddress ,
-      status: { value: OrderStatusEnum.Draft},
+      } as CivicAddress,
+      status: { value: OrderStatusEnum.Draft },
       supplierId: 'supplierId',
       supplierName: 'Trimble Dev Testing - Distributor 4',
       totalCost: 1000,
@@ -321,7 +379,7 @@ describe('OrderDetailsComponent', () => {
       accountNumber: 'account-no-3',
       billing: {
         address1: 'address-1'
-      } as CivicAddress ,
+      } as CivicAddress,
       bomName: 'bom-name-1',
       contactEmails: ['contact-email-3'],
       id: 'id-1',
@@ -334,7 +392,7 @@ describe('OrderDetailsComponent', () => {
       erpSync: mockErp,
       delivery: {
         address1: 'address-1'
-      } as CivicAddress ,
+      } as CivicAddress,
       status: { value: OrderStatusEnum.Draft },
       supplierId: 'supplierId',
       supplierName: 'Trimble Dev Testing - Distributor 3',
@@ -365,7 +423,7 @@ describe('OrderDetailsComponent', () => {
   it('should clear selected contacts after order details have been received', () => {
     component.contactSelectComponent = {
       clearSelectedContacts: jasmine.createSpy('clearSelectedContacts'),
-      validateSelectedContacts: () => {},
+      validateSelectedContacts: () => { },
     } as any;
 
     const requiredByDate = new Date();
@@ -843,7 +901,9 @@ describe('OrderDetailsComponent', () => {
         supplierName: 'supplier-name-1',
         totalCost: 1000,
         totalQuantity: 10,
-        lastModified: new Date()
+        lastModified: new Date(),
+        billing: mockSameAddress,
+        delivery: mockSameAddress
       } as OrderResponse);
 
       selectedProjectBehaviorSubject$.next({
@@ -1095,7 +1155,7 @@ describe('OrderDetailsComponent', () => {
                     fixture = TestBed.createComponent(OrderDetailsComponent);
                     fixture.detectChanges();
 
-                    mockOrder.status = { value:  testOrderStatus };
+                    mockOrder.status = { value: testOrderStatus };
                     mockOrder.contactEmails = [];
                     mockOrder.billing.address1 = '';
                     mockOrder.delivery.address1 = '';
@@ -1118,7 +1178,7 @@ describe('OrderDetailsComponent', () => {
                   fixture = TestBed.createComponent(OrderDetailsComponent);
                   fixture.detectChanges();
 
-                  mockOrder.status = { value:  testOrderStatus };
+                  mockOrder.status = { value: testOrderStatus };
                   orderSubject.next(mockOrder);
                   spyOrderFormGetControl(fixture)
                     .withArgs('isEmailToSupplier')
@@ -1137,7 +1197,7 @@ describe('OrderDetailsComponent', () => {
                   fixture = TestBed.createComponent(OrderDetailsComponent);
                   fixture.detectChanges();
 
-                  mockOrder.status = { value:  testOrderStatus };
+                  mockOrder.status = { value: testOrderStatus };
                   orderSubject.next(mockOrder);
                   spyOrderFormGetControl(fixture)
                     .withArgs('isEmailToSupplier')
@@ -1171,7 +1231,7 @@ describe('OrderDetailsComponent', () => {
               // Assert
               const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
               expect(requiredDateLabel).not.toBe(null);
-              expect(Object.values(requiredDateLabel.nativeElement.classList)).toContain('t-input-error-message');
+              expect(Object.values(requiredDateLabel.nativeElement.classList)).toContain('theme-input-error-message');
             });
 
             it('should NOT show validation errors when submitted and required fields are populated', () => {
@@ -1215,18 +1275,18 @@ describe('OrderDetailsComponent', () => {
                 .withArgs('isEmailToSupplier')
                 .and.returnValue({ value: true } as any);
 
-                component.orderForm.patchValue({
-                  erpJobCode: '',
-                  glCode: '',
-                  vendorCode: ''
-                });
+              component.orderForm.patchValue({
+                erpJobCode: '',
+                glCode: '',
+                vendorCode: ''
+              });
 
               fixture.componentInstance.submitSyncRequest();
               fixture.detectChanges();
 
               const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
               expect(requiredDateLabel).not.toBe(null);
-              expect(Object.values(requiredDateLabel.nativeElement.classList)).toContain('t-input-error-message');
+              expect(Object.values(requiredDateLabel.nativeElement.classList)).toContain('theme-input-error-message');
             });
 
             it('should NOT show validation errors when submitted and required fields are populated', () => {
@@ -1396,7 +1456,7 @@ describe('OrderDetailsComponent', () => {
       orderSubject.next({
         isDigital: true,
         status: { value: OrderStatusEnum.Draft },
-        billing : {
+        billing: {
           address1: 'billing-address-1'
         },
         delivery: {
@@ -1439,7 +1499,7 @@ describe('OrderDetailsComponent', () => {
         orderSubject.next({
           isDigital: true,
           status: { value: OrderStatusEnum.Submitted },
-          billing : {
+          billing: {
             address1: 'billing-address-1'
           },
           delivery: {
@@ -1490,7 +1550,7 @@ describe('OrderDetailsComponent', () => {
         orderSubject.next({
           isDigital: true,
           status: { value: OrderStatusEnum.Resubmitted },
-          billing : {
+          billing: {
             address1: 'billing-address-1'
           },
           delivery: {
@@ -1540,7 +1600,7 @@ describe('OrderDetailsComponent', () => {
         orderSubject.next({
           isDigital: true,
           status: { value: OrderStatusEnum.Draft },
-          billing : {
+          billing: {
             address1: ''
           },
           delivery: {
@@ -1583,7 +1643,7 @@ describe('OrderDetailsComponent', () => {
             // Assert
             const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-error='${selector}']`));
             expect(requiredDateLabel).not.toBe(null);
-            expect(Object.values(requiredDateLabel.nativeElement.classList)).toContain('t-input-error-message');
+            expect(Object.values(requiredDateLabel.nativeElement.classList)).toContain('theme-input-error-message');
           });
 
           it('should NOT show validation errors when form is submitted and required fields are populated', () => {
@@ -1785,6 +1845,7 @@ describe('OrderDetailsComponent', () => {
       expect(deleteSpy).toHaveBeenCalled();
     });
   });
+
   describe('Order RequiredByDate', () => {
 
     [
@@ -1804,5 +1865,54 @@ describe('OrderDetailsComponent', () => {
       })
 
     });
-  })
+  });
+
+  describe('Addresses Are Null', () => {
+    it('should set isCheck to ture when addresses are equal', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+
+      component.order.billing = component.order.delivery = mockSameAddress;
+
+      fixture.detectChanges();
+
+      component.addressesAreNull();
+
+      expect(component.isChecked).toEqual(true);
+    });
+
+    it('should set isCheck to false when addresses are not equal', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+
+      component.order.billing = mockBillingAddress;
+      component.order.delivery = mockDeliveryAddress;
+
+      fixture.detectChanges();
+
+      component.addressesAreNull();
+
+      expect(component.isChecked).toEqual(false);
+    });
+
+    it('should set isCheck to false when addresses are null', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const component = fixture.componentInstance;
+
+      Object.keys(mockOrder.billing).forEach(key => {
+        mockOrder.billing[key as keyof CivicAddress] = null;
+      });
+
+      Object.keys(mockOrder.delivery).forEach(key => {
+        mockOrder.delivery[key as keyof CivicAddress] = null;
+      });
+
+      component.order = mockOrder;
+      fixture.detectChanges();
+
+      component.addressesAreNull();
+
+      expect(component.isChecked).toEqual(false);
+    });
+  });
 });

@@ -1,12 +1,25 @@
+import { TestBed } from '@angular/core/testing';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { fabric } from 'fabric';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import { ObjectFactory } from './object-factory';
+import Utilities from './utilities';
 
 describe('ObjectFactory', () => {
+  let objectFactory: ObjectFactory;
+  let utilities: Utilities;
+
   beforeEach(function () {
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
     spyOn(fabric, 'Polygon');
+
+    objectFactory = TestBed.configureTestingModule({
+      providers: [{ provide: Utilities, useValue: utilities }],
+    }).inject(ObjectFactory);
   });
 
   describe('buildPolygon()', function () {
@@ -225,7 +238,7 @@ describe('ObjectFactory', () => {
       const options = {
         strokeWidth: 5,
       };
-      const result = ObjectFactory.buildCircleForReview(options, 10, 10, 10);
+      const result = objectFactory.buildCircleForReview(options, 10, 10, 10);
 
       expect(result.strokeWidth).toEqual(4);
     });

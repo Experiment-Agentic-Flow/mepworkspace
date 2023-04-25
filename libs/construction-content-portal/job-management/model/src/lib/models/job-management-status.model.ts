@@ -6,5 +6,6 @@ export enum JobManagementStatus {
   ConfigurationReworkRequired = 'Job Configuration Re-Work Required',
   AttributeValueMapping = 'Attribute Value Mapping',
   CoreValueMapping = 'Core Value Mapping',
-  SpecificationValueMapping = 'Specification Value Mapping'
+  SpecificationValueMapping = 'Specification Value Mapping',
+  PriceValueMapping = 'Price Value Mapping',
 }

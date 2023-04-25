@@ -42,7 +42,7 @@ describe('PolygonTool', () => {
 
     workspaceUtil = MockService(WorkspaceUtil);
 
-    polygonTool = new PolygonTool(dataSerializer, utilities, workspaceUtil);
+    polygonTool = new PolygonTool(dataSerializer, workspaceUtil, utilities);
 
     addedPolygonOnCanvas = null;
 
@@ -106,7 +106,6 @@ describe('PolygonTool', () => {
 
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('testGuid');
 
-    spyOn(Utilities, 'resetActiveTool');
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
   });
 
@@ -157,7 +156,7 @@ describe('PolygonTool', () => {
       polygonTool.endRun();
 
       expect(ObjectFactory.buildPolygon).not.toHaveBeenCalled();
-      expect(Utilities.resetActiveTool).not.toHaveBeenCalled();
+      expect(utilities.resetActiveTool).not.toHaveBeenCalled();
     });
 
     it('should build connectedPolygon', () => {
@@ -205,7 +204,7 @@ describe('PolygonTool', () => {
       expect(Calculate.setAndRenderPolygonArea as jasmine.Spy).toHaveBeenCalled();
 
       expect(canvas.remove).toHaveBeenCalledWith(...objectsToRemove);
-      expect(Utilities.resetActiveTool).toHaveBeenCalled();
+      expect(utilities.resetActiveTool).toHaveBeenCalled();
     });
   });
 
@@ -225,7 +224,7 @@ describe('PolygonTool', () => {
       expect(objectsToRemove[1]).toEqual(line);
       expect(objectsToRemove[2]).toEqual(ActiveCanvas.line1Text);
 
-      expect(Utilities.resetActiveTool).toHaveBeenCalled();
+      expect(utilities.resetActiveTool).toHaveBeenCalled();
       expect(canvas.requestRenderAll).toHaveBeenCalled();
       expect(ActiveRun.inProgress).toBeFalsy();
       expect(result).toEqual({

@@ -10,6 +10,7 @@ import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { DxTemplateModule } from 'devextreme-angular';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -33,6 +34,10 @@ describe('StandardsComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: HvacStandardsFacade, useValue: hvacFacade },
+        {
+          provide: MepDialogService,
+          useFactory: () => MockService(MepDialogService, { deleteConfirmation() {} } as any),
+        },
       ],
       imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule],
       declarations: [StandardsComponent, MepSpinnerDirectiveStub, DxPopupTestDoubleComponent],
@@ -51,6 +56,14 @@ describe('StandardsComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    beforeEach(() => {
+      component.mepTree = { treeView: { instance: { 
+        selectItem(standardId) { }, 
+        expandItem(standardId) { },
+        beginUpdate() { },
+        endUpdate() { }
+      } } } as any;
+    });
     it('should call hvacStandardsFacade.setSelectedStandard with undefined', () => {
       const standardId = 'standardId';
       hvacFacade.selectedStandardId$ = of(standardId);
@@ -94,20 +107,36 @@ describe('StandardsComponent', () => {
     });
 
     it(`should set the selectedStandardItem when the standards list changes and an item is selected, then call the tree's selectItem`, fakeAsync(() => {
-      component.mepTree = { treeView: { instance: { selectItem(standardId) { } } } } as any;
       const selectItemSpy = spyOn(component.mepTree.treeView.instance, 'selectItem');
       const testId = 'testId';
       const testName = 'testName';
       const testValue = [{ standardId: testId, name: testName }, { standardId: 'testId2', name: 'testName2' }] as Standard[];
       hvacFacade.selectedStandardId$ = of(testId);
       hvacFacade.standards$ = of(testValue);
-      component.selectedStandardItem = { standardId: testId, name: 'oldName' };;
+      component.selectedStandardItem = { standardId: testId, name: 'oldName' };
 
       component.ngOnInit();
       tick();
 
       expect(component.selectedStandardItem.name).toBe(testName);
       expect(selectItemSpy).toHaveBeenCalledWith(testId);
+    }));
+
+    it(`should set the selectedStandardItem when the standards list changes and an item is selected, and expand the selected standard if it was already expanded`, fakeAsync(() => {
+      const expandItemSpy = spyOn(component.mepTree.treeView.instance, 'expandItem');
+      const testId = 'testId';
+      const testName = 'testName';
+      const testValue = [{ standardId: testId, name: testName }, { standardId: 'testId2', name: 'testName2' }] as Standard[];
+      hvacFacade.selectedStandardId$ = of(testId);
+      hvacFacade.standards$ = of(testValue);
+      component.selectedStandardItem = { standardId: testId, name: 'oldName' };
+      component.expandedStandards = [testId];
+
+      component.ngOnInit();
+      tick();
+
+      expect(component.selectedStandardItem.name).toBe(testName);
+      expect(expandItemSpy).toHaveBeenCalledWith(testId);
     }));
   });
 
@@ -119,8 +148,21 @@ describe('StandardsComponent', () => {
         fixture.detectChanges();
 
         component.toolbarItems.find((t) => t.template === 'editAction').itemClicked();
-        expect(component.toolbarItems.length).toBe(2);
+        expect(component.toolbarItems.length).toBe(3);
         expect(openDialogSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('delete', () => {
+      it('should call deleteStandard on item clicked', () => {
+        const deleteSpy = spyOn(component, 'deleteStandard');
+        component.setToolbarItems();
+        fixture.detectChanges();
+        component.selectedStandardItem = {standardId: 'standardId'};
+
+        component.toolbarItems.find((t) => t.template === 'deleteAction').itemClicked();
+        expect(component.toolbarItems.length).toBe(3);
+        expect(deleteSpy).toHaveBeenCalled();
       });
     });
   });
@@ -233,9 +275,10 @@ describe('StandardsComponent', () => {
         const standardName = 'standardName';
         const metalId = 'metalId';
         const metalName = 'metalName';
-        const request = { name: standardName, metalId: metalId, metalName: metalName };
+        const pressureClasses = [{name: 'pressureClass'}];
+        const request = { name: standardName, metalId: metalId, metalName: metalName, pressureClasses: pressureClasses };
         component.selectedStandardItem = { standardId: standardId };
-        component.standardsDataSource = [{standardId, name: standardName, metalId, metalName}];
+        component.standardsDataSource = [{standardId, name: standardName, metalId, metalName, pressureClasses: pressureClasses}];
 
         component.editStandard(standardName);
 
@@ -248,6 +291,12 @@ describe('StandardsComponent', () => {
 
       beforeEach(() => {
         componentStub = { unselectAll() {}, selectItem(data) {} };
+        component.mepTree = { treeView: { instance: { 
+          selectItem(standardId) { }, 
+          expandItem(standardId) { },
+          beginUpdate() { },
+          endUpdate() { }
+        } } } as any;
       });
 
       it('should re-select the item', fakeAsync(() => {
@@ -325,6 +374,130 @@ describe('StandardsComponent', () => {
 
         expect(component.isEditDisabled$.value).toBeFalse();
       }));
+    });
+  });
+
+  describe('onItemExpanded', () => {
+    it('should add the item to the expandedStandards if it is not already present', () => {
+      const event = {node: {key: 'testId'}};
+      component.expandedStandards = ['newTestId'];
+
+      component.onItemExpanded(event);
+
+      expect(component.expandedStandards).toEqual(['newTestId', 'testId'])
+    });
+
+    it('should not add the item to the expandedStandards if it is already present', () => {
+      const event = {node: {key: 'testId'}};
+      component.expandedStandards = ['testId'];
+
+      component.onItemExpanded(event);
+
+      expect(component.expandedStandards).toEqual(['testId'])
+    });
+  });
+
+  describe('onItemCollapsed', () => {
+    it('should remove the item from the expandedStandards if it is present', () => {
+      const event = {node: {key: 'testId'}};
+      component.expandedStandards = ['oldTestId', 'testId'];
+
+      component.onItemCollapsed(event);
+
+      expect(component.expandedStandards).toEqual(['oldTestId'])
+    });
+
+    it('should not change the expandedStandards if the item is not present', () => {
+      const event = {node: {key: 'invalidTestId'}};
+      component.expandedStandards = ['testId'];
+
+      component.onItemCollapsed(event);
+
+      expect(component.expandedStandards).toEqual(['testId'])
+    });
+  });
+
+  describe('deleteStandard', () => {
+    const standardId = 'standardId';
+    let dialogService;
+    beforeEach(() => {
+      component.selectedStandardItem = { standardId: standardId };
+      component.standardsDataSource = [{standardId: standardId}, {standardId: 'testId'}] as Standard[];
+      dialogService = TestBed.inject(MepDialogService);
+      component.mepTree = { treeView: { instance: { 
+        collapseItem(standardId) { },
+        unselectItem(standardId) { },
+      } } } as any;
+    });
+
+    it('should call hvacStandardsFacade.deleteStandard with the selected standard Id', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+
+      component.deleteStandard(standardId);
+
+      expect(hvacFacade.deleteStandard).toHaveBeenCalledWith(standardId);
+    });
+
+    it('should call set selectedStandardItem to undefined', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+
+      component.deleteStandard(standardId);
+
+      expect(component.selectedStandardItem).toBeUndefined();
+    });
+
+    it('should set isEditDisabled$ to true', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+      component.isEditDisabled$.next(false);
+      
+      component.deleteStandard(standardId);
+
+      expect(component.isEditDisabled$.value).toBeTrue();
+    });
+
+    it('should remove the deleted standard from standardsDataSource', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+      component.isEditDisabled$.next(false);
+      expect(component.standardsDataSource.length).toEqual(2);
+      
+      component.deleteStandard(standardId);
+
+      expect(component.standardsDataSource.length).toEqual(1);
+      expect(component.standardsDataSource.find(x => x.standardId == standardId)).toBeUndefined();
+    });
+
+    it('should remove the deleted standard from expandedStandards', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+      component.isEditDisabled$.next(false);
+      component.expandedStandards = [standardId, 'testId'];
+
+      expect(component.expandedStandards.length).toEqual(2);
+      
+      component.deleteStandard(standardId);
+
+      expect(component.expandedStandards.length).toEqual(1);
+      expect(component.expandedStandards.find(x => x.standardId == standardId)).toBeUndefined();
+    });
+
+    it('should collapse and unselect the deleted standard', () => {
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
+      const collapseSpy = spyOn(component.mepTree.treeView.instance, 'collapseItem');
+      const unselectSpy = spyOn(component.mepTree.treeView.instance, 'unselectItem');
+      component.isEditDisabled$.next(false);
+      
+      component.deleteStandard(standardId);
+
+      expect(collapseSpy).toHaveBeenCalledWith(standardId);
+      expect(unselectSpy).toHaveBeenCalledWith(standardId);
+    });
+
+    it('should not call hvacStandardsFacade.deleteStandard if the deletion is not confirmed', () => {
+      const dialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
+      
+      component.deleteStandard(standardId);
+
+      expect(hvacFacade.deleteStandard).not.toHaveBeenCalled();
     });
   });
 

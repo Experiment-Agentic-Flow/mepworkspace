@@ -8,12 +8,18 @@ import CallbackInvoker from '../core/callback-invoker';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import StickyNoteTool from './sticky-note';
+import { MockService } from 'ng-mocks';
 
 describe('StickyNoteTool', () => {
   let stickyNoteTool: StickyNoteTool;
   let canvas: fabric.Canvas;
 
+  let utilities: Utilities;
+
   beforeEach(() => {
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
     spyOn(ObjectFactory, 'buildStickyNote').and.callFake((options, top, left, width, height) =>
       Object.assign(
         {
@@ -32,8 +38,6 @@ describe('StickyNoteTool', () => {
       )
     );
 
-    spyOn(Utilities, 'resetActiveTool');
-
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
@@ -43,7 +47,7 @@ describe('StickyNoteTool', () => {
       y: e.clientY,
     }));
 
-    stickyNoteTool = new StickyNoteTool();
+    stickyNoteTool = new StickyNoteTool(utilities);
     stickyNoteTool.initialize(canvas);
 
     ActiveMode.mode.name = MODES.select;

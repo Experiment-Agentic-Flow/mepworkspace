@@ -64,6 +64,14 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     selectedStandardId: action.standardId,
   })),
+  on(hvacStandardsActions.deleteStandardSuccess, (state, action) => ({
+    ...state,
+    standards: [...state.standards.filter((standard) => standard.standardId !== action.standardId)],
+  })),
+  on(hvacStandardsActions.deleteStandardFailure, (state) => ({
+    ...state,
+    standards: [...state.standards],
+  })),
   on(hvacStandardsActions.shopSelectedSuccess, (state, updatedValue) => ({
     ...state,
     selectedShopId: updatedValue.selectedShopId,
