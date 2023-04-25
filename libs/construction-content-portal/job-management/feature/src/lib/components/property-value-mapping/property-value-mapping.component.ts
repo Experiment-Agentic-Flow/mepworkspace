@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
 export class PropertyValueMappingComponent implements OnInit, OnChanges {
   readonly translationBaseSelector = 'jobManagement';
   @Input() propertyMappingValues: PropertyValueMappingAccordion[];
+  @Input() showAddNewProperty: boolean =  true;
   @Output() emitMappedToValue: EventEmitter<any> = new EventEmitter();
   @Input() filteredValue: string;
   public newPropertyMappingArray: PropertyValueMappingAccordion[];

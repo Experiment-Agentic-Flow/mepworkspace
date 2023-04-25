@@ -157,6 +157,15 @@ const ordersReducer = createReducer(
       },
     };
   }),
+  on(OrdersActions.orderLinesDetailsChanged, (state, { orderLines }) => {
+    return {
+      ...state,
+      orderLines: {
+        ...state.orderLines,
+        items: orderLines
+      } as Paginated<OrderLineResponse>
+    }
+  }),
   on(OrdersActions.loadProjectInfo, (state, action) => ({
     ...state,
     projectInfo: action.projectInfo,
