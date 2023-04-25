@@ -24,7 +24,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
   canDeleteLinkedAnnotations = () => true;
-  isAnnotationLinkEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LinkUnlinkAnnotation));
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );

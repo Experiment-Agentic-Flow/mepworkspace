@@ -711,10 +711,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(([estimateId]) => {
         this.stylesFacade.loadJobStyles(estimateId);
       });
-
-    this.stateService.isAnnotationLinkEnabled$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
-      this.snackbarService.toggleLinkedViewNext(showSnackbar);
-    });
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -1196,9 +1192,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback:
         this.handleAddersAndElevations();
-        break;
-      case CANVAS_CALLBACK_NAME.annotationsLinkCallback:
-        this.onAnnotationLinkActivated();
         break;
       case CANVAS_CALLBACK_NAME.activateMergeModeCallback:
         this.onMergeModeActivated();
