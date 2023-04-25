@@ -275,7 +275,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(ab|)', {
-          a: TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({
+          a: TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess({
             unlinkInformation: unlinkResultInformation,
           }),
           b: { type: 'fake-startSignalRHub', hub },
@@ -423,11 +423,11 @@ describe('TakeoffOrchestratorEffects', () => {
         estimateId: 'estId1',
       };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.unlinkLineItemsAnnotation({ unlinkItem: item }),
+        a: TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemsAnnotation').and.returnValue(of(<any>{}));
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemAnnotation').and.returnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -443,12 +443,12 @@ describe('TakeoffOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.unlinkLineItemsAnnotation({ unlinkItem: item }),
+        a: TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const errorMessage = <any>{ message: 'Server error' };
-      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemsAnnotation').and.returnValue(throwError(errorMessage));
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemAnnotation').and.returnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 

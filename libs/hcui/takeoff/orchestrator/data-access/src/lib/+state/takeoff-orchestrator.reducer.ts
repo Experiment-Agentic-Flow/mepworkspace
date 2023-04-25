@@ -33,7 +33,7 @@ export const takeoffOrchestratorReducer = createReducer(
     ...state,
     takeoffErrorInformation: action.takeoffErrorInformation,
   })),
-  on(TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess, (state, action) => ({
+  on(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess, (state, action) => ({
     ...state,
     unlinkInformation: action.unlinkInformation,
   })),

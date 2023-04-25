@@ -83,7 +83,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isUnlinkedSuccessfully$() {
         return of(false);
       },
-      unlinkLineItemsAnnotation() {},
+      unlinkLineItemAnnotation() {},
       startDeleteTakeoff() {},
       get isDeleteTakeoffSagaEnabled$() {
         return EMPTY;
@@ -1743,7 +1743,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       it('should call unlinkLineItemsAnnotation when the icon is clicked', () => {
         const stateService = TestBed.inject(StateService);
         spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
-        const unlinkLineItemsAnnotationSpy = spyOn(stateService, 'unlinkLineItemsAnnotation');
+        const unlinkLineItemAnnotationSpy = spyOn(stateService, 'unlinkLineItemAnnotation');
 
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
@@ -1762,9 +1762,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         item.itemClicked(undefined);
         fixture.detectChanges();
 
-        expect(unlinkLineItemsAnnotationSpy).toHaveBeenCalledOnceWith({
+        expect(unlinkLineItemAnnotationSpy).toHaveBeenCalledOnceWith({
           estimateLineItemId: selectedRow.id,
-          annotationGroupId: selectedRow.annotationGroupId,
           estimateId: selectedRow.estimateId,
         });
       });
@@ -1781,7 +1780,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
         component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRow] });
 
-        component.unlinkAnnotation();
+        component.unlinkLineItemAnnotation();
 
         expect((component.mepGrid.dxGrid.instance.beginCustomLoading as jasmine.Spy).calls.argsFor(0)).toEqual(['']);
       });

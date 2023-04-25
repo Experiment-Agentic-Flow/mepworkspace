@@ -63,7 +63,7 @@ describe('EstimateTakeoffStateService', () => {
     },
     get featureDeleteTakeoffSaga$() {
       return EMPTY;
-    }, 
+    },
     get featureDevRefactorCustomTakeoff$() {
       return EMPTY;
     },
@@ -908,17 +908,16 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should call unlinkLineItemsAnnotation on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOn(takeoffOrchestratorFacade, 'unlinkLineItemsAnnotation');
+    spyOn(takeoffOrchestratorFacade, 'unlinkLineItemAnnotation');
     const unlinkInformation = {
       estimateLineItemId: 'eliId1',
       estimateId: 'estId1',
-      annotationGroupId: 'annotationGroupId1',
     };
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.unlinkLineItemsAnnotation(unlinkInformation);
+    service.unlinkLineItemAnnotation(unlinkInformation);
 
-    expect(takeoffOrchestratorFacade.unlinkLineItemsAnnotation).toHaveBeenCalledWith(unlinkInformation);
+    expect(takeoffOrchestratorFacade.unlinkLineItemAnnotation).toHaveBeenCalledWith(unlinkInformation);
   });
 
   [true, false].forEach((testcase) => {

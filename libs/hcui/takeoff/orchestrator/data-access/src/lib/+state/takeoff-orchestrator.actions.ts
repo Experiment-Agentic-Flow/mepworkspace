@@ -35,13 +35,13 @@ export const saveTakeoff = createAction(
   props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>()
 );
 
-export const unlinkLineItemsAnnotation = createAction(
-  '[TakeoffOrchestrator] Unlink Line Items Annotation',
-  props<{ unlinkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string } }>()
+export const unlinkLineItemAnnotation = createAction(
+  '[TakeoffOrchestrator] Unlink Line Item Annotation',
+  props<{ unlinkItem: { estimateLineItemId: string; estimateId: string } }>()
 );
 
-export const unlinkLineItemsAnnotationSuccess = createAction(
-  '[TakeoffOrchestrator] Unlink Line Items Annotation Success',
+export const unlinkLineItemAnnotationSuccess = createAction(
+  '[TakeoffOrchestrator] Unlink Line Item Annotation Success',
   props<{ unlinkInformation: { success: boolean; estimateLineItemId: string } }>()
 );
 
@@ -72,8 +72,8 @@ const takeoffOrchestratorActions = union({
   takeoffCreated,
   takeoffError,
   saveTakeoff,
-  unlinkLineItemsAnnotation,
-  unlinkLineItemsAnnotationSuccess,
+  unlinkLineItemAnnotation,
+  unlinkLineItemAnnotationSuccess,
   unlinkAnnotationFailed,
   unlinkAnnotationCompleted,
   startDeleteTakeoff,
