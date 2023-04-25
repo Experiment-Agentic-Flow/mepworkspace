@@ -23,7 +23,6 @@ describe('ToolsService', () => {
     stateService = MockService(StateService, {
       enableMergeSplitAnnotations$: of(true),
       enableAreaTool$: of(true),
-      enableDrawingCompare$: of(true),
       enableManualCountTool$: of(true),
       enableLengthTool$: of(true),
       enableAutoCountTool$: of(true),
@@ -548,17 +547,11 @@ describe('ToolsService', () => {
   });
 
   describe('getDrawingTools()', () => {
-    it('should include drawing compare tool', () => {
-      stateService.enableDrawingCompare$ = of(true);
+    it('should include drawing compare tool', () => {      
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).toContain(toolsProvider.drawingCompare);
     });
 
-    it('should not include drawing compare tool', () => {
-      stateService.enableDrawingCompare$ = of(false);
-      const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).not.toContain(toolsProvider.drawingCompare);
-    });
 
     it('should include rename drawing tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();

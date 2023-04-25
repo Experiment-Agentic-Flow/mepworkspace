@@ -98,6 +98,10 @@ describe('TakeoffOrchestratorService', () => {
 
       const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI + '/delete');
       expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.estimateLineItemIdList).toEqual(item.estimateLineItemIdList);
+      expect(requestResult.request.body.annotationGroupId).toEqual(item.annotationGroupId);
+      expect(requestResult.request.body.estimateId).toEqual(item.estimateId);
     });
   });
 });

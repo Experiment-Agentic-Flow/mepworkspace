@@ -52,27 +52,31 @@ describe('SavedOverlaysComponent', () => {
   });
 
   describe('onSelectionChanged', () => {
-    it('should not change the selected row when the toggle is changed', () => {
+    it('should not change the selected row when the toggle is changed and not emit selectedItemChanged', () => {
       component.toggleInProgress = true;
       component.selectedItem = { name: 'Test 1', useAsBackground: false };
       component.selectedKeys = [{ name: 'Test 2', useAsBackground: false }];
+      spyOn(component.selectedItemChanged,"emit");
 
       component.onSelectionChanged({ name: 'Test 3', useAsBackground: false });
 
       expect(component.selectedKeys).toEqual([{ name: 'Test 1', useAsBackground: false }]);
+      expect(component.selectedItemChanged.emit).not.toHaveBeenCalled();
     });
 
-    it('should not select the row when the toggle is changed on that row', () => {
+    it('should not select the row when the toggle is changed on that row and not emit selectedItemChanged', () => {
       component.toggleInProgress = true;
       component.selectedItem = undefined;
       component.selectedKeys = [{ name: 'Test 1', useAsBackground: false }];
+      spyOn(component.selectedItemChanged,"emit");
 
       component.onSelectionChanged({ name: 'Test 3', useAsBackground: false });
 
       expect(component.selectedKeys).toEqual([]);
+      expect(component.selectedItemChanged.emit).not.toHaveBeenCalled();
     });
 
-    it('should set the selected item to the row that was selected if clicked anywhere but the toggle button ', () => {
+    it('should set the selected item to the row that was selected if clicked anywhere but the toggle button and emit selectedItemChanged', () => {
       component.toggleInProgress = false;
       component.selectedItem = { name: 'Test 1', useAsBackground: false };
       component.selectedKeys = [{ name: 'Test 2', useAsBackground: false }];
@@ -80,14 +84,16 @@ describe('SavedOverlaysComponent', () => {
         addedItems: [{ name: 'Test 3', useAsBackground: false }],
         removedItems: [],
       };
+      spyOn(component.selectedItemChanged,"emit");
 
       component.onSelectionChanged(event);
 
       expect(component.selectedKeys).toEqual([{ name: 'Test 3', useAsBackground: false }]);
       expect(component.selectedItem).toEqual({ name: 'Test 3', useAsBackground: false });
+      expect(component.selectedItemChanged.emit).toHaveBeenCalledWith({ name: 'Test 3', useAsBackground: false });
     });
 
-    it('should set the selected item to nothing if the row is unselected in the list ', () => {
+    it('should set the selected item to nothing if the row is unselected in the list and emit selectedItemChanged', () => {
       component.toggleInProgress = false;
       component.selectedItem = { name: 'Test 1', useAsBackground: false };
       component.selectedKeys = [];
@@ -95,13 +101,16 @@ describe('SavedOverlaysComponent', () => {
         addedItems: [],
         removedItems: [],
       };
+      spyOn(component.selectedItemChanged,"emit");
+
 
       component.onSelectionChanged(event);
 
       expect(component.selectedItem).toBeNull();
+      expect(component.selectedItemChanged.emit).toHaveBeenCalledWith(null);
     });
 
-    it('should change the selected item if a different row is selected if clicked anywhere but the toggle button ', () => {
+    it('should change the selected item if a different row is selected if clicked anywhere but the toggle button and emit selectedItemChanged', () => {
       component.toggleInProgress = false;
       component.selectedItem = { name: 'Test 1', useAsBackground: false };
       component.selectedKeys = [
@@ -120,16 +129,7 @@ describe('SavedOverlaysComponent', () => {
     });
   });
 
-  describe('onDeleteClicked', () => {
-    it('should emit deleteClicked with the item to delete', () => {
-      component.selectedKeys = [{ name: 'Test 2', useAsBackground: false }];
-      spyOn(component.deleteClicked, 'emit');
-
-      component.onDeleteClicked();
-
-      expect(component.deleteClicked.emit).toHaveBeenCalledWith({ name: 'Test 2', useAsBackground: false });
-    });
-  });
+ 
 
   describe('onToggleClick', () => {
     it('should set toggleInProgress to true and the lastItemClicked to the item id passed in', () => {
@@ -236,37 +236,6 @@ describe('SavedOverlaysComponent', () => {
     });
   });
 
-  describe('onCompareDrawingsButtonClicked', () => {
-    it('should emit compareDrawingClicked when compare drawings is clicked', () => {
-      spyOn(component.compareDrawingClicked, 'emit');
-      component.onCompareDrawingsButtonClicked();
-
-      expect(component.compareDrawingClicked.emit).toHaveBeenCalled();
-    });
-  });
-
-  describe('deleteOverlayButton', () => {
-    it('should be disabled if no row selected', () => {
-      component.selectedKeys = [];
-      fixture.detectChanges();
-
-      const deleteOverlayButton = fixture.debugElement.query(By.css('#deleteOverlayButton'))
-        .nativeElement as HTMLButtonElement;
-
-      expect(deleteOverlayButton.disabled).toBeTrue();
-    });
-
-    it('should be enabled if row selected', () => {
-      component.selectedKeys = [{ name: 'Test 2', useAsBackground: false }];
-      fixture.detectChanges();
-
-      const deleteOverlayButton = fixture.debugElement.query(By.css('#deleteOverlayButton'))
-        .nativeElement as HTMLButtonElement;
-
-      expect(deleteOverlayButton.disabled).toBeFalse();
-    });
-  });
-
   describe('saved overlays service', () => {
     it('should update current overlay if notifyOverlayClosed$ emits', () => {
       const overlaysService = TestBed.inject(SavedOverlaysService);
@@ -282,16 +251,6 @@ describe('SavedOverlaysComponent', () => {
       overlaysService.notifyOverlayClosed$.next();
 
       expect(previousOverlayValue).toEqual(false);
-    });
-  });
-
-  describe('onExportOverlayClicked', () => {
-    it('should emit exportOverlayClicked', () => {
-      spyOn(component.exportOverlayClicked,"emit");
-     
-      component.onExportOverlayClicked();
-
-      expect(component.exportOverlayClicked.emit).toHaveBeenCalled();
     });
   });
 

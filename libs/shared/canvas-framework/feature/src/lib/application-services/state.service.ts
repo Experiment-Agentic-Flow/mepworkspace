@@ -10,8 +10,6 @@ import { Observable } from 'rxjs';
 export abstract class StateService {
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
 
-  abstract enableDrawingCompare$: Observable<boolean>;
-
   abstract enableManualCountTool$: Observable<boolean>;
 
   abstract enableLengthTool$: Observable<boolean>;

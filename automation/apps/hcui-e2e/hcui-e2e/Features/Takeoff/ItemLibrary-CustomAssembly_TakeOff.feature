@@ -54,3 +54,14 @@ Given the estimator for <regionIndustry> has logged in
 Examples:
   | regionIndustry |
   | USElec         |
+
+Scenario: Convert a LnC assembly to Custom LnC assembly by adding a length based Item Library item into it
+  Given the estimator for <regionIndustry> has logged in
+  When the estimator creates a Length Based item in an item list
+  And the estimator take off a LnC Assembly
+  And the estimator choose to add and commit a length based item into the Custom assembly
+  Then the LnC assembly that converts to Custom LnC assembly is displayed in the audit trail
+
+Examples:
+  | regionIndustry |
+  | USElec         |
