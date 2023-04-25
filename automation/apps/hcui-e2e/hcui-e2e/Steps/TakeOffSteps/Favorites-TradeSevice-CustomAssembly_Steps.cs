@@ -55,16 +55,5 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
       _contentSearchHelper.TakeoffCustomAssembly(naElecAssembliesContent, quantity, true);
     }
-
-    [Then(@"the Custom count only Assembly by adding a Count based Favorites item is displayed in the audit trail")]
-    public void ThenTheCustomCountOnlyAssemblyByAddingACountBasedFavoritesItemIsDisplayedInTheAuditTrail()
-    {
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, countAssembly, 0);
-
-      _projectHelper.DeleteAllProjects();
-    }
-
   }
 }
