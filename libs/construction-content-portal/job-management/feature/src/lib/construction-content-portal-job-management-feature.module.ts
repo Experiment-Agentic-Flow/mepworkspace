@@ -22,6 +22,7 @@ import {
   DxDataGridModule,
   DxAccordionModule,
   DxDropDownButtonModule,
+  DxRadioGroupModule
 } from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
@@ -94,7 +95,8 @@ export const jobManagementFeatureRoutes: Route[] = [
   },
   {
     path: 'specificationValueMapping',
-    component: SpecificationValueMappingComponent
+    component: SpecificationValueMappingComponent,
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'priceValueMapping',
@@ -124,6 +126,7 @@ export const jobManagementFeatureRoutes: Route[] = [
     SharedUserInterfaceMepGridModule,
     DxDateBoxModule,
     DxTextAreaModule,
+    DxRadioGroupModule,
     DxToastModule,
     DxDataGridModule,
     DxAccordionModule,
