@@ -74,6 +74,7 @@ import {
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutomateTakeoffSidePanelComponent } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -368,6 +369,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(SliderPanelComponent),
         MockComponent(AutoCountSidePanelComponent),
+        MockComponent(AutomateTakeoffSidePanelComponent),
         MockComponent(AutoCountSearchPopupComponent),
         MockComponent(AdderElevationPaneComponent),
         MockComponent(CanvasAlertComponent),
@@ -2693,6 +2695,19 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
+    describe('toggleAutomateTakeoffPanel', () => {
+      it('should toggle isAutomateTakeoffPanelOpen on toggleAutomateTakeoffPanel', () => {
+        const event = { name: CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback } as CanvasCallback;
+        component.isAutomateTakeoffPanelOpen = false;
+
+        component.onNotifyUser(event);
+        expect(component.isAutomateTakeoffPanelOpen).toBeTruthy();
+
+        component.onNotifyUser(event);
+        expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
+      });
+    });
+
     describe('toggleDebugTools', () => {
       it('should toggle isDebugToolsPanelOpen on toggleDebugTools', fakeAsync(() => {
         const event = { name: CANVAS_CALLBACK_NAME.toggleDebugToolsCallback } as CanvasCallback;
@@ -3841,6 +3856,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should set isAutoCountPanelOpen to false on panel cancelled', () => {
         component.onAutoCountPanelCancelled();
         expect(component.isAutoCountPanelOpen).toBeFalsy();
+      });
+    });
+
+    describe('onAutomateTakeoffPanelCancelled', () => {
+      it('should set isAutomateTakeoffPanelOpen to false on panel cancelled', () => {
+        component.onAutomateTakeoffPanelCancelled();
+        expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
       });
     });
 

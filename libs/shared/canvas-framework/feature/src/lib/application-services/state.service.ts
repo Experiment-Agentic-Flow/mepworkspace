@@ -16,6 +16,8 @@ export abstract class StateService {
 
   abstract enableAutoCountTool$: Observable<boolean>;
 
+  abstract enableAutomateTakeoffTool$: Observable<boolean>;
+
   abstract enableAreaTool$: Observable<boolean>;
 
   abstract polarSettings$: Observable<PolarSettings>;

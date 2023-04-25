@@ -483,6 +483,20 @@ export class ToolsProvider {
     };
   }
 
+  get automateTakeoff(): CanvasCommand {
+    return {
+      id: 'canvasToolAutomateTakeoff',
+      type: TOOL_TYPE.simple,
+      command: COMMAND.toggleAutomateTakeoffPanel,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.automateTakeoff'),
+      svgIcon: this.assetPath('gears.svg'),
+      enabled: true,
+      active: false,
+    };
+  }
+
   get polar(): CanvasCommand {
     return {
       id: 'canvasToolPolar',

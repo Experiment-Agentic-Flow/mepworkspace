@@ -56,6 +56,13 @@ describe('ToolsProvider', () => {
     });
   });
 
+  describe('automateTakeoff', () => {
+    it('should define COMMAND.toggleAutomateTakeoffPanel', () => {
+      const canvasCommand = toolsProvider.automateTakeoff;
+      expect(canvasCommand.command).toEqual(COMMAND.toggleAutomateTakeoffPanel);
+    });
+  });
+
   describe('pointText', () => {
     it('should define COMMAND.togglePointText', () => {
       const canvasCommand = toolsProvider.pointText;

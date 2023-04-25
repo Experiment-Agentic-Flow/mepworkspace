@@ -30,6 +30,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableManualLinkedLengthTool$: Observable<boolean> = of(false);
   enableLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
+  enableAutomateTakeoffTool$: Observable<boolean>;
   enableAreaTool$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
@@ -70,6 +71,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
+    );
+    this.enableAutomateTakeoffTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_AutomateTakeoff || environmentFeatures.automateTakeoffTool)
     );
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)

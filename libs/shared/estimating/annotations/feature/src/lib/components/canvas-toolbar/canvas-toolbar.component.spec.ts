@@ -401,6 +401,22 @@ describe('CanvasToolbarComponent', () => {
     });
 
     [true, false].forEach((testCase) => {
+      it(`should change state = ${testCase} of toggleAutomateTakeoffPanel tool when isAutomateTakeoffPanelOpen = ${testCase}`, () => {
+        const toggleAutomateTakeoffTool: CanvasCommand = { command: COMMAND.toggleAutomateTakeoffPanel } as CanvasCommand;
+
+        component.takeoffTools = [toggleAutomateTakeoffTool];
+
+        const changes: SimpleChanges = {
+          isAutomateTakeoffPanelOpen: new SimpleChange(false, testCase, false),
+        };
+
+        component.ngOnChanges(changes);
+
+        expect(toggleAutomateTakeoffTool.state).toEqual(testCase);
+      });
+    });
+
+    [true, false].forEach((testCase) => {
       it(`should change state = ${testCase} of debug tool when isDebugToolsEnabled = ${testCase}`, () => {
         const debugTool: CanvasCommand = { command: COMMAND.toggleDebugTools } as CanvasCommand;
 
