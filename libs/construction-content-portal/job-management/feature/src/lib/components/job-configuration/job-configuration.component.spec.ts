@@ -183,14 +183,12 @@ describe('JobConfigurationComponent', () => {
     const cases: any = [
       {
         primaryKey: "abc",
-        priceEffectiveDate: "Group 1",
         mappedToValueCheck: true,
         approvalStatusValueCheck: true,
         expected: false
       },
       {
         primaryKey: "abc",
-        priceEffectiveDate: "Group 1",
         mappedToValueCheck: false,
         approvalStatusValueCheck: false,
         expected: true
@@ -200,7 +198,6 @@ describe('JobConfigurationComponent', () => {
     cases.forEach(data => {
       it('should disable/enable submit button', () => {
         component.primaryKey = data.primaryKey;
-        component.priceEffectiveDate = data.priceEffectiveDate;
         component.mappedToValueCheck = data.mappedToValueCheck;
         component.approvalStatusValueCheck = data.approvalStatusValueCheck;
         spyOn(component, 'disabledSubmitButton').and.callThrough();
