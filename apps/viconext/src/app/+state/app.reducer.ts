@@ -1,27 +1,13 @@
-import {
-  MepAuthenticateActionTypes,
-  MEP_AUTHENTICATE_FEATURE_KEY
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Action, ActionReducer, MetaReducer, State } from '@ngrx/store';
+import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ngrx/store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 
-// TODO: these libraries shared with hcui are not in a shared scope
-import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
-import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
-import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data-access';
-import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
-import * as LogRocket from 'logrocket';
-import createNgrxMiddleware from 'logrocket-ngrx';
-import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
-
+import {
+  MepAuthenticateActionTypes,
+  MEP_AUTHENTICATE_FEATURE_KEY,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 export interface AppState {}
+
+export const reducers: ActionReducerMap<AppState> = {};
 
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
@@ -30,6 +16,7 @@ export interface AppState {}
 // https://github.com/btroncone/ngrx-store-localstorage
 // usage npm install ngrx-store-localstorage --save
 const STORAGE = '@ngrx/store/storage';
+const UPDATE_REDUCERS = '@ngrx/store/update-reducers';
 const RECOMPUTE = '@ngrx/store-devtools/recompute';
 
 export class Storage implements Action {
@@ -37,25 +24,12 @@ export class Storage implements Action {
   constructor(readonly payload: string) {}
 }
 
+const keys = [
+  MEP_AUTHENTICATE_FEATURE_KEY,
+];
+
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
   return (state: State<AppState>, action: any) => {
-    const keys = [
-      MEP_AUTHENTICATE_FEATURE_KEY,
-      PROJECTS_FEATURE_KEY,
-      CUSTOMER_FEATURE_KEY,
-      ESTIMATES_FEATURE_KEY,
-      LICENSE_FEATURE_KEY,
-      DRAWINGS_FEATURE_KEY,
-      SCALES_FEATURE_KEY,
-      SYMBOL_POINTS_FEATURE_KEY,
-      USER_SETTINGS_FEATURE_KEY,
-      STYLES_FEATURE_KEY,
-      LAYERS_FEATURE_KEY,
-      ORCHESTRATION_FEATURE_KEY,
-      APPLICATION_SETTINGS_FEATURE_KEY,
-      TERMS_FEATURE_KEY,
-    ];
-
     if (action.type === STORAGE && keys.includes(action.payload)) {
       // https://www.npmjs.com/package/ngrx-store-localstorage/v/9.0.0
       // restoreDates is false because we want to prevent dates from being converted to Date objects when rehydrated from localStorage so they are compatible with JSON dates (represented as strings in ISO format)
@@ -63,7 +37,11 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       return { ...state, ...rehydratedState };
     }
 
-    if (action.type === RECOMPUTE) {
+    // Current issue with ngrx-store-localstorage means that state values are overwritten from rehydrated state when reducer updates are actioned.
+    // This will happen when a reducer is registered after the intial INIT action i.e a module is lazy loaded / reducer dynamically registered.
+    // The below is a workaround specified here in the issue thread which has more details:
+    // https://github.com/btroncone/ngrx-store-localstorage/issues/128#issuecomment-647062970
+    if (action.type === UPDATE_REDUCERS || action.type === RECOMPUTE) {
       return reducer(state, action);
     }
 
@@ -78,6 +56,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 
 export function clearState(reducer) {
   return function (state, action) {
+    //on logout clean necessary keys from local storage
     if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
       state = undefined;
     }
@@ -85,7 +64,4 @@ export function clearState(reducer) {
   };
 }
 
-//devnote: this allows logging of our ngrx to LogRocket: https://docs.logrocket.com/docs/ngrx-middleware
-const logrocketMiddleware = createNgrxMiddleware(LogRocket);
-
-export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer, clearState, logrocketMiddleware];
+export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer, clearState];
