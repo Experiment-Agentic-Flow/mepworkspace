@@ -134,5 +134,5 @@
   "before": "Before",
   "after": "After",
   "authorisingAgent": "Authorising Agent",
-  "jobReviewPublish": "Change Summary"
+  "changeSummary": "Change Summary"
 }
