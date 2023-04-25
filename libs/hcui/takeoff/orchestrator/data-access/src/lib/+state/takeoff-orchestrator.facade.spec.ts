@@ -100,16 +100,16 @@ describe('Service: TakeoffOrchestrator', () => {
     );
   });
 
-  it('unlinkAnnotation() should dispatch an unlinkAnnotation() action with the line item, estimate and annotationGroup ids', () => {
+  it('unlinkAnnotation() should dispatch an unlinkAnnotation() action with the line item and estimate ids', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const item = { estimateLineItemId: 'estimateLineItemId1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+    const item = { estimateLineItemId: 'estimateLineItemId1', estimateId: 'estId1' };
 
-    subject.unlinkLineItemsAnnotation(item);
+    subject.unlinkLineItemAnnotation(item);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.unlinkLineItemsAnnotation({ unlinkItem: item })
+      TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem: item })
     );
   });
 

@@ -194,7 +194,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.unlinkAnnotation();
+          this.unlinkLineItemAnnotation();
         },
         visible: this.isLinkUnlinkAnnotationEnabled && this.hasGraphicalTakeoff === true,
         imageSrc: 'assets/estimation/images/link-off.svg',
@@ -446,12 +446,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.replaceSelectedRowClicked.emit(this.selectedRows.value[0]);
   }
 
-  unlinkAnnotation() {
+  unlinkLineItemAnnotation() {
     // show spinner while unlinking is done on the server
     this.mepGrid.dxGrid.instance.beginCustomLoading('');
-    this.stateService.unlinkLineItemsAnnotation({
+    this.stateService.unlinkLineItemAnnotation({
       estimateLineItemId: this.selectedRows.value[0].id,
-      annotationGroupId: this.selectedRows.value[0].annotationGroupId,
       estimateId: this.selectedRows.value[0].estimateId,
     });
   }

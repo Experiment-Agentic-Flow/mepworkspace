@@ -1134,13 +1134,13 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should return unlinkTakeoffsSuccess with empty unlinkTakeoffIds list on unlinkAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+  it('should return unlinkTakeoffsSuccess with empty unlinkTakeoffIds list on unlinkLineItemAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
 
     const estimateLineItemId = 'estimateLineItemId';
     actions$ = hot('a', {
-      a: TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({
+      a: TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess({
         unlinkInformation: { success: true, estimateLineItemId: estimateLineItemId },
       }),
     });

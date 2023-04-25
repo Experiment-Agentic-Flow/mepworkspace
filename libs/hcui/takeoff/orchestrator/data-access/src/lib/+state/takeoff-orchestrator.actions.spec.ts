@@ -36,10 +36,9 @@ describe('TakeoffOrchestrator Actions', () => {
 
   it('should return unlinkAnnotation action', () => {
     expect(
-      TakeoffOrchestratorActions.unlinkLineItemsAnnotation({
+      TakeoffOrchestratorActions.unlinkLineItemAnnotation({
         unlinkItem: {
           estimateLineItemId: 'estimateLineItemId',
-          annotationGroupId: 'annoationGroupId',
           estimateId: 'estimateId',
         },
       }).type
@@ -48,7 +47,7 @@ describe('TakeoffOrchestrator Actions', () => {
 
   it('should return unlinkAnnotationSuccess action', () => {
     expect(
-      TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({
+      TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess({
         unlinkInformation: { success: true, estimateLineItemId: 'estimateLineItemId' },
       }).type
     ).toBe('[TakeoffOrchestrator] Unlink Line Items Annotation Success');

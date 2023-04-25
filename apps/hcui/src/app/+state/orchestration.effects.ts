@@ -481,7 +481,7 @@ export class OrchestrationEffects {
 
   unlinkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess),
+      ofType(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess),
       withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
       filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(([action, _]) => {
