@@ -3,7 +3,7 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   production: false,
   productId: '8aac9b66-16bf-401c-8e17-67f3766440a6',
-  tpassUrl:
+  tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-viconext-dev&response_type=code&redirect_uri=',
   redirectUrl: 'https://dev-viconext.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',

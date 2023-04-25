@@ -41,7 +41,7 @@ import { gainsightConfig } from './module-configs/gainsight.config';
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
+        strictStateImmutability: env.environment.type === 'dev',
         strictActionImmutability: false,
         strictStateSerializability: false,
         strictActionSerializability: false,
