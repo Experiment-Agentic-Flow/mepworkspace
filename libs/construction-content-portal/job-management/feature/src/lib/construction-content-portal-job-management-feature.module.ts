@@ -56,6 +56,7 @@ import { AddNewHeaderMapComponent } from './components/add-new-header-map/add-ne
 import { AddNewPropertyValueComponent } from './components/add-new-property-value/add-new-property-value.component';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
+import { JobManagementActionsCellTemplateComponent } from './components/job-management-summary-grid/templates/job-management-actions-cell-template.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -159,7 +160,8 @@ export const jobManagementFeatureRoutes: Route[] = [
     SpecificationValueMappingComponent,
     PropertyValueMappingComponent,
     AddNewHeaderMapComponent,
-    AddNewPropertyValueComponent
+    AddNewPropertyValueComponent,
+    JobManagementActionsCellTemplateComponent
   ],
   providers: [
     {
