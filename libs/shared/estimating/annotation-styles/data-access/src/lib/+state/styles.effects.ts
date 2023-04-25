@@ -44,16 +44,32 @@ export class StylesEffects {
     )
   );
 
-  createStyle$ = createEffect(() =>
+  createCompanyStyle$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(StylesActions.createStyle),
+      ofType(StylesActions.createCompanyStyle),
       switchMap((payload) => {
         return this.stylesService.createStyle(payload.style).pipe(
           map((style: Style) => {
-            return StylesActions.createStyleSuccess({ style });
+            return StylesActions.createCompanyStyleSuccess({ style });
           }),
           catchError(() => {
-            return of(StylesActions.createStyleError());
+            return of(StylesActions.createCompanyStyleError());
+          })
+        );
+      })
+    )
+  );
+
+  createJobStyle$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActions.createJobStyle),
+      switchMap((payload) => {
+        return this.stylesService.createStyle(payload.style).pipe(
+          map((style: Style) => {
+            return StylesActions.createJobStyleSuccess({ style });
+          }),
+          catchError(() => {
+            return of(StylesActions.createJobStyleError());
           })
         );
       })
@@ -100,40 +116,79 @@ export class StylesEffects {
     )
   );
 
-  editStyle$ = createEffect(() =>
+  editCompanyStyle$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(StylesActions.editStyle),
+      ofType(StylesActions.editCompanyStyle),
       switchMap((action) => {
         return this.stylesService.updateStyle(action.style).pipe(
           map((isSucceed: boolean) => {
             if (isSucceed) {
-              return StylesActions.editStyleSuccess({ style: action.style });
+              return StylesActions.editCompanyStyleSuccess({ style: action.style });
             } else {
-              return StylesActions.editStyleError();
+              return StylesActions.editCompanyStyleError();
             }
           }),
           catchError(() => {
-            return of(StylesActions.editStyleError());
+            return of(StylesActions.editCompanyStyleError());
           })
         );
       })
     )
   );
 
-  deleteStyle$ = createEffect(() =>
+  editJobStyle$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(StylesActionTypes.deleteStyle),
+      ofType(StylesActions.editJobStyle),
+      switchMap((action) => {
+        return this.stylesService.updateStyle(action.style).pipe(
+          map((isSucceed: boolean) => {
+            if (isSucceed) {
+              return StylesActions.editJobStyleSuccess({ style: action.style });
+            } else {
+              return StylesActions.editJobStyleError();
+            }
+          }),
+          catchError(() => {
+            return of(StylesActions.editJobStyleError());
+          })
+        );
+      })
+    )
+  );
+
+  deleteCompanyStyle$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActionTypes.deleteCompanyStyle),
       withLatestFrom(this.stylesFacade.selectedStyleId$),
       switchMap(([_, selectedStyleId]) => {
         return this.stylesService.deleteStyle(selectedStyleId).pipe(
           map((isStyleDeleted: boolean) => {
             if (isStyleDeleted) {
-              return StylesActions.deleteStyleSuccess({ styleId: selectedStyleId });
+              return StylesActions.deleteCompanyStyleSuccess({ styleId: selectedStyleId });
             } else {
-              return StylesActions.deleteStyleError();
+              return StylesActions.deleteCompanyStyleError();
             }
           }),
-          catchError(() => of(StylesActions.deleteStyleError()))
+          catchError(() => of(StylesActions.deleteCompanyStyleError()))
+        );
+      })
+    )
+  );
+
+  deleteJobStyle$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActionTypes.deleteJobStyle),
+      withLatestFrom(this.stylesFacade.selectedStyleId$),
+      switchMap(([_, selectedStyleId]) => {
+        return this.stylesService.deleteStyle(selectedStyleId).pipe(
+          map((isStyleDeleted: boolean) => {
+            if (isStyleDeleted) {
+              return StylesActions.deleteJobStyleSuccess({ styleId: selectedStyleId });
+            } else {
+              return StylesActions.deleteJobStyleError();
+            }
+          }),
+          catchError(() => of(StylesActions.deleteJobStyleError()))
         );
       })
     )

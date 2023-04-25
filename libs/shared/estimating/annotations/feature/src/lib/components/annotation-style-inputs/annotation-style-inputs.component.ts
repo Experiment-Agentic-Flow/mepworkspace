@@ -1,17 +1,17 @@
 import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
-import {
-  CANVAS_OBJECT_GROUP_TYPE,
-  CANVAS_OBJECT_TYPE,
-  linePatternMap
-} from '@hcworkspace/shared/canvas-framework/model';
-import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { CIRCLE_STYLES } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationPropertiesToUpdate } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationsConstants,
+  LinePattern,
+  LinePatternProvider,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 const { GROUP_TYPE, TYPE } = AnnotationsConstants;
 
@@ -258,17 +258,13 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     })
   );
 
-  linePatterns = [
-    { label: this.transLoco.translate('stylesFeature.style.solid'), name: LinePatternType.Solid },
-    { label: this.transLoco.translate('stylesFeature.style.dashed'), name: LinePatternType.Dashed },
-    { label: this.transLoco.translate('stylesFeature.style.dotted'), name: LinePatternType.Dotted },
-    { label: this.transLoco.translate('stylesFeature.style.dashDot'), name: LinePatternType.DashDot },
-  ];
+  linePatterns: LinePattern[];
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private transLoco: TranslocoService,
-    private symbolPointsFacade: SymbolPointsFacade
+    private symbolPointsFacade: SymbolPointsFacade,
+    private linePatternsOptions: LinePatternProvider
   ) {
     this.symbolPointsFacade.selectedSymbolPoints$
       .pipe(
@@ -286,6 +282,8 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
       .subscribe((symbolPoints) => {
         this.allPointStyles = symbolPoints;
       });
+
+    this.linePatterns = this.linePatternsOptions.getLinePatterns('stylesFeature');
   }
 
   ngOnInit(): void {
@@ -296,7 +294,9 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         Validators.max(200),
       ]),
       pointText: new FormControl({ value: '', disabled: false }),
-      linePattern: new FormControl({ value: this.linePatterns[0].name, disabled: false }, [Validators.required]),
+      linePattern: new FormControl({ value: this.linePatterns[0].linePatternType, disabled: false }, [
+        Validators.required,
+      ]),
       strokeWidth: new FormControl({ value: 0, disabled: false }, [
         Validators.required,
         Validators.min(1),
@@ -327,11 +327,6 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
           }
         }
 
-        let linePatternIndex = this.linePatterns.findIndex(
-          (linePattern) => selectedAnnotation.linePattern.name === linePattern.label
-        );
-        linePatternIndex = linePatternIndex === -1 ? 0 : linePatternIndex;
-
         if (selectedAnnotation) {
           const pointStyle = this.allPointStyles.find(
             (ps) =>
@@ -344,7 +339,9 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
             {
               radius: selectedAnnotation.radius ? selectedAnnotation.radius : null,
               pointText: selectedAnnotation.pointText || null,
-              linePattern: this.linePatterns[linePatternIndex].name,
+              linePattern: LinePatternProvider.getLinePatternTypeFromStrokeDashArray(
+                selectedAnnotation.baseStrokeDashArray
+              ),
               strokeWidth: selectedAnnotation.strokeWidth,
               transparency: this.opacityToTransparency(selectedAnnotation.opacity),
               fontFamily: selectedAnnotation.fontFamily || null,
@@ -376,8 +373,9 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
 
           if (newValues.linePattern > -1) {
             const linePatternType = newValues.linePattern;
-            newValues.linePattern = linePatternMap[linePatternType];
-            newValues.baseStrokeDashArray = linePatternMap[linePatternType].strokeDashArray;
+            const linePattern = LinePatternProvider.getLinePatternFromLinePatternType(linePatternType);
+            newValues.linePattern = linePattern;
+            newValues.baseStrokeDashArray = linePattern.strokeDashArray;
           } else {
             delete newValues.linePattern;
           }

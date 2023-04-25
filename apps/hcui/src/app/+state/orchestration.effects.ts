@@ -481,7 +481,7 @@ export class OrchestrationEffects {
 
   unlinkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.unlinkAnnotationSuccess),
+      ofType(TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess),
       withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
       filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       //call unlinkTakeoffsSuccess with empty list because the functionality is still in development
@@ -498,6 +498,31 @@ export class OrchestrationEffects {
       filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(() => {
         return TakeoffOrchestratorActions.unlinkAnnotationCompleted();
+      })
+    )
+  );
+
+  deleteTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
+      withLatestFrom(this.licenseFacade.featureDeleteTakeoffSaga$),
+      filter(([_, isDeleteTakeoffEnabled]) => isDeleteTakeoffEnabled),
+      map(([action, _]) => {
+        if (action.deleteInformation.annotationGroupId != null) {
+          return AnnotationsActions.deleteTakeoffSuccess(action.deleteInformation.annotationGroupId);
+        }
+        return TakeoffOrchestratorActions.deleteTakeoffCompleted();
+      })
+    )
+  );
+
+  deleteTakeoffCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.deleteTakeoffSuccess),
+      withLatestFrom(this.licenseFacade.featureDeleteTakeoffSaga$),
+      filter(([_, isDeleteTakeoffEnabled]) => isDeleteTakeoffEnabled),
+      map(() => {
+        return TakeoffOrchestratorActions.deleteTakeoffCompleted();
       })
     )
   );

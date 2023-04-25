@@ -10,23 +10,20 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Observable } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
 const { GROUP_TYPE } = AnnotationsConstants;
+
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationsService {
   constructor(
     @Inject(AnnotationsConfig) private annotationsConfig: AnnotationsConfig,
-    private logsFacade: LogsFacade,
     private httpClient: HttpClient
   ) {}
 
   saveAnnotationGroup(annotationGroup: AnnotationGroup) {
-    const formData = new FormData();
-    formData.append('values', JSON.stringify(annotationGroup));
     return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations', annotationGroup);
   }
 
@@ -34,8 +31,6 @@ export class AnnotationsService {
     annotationGroup: AnnotationGroup,
     viewport: TransformMatrix
   ): Observable<AnnotationGroup[]> {
-    const formData = new FormData();
-    formData.append('values', JSON.stringify(annotationGroup));
     return this.httpClient.post<AnnotationGroup[]>(
       this.annotationsConfig.annotationsURI + '/annotations/linkedviews/update',
       { annotationGroup, viewport }
@@ -43,8 +38,6 @@ export class AnnotationsService {
   }
 
   saveNonTakeoffAnnotationGroup(annotationGroup: AnnotationGroup) {
-    const formData = new FormData();
-    formData.append('values', JSON.stringify(annotationGroup));
     return this.httpClient.post(
       this.annotationsConfig.annotationsURI + '/annotations/nontakeoffannotations',
       annotationGroup
@@ -88,25 +81,24 @@ export class AnnotationsService {
     takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[],
     isVisible: boolean
   ): Observable<TakeOffIdsByDrawingIdAndMultiPageId[]> {
-    const dataModel = {
-      takeOffIdsByDrawingIds: takeOffIdsByDrawingIds,
-      isVisible: isVisible,
+    const body = {
+      takeOffIdsByDrawingIds,
+      isVisible,
     };
-
     return this.httpClient.post<TakeOffIdsByDrawingId[]>(
       `${this.annotationsConfig.annotationsURI}/annotations/visibility-by-takeoffids`,
-      dataModel
+      body
     );
   }
 
   setAnnotationsVisibilityByGroupIds(groupIds: string[], isVisible: boolean): Observable<string[]> {
-    const dataModel = {
+    const body = {
       groupIds,
       isVisible,
     };
     return this.httpClient.post<string[]>(
       `${this.annotationsConfig.annotationsURI}/annotations/visibility-by-groupids`,
-      dataModel
+      body
     );
   }
 
@@ -120,7 +112,6 @@ export class AnnotationsService {
 
   unlinkTakeoffs(unlinkTakeoffs: UnlinkTakeoffId[]) {
     const body = { unlinkTakeoffs };
-
     return this.httpClient.post(`${this.annotationsConfig.annotationsURI}/annotations/unlink-takeoffs`, body);
   }
 

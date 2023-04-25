@@ -11,14 +11,19 @@
         [idPrefix]="'standards'"
         [displayExpr]="'name'"
         [keyExpr]="'standardId'"
+        [itemsExpr]="'pressureClasses'"
         [width]="284"
+        [selectNodesRecursive]="false"
+        [animationEnabled]="false"
         (itemClickEvent)="onItemClick($event)"
+        (itemCollapsedEvent)="onItemCollapsed($event)"
+        (itemExpandedEvent)="onItemExpanded($event)"
         >
       </mep-tree>
     </as-split-area>
 
     <as-split-area size="*">
-      <hvac-standards-standard-details #standardDetails id="standardDetails" *ngIf="selectedStandardItem; else noSelectedStandard"></hvac-standards-standard-details>
+      <hvac-standards-standard-properties #standardProperties id="standardProperties" *ngIf="selectedStandardItem; else noSelectedStandard"></hvac-standards-standard-properties>
 
       <ng-template #noSelectedStandard>
         <div id="noItemsCardContainer">

@@ -26,15 +26,15 @@ import { GenerateLineItemOrchestratorEffects } from './generate-lineitem-orchest
 describe('GenerateLineItemOrchestratorEffects', () => {
   let actions$: ReplaySubject<Action>;
 
-  const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
-    setWbsPropertiesForLineItem: () => {},
-  });
-
-  const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
-    featureDevRefactorTakeoff$: of(true),
-  };
-
   beforeEach(() => {
+    const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
+      setWbsPropertiesForLineItem: () => {},
+    });
+    
+    const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
+      featureDevRefactorTakeoff$: of(true),
+    };
+
     actions$ = new ReplaySubject(1);
 
     let estimatesFacadeStub = {
@@ -114,13 +114,139 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
   describe('generateEstimateLineItem$', () => {
     it('should dispatch the lineItemGenerated action', () => {
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      const wbsFacade = TestBed.inject(WbsFacade);
+
+      sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: "123456",
+        catalogNumber: 'catalog-number-1',
+        description: 'description',
+        itemId: 'item-id',
+        itemType: 'item-type',
+        manufacturer: 'manufacturer',
+        pricing: {
+          price: 3.89,
+          priceQuantity: 2.5,
+          priceTotal: 7.54,
+        },
+        labor: {
+          labor: 3,
+          laborUnit: 5.4,
+          laborTotal: 22.5,
+        },
+        measureType: 'count',
+      });
+
+      annotationsFacade.currentAnnotation$ = of(<any>{
+        id: "ann_12345",
+        annotations: [
+          {id:"5678"}
+        ]
+      });
+
+      drawingsFacade.selectedDrawing$ = of(<any>{
+        id: "draw_123456",
+        name: "test drawing"
+      });
+
+      estimatesFacade.selectedEstimateId$ = of("est_1234");
+
       const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
       const emits = [];
       effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
 
-      actions$.next(TakeoffOrchestratorAction.generateLineItem);
+      const line: Partial<EstimateLineItem> = {
+        material: "copper",
+        sizeString: "1/4",
+        sizes: ["1/4","1/2"]
+      };
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
 
-      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.lineItemGenerated({} as any)));
+      expect(emits[0]).toEqual(TakeoffOrchestratorAction.lineItemGenerated(<any>{
+        estimateLineItem: jasmine.objectContaining(<any>{
+          id: "123456",
+          material: "copper",
+          sizeString: "1/4",
+          sizes: ["1/4","1/2"],
+          catalogNumber: 'catalog-number-1',
+          itemDescription: 'description',
+          annotationGroupId: "ann_12345",
+          drawingId: "draw_123456",
+          drawingName: "test drawing",
+          estimateId: "est_1234"
+        })
+      }));
+      
+    });
+
+    it('should set the annotationGroupId to undefined if no annotations in the group', () => {
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      const wbsFacade = TestBed.inject(WbsFacade);
+
+      sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: "123456",
+        catalogNumber: 'catalog-number-1',
+        description: 'description',
+        itemId: 'item-id',
+        itemType: 'item-type',
+        manufacturer: 'manufacturer',
+        pricing: {
+          price: 3.89,
+          priceQuantity: 2.5,
+          priceTotal: 7.54,
+        },
+        labor: {
+          labor: 3,
+          laborUnit: 5.4,
+          laborTotal: 22.5,
+        },
+        measureType: 'count',
+      });
+
+      annotationsFacade.currentAnnotation$ = of(<any>{
+        id: "ann_12345",
+        annotations: []
+      });
+
+      drawingsFacade.selectedDrawing$ = of(<any>{
+        id: "draw_123456",
+        name: "test drawing"
+      });
+
+      estimatesFacade.selectedEstimateId$ = of("est_1234");
+
+      const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+      const emits = [];
+      effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
+
+      const line: Partial<EstimateLineItem> = {
+        material: "copper",
+        sizeString: "1/4",
+        sizes: ["1/4","1/2"]
+      };
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+
+      expect(emits[0]).toEqual(TakeoffOrchestratorAction.lineItemGenerated(<any>{
+        estimateLineItem: jasmine.objectContaining(<any>{
+          id: "123456",
+          material: "copper",
+          sizeString: "1/4",
+          sizes: ["1/4","1/2"],
+          catalogNumber: 'catalog-number-1',
+          itemDescription: 'description',
+          annotationGroupId: undefined,
+          drawingId: "draw_123456",
+          drawingName: "test drawing",
+          estimateId: "est_1234"
+        })
+      }));
+      
     });
   });
 
@@ -194,15 +320,59 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     });
   });
 
-  describe('takeoffFinished$', () => {
-    it('should dispatch the takeoffFinished action', () => {
-      const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
-      const emits = [];
-      effect.takeoffFinished$.subscribe((action) => emits.push(action));
+  describe('takeoffSuccess$', () => {
+    [TakeoffOrchestratorAction.takeoffCreated, EstimateTakeoffAction.createLineItemSuccess].forEach((successAction) => {
+      it('should dispatch the takeoffCommitSuccess when takeoff has been created successfully', () => {
+        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+        const emits = [];
+        effect.takeoffSuccess$.subscribe((action) => emits.push(action));
 
-      actions$.next(TakeoffOrchestratorAction.takeoffCreated);
+        actions$.next(successAction);
 
-      expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffFinished()));
+        expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffCommitSuccess()));
+      });
+    });
+
+    [TakeoffOrchestratorAction.takeoffCreated, EstimateTakeoffAction.createLineItemSuccess].forEach((successAction) => {
+      it('should NOT dispatch the takeoffCommitSuccess action when the refactor flag is disabled', () => {
+        const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+        stateService.featureDevRefactorTakeoff$ = of(false);
+        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+        const emits = [];
+        effect.takeoffSuccess$.subscribe((action) => emits.push(action));
+
+        actions$.next(successAction);
+
+        expect(emits.length).toEqual(0);
+      });
+    });
+  });
+
+  describe('takeoffError$', () => {
+    [TakeoffOrchestratorAction.takeoffError, EstimateTakeoffAction.estimateTakeoffError].forEach((errorAction) => {
+      it('should dispatch the takeoffCommitFailure action when an error occurs creating takeoff', () => {
+        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+        const emits = [];
+        effect.takeoffError$.subscribe((action) => emits.push(action));
+
+        actions$.next(errorAction);
+
+        expect(emits[0]).toEqual(jasmine.objectContaining(SharedTakeoffAction.takeoffCommitFailure()));
+      });
+    });
+
+    [TakeoffOrchestratorAction.takeoffError, EstimateTakeoffAction.estimateTakeoffError].forEach((errorAction) => {
+      it('should NOT dispatch the takeoffCommitFailure action when the refactor flag is disabled', () => {
+        const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
+        stateService.featureDevRefactorTakeoff$ = of(false);
+        const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+        const emits = [];
+        effect.takeoffError$.subscribe((action) => emits.push(action));
+
+        actions$.next(errorAction);
+
+        expect(emits.length).toEqual(0);
+      });
     });
   });
 });

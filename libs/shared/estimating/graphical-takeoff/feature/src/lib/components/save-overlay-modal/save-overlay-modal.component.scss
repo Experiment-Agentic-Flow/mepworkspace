@@ -1,0 +1,59 @@
+@import 'trimbleThemes/theme.scss';
+
+.modalContainer .modal-dialog {
+  max-width: 392px;
+  & .modal-content {
+    border-radius: 0;
+  }
+}
+
+#modalContainer {
+  width: 346px;
+}
+
+.modalLabel {
+  color: $col_gray_6;
+  font-size: 10px;
+  margin-bottom: 3px;
+  height: 16px;
+}
+
+#modalBody {
+  margin-top: -15px;
+  width: 346px;
+  display: flex;
+  margin-bottom: 24px;
+  & .form-group {
+    margin: 0;
+    width: 100%;
+  }
+}
+
+#modalFooter {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modalButton {
+  margin-left: 8px;
+  height: 32px;
+  padding-top: 5px;
+}
+
+button.btn.btn-primary.modalButton:disabled {
+  background-color: $col_blue_light;
+  opacity: 0.5;
+}
+
+// Not using :host here because it will "box" the style into this child modal component
+::ng-deep .saveOverlayDxPopup .dx-popup-normal {
+  padding: 0;
+  & .dx-popup-content {
+    padding: 24px;
+    height: 131px !important;
+  }
+}
+
+.text-danger {
+  height: 0px;
+}

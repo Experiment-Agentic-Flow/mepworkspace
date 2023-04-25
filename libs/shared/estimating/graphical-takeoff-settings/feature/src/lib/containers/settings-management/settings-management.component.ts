@@ -25,7 +25,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   polarSettingsData: PolarSettings;
   performanceSettingsData: PerformanceSettings;
   enableSymbolPointsFeature$: Observable<boolean>;
-  enableKeyboardShortcutsFeature$: Observable<boolean>;
   keyboardShortcuts: KeyboardShortcuts;
   settingsToolbarSections: SettingsSection[] = [];
   selectedSettingLink: string;
@@ -36,7 +35,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   constructor(private stateService: StateService, private location: Location) {
     this.userSettings$ = this.stateService.userSettings$;
     this.enableSymbolPointsFeature$ = this.stateService.enableSymbolPointsFeature$;
-    this.enableKeyboardShortcutsFeature$ = this.stateService.enableKeyboardShortcutsFeature$;
   }
 
   ngOnInit() {
@@ -78,15 +76,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.enableKeyboardShortcutsFeature$.pipe(takeWhile(() => this.alive)).subscribe((keyboardShortcutsFeature) => {
-      if (keyboardShortcutsFeature) {
-        userSettingsSection.links.push({
-          template: 'keyboardShortcuts',
-          name: 'keyboardShortcutsSettings.keyboardShortcuts',
-        });
-      }
-    });
-
+    userSettingsSection.links.push({ template: 'keyboardShortcuts', name: 'keyboardShortcutsSettings.keyboardShortcuts'});
     userSettingsSection.links.push({ template: 'performance', name: 'performanceSettings.performance' });
 
     this.settingsToolbarSections.push(userSettingsSection);

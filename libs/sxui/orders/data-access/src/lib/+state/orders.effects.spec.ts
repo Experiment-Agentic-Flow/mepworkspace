@@ -10,17 +10,19 @@ import {
   OrderEmailRequestModel,
   CreateOrderResponse,
   OrderStatusEnum,
-  OrderSummary,
+  OrderSummaryResponse,
   Paginated,
   OrderResponse,
   CivicAddress,
   OrderLineResponse,
+  BatchResponse,
 } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { OrdersFacade } from './orders.facade';
 import { OrderService } from '../services/order.service';
 import { StateService } from '../application-services/state.service';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { HttpEventType, HttpResponse } from '@angular/common/http';
 
 describe('OrdersEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -66,7 +68,7 @@ describe('OrdersEffects', () => {
     totalCost: 1,
     totalQuantity: 1,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
     id: 'id-2',
@@ -81,7 +83,7 @@ describe('OrdersEffects', () => {
     totalCost: 2,
     totalQuantity: 2,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
     items: [mockOrderSummary1, mockOrderSummary2],
@@ -90,7 +92,7 @@ describe('OrdersEffects', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 2
-  } as Paginated<OrderSummary>
+  } as Paginated<OrderSummaryResponse>
 
   const mockOrderLine = {
       bomLineId: 'bom-line-id-1',
@@ -129,6 +131,13 @@ describe('OrdersEffects', () => {
     ]
   } as CreateOrderResponse
 
+  const batchResponseMock = {
+    requestCount: 1,
+    missingCount: 0,
+    itemCount: 1,
+    items: []
+  } as BatchResponse;
+
   beforeEach(() => {
     const orderServiceStub = MockService(OrderService, {
       createOrders: () => EMPTY,
@@ -137,7 +146,7 @@ describe('OrdersEffects', () => {
       getOrderLinesByOrderId: () => EMPTY,
       calculateOrderLineTotalPrice: () => EMPTY,
       deleteOrder: () => EMPTY,
-      saveOrder: () => EMPTY,
+      updateOrder: () => EMPTY,
       sendOrder: () => EMPTY
     });
 
@@ -190,8 +199,8 @@ describe('OrdersEffects', () => {
             catalogNumber: 'catlog-number-1',
             componentId: 'component-id-1',
             currency: 'USD',
-            description: 'description-1',
-            manufacturer: 'manufacturer-1',
+            componentName: 'component-name-1',
+            manufacturerName: 'manufacturer-name-1',
             quantity: 10,
             size: 'size-1',
             supplierId: 'supplier-id-1',
@@ -229,8 +238,8 @@ describe('OrdersEffects', () => {
             catalogNumber: 'catlog-number-1',
             componentId: 'component-id-1',
             currency: 'USD',
-            description: 'description-1',
-            manufacturer: 'manufacturer-1',
+            componentName: 'component-name-1',
+            manufacturerName: 'manufacturer-name-1',
             quantity: 10,
             size: 'size-1',
             supplierId: 'supplier-id-1',
@@ -385,7 +394,80 @@ describe('OrdersEffects', () => {
     });
   });
 
-  describe('saveOrder$', () => {
+  describe('deleteOrderLine$', () => {
+    it('should return an action when delete order line got success', () => {
+      const orderService = TestBed.inject(OrderService);
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      };
+
+      orderService.deleteOrderLine = jasmine.createSpy('deleteOrderLine').and.returnValue(of(response));
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.deleteOrderLine$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.deleteOrderLine({
+          orderLineId: '1',
+        })
+      );
+
+      expect(orderService.deleteOrderLine).toHaveBeenCalledTimes(1);
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderLineSuccess({ orderLineId: '1' }));
+    });
+
+    it('should return an action when delete order line got failed', () => {
+      const orderService = TestBed.inject(OrderService);
+      const response = {
+        status: 401,
+        statusText: 'Unauthorized',
+        ok: false,
+        type: HttpEventType.Response,
+        body: 'error'
+      };
+
+      orderService.deleteOrderLine = jasmine.createSpy('deleteOrderLine').and.returnValue(of(response));
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.deleteOrderLine$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.deleteOrderLine({
+          orderLineId: '1',
+        })
+      );
+
+      expect(orderService.deleteOrderLine).toHaveBeenCalledTimes(1);
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderLineFailure({errorMessage: "error" }));
+    });
+
+    it('should return an action when delete order line throws error', () => {
+      const orderService = TestBed.inject(OrderService);
+      const errorMessage = 'Your customerId was not found';
+
+      orderService.deleteOrderLine = jasmine.createSpy('deleteOrderLine').and.returnValue(throwError(errorMessage));
+
+      const effects = TestBed.inject(OrdersEffects);
+      const emits = [];
+      effects.deleteOrderLine$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        OrdersActions.deleteOrderLine({
+          orderLineId: '1',
+        })
+      );
+
+      expect(orderService.deleteOrderLine).toHaveBeenCalledTimes(1);
+      expect(emits[0]).toEqual(OrdersActions.deleteOrderLineFailure({ errorMessage: errorMessage }));
+    });
+  });
+
+  describe('updateOrder$', () => {
     it('should return an action when save order succeeds', () => {
       const order = {
         id: '1',
@@ -406,14 +488,25 @@ describe('OrdersEffects', () => {
         totalPages: 1,
         pageNumber: 1
       } as Paginated<OrderLineResponse>;
+
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'saveOrder').withArgs(order, orderLines).and.returnValue(of(true));
+      spyOn(orderService, 'updateOrder').withArgs(order).and.returnValue(of(response));
+      spyOn(orderService, 'updateOrderLine').withArgs(order.id, orderLines).and.returnValue(of(batchResponseMock));
+
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
-      effects.saveOrder$.subscribe((result) => emits.push(result));
+      effects.updateOrder$.subscribe((result) => emits.push(result));
 
       actions$.next(OrdersActions.saveOrder());
 
@@ -436,14 +529,25 @@ describe('OrdersEffects', () => {
         totalPages: 1,
         pageNumber: 1
       } as Paginated<OrderLineResponse>;
+
+      const response = {
+        status: 400,
+        statusText: 'Bad Request',
+        ok: false,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'saveOrder').withArgs(order, orderLines).and.returnValue(of(false));
+      spyOn(orderService, 'updateOrder').withArgs(order).and.returnValue(of(response));
+      spyOn(orderService, 'updateOrderLine').withArgs(order.id, orderLines).and.returnValue(of(batchResponseMock));
+
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
-      effects.saveOrder$.subscribe((result) => emits.push(result));
+      effects.updateOrder$.subscribe((result) => emits.push(result));
 
       actions$.next(OrdersActions.saveOrder());
 
@@ -468,13 +572,16 @@ describe('OrdersEffects', () => {
       } as Paginated<OrderLineResponse>;
 
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'saveOrder').withArgs(order, orderLines).and.returnValue(throwError('error'));
+      spyOn(orderService, 'updateOrder').withArgs(order).and.returnValue(throwError('error'));
+      spyOn(orderService, 'updateOrderLine').withArgs(order.id, orderLines).and.returnValue(of(batchResponseMock));
+
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
-      effects.saveOrder$.subscribe((result) => emits.push(result));
+      effects.updateOrder$.subscribe((result) => emits.push(result));
 
       actions$.next(OrdersActions.saveOrder());
 
@@ -504,7 +611,7 @@ describe('OrdersEffects', () => {
       } as Paginated<OrderLineResponse>;
 
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(of(true));
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines.items, emailRequest).and.returnValue(of(true));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
@@ -548,7 +655,7 @@ describe('OrdersEffects', () => {
 
       actions$.next(OrdersActions.sendOrder({ emailRequest }));
 
-      expect(sendOrderSpy.calls.all()[0].args).toEqual([order, orderLines, emailRequest]);
+      expect(sendOrderSpy.calls.all()[0].args).toEqual([order, orderLines.items, emailRequest]);
     });
 
     it('should trigger the save digital order service call when the order is digital', () => {
@@ -581,7 +688,7 @@ describe('OrdersEffects', () => {
 
       actions$.next(OrdersActions.sendOrder({ emailRequest }));
 
-      expect(sendDigitalOrderSpy.calls.all()[0].args).toEqual([order, orderLines, emailRequest]);
+      expect(sendDigitalOrderSpy.calls.all()[0].args).toEqual([order, orderLines.items, emailRequest]);
     });
 
     it('should return an action when send order fails', () => {
@@ -604,7 +711,7 @@ describe('OrdersEffects', () => {
       } as Paginated<OrderLineResponse>;
 
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(of(false));
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines.items, emailRequest).and.returnValue(of(false));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
@@ -637,7 +744,7 @@ describe('OrdersEffects', () => {
       } as Paginated<OrderLineResponse>;
 
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'sendOrder').withArgs(order, orderLines, emailRequest).and.returnValue(throwError('error'));
+      spyOn(orderService, 'sendOrder').withArgs(order, orderLines.items, emailRequest).and.returnValue(throwError('error'));
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();

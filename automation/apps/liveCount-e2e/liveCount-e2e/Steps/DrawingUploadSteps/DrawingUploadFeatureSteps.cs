@@ -6,7 +6,7 @@ using liveCount_e2e.Helper;
 using TechTalk.SpecFlow;
 using System;
 using Xunit;
-using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 
 namespace liveCount_e2e.Steps.DrawingUploadSteps
 {
@@ -17,7 +17,7 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     private JobsHelper _jobsHelper;
     private DrawingsPage _drawingsPage;
     private DrawingsHelper _drawingsHelper;
-    private WaitHelper _waitHelper;
+    private Spinners _spinner;
 
     public DrawingUploadFeatureSteps
       (
@@ -25,22 +25,22 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       JobsHelper jobsHelper,
       DrawingsPage drawingsPage,
       DrawingsHelper drawingsHelper,
-      WaitHelper waitHelper
+      Spinners spinner
       )
     {
       _jobsPage = jobsPage;
       _jobsHelper = jobsHelper;
       _drawingsPage = drawingsPage;
       _drawingsHelper = drawingsHelper;
-      _waitHelper = waitHelper;
+      _spinner = spinner;
     }
 
     [Given(@"the estimator creates a new (.*) job")]
     public void GivenTheUserCreatesANewJob(string unitOfMeasure)
     {
-      _waitHelper.PowerNap("medium");
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.DeleteAllJobs();
-      _waitHelper.PowerNap("medium");
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob(unitOfMeasure);
       _jobsPage.IsFirstJobDisplayed();
       _jobsPage.ClickFirstJobDisplayed();
@@ -48,10 +48,10 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     }
 
     [When(@"the estimator uploads a (.*)")]
-    public void WhenTheEstimatorUploadsA(string drawing)
+    public void WhenTheEstimatorUploadsA(string drawingFileName, FileExtension extensionFile)
     {
-      _drawingsHelper.UploadAnyPdfDrawing(drawing);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded(drawing);
+      _drawingsHelper.UploadAnyDrawing(drawingFileName, extensionFile);
+      _drawingsHelper.WaitForAllDrawingsToBeUploaded(drawingFileName);
     }
 
     [Then(@"the named (.*) populates the drawings list")]

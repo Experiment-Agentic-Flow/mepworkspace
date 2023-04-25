@@ -491,10 +491,13 @@ describe(LabEqRateTableComponent.name, () => {
     component.userRateColumnRows[0].nameLogic.value = "hello";
     component.userRateColumnRows[0].nameLogic.errorCode = "nameAlreadyExists2";
     component.updateUserRateColumnRow({row: component.userRateColumnRows[0], fieldName: 'name'});
+    const viewStateUpdateColumnsSpy = spyOn(component.viewState, 'updateColumns');
     component.changeUserRateColumnName(component.userRateColumnRows[0], 'name');
     expect(component.userRateColumnRows[0].name).toBe("hello");
     expect(component.userRateColumnRows[0].isExpanded).toBe(false);
     expect(component.userRateColumnRows[0].nameLogic.errorCode).toBe('');
+    expect(viewStateUpdateColumnsSpy).toHaveBeenCalled()
+
 
     // let ur = new UserRateColumn();
     // ur.id = '123';
@@ -755,12 +758,17 @@ describe(LabEqRateTableComponent.name, () => {
     component.addBaseRateColumn();
     component.baseRateColumnRows[0].name = 'name';
     component.baseRateColumnRows[0].nameLogic.errorCode = 'nameAlreadyExists2';
+    const updateColumnsSpy = spyOn(component, 'updateColumns');
+    const viewStateUpdateColumnsSpy = spyOn(component.viewState, 'updateColumns');
     component.changeBaseRateColumnName(component.baseRateColumnRows[0],'name');
     expect(component.baseRateColumnRows[0].nameLogic.errorCode).toBe('');
+    expect(updateColumnsSpy).toHaveBeenCalled();
+    expect(viewStateUpdateColumnsSpy).toHaveBeenCalled();
 
   });
   it("should check for case sensitive in baserate", () => {
     component.addBaseRateColumn();
+    expect(component.baseRateColumnRows.length).toBe(component.labEqRateTable.baseRateColumns.length)
     component.baseRateColumnRows[0].name = 'name';
     let br = new BaseRateColumn();
     br.name = 'NAME'

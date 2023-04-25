@@ -1415,7 +1415,7 @@
     "myDistributors": "Meine Lieferanten",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "attachments": "Anhänge",
+    "attachments": "Dokumentenmanager",
     "projects": "Projekte"
   },
   "linkedView": {
@@ -1432,9 +1432,7 @@
   },
   "breadcrumb": {
     "estimates": "Offerten",
-    "takeoff": "Stückliste",
     "summary": "Zusammenfassung",
-    "projects": "Projekte",
     "pickSuppliers": "Lieferanten auswählen",
     "priceResults": "Preisfindungsergebnisse",
     "labor": "Arbeit",

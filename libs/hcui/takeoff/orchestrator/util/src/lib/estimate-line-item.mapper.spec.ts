@@ -7,6 +7,7 @@ import { MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/mo
 describe('Estimate Line Item Mapper', () => {
   it('should return an item if the selcted type is count based', () => {
     const lineItem = <ActiveTakeoff>{
+      id: "123456",
       catalog: 'catalog',
       catalogNumber: 'catalog-number-1',
       description: 'description',
@@ -20,7 +21,7 @@ describe('Estimate Line Item Mapper', () => {
       },
       labor: <TakeoffLabor>{
         labor: 3,
-        laborUnit: 5.4,
+        laborQuantity: 5.4,
         laborTotal: 22.5,
       },
       measureType: 'count',
@@ -28,6 +29,7 @@ describe('Estimate Line Item Mapper', () => {
 
     expect(estimateLineItemMapper.mapToEstimateLineItem(lineItem)).toEqual(
       jasmine.objectContaining({
+        id: "123456",
         catalog: 'catalog',
         catalogNumber: 'catalog-number-1',
         itemId: 'item-id',
@@ -59,7 +61,7 @@ describe('Estimate Line Item Mapper', () => {
       },
       labor: <TakeoffLabor>{
         labor: 3,
-        laborUnit: 5.4,
+        laborQuantity: 5.4,
         laborTotal: 22.5,
       },
       measureType: 'length',

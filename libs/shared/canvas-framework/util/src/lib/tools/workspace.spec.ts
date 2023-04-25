@@ -25,8 +25,6 @@ describe('WorkspaceTool', () => {
 
     spyOn(CallbackInvoker, 'invokeCalibrateWorkspaceCallback');
     spyOn(CallbackInvoker, 'invokeCreateWorkspaceCallback');
-
-    spyOn(Utilities, 'resetActiveTool');
   });
 
   describe('endWorkspaceRun()', () => {
@@ -45,7 +43,7 @@ describe('WorkspaceTool', () => {
     it('should reset tool state', () => {
       subject.testEndRun();
 
-      expect(Utilities.resetActiveTool).toHaveBeenCalled();
+      expect(utilities.resetActiveTool).toHaveBeenCalled();
     });
 
     describe('create workspace callback', () => {

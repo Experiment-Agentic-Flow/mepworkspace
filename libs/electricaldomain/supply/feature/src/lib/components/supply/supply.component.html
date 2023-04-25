@@ -22,26 +22,24 @@
                   </option>    
               </select>
         </div>
-        <div class="block" *ngIf="frequencyOptions !== undefined">
-            <label>Frequency</label>
-              <select id='frequency' name='Frequency' [(ngModel)]="supply.frequency">
-                  <option *ngFor="let item of frequencyOptions.availableOptions" [ngValue]="item.value" [selected]="item.value == supply.frequency">
-                    {{item.displayValue}}
-                  </option>    
-              </select>
-        </div>
+        <mep-supply-frequency 
+        [frequency]="supply.frequency" (changeFrequency)="supply.frequency=$event"
+        [frequencyOptions]="frequencyOptions"
+        (isValid)="isValidFrequency=$event">
+        </mep-supply-frequency>
+        <!-- Test value for frequency -->
+        <!-- <label>Frequency: {{this.supply.frequency}} Hz</label> -->
       </section>
-<section>
-      <h3>Voltage</h3>
-      <div>
-            <label>Supply (V)</label>
- <br>
-                  <label>3p voltage</label>
-                  <input type="text" [(ngModel)]="supply.nominalThreePhaseVoltage" name="3pVoltage"/>
-                  <label>1p voltage</label>
-                  <input type="text" [(ngModel)]="supply.nominalSinglePhaseVoltage" name="1pVoltage"/>
-       </div>
-</section>
+
+      <mep-supply-voltage
+      [nominalThreePhaseVoltage]="supply.nominalThreePhaseVoltage" (changeNominalThreePhaseVoltage)="supply.nominalThreePhaseVoltage=$event"
+      [nominalSinglePhaseVoltage]="supply.nominalSinglePhaseVoltage" (changeNominalSinglePhaseVoltage)="supply.nominalSinglePhaseVoltage=$event"
+      [optionsNominalThreePhaseVoltage]="nominalThreePhaseVoltageOptions"
+      [optionsNominalSinglePhaseVoltage]="nominalSinglePhaseVoltageOptions"
+      (isValidVoltage)="isValidVoltage=$event">
+      </mep-supply-voltage>
+      <!-- Test values for 3pVoltage and 1pVoltage -->
+      <!-- <label>3p voltage: {{this.supply.nominalThreePhaseVoltage}}</label>&nbsp;&nbsp;&nbsp;&nbsp;<label>1p voltage: {{this.supply.nominalSinglePhaseVoltage}}</label> -->
 
 <section>
 <h3>Fault Conditions</h3>
@@ -59,7 +57,7 @@
 </div>
 </section>
 
-<button type="button" (click)="saveSupply(projectId,supplyId, supply)">Save</button>
+<button type="button" (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!isFormValid()">Save</button>
 
 </form>
 </ng-container>

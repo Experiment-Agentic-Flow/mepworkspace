@@ -1,0 +1,89 @@
+@import 'trimbleThemes/theme.scss';
+
+:host ::ng-deep .drawingCompareSidePanelContainer #drawingCompareSlider {
+  #sidePanel {
+    z-index: 10012;
+
+    .header {
+      background-color: $col_gray_light;
+      height: 48px;
+    }
+
+    #closePanel {
+      background-color: $col_gray_light;
+      padding: 8px;
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .title {
+      font-size: 18px;
+      color: $col_gray_8;
+      padding: 8px;
+      margin: 4px 0 0 0;
+    }
+
+    .panel-content {
+      height: calc(100% - 48px);
+    }
+
+    .panel-footer {
+      display: flex;
+      height: 48px;
+      min-height: 48px;
+      padding-right: 5px;
+      background-color: $col_white;
+      border-left: 1px solid $col_gray_2;
+    }
+  }
+
+  #noSavedOverlays {
+    margin-top: 45px;
+  }
+
+  .no-saved-overlays-btn {
+    margin: 24px 0 24px 0;
+  }
+}
+
+.center-contents{
+  text-align: center;
+}
+
+#exportOverlayButtonNoOverlays{
+  margin-top: 30px;
+}
+
+#deleteOverlayButton {
+  font-size: 16px;
+  float: left;
+  margin-right: 7px;
+  &:hover {
+    background-color: $col_gray_2;
+  }
+}
+
+.action-icon {
+  @include trimble-toolbar-icon-wrapper;
+  position: inherit;
+}
+
+.overlay-buttons {
+  height: 32px;
+  line-height: 0;
+}
+
+#exportOverlayButton {
+  width: 133px;
+  float: left;
+}
+
+#compareDrawingsButton {
+  width: 162px;
+  float: right;
+  margin-left: 7px;
+}
+
+.text-buttons {
+  float: right;
+}

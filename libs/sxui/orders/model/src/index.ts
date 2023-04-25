@@ -1,6 +1,6 @@
 export * from './lib/models/create-orders-request';
 export * from './lib/models/create-order-line-view.model';
-export * from './lib/models/save-order-request.model';
+export * from './lib/models/update-order-request.model';
 export * from './lib/models/order-email-request.model';
 export * from './lib/models/order-line-view.model';
 export * from './lib/models/enum/order-status-enum';
@@ -21,7 +21,7 @@ export * from './lib/models/sync-order/sync-order.model'
 export * from './lib/models/sync-order/work-break-down.model';
 export * from './lib/models/enum/resolution-enum';
 export * from './lib/models/common/paginated.model';
-export * from './lib/models/order-summary.model';
+export * from './lib/models/order-summary-response.model';
 export * from './lib/models/common/erp-sync.model';
 export * from './lib/models/create-order-response.model';
 export * from './lib/models/project-info.model';
@@ -30,3 +30,6 @@ export * from './lib/models/enum/resolution-enum';
 export * from './lib/models/order-line-response.model';
 export * from './lib/models/order-response.model';
 export * from './lib/models/enum/progress-status-enum';
+export * from './lib/models/update-order-line-view.model';
+export * from './lib/models/update-order-lines-request.model';
+export * from './lib/models/common/batch-response.model';

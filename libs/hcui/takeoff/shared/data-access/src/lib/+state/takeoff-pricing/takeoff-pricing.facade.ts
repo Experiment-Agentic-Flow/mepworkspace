@@ -5,9 +5,10 @@ import { Store } from "@ngrx/store";
 import { Observable } from "rxjs";
 import * as TakeoffPricingQuery from './takeoff-pricing.selectors';
 
-// TakeoffPricingFacade is intended to be used by the shared takeoff pricing feature component. It is not intended to be used by
-// other takeoff feature components or libraries. 
-// For common / shared concerns we have the "SharedTakeoffFacade"
+/**
+ * Ngrx facade for the TakeoffPricingComponent 
+ * @remarks For use by the component only
+ */
 @Injectable({ providedIn: 'any' })
 export class TakeoffPricingFacade {
   readonly takeoffPricing$: Observable<TakeoffPricing>;

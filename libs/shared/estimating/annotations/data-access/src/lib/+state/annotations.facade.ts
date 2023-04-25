@@ -235,12 +235,12 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.updateAnnotationScale(drawingId, scaleMultiplierRatio));
   }
 
-  setSelectedAnnotationGroup(annotationGroupId: string) {
-    this.store.dispatch(AnnotationActions.setSelectedAnnotation(annotationGroupId));
+  setSelectedAnnotations(annotationGroupId: string, annotationIds: string[]) {
+    this.store.dispatch(AnnotationActions.setSelectedAnnotations(annotationGroupId, annotationIds));
   }
 
-  clearSelectedAnnotationGroup() {
-    this.store.dispatch(AnnotationActions.clearSelectedAnnotation());
+  clearSelectedAnnotations() {
+    this.store.dispatch(AnnotationActions.clearSelectedAnnotations());
   }
 
   selectedAnnotationCompanyStyleChanged(styleId: string) {
@@ -249,14 +249,6 @@ export class AnnotationsFacade {
 
   selectedAnnotationJobStyleChanged(styleId: string) {
     this.store.dispatch(AnnotationActions.annotationJobStyleChanged(styleId));
-  }
-
-  setSelectedAnnotationIds(annotationIds: string[]) {
-    this.store.dispatch(AnnotationActions.setSelectedAnnotationIds(annotationIds));
-  }
-
-  clearSelectedAnnotationIds() {
-    this.store.dispatch(AnnotationActions.clearSelectedAnnotationIds());
   }
 
   includeInCount(counted: boolean) {

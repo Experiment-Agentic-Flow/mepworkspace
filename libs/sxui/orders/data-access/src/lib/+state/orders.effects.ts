@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { OrderLineResponse, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderLineResponse, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
@@ -94,6 +94,26 @@ export class OrdersEffects {
     )
   );
 
+  deleteOrderLine$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OrdersActions.deleteOrderLine),
+      switchMap((action) => {
+        return this.orderService.deleteOrderLine(action.orderLineId).pipe(
+          map((response) => {
+            if(response.status !== 204) {
+              return OrdersActions.deleteOrderLineFailure({ errorMessage: response.body });
+            }
+
+            return OrdersActions.deleteOrderLineSuccess({ orderLineId: action.orderLineId });
+          })
+        )
+      }),
+      catchError((error) => {
+        return of(OrdersActions.deleteOrderLineFailure({ errorMessage: error }));
+      })
+    )
+  );
+
   loadOrder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.loadOrder),
@@ -118,7 +138,7 @@ export class OrdersEffects {
       ofType(OrdersActions.loadOrderSummaries),
       switchMap((action) =>
         this.orderService.getOrderSummaries(action.pageNumber, action.pageSize).pipe(
-          map((orderSummaries: Paginated<OrderSummary>) => OrdersActions.loadOrderSummariesSuccess({ orderSummaries })),
+          map((orderSummaries: Paginated<OrderSummaryResponse>) => OrdersActions.loadOrderSummariesSuccess({ orderSummaries })),
           catchError(() => {
             return of(OrdersActions.loadOrderSummariesFailure());
           })
@@ -127,14 +147,17 @@ export class OrdersEffects {
     )
   );
 
-  saveOrder$ = createEffect(() =>
+  updateOrder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.saveOrder),
       withLatestFrom(this.ordersFacade.order$, this.ordersFacade.orderLines$),
       switchMap(([_, order, orderLines]) => {
-        return this.orderService.saveOrder(order, orderLines).pipe(
-          map((isSaved) => {
-            if (isSaved) {
+        return forkJoin([
+          this.orderService.updateOrder(order),
+          this.orderService.updateOrderLine(order.id, orderLines)
+        ]).pipe(
+          map(([updateOrderResponse, updateOrderLineResponse]) => {
+            if(updateOrderResponse.status === 204 && updateOrderLineResponse.missingCount === 0) {
               return OrdersActions.saveOrderSuccess();
             } else {
               return OrdersActions.saveOrderFailure();
@@ -153,7 +176,7 @@ export class OrdersEffects {
       ofType(OrdersActions.sendOrder),
       withLatestFrom(this.ordersFacade.order$, this.ordersFacade.orderLines$),
       switchMap(([action, order, orderLines]) => {
-        const response = this.orderService.sendOrder(order, orderLines, action.emailRequest);
+        const response = this.orderService.sendOrder(order, orderLines.items, action.emailRequest);
         return response.pipe(
           map((isSaved) => {
             if (isSaved) {
@@ -175,7 +198,7 @@ export class OrdersEffects {
       ofType(OrdersActions.loadOrderSummariesByProjectId),
       switchMap((action) => {
         return this.orderService.getOrderSummaries(action.pageNumber, action.pageSize, action.projectId).pipe(
-          map((orderSummaries: Paginated<OrderSummary>) =>
+          map((orderSummaries: Paginated<OrderSummaryResponse>) =>
             OrdersActions.loadOrderSummariesByProjectIdSuccess({ orderSummaries })
           ),
           catchError(() => {
