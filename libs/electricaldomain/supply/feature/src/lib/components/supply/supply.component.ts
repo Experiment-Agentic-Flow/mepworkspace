@@ -29,8 +29,11 @@ export class SupplyComponent implements OnInit {
 
     // Proprieties used for Validation
     this.isValid = true;
-    this.isValidVoltage = true;
-    }
+    this.isValidPhase = true;
+    this.isValidFrequency = true;
+    this.isValid3pVoltage = true;
+    this.isValid1pVoltage = true;
+  }
 
   supplies: SupplyEntity[];
   selectedSupply: SupplyEntity | undefined;
@@ -51,7 +54,10 @@ export class SupplyComponent implements OnInit {
 
   // Proprieties used for Validation
   isValid: boolean;
-  isValidVoltage: boolean;
+  isValidPhase: boolean;
+  isValidFrequency: boolean;
+  isValid3pVoltage: boolean;
+  isValid1pVoltage: boolean;
 
   ngOnInit(): void {
     // this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
@@ -88,8 +94,17 @@ export class SupplyComponent implements OnInit {
     console.log(supply);
   }
 
-  IsFormValid(): boolean {
-    return this.isValidVoltage;
+  isFormValid(): boolean {
+    var isFormValid = this.isValidPhase && this.isValidFrequency && this.isValid1pVoltage;
+
+    if(SupplyComponent.isThreePhase(this.supply.phase!)){
+      isFormValid = isFormValid && this.isValid3pVoltage;
+    }
+    return isFormValid;
   }
 
+  static isThreePhase(phase: number): boolean {
+    // Phase correspondence: L1 -> 1, L2 -> 2, L3 -> 3, L123 -> 4. Thus, if phase is 4 then it is three phase.
+    return phase === 4
+  }
 }
