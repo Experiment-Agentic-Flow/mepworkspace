@@ -18,7 +18,7 @@ import { WbsTypeClients, WbsTypeDto } from 'libs/ecui/shared/work-breakdown-stru
 import { WbsHierarchy } from '../../../../data/WbsHierarchy';
 import { WbsType } from '../../../../data/WbsType';
 import { WbsServiceStub } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbs.service.spec';
-import { ChangeType } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 
 describe('EstimateWbsComponent', () => {
   let component: EstimateWbsComponent;
@@ -248,6 +248,15 @@ describe('EstimateWbsComponent', () => {
     component.wbsHierarchyToDelete = new WbsHierarchy(estimate, "1", "Test", "test", [new WbsType(estimate, "2", "3", "")]);
     const estimateDataAccess: EstimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
     component.wbsHierarchyWasDeleted(estimate, component.wbsHierarchyToDelete, estimateDataAccess);
+  });
+
+  it('should check notifyOpenWbsItems', () => {
+    const wbsHierarchy = new WbsHierarchy(undefined, 'wt-1', 'wt name 1');
+    const openWbsItemsEmitSpy = spyOn(component.openWbsItems, 'emit');
+    const trackableChangeUpdate = new TrackableChangeUpdate("", "", "", "id", "0", "1");
+    component.trackableChangeHappened(trackableChangeUpdate);
+    component.notifyOpenWbsItems(wbsHierarchy);
+    expect(openWbsItemsEmitSpy).toHaveBeenCalled();
   });
 
   describe('getUpdated$', () => {

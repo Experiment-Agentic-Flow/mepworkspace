@@ -20,6 +20,13 @@
     "SearchString": "2 x 3\" EB Duct Bank",
     "Source": "Trimble Assemblies"
   },
+  // Count Assembly
+  {
+    "AssemblyDescription": "2 x 3\" EB Duct Bank",
+    "Measure": "",
+    "SearchString": "2 x 3\" EB Duct Bank",
+    "Source": "Trimble Assemblies"
+  },
   // LnC Assembly
   {
     "AssemblyDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
@@ -27,4 +34,5 @@
     "SearchString": "3/4\" PVC in Trench 6 #12 THHN Copper",
     "Source": "Trimble Assemblies"
   }
+
 ]

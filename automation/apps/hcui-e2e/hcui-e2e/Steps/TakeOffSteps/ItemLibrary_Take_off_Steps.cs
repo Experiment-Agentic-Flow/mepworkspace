@@ -32,7 +32,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     Content lengthAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
 
-    Content LnCAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[3];
+    Content lncAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
 
     Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
 
@@ -78,7 +78,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorTakeOffALnCAssembly()
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _contentSearchHelper.SearchForAssembly(LnCAssembly.Source, LnCAssembly.SearchString);
+      _contentSearchHelper.SearchForAssembly(lncAssembly.Source, lncAssembly.SearchString);
       _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
     }
 

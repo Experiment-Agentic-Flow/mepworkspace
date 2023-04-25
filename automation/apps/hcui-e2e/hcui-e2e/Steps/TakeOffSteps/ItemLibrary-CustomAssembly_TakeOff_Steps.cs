@@ -37,6 +37,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     Content lengthAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
     Content lncAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[2];
     Content lncAssembly_2 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[3];
+    Content lncAssembly_3 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
     Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     ItemLibrary countItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     ItemLibrary lengthItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
@@ -78,6 +79,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _customAssemblyHelper.AddItemLibraryToCustomAssembly(lengthItem.Source);
       _contentSearchHelper.TakeoffCustomAssembly(lncAssembly, quantity, true);
+    }
+
+    [When(@"the estimator choose to add and commit a length based item into the Custom assembly")]
+    public void WhenTheEstimatorChooseToAddAndCommitALengthBasedItemIntoTheCustomAssembly()
+    {
+      _customAssemblyHelper.AddItemLibraryToCustomAssembly(countItem.Source);
+      _contentSearchHelper.TakeoffCustomAssembly(lncAssembly_3, quantity, true);
     }
 
     [When(@"the estimator choose to add and commit a count based item into the Custom LnC assembly")]
@@ -138,6 +146,18 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     [Then(@"the audit trail is displayed with the Custom LnC assembly")]
     public void ThenTheAuditTrailIsDisplayedWithTheCustomLnCAssembly()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly_3, 0);
+
+      _projectHelper.DeleteAllProjects();
+
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+    [Then(@"the LnC assembly that converts to Custom LnC assembly is displayed in the audit trail")]
+    public void ThenTheLnCAssemblyThatConvertsToCustomLnCAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 

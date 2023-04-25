@@ -62,7 +62,7 @@
 
               <label
                 *ngIf="orderForm.get('erpJobCode').errors?.maxlength && isSyncSubmitted"
-                class="t-input-error-message"
+                class="theme-input-error-message"
                 data-test-error="erp-job-code"
               >
                 {{ t('orderItems.erpJobCodeLenghtWarning') }}
@@ -70,7 +70,7 @@
 
               <label
                 *ngIf="orderForm.get('erpJobCode').errors?.required && isSyncSubmitted"
-                class="t-input-error-message"
+                class="theme-input-error-message"
                 data-test-error="erp-job-code"
               >
                 {{ t('orderItems.requiredWarning') }}
@@ -96,7 +96,7 @@
 
               <label
                 *ngIf="orderForm.get('glCode').errors?.required && isSyncSubmitted"
-                class="t-input-error-message"
+                class="theme-input-error-message"
                 data-test-error="gl-code"
               >
                 {{ t('orderItems.requiredWarning') }}
@@ -134,7 +134,7 @@
 
               <label
                 *ngIf="orderForm.get('vendorCode').errors?.required && isSyncSubmitted"
-                class="t-input-error-message"
+                class="theme-input-error-message"
                 data-test-error="vendor-code"
 
               >
@@ -248,7 +248,7 @@
 
                 <label
                   *ngIf="orderForm.get('requiredByDate').errors?.required && (isSendSubmitted || isSyncSubmitted)"
-                  class="t-input-error-message"
+                  class="theme-input-error-message"
                   data-test-error="required-date"
                 >
                   {{ t('requiredByDateWarning') }}
@@ -268,6 +268,7 @@
                     [isSendSubmitted]="isSendSubmitted"
                     [syncOrderEnabled]="syncOrderEnabled"
                     [isEmailToSupplierEvent]="isEmailToSupplierEvent"
+                    [saveOrderEvent]="saveOrderEvent"
                     (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
                   </mep-sxui-order-delivery-details>
                 </mat-expansion-panel>
@@ -281,6 +282,7 @@
                   name="sameAddress"
                   (onValueChanged)="onSameAddressCheckChange($event)"
                   [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
+                  [value]="isChecked"
                 ></dx-check-box>
 
                 <div class="theme-input-label">{{ t('sameAddress') }}</div>
@@ -299,6 +301,7 @@
                     [isSendSubmitted]="isSendSubmitted"
                     [sameAddressEvent]="sameAddressEvent"
                     [isEmailToSupplierEvent]="isEmailToSupplierEvent"
+                    [saveOrderEvent]="saveOrderEvent"
                     (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
                   </mep-sxui-order-delivery-details>
 

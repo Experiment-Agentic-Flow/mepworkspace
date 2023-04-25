@@ -13,7 +13,7 @@ import { TakeoffLaborComponent } from './takeoff-labor.component';
 describe('TakeoffLaborComponent', () => {
   const columnDefinitionsStub = {
     labor: {},
-    laborUnit: {
+    laborQuantity: {
       caption: '',
     },
     laborTotal: {},
@@ -21,7 +21,7 @@ describe('TakeoffLaborComponent', () => {
 
   const takeoffLaborSubject = new BehaviorSubject({
     labor: 38.79,
-    laborUnit: 9,
+    laborQuantity: 9,
     laborTotal: 78.45,
   });
 
@@ -59,7 +59,7 @@ describe('TakeoffLaborComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      takeoffLaborSubject.next({ labor: 38.79, laborUnit: 9, laborTotal: 78.45 });
+      takeoffLaborSubject.next({ labor: 38.79, laborQuantity: 9, laborTotal: 78.45 });
 
       component.ngOnInit();
 
@@ -83,7 +83,7 @@ describe('TakeoffLaborComponent', () => {
       expect(component.gridOptions.columns[1]).toEqual(
         jasmine.objectContaining({
           allowEditing: false,
-          caption: 'en.sharedTakeoffFeature.takeoffLabor.laborUnit',
+          caption: 'en.sharedTakeoffFeature.takeoffLabor.laborQuantity',
         })
       );
       expect(component.gridOptions.columns[2]).toEqual(
@@ -95,7 +95,7 @@ describe('TakeoffLaborComponent', () => {
 
       (component.gridOptions.dataSource as DataSource).load().then(() => {
         expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
-          { labor: 38.79, laborUnit: 9, laborTotal: 78.45 },
+          { labor: 38.79, laborQuantity: 9, laborTotal: 78.45 },
         ]);
         done();
       });
@@ -112,13 +112,13 @@ describe('TakeoffLaborComponent', () => {
 
       takeoffLaborSubject.next({
         labor: 10,
-        laborUnit: 5,
+        laborQuantity: 5,
         laborTotal: 20,
       });
 
       (component.gridOptions.dataSource as DataSource).load().then(() => {
         expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
-          { labor: 10, laborUnit: 5, laborTotal: 20 },
+          { labor: 10, laborQuantity: 5, laborTotal: 20 },
         ]);
         done();
       });

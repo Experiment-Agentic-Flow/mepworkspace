@@ -1,28 +1,24 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Catalog, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { EstimateLineItemCreationConfig } from '@hcworkspace/takeoff/estimate/model';
-import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
-import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { EMPTY, of } from 'rxjs';
-import { ContentViewTypeService } from '../services/content-view-type.service';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { MockService } from 'ng-mocks';
-import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { EstimateLineItem, EstimateLineItemCreationConfig } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 
 describe('GraphicalTakeoffStateService', () => {
   const mockDrawingConfig = <any>{
@@ -84,7 +80,10 @@ describe('GraphicalTakeoffStateService', () => {
       license$: of(),
       get featureDeleteTakeoffSaga$() {
         return EMPTY;
-      }
+      },
+      get featureDevRefactorCustomTakeoff$() {
+        return EMPTY;
+      },
     };
 
     const wbsFacadeStub = <any>{
@@ -93,7 +92,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const mepAuthenticateFacade = <any>{
       userId$: of(),
-      username$: of()
+      username$: of(),
     };
 
     const applicationSettingsStub = <any>{
@@ -107,9 +106,9 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const takeoffOrchestratorFacadeStub = <any>{
-      startDeleteTakeoff() { },
+      startDeleteTakeoff() {},
       createTakeoffHubConnection() {},
-      disconnectTakeoffHub() {}
+      disconnectTakeoffHub() {},
     };
 
     TestBed.configureTestingModule({
@@ -117,11 +116,8 @@ describe('GraphicalTakeoffStateService', () => {
       providers: [
         GraphicalTakeoffStateService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-        { provide: ContentProviderFactory, useValue: {} },
-        { provide: ContentViewTypeService, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: DrawingsFacade, useValue: {} },
-        { provide: SharedDrawingsStateService, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemService },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
@@ -130,7 +126,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsStub },
         { provide: AssembliesHelper, useFactory: () => MockService(AssembliesHelper, assembliesHelperMock) },
-        { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub }
+        { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub },
       ],
     });
   });
@@ -539,7 +535,6 @@ describe('GraphicalTakeoffStateService', () => {
     expect(result[0]).toEqual('test user');
   });
 
-
   it('should return featureHvacIndustry$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureHvacIndustry$ = of(true);
@@ -615,5 +610,18 @@ describe('GraphicalTakeoffStateService', () => {
     service.disconnectTakeoffHub(estimateId, userId);
 
     expect(takeoffOrchestratorFacade.disconnectTakeoffHub).toHaveBeenCalledWith(estimateId, userId);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevRefactorCustomTakeoff$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDevRefactorCustomTakeoff$').and.returnValue(of(testcase));
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.featureDevRefactorCustomTakeoff$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
   });
 });

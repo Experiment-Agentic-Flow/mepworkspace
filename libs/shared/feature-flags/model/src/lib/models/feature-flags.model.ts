@@ -25,7 +25,6 @@ export interface IFeatureToggle {
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
-  TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_CX_Procurement: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
@@ -65,6 +64,7 @@ export interface IFeatureToggle {
   TruEst_LinkUnlinkAnnotation: boolean;
   TruEst_DEV_ShowV1Estimates: boolean;
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
+  TruEst_DEV_RefactorCustomTakeoff: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
 }
 
@@ -99,7 +99,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
   LC_CreateJobs: boolean;
-  TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_CX_Procurement: boolean;
   LC_DebugTools: boolean;
@@ -142,6 +141,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LinkUnlinkAnnotation: boolean;
   TruEst_DEV_ShowV1Estimates: boolean;
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
+  TruEst_DEV_RefactorCustomTakeoff: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
 }
 
@@ -176,7 +176,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
   LC_CreateJobs: false,
-  TruEst_LC_DrawingCompare: false,
   TruEst_LC_MultiPageRuns: false,
   TruEst_CX_Procurement: false,
   LC_DebugTools: false,
@@ -219,5 +218,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LinkUnlinkAnnotation: false,
   TruEst_DEV_ShowV1Estimates: false,
   TruEst_Dev_DeleteTakeoff_Saga: false,
+  TruEst_DEV_RefactorCustomTakeoff: false,
   TruEst_LC_OrganizeDrawings: false,
 };

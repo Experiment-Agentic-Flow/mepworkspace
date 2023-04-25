@@ -62,7 +62,6 @@ export const environment: IEnvironment = {
     areaTool: true,
     mergeSplit: true,
     createJobs: false,
-    drawingCompare: false,
     multiPageRuns: true,
     debugTools: false,
     subJobs: true,
@@ -84,4 +83,5 @@ export const environment: IEnvironment = {
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
+  trimbleConnectEnvironment: 'prod',
 };
