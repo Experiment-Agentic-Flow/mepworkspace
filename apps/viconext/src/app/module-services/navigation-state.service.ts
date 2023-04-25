@@ -37,6 +37,6 @@ export class NavigationStateService implements StateService {
   }
 
   getHeaderIcon() {
-    return '../assets/favicons/liveCountFavicon.svg';
+    return '../assets/images/LiveCountLogo.svg';
   }
 }

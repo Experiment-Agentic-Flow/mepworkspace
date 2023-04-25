@@ -5,7 +5,7 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   production: false,
   productId: 'a21ccc1d-215a-4453-afa8-69a0ddbc3b1b',
-  tpassUrl:  'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-viconext-localhost&response_type=code&redirect_uri=',
+  tpaasUrl:  'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-viconext-localhost&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',
   consumerKey: '0233b8e3-1271-4d10-ac23-e0e4fd748d25',

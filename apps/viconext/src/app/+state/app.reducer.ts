@@ -1,4 +1,3 @@
-import * as fromRouter from '@ngrx/router-store';
 import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ngrx/store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 
@@ -6,13 +5,9 @@ import {
   MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-export interface AppState {
-  router: fromRouter.RouterReducerState;
-}
+export interface AppState {}
 
-export const reducers: ActionReducerMap<AppState> = {
-  router: fromRouter.routerReducer,
-};
+export const reducers: ActionReducerMap<AppState> = {};
 
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
@@ -63,9 +58,8 @@ export function clearState(reducer) {
   return function (state, action) {
     //on logout clean necessary keys from local storage
     if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
-      keys.forEach((key) => (state[key] = undefined));
+      state = undefined;
     }
-
     return reducer(state, action);
   };
 }

@@ -2,7 +2,7 @@ import { environment } from '../../environments/environment';
 import { MepAuthenticateDataAccessConfig } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 export const mepAuthenticateDataAccessConfig: MepAuthenticateDataAccessConfig = {
-  tpaasUrl: environment.tpassUrl,
+  tpaasUrl: environment.tpaasUrl,
   redirectUrl: environment.redirectUrl,
   clientIdQ: environment.clientIdQ,
   consumerKey: environment.consumerKey,
