@@ -192,13 +192,13 @@ describe('MaterialsComponent', () => {
 
     describe('isSubmitButtonEnabled', () => {
       [
-        { input: 'string', result: true },
-        { input: '  string  ', result: true },
-        { input: '    ', result: false },
-        { input: '', result: false },
+        { data : { input: 'string' }, result: true },
+        { data : { input: '  string  ' }, result: true },
+        { data : { input: '    ' }, result: false },
+        { data : { input: '' }, result: false },
       ].forEach((testCase) => {
-        it(`should be called with "${testCase.input}" and return ${testCase.result}`, () => {
-          expect(component.isSubmitButtonEnabled(testCase.input)).toEqual(testCase.result);
+        it(`should be called with "${testCase.data}" and return ${testCase.result}`, () => {
+          expect(component.isSubmitButtonEnabled(testCase.data)).toEqual(testCase.result);
         });
       });
     });
@@ -207,11 +207,13 @@ describe('MaterialsComponent', () => {
       it('should call editMetal with the input string and call dialogHide', () => {
         const editSpy = spyOn(component, 'editMetal');
         const hideSpy = spyOn(component, 'dialogHide');
-        const metalName = 'metalName';
+        const data = { 
+          input : 'metalName'
+        };
 
-        component.dialogCallback(metalName);
+        component.dialogCallback(data);
 
-        expect(editSpy).toHaveBeenCalledWith(metalName);
+        expect(editSpy).toHaveBeenCalledWith('metalName');
         expect(hideSpy).toHaveBeenCalledTimes(1);
       });
     });

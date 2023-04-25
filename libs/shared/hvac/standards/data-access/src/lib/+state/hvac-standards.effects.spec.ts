@@ -5,7 +5,7 @@ import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { cold, hot } from 'jasmine-marbles';
 import { HvacStandardsEffects } from './hvac-standards.effects';
-import { Gauge, Metal, Shop, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateStandardRequest, Gauge, Metal, Shop, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
@@ -26,6 +26,7 @@ describe('HvacStandardsEffects', () => {
     const hvacShopDataService: HvacShopDataService = <any>{
       getShops() { },
       createShop() { },
+      createStandard() { },
       getAllMetals() { },
       editMetal() { },
       getGauges() { },
@@ -64,6 +65,61 @@ describe('HvacStandardsEffects', () => {
       expect(hvacStandardsEffects).toBeTruthy();
     }
   ));
+
+  describe('createStandard$ effect', () => {
+    const standardId = 'standardId';
+
+    const createStandardRequest = {
+      name: 'New dummy standard',
+      metalId: "Dummy metal id",
+      metalName: "Dummy metal name"
+    } as CreateStandardRequest;
+
+    const standard = { 
+      standardId: standardId, 
+      name: createStandardRequest.name, 
+      metalId:createStandardRequest.metalId, 
+      metalName:createStandardRequest.metalName,
+    } as Standard;
+
+    it('should return createStandardSuccess with the create standard on success', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.createStandard({ createStandardRequest: createStandardRequest })});
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'createStandard').and.returnValue(of(standardId));
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.createStandard$).toBeObservable(
+        hot('a', {
+          a: hvacStandardsActions.createStandardSuccess({ standard: standard }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should return createStandardFailure with the error message on failure', () => {
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('a', { a: hvacStandardsActions.createStandard({ createStandardRequest: createStandardRequest })});
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'createStandard').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'en.en.hvacStandards.standards.createStandardError', error: 'error!' };
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+      expect(hvacStandardsEffects.createStandard$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.createStandardFailure({ payload: expectedError }),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
 
   describe('editMetal$ effect', () => {
     const metalId = 'metalId';

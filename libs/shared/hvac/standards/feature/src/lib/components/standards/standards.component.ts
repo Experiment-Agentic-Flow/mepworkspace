@@ -33,7 +33,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   metalsDataSource: Metal[];
   dialogParameters = undefined;
   toolbarItems = [];
-  isSpinnerVisible = false;
+  isSpinnerVisible$ = new BehaviorSubject(false);
   selectedStandardItem : Standard = undefined;
   treeView: dxTreeView;
   expandedStandards = [];
@@ -47,12 +47,12 @@ export class StandardsComponent implements OnInit, OnDestroy {
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService
   ) {
-      this.dialogParametersManager = new DialogParametersManager(hvacStandardsFacade, translocoService, this.isDialogVisible$); // TODO - maybe use DI for simpler UTs
+      this.dialogParametersManager = new DialogParametersManager(hvacStandardsFacade, translocoService, this.isDialogVisible$, this.isSpinnerVisible$); // TODO - maybe use DI for simpler UTs
    }
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
-    this.isSpinnerVisible = true;
+    this.isSpinnerVisible$.next(true);
 
     this.hvacStandardsFacade.selectedShopId$.pipe(take(1)).subscribe((shopId) => {
       this.hvacStandardsFacade.loadStandards(shopId);
@@ -64,7 +64,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         if (standards) {
           console.log('StandardsComponent', 'hvacStandardsFacade.standards$', 'standards', standards, 'selectedStandardId', selectedStandardId); //TODO logging          
 
-          this.isSpinnerVisible = false;
+          this.isSpinnerVisible$.next(false);
 
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedStandardId) {

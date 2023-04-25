@@ -62,7 +62,8 @@ describe('StandardsComponent', () => {
         selectItem(standardId) { }, 
         expandItem(standardId) { },
         beginUpdate() { },
-        endUpdate() { }
+        endUpdate() { },
+        unselectAll() { },
       } } } as any;
     });
     it('should call hvacStandardsFacade.setSelectedStandard with undefined', () => {
@@ -168,14 +169,16 @@ describe('StandardsComponent', () => {
     });
 
     describe('add', () => {
-      it('should call openAddStandardDialog on item clicked', () => {
-        const deleteSpy = spyOn(component, 'openAddStandardDialog');
+      it('should toggle isAddTreeItemPopoverVisible on item clicked', () => {
         component.setToolbarItems();
         fixture.detectChanges();
 
         component.toolbarItems.find((t) => t.template === 'addAction').itemClicked();
         expect(component.toolbarItems.length).toBe(4);
-        expect(deleteSpy).toHaveBeenCalled();
+        expect(component.isAddTreeItemPopoverVisible).toBeTrue();
+
+        component.toolbarItems.find((t) => t.template === 'addAction').itemClicked();
+        expect(component.isAddTreeItemPopoverVisible).toBeFalse();
       });
     });
   });

@@ -28,11 +28,22 @@ export const initialState: HvacStandardsState = {
 
 export const hvacStandardsReducer = createReducer(
   initialState,
-  on(hvacStandardsActions.createStandardSuccess, (state, action) => ({
-    ...state,
-    standards: [...state.standards, action.standard],
-    selectedStandardId: action.standard.standardId,
-  })),
+  on(hvacStandardsActions.createStandardSuccess, (state, action) => {
+    console.log('hvacStandardsReducer hvacStandardsActions.createStandardSuccess', state, action); //TODO remove logging
+    return ({
+        ...state,
+        standards: [...state.standards, action.standard],
+        selectedStandardId: action.standard.standardId,
+      });
+    }),
+  // TODO to remov: not needed because we don't add the standard until the success action is called
+  // on(hvacStandardsActions.createStandardFailure, (state) => {
+  //   console.log('hvacStandardsReducer hvacStandardsActions.createStandardFailure', state); //TODO remove logging
+  //   return ({
+  //       ...state,
+  //       standards: [...state.standards]
+  //     });
+  //   }),
   on(hvacStandardsActions.editMetalSuccess, (state, action) => ({
     ...state,
     metals: [...state.metals.filter((metal) => metal.metalId !== action.payload.metalId), action.payload],
@@ -53,10 +64,13 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     standards: action.standards,
   })),
-  on(hvacStandardsActions.loadStandardSuccess, (state, action) => ({
-    ...state,
-    standards: [...state.standards.filter((standard) => standard.standardId !== action.standard.standardId), action.standard],
-  })),
+  on(hvacStandardsActions.loadStandardSuccess, (state, action) => { 
+    console.log('hvacStandardsReducer hvacStandardsActions.loadStandardSuccess', state, action); //TODO remove logging    
+    return ({
+      ...state,
+      standards: [...state.standards.filter((standard) => standard.standardId !== action.standard.standardId), action.standard],
+    })
+  }),
   on(hvacStandardsActions.setGauges, (state, action) => ({
     ...state,
     gauges: action.gauges,
