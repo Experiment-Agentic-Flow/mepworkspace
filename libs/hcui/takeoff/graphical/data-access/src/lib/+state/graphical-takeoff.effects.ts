@@ -12,7 +12,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { StateService } from '../application-services/state.service';
+import { StateService } from '../../../../application-services/state.service';
 
 @Injectable()
 export class GraphicalTakeoffEffects {

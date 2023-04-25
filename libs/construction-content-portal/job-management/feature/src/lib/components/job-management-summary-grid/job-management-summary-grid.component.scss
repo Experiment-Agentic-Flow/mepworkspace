@@ -154,3 +154,36 @@
     padding-top: 0px !important;
   }
 }
+
+::ng-deep .dx-dropdownbutton.action-btn {
+    display: flex;
+  .dx-button-normal {
+    background-color: transparent !important;
+    color: #2d6da3;
+    border: none;
+    border-radius: 0px;
+  }
+  .dx-button-content {
+    padding: 7px 18px 8px;
+  }
+}
+
+::ng-deep #jobManagementActionOptionsWrapper .dx-overlay-content {
+  min-width: 200px !important;
+}
+
+
+::ng-deep .job-management-action-btn-options {
+  .item-icon {
+    margin: 0px 5px;
+    text-align: center;
+    width: 24px;
+  }
+  .item-name {
+    margin-left: 10px;
+    font-family: $sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: $font-size-14;
+  }
+}
