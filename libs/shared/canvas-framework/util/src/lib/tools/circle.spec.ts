@@ -1,5 +1,5 @@
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -16,6 +16,7 @@ import CircleTool from './circle';
 
 describe('Circle Tool', () => {
   let spyResult: any;
+  let objectFactory: ObjectFactory;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let circleTool: CircleTool;
@@ -25,6 +26,9 @@ describe('Circle Tool', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     canvas = FabricCanvasMock.getCanvas();
     (canvas.getPointer as jasmine.Spy).and.callFake((e: MouseEvent) => ({ x: e.clientX + 100, y: e.clientY + 100 }));
+
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -38,7 +42,6 @@ describe('Circle Tool', () => {
     spyOn(Calculate, 'setCircleDimensions');
 
     spyOn(Utilities, 'displayAreaAndPerimeter').and.callThrough();
-    spyOn(Utilities, 'resetActiveTool');
 
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('testGuid');
 
@@ -50,9 +53,9 @@ describe('Circle Tool', () => {
       },
     };
 
-    spyOn(ObjectFactory, 'buildCircle').and.callFake(() => spyResult.ObjectFactory.buildCircle);
+    (objectFactory.buildCircle as jasmine.Spy).and.callFake(() => spyResult.ObjectFactory.buildCircle);
 
-    circleTool = new CircleTool(utilities, workspaceUtil);
+    circleTool = new CircleTool(objectFactory, workspaceUtil, utilities);
     circleTool.initialize(canvas);
 
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.circle;
@@ -90,7 +93,7 @@ describe('Circle Tool', () => {
       const circle = (canvas.add as jasmine.Spy).calls.mostRecent().args[0];
 
       expect(canvas.getPointer).toHaveBeenCalled();
-      expect(ObjectFactory.buildCircle).toHaveBeenCalled();
+      expect(objectFactory.buildCircle).toHaveBeenCalled();
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(circle);
       expect(canvas.add).toHaveBeenCalledWith(circle);
       expect(circle.setCoords).toHaveBeenCalled();

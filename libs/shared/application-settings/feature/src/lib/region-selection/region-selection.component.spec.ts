@@ -10,7 +10,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, DiscriminatorIndustry, Region } from '@hcworkspace/shared/application-settings/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 import { StateService } from '../application-services/state.service';
@@ -50,7 +50,7 @@ describe('RegionSelectionComponent', () => {
         reRenderOnLangChange: false,
       },
       langChanges$: of(),
-    };
+    } as TranslocoService;
 
     const routerStub: Router = <any>{
       navigate: () => {},
@@ -77,7 +77,7 @@ describe('RegionSelectionComponent', () => {
           provide: ApplicationSettingsFacade,
           useFactory: () =>
             MockService(ApplicationSettingsFacade, {
-              applicationSettings$: of(<any>{ region: null }),
+              applicationSettings$: of({ region: null } as ApplicationSettings),
               buildApplicationSettingsByRegion: () => {},
               isApplicationSettingsPending$: of(false),
             }),
@@ -124,11 +124,11 @@ describe('RegionSelectionComponent', () => {
 
     it('should set industry checked to the current industry if selectedIndustries is empty', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{
+      appSettingsFacade.applicationSettings$ = of({
         region: 'UK',
         selectedIndustries: [],
         industry: DiscriminatorIndustry.Electrical,
-      });
+      } as ApplicationSettings);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -142,11 +142,11 @@ describe('RegionSelectionComponent', () => {
 
     it('should set industry checked to the current industry if selectedIndustries is null', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{
+      appSettingsFacade.applicationSettings$ = of({
         region: 'UK',
         selectedIndustries: null,
         industry: DiscriminatorIndustry.Electrical,
-      });
+      } as ApplicationSettings);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -160,11 +160,11 @@ describe('RegionSelectionComponent', () => {
 
     it('should set selectedIndustries to an empty array if current industry has not been set', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{
+      appSettingsFacade.applicationSettings$ = of({
         region: 'UK',
         selectedIndustries: null,
         industry: null,
-      });
+      } as ApplicationSettings);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -175,11 +175,27 @@ describe('RegionSelectionComponent', () => {
 
     it('should set selectedIndustries to the current industry if an industry has been set', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{
+      appSettingsFacade.applicationSettings$ = of({
         region: 'UK',
         selectedIndustries: null,
         industry: DiscriminatorIndustry.Electrical,
-      });
+      } as ApplicationSettings);
+
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
+      fixture.detectChanges();
+
+      expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
+    });
+
+    it('should set selectedIndustries to the current industry if an industry has been set, when selectedIndustries=[]', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.applicationSettings$ = of({
+        region: 'UK',
+        selectedIndustries: [],
+        industry: DiscriminatorIndustry.Electrical,
+      } as ApplicationSettings);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -195,7 +211,7 @@ describe('RegionSelectionComponent', () => {
         region: 'UK',
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
         industry: DiscriminatorIndustry.Electrical,
-      });
+      } as ApplicationSettings);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -225,6 +241,7 @@ describe('RegionSelectionComponent', () => {
       expect(component.applicationSettingsModel.regionSettings).toBeNull();
       expect(component.applicationSettingsModel.region).toBeNull();
       expect(component.applicationSettingsModel.tenant).toEqual('testId123');
+      expect(component.applicationSettingsModel.selectedIndustries).toEqual([]);
     });
 
     it('should set applicationSettingsModel default values on init when the customer is not set', () => {
@@ -239,6 +256,7 @@ describe('RegionSelectionComponent', () => {
       expect(component.applicationSettingsModel.regionSettings).toBeNull();
       expect(component.applicationSettingsModel.region).toBeNull();
       expect(component.applicationSettingsModel.tenant).toBeNull();
+      expect(component.applicationSettingsModel.selectedIndustries).toEqual([]);
     });
 
     it('should populate region options on init', () => {
@@ -296,28 +314,61 @@ describe('RegionSelectionComponent', () => {
       expect(component.applicationSettingsModel.industry).toEqual('Mechanical');
     });
 
-    it('should set isSubmitEnabled to true if the industry is already set', () => {
-      const fixture = TestBed.createComponent(RegionSelectionComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+    [
+      { region: 'UK', selectedIndustries: [DiscriminatorIndustry.Electrical], isSubmitEnabled: true },
+      {
+        region: 'UK',
+        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+        isSubmitEnabled: true,
+      },
+      {
+        region: null,
+        selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+        isSubmitEnabled: false,
+      },
+      {
+        region: null,
+        selectedIndustries: null,
+        isSubmitEnabled: false,
+      },
+      {
+        region: 'US',
+        selectedIndustries: null,
+        isSubmitEnabled: false,
+      },
+      {
+        region: 'US',
+        selectedIndustries: [],
+        isSubmitEnabled: false,
+      },
+    ].forEach((testData) => {
+      it(`should set isSubmitEnabled to ${testData.isSubmitEnabled} when region=${
+        testData.region
+      } and selectedIndustries= ${JSON.stringify(testData.selectedIndustries)}`, () => {
+        const fixture = TestBed.createComponent(RegionSelectionComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
+        fixture.detectChanges();
 
-      component.applicationSettingsModel.industry = DiscriminatorIndustry.Mechanical;
-      component.isSubmitEnabled = false;
+        component.applicationSettingsModel.region = testData.region as Region;
+        component.applicationSettingsModel.selectedIndustries = testData.selectedIndustries;
+        component.isSubmitEnabled = false;
 
-      component.onIndustryChanged(null);
+        component.onRegionChanged(null);
 
-      expect(component.isSubmitEnabled).toEqual(true);
+        expect(component.isSubmitEnabled).toEqual(testData.isSubmitEnabled);
+      });
     });
 
     it('should set isRegionSaved true on init', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{ region: 'UK' });
+      appSettingsFacade.applicationSettings$ = of({ region: 'UK' } as ApplicationSettings);
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.isRegionSaved).toBeTruthy();
+      expect(component.isRegionSaved).toBeTrue();
     });
 
     it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
@@ -377,7 +428,7 @@ describe('RegionSelectionComponent', () => {
   describe('in Edit mode', () => {
     beforeEach(() => {
       const appSettingsFacadeStub = {
-        applicationSettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
+        applicationSettings$: of({ region: 'US', industry: 'Mechanical' } as ApplicationSettings),
         isApplicationSettingsPending$: of(false),
       };
 
@@ -436,7 +487,10 @@ describe('RegionSelectionComponent', () => {
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       component.isSubmitEnabled = false;
-      component.applicationSettingsModel = <any>{ selectedIndustries: [DiscriminatorIndustry.Mechanical] };
+      component.applicationSettingsModel = {
+        region: 'UK',
+        selectedIndustries: [DiscriminatorIndustry.Mechanical],
+      } as ApplicationSettings;
 
       component.onSelectedIndustriesChanged(event, DiscriminatorIndustry.Electrical);
 
@@ -457,7 +511,10 @@ describe('RegionSelectionComponent', () => {
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       component.isSubmitEnabled = false;
-      component.applicationSettingsModel = <any>{ selectedIndustries: [DiscriminatorIndustry.Mechanical] };
+      component.applicationSettingsModel = {
+        region: 'UK',
+        selectedIndustries: [DiscriminatorIndustry.Mechanical],
+      } as ApplicationSettings;
 
       component.onSelectedIndustriesChanged(event, DiscriminatorIndustry.Mechanical);
 
@@ -465,7 +522,7 @@ describe('RegionSelectionComponent', () => {
       expect(component.isSubmitEnabled).toEqual(true);
     });
 
-    it('should remove the industry from the set of selected industries if unchecked and set isSubmitEnabled to false if no there are no selected industries', () => {
+    it('should remove the industry from the set of selected industries if unchecked and set isSubmitEnabled to false if there are no selected industries', () => {
       const event = {
         target: {
           checked: false,
@@ -475,7 +532,10 @@ describe('RegionSelectionComponent', () => {
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       component.isSubmitEnabled = true;
-      component.applicationSettingsModel = <any>{ selectedIndustries: [DiscriminatorIndustry.Mechanical] };
+      component.applicationSettingsModel = {
+        region: 'UK',
+        selectedIndustries: [DiscriminatorIndustry.Mechanical],
+      } as ApplicationSettings;
 
       component.onSelectedIndustriesChanged(event, DiscriminatorIndustry.Mechanical);
 
@@ -493,14 +553,35 @@ describe('RegionSelectionComponent', () => {
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
       component.isSubmitEnabled = true;
-      component.applicationSettingsModel = <any>{
+      component.applicationSettingsModel = {
+        region: 'UK',
         selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
-      };
+      } as ApplicationSettings;
 
       component.onSelectedIndustriesChanged(event, DiscriminatorIndustry.Mechanical);
 
       expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
       expect(component.isSubmitEnabled).toEqual(true);
+    });
+
+    it('should remove the industry from the set of selected industries if unchecked and set isSubmitEnabled to false when region is not provided even if other industries are still available', () => {
+      const event = {
+        target: {
+          checked: false,
+        },
+      };
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      component.isSubmitEnabled = true;
+      component.applicationSettingsModel = {
+        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
+      } as ApplicationSettings;
+
+      component.onSelectedIndustriesChanged(event, DiscriminatorIndustry.Mechanical);
+
+      expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
+      expect(component.isSubmitEnabled).toEqual(false);
     });
   });
 

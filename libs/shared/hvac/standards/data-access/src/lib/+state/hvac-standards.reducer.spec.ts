@@ -46,23 +46,27 @@ describe('HvacStandards Reducer', () => {
     const previousState: HvacStandardsState = <any>{
       termsOfService: null,
       standards: [
-        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
-        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
+        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1', pressureClasses: [{name: 'pressureClass1'}] },
+        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2', pressureClasses: [{name: 'pressureClass2'}] },
       ],
     };
 
-    const standard = { standardId: 'standardId1', name: 'Standard 1 Edited', metalId: 'MetalId1 Edited', metalName: 'Metal 1 Edited' };
+    const standard = { standardId: 'standardId1', name: 'Standard 1 Edited', metalId: 'MetalId1 Edited', metalName: 'Metal 1 Edited', pressureClasses: [{name: 'pressureClass1 Edited'}] };
 
     const action = hvacStandardsActions.editStandardSuccess({ payload: standard });
     const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
     // the state order is not necessarily preserved, so finding them by index won't work
-    expect(result.standards.find((m) => m.standardId == 'standardId1').name).toEqual('Standard 1 Edited');
-    expect(result.standards.find((m) => m.standardId == 'standardId1').metalId).toEqual('MetalId1 Edited');
-    expect(result.standards.find((m) => m.standardId == 'standardId1').metalName).toEqual('Metal 1 Edited');
-    expect(result.standards.find((m) => m.standardId == 'standardId2').name).toEqual('Standard 2');
-    expect(result.standards.find((m) => m.standardId == 'standardId2').metalId).toEqual('MetalId2');
-    expect(result.standards.find((m) => m.standardId == 'standardId2').metalName).toEqual('Metal 2');
+    const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
+    const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+    expect(standard1.name).toEqual('Standard 1 Edited');
+    expect(standard1.metalId).toEqual('MetalId1 Edited');
+    expect(standard1.metalName).toEqual('Metal 1 Edited');
+    expect(standard1.pressureClasses[0]).toEqual({name: 'pressureClass1 Edited'});
+    expect(standard2.name).toEqual('Standard 2');
+    expect(standard2.metalId).toEqual('MetalId2');
+    expect(standard2.metalName).toEqual('Metal 2');
+    expect(standard2.pressureClasses[0]).toEqual({name: 'pressureClass2'});
     expect(result.standards.length).toEqual(2);
   });
 
@@ -95,9 +99,9 @@ describe('HvacStandards Reducer', () => {
     const previousState: HvacStandardsState = <any>{};
 
     const standards: Standard[] = [
-      { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
-      { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
-    ];
+      { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1', pressureClasses: [{name: 'pressureClass1'}] },
+      { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2', pressureClasses: [{name: 'pressureClass2'}] },
+  ];
 
     const action = hvacStandardsActions.loadStandardsSuccess({ standards });
     const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
@@ -110,23 +114,74 @@ describe('HvacStandards Reducer', () => {
     const previousState: HvacStandardsState = <any>{
       termsOfService: null,
       standards: [
-        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
-        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
+        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1', pressureClasses: [{name: 'pressureClass1'}] },
+        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2', pressureClasses: [{name: 'pressureClass2'}] },
       ],
     };
 
-    const standard = { standardId: 'standardId1', name: 'Standard 1 Loaded', metalId: 'MetalId1 Loaded', metalName: 'Metal 1 Loaded' };
+    const standard = { standardId: 'standardId1', name: 'Standard 1 Loaded', metalId: 'MetalId1 Loaded', metalName: 'Metal 1 Loaded', pressureClasses: [{name: 'pressureClass1 Loaded'}]  };
 
     const action = hvacStandardsActions.loadStandardSuccess({ standard: standard });
     const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
     // the state order is not necessarily preserved, so finding them by index won't work
-    expect(result.standards.find((m) => m.standardId == 'standardId1').name).toEqual('Standard 1 Loaded');
-    expect(result.standards.find((m) => m.standardId == 'standardId1').metalId).toEqual('MetalId1 Loaded');
-    expect(result.standards.find((m) => m.standardId == 'standardId1').metalName).toEqual('Metal 1 Loaded');
-    expect(result.standards.find((m) => m.standardId == 'standardId2').name).toEqual('Standard 2');
-    expect(result.standards.find((m) => m.standardId == 'standardId2').metalId).toEqual('MetalId2');
-    expect(result.standards.find((m) => m.standardId == 'standardId2').metalName).toEqual('Metal 2');
+    const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
+    const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+
+    expect(standard1.name).toEqual('Standard 1 Loaded');
+    expect(standard1.metalId).toEqual('MetalId1 Loaded');
+    expect(standard1.metalName).toEqual('Metal 1 Loaded');
+    expect(standard1.pressureClasses[0]).toEqual({name: 'pressureClass1 Loaded'});
+    expect(standard2.name).toEqual('Standard 2');
+    expect(standard2.metalId).toEqual('MetalId2');
+    expect(standard2.metalName).toEqual('Metal 2');
+    expect(standard2.pressureClasses[0]).toEqual({name: 'pressureClass2'});
+    expect(result.standards.length).toEqual(2);
+  });
+
+  it('should delete standard on deleteStandardSuccess', () => {
+    const previousState: HvacStandardsState = <any>{
+      termsOfService: null,
+      standards: [
+        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
+        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
+      ],
+    };
+
+    const standardId = 'standardId1';
+
+    const action = hvacStandardsActions.deleteStandardSuccess({ standardId });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    // the state order is not necessarily preserved, so finding them by index won't work
+    const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+    expect(standard2.name).toEqual('Standard 2');
+    expect(standard2.metalId).toEqual('MetalId2');
+    expect(standard2.metalName).toEqual('Metal 2');
+    expect(result.standards.length).toEqual(1);
+  });
+
+  it('should reset state on deleteStandardFailure', () => {
+    const previousState: HvacStandardsState = <any>{
+      termsOfService: null,
+      standards: [
+        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
+        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
+      ],
+    };
+
+    const action = hvacStandardsActions.deleteStandardFailure();
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    // the state order is not necessarily preserved, so finding them by index won't work
+    const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
+    const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+    expect(standard1.name).toEqual('Standard 1');
+    expect(standard1.metalId).toEqual('MetalId1');
+    expect(standard1.metalName).toEqual('Metal 1');
+    expect(standard2.name).toEqual('Standard 2');
+    expect(standard2.metalId).toEqual('MetalId2');
+    expect(standard2.metalName).toEqual('Metal 2');
     expect(result.standards.length).toEqual(2);
   });
 

@@ -27,12 +27,13 @@ import { GeneralPropertiesComponent } from './components/standard-properties/gen
 import { SharedHvacStandardsModelModule } from '@hcworkspace/shared/hvac/standards/model';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @NgModule({
   imports: [
     CommonModule,
     AngularSplitModule,
-    AngularSvgIconModule,
+    AngularSvgIconModule.forRoot(),
     SharedPlatformProjectsFeatureModule,
     DxPopupModule,
     DxTemplateModule,
@@ -49,7 +50,8 @@ import { NgSelectModule } from '@ng-select/ng-select';
     SharedUserInterfaceMepCardModule,
     SharedUserInterfaceMepTreeModule,
     SharedHvacSettingsFeatureModule,
-    SharedHvacStandardsModelModule
+    SharedHvacStandardsModelModule,
+    SharedUserInterfaceMepDialogModule
   ],
   declarations: [
     ShellComponent,

@@ -1,0 +1,29 @@
+{
+  "name": "sxui-price-file-processing-feature",
+  "projectType": "library",
+  "sourceRoot": "libs/sxui/price-file-processing/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/sxui/price-file-processing/feature/**/*.ts", "libs/sxui/price-file-processing/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/price-file-processing/feature/src/test.ts",
+        "tsConfig": "libs/sxui/price-file-processing/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/price-file-processing/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/sxui-price-file-processing-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:sxui", "type:feature"]
+}

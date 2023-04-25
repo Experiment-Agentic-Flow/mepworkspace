@@ -1,9 +1,5 @@
 <!-- Required for binding the undo key -->
-<canvas-toolbar 
-  [tools]="undoToolAsArray" 
-  style="display: none;"
-  (toolSelectedEvent)="onToolSelected($event)" 
->
+<canvas-toolbar [tools]="undoToolAsArray" style="display: none" (toolSelectedEvent)="onToolSelected($event)">
 </canvas-toolbar>
 
 <mep-compare-drawings-toolbar
@@ -14,6 +10,7 @@
   [isNextBtnDisabled]="isNextBtnDisabled"
   [manualAlignStep]="manualAlignStep"
   [saveOverlaysEnabled]="saveOverlaysEnabled"
+  [copyAllAnnotationsEnabled]="copyAllAnnotationsEnabled"
   (cancelDrawingCompareMode)="onCancelDrawingCompareMode()"
   (activateManualAlignMode)="onActivateManualAlignMode()"
   (copyAllAnnotations)="onCopyAllAnnotations()"

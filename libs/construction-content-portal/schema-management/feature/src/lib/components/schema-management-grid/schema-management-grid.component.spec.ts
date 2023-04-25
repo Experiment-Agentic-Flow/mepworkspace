@@ -10,9 +10,8 @@ describe('SchemaManagementGridComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [FormsModule],
-      declarations: [ SchemaManagementGridComponent ]
-    })
-    .compileComponents();
+      declarations: [SchemaManagementGridComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(SchemaManagementGridComponent);
     component = fixture.componentInstance;
@@ -21,5 +20,40 @@ describe('SchemaManagementGridComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should clear the filter for tree list', () => {
+    component.datagrid = { instance: { clearFilter() {} } } as any;
+    const selectItemSpy = spyOn(component.datagrid.instance, 'clearFilter');
+    spyOn(component, 'clearFilters').and.callThrough();
+    component.clearFilters();
+    expect(component.clearFilters).toHaveBeenCalled();
+    expect(selectItemSpy).toHaveBeenCalled();
+  });
+
+  describe('clear filter button behaviour', () => {
+    const cases = [
+      {
+        data: { component: { getCombinedFilter() {} } } as any,
+        expected: false,
+      },
+      {
+        data: {
+          component: {
+            getCombinedFilter() {
+              return 'abc';
+            },
+          },
+        } as any,
+        expected: true,
+      },
+    ];
+    cases.forEach((e) => {
+      it('should enable/disable expand button based on applied filter', () => {
+        spyOn(component, 'onContentReady').and.callThrough();
+        component.onContentReady(e.data);
+        expect(component.disableFilterBtn).toBe(e.expected);
+      });
+    });
   });
 });

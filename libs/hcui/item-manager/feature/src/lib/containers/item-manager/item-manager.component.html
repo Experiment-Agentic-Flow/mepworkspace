@@ -22,7 +22,7 @@
       <button
         *ngIf="selectedItemId$ | async"
         id="editNameButton"
-        class="t-button secondary-color action-bar-button"
+        class="theme-button-secondary action-bar-button"
         (click)="editButtonClick()"
         lang="{{ browserLang }}"
       >
@@ -31,7 +31,7 @@
       <button
         *ngIf="selectedItemId$ | async"
         id="deleteButton"
-        class="t-button delete-button action-bar-button"
+        class="theme-button-danger action-bar-button"
         (click)="deleteButtonClick()"
       >
         {{ t('delete') }}

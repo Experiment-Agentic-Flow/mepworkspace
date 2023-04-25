@@ -77,8 +77,18 @@ namespace hcui_e2e.Pages.ItemLibrary
     }
 
     public string FolderDisplayedValue() => ActionsHelper.ReturnText(_byFirstFolder);
-
-    public string ItemListDisplayedValue() => ActionsHelper.ReturnText(_byItemListNameDisplayed);
+        
+    public string ItemListDisplayedValue()
+    {
+      try
+      {
+        return ActionsHelper.ReturnText(_byItemListNameDisplayed);
+      }
+      catch (System.Exception)
+      {
+        return ActionsHelper.ReturnText(_byItemListNameDisplayed);
+      }
+    }
 
     public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
 
