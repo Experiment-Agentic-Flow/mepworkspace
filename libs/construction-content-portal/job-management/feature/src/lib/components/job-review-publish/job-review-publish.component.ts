@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { TranslocoService } from '@ngneat/transloco';
-import jobReviewPublicMock from '../../assets/json/jobReviewPublicMock.json';
+import jobReviewPublicMock from '../../assets/json/jobReviewPublishMock.json';
 import { custom } from 'devextreme/ui/dialog';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ApprovalStatusEnum, JobReviewPublishModel } from '@hcworkspace/construction-content-portal/job-management/model';
@@ -22,13 +22,13 @@ export class JobReviewPublishComponent implements OnInit, CanComponentDeactivate
   public approveButtonStatus: boolean = true;
   public breadcrumbList: Breadcrumb[] = [];
   public dialogFns: DialogFnsType = { alert, custom };
+  public approvalStatusEnum = ApprovalStatusEnum;
 
   constructor(private router: Router, private translocoService: TranslocoService ) { }
 
   ngOnInit(): void {
     this.assignDefaultData()
     this.onJobConfigReviewPopulateData();
-    //this.receiveApprovalStatusValue();
   }
 
   public assignDefaultData():void {
@@ -51,17 +51,7 @@ export class JobReviewPublishComponent implements OnInit, CanComponentDeactivate
     link.click();
     link.remove();
   }
-
-  // public receiveApprovalStatusValue() {
-  //   this.approveButtonStatus = false;
-  //   this.jobReviewPublishData.filter(res=>{
-  //     if(res.approvalStatus === ApprovalStatusEnum.NotApproved){
-  //       this.approveButtonStatus = true;
-  //       return;
-  //     }
-  //   })
-  // }
-
+  
   private onJobConfigReviewPopulateData(){
     this.jobReviewPublishData = jobReviewPublicMock;
   }
@@ -102,7 +92,7 @@ export class JobReviewPublishComponent implements OnInit, CanComponentDeactivate
       this.approveButtonStatus = false;
       this.jobReviewPublishData.filter(res=>{
         res.status.filter(r=>{
-          if(r.state === 'Not Approved'){
+          if(r.state === ApprovalStatusEnum.NotApproved){
             this.approveButtonStatus = true;
             return
           }
