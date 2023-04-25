@@ -12,7 +12,7 @@ import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 import { FilterItem, Property } from '@hcworkspace/teklamep/shared/content-service';
 import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { TranslocoService } from '@ngneat/transloco';
-import { first, take } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
 import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
@@ -52,7 +52,7 @@ export class FiltersComponent implements OnInit {
   ngOnInit() {
     this.filtersStore
       .pipe(select(fromESShellReducer.getAvailableDisciplines))
-      .pipe(first((data) => data.disciplines && !!data.disciplines.length))
+      .pipe(filter((data) => data.disciplines && !!data.disciplines.length))
       .subscribe((data) => {
         this.disciplines = data.disciplines;
         this.currentDiscipline = this.disciplines[0];
