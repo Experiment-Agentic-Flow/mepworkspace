@@ -46,6 +46,7 @@ import {
   SaveAndSwapDrawingOverlay,
   ReplaceDrawingOverlay,
   DownloadDrawingOverlay,
+  DownloadMultipleDrawingOverlays,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -114,6 +115,8 @@ export class DrawingsFacade {
   drawingsListFilterText$ = this.store.select(drawingsQuery.getDrawingsListFilterText);
 
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
+
+  isDownloadDrawingOverlayInProgress$ = this.store.select(drawingsQuery.getIsDownloadDrawingOverlayInProgress);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: File[], estimateId: string) {
@@ -281,5 +284,9 @@ export class DrawingsFacade {
 
   downloadDrawingOverlay(drawingOverlay: DrawingOverlay) {
     this.store.dispatch(new DownloadDrawingOverlay(drawingOverlay));
+  }
+
+  downloadMultipleDrawingOverlays(drawingOverlays: DrawingOverlay[]) {
+    this.store.dispatch(new DownloadMultipleDrawingOverlays(drawingOverlays));
   }
 }

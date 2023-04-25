@@ -107,7 +107,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     RouterModule,
     FormsModule,
     ReactiveFormsModule,
-    AngularSvgIconModule,
+    AngularSvgIconModule.forRoot(),
     ChipLiteModule,
     UtilsCommonModule,
     DragDropModule,

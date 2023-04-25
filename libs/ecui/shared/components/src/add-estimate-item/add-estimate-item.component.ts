@@ -642,7 +642,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     let wbsHierarchy: WbsHierarchy;
 
     if (costLibrary) {
-      if (costLibrary.workBreakdownTypeIds && costLibrary.workBreakdownTypeIds.length > 0) {
+      // MEPTW-4542 without wbs, the panel not refreshed. so commenting out
+     // if (costLibrary.workBreakdownTypeIds && costLibrary.workBreakdownTypeIds.length > 0) {
         const wbsHierarchiesThisCostLibrary = this.wbsHierarchies.filter(wh => costLibrary.workBreakdownTypeIds.indexOf(wh.id) >= 0 || costLibrary.workBreakdownTypeIds.indexOf(wh.wbsTypes.last().id) >= 0);
         this.wbsHierarchiesAndNone = [...wbsHierarchiesThisCostLibrary, this.noneWbsTypeHierarchy()];
         if (this.selectedWbsHierarchyId) {
@@ -650,10 +651,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         }
 
         if ( ! wbsHierarchy)
-          wbsHierarchy = this.wbsHierarchiesAndNone.last(); // if user's pref setting is invalid, pick the last entry as none
+        wbsHierarchy = this.wbsHierarchiesAndNone[0]; // if user's pref setting is invalid, pick the first entry
 
         this.organizeByWbsChanged(wbsHierarchy.id, true);
-      }
+     // }
 
       this.costLibraryItems = [];
       this.loadCostLibraryItemsFromService();

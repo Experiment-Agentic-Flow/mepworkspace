@@ -1,26 +1,8 @@
-<div *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'">
-  <dx-popup
-    [wrapperAttr]="{ class: 'cross-reference-wrapper' }"
-    [dragEnabled]="false"
-    [closeOnOutsideClick]="true"
-    [showCloseButton]="true"
-    [fullScreen]="true"
-    title="{{ t('alternateItemManagementTitle') }}"
-    id="crossReferencePopup"
-    [visible]="isCrossReferencePopUpVisible$ | async"
-    contentTemplate="popup-content"
-    (onHiding)="onCrossReferencePopUpClose()"
-  >
-    <div *dxTemplate="let data of 'popup-content'">
-      <div *ngIf="isAddItemView; else listGridView">
-        <mep-add-alternate-item></mep-add-alternate-item>
-      </div>
-      <ng-template #listGridView>
-        <mep-alternate-list-grid
-          (showAddItemView)="showAddItemView()"
-          [crossReferencePopUpData]="crossReferencePopUpData"
-        ></mep-alternate-list-grid>
-      </ng-template>
-    </div>
-  </dx-popup>
+<div class="alternate-items-list-wrapper" *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'">
+  <div class="alternate-items-breadcrumb" *ngIf="breadcrumbList?.length">
+    <mep-breadcrumb id="alternateItemsBreadCrumbList" [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
+  </div>
+  <div class="container-fluid">
+    <mep-alternate-list-grid [jobRequestDetailsData]="jobRequestDetailsData"></mep-alternate-list-grid>
+  </div>
 </div>

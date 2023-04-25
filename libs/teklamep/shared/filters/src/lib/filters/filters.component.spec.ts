@@ -48,24 +48,28 @@ describe('FiltersComponent', () => {
     expect(result).toEqual(FilterType);
   });
 
-  it('ngOnInit', () => {
-    expect(component.filterValues.length).toEqual(0);
+  [
+    { dataSource: [{ filter: 'test' }, { filter: 'test' }], expectedLength: 2 },
+    { dataSource: null, expectedLength: 0 },
+  ].forEach((args) => {
+    it('set filterData', () => {
+      expect(component.filterValues.length).toEqual(0);
 
-    component.filters = new FilterData();
-    (component.filters.dataSource as any) = [{ filter: 'test' }, { filter: 'test' }];
-    component.ngOnInit();
+      const filterData = new FilterData();
+      (filterData.dataSource as any) = args.dataSource;
 
-    expect(component.filterValues.length).toEqual(2);
+      component.filterData = filterData;
+
+      expect(component.filterValues.length).toEqual(args.expectedLength);
+    });
   });
 
-  it('ngOnInit - null dataSource', () => {
-    expect(component.filterValues.length).toEqual(0);
-
+  it('set filterData with null', () => {
     component.filters = new FilterData();
-    (component.filters.dataSource as any) = null;
-    component.ngOnInit();
 
-    expect(component.filterValues.length).toEqual(0);
+    component.filterData = null;
+
+    expect(component.filters).toBeDefined();
   });
 
   using

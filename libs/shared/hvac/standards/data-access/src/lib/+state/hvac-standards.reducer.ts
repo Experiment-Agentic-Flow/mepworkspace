@@ -48,6 +48,10 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     standards: action.standards,
   })),
+  on(hvacStandardsActions.loadStandardSuccess, (state, action) => ({
+    ...state,
+    standards: [...state.standards.filter((standard) => standard.standardId !== action.standard.standardId), action.standard],
+  })),
   on(hvacStandardsActions.setGauges, (state, action) => ({
     ...state,
     gauges: action.gauges,
@@ -59,6 +63,14 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.setSelectedStandard, (state, action) => ({
     ...state,
     selectedStandardId: action.standardId,
+  })),
+  on(hvacStandardsActions.deleteStandardSuccess, (state, action) => ({
+    ...state,
+    standards: [...state.standards.filter((standard) => standard.standardId !== action.standardId)],
+  })),
+  on(hvacStandardsActions.deleteStandardFailure, (state) => ({
+    ...state,
+    standards: [...state.standards],
   })),
   on(hvacStandardsActions.shopSelectedSuccess, (state, updatedValue) => ({
     ...state,

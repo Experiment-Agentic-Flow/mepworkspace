@@ -1,29 +1,26 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
-import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import {
-  closeoutRoutes,
   EquipmentResolverService,
-  estimateCloseoutRoutes,
   GeneralExpenseResolverService,
   LaborResolverService,
   SubResolverService,
+  closeoutRoutes,
+  estimateCloseoutRoutes,
 } from '@hcworkspace/hcui/closeout/feature';
-import { estimateTakeoffRoutes, EstimateV2Guard, WbsNodesResolverService } from '@hcworkspace/takeoff/estimate/feature';
 import {
+  EstimateV1Guard,
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
   EstimatesResolverService,
-  EstimateV1Guard,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import {
-  picklistRoutes,
   PicklistSetupEstimateResolver,
   SystemSetupEstimateResolver,
+  picklistRoutes,
 } from '@hcworkspace/hcui/legacy/picklist/feature';
 import {
   TakeoffGuard,
@@ -40,40 +37,41 @@ import {
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
-import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
-import {
-  drawingRoutes,
-  DrawingsResolver,
-  TakeoffOptionsComponent,
-} from '@hcworkspace/shared/estimating/drawings/feature';
-import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
-import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
-import { FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
+import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
+import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
-import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { ApierrorComponent } from './apierror/apierror.component';
-import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
-import { menuType } from './menu/menu-type';
-import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
-import { HideSystemsGuard } from './services/guards/hide-systems.guard';
-import { DistributorsGuard } from './services/guards/distributors.guard';
-import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
+import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
+import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssembliesComponent,
   AssembliesGuard,
+  AssembliesResolver,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
-  AssembliesResolver,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import {
+  DrawingsResolver,
+  TakeoffOptionsComponent,
+  drawingRoutes,
+} from '@hcworkspace/shared/estimating/drawings/feature';
+import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
+import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import {
   CustomerResolverService,
   InvalidLicenseComponent,
   MepCustomerComponent,
 } from '@hcworkspace/shared/platform/mep-license/feature';
+import { ProjectNameBreadcrumbResolver, ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
+import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { EstimateV2Guard, WbsNodesResolverService, estimateTakeoffRoutes, scopeName as estimateTakeoffScope } from '@hcworkspace/takeoff/estimate/feature';
+import { ApierrorComponent } from './apierror/apierror.component';
+import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
+import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
-import { ProjectNameBreadcrumbResolver } from './services/breadcrumb-resolvers/project-name-breadcrumb.resolver';
+import { DistributorsGuard } from './services/guards/distributors.guard';
+import { HideSystemsGuard } from './services/guards/hide-systems.guard';
+import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -355,6 +353,7 @@ const appRoutes: Routes = [
           return activatedRouteSnapshot.data.breadcrumbData;
         },
       },
+      breadcrumbScopeName: estimateTakeoffScope,
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
@@ -378,6 +377,7 @@ const appRoutes: Routes = [
           return activatedRouteSnapshot.data.breadcrumbData;
         },
       },
+      breadcrumbScopeName: estimateTakeoffScope,
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
@@ -561,7 +561,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'attachments',
-    component: AttachmentsComponent,
+    children: [...attachmentsFeatureRoutes],
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
     data: {

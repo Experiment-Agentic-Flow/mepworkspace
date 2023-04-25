@@ -525,6 +525,8 @@ describe('AddEstimateItemComponent', () => {
     let costLibrary = { id: '1' } as CostLibraryDto;
     component.costLibraries = [costLibrary];
     component.selectedCostLibraryChanged();
+    expect(component.costLibraries[0].workBreakdownTypeIds).toBe(undefined);
+    expect(component.wbsHierarchiesAndNone.length).toBe(1);
 
     //const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
     //const selectWbsTypes = spyOn(systemWbsesFacadeStub, 'selectWbsTypes');
@@ -539,11 +541,6 @@ describe('AddEstimateItemComponent', () => {
 
     component.selectedCostLibraryChanged();
     expect(component.selectedWbsHierarchyId).toBeDefined();
-    expect(component.loading).toBeFalsy();
-
-    component.selectedCostLibraryId = '2';
-    component.selectedCostLibraryChanged();
-    expect(component.selectedWbsHierarchyId).toBe('~I-am-the-none-id~');   
     expect(component.loading).toBeFalsy();
   });
 

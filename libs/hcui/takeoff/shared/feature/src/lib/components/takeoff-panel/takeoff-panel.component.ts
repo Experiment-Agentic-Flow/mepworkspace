@@ -10,7 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
 import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
@@ -25,7 +25,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @ContentChildren(MEPFormTemplateDirective) mepTemplateDirectives: QueryList<MEPFormTemplateDirective>;
   @ViewChild(FormGroupDirective) formGroupRef!: FormGroupDirective;
   @Input() panelWidth: string = '382';
-  @Input() showBusy = false;
   @Input() title: string = '';
 
   @Output() committed = new EventEmitter<void>();
@@ -40,12 +39,14 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     return this.mepTemplateDirectives?.find((x) => x.templateName === 'priceLaborDetails');
   }
 
+  isPanelBusy$: Observable<boolean>
   isOpen = false;
   takeoffPanelForm: FormGroup;
 
   constructor(formBuilder: FormBuilder, private takeoffPanelFacade: TakeoffPanelFacade) {
     this.takeoffPanelForm = formBuilder.group({});
     this.takeoffPanelForm.addControl('workBreakdowns', new FormGroup({}));
+    this.isPanelBusy$ = this.takeoffPanelFacade.isTakeoffPanelBusy$;
   }
 
   ngOnInit(): void {
@@ -62,7 +63,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   onPanelCloseClicked() {
     this.takeoffPanelFacade.takeoffPanelClosed();
-    this.showBusy = false;
     this.isOpen = false;
   }
 
@@ -72,7 +72,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   private handlePanelCancelled() {
     this.takeoffPanelFacade.takeoffPanelCancelled();
-    this.showBusy = false;
     this.isOpen = false;
   }
 
@@ -86,7 +85,9 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   onFormSubmit() {
     if (this.takeoffPanelForm.valid) {
+      this.takeoffPanelFacade.takeoffPanelCommitted();
       this.committed.emit();
+
     }
   }
 

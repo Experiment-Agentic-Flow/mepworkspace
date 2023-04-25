@@ -105,6 +105,14 @@ describe('Orders Actions', () => {
     expect(OrdersActions.deleteOrderLine.type).toEqual('[Orders] Delete Order Line');
   });
 
+  it('should return delete orderline success action', () => {
+    expect(OrdersActions.deleteOrderLineSuccess.type).toEqual('[Orders] Delete Order Line Success');
+  });
+
+  it('should return delete orderline failure action', () => {
+    expect(OrdersActions.deleteOrderLineFailure.type).toEqual('[Orders] Delete Order Line Failure');
+  });
+
   it('should return order line updated action', () => {
     expect(OrdersActions.orderLineQuantityUpdated.type).toEqual('[Orders] Order Line Qty Updated');
   });
@@ -127,5 +135,9 @@ describe('Orders Actions', () => {
 
   it('should return Order Details Changed action', () => {
     expect(OrdersActions.orderDetailsChanged.type).toEqual('[Orders] Order Details Changed');
+  });
+
+  it('should return Order Lines Details Changed action', () => {
+    expect(OrdersActions.orderLinesDetailsChanged.type).toEqual('[Orders] Order Lines Details Changed');
   });
 });

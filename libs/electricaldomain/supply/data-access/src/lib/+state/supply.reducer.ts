@@ -29,13 +29,7 @@ export const initialSupplyState: SupplyState = supplyAdapter.getInitialState({
 
 const reducer = createReducer(
   initialSupplyState,
-  on(SupplyActions.initSupply, (state) => ({ ...state, loaded: false, error: null })),
-  on(SupplyActions.loadSupplySuccess, (state, { supply }) => supplyAdapter.setAll(supply, { ...state, loaded: true })),
-  on(SupplyActions.loadSupplyFailure, (state, { error }) => ({ ...state, error })),
-  on(SupplyActions.addSupplySuccess, (state, { supply }) => supplyAdapter.addOne(supply, { ...state, selectedId: supply.supplyId })),
-  on(SupplyActions.addSupplyFailure, (state, { error }) => ({ ...state, error })),
-  on(SupplyActions.selectSupplySuccess, (state, { supplyId }) => ({ ...state, selectedId: supplyId })),
-  on(SupplyActions.selectSupplyFailure, (state, { error }) => ({ ...state, error })),
+  on(SupplyActions.initPage, (state) => ({ ...state, loaded: false, error: null })),
   on(SupplyActions.initializeSupply,(state) => ({...state, loaded: false, error: null })),
   on(SupplyActions.initializeSupplySuccess,(state, {supply}) =>({...state, 
                                                                     loaded: true, 
@@ -57,6 +51,30 @@ on(SupplyActions.updateSupplySuccess,(state, {applyResponse}) =>({...state,
   applySuccess: applyResponse.success,
   applyErrors: applyResponse.errors})),
 on(SupplyActions.updateSupplyFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+on(SupplyActions.update1PhaseVoltage, (state) => ({...state, loaded: false, error: null}) ),
+on(SupplyActions.update1PhaseVoltageSuccess,(state, {voltage}) =>({...state, 
+  loaded: true, 
+  supplyEntity: 
+    {...state.supplyEntity, 
+      currentState : 
+      {...state.supplyEntity?.currentState, nominalSinglePhaseVoltage: voltage
+      }
+    }
+  })),
+on(SupplyActions.update1PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+on(SupplyActions.update3PhaseVoltage, (state) => ({...state, loaded: false, error: null}) ),
+on(SupplyActions.update3PhaseVoltageSuccess,(state, {voltage}) =>({...state, 
+  loaded: true, 
+  supplyEntity: 
+    {...state.supplyEntity, 
+      currentState : 
+        {...state.supplyEntity?.currentState, nominalThreePhaseVoltage: voltage
+        }
+    }
+  })),
+on(SupplyActions.update3PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
 );
 

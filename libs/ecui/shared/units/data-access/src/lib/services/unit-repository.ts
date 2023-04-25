@@ -20,6 +20,16 @@ export class UnitRepository {
     this._unitTypeDisplayNameNumber = translation.translate("units.unitType.number") ?? "Number";
   }
 
+  public getBaseLengthUnit(): string {
+    //TODO: figure out the base unit, should be feet or meters 
+    return "ft";
+  }
+
+  public getBaseAreaUnit(): string  {
+    //TODO: figure out the base unit, should be square feet or square meters 
+    return "sqft"
+  }
+
   static loadFromUnitsAndTypes(unitDtos: UnitDto[], unitTypes: UnitTypeDto[], unitTypeDisplayNameNumber: string): RepositoryByKey<UnitWithCode> {
     const repositoryByKey = new RepositoryByKey<UnitWithCode>(UnitRepository._keyField);
 
@@ -145,7 +155,7 @@ export class UnitRepository {
     let result: number;
 
     result = value;
-    if (fromUnit !== toUnit) {
+    if (value != undefined && fromUnit !== toUnit) {
       const unitWithCodeFrom = this._repositoryByKey.getByKey(fromUnit);
       const unitWithCodeTo = this._repositoryByKey.getByKey(toUnit);
 

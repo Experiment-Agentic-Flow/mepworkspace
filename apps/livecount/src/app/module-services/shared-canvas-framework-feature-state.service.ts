@@ -36,7 +36,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableLegend$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableAddersElevation$: Observable<boolean>;
-  enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   showSegmentLength$: Observable<boolean>;
   showVerticalLength$: Observable<string>;
@@ -45,7 +44,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   selectedDrawing$: Observable<Drawing>;
   enableDebugTool$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
-  enableDetachedWindowSelect$: Observable<boolean>;
   featureMeasurementSummary$: Observable<boolean>;
   enableRenderPDFOnCanvas$: Observable<boolean>;
 
@@ -65,9 +63,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
     this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
-    );
-    this.enableDrawingCompare$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
     );
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
@@ -131,10 +126,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
     this.keyboardShortcuts$ = sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
-    );
-
-    this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );
 
     this.featureMeasurementSummary$ = this.licenseFacade.featureFlagData$.pipe(

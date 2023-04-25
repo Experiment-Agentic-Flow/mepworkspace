@@ -11,7 +11,10 @@
     <mep-takeoff-measure
       [takeoffForm]="takeoffForm"
       [isMeasureTypeVisible]="false"
-      [isValidationEnabled]="true"
+      [isCountDisabled]="isCountDisabled$ | async"
+      [isLengthDisabled]="isLengthDisabled$ | async"
+      [minCountValue]="1"
+      [minLengthValue]="0.01"
     ></mep-takeoff-measure>
   </div>
 </form>

@@ -3,7 +3,7 @@ import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
   OrderLineViewModel,
-  OrderSummary,
+  OrderSummaryResponse,
   Paginated,
   ResolutionEnum,
   ProjectInfo,
@@ -36,7 +36,11 @@ export const deleteOrderSuccess = createAction('[Orders] Delete Order Success', 
 
 export const deleteOrderFailure = createAction('[Orders] Delete Order Failure');
 
-export const deleteOrderLine = createAction('[Orders] Delete Order Line', props<{ id: string }>());
+export const deleteOrderLine = createAction('[Orders] Delete Order Line', props<{ orderLineId: string }>());
+
+export const deleteOrderLineSuccess = createAction('[Orders] Delete Order Line Success', props<{ orderLineId: string }>());
+
+export const deleteOrderLineFailure = createAction('[Orders] Delete Order Line Failure', props<{ errorMessage: any }>());
 
 export const loadOrder = createAction('[Orders] Load Order', props<{ orderId: string, pageNumber?: number; pageSize?: number }>());
 
@@ -54,12 +58,16 @@ export const loadOrderSummaries = createAction(
 
 export const loadOrderSummariesSuccess = createAction(
   '[Orders] Load Order Summaries Success',
-  props<{ orderSummaries: Paginated<OrderSummary> }>()
+  props<{ orderSummaries: Paginated<OrderSummaryResponse> }>()
 );
 
 export const loadOrderSummariesFailure = createAction('[Orders] Load Order Summaries Failure');
 
 export const saveOrder = createAction('[Orders] Save Order');
+
+export const saveOrderSuccess = createAction('[Orders] Save Order Success');
+
+export const saveOrderFailure = createAction('[Orders] Save Order Failure');
 
 export const sendOrder = createAction(
   '[Orders] Send Order',
@@ -67,10 +75,6 @@ export const sendOrder = createAction(
 );
 
 export const refreshStatus = createAction('[Orders] Refresh Status');
-
-export const saveOrderSuccess = createAction('[Orders] Save Order Success');
-
-export const saveOrderFailure = createAction('[Orders] Save Order Failure');
 
 export const loadOrdersByOrderIds = createAction('[Orders] Load Orders By Order Ids', props<{ orderIds: string[] }>());
 
@@ -81,7 +85,7 @@ export const loadOrderSummariesByProjectId = createAction(
 
 export const loadOrderSummariesByProjectIdSuccess = createAction(
   '[Orders] Load Order Summaries By ProjectId Success',
-  props<{ orderSummaries: Paginated<OrderSummary> }>()
+  props<{ orderSummaries: Paginated<OrderSummaryResponse> }>()
 );
 
 export const loadOrderSummariesByProjectIdFailure = createAction('[Orders] Load Order Summaries By ProjectId Failure');
@@ -122,3 +126,5 @@ export const setOrdersBreadcrumbs = createAction(
 export const confirmOrderSuccess = createAction('[Orders] Confirm Order Success');
 
 export const orderDetailsChanged = createAction('[Orders] Order Details Changed', props<{ order: OrderResponse }>());
+
+export const orderLinesDetailsChanged = createAction('[Orders] Order Lines Details Changed',props<{ orderLines: OrderLineResponse[] }>());

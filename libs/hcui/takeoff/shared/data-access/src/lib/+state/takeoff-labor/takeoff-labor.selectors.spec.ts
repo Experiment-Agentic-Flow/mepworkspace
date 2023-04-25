@@ -1,36 +1,28 @@
-import { initialState, SharedTakeoffPartialState, SHARED_TAKEOFF_FEATURE_KEY } from '../shared-takeoff.reducer';
-import { getTakeoffLabor } from './takeoff-labor.selectors';
+import { SHARED_TAKEOFF_FEATURE_KEY, SharedTakeoffPartialState, SharedTakeoffState } from '../shared-takeoff.reducer';
+import { TakeoffLaborState, initialLaborState } from './takeoff-labor.reducer';
+import * as TakeoffLaborQuery from './takeoff-labor.selectors';
+import cloneDeep from 'lodash/cloneDeep';
 
 describe('Takeoff Labor Selectors', () => {
-  let state: SharedTakeoffPartialState;
+  let storeState: SharedTakeoffPartialState;
+  let laborState: TakeoffLaborState;
 
   beforeEach(() => {
-    state = {
-      sharedTakeoff: { ...initialState },
+    laborState = cloneDeep(initialLaborState);
+    storeState = {
+      [SHARED_TAKEOFF_FEATURE_KEY]: { labor: laborState } as SharedTakeoffState,
     };
   });
 
   describe('getTakeoffLabor', () => {
-    it('should return the activeTakeoffs labor', () => {
-      const activeTakeoff = <any>{ 
-        count: 123,  
-        labor: {
-          labor: 24.77,
-          laborUnit: 1,
-          laborTotal: 247.7,
-        }
-      };
-      state[SHARED_TAKEOFF_FEATURE_KEY].activeTakeoff = activeTakeoff;
+    it('should return the takeoff labor state', () => {
+      laborState.labor = 24.77;
+      laborState.laborQuantity = 1;
+      laborState.laborTotal = 247.7;
 
-      const result = getTakeoffLabor(state);
+      const result = TakeoffLaborQuery.getTakeoffLabor(storeState);
 
-      expect(result).toEqual({
-        labor: 24.77,
-        laborUnit: 1,
-        laborTotal: 247.7,
-      });
+      expect(result).toEqual(laborState);
     });
   });
-
- 
 });

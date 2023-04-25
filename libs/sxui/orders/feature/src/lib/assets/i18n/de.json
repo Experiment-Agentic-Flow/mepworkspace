@@ -98,7 +98,14 @@
       "continue": "Ja, entfernen",
       "cancel": "Abbrechen"
     },
+    "sendConfirmation": {
+      "title": "Send Order",
+      "message": "Do you want to save changes and send order?",
+      "continue": "Yes",
+      "cancel": "Cancel"
+    },
     "deleteSuccess": "Der Artikel wurde erfolgreich aus der Bestellung entfernt",
+    "deleteFailure": "Der Artikel konnte nicht aus der Bestellung entfernt werden",
     "syncConfirmation": {
       "title": "Sync to your ERP?",
       "message": "Are you sure you want to sync to ERP? Once synced, you will no longer be able to make changes to this purchase order.",
@@ -107,6 +114,9 @@
     },
     "syncCompleted": "Sync to ERP Completed",
     "syncFailed": "Purchase Order {{orderNumber}} sync failed",
+    "erpSyncedCompleted": "ERP Sync Completed",
+    "erpSyncedFailed": "ERP Sync Failed",
+    "erpSyncedSubmitted": "ERP Sync Submitted",
     "dateTimeFormat": "dd.MM.yyyy @ h:mma z",
     "syncedOn": "Synced on",
     "priceOfItemWarning": "The price of item is 0. Please remove this item.",
@@ -132,6 +142,7 @@
     "totalOrderAmount": "Gesamtkosten der Bestellung",
     "totalOfItems": "Gesamtmenge der Bestellung",
     "status": "Status",
+    "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "dd.MM.yyyy",
     "noData": "Keine Daten"
   },
@@ -144,6 +155,12 @@
   },
   "requiredByDateWarning": "Es muss ein Benötigt-bis-Datum eingegeben werden",
   "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden",
+  "countryWarning": "A country must be entered",
+  "addressLine1Warning": "An address line 1 must be entered",
+  "addressLine2Warning": "An address line 2 must be entered",
+  "cityWarning": "A city must be entered",
+  "stateWarning": "A state must be entered",
+  "postalCodeWarning": "A postal code must be entered",
   "billingAddressWarning": "Es muss eine Rechnungsadresse angegeben werden",
   "search": "Suche",
   "glCode": "GL Code",

@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { Metal, UpdateMetalRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import {
   createToolbarItem,
   defaultCustomHtmlToolbarItem,
@@ -33,6 +34,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   selectedMaterialItem = undefined;
   treeView: dxTreeView;
   isEditDisabled$ = new BehaviorSubject(true);
+  breadcrumbs: Breadcrumb[] = [];
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
@@ -64,7 +66,21 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         }
       });
 
+    this.setupBreadcrumbs();
     this.setToolbarItems();
+  }
+
+  setupBreadcrumbs() {
+    this.breadcrumbs.push({
+      id: 'landingPageBreadcrumb',
+      name: this.translocoService.translate('hvacStandards.navigation.landing'),
+      path: '/'
+    });
+    this.breadcrumbs.push({
+      id: 'materialsPageBreadcrumb',
+      name: this.translocoService.translate('hvacStandards.navigation.materials'),
+      path: '/materials'
+    });
   }
 
   setToolbarItems(): void {

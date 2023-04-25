@@ -88,12 +88,12 @@ export const environment = {
 
   homeReportIds: {
     manufacturer: {
+      engagementTrends: '28897cc4-ff49-4c8f-aee0-23d6205e5d33',
       ads: 'c80a56a7-e409-4942-b5e7-2547b906c894',
       downloads: '4b22fbf4-0b96-4259-bec8-71e868845364',
       quotes: '58781ed8-f23e-4320-8b8a-0340e899eb86',
-      score: '0fa4accc-ad35-48dc-9d27-5712a1a2ff60',
       search: '003e47c4-8ba3-423a-9a7e-6de28d25f799',
-      engagementTrends: '28897cc4-ff49-4c8f-aee0-23d6205e5d33'
+      models: 'f10a3ce6-162c-48b7-8ee7-796754594619'
     }
   },
 

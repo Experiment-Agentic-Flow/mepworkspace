@@ -21,7 +21,6 @@ describe('OrderListGridColumnDefinition', () => {
         expectec: {
           dataField: 'number',
           name: 'number',
-          sortOrder: 'asc',
           allowResizing: true,
           minWidth: 50,
           allowSearch: true
@@ -86,6 +85,15 @@ describe('OrderListGridColumnDefinition', () => {
           dataField: 'totalQuantity',
           name: 'totalOfItems',
           allowResizing: true
+        }
+      },
+      {
+        propertyName: 'erpSyncStatus',
+        expectec: {
+          dataField: 'erpSyncStatus',
+          name: 'erpSyncStatus',
+          allowResizing: true,
+          allowSearch: true
         }
       },
       {
