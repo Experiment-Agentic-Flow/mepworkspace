@@ -40,7 +40,7 @@ export class RegionSelectionComponent implements OnInit {
   isEditOrReset = false;
   isApplicationSettingsPending$: Observable<boolean> = this.appSettingsFacade.isApplicationSettingsPending$;
   productSKU: string;
-  regions: { region: string; localisedRegion: string }[];
+  regions: { region: string; localisedRegion: string }[] = [];
   private translationScope: ProviderScope | undefined;
 
   constructor(
