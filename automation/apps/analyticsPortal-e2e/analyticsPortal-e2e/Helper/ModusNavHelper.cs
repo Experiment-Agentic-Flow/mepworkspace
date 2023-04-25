@@ -2,6 +2,7 @@ using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
+using System.Collections.Generic;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
@@ -43,14 +44,14 @@ namespace analyticsPortal_e2e.Helper
         case "HomeMFG":
           _uICommonPage.ClickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
-          _homePage.WaitForPowerBILoadingImageToClose();    
+          _homePage.WaitForPowerBILoadingImageToClose();
           break;
         case "HomeMFGbasic":
           _uICommonPage.ClickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
           break;
-        case "HomeINT":                                    
-        case "HomeCTR":                                     
+        case "HomeINT":
+        case "HomeCTR":
           _uICommonPage.ClickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
           _homePage.WaitForMyProfileCardToDisplay();
@@ -60,6 +61,7 @@ namespace analyticsPortal_e2e.Helper
         case "ReportsINT":
           _uICommonPage.ClickReportsButton();
           _waitHelper.WaitUntilUrlContains("reports");
+          _reportsPage.WaitForLoadingDataModalToBeVisible();
           _reportsPage.WaitForLoadingDataModalToClose();
           _reportsPage.WaitForReportsPageTitleToDisplay();
           break;
@@ -111,7 +113,7 @@ namespace analyticsPortal_e2e.Helper
           result = _homePage.IsGoToReportsButtonDisplayed();
           break;
         case "HomeINT":
-          result = _homePage.IsShowAboutInfoButtonDisplayed();          
+          result = _homePage.IsShowAboutInfoButtonDisplayed();
           break;
         case "ReportsMFG":
           result = _reportsPage.IsContentHealthTabDisplayed();
@@ -146,7 +148,6 @@ namespace analyticsPortal_e2e.Helper
 
     public void WaitForDefaultPageLoaded(string userRole)
     {
-
       switch (userRole)
       {
         case "InternalUser":
@@ -190,5 +191,84 @@ namespace analyticsPortal_e2e.Helper
           break;
       }
     }
+
+    public void NavigateToReportsTab(string nextTab)
+    {
+      _uICommonPage.MenuBtnClickableWait();
+
+      switch (nextTab)
+      {
+        case "ContentHealth":
+          _reportsPage.ClickReportTab("reports-tab-contentHealth");
+          _waitHelper.WaitUntilUrlContains("contentHealth");
+          _reportsPage.WaitForLoadingDataModalToBeVisible();
+          _reportsPage.WaitForLoadingDataModalToClose();
+          break;
+        case "Item Search":
+          _reportsPage.ClickReportTab("reports-tab-itemSearch");
+          _waitHelper.WaitUntilUrlContains("itemSearch");
+          _reportsPage.WaitForLoadingDataModalToBeVisible();
+          _reportsPage.WaitForLoadingDataModalToClose();
+          break;
+        case "Estimates":
+          _reportsPage.ClickReportTab("reports-tab-estimates");
+          _waitHelper.WaitUntilUrlContains(nextTab.ToLower());
+          break;
+        default:
+          _reportsPage.ClickReportTab("reports-tab-" + nextTab.ToLower());
+          _waitHelper.WaitUntilUrlContains(nextTab.ToLower());
+          _reportsPage.WaitForLoadingDataModalToBeVisible();
+          _reportsPage.WaitForLoadingDataModalToClose();
+          break;
+      }
+      _waitHelper.PowerNap("small");
+    }
+
+    public void NavigateToReportsTab(string nextTab, string testRole)
+    {
+      _uICommonPage.MenuBtnClickableWait();
+      if (testRole == "ManufacturerBasic")
+      {
+        switch (nextTab)
+        {
+          case "ContentHealth":
+            _reportsPage.ClickReportTab("reports-tab-contentHealth");
+            _waitHelper.WaitUntilUrlContains("contentHealth");
+            _reportsPage.WaitForLoadingDataModalToBeVisible();
+            _reportsPage.WaitForLoadingDataModalToClose();
+            break;
+          case "Item Search":
+            _reportsPage.ClickReportTab("reports-tab-itemSearch");
+            _waitHelper.WaitUntilUrlContains("itemSearch");
+            break;
+          default:
+            _reportsPage.ClickReportTab("reports-tab-" + nextTab.ToLower());
+            _waitHelper.WaitUntilUrlContains(nextTab.ToLower());
+            break;
+        }
+        _waitHelper.PowerNap("small");
+      }
+
+    }
+
+    public bool VerifyTabLoaded(string tabName)
+    {
+      bool result = false;
+
+      switch (tabName)
+      {
+        case "ContentHealth":
+          result = _reportsPage.ActiveTabIsDisplayed();
+          break;
+      default:
+          string textActiveTab2 = _reportsPage.TextOnActiveTab();
+          result = _reportsPage.IsTabDisplayed(tabName);
+          _output.WriteLine("^^^^^ VerifyTabLoaded= {0},  Active tabName= {1}", result, tabName);
+          break;
+      }
+
+      return result;
+    }
+
   }
 }

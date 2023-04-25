@@ -60,10 +60,9 @@ namespace analyticsPortal_e2e.Steps
     {
       nextPage = next;
       string targetPage = _dataHelper.GetDataSetting(testRole, nextPage + "Page");    // read setting for 'next' page for specified 'testRole'  
-      _uICommonPage.MenuBtnClickableWait();
       _modusNavHelper.NavigateToPage(targetPage);
       _waitHelper.PowerNap("large");
-      pageLoaded.Add(_modusNavHelper.VerifyPageLoaded(targetPage)); 
+      pageLoaded.Add(_modusNavHelper.VerifyPageLoaded(targetPage));
     }
 
     [Then(@"Assert that correct page is displayed")]
