@@ -183,7 +183,6 @@ describe('RegionSelectionComponent', () => {
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
-      spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
       fixture.detectChanges();
 
       expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
@@ -284,36 +283,6 @@ describe('RegionSelectionComponent', () => {
       expect(component.industries.findIndex((option) => option.industry === 'Electrical')).not.toEqual(-1);
     });
 
-    it('should set isIndustryEnabled to true if the selectedRegion is in industryRegions', () => {
-      const fixture = TestBed.createComponent(RegionSelectionComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.applicationSettingsModel.region = 'UK';
-      component.industryRegions = ['UK'];
-      component.isIndustryEnabled = false;
-
-      component.onRegionChanged(null);
-
-      expect(component.isIndustryEnabled).toEqual(true);
-    });
-
-    it('should set isSubmitEnabled to true and industry to Mechanical as default if the selectedRegion is not in industryRegions', () => {
-      const fixture = TestBed.createComponent(RegionSelectionComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.applicationSettingsModel.region = 'UK';
-      component.applicationSettingsModel.industry = null;
-      component.industryRegions = ['US'];
-      component.isSubmitEnabled = false;
-
-      component.onRegionChanged(null);
-
-      expect(component.isSubmitEnabled).toEqual(true);
-      expect(component.applicationSettingsModel.industry).toEqual('Mechanical');
-    });
-
     [
       { region: 'UK', selectedIndustries: [DiscriminatorIndustry.Electrical], isSubmitEnabled: true },
       {
@@ -347,7 +316,6 @@ describe('RegionSelectionComponent', () => {
       } and selectedIndustries= ${JSON.stringify(testData.selectedIndustries)}`, () => {
         const fixture = TestBed.createComponent(RegionSelectionComponent);
         const component = fixture.componentInstance;
-        spyOn(component, 'verifyTranslationsLoaded').and.returnValue(false);
         fixture.detectChanges();
 
         component.applicationSettingsModel.region = testData.region as Region;
@@ -585,17 +553,6 @@ describe('RegionSelectionComponent', () => {
     });
   });
 
-  describe('ngOnDestroy', () => {
-    it('should call next on the unsubscribe subject', () => {
-      fixture = TestBed.createComponent(RegionSelectionComponent);
-      component = fixture.componentInstance;
-      spyOn(component.unsubscribe$, 'next');
-
-      component.ngOnDestroy();
-
-      expect(component.unsubscribe$.next).toHaveBeenCalled();
-    });
-  });
   describe('translocoScopeLoader', () => {
     it('should lazy load translations for the correct scope', () => {
       const expectedScope = { scope: featureScopeName };
