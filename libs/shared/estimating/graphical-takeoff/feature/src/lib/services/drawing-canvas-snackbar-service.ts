@@ -19,7 +19,6 @@ export class DrawingCanvasSnackbarService {
   multiPageRunSelectConfig: SnackbarConfig = null;
   multiPageRunInProgressConfig: SnackbarConfig = null;
   multiPageRunNoScaleConfig: SnackbarConfig = null;
-  private scopes: ProviderScope[];
 
   constructor(private translocoService: TranslocoService) {}
 
