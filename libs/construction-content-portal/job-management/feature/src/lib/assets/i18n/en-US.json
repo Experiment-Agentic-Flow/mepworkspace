@@ -134,5 +134,6 @@
   "before": "Before",
   "after": "After",
   "authorisingAgent": "Authorising Agent",
-  "changeSummary": "Change Summary"
+  "changeSummary": "Change Summary",
+  "containsPrice": "Does this file contain Pricing"
 }
