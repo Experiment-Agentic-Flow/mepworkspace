@@ -1,44 +1,23 @@
 @import 'trimbleThemes/theme.scss';
 
-#jobs{
-  max-height: calc(100vh - 100px) !important;
+#jobSummaryTreeList {
+  max-height: calc(100vh - 40px) !important;
   min-width: 100%;
-}
-
-.row {
-  margin-left: 0px !important;
-  margin-right: 0px !important;
 }
 
 .job-management-grid {
   background-color: $col_gray_12;
-
-  .job-management-header {
-    display: flex;
-    padding: 10px 0px;
-    &-name {
-      font-family: 'Open Sans';
-      font-style: normal;
-      font-weight: 400;
-      font-size: 24px;
-      line-height: 36px;
-      color: $col_gray_13;
-    }
-    &-btns {
-      display: flex;
-      justify-content: flex-end;
-      .create-btn {
-        margin-left: 20px;
-      }
-    }
+  .job-management-header-name {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 36px;
+    color: $col_gray_13;
   }
 
-  @media screen and (max-width: 1200px) {
-    .job-management-header-btns {
-      display: flex;
-      flex-direction: unset;
-      margin-left: -30px;
-    }
+  dx-button {
+    height: 36px;
   }
 
   .scroll-view {
@@ -67,7 +46,16 @@
   }
 }
 
-:host ::ng-deep #jobs {
+:host ::ng-deep #jobSummaryTreeList {
+  .dx-toolbar-items-container {
+    background-color: $col_gray_12;
+  }
+
+  .dx-treelist-header-panel {
+    padding: 5px;
+    background-color: $col_gray_12;
+  }
+
   .dx-row {
     .dx-treelist-text-content {
       font-family: 'Open Sans';
@@ -122,23 +110,8 @@
     color: $col_gray_14;
   }
 
-  .dx-treelist-table .dx-header-row td{
+  .dx-treelist-table .dx-header-row td {
     background-color: #f1f6f6;
-  }
-
-  .dx-toolbar-after {
-    left: 220px;
-    top: -48px;
-  }
-  .dx-toolbar-items-container {
-    height: 0;
-  }
-  .dx-icon-search {
-    display: none;
-  }
-  .dx-searchbox .dx-placeholder::before,
-  .dx-searchbox .dx-texteditor-input {
-    padding-left: 15px;
   }
 }
 
@@ -179,5 +152,38 @@
 
   .dx-popup-bottom {
     padding-top: 0px !important;
+  }
+}
+
+::ng-deep .dx-dropdownbutton.action-btn {
+    display: flex;
+  .dx-button-normal {
+    background-color: transparent !important;
+    color: #2d6da3;
+    border: none;
+    border-radius: 0px;
+  }
+  .dx-button-content {
+    padding: 7px 18px 8px;
+  }
+}
+
+::ng-deep #jobManagementActionOptionsWrapper .dx-overlay-content {
+  min-width: 200px !important;
+}
+
+
+::ng-deep .job-management-action-btn-options {
+  .item-icon {
+    margin: 0px 5px;
+    text-align: center;
+    width: 24px;
+  }
+  .item-name {
+    margin-left: 10px;
+    font-family: $sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: $font-size-14;
   }
 }
