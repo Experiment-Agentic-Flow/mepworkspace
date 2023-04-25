@@ -4,87 +4,81 @@ import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { MockService } from 'ng-mocks';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 describe('TakeoffCustomItemsStateService', () => {
-  const estimatesFacadeStub = <any>{
-    get selectedEstimateRegion$() {
-      return EMPTY;
-    },
-    get currency$() {
-      return EMPTY;
-    },
-    get selectedEstimate$() {
-      return EMPTY;
-    },
-  };
+  let hcuiEstimatesFacade: HcuiEstimatesFacade;
+  let mepAuthenticateFacade: MepAuthenticateFacade;
+  let contentViewTypeService: ContentViewTypeService;
 
-  const mepAuthenticateFacadeStub = <any>{
-    get userId$() {
-      return EMPTY;
-    },
-    get userName$() {
-      return EMPTY;
-    },
-  };
+  beforeEach(() => {
+    hcuiEstimatesFacade = MockService(HcuiEstimatesFacade);
+    spyOnAllFunctions(hcuiEstimatesFacade);    
+    hcuiEstimatesFacade.currency$ = EMPTY;
+    
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade);
+    spyOnAllFunctions(mepAuthenticateFacade);
+    mepAuthenticateFacade.userId$ = EMPTY;
+    
+    contentViewTypeService = MockService(ContentViewTypeService);
+    spyOnAllFunctions(contentViewTypeService);
+    contentViewTypeService.viewType$ = EMPTY;
 
-  const contentViewTypeServiceStub = <any>{};
-
-  beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
         TakeoffCustomItemsStateService,
-
         {
           provide: HcuiEstimatesFacade,
-          useFactory: () => estimatesFacadeStub,
+          useValue: hcuiEstimatesFacade,
         },
         {
           provide: MepAuthenticateFacade,
-          useFactory: () => mepAuthenticateFacadeStub,
+          useValue: mepAuthenticateFacade,
         },
         {
           provide: ContentViewTypeService,
-          useFactory: () => contentViewTypeServiceStub,
+          useValue: contentViewTypeService,
         },
       ],
-    })
-  );
+    });
+  });
 
-  it('should set userId$ with the userId$ from MepAuthenticateFacade', () => {
-    const mepAuthenticateFacade: MepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+  it('should be created', () => {
+    const subject = TestBed.inject(TakeoffCustomItemsStateService);
+    expect(subject).toBeTruthy();
+  });
+
+  it('should set userId with the value from MepAuthenticateFacade', () => {
     const expected = 'user-id-1';
-    spyOnProperty(mepAuthenticateFacade, 'userId$').and.returnValue(of(expected));
+    mepAuthenticateFacade.userId$ = of('user-id-1');
+    const subject = TestBed.inject(TakeoffCustomItemsStateService);
 
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
-    service.userId$.subscribe((res) => result.push(res));
+    subject.userId$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
   });
 
-  it('should set currencySymbol$ with the currency from HcuiEstimatesFacade', () => {
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const expected: Currency = Currency.USD;
-    spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of(expected));
+  it('should set contentViewType with the view type from ContentViewTypeService', () => {
+    const expected = ContentViewType.NAElectrical;
+    contentViewTypeService.viewType$ = of(ContentViewType.NAElectrical);
+    const subject = TestBed.inject(TakeoffCustomItemsStateService);
 
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.alive = true;
     const result = [];
-    service.currencySymbol$.subscribe((res) => result.push(res));
+    subject.contentViewType$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expected);
+  });
+
+  it('should set currencySymbol with the currency from HcuiEstimatesFacade', () => {
+    hcuiEstimatesFacade.currency$ = of(Currency.USD);
+    const subject = TestBed.inject(TakeoffCustomItemsStateService);
+
+    const result = [];
+    subject.currencySymbol$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual('$');
   });
-
-
-  it('ngOnDestroy: should set alive to false ', () => {
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.alive = true;
-
-    service.ngOnDestroy();
-
-    expect(service.alive).toEqual(false);
-  });
-
 });
