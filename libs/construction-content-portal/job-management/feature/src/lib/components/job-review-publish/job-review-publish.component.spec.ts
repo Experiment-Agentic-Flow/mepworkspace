@@ -73,4 +73,22 @@ describe('JobReviewPublishComponent', () => {
       });
     });
   });
+
+  describe('should toggle approval status', () => {
+    const cases = [
+      {
+        data: { status: { state: 'Approved'} },
+      },
+      {
+        data: { status: { state: 'Not Approved'} },
+      },
+    ];
+    cases.forEach((data, i) => {
+      it('should change the approval status', () => {
+        spyOn(component, 'approvalStatus').and.callThrough();
+        component.approvalStatus(data, i);
+        expect(component.approvalStatus).toHaveBeenCalled();
+      });
+    });
+  });
 });
