@@ -53,6 +53,8 @@ import {
   updateAnnotationScale,
   updateAnnotationScaleFailure,
   updateAnnotationScaleSuccess,
+  updateAnnotationStyles,
+  updateAnnotationStylesSuccess,
   updateCurrentAdderOrElevationValue,
   updateCurrentAnnotationGroup,
   updateDescriptionsByTakeoffIdsSuccess,
@@ -132,7 +134,7 @@ export const initialState: AnnotationsState = {
   isEstimatingFilteringEnabled: true,
   isMeasurementReportInProgress: false,
   currentAdderOrElevationValue: null,
-  isAutoAlignComplete: false
+  isAutoAlignComplete: false,
 };
 
 export interface AnnotationsPartialState {
@@ -568,6 +570,38 @@ export function annotationsReducer(
         ...state,
         annotationGroups: updatedGroups,
       };
+      break;
+    }
+    case updateAnnotationStylesSuccess.type: {
+      const annotationGroupsToUpdate = [...state.annotationGroups];
+      const annotationIdsToUpdate = action.updatedAnnotationIds;
+      const stylesMap = action.stylesMap;
+      const stylesMapIds = Object.keys(action.stylesMap);
+
+      const annotationGroupsToUpdateIndexes = annotationGroupsToUpdate
+        .filter((group) => group.annotations.some((annotation) => annotationIdsToUpdate.includes(annotation.id)))
+        .map((_, index) => index);
+
+      annotationGroupsToUpdateIndexes.forEach((groupIndex) => {
+        const groupToUpdate = { ...state.annotationGroups[groupIndex] };
+        const annotationsToUpdate = [...state.annotationGroups[groupIndex].annotations];
+        const annotationsIndexes = annotationsToUpdate.map((_, index) => index);
+
+        annotationsIndexes.forEach((annotationIndex) => {
+          const annotation = annotationsToUpdate[annotationIndex];
+          if (stylesMapIds.includes(annotation.styleId)) {
+            annotationsToUpdate[annotationIndex] = { ...annotation, styleId: stylesMap[annotation.styleId] };
+          }
+        });
+        groupToUpdate.annotations = [...annotationsToUpdate];
+        annotationGroupsToUpdate[groupIndex] = groupToUpdate;
+      });
+
+      state = {
+        ...state,
+        annotationGroups: [...annotationGroupsToUpdate],
+      };
+
       break;
     }
     case manuallyAlignDrawingsSuccess.type: {

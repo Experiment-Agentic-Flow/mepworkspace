@@ -44,6 +44,24 @@ export class StylesEffects {
     )
   );
 
+  //intermediary effect + busy spinner  - copyCompanyStyles
+
+  copyCompanyStylesToJob$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActionTypes.copyCompanyStylesToJob),
+      switchMap((action: any) => {
+        return this.stylesService.copyCompanyStylesToJob(action.jobId, action.industry).pipe(
+          map((data: any) => {
+            return StylesActions.copyCompanyStylesToJobSuccess({ stylesMap: data.stylesMap, styles: data.styles });
+          }),
+          catchError((_) => {
+            return of(StylesActions.copyCompanyStylesToJobFailure());
+          })
+        );
+      })
+    )
+  );
+
   createCompanyStyle$ = createEffect(() =>
     this.actions$.pipe(
       ofType(StylesActions.createCompanyStyle),

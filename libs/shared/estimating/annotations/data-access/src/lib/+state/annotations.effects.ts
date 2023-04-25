@@ -873,6 +873,25 @@ export class AnnotationsEffects {
     )
   );
 
+  updateAnnotationsStyles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateAnnotationStyles),
+      switchMap((action) => {
+        return this.annotationsService.updateAnnotationStyles(action.jobId, action.stylesMap).pipe(
+          map((data: any) => {
+            return AnnotationActions.updateAnnotationStylesSuccess({
+              updatedAnnotationIds: data.annotationIds,
+              stylesMap: action.stylesMap,
+            });
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.updateAnnotationStylesFailure());
+          })
+        );
+      })
+    )
+  );
+
   getMeasurementReportData$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.getMeasurementReportData),

@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { IndustryType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 export enum StylesActionTypes {
   loadCompanyStyles = '[Styles] Load Company Styles',
@@ -9,6 +9,10 @@ export enum StylesActionTypes {
   loadJobStyles = '[Styles] Load Job Styles',
   loadJobStylesSuccess = '[Styles] Load Job Styles Success',
   loadJobStylesError = '[Styles] Load Job Styles Failure',
+
+  copyCompanyStylesToJob = '[Styles] Copy Company Styles To Job',
+  copyCompanyStylesToJobSuccess = '[Styles] Copy Company Styles To Job Success',
+  copyCompanyStylesToJobFailure = '[Styles] Copy Company Styles To Job Failure',
 
   toggleCreateStyleDialog = '[Styles] Toggle Create Style Dialog',
   toggleCreateStyleForLayerDialog = '[Styles] Toggle Create Style Dialog For Layer',
@@ -68,6 +72,12 @@ export const loadJobStyles = createAction(StylesActionTypes.loadJobStyles, props
 export const loadJobStylesSuccess = createAction(StylesActionTypes.loadJobStylesSuccess, props<{ payload: Style[] }>());
 
 export const loadJobStylesError = createAction(StylesActionTypes.loadJobStylesError);
+
+export const copyCompanyStylesToJob = createAction(StylesActionTypes.copyCompanyStylesToJob, props<{ jobId: string, industry: IndustryType }>());
+
+export const copyCompanyStylesToJobSuccess = createAction(StylesActionTypes.copyCompanyStylesToJobSuccess, props<{ stylesMap: any; styles: Style[] }>());
+
+export const copyCompanyStylesToJobFailure = createAction(StylesActionTypes.copyCompanyStylesToJobFailure);
 
 export const toggleCreateStyleDialog = createAction(
   StylesActionTypes.toggleCreateStyleDialog,
