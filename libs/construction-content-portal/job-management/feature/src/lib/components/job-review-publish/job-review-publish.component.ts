@@ -6,7 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import jobReviewPublicMock from '../../assets/json/jobReviewPublicMock.json';
 import { custom } from 'devextreme/ui/dialog';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
-import { JobReviewPublishModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { ApprovalStatusEnum, JobReviewPublishModel } from '@hcworkspace/construction-content-portal/job-management/model';
 @Component({
   selector: 'mep-job-review-publish',
   templateUrl: './job-review-publish.component.html',
@@ -93,4 +93,22 @@ export class JobReviewPublishComponent implements OnInit, CanComponentDeactivate
       return dialogResult;
     });
   }
+
+  public approvalStatus(cell, i): void {
+    cell.data.status[i].state === ApprovalStatusEnum.Approved
+      ? (cell.data.status[i].state = ApprovalStatusEnum.NotApproved)
+      : (cell.data.status[i].state = ApprovalStatusEnum.Approved);
+
+      this.approveButtonStatus = false;
+      this.jobReviewPublishData.filter(res=>{
+        res.status.filter(r=>{
+          if(r.state === 'Not Approved'){
+            this.approveButtonStatus = true;
+            return
+          }
+        })
+      })
+
+  }
+
 }

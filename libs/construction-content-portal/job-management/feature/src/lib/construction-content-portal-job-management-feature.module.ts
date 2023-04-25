@@ -95,7 +95,8 @@ export const jobManagementFeatureRoutes: Route[] = [
   },
   {
     path: 'specificationValueMapping',
-    component: SpecificationValueMappingComponent
+    component: SpecificationValueMappingComponent,
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'priceValueMapping',

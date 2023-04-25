@@ -6,7 +6,7 @@ export interface JobReviewPublishModel {
   header: { name: string; isDb: boolean }[];
   before: { name: string }[];
   after: { name: string }[];
-  status: { state: boolean }[];
+  status: { state: string }[];
   authorisingAgent: { name: string }[];
   notes: string;
 }
