@@ -1355,7 +1355,7 @@ describe('CanvasManager', () => {
       afterImageLoadedCallback(backgroundImage);
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should load overlay with inverted matrix if requested', async () => {
@@ -1415,7 +1415,7 @@ describe('CanvasManager', () => {
       afterImageLoadedCallback(backgroundImage);
       expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should load the overlay image but use the default colors if colors arent set', async () => {
@@ -1460,7 +1460,7 @@ describe('CanvasManager', () => {
         .toPromise();
       afterImageLoadedCallback(backgroundImage);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#A10000');
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 
@@ -4917,7 +4917,7 @@ describe('CanvasManager', () => {
 
       expect(backgroundImage.opacity).toEqual(1);
       expect(overlayImage.opacity).toEqual(0);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should set the Opactiy on the overlay image to 0 and the background image to 0 when the overlay image is the one to be hidden and the background image is currently hidden', () => {
@@ -4947,7 +4947,7 @@ describe('CanvasManager', () => {
 
       expect(backgroundImage.opacity).toEqual(0);
       expect(overlayImage.opacity).toEqual(0);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should set the Opactiy on the overlay image to 1 and the background image to 0 when the active image is the one to be hidden and the overlay image is currently visible', () => {
@@ -4977,7 +4977,7 @@ describe('CanvasManager', () => {
 
       expect(backgroundImage.opacity).toEqual(0);
       expect(overlayImage.opacity).toEqual(1);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should set the Opactiy on the overlay image to 0 and the background image to 0 when the active image is the one to be hidden and the overlay image is currently hidden', () => {
@@ -5007,7 +5007,7 @@ describe('CanvasManager', () => {
 
       expect(backgroundImage.opacity).toEqual(0);
       expect(overlayImage.opacity).toEqual(0);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 
@@ -5039,7 +5039,7 @@ describe('CanvasManager', () => {
 
       expect(backgroundImage.opacity).toEqual(1);
       expect(overlayImage.opacity).toEqual(0.65);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should set the Opactiy on the overlay image to 1 if background image is currently hidden', () => {
@@ -5069,7 +5069,7 @@ describe('CanvasManager', () => {
 
       expect(backgroundImage.opacity).toEqual(0);
       expect(overlayImage.opacity).toEqual(1);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should set the Opactiy on the background image to 1 and the overlay image to 0.65 if the overlay image is currently visible', () => {
@@ -5099,7 +5099,7 @@ describe('CanvasManager', () => {
 
       expect(backgroundImage.opacity).toEqual(1);
       expect(overlayImage.opacity).toEqual(0.65);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
     it('should set the Opactiy on the background image to 1 and not change the overlay image if the overlay image is currently hidden', () => {
@@ -5129,7 +5129,7 @@ describe('CanvasManager', () => {
 
       expect(backgroundImage.opacity).toEqual(1);
       expect(overlayImage.opacity).toEqual(0);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 });

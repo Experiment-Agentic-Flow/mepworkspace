@@ -1950,7 +1950,7 @@ export class CanvasManager {
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-    ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.requestRenderAll();
   }
 
   async removeOverlayImage() {
@@ -2267,7 +2267,7 @@ export class CanvasManager {
       backgroundImage.opacity = 0;
     }
     
-    ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.requestRenderAll();
   }
 
   showImage(isOverlayImage: boolean) {
@@ -2284,6 +2284,6 @@ export class CanvasManager {
       overlayImage.opacity = overlayImage.opacity === 1 ? 0.65 : overlayImage.opacity;
     }
  
-    ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.requestRenderAll();
   }
 }
