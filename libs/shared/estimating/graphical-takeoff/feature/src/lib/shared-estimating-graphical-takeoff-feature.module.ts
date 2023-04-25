@@ -15,7 +15,8 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxListModule, DxPopupModule } from 'devextreme-angular';
 import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
@@ -30,6 +31,7 @@ import { CompareDrawingsComponent } from './containers/compare-drawings/compare-
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -51,6 +53,7 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
     SharedUserInterfaceMepSnackbarModule,
     SharedViewsFeatureModule,
     TranslocoModule,
+    TranslocoLocaleModule.forRoot(),
     SharedUserInterfaceMepInfographicModule,
     SharedUserInterfaceToggleButtonModule,
   ],
@@ -69,6 +72,16 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
     ExportOverlayPopupComponent,
   ],
   exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
-  providers: [DetachedGraphicalTakeoffStore],
+  providers: [
+    DetachedGraphicalTakeoffStore,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: featureScopeName,
+        loader: featureScopeLoader,
+      },
+      multi: true,
+    },
+  ],
 })
 export class SharedEstimatingGraphicalTakeoffFeatureModule {}
