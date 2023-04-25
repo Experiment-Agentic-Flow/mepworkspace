@@ -72,7 +72,7 @@ import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/bread
 import { DistributorsGuard } from './services/guards/distributors.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
-
+import { scopeName as summaryScope } from '@hcworkspace/hcui/summary/feature';
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: '', redirectTo: 'projects', pathMatch: 'full' },
@@ -410,6 +410,7 @@ const appRoutes: Routes = [
           return null;
         },
       },
+      breadcrumbScopeName: summaryScope,
       routeTranslationKey: 'summary',
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,

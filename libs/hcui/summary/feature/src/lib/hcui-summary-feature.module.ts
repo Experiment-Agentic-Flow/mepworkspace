@@ -28,7 +28,7 @@ import { MissingInformationWarningBoxComponent } from './components/priced-items
 import { GroupingComponent } from './components/priced-items/grouping/grouping.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PriceUpdateInformationBoxComponent } from './components/priced-items/price-update-information-box/price-update-information-box.component';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
@@ -55,6 +55,8 @@ import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platfor
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SummarySupplierGroupingTemplateComponent } from './components/summary-grid/templates/summary-supplier-grouping-template.component';
 import { SendToProcurementComponent } from './components/send-to-procurement/send-to-procurement.component';
+import { scopeName } from '../translocoFeatureScope';
+import { featureScopeLoader } from './transloco.scope';
 
 export const summaryRoutes: Route[] = [
   {
@@ -151,6 +153,18 @@ export const summaryRoutes: Route[] = [
     SummaryWbsGroupingTemplateComponent,
     SummarySupplierGroupingTemplateComponent
   ],
-  providers: [SummaryResolverService, PricedItemsOrderService, NotificationService],
+  providers: [
+    SummaryResolverService,
+    PricedItemsOrderService,
+    NotificationService,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: featureScopeLoader,
+      },
+      multi: true,
+    },
+  ],
 })
 export class HcuiSummaryFeatureModule {}
