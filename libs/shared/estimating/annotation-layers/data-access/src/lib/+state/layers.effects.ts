@@ -221,6 +221,43 @@ export class LayersEffects {
     )
   );
 
+  bulkUpdateLayerNodesStyles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.bulkUpdateLayerNodesStyles),
+      withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$, this.layersFacade.layers$),
+      switchMap(([action, forestId, treeId, layers]) => {
+        const stylesMap = action.stylesMap;
+        const updatedNodes = layers.map((layer) => {
+          const newStyleId = stylesMap[layer.metadata?.styleReferenceId];
+          const updatedLayer: LayerNode = {
+            ...layer,
+            metadata: <LayerMetadata>{
+              styleReferenceId: newStyleId,
+            },
+          };
+
+          return updatedLayer;
+        });
+
+        return this.organizerService.bulkUpdateNodes(updatedNodes, forestId, treeId).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              return LayersActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: updatedNodes });
+            } else {
+              const statusText = result.response.statusText;
+              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              return LayersActions.bulkUpdateLayerNodesStylesFailure({ error: statusText });
+            }
+          }),
+          catchError((error) => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return of(LayersActions.bulkUpdateLayerNodesStylesFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
   checkAndCreateLayersTreeSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.checkAndCreateLayersTreeSuccess, LayersActions.createLayerTreeSuccess),
@@ -234,7 +271,7 @@ export class LayersEffects {
     this.actions$.pipe(
       ofType(LayersActions.loadLayerNodes),
       withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
-      switchMap(([action, forestId, treeId]) => {
+      switchMap(([_, forestId, treeId]) => {
         return this.organizerService.listNodes(forestId, treeId, true).pipe(
           retryRequestWithIncrementalDelay(3, 100),
           map((result) => {
