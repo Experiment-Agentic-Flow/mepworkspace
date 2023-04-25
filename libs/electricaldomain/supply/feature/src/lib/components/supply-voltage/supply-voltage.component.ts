@@ -6,7 +6,7 @@ import { NumberOptions } from "../../../../../../common/data-access/src/lib/comm
 @Component({
   selector: 'mep-supply-voltage',
   templateUrl: './supply-voltage.component.html',
-  styleUrls: ['./supply-voltage.component.scss'],
+  styleUrls: ['./supply-voltage.component.scss', '../supply/supply.component.scss'],
 })
 export class SupplyVoltageComponent implements OnInit {
   constructor(private readonly store: Store<SupplyEntity>) {
@@ -48,7 +48,7 @@ export class SupplyVoltageComponent implements OnInit {
       console.log("min3pVoltage: " + this.optionsNominalThreePhaseVoltage.minValue + ", minInclusive3pVoltage: " + this.optionsNominalThreePhaseVoltage.minValueInclusive 
       + ", max3pVoltage: "+ this.optionsNominalThreePhaseVoltage.maxValue + ", maxInclusive3pVoltage: " + this.optionsNominalThreePhaseVoltage.maxValueInclusive);
 
-      if(this.IsValueValid(this.nominalThreePhaseVoltage, this.optionsNominalThreePhaseVoltage)){
+      if(this.isValueValid(this.nominalThreePhaseVoltage, this.optionsNominalThreePhaseVoltage)){
         this.store.dispatch(update1PhaseVoltage({voltage: this.nominalThreePhaseVoltage}));
         this.isValid3pVoltage = true;
         this.isValid1pVoltage = true;
@@ -78,7 +78,7 @@ export class SupplyVoltageComponent implements OnInit {
       console.log("min3pVoltage: " + this.optionsNominalSinglePhaseVoltage.minValue + ", minInclusive3pVoltage: " + this.optionsNominalSinglePhaseVoltage.minValueInclusive 
       + ", max3pVoltage: "+ this.optionsNominalSinglePhaseVoltage.maxValue + ", maxInclusive3pVoltage: " + this.optionsNominalSinglePhaseVoltage.maxValueInclusive);
 
-      if(this.IsValueValid(this.nominalSinglePhaseVoltage, this.optionsNominalSinglePhaseVoltage)){
+      if(this.isValueValid(this.nominalSinglePhaseVoltage, this.optionsNominalSinglePhaseVoltage)){
         this.store.dispatch(update3PhaseVoltage({voltage: this.nominalSinglePhaseVoltage}));
         this.isValid1pVoltage = true;
         this.isValid3pVoltage = true;
@@ -92,7 +92,7 @@ export class SupplyVoltageComponent implements OnInit {
     }
   }
 
-  IsValueValid(value: number, numberOptions: NumberOptions): boolean {
+  isValueValid(value: number, numberOptions: NumberOptions): boolean {
     if(numberOptions.minValueInclusive && value < numberOptions.minValue){
       return false;
     }
@@ -112,9 +112,9 @@ export class SupplyVoltageComponent implements OnInit {
     return true;
   }
 
-  VoltageValidationError(threePhase: boolean, numberOptions: NumberOptions | undefined): string {
+  voltageValidationError(threePhase: boolean, numberOptions: NumberOptions | undefined): string {
     return (threePhase ? "3p Voltage must be " : "1p Voltage must be ") +
-    (numberOptions!.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions!.minValue + "V and " +
-    (numberOptions!.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions!.maxValue + "V.";
+    (numberOptions!.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions!.minValue + " V and " +
+    (numberOptions!.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions!.maxValue + " V.";
   }
 }

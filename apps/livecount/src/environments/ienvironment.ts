@@ -59,6 +59,7 @@ export interface IEnvironment {
   readonly connectURI: string;
   readonly connectLicensesURI: string;
   readonly extendedProjectsURI: string;
+  readonly trimbleConnectEnvironment: string;
 }
 
 interface IEnvironmentFeatures {
@@ -135,4 +136,5 @@ export class IEnvironmentTest implements IEnvironment {
   lmpURI = null;
   myTrimbleURI = null;
   viewsURI = null;
+  trimbleConnectEnvironment = null;
 }
