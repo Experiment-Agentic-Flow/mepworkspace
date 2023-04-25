@@ -40,6 +40,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   isEditDisabled$ = new BehaviorSubject(true);
   isDialogVisible$ = new BehaviorSubject(false);
   dialogParametersManager : DialogParametersManager;
+  isAddTreeItemPopoverVisible = false;
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
@@ -61,15 +62,18 @@ export class StandardsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
       .subscribe(([standards, selectedStandardId]) => {
         if (standards) {
+          console.log('StandardsComponent', 'hvacStandardsFacade.standards$', 'standards', standards, 'selectedStandardId', selectedStandardId); //TODO logging          
+
           this.isSpinnerVisible = false;
 
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
-          if (selectedStandardId && this.selectedStandardItem) {
-            this.selectedStandardItem.name = standards.find((m) => m.standardId == this.selectedStandardItem.standardId).name;
+          if (selectedStandardId) {
+            this.selectedStandardItem = standards.find((m) => m.standardId == selectedStandardId);
             // stops the refresh of TreeView from flashing
             this.mepTree.treeView.instance.beginUpdate();
             // TreeView doesn't show the existing selected record without this timeout
             setTimeout(() => {
+              this.mepTree.treeView.instance.unselectAll();
               this.mepTree.treeView.instance.selectItem(selectedStandardId);
               if(this.expandedStandards.find(s => s == selectedStandardId)) {
                 this.mepTree.treeView.instance.expandItem(selectedStandardId);
@@ -117,7 +121,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
           console.log('StandardsComponent', 'add item clicked'); //TODO logging
-          this.openAddStandardDialog();
+          // Show/Hide the add item menu
+          this.isAddTreeItemPopoverVisible = !this.isAddTreeItemPopoverVisible;
         },
       }),
     ] as MEPToolbarItem[];
@@ -148,9 +153,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   openAddStandardDialog(): void {
+    console.log('StandardsComponent', 'openAddStandardDialog'); //TODO logging
+
     this.dialogParameters = this.dialogParametersManager.createAddStandardDialog();
     this.isDialogVisible$.next(true);
     this.dialog.instance.show();
+  }
+
+  openAddPressureDialog(): void {
+    console.log('StandardsComponent', 'openAddPressureDialog'); //TODO logging
   }
 
   private getEditItemTooltip(): string {
@@ -158,7 +169,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   private getAddItemTooltip(): string {
-    return this.translocoService.translate('hvacStandards.standards.addStandardTooltip');
+    return this.translocoService.translate('hvacStandards.standards.addTreeItemTooltip');
   }
 
   // officially recommended solution to disallow deselect:

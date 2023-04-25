@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HvacShopDataService } from './hvac-shop-data.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Gauge, Metal, UpdateMetalRequest, Shop, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacShopDataService', () => {
   const config: HvacStandardsConfig = <any>{};
@@ -115,6 +115,26 @@ describe('HvacShopDataService', () => {
     }));
   });
 
+  describe('createStandard', () => {
+    it('should create a new standard', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+
+      const createStandardRequest = {
+        name: "New Dummy Standard",
+        metalId: "z16",
+        metalName: "z16 (Mock)",
+      } as CreateStandardRequest;
+      
+      const emissions = [];
+      service.createStandard(createStandardRequest).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0].startsWith('New Standard ')).toBeTrue();
+    }));
+  });
+
   describe('editMetal', () => {
     it('should return an edited metal', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
@@ -139,21 +159,18 @@ describe('HvacShopDataService', () => {
     it('should return an edited standard', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       const name = 'New standard name';
-      const standardId = 'standardId';
+      const standardId = 'zs46';
       const metalId = 'metalId';
       const metalName = 'metalName';
       const pressureClasses = [{name: '2" W.G. (Mock)'}];
-      const request = {name: 'Old standard name',  metalId: metalId, metalName: metalName, pressureClasses: pressureClasses};
+      const request = {name: name,  metalId: metalId, metalName: metalName, pressureClasses: pressureClasses};
       const editedStandard = {name: name, standardId: standardId, metalId: metalId, metalName: metalName, pressureClasses: pressureClasses};
-      const editStandardSpy = spyOn(service, 'editMockStandard').and.returnValue(editedStandard);
       const emissions = [];
       service.editStandard(standardId, request).subscribe((e) => emissions.push(e));
 
       // account for the delay
       tick(1501);
 
-      expect(editStandardSpy).toHaveBeenCalledTimes(1);
-      expect(editStandardSpy).toHaveBeenCalledWith(standardId, request);
       expect(emissions[0]).toEqual(editedStandard);
     }));
   });
@@ -300,22 +317,6 @@ describe('HvacShopDataService', () => {
       const standard = service.getMockStandard('Aluminum SMACNA Low Pressure');
       expect(standard.standardId).toBe('Aluminum SMACNA Low Pressure');
       expect(standard.name).toBe('Aluminum SMACNA Low Pressure (Mock)');
-    });
-  });
-
-  describe('editMockStandard', () => {
-    it('should return an edited standard', () => {
-      const standardId = 'standardId';
-      const name = 'New standard name';
-      const metalId = 'metalId';
-      const metalName = 'metalName';
-      const pressureClasses = [{name: '2" W.G. (Mock)'}];
-      const request : UpdateStandardRequest = {name: name, metalId: metalId, metalName: metalName, pressureClasses: pressureClasses};
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
-      const editedStandard = service.editMockStandard(standardId, request);
-
-      expect(editedStandard.name).toBe(name);
-      expect(editedStandard.standardId).toBe(standardId);
     });
   });
 });

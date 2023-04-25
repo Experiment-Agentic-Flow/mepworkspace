@@ -1,5 +1,5 @@
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { Metal, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateStandardRequest, Metal, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { Subject, BehaviorSubject, Observable } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
@@ -61,7 +61,7 @@ export class DialogParametersManager {
       title: this.translocoService.translate('hvacStandards.standards.editStandardDialog.createStandard'),
       label: this.translocoService.translate('hvacStandards.standards.editStandardDialog.standardName'),
       cancel: this.translocoService.translate('cancelButton'),
-      submit: this.translocoService.translate('saveButton'),
+      submit: this.translocoService.translate('createButton'),
       submitButtonIsEnabled: this.isSubmitButtonEnabled,
       primaryCallback: this.addDialogCallback.bind(this),
       secondaryCallback: this.dialogHide.bind(this),
@@ -119,7 +119,7 @@ export class DialogParametersManager {
     console.log(`DialogParametersManager: addDialogCallback`, 'data.input', data.input); //TODO logging
     console.log(`DialogParametersManager: addDialogCallback`, 'data.selectField.selectedValue', data.selectField.selectedValue); //TODO logging
 
-    //this.addStandard(data.selectField.selectedValue); //TODO implement
+    this.createStandard(data.input.trim(), data.selectField.selectedValue); //TODO implement
     this.dialogHide(data);
   }
 
@@ -143,6 +143,13 @@ export class DialogParametersManager {
     } else {
       return this.hvacStandardsFacade.standards$;
     }
+  }
+
+  private createStandard(standardName: string, metalId: string): void {
+    console.log(`DialogParametersManager: createStandard`, standardName, metalId); //TODO logging
+    const metal = this.metalsDataSource.find(m => m.metalId == metalId);
+    const createStandardRequest = { name: standardName, metalId: metal.metalId, metalName: metal.name } as CreateStandardRequest;
+    this.hvacStandardsFacade.createStandard(createStandardRequest);
   }
 
   private editStandard(standardName: string): void {

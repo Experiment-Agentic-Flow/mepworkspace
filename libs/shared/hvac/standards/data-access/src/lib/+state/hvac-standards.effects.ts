@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable()
 export class HvacStandardsEffects {
@@ -30,6 +31,31 @@ export class HvacStandardsEffects {
             const innerError = this.createErrorMessage('hvacStandards.shops.createShopError', error);
             this.showApiError(innerError);
             return of(hvacStandardsActions.shopSelectedFailure(innerError));
+          })
+        )
+      )
+    )
+  );
+
+  createStandard$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.createStandard),
+      switchMap((action) =>
+        this.hvacShopDataService.createStandard(action.createStandardRequest).pipe(
+          map((newStandardId) => {
+            //throw {}; //TODO - remove
+            let newStandard = {
+              standardId: newStandardId,
+              name: action.createStandardRequest.name,
+              metalId: action.createStandardRequest.metalId,
+              metalName: action.createStandardRequest.metalName,
+            } as Standard;
+            return hvacStandardsActions.createStandardSuccess({standard: newStandard});
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.createStandardError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.createStandardFailure({ payload: innerError }));
           })
         )
       )

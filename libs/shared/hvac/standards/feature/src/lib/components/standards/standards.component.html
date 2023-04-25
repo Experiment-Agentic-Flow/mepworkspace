@@ -4,6 +4,14 @@
 
   <as-split direction="horizontal" unit="pixel" gutterSize="0">
     <as-split-area size="284" id="standardsTreeArea">
+      <add-tree-item-menu 
+        *ngIf="isAddTreeItemPopoverVisible"
+        (onOutsideClick)="isAddTreeItemPopoverVisible=false"
+        (onAddStandardClick)="openAddStandardDialog()"
+        (onAddPressureClick)="openAddPressureDialog()"
+        >
+      </add-tree-item-menu>
+
       <mep-tree
         #mepTree
         [toolbarItems]="toolbarItems"
