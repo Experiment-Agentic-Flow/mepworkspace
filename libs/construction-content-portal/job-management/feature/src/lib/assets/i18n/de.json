@@ -121,5 +121,13 @@
   "description": "Description",
   "priceValueMapping": "Price Value Mapping",
   "expandAll": "Expand All",
-  "collapseAll": "Collapse All"
+  "collapseAll": "Collapse All",
+  "manufacturer": "Manufacturer",
+  "productName": "Product",
+  "componentName": "Component",
+  "header": "Header",
+  "before": "Before",
+  "after": "After",
+  "authorisingAgent": "Authorising Agent",
+  "jobReviewPublish": "Change Summary"
 }
