@@ -1,3 +1,4 @@
+import { customItemsConfig } from './module-configs/custom-items.config';
 import { EstimatesDataAccessStateService } from './module-services/estimates-data-access-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -366,6 +367,14 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
+import { HcuiTakeoffCustomItemsDataAccessModule,
+  StateService as TakeoffCustomItemsDataAccessStateServiceInterface,
+} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { TakeoffCustomItemsDataAccessStateService } from './module-services/takeoff-custom-items-data-access-state.service';
+import { TakeoffCustomItemsStateService } from './module-services/takeoff-custom-items-state.service';
+import {
+  StateService as TakeoffCustomItemsStateServiceInterface,
+} from '@hcworkspace/hcui/takeoff/custom-items/feature';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -526,9 +535,12 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     {
       provide: EstimatesDataAccessStateServiceInterface,
       useExisting: EstimatesDataAccessStateService,
-    }
+    },
+    { provide: TakeoffCustomItemsDataAccessStateServiceInterface, useExisting: TakeoffCustomItemsDataAccessStateService },
+    { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
+
   ],
-  imports: [
+  imports:[
     HcuiContentProviderLuckinsFeatureModule,
     SharedEstimatingContentProviderTopazComponentFeatureModule,
     SharedLegacyUtilsCommonModule,
@@ -553,7 +565,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     HcuiContentProviderBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     HcuiContentProviderBuildingDataFeatureModule,
     HcuiContentProviderItemLibraryFeatureModule,
-    HcuiSummaryDataAccessModule.forRoot(summaryConfig),    
+    HcuiSummaryDataAccessModule.forRoot(summaryConfig),
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
@@ -638,6 +650,7 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
     CtuiContentProvidersFeatureModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
+    HcuiTakeoffCustomItemsDataAccessModule.forRoot(customItemsConfig),
   ],
   bootstrap: [AppComponent],
 })
