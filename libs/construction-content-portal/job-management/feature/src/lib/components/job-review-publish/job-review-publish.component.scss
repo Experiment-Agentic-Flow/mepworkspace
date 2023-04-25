@@ -102,8 +102,14 @@
   .dx-template-wrapper {
     height: 101%;
     line-height: 30px !important;
+    .showBordersRowsText{
+      margin-left: 16px;
+    }
     .showBordersRows {
       border-top: 1px solid #CBCDD6;
+      margin-left: -16px;
+      width: 120%;
+      height: 34px;
     }
   }
 
@@ -112,10 +118,11 @@
     .modus-icons {
       font-size: 20px;
       top: 0px;
-      left: -6px;
+      left: -5px;
       line-height: 20px;
     }
     .close-icon {
+      margin-left: -16px;
       margin-top: 5px;
       color: $col_gray_11;
     }
@@ -128,8 +135,8 @@
 
     .close-icon-reject {
       margin-top: 5px;
-      height: 20px;
-      width: 20px;
+      height: 22px;
+      width: 22px;
       color: $col_red_1;
       background: $col_red_pale;
       border-radius: 4px;
@@ -138,8 +145,8 @@
     .check-icon-approve {
       margin-top: 5px;
       color: $col_green_1;
-      height: 20px;
-      width: 20px;
+      height: 22px;
+      width: 22px;
       background: $col_green_pale;
       border-radius: 4px;
       margin-left: 10px;
