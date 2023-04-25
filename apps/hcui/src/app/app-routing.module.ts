@@ -126,8 +126,9 @@ const appRoutes: Routes = [
   },
   {
     path: 'region',
-    component: RegionSelectionComponent,
     canActivate: [MepAuthenticateGuard],
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
       breadcrumb: { skip: true },
       topBarElements: {
@@ -141,8 +142,9 @@ const appRoutes: Routes = [
   },
   {
     path: 'companysettings',
-    component: RegionSelectionComponent,
     canActivate: [MepAuthenticateGuard],
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
       breadcrumb: { skip: true },
       topBarElements: {

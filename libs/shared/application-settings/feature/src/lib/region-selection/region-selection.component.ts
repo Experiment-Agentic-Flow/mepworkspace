@@ -44,7 +44,6 @@ export class RegionSelectionComponent implements OnInit {
   allowedRegions: string[] = null;
   regions: { region: string; localisedRegion: string }[] = [];
   unsubscribe$ = new Subject();
-  private isHvacEnabled: boolean;
   private translationScope: ProviderScope | undefined;
 
   constructor(
@@ -67,8 +66,7 @@ export class RegionSelectionComponent implements OnInit {
     });
 
     this.appSettingsStateService.hvacIndustryEnabled$.pipe(take(1)).subscribe((isHvacEnabled) => {
-      this.isHvacEnabled = isHvacEnabled;
-      this.initIndustries();
+      this.initIndustries(isHvacEnabled);
     });
 
     this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
@@ -108,15 +106,15 @@ export class RegionSelectionComponent implements OnInit {
     })
   }
 
-  initIndustries() {
+  initIndustries(isHvacEnabled: boolean) {
     for (const industry in DiscriminatorIndustry) {
-      if (industry !== DiscriminatorIndustry.HVAC || this.isHvacEnabled) {
+      if (industry !== DiscriminatorIndustry.HVAC || isHvacEnabled) {
         this.translocoService.selectTranslate(`${industry.toLowerCase()}`, {}, this.translationScope).pipe(
           map((localizedTranslation) => ({ industry: industry, localisedIndustry: localizedTranslation, checked: false })),
           take(1),
         ).subscribe((translationMap) => {
           this.industries.push(translationMap);
-        }); 
+        });
       }
     }
   }
