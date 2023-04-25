@@ -329,12 +329,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.prepareGridToolBar();
 
-    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isUnlinkedSuccessfully$])
+    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isUnlinkedSuccessfully$, this.stateService.isLinkedSuccessfully$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully]) =>
-            featureLinkUnlinkAnnotation && isUnlinkedSuccessfully
+          ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully, isLinkedSuccessfully$]) =>
+            featureLinkUnlinkAnnotation && (isUnlinkedSuccessfully || isLinkedSuccessfully$)
         )
       )
       .subscribe(() => this.refreshGrid());
@@ -442,6 +442,25 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       estimateLineItemId: this.selectedRows.value[0].id,
       annotationGroupId: this.selectedRows.value[0].annotationGroupId,
       estimateId: this.selectedRows.value[0].estimateId,
+    });
+  }
+
+  linkAnnotation() {
+    let count = 0;
+    let length = 0;
+    if(this.selectedRows.value[0].isAssembly) {
+      count = this.selectedRows.value[0].assemblyCount;
+      length = this.selectedRows.value[0].assemblyLength;
+    } else {
+      count = this.selectedRows.value[0].quantity;
+    }
+
+    this.stateService.linkLineItemsAnnotation({
+      estimateLineItemId: this.selectedRows.value[0].id,
+      annotationGroupId: this.selectedRows.value[0].annotationGroupId,
+      estimateId: this.selectedRows.value[0].estimateId,
+      count: count,
+      length: length
     });
   }
 

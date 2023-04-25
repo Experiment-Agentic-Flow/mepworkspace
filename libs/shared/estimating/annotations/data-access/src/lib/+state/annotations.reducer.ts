@@ -27,6 +27,7 @@ import {
   getMeasurementReportData,
   getMeasurementReportDataError,
   getMeasurementReportDataSuccess,
+  linkAnnotationSuccess,
   loadDrawingAnnotationsSuccess,
   manuallyAlignDrawingsError,
   manuallyAlignDrawingsSuccess,
@@ -687,6 +688,15 @@ export function annotationsReducer(
       };
       break;
     }
+
+    case linkAnnotationSuccess.type: {
+      state = {
+        ...state,
+        annotationGroups: [...state.annotationGroups, action.payload]
+      };
+      break;
+    }
+
     case updateDescriptionsByTakeoffIdsSuccess.type: {
       const annotationsGroups = [...state.annotationGroups];
 

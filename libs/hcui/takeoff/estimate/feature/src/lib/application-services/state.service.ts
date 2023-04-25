@@ -55,12 +55,14 @@ export abstract class StateService {
   abstract isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
   abstract featureDevRefactorCustomTakeoff$:  Observable<boolean>;
+  abstract isLinkedSuccessfully$: Observable<boolean>;
   
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleAttachmentsSlider(isOpened: boolean);
   abstract saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup);
   abstract unlinkLineItemsAnnotation(unlinkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string });
+  abstract linkLineItemsAnnotation(linkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string, count: number, length: number });
   abstract initializeGraphicalTakeoffStateForSaga();
   abstract startDeleteTakeoff(deleteItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string });
 }

@@ -90,7 +90,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
-      }
+      },
+      get isLinkedSuccessfully$() {
+        return of(false);
+      },
+      linkLineItemsAnnotation() {},
     };
 
     const toastServiceStub = MockService(ToastService);
