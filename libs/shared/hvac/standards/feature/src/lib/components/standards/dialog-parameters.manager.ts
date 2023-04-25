@@ -5,16 +5,16 @@ import { map, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
 export class DialogParametersManager {
-  private standardsDataSource: Standard[];
-  private metalsDataSource: Metal[];
-  private selectedStandardItem: Standard = undefined;
+  standardsDataSource: Standard[];
+  metalsDataSource: Metal[];
+  selectedStandardItem: Standard = undefined;
   readonly unsubscribe$ = new Subject();
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
-    private readonly isDialogVisible$: BehaviorSubject<boolean>,
-    private readonly isSpinnerVisible$: BehaviorSubject<boolean> 
+    readonly isDialogVisible$: BehaviorSubject<boolean>,
+    readonly isSpinnerVisible$: BehaviorSubject<boolean> 
   ) {
     console.log(`DialogParametersManager: constructor`); //TODO logging
 
@@ -73,7 +73,7 @@ export class DialogParametersManager {
       ),
       selectField: {
         label: this.translocoService.translate('hvacStandards.standards.editStandardDialog.material'),
-        onChanged: this.addDialogOnMetalChangeCallback.bind(this),
+        //onChanged: It is possible to use this event if needed
         bindLabel: 'name',
         bindValue: 'metalId',
         selectedValue: '',
@@ -125,18 +125,13 @@ export class DialogParametersManager {
     this.dialogHide(data);
   }
 
-  private addDialogOnMetalChangeCallback(metalName: string): void {
-    //this.editStandard(standardName.trim()); //TODO implement
-    console.log('StandardsComponent', 'addDialogOnMetalChangeCallback', metalName); //TODO logging
-  }
-
-  private dialogHide(data: any): void {
+  dialogHide(data: any): void {
     console.log(`DialogParametersManager: dialogHide`, data); //TODO logging
     data.input = null; // Early return from isSubmitButtonEnabled
     this.isDialogVisible$.next(false);
   }
 
-  private getStandardsForUniqueNameCheck(): Observable<Standard[]> {
+  getStandardsForUniqueNameCheck(): Observable<Standard[]> {
     console.log(`DialogParametersManager: getStandardsForUniqueNameCheck`); //TODO logging
     if (this.selectedStandardItem) {
       return this.hvacStandardsFacade.standards$.pipe(
@@ -147,17 +142,22 @@ export class DialogParametersManager {
     }
   }
 
-  private createStandard(standardName: string, metalId: string): void {
+  createStandard(standardName: string, metalId: string): void {
     console.log(`DialogParametersManager: createStandard`, standardName, metalId); //TODO logging
     const metal = this.metalsDataSource.find(m => m.metalId == metalId);
     const createStandardRequest = { name: standardName, metalId: metal.metalId, metalName: metal.name } as CreateStandardRequest;
     this.hvacStandardsFacade.createStandard(createStandardRequest);
   }
 
-  private editStandard(standardName: string): void {
+  editStandard(standardName: string): void {
     console.log(`DialogParametersManager: editStandard`); //TODO logging
     const standard = this.standardsDataSource.find(s => s.standardId == this.selectedStandardItem.standardId);
-    const standardReplaceRequest = { name: standardName, metalId: standard.metalId, metalName: standard.metalName } as UpdateStandardRequest;
+    const standardReplaceRequest = { 
+      name: standardName, 
+      metalId: standard.metalId,
+       metalName: standard.metalName, 
+       pressureClasses: standard.pressureClasses
+    } as UpdateStandardRequest;
     this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, standardReplaceRequest);
   }
 }
