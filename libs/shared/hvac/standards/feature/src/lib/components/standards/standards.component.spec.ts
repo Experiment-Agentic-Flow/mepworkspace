@@ -188,6 +188,43 @@ describe('StandardsComponent', () => {
       component.dialog = { instance: { show() { }, hide() { } } } as any;
     });
 
+    describe('openAddStandardDialog', () => {
+      it('should set the expected dialog parameters and show the dialog', () => {
+        const showSpy = spyOn(component.dialog.instance, 'show');
+
+        const expectedParameters = {
+          action: 'add',
+          input: '',
+          title: 'en.hvacStandards.standards.editStandardDialog.createStandard',
+          label: 'en.hvacStandards.standards.editStandardDialog.standardName',
+          cancel: 'en.cancelButton',
+          submit: 'en.createButton',
+          maxLength: 128,
+          duplicateNameErrorMessage: 'en.hvacStandards.standards.editStandardDialog.duplicateNameMessage',
+        };
+
+        component.openAddStandardDialog();
+
+        expect(component.dialogParameters.action).toBe(expectedParameters.action);
+        expect(component.dialogParameters.input).toBe(expectedParameters.input);
+        expect(component.dialogParameters.title).toBe(expectedParameters.title);
+        expect(component.dialogParameters.label).toBe(expectedParameters.label);
+        expect(component.dialogParameters.cancel).toBe(expectedParameters.cancel);
+        expect(component.dialogParameters.submit).toBe(expectedParameters.submit);
+        expect(component.dialogParameters.maxLength).toBe(expectedParameters.maxLength);
+        expect(component.dialogParameters.duplicateNameErrorMessage).toBe(expectedParameters.duplicateNameErrorMessage);
+        expect(showSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe('openAddPressureDialog', () => {
+      it('should set the expected dialog parameters and show the dialog', () => {
+
+        //TODO - to implement
+        component.openAddPressureDialog();
+      });
+    });
+
     describe('openEditStandardDialog', () => {
       it('should set the expected dialog parameters and show the dialog', () => {
         const showSpy = spyOn(component.dialog.instance, 'show');
