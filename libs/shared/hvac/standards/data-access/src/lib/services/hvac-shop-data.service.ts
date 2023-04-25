@@ -5,6 +5,7 @@ import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, CreateStanda
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap } from 'rxjs/operators';
 //import { LogsFacade } from '@hcworkspace/shared/legacy/logger'; // TODO - add later, see feature flags
+import cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({ providedIn: 'root' })
 export class HvacShopDataService {
@@ -101,7 +102,7 @@ export class HvacShopDataService {
   }
 
   getMockMetals(): Metal[] {
-    return this.metals;
+    return cloneDeep(this.metals);
   }
 
   getMockShopId(): string {
@@ -193,7 +194,7 @@ export class HvacShopDataService {
   }
 
   getMockStandards(): Standard[] {
-    return this.standards;
+    return cloneDeep(this.standards);
   }
 
   getMockStandard(standardId: string): Standard {
@@ -258,7 +259,7 @@ export class HvacShopDataService {
     standard.metalName = request.metalName;
     standard.pressureClasses = request.pressureClasses;
 
-    return of(standard).pipe(
+    return of(cloneDeep(standard)).pipe(
       delay(1500),
       concatMap( standard => {
         console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Standard edited:', standard); // TODO remove logging
@@ -326,6 +327,8 @@ export class HvacShopDataService {
 
   deleteStandard(standardId: string): Observable<string> {
     //return this.httpClient.delete<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`);
+
+    this.standards = this.standards.filter(s => s.standardId !== standardId);
 
     return of(standardId).pipe(
       delay(1500),

@@ -1,5 +1,5 @@
 <div class="standards" *transloco="let t; read: 'hvacStandards.standards'"
-  [mepSpinner]="isSpinnerVisible"
+  [mepSpinner]="isSpinnerVisible$ | async"
   mepSpinnerSize="medium">
 
   <as-split direction="horizontal" unit="pixel" gutterSize="0">

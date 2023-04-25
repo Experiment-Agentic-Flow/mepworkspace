@@ -5,7 +5,7 @@ import { HvacStandardsFacade } from '../..';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
-import { Gauge, Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateStandardRequest, Gauge, Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandardsFacade', () => {
   const gauges: Gauge[] = [
@@ -149,6 +149,23 @@ describe('HvacStandardsFacade', () => {
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadStandard({ standardId }));
   });
+
+  it('should dispatch an action to create the standard', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+
+    const createStandardRequest = {
+      name: 'New dummy standard',
+      metalId: "Dummy metal id",
+      metalName: "Dummy metal name"
+    } as CreateStandardRequest;
+
+    subject.createStandard(createStandardRequest);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createStandard({ createStandardRequest }));
+  });
+  
 
   it('should dispatch an action to delete the standard', () => {
     const mockStore = TestBed.inject(Store);

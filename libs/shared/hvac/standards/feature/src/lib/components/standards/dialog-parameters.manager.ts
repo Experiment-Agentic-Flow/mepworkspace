@@ -13,7 +13,8 @@ export class DialogParametersManager {
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
-    private readonly isDialogVisible$: BehaviorSubject<boolean> 
+    private readonly isDialogVisible$: BehaviorSubject<boolean>,
+    private readonly isSpinnerVisible$: BehaviorSubject<boolean> 
   ) {
     console.log(`DialogParametersManager: constructor`); //TODO logging
 
@@ -86,20 +87,20 @@ export class DialogParametersManager {
       return false;
     }
 
-    console.log(`DialogParametersManager: isSubmitButtonEnabled`, 'data.input', data.input); //TODO remove logging
+    //console.log(`DialogParametersManager: isSubmitButtonEnabled`, 'data.input', data.input); //TODO remove logging
 
     if (data.input.trim().length <= 0) {
       return false;
     };
 
-    console.log(`DialogParametersManager: isSubmitButtonEnabled`, 'data.selectField', data.selectField); //TODO remove logging
+    //console.log(`DialogParametersManager: isSubmitButtonEnabled`, 'data.selectField', data.selectField); //TODO remove logging
 
     if (!data.selectField) {
       // If the drop down is not enabled, return here
       return true;
     }
 
-    console.log(`DialogParametersManager: isSubmitButtonEnabled`, 'data.selectField.selectedValue', data.selectField.selectedValue); //TODO remove logging
+    //console.log(`DialogParametersManager: isSubmitButtonEnabled`, 'data.selectField.selectedValue', data.selectField.selectedValue); //TODO remove logging
 
     if (!data.selectField.selectedValue) {
       // If there is no value selected in the dropdown
@@ -116,10 +117,11 @@ export class DialogParametersManager {
   }
 
   addDialogCallback(data: any): void {
-    console.log(`DialogParametersManager: addDialogCallback`, 'data.input', data.input); //TODO logging
-    console.log(`DialogParametersManager: addDialogCallback`, 'data.selectField.selectedValue', data.selectField.selectedValue); //TODO logging
+    console.log(`DialogParametersManager: addDialogCallback`, 'data.input', data.input, 'data.selectField.selectedValue', data.selectField.selectedValue); //TODO logging
 
-    this.createStandard(data.input.trim(), data.selectField.selectedValue); //TODO implement
+    this.isSpinnerVisible$.next(true);
+
+    this.createStandard(data.input.trim(), data.selectField.selectedValue);
     this.dialogHide(data);
   }
 
