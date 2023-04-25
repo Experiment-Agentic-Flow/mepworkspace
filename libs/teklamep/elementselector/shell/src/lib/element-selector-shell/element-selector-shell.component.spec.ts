@@ -291,13 +291,13 @@ describe('ElementSelectorShellComponent', () => {
 
   it('onInit', () => {
     spyOn(UserConfig, 'setBoundObject').and.callFake(() => '');
-    spyOn(component as any, 'setPrimaryButtonText').and.callFake(() => {});
-    spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
-    spyOn(component as any, 'setError').and.callFake(() => {});
-    spyOn(component as any, 'setNumberOfPropertyColumns').and.callFake(() => {});
-    spyOn(component as any, 'initialize').and.callFake(() => {});
-    spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
-    spyOn(component as any, 'setupDataSharing').and.callFake(() => {});
+    spyOn(component as any, 'setPrimaryButtonText');
+    spyOn(component as any, 'setTrimbleId');
+    spyOn(component as any, 'setError');
+    spyOn(component as any, 'setNumberOfPropertyColumns');
+    spyOn(component as any, 'initialize');
+    spyOn(component as any, 'setSelectedItem');
+    spyOn(component as any, 'setupDataSharing');
     spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
     spyOnProperty(UserConfig, 'ClearCache').and.returnValue(false);
     spyOn((component as any).cacheService, 'clearCache');
@@ -324,13 +324,13 @@ describe('ElementSelectorShellComponent', () => {
 
   it('onInit with clear cache', () => {
     spyOn(UserConfig, 'setBoundObject').and.callFake(() => '');
-    spyOn(component as any, 'setPrimaryButtonText').and.callFake(() => {});
-    spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
-    spyOn(component as any, 'setError').and.callFake(() => {});
-    spyOn(component as any, 'setNumberOfPropertyColumns').and.callFake(() => {});
-    spyOn(component as any, 'initialize').and.callFake(() => {});
-    spyOn(component as any, 'setSelectedItem').and.callFake(() => {});
-    spyOn(component as any, 'setupDataSharing').and.callFake(() => {});
+    spyOn(component as any, 'setPrimaryButtonText');
+    spyOn(component as any, 'setTrimbleId');
+    spyOn(component as any, 'setError');
+    spyOn(component as any, 'setNumberOfPropertyColumns');
+    spyOn(component as any, 'initialize');
+    spyOn(component as any, 'setSelectedItem');
+    spyOn(component as any, 'setupDataSharing');
     spyOnProperty(UserConfig, 'OpenMode').and.returnValue(OpenMode.ForFlowpaths);
     spyOnProperty(UserConfig, 'ClearCache').and.returnValue(true);
     spyOn((component as any).cacheService, 'clearCache');
@@ -355,6 +355,24 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).cacheService.clearCache).toHaveBeenCalledTimes(1);
   });
 
+  using.cases([false,OpenMode.ForFlowpaths, 0, true]).
+  it('initializeWhenLayoutChange', (clearCache: boolean, openMode: OpenMode, expectedClearCache: number, expectedIsFlowpathSelector: boolean) => {
+    spyOn((component as any).storeFilters, 'dispatch');
+    spyOnProperty(UserConfig, 'OpenMode').and.returnValue(openMode);
+    spyOnProperty(UserConfig, 'ClearCache').and.returnValue(clearCache);
+    spyOn(component as any, 'initialize');
+    spyOn(component as any, 'setPrimaryButtonText');
+    spyOn((component as any).cacheService, 'clearCache');
+
+    component.initializeWhenLayoutChange();
+
+    expect((component as any).storeFilters.dispatch).toHaveBeenCalledTimes(1);
+    expect((component as any).initialize).toHaveBeenCalledTimes(1);
+    expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
+    expect((component as any).isFlowpathSelector).toEqual(expectedIsFlowpathSelector);
+    expect((component as any).cacheService.clearCache).toHaveBeenCalledTimes(expectedClearCache);
+  });
+
   using
     .cases(
       [
@@ -369,7 +387,7 @@ describe('ElementSelectorShellComponent', () => {
     .it('loadEditComponent', (trimbleId, parameterToHaveBeenCalledWith) => {
       spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(trimbleId);
 
-      spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
+      spyOn((component as any).storeEditComponent, 'dispatch');
       (component as any).initialize();
       expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
     });
@@ -388,7 +406,7 @@ describe('ElementSelectorShellComponent', () => {
     .it('loadCommonProperties', (commonProperties, parameterToHaveBeenCalledWith) => {
       spyOnProperty(UserConfig, 'CommonProperties').and.returnValue(commonProperties);
 
-      spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(() => {});
+      spyOn((component as any).storeEditComponent, 'dispatch');
       (component as any).initialize();
       expect((component as any).storeEditComponent.dispatch).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
     });
@@ -808,8 +826,8 @@ describe('ElementSelectorShellComponent', () => {
     .cases(['place', AptrinsicConstants.placeButton], ['edit', AptrinsicConstants.editButton])
     .it('primaryButtonMethod', (primaryButtonName, aptrinsicTag) => {
       component.consent = 'true';
-      spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(() => {});
-      spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
+      spyOn(component as any, 'sendSelectedItemDataToGainsight');
+      spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
       component.primaryButtonTextName = primaryButtonName;
       component.primaryButtonMethod();
@@ -822,7 +840,7 @@ describe('ElementSelectorShellComponent', () => {
     const info = 'testInfo';
     const type = 'testType';
 
-    spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
     (component as any).sendErrorHandlingInfo(info, type);
 
@@ -835,8 +853,8 @@ describe('ElementSelectorShellComponent', () => {
   using.cases([true, 1], [false, 0]).it('secondaryButtonMethod', (enableButtonValue, expectedCallTimes) => {
     component.enablePrimaryButton = enableButtonValue;
     component.consent = 'true';
-    spyOn(component as any, 'sendSelectedItemDataToGainsight').and.callFake(() => {});
-    spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
+    spyOn(component as any, 'sendSelectedItemDataToGainsight');
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
     component.secondaryButtonMethod();
 
@@ -863,7 +881,7 @@ describe('ElementSelectorShellComponent', () => {
     component.selectedProductLineName = productLineName;
     component.selectedProperties = properties as SelectedItem[];
 
-    spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => {});
+    spyOn((component as any).aptrinsicService, 'aptrinsicTrack');
 
     (component as any).sendSelectedItemDataToGainsight();
 

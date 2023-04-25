@@ -308,7 +308,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           if (this.order.status.value !== OrderStatusEnum.Draft) {
             this.orderDetailsComponent.submit();
           }
-          this.saveOrder$.next();
+          this.orderDetailsComponent.saveOrder();
+          let areFormsValid = JSON.parse(sessionStorage.getItem('isShippingFormValid')) && JSON.parse(sessionStorage.getItem('isBillingFormValid'));
+
+          if(areFormsValid) {
+            this.saveOrder$.next();
+          }
         },
       },
       {
