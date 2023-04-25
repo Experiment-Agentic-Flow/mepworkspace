@@ -559,6 +559,7 @@ describe('RegionSelectionComponent', () => {
       const IsHvacEnabled = true;
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
+      component.applicationSettingsModel.selectedIndustries = [];
 
       component.initIndustries(IsHvacEnabled);
 
@@ -573,6 +574,7 @@ describe('RegionSelectionComponent', () => {
       const IsHvacEnabled = false;
       fixture = TestBed.createComponent(RegionSelectionComponent);
       component = fixture.componentInstance;
+      component.applicationSettingsModel.selectedIndustries = [];
 
       component.initIndustries(IsHvacEnabled);
 
