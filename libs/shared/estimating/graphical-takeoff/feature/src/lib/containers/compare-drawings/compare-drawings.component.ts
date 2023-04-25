@@ -38,6 +38,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   isInManualAlignMode = false;
   manualAlignStep: ManualAlignStep = null;
   drawingCompareMode: DrawingCompareMode = null;
+  copyAllAnnotationsEnabled = false;
 
   currentMatrix: TransformMatrix = null;
   unsubscribe$ = new Subject();
@@ -72,6 +73,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.copyAllAnnotationsEnabled = !this.drawingCompareConfig?.revisedDrawing?.hasAnnotations;
+
     this.snackbarService.hideAllSnackbars();
 
     this.automaticallyAlignDrawings();

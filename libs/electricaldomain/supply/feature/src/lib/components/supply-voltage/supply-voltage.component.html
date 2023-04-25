@@ -5,7 +5,7 @@
     <label>3p voltage</label>
     &nbsp;
     <!-- (change) occurs when the contents of the element have changed and the element loses the focus or when pressing return (Enter). 
-         (input) occurs when the text content of an element is changed through the user interface.-->
+         (input) occurs when the text content of an element is changed through the user interface. -->
     <input type="number" [(ngModel)]="nominalThreePhaseVoltage" name="3pVoltage" (change)="onUpdate3pVoltage()" 
     [ngStyle]="{'background-color': isValid3pVoltage ? 'white' : 'pink'}" />
     &nbsp;&nbsp;&nbsp;&nbsp;
@@ -14,9 +14,9 @@
     <input type="number" [(ngModel)]="nominalSinglePhaseVoltage" name="1pVoltage" (change)="onUpdate1pVoltage()"
     [ngStyle]="{'background-color': isValid1pVoltage ? 'white' : 'pink'}"/>
 </div>
-<!--Validations for 3pVoltage and 1pVoltage-->
+<!-- Validations for 3pVoltage and 1pVoltage -->
 <div *ngIf="!isValid3pVoltage || !isValid1pVoltage">
   <br>
-  <div *ngIf="!isValid3pVoltage" class="validationError">{{VoltageValidationError(true, this.optionsNominalThreePhaseVoltage)}}</div>
-  <div *ngIf="!isValid1pVoltage" class="validationError">{{VoltageValidationError(false, this.optionsNominalSinglePhaseVoltage)}}</div>
+  <div *ngIf="!isValid3pVoltage" class="validationError">{{voltageValidationError(true, this.optionsNominalThreePhaseVoltage)}}</div>
+  <div *ngIf="!isValid1pVoltage" class="validationError">{{voltageValidationError(false, this.optionsNominalSinglePhaseVoltage)}}</div>
 </div>
