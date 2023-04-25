@@ -1,11 +1,5 @@
 import { createAction, props } from "@ngrx/store";
 
-export const takeoffPriceLoaded = createAction(
-  '[Shared Takeoff] Takeoff Price Loaded',
-  props<{ price: number; priceQuantity: number }>()
-);
-
-export const takeoffPriceCalculated = createAction(
-  '[Shared Takeoff] Takeoff Price Calculated',
-  props<{ priceTotal: number }>()
-);
+// The actions declared within this file are to be dispatched exclusively by the TakeoffPricingComponent via the TakeoffPricingFacade
+// No other component or part of the system should be allowed dispatch these actions.
+// They should be scoped using suffix [Shared Takeoff Pricing]

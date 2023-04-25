@@ -192,6 +192,15 @@ describe('ESShell Reducer', () => {
           initialFiltersState.areFiltersDisabled,
         ],
         [
+          ESActions.resetAll(),
+          initialFiltersState.discipline,
+          initialFiltersState.shape,
+          initialFiltersState.fitting,
+          initialFiltersState.selectedProductLine,
+          initialFiltersState.fittingsMap,
+          initialFiltersState.areFiltersDisabled,
+        ],
+        [
           // new discipline undefined
           ESActions.changeDiscipline({
             newDiscipline: undefined,
@@ -398,6 +407,10 @@ describe('ESShell Reducer', () => {
           initialTreeViewState.manufacturers,
         ],
         [
+          ESActions.resetAll(),
+          initialTreeViewState.manufacturers
+        ],
+        [
           // undefined manufacturer
           ESActions.loadManufacturersSuccess({
             manufacturers: undefined,
@@ -455,6 +468,11 @@ describe('ESShell Reducer', () => {
         [
           // unknown action
           {} as any,
+          initialSelectablePropertiesState.selectablePropertiesContent,
+          initialSelectablePropertiesState.selectablePropertiesHeader,
+        ],
+        [
+          ESActions.resetAll(),
           initialSelectablePropertiesState.selectablePropertiesContent,
           initialSelectablePropertiesState.selectablePropertiesHeader,
         ],
@@ -519,6 +537,10 @@ describe('ESShell Reducer', () => {
           // unknown action
           {} as any,
           initialSelectedItemState,
+        ],
+        [
+          ESActions.resetAll(),
+          initialSelectedItemState
         ],
         [
           ESActions.changeSelectedItemManufacturer({ manufacturer: newValue }),

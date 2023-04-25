@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
@@ -33,7 +32,7 @@ export class AssemblyTakeoffEffects {
       ofType(AssemblyTakeoffAction.contentDetailsLoaded),
       map((action) =>
         SharedTakeoffActions.takeoffDetailsLoaded({
-          takeoff: <ActiveTakeoff>{
+          details: {
             catalog: action.content.catalog,
             catalogNumber: action.content.catalogNumber,
             description: action.content.itemDescription,
