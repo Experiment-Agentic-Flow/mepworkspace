@@ -546,10 +546,20 @@ describe(ItemFormCostRowComponent.name, () => {
 
     let crewDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldDisplayName === "Crew");
     let rateDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldName === "rate");
+    
+    let costItem = new CostItem();
+    const costCenter = new CostCenter();
+
+    costCenter.id = '1';
+    costCenter.name = costCenterName;
+
+    costItem.costCenter = costCenter;
+    component.itemRow.costItems.push(costItem);
+    component.costItem = costItem;
 
     component.assignChosenCrew();
-    expect(crewDataEntryLogic.textInputLogic.value).toEqual('new');
-    expect(rateDataEntryLogic.textInputLogic.value).toEqual('40.00');
+    expect(crewDataEntryLogic.textInputLogic.value).toEqual('crew');
+    expect(rateDataEntryLogic.textInputLogic.value).toEqual('5.00');
 
     chooseCrewResult = {
       databaseId: '1',
@@ -558,10 +568,10 @@ describe(ItemFormCostRowComponent.name, () => {
       rateTableColumnName: 'rtc1',
       rate: 0
     }
-    
+    component.crewUpdated$ = of({id:'item:1:cost:labor_Central:selectCrew', result: chooseCrewResult});
     component.assignChosenCrew();
-    expect(crewDataEntryLogic.textInputLogic.value).toEqual('new');
-    expect(rateDataEntryLogic.textInputLogic.value).toEqual('40.00');
+    expect(crewDataEntryLogic.textInputLogic.value).toEqual('');
+    expect(rateDataEntryLogic.textInputLogic.value).toEqual('');
 
   })
 });

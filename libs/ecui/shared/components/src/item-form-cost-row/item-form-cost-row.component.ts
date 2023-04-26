@@ -563,20 +563,20 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             let crewDataEntryLogic = this.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldDisplayName === "Crew");
             let rateDataEntryLogic = this.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldName === "rate");
     
-            const crewElementId = this.generateElementId(crewDataEntryLogic.dataEntryInfo.fieldName);
-            const rateElementId = this.generateElementId(rateDataEntryLogic.dataEntryInfo.fieldName);
+            const crewElementId = this.generateElementId(crewDataEntryLogic?.dataEntryInfo.fieldName);
+            const rateElementId = this.generateElementId(rateDataEntryLogic?.dataEntryInfo.fieldName);
             
             if (value.result.crewCode) {
-                this.valueChanged(crewElementId, crewDataEntryLogic.dataEntryInfo.fieldName, crewDataEntryLogic.dataEntryInfo.dataType, value.result.crewCode);
-                this.valueChanged(rateElementId, rateDataEntryLogic.dataEntryInfo.fieldName, rateDataEntryLogic.dataEntryInfo.dataType, value.result.rate);
-                this.updateDataLogics(crewDataEntryLogic.dataEntryInfo.fieldName, value.result.crewCode);
-                this.updateDataLogics(rateDataEntryLogic.dataEntryInfo.fieldName, value.result.rate);
+                this.valueChanged(crewElementId, crewDataEntryLogic?.dataEntryInfo.fieldName, crewDataEntryLogic?.dataEntryInfo.dataType, value.result.crewCode);
+                this.valueChanged(rateElementId, rateDataEntryLogic?.dataEntryInfo.fieldName, rateDataEntryLogic?.dataEntryInfo.dataType, value.result.rate);
+                this.updateDataLogics(crewDataEntryLogic?.dataEntryInfo.fieldName, value.result.crewCode);
+                this.updateDataLogics(rateDataEntryLogic?.dataEntryInfo.fieldName, value.result.rate);
             }
             else {
-                this.valueChanged(crewElementId, crewDataEntryLogic.dataEntryInfo.fieldName, crewDataEntryLogic.dataEntryInfo.dataType, '');
-                this.valueChanged(rateElementId, rateDataEntryLogic.dataEntryInfo.fieldName, rateDataEntryLogic.dataEntryInfo.dataType, value.result.rate);
-                this.updateDataLogics(crewDataEntryLogic.dataEntryInfo.fieldName, '');
-                this.updateDataLogics(rateDataEntryLogic.dataEntryInfo.fieldName, value.result.rate);
+                this.valueChanged(crewElementId, crewDataEntryLogic?.dataEntryInfo.fieldName, crewDataEntryLogic?.dataEntryInfo.dataType, '');
+                this.valueChanged(rateElementId, rateDataEntryLogic?.dataEntryInfo.fieldName, rateDataEntryLogic?.dataEntryInfo.dataType, value.result.rate);
+                this.updateDataLogics(crewDataEntryLogic?.dataEntryInfo.fieldName, '');
+                this.updateDataLogics(rateDataEntryLogic?.dataEntryInfo.fieldName, value.result.rate);
             }
         }
         
