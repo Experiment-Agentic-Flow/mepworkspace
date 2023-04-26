@@ -120,7 +120,7 @@ export const environment: IEnvironment = {
   takeoffOrchestratorURI: 'https://services.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
   takeoffSagaHubConfig: {
     hubName: 'TakeoffHub',
-    url: 'https://services.trimbleplatform.com/takeofforchestrators/tsakeoffhub',
+    url: 'https://services.trimbleplatform.com/takeofforchestrators/takeoffhub',
   },
   takeoffV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
