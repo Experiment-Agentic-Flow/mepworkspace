@@ -21,7 +21,7 @@
           </p>
         </dx-tooltip>
       </div>
-      <div *ngIf="(!(isSendToERPEnabled$ | async) && isOrderSync) || erpStatusFailed" class="sync-order-container" #erpStatusElement>
+      <div *ngIf="!(isSendToERPEnabled$ | async) || erpStatusFailed" class="sync-order-container" #erpStatusElement>
         <mep-chip
           class="erp-status-chip"
           text="{{ erpStatusDisplay }}"
