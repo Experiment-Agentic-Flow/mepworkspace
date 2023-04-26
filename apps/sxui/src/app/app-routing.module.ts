@@ -160,6 +160,15 @@ const routes: Routes = [
     },
   },
   {
+    path: 'priceFileProcessing',
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    loadChildren: () => import('@hcworkspace/sxui/price-file-processing/feature').then((m) => m.SxuiPriceFileProcessingFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuPriceFileProcessing'],
+    },
+  },
+  {
     path: 'apiError',
     loadChildren: () =>
       import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),

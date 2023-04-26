@@ -147,14 +147,17 @@ export class OrdersEffects {
     )
   );
 
-  saveOrder$ = createEffect(() =>
+  updateOrder$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrdersActions.saveOrder),
       withLatestFrom(this.ordersFacade.order$, this.ordersFacade.orderLines$),
       switchMap(([_, order, orderLines]) => {
-        return this.orderService.saveOrder(order, orderLines).pipe(
-          map((isSaved) => {
-            if (isSaved) {
+        return forkJoin([
+          this.orderService.updateOrder(order),
+          this.orderService.updateOrderLine(order.id, orderLines)
+        ]).pipe(
+          map(([updateOrderResponse, updateOrderLineResponse]) => {
+            if(updateOrderResponse.status === 204 && updateOrderLineResponse.missingCount === 0) {
               return OrdersActions.saveOrderSuccess();
             } else {
               return OrdersActions.saveOrderFailure();

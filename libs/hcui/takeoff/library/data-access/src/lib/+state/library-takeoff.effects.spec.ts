@@ -180,7 +180,7 @@ describe('LibraryTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(
         SharedTakeoffAction.takeoffDetailsLoaded({
-          takeoff: {
+          details: {
             catalog: 'item-catalog',
             itemId: 'item-id',
             catalogNumber: 'cat-no',
@@ -230,7 +230,7 @@ describe('LibraryTakeoffEffects', () => {
       expect(emits[0]).toEqual(
         SharedTakeoffAction.takeoffLaborLoaded({
           labor: 1.123,
-          laborUnit: 100,
+          laborQuantity: 100,
         })
       );
     });

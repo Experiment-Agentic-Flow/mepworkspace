@@ -1,6 +1,6 @@
 @import 'libs/shared/legacy/ui-common/src/lib/styles/font.scss';
 @import 'libs/shared/legacy/ui-common/src/lib/styles/colors.scss';
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 #drawingCompareGridContainer {
   height: 240px;
@@ -17,14 +17,6 @@
     cursor: pointer;
     & div.dx-template-wrapper {
       background-color: $col_blue_pale_2;
-    }
-  }
-
-  & .dx-datagrid tr.dx-row.dx-data-row.disable-data-row td {
-    background-color: $col_gray_neutral_light;
-    pointer-events: none;
-    & div.dx-template-wrapper {
-      background-color: $col_gray_neutral_light;
     }
   }
 

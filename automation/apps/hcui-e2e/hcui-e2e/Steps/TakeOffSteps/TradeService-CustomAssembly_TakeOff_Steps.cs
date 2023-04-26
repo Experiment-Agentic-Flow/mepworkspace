@@ -1,0 +1,188 @@
+using hcui_e2e.Helpers.AuditTrail;
+using hcui_e2e.Helpers.Content;
+using hcui_e2e.Helpers.CustomAssembly;
+using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.TestData.CustomItems;
+using MEP.automation.project.Helper;
+using Newtonsoft.Json;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using TechTalk.SpecFlow;
+
+namespace hcui_e2e.Steps.TakeOffSteps
+{
+  [Binding]
+  public class TradeService_CustomAssembly_TakeOff_Steps
+  {
+    private AuditTrailHelper _auditTrailHelper;
+    private AuditTrailPage _auditTrailPage;
+    private ContentSearchHelper _contentSearchHelper;
+    private CustomAssemblyHelper _customAssemblyHelper;
+    private ProjectHelper _projectHelper;
+    private ScenarioContext _scenarioContext;
+    private string _scenarioRegionIndustry;
+
+    private string quantity = "  10  ";
+
+    CustomItemsData countAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[4];
+    CustomItemsData cusLnCAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[5];
+    CustomItemsData cusLengthOnlyAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[6];
+    CustomItemsData cusLnCAssembly_02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[7];
+    CustomItemsData cusLnCAssembly_03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[3];
+    CustomItemsData cusLnCAssembly_04 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[8];
+
+    Content count_Assembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
+    Content length_Assembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
+    Content length_Assembly_02 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[2];
+    Content lncAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
+    Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+    Content naElecContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
+    Content naElecTradeServiceItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
+    public TradeService_CustomAssembly_TakeOff_Steps(AuditTrailHelper auditTrailHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CustomAssemblyHelper customAssemblyHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+  {
+      _auditTrailHelper = auditTrailHelper;
+      _auditTrailPage = auditTrailPage;
+      _contentSearchHelper = contentSearchHelper;
+      _customAssemblyHelper = customAssemblyHelper;
+      _projectHelper = projectHelper;
+      _scenarioContext = scenarioContext;
+      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+    }
+
+    [When(@"the  estimator choose to Take off a Custom count only Assembly")]
+    public void WhenTheEstimatorChooseToTakeOffACustomCountOnlyAssembly()
+    {
+      _contentSearchHelper.CommonStepsToSearchForAssemblies(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecContent.Source, naElecContent.CatalogNumber);
+
+      _contentSearchHelper.TakeoffCustomAssembly(naElecAssembliesContent, quantity, true);
+    }
+
+    [When(@"the  estimator choose to Take off a Custom LnC assembly")]
+    public void WhenTheEstimatorChooseToTakeOffACustomLnCAssembly()
+    {
+      _contentSearchHelper.CommonStepsToSearchForAssemblies(count_Assembly.Source, count_Assembly.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecTradeServiceItem.Source, naElecTradeServiceItem.CatalogNumber);
+
+      _contentSearchHelper.TakeoffCustomAssembly(count_Assembly, quantity, true);
+    }
+
+    [When(@"the  estimator choose to Take off a Custom Length only assembly")]
+    public void WhenTheEstimatorChooseToTakeOffACustomLengthOnlyAssembly()
+    {
+      _contentSearchHelper.CommonStepsToSearchForAssemblies(length_Assembly.Source, length_Assembly.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecTradeServiceItem.Source, naElecTradeServiceItem.CatalogNumber);
+
+      _contentSearchHelper.TakeoffCustomAssembly(length_Assembly, quantity, true);
+    }
+
+    [When(@"the  estimator choose to Take off a Custom LnC assembly by adding a Count based Trade Service")]
+    public void WhenTheEstimatorChooseToTakeOffACustomLnCAssemblyByAddingACountBasedTradeService()
+    {
+      _contentSearchHelper.CommonStepsToSearchForAssemblies(length_Assembly_02.Source, length_Assembly_02.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecContent.Source, naElecContent.CatalogNumber);
+
+      _contentSearchHelper.TakeoffCustomAssembly(length_Assembly_02, quantity, true);
+    }
+
+    [When(@"the  estimator choose to Take off a Custom LnC assembly from a LnC assembly")]
+    public void WhenTheEstimatorChooseToTakeOffACustomLnCAssemblyFromALnCAssembly()
+    {
+      _contentSearchHelper.CommonStepsToSearchForAssemblies(lncAssembly.Source, lncAssembly.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecContent.Source, naElecContent.CatalogNumber);
+
+      _contentSearchHelper.TakeoffCustomAssembly(lncAssembly, quantity, true);
+    }
+
+    [When(@"the  estimator choose to Take off a Custom LnC assembly by adding a length based Trade Service")]
+    public void WhenTheEstimatorChooseToTakeOffACustomLnCAssemblyByAddingALengthBasedTradeService()
+    {
+      _contentSearchHelper.CommonStepsToSearchForAssemblies(lncAssembly.Source, lncAssembly.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddTradeServiceItemToCustomAssembly(naElecTradeServiceItem.Source, naElecTradeServiceItem.CatalogNumber);
+
+      _contentSearchHelper.TakeoffCustomAssembly(lncAssembly, quantity, true);
+    }
+
+    [Then(@"the Custom count only Assembly by adding a Count based Favorites item is displayed in the audit trail")]
+    [Then(@"the Custom count only Assembly by adding a Count based Trade Service item is displayed in the audit trail")]
+    public void ThenTheCustomCountOnlyAssemblyByAddingACountBasedTradeServiceItemIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, countAssembly, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Custom LnC assembly by adding a Length based Trade Service item is displayed in the audit trail")]
+    public void ThenTheCustomLnCAssemblyByAddingALengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Custom Length only assembly by adding a Length based Trade Service item is displayed in the audit trail")]
+    public void ThenTheCustomLengthOnlyAssemblyByAddingALengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, cusLengthOnlyAssembly, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Custom LnC assembly by adding a Count based Trade Service is displayed in the audit trail")]
+    public void ThenTheCustomLnCAssemblyByAddingACountBasedTradeServiceIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_02, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Custom LnC assembly from a LnC assembly is displayed in the audit trail")]
+    public void ThenTheCustomLnCAssemblyFromALnCAssemblyIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_03, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Custom LnC assembly by adding a length based Trade Service is displayed in the audit trail")]
+    public void ThenTheCustomLnCAssemblyByAddingALengthBasedTradeServiceIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_04, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+  }
+}
