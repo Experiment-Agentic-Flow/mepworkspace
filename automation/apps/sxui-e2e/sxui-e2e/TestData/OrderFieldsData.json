@@ -10,7 +10,7 @@
     "BillingAddress2": "Apt. #234",
     "BillingCity": "Westminster",
     "BillingPostalCode": "80021",
-    "FileName": "Eastern Order_SX2264.xlsx"
+    "FileName": "TestData\\Eastern Order_SX2264.xlsx"
   },
   {
     "BOMName": "Edit BOM",
