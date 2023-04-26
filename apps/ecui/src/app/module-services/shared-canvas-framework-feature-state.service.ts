@@ -71,7 +71,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
     );
     this.enableAutomateTakeoffTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_AutomateTakeoff || environmentFeatures.automateTakeoffTool)
+      map((data) => data.TruEst_LC_2DCanvas_AutomateTakeoff || environmentFeatures.automateTakeoffTool)
     );
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
