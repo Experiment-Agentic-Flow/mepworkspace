@@ -21,7 +21,13 @@ import { JobTransformationDerivedValueModel } from '@hcworkspace/construction-co
       <dxo-scrolling mode="none"></dxo-scrolling>
       <dxo-sorting mode="none"></dxo-sorting>
       <dxi-column
-        [width]="300"
+          [width]="50"
+          caption="{{ t('Sno') }}"
+          dataField="id"
+          alignment = "left"
+        ></dxi-column>
+      <dxi-column
+        [width]="250"
         caption="{{ t('derivedValue') }}"
         dataField="derivedValueName"
         cellTemplate="derivedValueTemplate"

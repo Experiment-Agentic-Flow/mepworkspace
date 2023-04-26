@@ -26,8 +26,6 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableMergeSplitAnnotations$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
-  enableManualLinkedCountTool$: Observable<boolean> = of(false);
-  enableManualLinkedLengthTool$: Observable<boolean> = of(false);
   enableLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
   enableAreaTool$: Observable<boolean>;

@@ -52,8 +52,6 @@ export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnCha
   workspaceTools: CanvasCommand[];
   drawingTools: CanvasCommand[];
   debugTools: CanvasCommand[];
-  linkedTakeoffTools: CanvasCommand[];
-
   takeoffEditingDisabled = false;
 
   constructor(
@@ -68,7 +66,6 @@ export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnCha
     this.workspaceTools = this.toolsService.getWorkspaceTools();
     this.drawingTools = this.toolsService.getDrawingTools();
     this.debugTools = this.toolsService.getDebugTools();
-    this.linkedTakeoffTools = this.toolsService.getLinkedTakeoffTools();
   }
 
   ngOnDestroy(): void {
