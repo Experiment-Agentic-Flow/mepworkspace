@@ -4,7 +4,6 @@ import { Observable, of } from 'rxjs';
 import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, CreateStandardRequest, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap } from 'rxjs/operators';
-//import { LogsFacade } from '@hcworkspace/shared/legacy/logger'; // TODO - add later, see feature flags
 import cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({ providedIn: 'root' })

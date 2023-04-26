@@ -43,7 +43,6 @@ export class HvacStandardsEffects {
       switchMap((action) =>
         this.hvacShopDataService.createStandard(action.createStandardRequest).pipe(
           map((newStandardId) => {
-            //throw {}; //TODO - remove
             let newStandard = {
               standardId: newStandardId,
               name: action.createStandardRequest.name,
