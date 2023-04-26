@@ -12,7 +12,6 @@ import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.s
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/responses/response-model';
 import { CatalogViewModel } from '../../models/catalog-view-model';
 import { SearchFiltersViewModel } from '../../models/search-filters-view-model';
-import { CommodityViewModel } from '../../models/commodity-view-model';
 import { CreateAlertViewModel } from '../../models/create-alert-view-model';
 import { EmailSharingModel } from '../../models/email-sharing-model';
 import { Subscription } from 'rxjs';
@@ -276,16 +275,9 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    * @memberof AlertSetupComponent
    */
   commoditiesToCatalogs(): CatalogViewModel[]{
-    const selectedCatalogs: CatalogViewModel[] = [];
-    this.alert.commodities.forEach((x) => {
-      x.catalogKeys.forEach((y) => {
-        selectedCatalogs.push({
-          catalogCode: y,
-          commodity: x.name,
-          uniqueId: x.name + y
-        });
-      });
-    });
+    let selectedCatalogs: CatalogViewModel[] = [];
+    selectedCatalogs = this.catalogNumberSelect.filter(x => this.alert.catalogCodes.indexOf(x.catalogCode) !== -1);
+
     return selectedCatalogs;
   }
 
@@ -378,8 +370,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
             this.loadInitialCatalogBuffer();
             this.stateService.hideModalProgress();
             // FOR EDITING
-            if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
-              if(this.alert.commodities.length === 0){
+            if(this.alert.catalogCodes && this.alertForm.value.catalogNumbers.length === 0){
+              if(this.alert.catalogCodes.length === 0){
                 this.selectAllCatalogs();
               }
               else{
@@ -666,8 +658,9 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       count: this.alertForm.value.triggerCount,
       monitor: this.alertForm.value.monitorSelection as AlertMonitor,
       ads: this.adSelection ? this.alertForm.value.selectedAds : null,
-      companies: this.checkCompanies(),
-      commodities: this.sortCommodities(),
+      catalogCodes: [],
+      // companies: this.checkCompanies(),
+      // commodities: this.sortCommodities(),
       regionalFilters: this.sortRegions(),
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
@@ -687,8 +680,9 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       count: this.alertForm.value.triggerCount,
       monitor: this.alertForm.value.monitorSelection as AlertMonitor,
       ads: this.adSelection ? this.alertForm.value.selectedAds : null,
-      companies: this.checkCompanies(),
-      commodities: this.sortCommodities(),
+      catalogCodes: [],
+      // companies: this.checkCompanies(),
+      // commodities: this.sortCommodities(),
       regionalFilters: this.sortRegions(),
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
@@ -889,35 +883,35 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    * @memberof AlertSetupComponent
    */
   sortCommodities() {
-    if(!this.searchSelection){
-      return null;
-    }
-    // All selected to empty array
-    const selectedCatalogs: CatalogViewModel[] = this.alertForm.value.catalogNumbers;
-    if(selectedCatalogs.length === this.catalogNumberSelect.length || this.largeSelectAll){
-      return [];
-    }
-    // Catalog numbers into lists under commodity names
-    selectedCatalogs.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
-    const selectedCommodities: CommodityViewModel[] = [];
-    let current: CommodityViewModel = null;
-    selectedCatalogs.forEach((a) => {
-      if(a.commodity === 'No Commodity'){
-        a.commodity = null;
-      }
-      if(current === null || current.name !== a.commodity){
-        if(current !== null) {
-          selectedCommodities.push(current);
-        }
-        current = {
-          name: a.commodity,
-          catalogKeys: []
-        };
-      }
-      current.catalogKeys.push(a.catalogCode);
-    });
-    selectedCommodities.push(current);
-    return selectedCommodities;
+    // if(!this.searchSelection){
+    //   return null;
+    // }
+    // // All selected to empty array
+    // const selectedCatalogs: CatalogViewModel[] = this.alertForm.value.catalogNumbers;
+    // if(selectedCatalogs.length === this.catalogNumberSelect.length || this.largeSelectAll){
+    //   return [];
+    // }
+    // // Catalog numbers into lists under commodity names
+    // selectedCatalogs.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
+    // const selectedCommodities: CommodityViewModel[] = [];
+    // let current: CommodityViewModel = null;
+    // selectedCatalogs.forEach((a) => {
+    //   if(a.commodity === 'No Commodity'){
+    //     a.commodity = null;
+    //   }
+    //   if(current === null || current.name !== a.commodity){
+    //     if(current !== null) {
+    //       selectedCommodities.push(current);
+    //     }
+    //     current = {
+    //       name: a.commodity,
+    //       catalogKeys: []
+    //     };
+    //   }
+    //   current.catalogKeys.push(a.catalogCode);
+    // });
+    // selectedCommodities.push(current);
+    // return selectedCommodities;
   }
 
   /**

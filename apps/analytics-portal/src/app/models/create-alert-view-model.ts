@@ -18,7 +18,6 @@
 
 import { AlertMonitor } from 'apps/analytics-portal/src/app/models/alert-monitor';
 import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
-import { CommodityViewModel } from './commodity-view-model';
 import { RegionalViewModel } from './regional-view-model';
 
 export class CreateAlertViewModel {
@@ -27,7 +26,7 @@ export class CreateAlertViewModel {
   public monitor: AlertMonitor;
   public ads: string[];
   public companies: any[];
-  public commodities: CommodityViewModel[];
+  public catalogCodes: string[];
   public regionalFilters: RegionalViewModel[];
   public name: string;
   public dataStartDate: string;
