@@ -276,7 +276,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    */
   commoditiesToCatalogs(): CatalogViewModel[]{
     let selectedCatalogs: CatalogViewModel[] = [];
-    selectedCatalogs = this.catalogNumberSelect.filter(x => this.alert.catalogCodes.indexOf(x.catalogCode) !== -1);
+    selectedCatalogs = this.hideCatalogs.filter(x => this.alert.catalogCodes.indexOf(x.catalogCode) !== -1);
 
     return selectedCatalogs;
   }
