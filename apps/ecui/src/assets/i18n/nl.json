@@ -807,7 +807,8 @@
     "deletedItem": "nl - Deleted item",
     "rowNumberPrefix": "nl - Row [[value]] - ",
     "to": "nl - to",
-    "missingWBS": "nl - Missing WBS"
+    "missingWBS": "nl - Missing WBS",
+    "totalsPage": "nl - Totals"
   },
   "changeHistoryChangeType": {
     "add": "nl - Added",
@@ -867,7 +868,10 @@
     "clickToUnlink": "nl - Click to unlink",
     "showLink": "nl - Show linked Annotation",    
     "linked": "nl - Linked",
-    "emptyStateInnerText": "nl - Dimension variables associated with selected estimate items will be shown here."
+    "emptyStateNoItemTitle": "nl - No Estimate Item is selected",
+    "emptyStateNoItemInnerText": "nl - The Takeoff Calculator has nothing to display",
+    "emptyStateLoadingTitle": "nl - The Takeoff Calculator is loading",
+    "emptyStateLoadingInnerText": "nl - Variables associated with the selected estimate item will be shown here."
   },
   "insertColumns": {
     "title": "nl - Select Fields to Insert",
@@ -2094,5 +2098,21 @@
     "itemPickerMessage": "nl - No Estimate Item chosen !",
     "cantLinkAnnotationTitle": "nl - Cannot link an annotation",
     "cantLinkAnnotationDescription": "nl - Invalid annotation choosen to link variable"
+  },
+
+  "httpStatus": {
+    "message": {
+      "errorFormulaService": "nl - Error when communicating with Formula service"
+    },
+    "code": {
+      "400": "nl - Bad Request",
+      "401": "nl - Unauthorized",
+      "403": "nl - Forbidden",
+      "404": "nl - Not Found",
+      "408": "nl - Request Timeout",
+      "500": "nl - Internal Server Error",
+      "503": "nl - Service Unavailable"
+    }
   }
+
 }

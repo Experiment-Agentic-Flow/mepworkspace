@@ -180,12 +180,12 @@ describe('OrderService', () => {
     });
   });
 
-  describe('Save Order', () => {
+  describe('Update Order', () => {
     [
       { status: undefined },
       { status: ProgressStatusEnum.InProgress }
     ].forEach((event) => {
-      it('should save order', () => {
+      it('should update order', () => {
         const config = TestBed.inject(OrdersDataAccessConfig);
         config.procurementOrderURI = 'http://procurementorderuri';
 
@@ -195,16 +195,68 @@ describe('OrderService', () => {
         const results = [];
         mockOrder1.erpSync.status = { value: event.status };
         subject
-          .saveOrder(mockOrder1, { items: [mockOrderLine] } as Paginated<OrderLineResponse>)
+          .updateOrder(mockOrder1)
           .subscribe((result) => results.push(result));
 
-        const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/saveorder`);
+        const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orders/${mockOrder1.id}`);
         request.flush(true);
 
         expect(results[0]).toBeTruthy();
-        expect(request.request.method).toEqual('POST');
-        expect(request.request.url).toEqual(`http://procurementorderuri/${defaultVersion}/order/saveorder`);
+        expect(request.request.method).toEqual('PUT');
+        expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orders/${mockOrder1.id}`);
       });
+    });
+
+    it('should update partial order', () => {
+      const config = TestBed.inject(OrdersDataAccessConfig);
+      config.procurementOrderURI = 'http://procurementorderuri';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(OrderService);
+
+      const results = [];
+      Object.keys(mockOrder1.billing).forEach(key => {
+        mockOrder1.billing[key as keyof CivicAddress] = null;
+      });
+
+      Object.keys(mockOrder1.delivery).forEach(key => {
+        mockOrder1.delivery[key as keyof CivicAddress] = null;
+      });
+
+      mockOrder1.requiredByDate = undefined;
+
+      subject
+        .updateOrder(mockOrder1)
+        .subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orders/${mockOrder1.id}`);
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('PUT');
+      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orders/${mockOrder1.id}`);
+    });
+  });
+
+  describe('Update Order Line', () => {
+    it('should update order line', () => {
+      const config = TestBed.inject(OrdersDataAccessConfig);
+      config.procurementOrderURI = 'http://procurementorderuri';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(OrderService);
+
+      const results = [];
+      subject
+        .updateOrderLine(mockOrder1.id, { items: [mockOrderLine] } as Paginated<OrderLineResponse>)
+        .subscribe((result) => results.push(result));
+
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orderLines`);
+      request.flush(true);
+
+      expect(results[0]).toBeTruthy();
+      expect(request.request.method).toEqual('PUT');
+      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orderLines`);
     });
   });
 
@@ -219,7 +271,7 @@ describe('OrderService', () => {
       const subject = TestBed.inject(OrderService);
       const results = [];
       subject
-        .sendOrder(mockOrder1, { items: [mockOrderLine] } as Paginated<OrderLineResponse>, emailRequest)
+        .sendOrder(mockOrder1,  [mockOrderLine] as OrderLineResponse[], emailRequest)
         .subscribe((result) => results.push(result));
 
       const request = httpTestingController.expectOne(`http://procurementorderuri/${defaultVersion}/order/sendorder`);

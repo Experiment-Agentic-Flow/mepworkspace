@@ -23,7 +23,6 @@ export class DrawingTabComponent {
   @Input() detachedMode: boolean = false;
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
   drawingSearchText$ = this.drawingsFacade.drawingsListFilterText$;
-  enableDetachedWindows$ = this.stateService.enableDetachedWindows$;
 
   constructor(
     private drawingsFacade: DrawingsFacade,

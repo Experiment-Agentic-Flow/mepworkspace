@@ -54,13 +54,13 @@ export class AddNewManufacturerComponent implements OnInit {
         buttons: [
           {
             text: this.translocoService.translate(`jobManagement.no`),
+            elementAttr: { class: 'modal-blue-button' },
             onClick: () => {
               return false;
             },
           },
           {
             text: this.translocoService.translate(`jobManagement.yes`),
-            elementAttr: { class: 'modal-delete-button' },
             onClick: () => {
               return true;
             },

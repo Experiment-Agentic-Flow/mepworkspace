@@ -57,13 +57,15 @@ export class UtilsService {
     fittingsMap: Map<string, Property[]>
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
     this.isGenericElement = false;
-    let mapKey = [...fittingsMap.keys()].find((key) => fitting.toLocaleLowerCase() === key.toLocaleLowerCase());
-    const properties = fittingsMap.get(mapKey);
     let components = [];
 
-    if (!productLine || !fitting) {
-      return of({ components, selectableItems: {} });
-    }
+     if(!fittingsMap|| !productLine || !fitting) {
+      return of({ components, selectableItems: {} })
+     }
+     
+    let mapKey = [...fittingsMap.keys()].find((key) => fitting.toLocaleLowerCase() === key.toLocaleLowerCase());
+    const properties = fittingsMap.get(mapKey);
+
     if (
       fitting.toLocaleLowerCase().includes(ductName.toLocaleLowerCase()) &&
       shape.toLocaleLowerCase() === RoundShape.toLocaleLowerCase()

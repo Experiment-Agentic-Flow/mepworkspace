@@ -24,6 +24,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
   filterCategoriesSupported = true;
   keywordSearchSupported = true;
   resultsFilteringSupported = true;
+  private readonly CLASSIFICATIONS_PAGE_SIZE = 1000;
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
@@ -168,7 +169,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
       classificationToLoad = categoryKey;
     }
 
-    return this.discoverySearchService.componentClassifications(classificationToLoad, searchOptions).pipe(
+    return this.discoverySearchService.componentClassifications(classificationToLoad, this.CLASSIFICATIONS_PAGE_SIZE, searchOptions).pipe(
       map((response) => {
         const subCategories = response.classifications.items.map((classificationValue) => {
           return {

@@ -36,16 +36,7 @@ export class CompareDrawingsListComponent implements OnInit {
   getGridConfigs() {
     this.gridOptions = this.compareDrawingsListGridConfig.getGridOptions();
     this.gridOptions.dataSource = this.drawingsList;
-    this.gridOptions.onRowPrepared = (event) => this.onRowPrepared(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-  }
-
-  onRowPrepared(e) {
-    if (e.rowType === 'data') {
-      if (e.data?.hasAnnotations) {
-        e.rowElement.classList.add('disable-data-row');
-      }
-    }
   }
 
   onSelectionChanged(e) {

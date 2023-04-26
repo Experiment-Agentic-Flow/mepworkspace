@@ -2,7 +2,7 @@
   <form [formGroup]="manufacturerForm">
       <div class="create-job-container-zone">
           <div class="select-mfr">
-              <label>{{ t('manufacturerName')}}*</label>
+              <label>{{ t('manufacturerName')}}<span class="mandatory-span">*</span></label>
               <div id="modalContainer">
                 <ng-select
                   (mousewheel)="mousewheel($event)"
@@ -20,7 +20,7 @@
                   ngDefaultControl
                   >
                   <ng-template ng-footer-tmp>
-                    <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewMfrDialogOpen()">
+                    <button id="btnCreateNewProjectOption" class="theme-button-ghost" (click)="onAddNewMfrDialogOpen()">
                       <i class="ticons ticons-add small-icon"></i>
                       <span>{{t('addMfr')}}</span>
                     </button>
@@ -51,10 +51,38 @@
               </div>
           </div>
 
+          <div class="form price-details" *ngIf="mfrSelected && uploadedFile.length > 0">
+            <div class="dx-fieldset">
+              <div class="dx-field">
+                <div class="dx-field-label">{{t('containsPrice')}}<span class="mandatory-span">*</span>:</div>
+                <div class="dx-field-value">
+                  <dx-radio-group
+                    formControlName="pricingField"
+                    [items]="options"
+                    layout="horizontal"
+                    (onValueChanged)="onValueChanged($event)"
+                  >
+                  </dx-radio-group>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="price-details" *ngIf="manufacturerForm.controls['pricingField'].value === 'Yes'">
+            <div class="dx-fieldset">
+              <div class="dx-field">
+                <div class="dx-field-label">{{ t('priceEffective') }}<span class="mandatory-span">*</span></div>
+                <div class="dx-field-value">
+                  <dx-date-box type="date" formControlName="priceEffectiveDate" placeholder="{{t('dateFormat')}}"></dx-date-box>
+                </div>
+              </div>
+              </div>
+          </div>
+
           <!-- If file is .xlsx, .xls -->
           <div *ngIf="mfrSelected && uploadedFile.length > 0 && (this.fileType === 'xlsx' || this.fileType ==='xls')" class="row-column-excel">
             <div class="form-group row-column-excel-row">
-                <label>{{t('selectRow')}}*</label>
+                <label>{{t('selectRow')}}<span class="mandatory-span">*</span></label>
                 <dx-select-box
                   [dataSource]="rowOptions"
                   displayExpr="name"
@@ -64,7 +92,7 @@
               ></dx-select-box>
             </div>
             <div class="form-group row-column-excel-column">
-                <label>{{t('selectColumn')}}*</label>
+                <label>{{t('selectColumn')}}<span class="mandatory-span">*</span></label>
                 <dx-select-box
                   [dataSource]="columnOptions"
                   displayExpr="name"
@@ -79,12 +107,12 @@
           <div *ngIf="mfrSelected && uploadedFile.length > 0 && (this.fileType === 'txt' || this.fileType ==='tsv')" class="row-column-txt">
               <div class="form-group row-column-txt-rowNumber">
                 <div class="form-group">
-                  <label>{{ t('rowNumber')}}*</label>
+                  <label>{{ t('rowNumber')}}<span class="mandatory-span">*</span></label>
                   <input type="number" class="form-control" placeholder="{{t('enterNumber')}}" formControlName="rowNumber">
                 </div>
               </div>
               <div class="form-group row-column-txt-row">
-                <label>{{t('rowDelimeter')}}*</label>
+                <label>{{t('rowDelimeter')}}<span class="mandatory-span">*</span></label>
                 <dx-select-box
                   [dataSource]="rowDelimiterOptions"
                   [searchEnabled]="false"
@@ -94,7 +122,7 @@
                 ></dx-select-box>
               </div>
               <div class="form-group row-column-txt-column">
-                <label>{{t('columnDelimeter')}}*</label>
+                <label>{{t('columnDelimeter')}}<span class="mandatory-span">*</span></label>
                 <dx-select-box
                   [dataSource]="columnDelimiterOptions"
                   [searchEnabled]="false"
@@ -109,12 +137,12 @@
           <div *ngIf="mfrSelected && uploadedFile.length > 0 && (fileType==='csv')" class="row-column-csv">
             <div class="form-group row-column-txt-rowNumber">
                 <div class="form-group">
-                  <label>{{ t('rowNumber')}}*</label>
+                  <label>{{ t('rowNumber')}}<span class="mandatory-span">*</span></label>
                   <input type="number" class="form-control" placeholder="{{t('enterNumber')}}" formControlName="rowNumber">
                 </div>
               </div>
               <div class="form-group row-column-csv-row">
-                <label>{{t('rowDelimeter')}}*</label>
+                <label>{{t('rowDelimeter')}}<span class="mandatory-span">*</span></label>
                 <dx-select-box
                   [dataSource]="rowDelimiterOptions"
                   [searchEnabled]="false"
@@ -124,7 +152,7 @@
                 ></dx-select-box>
               </div>
               <div class="form-group row-column-csv-column">
-                <label>{{t('columnDelimeter')}}*</label>
+                <label>{{t('columnDelimeter')}}<span class="mandatory-span">*</span></label>
                 <dx-select-box
                   [dataSource]="columnDelimiterOptions"
                   [searchEnabled]="false"

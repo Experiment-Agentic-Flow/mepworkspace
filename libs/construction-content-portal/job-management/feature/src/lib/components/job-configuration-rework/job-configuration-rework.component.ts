@@ -27,7 +27,6 @@ export class JobConfigurationReworkComponent implements OnInit, CanComponentDeac
   public breadcrumbList: Breadcrumb[] = [];
   public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
   public isAddNewHeaderDialogVisible$: Observable<AddNewHeaderDialog>;
-  public isToastVisibleFlag = false;
   public jobConfigData: JobConfigurationModel = {
     id: null,
     importedFileHeader: null,
@@ -80,11 +79,6 @@ export class JobConfigurationReworkComponent implements OnInit, CanComponentDeac
     document.body.appendChild(link);
     link.click();
     link.remove();
-  }
-
-  // Using static toaster until API's are ready
-  public isToastVisible(eve: boolean) {
-    this.isToastVisibleFlag = eve;
   }
 
   public onAddNewHeaderDialogOpen() {
@@ -148,17 +142,17 @@ export class JobConfigurationReworkComponent implements OnInit, CanComponentDeac
         buttons: [
           {
             text: this.translocoService.translate(`jobManagement.no`),
+            elementAttr: { class: 'modal-blue-button' },
             onClick: () => {
               return false;
             },
           },
           {
             text: this.translocoService.translate(`jobManagement.yes`),
-            elementAttr: { class: 'modal-delete-button' },
             onClick: () => {
               return true;
             },
-          },
+          }
         ],
         showTitle: true,
       })

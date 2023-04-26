@@ -4,5 +4,6 @@ import { SharedTakeoffState } from "../shared-takeoff.reducer";
 import { getSharedTakeoffState } from "../shared-takeoff.selectors";
 
 export const getTakeoffLabor = createSelector(
-  getSharedTakeoffState, 
-  (state: SharedTakeoffState) => state.activeTakeoff?.labor as TakeoffLabor);
+  getSharedTakeoffState,
+  (state: SharedTakeoffState) => state.labor as TakeoffLabor
+);

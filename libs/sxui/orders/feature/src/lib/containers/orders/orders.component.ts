@@ -60,7 +60,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
   sendOrderButtonDisabledStatus$: Observable<any>;
   isOrderEmailToSupplier$ = new BehaviorSubject<boolean>(false);
-  isOrderDetailsInvalid$ = new BehaviorSubject<boolean>(true);
+  isInvalid$ = new BehaviorSubject<boolean>(true);
   isEditingOrderLine$ = new BehaviorSubject<boolean>(false);
   saveOrder$ = new Subject<void>();
   sendOrder$ = new Subject<void>();
@@ -174,6 +174,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.hasUnsavedChanges$.next(true);
   }
 
+  onClearOrderChanges() {
+    this.hasUnsavedChanges$.next(false);
+  }
+
   onOrderSelected(orderId: string) {
     this.canDeactivate()
       .pipe(take(1))
@@ -185,8 +189,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
   }
 
-  onOrderDetailsValidationChanged(e: { isFormValid: boolean }) {
-    this.isOrderDetailsInvalid$.next(!e.isFormValid);
+  onOrderDetailsValidationChanged(e: { isValid: boolean }) {
+    this.isInvalid$.next(!e.isValid);
   }
 
   calculateSendOrderButtonStatus(isEmailToSupplier: boolean, isDigitalOrder) {
@@ -304,7 +308,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           if (this.order.status.value !== OrderStatusEnum.Draft) {
             this.orderDetailsComponent.submit();
           }
-          this.saveOrder$.next();
+          this.orderDetailsComponent.saveOrder();
+          let areFormsValid = JSON.parse(sessionStorage.getItem('isShippingFormValid')) && JSON.parse(sessionStorage.getItem('isBillingFormValid'));
+
+          if(areFormsValid) {
+            this.saveOrder$.next();
+          }
         },
       },
       {
@@ -391,8 +400,38 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       });
   }
 
+  private confirmSendOrder() {
+    const sendOrderConfirmationKey = 'orders.sendConfirmation';
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${sendOrderConfirmationKey}.title`),
+      message: this.translocoService.translate(`${sendOrderConfirmationKey}.message`),
+      primaryButtonText: this.translocoService.translate(`${sendOrderConfirmationKey}.continue`),
+      secondaryButtonText: this.translocoService.translate(`${sendOrderConfirmationKey}.cancel`),
+    });
+
+    const result = this.dialogService.customDialog(dialogOptions);
+
+    result.afterClosed$
+      .pipe(
+        filter((isConfirmed) => !!isConfirmed),
+        take(1),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.sendOrder();
+      });
+  }
+
   public deleteFromOrderDetailsPage(){
     this.confirmDeleteOrder();
+  }
+
+  public sendOrderFromDetailsPage(){
+    if (this.hasUnsavedChanges$.getValue()){
+      this.confirmSendOrder();
+    } else {
+      this.sendOrder();
+    }
   }
 
   private deleteOrder(selectedOrderId: string, nextSelectionOrderId: string) {
@@ -474,9 +513,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private setupSaveOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
     this.saveOrder$
       .pipe(
-        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
-        filter(([_, isEditingLine, isOrderDetailsInvalid]) =>
-          this.order.status.value !== OrderStatusEnum.Draft ? !isEditingLine && !isOrderDetailsInvalid : !isEditingLine
+        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isInvalid$.asObservable()),
+        filter(([_, isEditingLine, isInvalid]) =>
+          this.order.status.value !== OrderStatusEnum.Draft ? !isEditingLine && !isInvalid : !isEditingLine
         ),
         switchMap((_) => {
           return hasZeroQuantityLines$.pipe(take(1));
@@ -495,8 +534,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private setupSendOrderStream(hasZeroQuantityLines$: Observable<boolean>) {
     this.sendOrder$
       .pipe(
-        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isOrderDetailsInvalid$.asObservable()),
-        filter(([_, isEditingLine, isOrderDetailsInvalid]) => !isEditingLine && !isOrderDetailsInvalid),
+        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isInvalid$.asObservable()),
+        filter(([_, isEditingLine, isInvalid]) => !isEditingLine && !isInvalid),
         switchMap((_) => {
           return hasZeroQuantityLines$.pipe(take(1));
         }),
@@ -506,7 +545,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         if (hasZeroQuantityLines) {
           this.showZeroQuantityItemsErrorDialog();
         } else {
-          this.sendOrder();
+          this.sendOrderFromDetailsPage();
         }
       });
   }

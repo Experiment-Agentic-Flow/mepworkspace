@@ -16,7 +16,6 @@ describe('DrawingViewCanvasToolbarComponent', () => {
 
   beforeEach(async () => {
     stateService = MockService(StateService);
-    stateService.enableDetachedWindowSelect$ = of(true);
     stateService.featureSaveOverlays$ = of(true);
 
     toolsService = MockService(ToolsService);
@@ -65,19 +64,6 @@ describe('DrawingViewCanvasToolbarComponent', () => {
     it('should have detached shortcut tools', () => {
       expect(component.shortcutTools).toContain({ id: 'shortcutToolId' } as CanvasCommand);
       expect(toolsService.getShortcutTools).toHaveBeenCalledWith(true);
-    });
-
-    [true, false].forEach((enableDetachedWindowSelect) => {
-      it(`should have set enableDetachedWindowSelect$ = "${enableDetachedWindowSelect}" when stateService.enableDetachedWindowSelect$ = "${enableDetachedWindowSelect}"`, () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.enableDetachedWindowSelect$ = cold('a', { a: enableDetachedWindowSelect });
-
-        fixture = TestBed.createComponent(DrawingViewCanvasToolbarComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        expect(component.enableDetachedWindowSelect$).toBeObservable(cold('b', { b: enableDetachedWindowSelect }));
-      });
     });
   });
 

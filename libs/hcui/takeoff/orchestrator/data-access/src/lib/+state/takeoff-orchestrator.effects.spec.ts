@@ -275,7 +275,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(ab|)', {
-          a: TakeoffOrchestratorActions.unlinkAnnotationSuccess({
+          a: TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({
             unlinkInformation: { success: unlinkResult },
           }),
           b: { type: 'fake-startSignalRHub', hub },
@@ -415,7 +415,7 @@ describe('TakeoffOrchestratorEffects', () => {
     });
   });
 
-  describe('unlinkAnnotation$', () => {
+  describe('unlinkLineItemsAnnotation$', () => {
     it('should trigger the saga orchestration workflow by performing a request using unlinkAnnotation() method', () => {
       const item = {
         estimateLineItemId: 'estimateLineItemId1',
@@ -423,11 +423,11 @@ describe('TakeoffOrchestratorEffects', () => {
         estimateId: 'estId1',
       };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.unlinkAnnotation({ unlinkItem: item }),
+        a: TakeoffOrchestratorActions.unlinkLineItemsAnnotation({ unlinkItem: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkAnnotation').and.returnValue(of(<any>{}));
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemsAnnotation').and.returnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -443,14 +443,12 @@ describe('TakeoffOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.unlinkAnnotation({ unlinkItem: item }),
+        a: TakeoffOrchestratorActions.unlinkLineItemsAnnotation({ unlinkItem: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const errorMessage = <any>{ message: 'Server error' };
-      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkAnnotation').and.returnValue(
-        throwError(errorMessage)
-      );
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemsAnnotation').and.returnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 

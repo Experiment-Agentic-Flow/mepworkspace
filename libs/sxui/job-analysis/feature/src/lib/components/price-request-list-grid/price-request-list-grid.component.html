@@ -17,7 +17,7 @@
       [columnAutoWidth]="true"
       [showColumnLines]="true"
       [enabled]="false"
-      (onCellClick)="onCellClick($event)"
+      (onRowDblClick)="onRowDoubleClick($event)"
     >
       <dxo-sorting mode="multiple"></dxo-sorting>
       <dxo-scrolling mode="Standard"></dxo-scrolling>
@@ -182,7 +182,7 @@
           displayFormat="{0}"
           [alignByColumn]="true"
           alignment="right"
-          cssClass="column-total-items itmes-field-count"
+          cssClass="column-total-items items-field-count"
         >
         </dxi-total-item>
         <dxi-total-item

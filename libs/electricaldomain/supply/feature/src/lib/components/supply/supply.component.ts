@@ -2,7 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { SupplyEntity, SupplyFacade, initializeSupply, updateSupply, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { Phase, SelectionOption, SelectionOptions, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { accessTokenConstant, NumberOptions, Phase, SelectionOption, SelectionOptions, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -24,7 +24,16 @@ export class SupplyComponent implements OnInit {
     this.systemEarthingOptions = {} as SelectionOptions<SystemEarthing>;
     this.supplyId = route.snapshot.paramMap.get('supplyId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
-    }
+    let accessToken = route.snapshot.paramMap.get(accessTokenConstant) ?? '';
+    localStorage.setItem(accessTokenConstant, accessToken );
+
+    // Proprieties used for Validation
+    this.isValid = true;
+    this.isValidPhase = true;
+    this.isValidFrequency = true;
+    this.isValid3pVoltage = true;
+    this.isValid1pVoltage = true;
+  }
 
   supplies: SupplyEntity[];
   selectedSupply: SupplyEntity | undefined;
@@ -39,7 +48,16 @@ export class SupplyComponent implements OnInit {
   frequencyOptions: SelectionOptions<number> | undefined;
   isLoaded$ : Observable<boolean>;
   systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
+  nominalThreePhaseVoltageOptions: NumberOptions | undefined;
+  nominalSinglePhaseVoltageOptions: NumberOptions | undefined;
   selectedSupplySystem: string;
+
+  // Proprieties used for Validation
+  isValid: boolean;
+  isValidPhase: boolean;
+  isValidFrequency: boolean;
+  isValid3pVoltage: boolean;
+  isValid1pVoltage: boolean;
 
   ngOnInit(): void {
     // this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
@@ -62,6 +80,8 @@ export class SupplyComponent implements OnInit {
     this.supplyFacade.fetchedPhaseOptions$.pipe().subscribe(phaseOptions => {this.phaseOptions = phaseOptions});
     this.supplyFacade.fetchedFrequencyOptions$.pipe().subscribe(frqOpts => {this.frequencyOptions = frqOpts});
     this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarth => {this.systemEarthingOptions = sysEarth});
+    this.supplyFacade.fetchedNominalThreePhaseVoltageOptions$.pipe().subscribe(nominal3pVoltageOpts => {this.nominalThreePhaseVoltageOptions = nominal3pVoltageOpts});
+    this.supplyFacade.fetchedNominalSinglePhaseVoltageOptions$.pipe().subscribe(nominal1pVoltageOpts => {this.nominalSinglePhaseVoltageOptions = nominal1pVoltageOpts});
   }
 
   saveSupply(projectId: string, supplyId: string, supply: ViewSupply): void {
@@ -74,4 +94,17 @@ export class SupplyComponent implements OnInit {
     console.log(supply);
   }
 
+  isFormValid(): boolean {
+    var isFormValid = this.isValidPhase && this.isValidFrequency && this.isValid1pVoltage;
+
+    if(SupplyComponent.isThreePhase(this.supply.phase!)){
+      isFormValid = isFormValid && this.isValid3pVoltage;
+    }
+    return isFormValid;
+  }
+
+  static isThreePhase(phase: number): boolean {
+    // Phase correspondence: L1 -> 1, L2 -> 2, L3 -> 3, L123 -> 4. Thus, if phase is 4 then it is three phase.
+    return phase === 4
+  }
 }

@@ -4,33 +4,40 @@
       <h3 id="order-items-title">{{ t('title') }}</h3>
       <h4 *ngIf="isDigitalAndChangesPending" id="order-items-subtitle">{{ t('subtitle') }}</h4>
     </div>
-    <div class="action-item erp-button-container" #sendToERPButton>
-      <button
-        *ngIf="isSendToERPEnabled$ | async"
-        (click)="syncOrderEvent()"
-        id="btnSyncToERP"
-        class="theme-button-outline action-item"
-        [disabled]="!syncToERPButtonEnabled"
-      >
-        {{ t('sendToERP') }}
-      </button>
-      <dx-tooltip [target]="sendToERPButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-        <p>
+    <div>
+      <div class="action-item erp-button-container" #sendToERPButton>
+        <button
+          *ngIf="isSendToERPEnabled$ | async"
+          (click)="syncOrderEvent()"
+          id="btnSyncToERP"
+          class="theme-button-outline action-item"
+          [disabled]="!syncToERPButtonEnabled"
+        >
           {{ t('sendToERP') }}
-        </p>
-      </dx-tooltip>
-    </div>
-
-    <div *ngIf="!(isSendToERPEnabled$ | async) && isOrderSync" class="sync-order-container">
-      <mep-chip
-        text="{{ t('syncCompleted') }}"
-        [backgroundColor]="'#FFFFFF'"
-        [color]="'#006638'"
-        [borderColor]="'#1E8A44'"
-        [showClearButton]="false"
-      ></mep-chip>
-
-      <p id="syncDateTime" class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</p>
+        </button>
+        <dx-tooltip [target]="sendToERPButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <p>
+            {{ t('sendToERP') }}
+          </p>
+        </dx-tooltip>
+      </div>
+      <div *ngIf="!(isSendToERPEnabled$ | async) || erpStatusFailed" class="sync-order-container" #erpStatusElement>
+        <mep-chip
+          class="erp-status-chip"
+          text="{{ erpStatusDisplay }}"
+          [backgroundColor]="'#FFFFFF'"
+          [color]="erpStatusColor"
+          [borderColor]="erpStatusColor"
+          [showClearButton]="false"
+        ></mep-chip>
+        <dx-tooltip *ngIf="erpStatusFailed" [target]="erpStatusElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <p>
+            {{ erpStatusTooltip }}
+          </p>
+        </dx-tooltip>
+        <div *ngIf="!erpDateDisplay" class="sync-data-date-margin"></div>
+        <p *ngIf="erpDateDisplay" id="syncDateTime" class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</p>
+      </div>
     </div>
   </div>
 
