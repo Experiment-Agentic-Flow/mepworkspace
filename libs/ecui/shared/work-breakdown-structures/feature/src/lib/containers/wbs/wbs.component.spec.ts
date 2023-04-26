@@ -811,7 +811,6 @@ describe('WbsComponent', () => {
 
   it('should disable level button', () => {
     allWbseVM[0].codeLogic.errorCode = 'code has error';
-
     component.allWbsRows[0] = allWbseVM[0];
     component.addLevel();
     expect(component.hasWbsError).toBe(true);
