@@ -148,7 +148,7 @@ describe('HvacShopDataService', () => {
       // account for the delay
       tick(1501);
 
-      expect(emissions[0]).toEqual(request);
+      expect(emissions[0]).toEqual(expectedMetal);
       expect(service.metals.find(m => m.metalId == metalId)).toEqual(expectedMetal);
     }));
   });
