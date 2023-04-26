@@ -5,4 +5,5 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract currencySymbol$: Observable<string>;
   abstract contentViewType$: Observable<ContentViewType>;
+  abstract selectedEstimateId$: Observable<string>;
 }
