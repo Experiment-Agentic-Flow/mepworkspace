@@ -105,6 +105,12 @@ export class SupplyComponent implements OnInit {
 
   static isThreePhase(phase: number): boolean {
     // Phase correspondence: L1 -> 1, L2 -> 2, L3 -> 3, L123 -> 4. Thus, if phase is 4 then it is three phase.
-    return phase === 4
+    return phase === 4;
+  }
+
+  enableProtectiveEquipotentialBonding(systemEarthing: number){
+    // System Earthing correspondence: Unspecified -> 0, Tn -> 1, Tt -> 2
+    // The Protective Equipotential Bonding is enabled only when using the TT system earthing
+    return systemEarthing === 2;
   }
 }
