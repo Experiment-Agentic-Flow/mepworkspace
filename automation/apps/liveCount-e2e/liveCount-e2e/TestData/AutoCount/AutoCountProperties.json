@@ -2,13 +2,13 @@
   {
     // Scenario : Create a new Primary AutoCount search with default layer, style and using original rotation with 50% confidence - Imperial
     "primaryAutoCountSearchName": "A1 Original 50%",
-    "primaryAutoCountSearchCount": "326/326"
+    "primaryAutoCountSearchCount": "426/426"
 
   },
   {
     // Scenario : Create a new Primary AutoCount search with default layer, style and using original rotation with 50% confidence - Metric
     "primaryAutoCountSearchName": "A1 Original 50%",
-    "primaryAutoCountSearchCount": "326/326"
+    "primaryAutoCountSearchCount": "426/426"
   },
 
   {
