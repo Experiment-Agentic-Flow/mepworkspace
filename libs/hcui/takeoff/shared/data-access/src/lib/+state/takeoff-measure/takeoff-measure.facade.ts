@@ -1,44 +1,48 @@
 import { Injectable } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
+import { TakeoffMeasure } from '@hcworkspace/hcui/takeoff/shared/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import * as TakeoffActions from '../shared-takeoff.actions';
-import * as TakeoffQuery from '../shared-takeoff.selectors';
-import * as TakeoffMeasureActions from './takeoff-measure.actions';
+import * as TakeoffAction from '../shared-takeoff.actions';
+import * as TakeoffMeasureAction from './takeoff-measure.actions';
+import * as TakeoffMeasureQuery from './takeoff-measure.selectors';
 
+/**
+ * Ngrx facade for the TakeoffMeasureComponent 
+ * @remarks For use by the component only
+ */
 @Injectable({ providedIn: 'any' })
 export class TakeoffMeasureFacade {
-  activeTakeoff$: Observable<ActiveTakeoff>;
+  takeoffMeasure$: Observable<TakeoffMeasure>;
   isTakeoffMeasureTypeReadOnly$: Observable<boolean>;
   updateTakeoffCount$: Observable<{ quantity: number }>;
   updateTakeoffLength$: Observable<{ quantity: number }>;
 
   constructor(private store: Store<any>, actions$: Actions) {
-    this.activeTakeoff$ = this.store.select(TakeoffQuery.getActiveTakeoff);
-    this.isTakeoffMeasureTypeReadOnly$ = this.store.select(TakeoffQuery.getIsTakeoffMeasureTypeReadOnly);
-    this.updateTakeoffCount$ = actions$.pipe(ofType(TakeoffActions.updateTakeoffCount));
-    this.updateTakeoffLength$ = actions$.pipe(ofType(TakeoffActions.updateTakeoffLength));
+    this.takeoffMeasure$ = this.store.select(TakeoffMeasureQuery.getTakeoffMeasureDetails);
+    this.isTakeoffMeasureTypeReadOnly$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureTypeReadOnly);
+    this.updateTakeoffCount$ = actions$.pipe(ofType(TakeoffAction.updateTakeoffCount));
+    this.updateTakeoffLength$ = actions$.pipe(ofType(TakeoffAction.updateTakeoffLength));
   }
 
   countUpdated(count: number) {
-    this.store.dispatch(TakeoffMeasureActions.takeoffCountUpdated({ count }));
+    this.store.dispatch(TakeoffMeasureAction.takeoffCountUpdated({ count }));
   }
 
   lengthUpdated(length: number) {
-    this.store.dispatch(TakeoffMeasureActions.takeoffLengthUpdated({ length }));
+    this.store.dispatch(TakeoffMeasureAction.takeoffLengthUpdated({ length }));
   }
 
   measureTypeSelected(measureType: ItemMeasureType) {
-    this.store.dispatch(TakeoffMeasureActions.measureTypeSelected({ measureType }));
+    this.store.dispatch(TakeoffMeasureAction.measureTypeSelected({ measureType }));
   }
 
   takeoffCountCleared() {
-    this.store.dispatch(TakeoffMeasureActions.takeoffCountCleared());
+    this.store.dispatch(TakeoffMeasureAction.takeoffCountCleared());
   }
 
   takeoffLengthCleared() {
-    this.store.dispatch(TakeoffMeasureActions.takeoffLengthCleared());
+    this.store.dispatch(TakeoffMeasureAction.takeoffLengthCleared());
   }
 }

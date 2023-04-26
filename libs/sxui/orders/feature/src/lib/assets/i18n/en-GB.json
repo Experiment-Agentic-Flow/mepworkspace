@@ -43,6 +43,12 @@
     "continue": "Yes, Delete",
     "cancel": "Cancel"
   },
+  "sendConfirmation": {
+    "title": "Send Order",
+    "message": "Do you want to save changes and send order?",
+    "continue": "Yes",
+    "cancel": "Cancel"
+  },
   "saveOrderSuccess": "The order was successfully saved",
   "saveOrderFailure": "Failed to save the order",
   "orderNotSaved": "There are unsaved changes to the purchase order.",
@@ -136,6 +142,7 @@
     "totalOrderAmount": "Total Cost of Order",
     "totalOfItems": "Total Quantity of Order",
     "status": "Status",
+    "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "dd/MM/yyyy",
     "noData": "No data"
   },
