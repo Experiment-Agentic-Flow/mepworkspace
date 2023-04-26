@@ -51,6 +51,19 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   isDialogVisible = false;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
   enableOrganizeDrawings: boolean;
+  tabs = [
+    {
+      id: 'addFromFileId',
+      label: this.translocoService.translate('drawingsFeature.newDrawingList.addFromFile'),
+      active: true,
+    },
+    {
+      id: 'uploadDrawingId',
+      label: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing'),
+    },
+  ];
+  isAddDrawingsModalVisible = false;
+  activeTab: string;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -548,16 +561,26 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
   private getDrawingUploadToolbarItem(): MEPToolbarItem {
     return this.enableOrganizeDrawings
-    // id and on click properties need to be reset when 'Add Drawing' button behavior is added
-      ? {
+      ? // id and on click properties need to be reset when 'Add Drawing' button behavior is added
+        {
           ...defaultCreateToolbarItem,
-          id: this.uploadButtonId,
+          id: 'add-drawings-button',
           text: this.translocoService.translate('drawingsFeature.newDrawingList.addDrawings'),
+          itemClicked: () => this.toggleAddDrawingsModal(),
         }
       : {
           ...defaultCreateToolbarItem,
           id: this.uploadButtonId,
           text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing'),
         };
+  }
+
+  toggleAddDrawingsModal() {
+    this.activeTab = this.tabs[0].id;
+    this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
+  }
+
+  onTabChange(event) {
+    this.activeTab = event.detail;
   }
 }
