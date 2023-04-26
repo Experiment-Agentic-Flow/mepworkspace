@@ -27,6 +27,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
+import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 
 const authGuards: any[] = [MepAuthenticateGuard];
 
@@ -55,6 +56,7 @@ export const librariesRoutes: Route[] = [
     TranslocoLocaleModule.forRoot(),
     TwineSharedComponentsModule,
     SharedApplicationNavigationFeatureModule,
+    SharedLabEqDbFeatureModule
   ],
   declarations: [
     CreateCostlibraryComponent,
