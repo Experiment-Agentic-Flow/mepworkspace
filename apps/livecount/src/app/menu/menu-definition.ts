@@ -60,7 +60,7 @@ export class MenuDefinition {
 
   attachments(): Menu {
     return {
-      id: 'menuAttachments',
+      id: 'menuDocumentManager',
       text: this.translocoService.translate('leftNavigation.attachments'),
       link: '/attachments',
       icon: 'icon-document-manager.svg',
