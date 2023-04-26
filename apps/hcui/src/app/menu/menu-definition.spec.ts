@@ -51,7 +51,7 @@ describe('Service: MenuDefinition', () => {
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.attachments();
     expect(data.link).toEqual('/attachments');
-    expect(data.icon).toEqual('icon-attachments.svg');
+    expect(data.icon).toEqual('icon-document-manager.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuAttachments');
   });
