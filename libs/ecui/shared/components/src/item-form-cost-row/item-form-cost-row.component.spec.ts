@@ -37,6 +37,7 @@ describe(ItemFormCostRowComponent.name, () => {
   const testUnitCost = 80;
   const costCenterName = 'Central';
   const mockService = new MockCostLibraryItemService();
+  const crewUpdated$ = undefined;
 
   beforeEach(async () => {
     const createComponentStub = <any>{};
@@ -131,11 +132,13 @@ describe(ItemFormCostRowComponent.name, () => {
 
     component.initFromInputs();
     component.initFromUpdated();
+    component.crewUpdated$ = of({id:'item:1:cost:labor_Central:selectCrew', result: undefined});
 
     // simulate angular reporting changes to inputs
     component.ngOnChanges({
       item: new SimpleChange(undefined, item, true),
-      costItem: new SimpleChange(undefined, costItem, true)
+      costItem: new SimpleChange(undefined, costItem, true),
+      crewUpdated$: new SimpleChange(undefined, crewUpdated$, true)
     });
 
     const elem = document.createElement('div');
