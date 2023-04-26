@@ -150,7 +150,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
     this.regions = [];
     this.regionsAll = [];
     this.emails = [];
-    if(this.alert.commodities !== null){
+    if(this.alert.catalogCodes !== null){
       this.formatRegionsAndCatalogs();
     }
 
@@ -172,9 +172,8 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
    */
   public formatRegionsAndCatalogs(){
     // Turn Catalog Keys into a string list
-    for(let i = 0; i < this.alert.commodities.length; i++) {
-      this.catalogKeys = [...this.catalogKeys, ...this.alert.commodities[i].catalogKeys];
-    }
+      this.catalogKeys = [...this.catalogKeys, ...this.alert.catalogCodes];
+
 
     for(let i = 0; i < this.alert.regionalFilters.length; i++){
       //State by state
