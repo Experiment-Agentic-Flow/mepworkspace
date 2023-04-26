@@ -8,7 +8,7 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderDetailsComponent } from './order-details.component';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxComponent, DxDateBoxModule } from 'devextreme-angular';
+import { DxCheckBoxComponent, DxCheckBoxModule, DxDateBoxComponent, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { CivicAddress, ErpSync, OrderResponse, OrderStatusEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
@@ -16,6 +16,9 @@ import { By } from '@angular/platform-browser';
 import { OrderStatusService } from '../../services/order-status.service';
 import { StateService } from '../../application-services/state.service';
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { EventEmitter } from '@angular/core';
 
 describe('OrderDetailsComponent', () => {
   let component: OrderDetailsComponent;
@@ -136,6 +139,9 @@ describe('OrderDetailsComponent', () => {
         MockModule(DxCheckBoxModule),
         MockModule(DxDateBoxModule),
         MockModule(SharedContactsUiModule),
+        MockModule(MatTabsModule),
+        MockModule(MatExpansionModule),
+        MockModule(DxTooltipModule)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -642,6 +648,16 @@ describe('OrderDetailsComponent', () => {
       saveOrderSuccess$.next({});
 
       expect(component.orderForm.markAsPristine).toHaveBeenCalled();
+    });
+
+    it('should emit the saveOrderEvent', () => {
+      let fixture = TestBed.createComponent(OrderDetailsComponent);
+      let component = fixture.componentInstance;
+
+      const spy = spyOn(component.saveOrderEvent, 'emit').and.callThrough();
+      component.saveOrder();
+
+      expect(spy).toHaveBeenCalled();
     });
 
     it('should set submitted as false when send order got success', () => {
@@ -1261,7 +1277,7 @@ describe('OrderDetailsComponent', () => {
               fixture.detectChanges();
               spyOn(fixture.componentInstance.orderForm, 'reset');
 
-              fixture.componentInstance.syncOrderEnabled = true;
+              fixture.componentInstance.isSyncSubmitted = true;
               fixture.componentInstance.submitSyncRequest();
               fixture.detectChanges();
 
@@ -1807,8 +1823,9 @@ describe('OrderDetailsComponent', () => {
       const component = fixture.componentInstance;
 
       component.sameAddressIsCheck = true;
+      component.order = mockOrder;
       fixture.detectChanges();
-      component.onOrderDeliveryDetailsChanged({ updatedOrder: mockOrder });
+      component.onOrderDeliveryDetailsChanged({ updatedOrder: mockOrder, areFormsValid: true });
 
       expect(component.order.billing).toEqual(component.order.delivery);
     });
@@ -1818,8 +1835,9 @@ describe('OrderDetailsComponent', () => {
       const component = fixture.componentInstance;
 
       component.sameAddressIsCheck = false;
+      component.order = mockOrder;
       fixture.detectChanges();
-      component.onOrderDeliveryDetailsChanged({ updatedOrder: mockOrder });
+      component.onOrderDeliveryDetailsChanged({ updatedOrder: mockOrder, areFormsValid: true });
 
       expect(component.order.billing).not.toEqual(component.order.delivery);
     });
