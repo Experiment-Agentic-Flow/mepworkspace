@@ -351,6 +351,8 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   get hasWbsError(): boolean {
+    const errorRow = this.allWbsRows.firstOrDefault((row) => row.wbsHasError);
+    if (errorRow) { return true; }
     return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== 'new';
   }
 
