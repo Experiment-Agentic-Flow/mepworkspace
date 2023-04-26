@@ -1,8 +1,12 @@
 import { DialogRef } from '@ngneat/dialog';
-import { Subject } from 'rxjs';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SignalRService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { ToastService } from '@hcworkspace/ecui/utils-common';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { take, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-app-create-bom',
@@ -10,6 +14,8 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
   styleUrls: ['./create-bom.component.scss']
 })
 export class CreateBomComponent implements OnInit {
+
+  private readonly unsubscribe$ = new Subject<void>();
 
   textVisible = true;
   isDropZoneActive = true;
@@ -29,7 +35,14 @@ export class CreateBomComponent implements OnInit {
     "test2"
   ]
 
-  constructor(private formBuilder: FormBuilder, private dialogRef: DialogRef) {
+  constructor(
+    private formBuilder: FormBuilder, 
+    private dialogRef: DialogRef, 
+    private projectFacade: SxuiProjectsFacade, 
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
+    private signalRService: SignalRService
+    ) {
    }
 
   ngOnInit(): void {
@@ -57,5 +70,35 @@ export class CreateBomComponent implements OnInit {
 
   submit(){
     
+    this.projectFacade.createBom(
+      {
+        applicationName: '', 
+        sourceId: '', 
+        costCode: this.createBomForm.get('costCode').value, 
+        createdByName: '', 
+        description: this.createBomForm.get('bomDescription').value,
+        projectId: '',
+        name: this.createBomForm.get('bomName').value
+      }
+    );
+
+    this.projectFacade.isCreateBomSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.signalRService.submitBomFileToSignalR('');
+    });
+
+    this.projectFacade.isCreateBomFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService
+        .error(this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.createNewBom.createNewBomFailure'));
+    });
+
+    this.projectFacade.isSubmitFileSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService
+        .error(this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.createNewBom.createNewBomSuccess'));
+    });
+
+    this.projectFacade.isSubmitFileFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.toastService
+        .error(this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.createNewBom.submitToSignalRSuccess'));
+    });
   }
 }

@@ -28,7 +28,12 @@
       "lastUpdatedDate": "Last Updated",
       "noData": "No data",
       "dateFormat": "MM/dd/yyyy",
-      "createNewBom": "Create New BOM"
+      "createNewBom": "Create New BOM",
+      "createNewBomMessage":{
+        "createNewBomSuccess": "BOM successfully created",
+        "createNewBomFailure": "Failure creating BOM",
+        "submitToSignalRSuccess": "Failure submitting to SignalR"
+      }
     },
     "bomGrid": {
       "manufacturer": "Manufacturer",

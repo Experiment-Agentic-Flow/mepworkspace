@@ -1,4 +1,4 @@
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomModel, CreateBomRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -29,11 +29,17 @@ export const bomSelected = createAction('[Procurement Projects] Bom Selected', (
 
 export const bomUnloaded = createAction('[Procurement Projects] Bom Unloaded');
 
-export const createBom = createAction('[Procurement Projects] Create Bom', (bom: BomModel) => ({ bom }));
+export const createBom = createAction('[Procurement Projects] Create Bom', (bom: CreateBomRequest) => ({ bom }));
 
 export const createBomSuccess = createAction('[Procurement Projects] Create Bom Success', props<{ bomId: string }>());
 
 export const createBomFailure = createAction('[Procurement Projects] Create Bom Failure', props<{ errorMessage: any }>());
+
+export const submitFileToSignalR = createAction('[Procurement Projects] Submit Bom', (bomFile:any) => ({ bomFile }));
+
+export const submitFileToSignalRSuccess = createAction('[Procurement Projects] Submit Bom Success', props<{ bomId: any }>());
+
+export const submitFileToSignalRFailure = createAction('[Procurement Projects] Submit Bom Failure', props<{ errorMessage: any }>());
 
 export const loadErpRegistrations = createAction('[Distributor Integration] Load Erp Registrations',
   (distributorId: string, queryType: string) => ({ distributorId, queryType }));
