@@ -97,10 +97,6 @@ export class HvacShopDataService {
     ] as Metal[];
   }
 
-  editMockMetal(metalId: string, request: UpdateMetalRequest): Metal {
-    return {metalId: metalId, name: request.name} as Metal;
-  }
-
   getMockMetals(): Metal[] {
     return cloneDeep(this.metals);
   }
@@ -239,12 +235,13 @@ export class HvacShopDataService {
   editMetal(metalId: string, request: UpdateMetalRequest): Observable<Metal> {
     //return this.httpClient.put<Metal>(`${this.config.hvacShopDataURI}/metals/${metalId}`, request);
 
-    const mockMetal = this.editMockMetal(metalId, request);
+    let metal = this.metals.find(m => m.metalId === metalId);
+    metal.name = request.name;
 
-    return of(mockMetal).pipe(
+    return of(cloneDeep(metal)).pipe(
       delay(1500),
       concatMap( metal => {
-        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Metal edited:', mockMetal); // TODO remove logging
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Metal edited:', metal); // TODO remove logging
         return of(metal);
       })
     );
