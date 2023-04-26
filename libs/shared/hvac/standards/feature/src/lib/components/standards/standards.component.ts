@@ -100,8 +100,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
       }),
       createToolbarItem({
         ...defaultDeleteToolbarItem,
-        id: 'deleteEstimate',
         disableItem$: this.isEditDisabled$,
+        id: 'deleteStandard',
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteStandard(this.selectedStandardItem.standardId);
         },
@@ -117,7 +117,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
       }),
       createToolbarItem({
         ...defaultAddToolbarItem,
-        tooltipText: this.getAddItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
           console.log('StandardsComponent', 'add item clicked'); //TODO logging
@@ -166,10 +165,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   private getEditItemTooltip(): string {
     return this.translocoService.translate('hvacStandards.standards.editStandardTooltip');
-  }
-
-  private getAddItemTooltip(): string {
-    return this.translocoService.translate('hvacStandards.standards.addTreeItemTooltip');
   }
 
   // officially recommended solution to disallow deselect:
