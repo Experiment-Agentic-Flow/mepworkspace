@@ -190,30 +190,16 @@ describe('StandardsComponent', () => {
 
     describe('openAddStandardDialog', () => {
       it('should set the expected dialog parameters and show the dialog', () => {
-        const showSpy = spyOn(component.dialog.instance, 'show');
+        const expectedParameters = {};
 
-        const expectedParameters = {
-          action: 'add',
-          input: '',
-          title: 'en.hvacStandards.standards.editStandardDialog.createStandard',
-          label: 'en.hvacStandards.standards.editStandardDialog.standardName',
-          cancel: 'en.cancelButton',
-          submit: 'en.createButton',
-          maxLength: 128,
-          duplicateNameErrorMessage: 'en.hvacStandards.standards.editStandardDialog.duplicateNameMessage',
-        };
+        const showSpy = spyOn(component.dialog.instance, 'show');
+        const dialogParameterManagerSpy = spyOn(component.dialogParametersManager, 'createAddStandardDialog').and.returnValue(expectedParameters);
 
         component.openAddStandardDialog();
 
-        expect(component.dialogParameters.action).toBe(expectedParameters.action);
-        expect(component.dialogParameters.input).toBe(expectedParameters.input);
-        expect(component.dialogParameters.title).toBe(expectedParameters.title);
-        expect(component.dialogParameters.label).toBe(expectedParameters.label);
-        expect(component.dialogParameters.cancel).toBe(expectedParameters.cancel);
-        expect(component.dialogParameters.submit).toBe(expectedParameters.submit);
-        expect(component.dialogParameters.maxLength).toBe(expectedParameters.maxLength);
-        expect(component.dialogParameters.duplicateNameErrorMessage).toBe(expectedParameters.duplicateNameErrorMessage);
         expect(showSpy).toHaveBeenCalledTimes(1);
+        expect(dialogParameterManagerSpy).toHaveBeenCalledTimes(1);
+        expect(component.isDialogVisible$.value).toBeTrue();
       });
     });
 
@@ -227,32 +213,16 @@ describe('StandardsComponent', () => {
 
     describe('openEditStandardDialog', () => {
       it('should set the expected dialog parameters and show the dialog', () => {
-        const showSpy = spyOn(component.dialog.instance, 'show');
-        const selectedStandardItemName = 'selectedStandardItemName';
-        component.selectedStandardItem = { name: selectedStandardItemName } as Standard;
+        const expectedParameters = {};
 
-        const expectedParameters = {
-          action: 'edit',
-          input: selectedStandardItemName,
-          title: 'en.hvacStandards.standards.editStandardDialog.editStandard',
-          label: 'en.hvacStandards.standards.editStandardDialog.standardName',
-          cancel: 'en.cancelButton',
-          submit: 'en.saveButton',
-          maxLength: 128,
-          duplicateNameErrorMessage: 'en.hvacStandards.standards.editStandardDialog.duplicateNameMessage',
-        };
+        const showSpy = spyOn(component.dialog.instance, 'show');
+        const dialogParameterManagerSpy = spyOn(component.dialogParametersManager, 'createEditStandardDialog').and.returnValue(expectedParameters);
 
         component.openEditStandardDialog();
 
-        expect(component.dialogParameters.action).toBe(expectedParameters.action);
-        expect(component.dialogParameters.input).toBe(expectedParameters.input);
-        expect(component.dialogParameters.title).toBe(expectedParameters.title);
-        expect(component.dialogParameters.label).toBe(expectedParameters.label);
-        expect(component.dialogParameters.cancel).toBe(expectedParameters.cancel);
-        expect(component.dialogParameters.submit).toBe(expectedParameters.submit);
-        expect(component.dialogParameters.maxLength).toBe(expectedParameters.maxLength);
-        expect(component.dialogParameters.duplicateNameErrorMessage).toBe(expectedParameters.duplicateNameErrorMessage);
         expect(showSpy).toHaveBeenCalledTimes(1);
+        expect(dialogParameterManagerSpy).toHaveBeenCalledTimes(1);
+        expect(component.isDialogVisible$.value).toBeTrue();
       });
     });
 

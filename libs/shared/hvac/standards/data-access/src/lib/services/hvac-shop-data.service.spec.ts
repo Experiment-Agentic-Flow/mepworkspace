@@ -138,20 +138,16 @@ describe('HvacShopDataService', () => {
   describe('editMetal', () => {
     it('should return an edited metal', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
-      const name = 'New metal name';
-      const metalId = 'metalId';
-      const request = {name: 'Old metal name'};
-      const editedMetal = {name: name, metalId: metalId};
-      const editMetalSpy = spyOn(service, 'editMockMetal').and.returnValue(editedMetal);
+      const request = {metalId: 'z16', name: 'New metal name', };
+
       const emissions = [];
-      service.editMetal(metalId, request).subscribe((e) => emissions.push(e));
+      service.editMetal(request.metalId, request).subscribe((e) => emissions.push(e));
 
       // account for the delay
       tick(1501);
 
-      expect(editMetalSpy).toHaveBeenCalledTimes(1);
-      expect(editMetalSpy).toHaveBeenCalledWith(metalId, request);
-      expect(emissions[0]).toEqual(editedMetal);
+      expect(emissions[0]).toEqual(request);
+      expect(service.metals.find(m => m.metalId == request.metalId)).toEqual(request);
     }));
   });
 
@@ -220,19 +216,6 @@ describe('HvacShopDataService', () => {
       expect(metals[0].metalId).toBe("Aluminum");
       expect(metals[0].name).toBe("Aluminum (Mock)");
       expect(metals.length).toBe(36);
-    });
-  });
-
-  describe('editMockMetal', () => {
-    it('should return an edited metal', () => {
-      const metalId = 'metalId';
-      const name = 'New metal name';
-      const request : UpdateMetalRequest = {name: name};
-      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
-      const editedMetal = service.editMockMetal(metalId, request);
-
-      expect(editedMetal.name).toBe(name);
-      expect(editedMetal.metalId).toBe(metalId);
     });
   });
 

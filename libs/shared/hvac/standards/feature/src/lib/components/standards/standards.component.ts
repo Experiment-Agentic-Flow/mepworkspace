@@ -80,6 +80,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
               }
               // allows the TreeView to repaint after updates
               this.mepTree.treeView.instance.endUpdate();
+              this.isEditDisabled$.next(false);
             });
           }
         }

@@ -6,7 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 
 export class DialogParametersManager {
   standardsDataSource: Standard[];
-  metalsDataSource: Metal[];
+  metalsDataSource: Metal[]; // This item can be removed and we can use the facade observable directly if the metal name will not be a field in the standard type
   selectedStandardItem: Standard = undefined;
   readonly unsubscribe$ = new Subject();
 
@@ -37,59 +37,63 @@ export class DialogParametersManager {
 
     return {
       action: 'edit',
-      input: this.selectedStandardItem.name,
       title: this.translocoService.translate('hvacStandards.standards.editStandardDialog.editStandard'),
-      label: this.translocoService.translate('hvacStandards.standards.editStandardDialog.standardName'),
       cancel: this.translocoService.translate('cancelButton'),
       submit: this.translocoService.translate('saveButton'),
       submitButtonIsEnabled: this.isSubmitButtonEnabled,
       primaryCallback: this.editDialogCallback.bind(this),
       secondaryCallback: this.dialogHide.bind(this),
-      maxLength: 128,
-      list$: this.getStandardsForUniqueNameCheck(),
-      duplicateNameErrorMessage: this.translocoService.translate(
-        'hvacStandards.standards.editStandardDialog.duplicateNameMessage'
-      ),
+      inputField: {
+        input: this.selectedStandardItem.name,
+        label: this.translocoService.translate('hvacStandards.standards.editStandardDialog.standardName'),
+        maxLength: 128,
+        list$: this.getStandardsForUniqueNameCheck(),
+        duplicateNameErrorMessage: this.translocoService.translate(
+          'hvacStandards.standards.editStandardDialog.duplicateNameMessage'
+        ),
+      },
     };
   }
 
   createAddStandardDialog(): any {
     console.log(`DialogParametersManager: createAddStandardDialog`); //TODO logging
+    console.log(`DialogParametersManager: createAddStandardDialog`, 'metalsDataSource', this.metalsDataSource); //TODO logging
 
     return {
       action: 'add',
-      input: '',
       title: this.translocoService.translate('hvacStandards.standards.editStandardDialog.createStandard'),
-      label: this.translocoService.translate('hvacStandards.standards.editStandardDialog.standardName'),
       cancel: this.translocoService.translate('cancelButton'),
       submit: this.translocoService.translate('createButton'),
       submitButtonIsEnabled: this.isSubmitButtonEnabled,
       primaryCallback: this.addDialogCallback.bind(this),
       secondaryCallback: this.dialogHide.bind(this),
-      maxLength: 128,
-      list$: this.getStandardsForUniqueNameCheck(),
-      duplicateNameErrorMessage: this.translocoService.translate(
-        'hvacStandards.standards.editStandardDialog.duplicateNameMessage'
-      ),
+      inputField: {
+        input: '',
+        label: this.translocoService.translate('hvacStandards.standards.editStandardDialog.standardName'),
+        maxLength: 128,
+        list$: this.getStandardsForUniqueNameCheck(),
+        duplicateNameErrorMessage: this.translocoService.translate(
+          'hvacStandards.standards.editStandardDialog.duplicateNameMessage'
+        ),
+      },
       selectField: {
         label: this.translocoService.translate('hvacStandards.standards.editStandardDialog.material'),
-        //onChanged: It is possible to use this event if needed
         bindLabel: 'name',
         bindValue: 'metalId',
         selectedValue: '',
-        options: this.metalsDataSource, //TODO - why not use directly the observable?
+        options: this.metalsDataSource,
       }
     };
   }
 
   isSubmitButtonEnabled(data: any): boolean {
-    if (!data || !data.input) {
+    if (!data || !data.inputField.input) {
       return false;
     }
 
-    //console.log(`DialogParametersManager: isSubmitButtonEnabled`, 'data.input', data.input); //TODO remove logging
+    //console.log(`DialogParametersManager: isSubmitButtonEnabled`, 'data.inputField.input', data.inputField.input); //TODO remove logging
 
-    if (data.input.trim().length <= 0) {
+    if (data.inputField.input.trim().length <= 0) {
       return false;
     };
 
@@ -111,23 +115,23 @@ export class DialogParametersManager {
   }
 
   editDialogCallback(data: any): void {
-    console.log(`DialogParametersManager: editDialogCallback`, 'data.input', data.input); //TODO logging
-    this.editStandard(data.input.trim());
+    console.log(`DialogParametersManager: editDialogCallback`, 'data.inputField.input', data.inputField.input); //TODO logging
+    this.editStandard(data.inputField.input.trim());
     this.dialogHide(data);
   }
 
   addDialogCallback(data: any): void {
-    console.log(`DialogParametersManager: addDialogCallback`, 'data.input', data.input, 'data.selectField.selectedValue', data.selectField.selectedValue); //TODO logging
+    console.log(`DialogParametersManager: addDialogCallback`, 'data.inputField.input', data.inputField.input, 'data.selectField.selectedValue', data.selectField.selectedValue); //TODO logging
 
     this.isSpinnerVisible$.next(true);
 
-    this.createStandard(data.input.trim(), data.selectField.selectedValue);
+    this.createStandard(data.inputField.input.trim(), data.selectField.selectedValue);
     this.dialogHide(data);
   }
 
   dialogHide(data: any): void {
     console.log(`DialogParametersManager: dialogHide`, data); //TODO logging
-    data.input = null; // Early return from isSubmitButtonEnabled
+    data.inputField.input = null; // Early return from isSubmitButtonEnabled
     this.isDialogVisible$.next(false);
   }
 

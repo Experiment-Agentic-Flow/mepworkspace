@@ -3,22 +3,22 @@
     <div id="dialogBody">
       <div class="form-group">
         <label id="dialogSubTitle" class="dialog-label theme-input-label theme-input-required-asterisk" [ngClass]="{'error': itemName.errors?.duplicateName}" for="dialogInput">
-          {{ data.label }}
+          {{ data.inputField.label }}
         </label>
         <input
           #itemName="ngModel"
           id="dialogInput"
-          maxlength="{{data.maxLength}}"
+          maxlength="{{data.inputField.maxLength}}"
           type="text"
           class="theme-input input-container"
           name="dataInput"
-          value="{{ data.input }}"
-          [(ngModel)]="data.input"
-          [mepUniqueItemName]="data.input"
-          [sourceListToCompare]="data.list$"
+          value="{{ data.inputField.input }}"
+          [(ngModel)]="data.inputField.input"
+          [mepUniqueItemName]="data.inputField.input"
+          [sourceListToCompare]="data.inputField.list$"
           [ngClass]="{'error': itemName.errors?.duplicateName}"
         />
-        <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">{{data.duplicateNameErrorMessage}}</div>
+        <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">{{data.inputField.duplicateNameErrorMessage}}</div>
 
         <div *ngIf="data.selectField">
           <label id="dialogSelectFieldLabel" class="dialog-label theme-input-label theme-input-required-asterisk" for="dialogSelect">

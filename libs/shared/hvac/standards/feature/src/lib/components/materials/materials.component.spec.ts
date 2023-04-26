@@ -167,35 +167,37 @@ describe('MaterialsComponent', () => {
 
         const expectedParameters = {
           action: 'edit',
-          input: selectedMaterialItemName,
           title: 'en.hvacStandards.materials.editMaterialDialog.editMaterial',
-          label: 'en.hvacStandards.materials.editMaterialDialog.materialName',
           cancel: 'en.cancelButton',
           submit: 'en.saveButton',
-          maxLength: 50,
-          duplicateNameErrorMessage: 'en.hvacStandards.materials.editMaterialDialog.duplicateNameMessage',
+          inputField: {
+            input: selectedMaterialItemName,
+            label: 'en.hvacStandards.materials.editMaterialDialog.materialName',
+            maxLength: 50,
+            duplicateNameErrorMessage: 'en.hvacStandards.materials.editMaterialDialog.duplicateNameMessage',
+          }
         };
 
         component.openEditDialog();
 
         expect(component.dialogParameters.action).toBe(expectedParameters.action);
-        expect(component.dialogParameters.input).toBe(expectedParameters.input);
         expect(component.dialogParameters.title).toBe(expectedParameters.title);
-        expect(component.dialogParameters.label).toBe(expectedParameters.label);
         expect(component.dialogParameters.cancel).toBe(expectedParameters.cancel);
         expect(component.dialogParameters.submit).toBe(expectedParameters.submit);
-        expect(component.dialogParameters.maxLength).toBe(expectedParameters.maxLength);
-        expect(component.dialogParameters.duplicateNameErrorMessage).toBe(expectedParameters.duplicateNameErrorMessage);
+        expect(component.dialogParameters.inputField.input).toBe(expectedParameters.inputField.input);
+        expect(component.dialogParameters.inputField.label).toBe(expectedParameters.inputField.label);
+        expect(component.dialogParameters.inputField.maxLength).toBe(expectedParameters.inputField.maxLength);
+        expect(component.dialogParameters.inputField.duplicateNameErrorMessage).toBe(expectedParameters.inputField.duplicateNameErrorMessage);
         expect(showSpy).toHaveBeenCalledTimes(1);
       });
     });
 
     describe('isSubmitButtonEnabled', () => {
       [
-        { data : { input: 'string' }, result: true },
-        { data : { input: '  string  ' }, result: true },
-        { data : { input: '    ' }, result: false },
-        { data : { input: '' }, result: false },
+        { data : { inputField: { input: 'string' } }, result: true },
+        { data : { inputField: { input: '  string  ' } }, result: true },
+        { data : { inputField: { input: '    ' } }, result: false },
+        { data : { inputField: { input: '' } }, result: false },
       ].forEach((testCase) => {
         it(`should be called with "${testCase.data}" and return ${testCase.result}`, () => {
           expect(component.isSubmitButtonEnabled(testCase.data)).toEqual(testCase.result);
@@ -208,7 +210,9 @@ describe('MaterialsComponent', () => {
         const editSpy = spyOn(component, 'editMetal');
         const hideSpy = spyOn(component, 'dialogHide');
         const data = { 
-          input : 'metalName'
+          inputField: { 
+            input : 'metalName'
+          }
         };
 
         component.dialogCallback(data);
@@ -230,11 +234,11 @@ describe('MaterialsComponent', () => {
 
     describe('onDialogHidden', () => {
       it('should reset the dialog input parameter', () => {
-        component.dialogParameters = { input: 'testInput' };
+        component.dialogParameters = { inputField:  { input: 'testInput' } };
 
         component.onDialogHidden();
 
-        expect(component.dialogParameters.input).toBeNull();
+        expect(component.dialogParameters.inputField.input).toBeNull();
       });
     });
 

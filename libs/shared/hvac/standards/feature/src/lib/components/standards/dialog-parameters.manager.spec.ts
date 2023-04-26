@@ -1,22 +1,17 @@
 import { Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { waitForAsync } from '@angular/core/testing';
+import { TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { StandardsComponent } from './standards.component';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { DxTemplateModule } from 'devextreme-angular';
 import { DialogParametersManager } from './dialog-parameters.manager';
+import { cold } from 'jasmine-marbles';
 
 describe('DialogParametersManager', () => {
   let hvacFacade: HvacStandardsFacade;
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
+    translate(key: any) {return key},
     config: {
       availableLangs: ['en-GB', 'en-US'],
       defaultLang: 'en-US',
@@ -28,23 +23,22 @@ describe('DialogParametersManager', () => {
   let isSpinnerVisible$ = new BehaviorSubject(true);
   let dialogParametersManager : DialogParametersManager;
 
+  const defaultMetals = [
+    { metalId: 'Metal 1', name: 'Metal 1' },
+    { metalId: 'Metal 2', name: 'Metal 2' },
+  ];
+  const defaultStandards = [
+    { standardId: 'Standard 1', name: 'Standard 1' },
+    { standardId: 'Standard 2', name: 'Standard 2' },
+  ];
+
   beforeEach(waitForAsync(() => {
     hvacFacade = MockService(HvacStandardsFacade);
     spyOnAllFunctions(hvacFacade);
     hvacFacade.selectedShopId$ = new Observable<string>();
     hvacFacade.selectedStandardId$ = new Observable<string>();
-    hvacFacade.standards$ = new Observable<Standard[]>();
-    hvacFacade.metals$ = new Observable<Metal[]>();
-
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: HvacStandardsFacade, useValue: hvacFacade },
-      ],
-      imports: [TranslocoTestingModule, TranslocoLocaleModule, SharedUserInterfaceMepCardModule, DxTemplateModule],
-      declarations: [DxPopupTestDoubleComponent],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).compileComponents();
+    hvacFacade.standards$ = of(defaultStandards as Standard[]);
+    hvacFacade.metals$ = of(defaultMetals as Metal[]);
 
     dialogParametersManager = new DialogParametersManager(hvacFacade, translocoServiceStub, isDialogVisible$, isSpinnerVisible$ );
   }));
@@ -54,16 +48,7 @@ describe('DialogParametersManager', () => {
   });
 
   describe('constructor', () => {
-    it('should initialize the data source arrays with the values obtained from the hvacfacade', () => {
-      hvacFacade.standards$ = of([
-        { standardId: 'Standard 1', name: 'Standard 1' },
-        { standardId: 'Standard 2', name: 'Standard 2' },
-      ] as Standard[]);
-      hvacFacade.metals$ = of([
-        { metalId: 'Metal 1', name: 'Metal 1' },
-        { metalId: 'Metal 2', name: 'Metal 2' },
-      ] as Metal[]);
-  
+    it('should initialize the data source arrays with the values obtained from the hvacfacade', () => { 
       dialogParametersManager = new DialogParametersManager(hvacFacade, translocoServiceStub, isDialogVisible$, isSpinnerVisible$ );
   
       expect(dialogParametersManager).toBeTruthy();
@@ -72,17 +57,93 @@ describe('DialogParametersManager', () => {
     });
   });
 
+  describe('createEditStandardDialog', () => {
+    it('should set the expected dialog parameters and show the dialog', () => {
+      const selectedStandard = defaultStandards[0] as Standard;
+      const expectedParameters = {
+        action: 'edit',
+        title: 'hvacStandards.standards.editStandardDialog.editStandard',
+        cancel: 'cancelButton',
+        submit: 'saveButton',
+        inputField: {
+          input: selectedStandard.name,
+          label: 'hvacStandards.standards.editStandardDialog.standardName',
+          maxLength: 128,
+          duplicateNameErrorMessage: 'hvacStandards.standards.editStandardDialog.duplicateNameMessage',
+        }
+      };
+
+      dialogParametersManager.selectedStandardItem = selectedStandard;
+      let actualParameters = dialogParametersManager.createEditStandardDialog(selectedStandard);
+
+      expect(actualParameters.action).toBe(expectedParameters.action);
+      expect(actualParameters.title).toBe(expectedParameters.title);
+      expect(actualParameters.cancel).toBe(expectedParameters.cancel);
+      expect(actualParameters.submit).toBe(expectedParameters.submit);
+      expect(actualParameters.inputField.input).toBe(expectedParameters.inputField.input);
+      expect(actualParameters.inputField.label).toBe(expectedParameters.inputField.label);
+      expect(actualParameters.inputField.maxLength).toBe(expectedParameters.inputField.maxLength);
+      expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(expectedParameters.inputField.duplicateNameErrorMessage);
+
+      const expectedList = cold('(b|)', { b: [ defaultStandards[1] ] });
+      expect(actualParameters.inputField.list$).toBeObservable(expectedList);
+    });
+  });
+
+  describe('createAddStandardDialog', () => {
+    it('should set the expected dialog parameters and show the dialog', () => {
+      const expectedParameters = {
+        action: 'add',
+        title: 'hvacStandards.standards.editStandardDialog.createStandard',
+        cancel: 'cancelButton',
+        submit: 'createButton',
+        inputField: {
+          input: '',
+          label: 'hvacStandards.standards.editStandardDialog.standardName',
+          maxLength: 128,
+          duplicateNameErrorMessage: 'hvacStandards.standards.editStandardDialog.duplicateNameMessage',
+        },
+        selectField: {
+          label: 'hvacStandards.standards.editStandardDialog.material',
+          bindLabel: 'name',
+          bindValue: 'metalId',
+          selectedValue: '',
+          options: defaultMetals,
+        }
+      };
+
+      let actualParameters = dialogParametersManager.createAddStandardDialog();
+
+      expect(actualParameters.action).toBe(expectedParameters.action);
+      expect(actualParameters.title).toBe(expectedParameters.title);
+      expect(actualParameters.cancel).toBe(expectedParameters.cancel);
+      expect(actualParameters.submit).toBe(expectedParameters.submit);
+      expect(actualParameters.inputField.input).toBe(expectedParameters.inputField.input);
+      expect(actualParameters.inputField.label).toBe(expectedParameters.inputField.label);
+      expect(actualParameters.inputField.maxLength).toBe(expectedParameters.inputField.maxLength);
+      expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(expectedParameters.inputField.duplicateNameErrorMessage);
+      expect(actualParameters.selectField.label).toBe(expectedParameters.selectField.label);
+      expect(actualParameters.selectField.bindLabel).toBe(expectedParameters.selectField.bindLabel);
+      expect(actualParameters.selectField.bindValue).toBe(expectedParameters.selectField.bindValue);
+      expect(actualParameters.selectField.options).toBe(expectedParameters.selectField.options);
+
+      const expectedList = cold('(b|)', { b: defaultStandards });
+      expect(actualParameters.inputField.list$).toBeObservable(expectedList);
+    });
+  });
+
+
   describe('isSubmitButtonEnabled', () => {
     [
-      { data: { input: 'string' }, result: true },
-      { data: { input: '  string  ' }, result: true },
-      { data: { input: '    ' }, result: false },
-      { data: { input: '' }, result: false },
-      { data: { input: '', selectField: null }, result: false },
-      { data: { input: '', selectField: { selectedValue: null } }, result: false },
-      { data: { input: 'Standard', selectField: { selectedValue: null } }, result: false },
-      { data: { input: '', selectField: { selectedValue: 'dummyMetalId' } }, result: false },
-      { data: { input: 'Standard', selectField: { selectedValue: 'dummyMetalId' } }, result: true },
+      { data: { inputField: { input: 'string' } }, result: true },
+      { data: { inputField: { input: '  string  ' } }, result: true },
+      { data: { inputField: { input: '    ' } }, result: false },
+      { data: { inputField: { input: '' } }, result: false },
+      { data: { inputField: { input: '' }, selectField: null }, result: false },
+      { data: { inputField: { input: '' }, selectField: { selectedValue: null } }, result: false },
+      { data: { inputField: { input: 'Standard' }, selectField: { selectedValue: null } }, result: false },
+      { data: { inputField: { input: '' }, selectField: { selectedValue: 'dummyMetalId' } }, result: false },
+      { data: { inputField: { input: 'Standard' }, selectField: { selectedValue: 'dummyMetalId' } }, result: true },
     ].forEach((testCase) => {
       it(`should be called with "${testCase.data}" and return ${testCase.result}`, () => {
         expect(dialogParametersManager.isSubmitButtonEnabled(testCase.data)).toEqual(testCase.result);
@@ -94,7 +155,7 @@ describe('DialogParametersManager', () => {
     it('should call createStandard with the input string and call dialogHide and start the spinner', () => {
       const createSpy = spyOn(dialogParametersManager, 'createStandard');
       const hideSpy = spyOn(dialogParametersManager, 'dialogHide');
-      const data = { input : ' standardName  ', selectField: { selectedValue: 'dummyMetalId'} };
+      const data = { inputField: { input : ' standardName  ' }, selectField: { selectedValue: 'dummyMetalId'} };
 
       dialogParametersManager.addDialogCallback(data);
 
@@ -108,7 +169,7 @@ describe('DialogParametersManager', () => {
     it('should call editStandard with the input string and call dialogHide', () => {
       const editSpy = spyOn(dialogParametersManager, 'editStandard');
       const hideSpy = spyOn(dialogParametersManager, 'dialogHide');
-      const data = { input : ' standardName  ' };
+      const data = { inputField: { input : ' standardName  ' } };
 
       dialogParametersManager.editDialogCallback(data);
 
@@ -119,11 +180,11 @@ describe('DialogParametersManager', () => {
 
   describe('dialogHide', () => {
     it('should hide the dialog', () => {
-      const data = { input: 'string' };
+      const data = { inputField: { input: 'string' } };
 
       dialogParametersManager.dialogHide(data);
 
-      expect(data.input).toBeNull();
+      expect(data.inputField.input).toBeNull();
       expect(dialogParametersManager.isDialogVisible$.value).toBe(false);
     });
   });

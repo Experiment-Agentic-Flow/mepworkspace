@@ -108,32 +108,34 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   openEditDialog(): void {
     this.dialogParameters = {
       action: 'edit',
-      input: this.selectedMaterialItem.name,
       title: this.translocoService.translate('hvacStandards.materials.editMaterialDialog.editMaterial'),
-      label: this.translocoService.translate('hvacStandards.materials.editMaterialDialog.materialName'),
       cancel: this.translocoService.translate('cancelButton'),
       submit: this.translocoService.translate('saveButton'),
       submitButtonIsEnabled: this.isSubmitButtonEnabled,
       primaryCallback: this.dialogCallback.bind(this),
       secondaryCallback: this.dialogHide.bind(this),
-      maxLength: 50,
-      list$: this.getMetalsForUniqueNameCheck(),
-      duplicateNameErrorMessage: this.translocoService.translate(
-        'hvacStandards.materials.editMaterialDialog.duplicateNameMessage'
-      ),
+      inputField: {
+        input: this.selectedMaterialItem.name,
+        label: this.translocoService.translate('hvacStandards.materials.editMaterialDialog.materialName'),
+        maxLength: 50,
+        list$: this.getMetalsForUniqueNameCheck(),
+        duplicateNameErrorMessage: this.translocoService.translate(
+          'hvacStandards.materials.editMaterialDialog.duplicateNameMessage'
+        ),
+      },
     };
     this.dialog.instance.show();
   }
 
   isSubmitButtonEnabled(data: any): boolean {
-    if (!data.input) {
+    if (!data.inputField.input) {
       return false;
     }
-    return data.input.trim().length > 0;
+    return data.inputField.input.trim().length > 0;
   }
 
   dialogCallback(data: any): void {
-    this.editMetal(data.input.trim());
+    this.editMetal(data.inputField.input.trim());
     this.dialogHide();
   }
 
@@ -142,7 +144,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   }
 
   onDialogHidden(): void {
-    this.dialogParameters.input = null;
+    this.dialogParameters.inputField.input = null;
   }
 
   getMetalsForUniqueNameCheck(): Observable<Metal[]> {
