@@ -66,5 +66,21 @@ namespace hcui_e2e.Helpers.CustomAssembly
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickClosePanel();
     }
+
+    public void AddFavoriteToCustomAssembly()
+    {
+      _addAssemblyPage.ClickAddButton();
+      _addAssemblyPage.WaitforLibraryLinkToBeVisible();
+      _waitHelper.WaitUntilUrlContains("assemblies");
+      _addAssemblyPage.ClickFavoritesLink();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assemblies");
+      _addAssemblyPage.ClickFavoritesFirstItem();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _addAssemblyPage.ClickFirstDataRow();
+      _addAssemblyPage.ClickAddItem();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _addAssemblyPage.ClickClosePanel();
+
+    }
   }
 }

@@ -29,8 +29,6 @@ describe('ToolsService', () => {
       enableAutomateTakeoffTool$: of(true),
       enableAddersElevation$: of(true),
       enableMultiPageRuns$: of(true),
-      enableManualLinkedCountTool$: of(true),
-      enableManualLinkedLengthTool$: of(true),
       canvasSettings$: of(),
       polarSettings$: of(),
       enableLegend$: of(false),

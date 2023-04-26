@@ -6,7 +6,6 @@ describe('App Reducer', () => {
   describe('clearState', () => {
     it('should set the state to undefined if the actionType is CLEAR_TOKEN_FF and isClearLocalStorageEnabled is false', () => {
       const reducer = (state, action) => {
-        console.log(state);
         expect(action).toEqual({
           type: MepAuthenticateActionTypes.CLEAR_TOKEN_FF,
           isClearLocalStorageEnabled: false,
@@ -42,7 +41,6 @@ describe('App Reducer', () => {
       };
       
       const reducer = (state, action) => {
-        console.log(state);
         expect(action).toEqual({
           type: MepAuthenticateActionTypes.CLEAR_TOKEN_FF,
           isClearLocalStorageEnabled: true,
