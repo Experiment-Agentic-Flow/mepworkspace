@@ -147,25 +147,6 @@ export class LoginEffects {
     { dispatch: false }
   );
 
-  // Select drawing on navigation to graphical-takeoff (avoid the error related to activeDrawing attribute on canvas not set)
-  selectDrawingGraphicalTakeoff$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ROUTER_NAVIGATED),
-      map((r: RouterNavigationAction) => ({
-        url: r.payload.routerState.url,
-      })),
-      withLatestFrom(this.drawingFacade.selectedDrawing$, this.drawingFacade.allDrawings$),
-      filter(([{ url }, selectedDrawing, allDrawings]) => {
-        return url.startsWith(`/${ROUTE_PATHS.GRAPHICAL_TAKEOFF}`) && !selectedDrawing && allDrawings?.length > 0;
-      }),
-      map(([url, selectedDrawing, drawings]) => {
-        drawings = drawings.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
-        
-        return new SelectDrawing(drawings[0].id);
-      })
-    )
-  );
-
   private navigateToJobs() {
     this.router.navigate([ROUTE_PATHS.JOBS]);
   }
