@@ -44,7 +44,12 @@ const ordersReducer = createReducer(
   on(OrdersActions.syncOrder, (state) => ({ ...state })),
   on(OrdersActions.syncOrderSuccess, (state, { order }) => ({
     ...state,
-    order: { ...order, erpSync: { status: { value: ProgressStatusEnum.InProgress }, syncDateTime: new Date() } as ErpSync },
+    order: {
+      ...order,
+      erpSync: {
+        ...order.erpSync,
+        status: { value: ProgressStatusEnum.InProgress }, syncDateTime: new Date('0001-01-01')
+      } as ErpSync },
   })),
   on(OrdersActions.deleteOrderSuccess, (state, { id }) => ({
     ...state,
