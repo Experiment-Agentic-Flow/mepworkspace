@@ -123,7 +123,7 @@ describe('EstimateTakeoffStateService', () => {
       return EMPTY;
     },
     saveTakeoff() {},
-    unlinkLineItemsAnnotation() {},
+    unlinkLineItemAnnotation() {},
     get isDeleteTakeoffSuccessfully$() {
       return EMPTY;
     },
