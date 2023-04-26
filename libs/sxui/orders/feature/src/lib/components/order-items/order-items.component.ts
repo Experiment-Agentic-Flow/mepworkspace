@@ -53,7 +53,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private unsubscribe$ = new Subject();
 
   orderLines: OrderLineResponse[];
-  syncDateTime: Date;
+  syncDateTime: string;
   isDigitalAndChangesPending: boolean;
   erpStatusDisplay = '';
   erpStatusColor = '';
@@ -604,7 +604,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedCompleted`);
     this.erpStatusColor = this.completedColor;
     this.erpDateDisplay = true;
-    this.syncDateTime = dateTime;
+    this.syncDateTime = dateTime.toLocaleString();
   }
 
   setGridColumnVisibility(order: OrderResponse) {

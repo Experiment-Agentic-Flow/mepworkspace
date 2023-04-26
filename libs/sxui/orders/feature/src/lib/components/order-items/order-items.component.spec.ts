@@ -2044,7 +2044,7 @@ describe('OrderItemsComponent', () => {
           erpJobCode: '',
           vendorCode: '',
           glCode: '',
-          syncDateTime: null
+          syncDateTime: new Date()
         };
 
        component.initializeERPStatus(order);

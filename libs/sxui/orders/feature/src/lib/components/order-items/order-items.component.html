@@ -4,7 +4,7 @@
       <h3 id="order-items-title">{{ t('title') }}</h3>
       <h4 *ngIf="isDigitalAndChangesPending" id="order-items-subtitle">{{ t('subtitle') }}</h4>
     </div>
-    <div class="{{ erpStatusFailed ? 'flex-directrion-column' : 'flex-directrion-row' }}">
+    <div class="{{ erpStatusFailed ? 'flex-center' : 'flex-end' }}">
       <div class="action-item" #sendToERPButton>
         <button
           *ngIf="isSendToERPEnabled$ | async"
@@ -20,7 +20,7 @@
           {{ t('sendToERP') }}
         </dx-tooltip>
       </div>
-      <div class="{{ erpStatusFailed ? 'flex-directrion-column-reverse' : 'flex-directrion-column' }}"
+      <div class="{{ erpStatusFailed ? 'flex-column-reverse' : 'flex-end' }}"
         *ngIf="!(isSendToERPEnabled$ | async) || erpStatusFailed" #erpStatusElement>
 
         <mep-chip

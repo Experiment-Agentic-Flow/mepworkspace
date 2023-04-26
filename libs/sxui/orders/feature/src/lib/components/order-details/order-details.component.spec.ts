@@ -1817,6 +1817,7 @@ describe('OrderDetailsComponent', () => {
     });
   });
 
+  
   describe('onOrderDeliveryDetailsChanged', () => {
     it('should set the same delivery and billing address when sameAddress checkbox is check', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
@@ -1835,7 +1836,8 @@ describe('OrderDetailsComponent', () => {
       const component = fixture.componentInstance;
 
       component.sameAddressIsCheck = false;
-      component.order = mockOrder;
+      component.order.billing = mockBillingAddress;
+      component.order.delivery = mockDeliveryAddress;
       fixture.detectChanges();
       component.onOrderDeliveryDetailsChanged({ updatedOrder: mockOrder, areFormsValid: true });
 
