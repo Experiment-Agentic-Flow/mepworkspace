@@ -2080,6 +2080,7 @@ describe('OrderItemsComponent', () => {
       let component = fixture.componentInstance;
 
       stateService.isSendToERPEnabled$ = of(true);
+      mockOrder.erpSync.status.value = ProgressStatusEnum.Completed;
       ordersFacade.order$ = of(mockOrder);
 
       component['setVisibilityOfSyncButton']();

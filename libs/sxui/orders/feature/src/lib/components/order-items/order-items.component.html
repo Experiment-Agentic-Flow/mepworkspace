@@ -1,10 +1,10 @@
 <div id="order-items-container" *transloco="let t; read: translationBaseSelector">
-  <div class="title margin-bottom-16 fx-layout-align-space-between-center fx-layout-row">
+  <div class="title margin-bottom-14 fx-layout-align-space-between-center fx-layout-row">
     <div class="order-items-header">
       <h3 id="order-items-title">{{ t('title') }}</h3>
       <h4 *ngIf="isDigitalAndChangesPending" id="order-items-subtitle">{{ t('subtitle') }}</h4>
     </div>
-    <div>
+    <div class="{{ erpStatusFailed ? 'flex-directrion-column' : 'flex-directrion-row' }}">
       <div class="action-item" #sendToERPButton>
         <button
           *ngIf="isSendToERPEnabled$ | async"
@@ -20,9 +20,10 @@
           {{ t('sendToERP') }}
         </dx-tooltip>
       </div>
-      <div *ngIf="!(isSendToERPEnabled$ | async) || erpStatusFailed" class="sync-order-container" #erpStatusElement>
+      <div class="{{ erpStatusFailed ? 'flex-directrion-column-reverse' : 'flex-directrion-column' }}"
+        *ngIf="!(isSendToERPEnabled$ | async) || erpStatusFailed" #erpStatusElement>
+
         <mep-chip
-          class="erp-status-chip"
           text="{{ erpStatusDisplay }}"
           [backgroundColor]="'#FFFFFF'"
           [color]="erpStatusColor"
@@ -33,8 +34,8 @@
         <dx-tooltip *ngIf="erpStatusFailed" [target]="erpStatusElement" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
           {{ erpStatusTooltip }}
         </dx-tooltip>
-        <div *ngIf="!erpDateDisplay" class="sync-data-date-margin"></div>
-        <p *ngIf="erpDateDisplay" id="syncDateTime" class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</p>
+        <div *ngIf="erpStatusFailed" class="sync-data-date-margin"></div>
+        <span *ngIf="erpDateDisplay" id="syncDateTime" class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</span>
       </div>
     </div>
   </div>
