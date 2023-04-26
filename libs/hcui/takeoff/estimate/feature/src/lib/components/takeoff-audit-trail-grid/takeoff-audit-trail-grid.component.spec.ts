@@ -1901,6 +1901,25 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(item.imageSrc).toEqual('assets/estimation/images/link.svg');
     });
+
+    it('should call linkAnnotation when the icon is clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.annotationLinkClicked.emit = jasmine.createSpy('emit');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
+
+      const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+      mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [selectedRow],
+      });
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(component.annotationLinkClicked.emit).toHaveBeenCalledWith(true);
+    });
   });
 
   [true, false].forEach((testcase) => {
