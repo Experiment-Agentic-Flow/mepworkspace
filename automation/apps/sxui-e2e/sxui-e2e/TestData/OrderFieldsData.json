@@ -9,7 +9,8 @@
     "BillingAddress1": "567 Busy Street",
     "BillingAddress2": "Apt. #234",
     "BillingCity": "Westminster",
-    "BillingPostalCode": "80021"
+    "BillingPostalCode": "80021",
+    "FileName": "Eastern Order_SX2264.xlsx"
   },
   {
     "BOMName": "Edit BOM",
@@ -21,6 +22,7 @@
     "BillingAddress1": "567 Busy Street",
     "BillingAddress2": "Apt. #234",
     "BillingCity": "Westminster",
-    "BillingPostalCode": "80021"
+    "BillingPostalCode": "80021",
+    "FileName": "Eastern Order_SX2264.xlsx"
   }
 ]
