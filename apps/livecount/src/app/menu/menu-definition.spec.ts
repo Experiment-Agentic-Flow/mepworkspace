@@ -84,10 +84,24 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuProjects');
   });
 
+  it(`should provide the attachment menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = () => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.attachments();
+    expect(data.link).toEqual('/attachments');
+    expect(data.icon).toEqual('icon-document-manager.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuDocumentManager');
+  });
+
 
   it(`should provide the menu separator`, () => {
     const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = <T>() => {
+    transloco.translate = () => {
       return <any>'caption';
     };
 

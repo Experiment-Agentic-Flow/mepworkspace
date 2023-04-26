@@ -807,7 +807,8 @@
     "deletedItem": "Deleted item",
     "rowNumberPrefix": "Row [[value]] - ",
     "to": "to",
-    "missingWBS": "Missing WBS"
+    "missingWBS": "Missing WBS",
+    "totalsPage": "Totals"
   },
   "changeHistoryChangeType": {
     "add": "Added",

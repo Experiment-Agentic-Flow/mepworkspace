@@ -179,7 +179,8 @@
     "drawings": "Drawings",
     "takeoff": "Takeoff",
     "settings": "Settings",
-    "projects": "Projects"
+    "projects": "Projects",
+    "attachments": "Document Manager"
   },
   "settingsMenu": {
     "termsOfService": "Terms of Service",

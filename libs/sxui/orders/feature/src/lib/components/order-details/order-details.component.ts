@@ -17,6 +17,7 @@ import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
+import isEqual from 'lodash.isequal';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -44,10 +45,12 @@ export class OrderDetailsComponent implements OnInit {
   selectedTab: number;
   sameAddressIsCheck: boolean;
   selectedProject: ProcurementProjectResponse;
+  isChecked: boolean;
 
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
   isEmailToSupplierEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+  saveOrderEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   get isEmailToSupplierControl() {
     return this.orderForm?.get('isEmailToSupplier');
@@ -104,6 +107,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   submit() {
+    this.isSyncSubmitted = false;
     this.isSendSubmitted = true;
     this.validate();
 
@@ -146,6 +150,8 @@ export class OrderDetailsComponent implements OnInit {
         this.order = cloneDeep(order);
         this.checkOrderRequiredByDate(this.order);
 
+        this.addressesAreNull();
+
         this.isOrderReadonly =
           this.order.isDigital &&
           (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
@@ -182,8 +188,13 @@ export class OrderDetailsComponent implements OnInit {
       });
   }
 
+  saveOrder() {
+    this.saveOrderEvent.emit();
+  }
+
   submitSyncRequest() {
     this.enableERPValidation = true;
+    this.isSendSubmitted = false;
     this.isSyncSubmitted = true;
 
     this.validateERPFields();
@@ -289,6 +300,13 @@ export class OrderDetailsComponent implements OnInit {
     this.sameAddressIsCheck = event.value;
     this.sameAddressEvent.emit(event.value);
  }
+
+  addressesAreNull() {
+    const billingIsNull = Object.values(this.order?.billing).every(value => value === null);
+    const deliveryIsNull = Object.values(this.order?.delivery).every(value => value === null);
+
+    this.isChecked = billingIsNull && deliveryIsNull ? false : isEqual(this.order?.billing, this.order?.delivery);
+  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();
