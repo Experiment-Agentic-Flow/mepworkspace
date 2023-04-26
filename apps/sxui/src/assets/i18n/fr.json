@@ -28,7 +28,8 @@
     "mySuppliers": "Mes fournisseurs",
     "contractorManagement": "Manage Contractors",
     "jobAnalysis": "Job Analysis",
-    "quotesAndOrders":"Quotes & Orders"
+    "quotesAndOrders":"Quotes & Orders",
+    "priceFileProcessing":"Price File Processing"
   },
   "yesDelete": "Oui, supprimer",
   "permanentlyDeleteItem": "Supprimer définitivement l'article ?",

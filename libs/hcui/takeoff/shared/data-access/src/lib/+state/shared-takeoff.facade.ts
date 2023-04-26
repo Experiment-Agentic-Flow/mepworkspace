@@ -5,53 +5,54 @@ import { Store } from '@ngrx/store';
 import { ActiveTakeoff } from 'libs/hcui/takeoff/shared/model/src';
 import { Observable } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
-import * as TakeoffActions from './shared-takeoff.actions';
-import * as TakeoffPanelActions from './takeoff-panel/takeoff-panel.actions';
+import * as SharedTakeoffAction from './shared-takeoff.actions';
 import * as TakeoffQuery from './shared-takeoff.selectors';
-import * as TakeoffMeasureActions from './takeoff-measure/takeoff-measure.actions';
+import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
+import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 
+/**
+ * Ngrx facade provides access to shared takeoff feature state
+ * @remarks For use within the various takeoff feature libraries
+ */
 @Injectable({ providedIn: 'root' })
 export class SharedTakeoffFacade {
   activeTakeoff$: Observable<ActiveTakeoff>;
-  takeoffStarted$: Observable<ActiveTakeoff>;
   measureTypeChanged$: Observable<{ measureType: ItemMeasureType }>;
   takeoffQuantityCleared$: Observable<void>;
-  takeoffCancelled$: Observable<void>;
+  takeoffStarted$: Observable<ActiveTakeoff>;
   takeoffFinished$: Observable<void>;
 
   constructor(private store: Store<any>, private actions$: Actions) {
-    this.activeTakeoff$ = this.store.select(TakeoffQuery.getActiveTakeoff);
+    this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
 
     this.takeoffStarted$ = this.actions$.pipe(
-      ofType(TakeoffActions.takeoffDetailsLoaded),
-      switchMap(() => this.store.select(TakeoffQuery.getActiveTakeoff).pipe(take(1))),
+      ofType(SharedTakeoffAction.takeoffDetailsLoaded),
+      switchMap(() => this.store.select(TakeoffQuery.getTakeoff).pipe(take(1))),
     );
-    this.measureTypeChanged$ = this.actions$.pipe(ofType(TakeoffMeasureActions.measureTypeSelected));
+    this.measureTypeChanged$ = this.actions$.pipe(ofType(TakeoffMeasureAction.measureTypeSelected));
 
     this.takeoffQuantityCleared$ = this.actions$.pipe(
-      ofType(TakeoffMeasureActions.takeoffCountCleared, TakeoffMeasureActions.takeoffLengthCleared)
+      ofType(TakeoffMeasureAction.takeoffCountCleared, TakeoffMeasureAction.takeoffLengthCleared)
     );
 
-    this.takeoffCancelled$ = this.actions$.pipe(ofType(TakeoffPanelActions.takeoffPanelCancelled));
-
     this.takeoffFinished$ = this.actions$.pipe(
-      ofType(TakeoffPanelActions.takeoffPanelCancelled, TakeoffPanelActions.takeoffPanelClosed, TakeoffActions.takeoffCommitSuccess)
+      ofType(TakeoffPanelAction.takeoffPanelCancelled, TakeoffPanelAction.takeoffPanelClosed, SharedTakeoffAction.takeoffCommitSuccess)
     );
   }
 
   updateTakeoffCount(quantity: number) {
-    this.store.dispatch(TakeoffActions.updateTakeoffCount({ quantity }));
+    this.store.dispatch(SharedTakeoffAction.updateTakeoffCount({ quantity }));
   }
 
   updateTakeoffLength(quantity: number) {
-    this.store.dispatch(TakeoffActions.updateTakeoffLength({ quantity }));
+    this.store.dispatch(SharedTakeoffAction.updateTakeoffLength({ quantity }));
   }
 
   cancelTakeoff() {
-    this.store.dispatch(TakeoffActions.cancelTakeoff());
+    this.store.dispatch(SharedTakeoffAction.cancelTakeoff());
   }
 
   commitTakeoff() {
-    this.store.dispatch(TakeoffActions.commitTakeoff());
+    this.store.dispatch(SharedTakeoffAction.commitTakeoff());
   }
 }

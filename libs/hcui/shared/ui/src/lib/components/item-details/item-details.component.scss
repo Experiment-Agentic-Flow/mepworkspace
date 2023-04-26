@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 #item-details {
   :host .row {
@@ -50,7 +50,7 @@
     font-style: italic;
   }
 
-  .t-input::placeholder {
+  .theme-input::placeholder {
     font-size: 14px;
     font-style: italic;
   }
