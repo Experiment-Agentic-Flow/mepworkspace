@@ -29,6 +29,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private string quantity = "  10  ";
 
     CustomItemsData countAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[4];
+    Content count_Assembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
     Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     public Favorites_TradeSevice_CustomAssembly_Steps(AuditTrailHelper auditTrailHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CommonHelper commonHelper, CustomAssemblyHelper customAssemblyHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
@@ -54,6 +55,20 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _customAssemblyHelper.AddFavoriteToCustomAssembly();
 
       _contentSearchHelper.TakeoffCustomAssembly(naElecAssembliesContent, quantity, true);
+    }
+
+    [When(@"the estimator choose to take off a count only Assembly and length based Favorites item")]
+    public void WhenTheEstimatorChooseToTakeOffACountOnlyAssemblyAndLengthBasedFavoritesItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+
+      _contentSearchHelper.CommonStepsToSearchForAssemblies(count_Assembly.Source, count_Assembly.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddFavoriteToCustomAssembly();
+
+      _contentSearchHelper.TakeoffCustomAssembly(count_Assembly, quantity, true);
     }
 
     [Then(@"the Custom count only Assembly by adding a Count based Favorites item is displayed in the audit trail")]

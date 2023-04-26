@@ -133,6 +133,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the Custom LnC Assembly by adding a length based Favorites item is displayed in the audit trail")]
     [Then(@"the Custom LnC assembly by adding a Length based Trade Service item is displayed in the audit trail")]
     public void ThenTheCustomLnCAssemblyByAddingALengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
     {

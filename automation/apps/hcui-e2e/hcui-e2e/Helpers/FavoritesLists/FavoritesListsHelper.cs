@@ -453,6 +453,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
       _addItemsPage.WaitForContentSourcesToBeVisible();
       _addItemsPage.ClickContentSourcesDropdownArrow();
       WaitForAllThreeSpinnersToBeInvisible();
+      _addItemsPage.WaitForContentSearchInputToBeClickable();
       _addItemsPage.SelectContentSource(searchItem.ItemSource);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
