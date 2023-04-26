@@ -150,6 +150,18 @@ describe('JobManagementSummaryGridComponent', () => {
         assignee: 'John Doe',
         lastUpdated: '01/01/2023',
       },
+      {
+        id: 8,
+        Head_ID: -1,
+        name: "3M UK Plc _ Review",
+        parentName: "3M UK Plc",
+        mfrName: "3M UK Plc",
+        status: "Job Review Publish Pending",
+        priority: "High",
+        assignee: "John Duggan",
+        lastUpdated: "05/26/2010",
+        priceEffectiveDate: ""
+      }
     ];
     cases.forEach((data) => {
       it('should on Job Name Click', () => {
@@ -170,7 +182,8 @@ describe('JobManagementSummaryGridComponent', () => {
       'Attribute Value Mapping',
       'Core Value Mapping',
       'Specification Value Mapping',
-      'Price Value Mapping'
+      'Price Value Mapping',
+      'Job Review Publish Pending'
     ];
     cases.forEach((data) => {
       it('should return true/false based on status', () => {
