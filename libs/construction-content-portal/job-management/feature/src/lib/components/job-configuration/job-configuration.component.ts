@@ -21,7 +21,6 @@ export class JobConfigurationComponent implements OnInit, CanComponentDeactivate
   readonly translationBaseSelector = 'jobManagement';
   public importedFileHeaders: JobConfigurationModel[];
   public primaryKey: string;
-  public priceEffectiveDate: Date;
   public mappedToValueCheck: boolean;
   public approvalStatusValueCheck: boolean;
   public userInputCount: number = 0;
@@ -34,7 +33,6 @@ export class JobConfigurationComponent implements OnInit, CanComponentDeactivate
   public tabs: any[];
   public breadcrumbList: Breadcrumb[] = [];
   public activeTab = JobManagamentTabs.JobConfiguration;
-  public isToastVisibleFlag = false;
   public jobConfigData: JobConfigurationModel = {
     id: null,
     importedFileHeader: null,
@@ -94,7 +92,7 @@ export class JobConfigurationComponent implements OnInit, CanComponentDeactivate
   }
 
   public disabledSubmitButton() {
-   return this.priceEffectiveDate && this.primaryKey && this.mappedToValueCheck && this.approvalStatusValueCheck ? false : true;
+   return this.primaryKey && this.mappedToValueCheck && this.approvalStatusValueCheck ? false : true;
   }
 
   public receiveMappedToValue(event: boolean){
@@ -120,11 +118,6 @@ export class JobConfigurationComponent implements OnInit, CanComponentDeactivate
       jobConfigData: this.jobConfigData,
     };
     this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
-  }
-
-  // Using static toaster until API's are ready
-  public isToastVisible(eve: boolean) {
-    this.isToastVisibleFlag = eve;
   }
 
   private loadTabs() {
