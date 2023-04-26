@@ -511,11 +511,11 @@ describe('CustomItemGridComponent', () => {
   describe('replace custom item button', () => {
     [
       {
-        tooltip: 'estimateTakeoffFeature.enabledReplaceButtonTooltip',
+        tooltip: 'takeoffCustomItemsFeature.enabledReplaceButtonTooltip',
         state: 'enabled',
         selectedRowsData: [{ id: '1', isAssembly: false }],
       },
-      { tooltip: 'estimateTakeoffFeature.disabledReplaceButtonTooltip', state: 'disabled', selectedRowsData: [] },
+      { tooltip: 'takeoffCustomItemsFeature.disabledReplaceButtonTooltip', state: 'disabled', selectedRowsData: [] },
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of replace button if button is ${testcase.state} `, () => {
         const stateService = TestBed.inject(StateService);

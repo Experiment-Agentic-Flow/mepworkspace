@@ -15,13 +15,13 @@ describe('TakeoffCustomItemsStateService', () => {
 
   beforeEach(() => {
     hcuiEstimatesFacade = MockService(HcuiEstimatesFacade);
-    spyOnAllFunctions(hcuiEstimatesFacade);    
+    spyOnAllFunctions(hcuiEstimatesFacade);
     hcuiEstimatesFacade.currency$ = EMPTY;
-    
+
     mepAuthenticateFacade = MockService(MepAuthenticateFacade);
     spyOnAllFunctions(mepAuthenticateFacade);
     mepAuthenticateFacade.userId$ = EMPTY;
-    
+
     contentViewTypeService = MockService(ContentViewTypeService);
     spyOnAllFunctions(contentViewTypeService);
     contentViewTypeService.viewType$ = EMPTY;
@@ -80,5 +80,18 @@ describe('TakeoffCustomItemsStateService', () => {
     subject.currencySymbol$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual('$');
+  });
+
+  it('should return selectedEstimateId from HcuiEstimatesFacade', () => {
+
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    spyOnProperty(estimatesFacade, 'selectedEstimateId$').and.returnValue(of('id'));
+
+    const subject: TakeoffCustomItemsStateService = TestBed.inject(TakeoffCustomItemsStateService);
+
+    const emit = [];
+    subject.selectedEstimateId$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual('id');
   });
 });

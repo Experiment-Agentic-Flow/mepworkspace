@@ -13,6 +13,7 @@ export class TakeoffCustomItemsStateService extends StateService implements OnDe
   currencySymbol$: Observable<string>;
   contentViewType$: Observable<ContentViewType>;
   userId$: Observable<string>;
+  selectedEstimateId$: Observable<string>;
   private unsubscribe$ = new Subject();
 
   constructor(
@@ -32,6 +33,7 @@ export class TakeoffCustomItemsStateService extends StateService implements OnDe
 
     this.contentViewType$ = this.contentViewTypeService.viewType$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
+    this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
   }
 
   ngOnDestroy() {
