@@ -123,6 +123,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchHelper.TakeoffCustomAssembly(lncAssembly, quantity, true);
     }
 
+    [Then(@"the Custom count only Assembly by adding a Count based Favorites item is displayed in the audit trail")]
     [Then(@"the Custom count only Assembly by adding a Count based Trade Service item is displayed in the audit trail")]
     public void ThenTheCustomCountOnlyAssemblyByAddingACountBasedTradeServiceItemIsDisplayedInTheAuditTrail()
     {
