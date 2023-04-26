@@ -47,7 +47,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService
   ) {
-      this.dialogParametersManager = new DialogParametersManager(hvacStandardsFacade, translocoService, this.isDialogVisible$, this.isSpinnerVisible$); // TODO - maybe use DI for simpler UTs
+      this.dialogParametersManager = new DialogParametersManager(hvacStandardsFacade, translocoService, this.isDialogVisible$, this.isSpinnerVisible$); // TODO - is this fine for the UTs?
    }
 
   ngOnInit(): void {
