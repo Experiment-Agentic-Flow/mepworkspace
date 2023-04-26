@@ -20,8 +20,6 @@ import { ToolsProvider } from './tools.provider';
 })
 export class ToolsService implements OnDestroy {
   private enableManualCountTool = false;
-  private enableManualLinkedCountTool = false;
-  private enableManualLinkedLengthTool = false;
   private enableLengthTool = false;
   private enableAutoCountTool = false;
   private enableAreaTool = false;
@@ -51,16 +49,6 @@ export class ToolsService implements OnDestroy {
     stateService.enableLegend$.pipe(takeWhile(() => this.alive)).subscribe((enableLegend) => {
       this.enableLegend = enableLegend;
     });
-    stateService.enableManualLinkedCountTool$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableManualLinkedCountTool) => {
-        this.enableManualLinkedCountTool = enableManualLinkedCountTool;
-      });
-    stateService.enableManualLinkedLengthTool$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableManualLinkedCountTool) => {
-        this.enableManualLinkedLengthTool = enableManualLinkedCountTool;
-      });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
     });
@@ -583,17 +571,5 @@ export class ToolsService implements OnDestroy {
 
     return tools;
   }
-
-  getLinkedTakeoffTools(): CanvasCommand[] {
-    const tools: CanvasCommand[] = [];
-
-    if (this.enableManualLinkedCountTool) {
-      tools.push(this.toolsProvider.linkedPointGroup);
-    }
-    if (this.enableManualLinkedLengthTool) {
-      tools.push(this.toolsProvider.linkedConnectedLine);
-    }
-
-    return tools;
-  }
+ 
 }
