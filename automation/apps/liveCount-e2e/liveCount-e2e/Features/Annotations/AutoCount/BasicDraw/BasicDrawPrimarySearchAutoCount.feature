@@ -18,7 +18,7 @@ Scenario: Create new Primary AutoCount search with default layer, style and usin
 Scenario: Create new Primary AutoCount search with default layer, style and using ninety degrees rotation with seventy percent confidence
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
-   And the estimator uploads a multi page auto count drawing and sets "<unitOfMeasure>" scale
+  And the estimator uploads a multi page auto count drawing and sets "<unitOfMeasure>" scale
   When the estimator creates a new Primary AutoCount search with default layer, style and using nine degrees rotation with seventy percent confidence
   Then the estimator validates the search name and count on AutoCount Properties Side Panel for ninety degrees rotation and <unitOfMeasure>
 
@@ -31,7 +31,7 @@ Scenario: Create new Primary AutoCount search with default layer, style and usin
 Scenario: Create new Primary AutoCount search with default layer, style and using custom rotation with eighty percent confidence, start slider forty-five and end slider sixty degrees
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
-   And the estimator uploads a multi page auto count drawing and sets "<unitOfMeasure>" scale
+  And the estimator uploads a multi page auto count drawing and sets "<unitOfMeasure>" scale
   When the estimator creates a new Primary AutoCount search with default layer, style and using custom rotation with eighty percent confidence, start slider ninety, end slider one hundred twenty and slider interval thirty one degrees
   Then the estimator validates the search name and count on AutoCount Properties Side Panel for custom rotation and <unitOfMeasure>
 
@@ -44,7 +44,7 @@ Scenario: Create new Primary AutoCount search with default layer, style and usin
 Scenario: Create new Primary AutoCount search with custom layer, style and using original rotation
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
-   And the estimator uploads a multi page auto count drawing and sets "<unitOfMeasure>" scale
+  And the estimator uploads a multi page auto count drawing and sets "<unitOfMeasure>" scale
   When the estimator creates a new Primary AutoCount search with custom layer, style and using original rotation with fifty percent confidence
   Then the estimator validates the search name and count on AutoCount Properties Side Panel for original rotation and <unitOfMeasure>
   And the estimator deletes the custom style
@@ -58,7 +58,7 @@ Scenario: Create new Primary AutoCount search with custom layer, style and using
 Scenario: Create new Primary AutoCount search with custom layer, style and using 90 degrees rotation
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
-   And the estimator uploads a multi page auto count drawing and sets "<unitOfMeasure>" scale
+  And the estimator uploads a multi page auto count drawing and sets "<unitOfMeasure>" scale
   When the estimator creates a new Primary AutoCount search with custom layer, style and using nine degrees rotation with seventy percent confidence
   Then the estimator validates the search name and count on AutoCount Properties Side Panel for ninety degrees rotation and <unitOfMeasure>
   And the estimator deletes the custom style
@@ -72,7 +72,7 @@ Scenario: Create new Primary AutoCount search with custom layer, style and using
 Scenario: Create new Primary AutoCount search with custom layer, style and using custom rotation
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
-   And the estimator uploads a multi page auto count drawing and sets "<unitOfMeasure>" scale
+  And the estimator uploads a multi page auto count drawing and sets "<unitOfMeasure>" scale
   When the estimator creates a new Primary AutoCount search with custom layer, style and using custom rotation with eighty percent confidence, start slider ninety, end slider one hundred twenty and slider interval thirty one degrees
   Then the estimator validates the search name and count on AutoCount Properties Side Panel for custom rotation and <unitOfMeasure>
   And the estimator deletes the custom style
