@@ -172,7 +172,7 @@ export class AlertsReportComponent implements OnInit, OnDestroy, AfterViewInit, 
    */
   public formatRegionsAndCatalogs(){
     // Turn Catalog Keys into a string list
-      this.catalogKeys = [...this.catalogKeys, ...this.alert.catalogCodes];
+      this.catalogKeys = this.alert.catalogCodes;
 
 
     for(let i = 0; i < this.alert.regionalFilters.length; i++){
