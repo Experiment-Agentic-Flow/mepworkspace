@@ -53,7 +53,7 @@ describe('Service: MenuDefinition', () => {
     expect(data.link).toEqual('/attachments');
     expect(data.icon).toEqual('icon-document-manager.svg');
     expect(data.items.length).toEqual(0);
-    expect(data.id).toEqual('menuAttachments');
+    expect(data.id).toEqual('menuDocumentManager');
   });
 
   it(`should provide the drawings menu item`, () => {
