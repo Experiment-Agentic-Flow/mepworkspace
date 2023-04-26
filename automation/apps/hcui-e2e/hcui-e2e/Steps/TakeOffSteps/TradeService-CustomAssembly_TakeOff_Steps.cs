@@ -144,6 +144,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the Custom Length only assembly by adding a Length based Favorites item is displayed in the audit trail")]
     [Then(@"the Custom Length only assembly by adding a Length based Trade Service item is displayed in the audit trail")]
     public void ThenTheCustomLengthOnlyAssemblyByAddingALengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
     {
@@ -154,6 +155,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the Custom LnC assembly by adding a Count based Favorites item is displayed in the audit trail")]
     [Then(@"the Custom LnC assembly by adding a Count based Trade Service is displayed in the audit trail")]
     public void ThenTheCustomLnCAssemblyByAddingACountBasedTradeServiceIsDisplayedInTheAuditTrail()
     {
