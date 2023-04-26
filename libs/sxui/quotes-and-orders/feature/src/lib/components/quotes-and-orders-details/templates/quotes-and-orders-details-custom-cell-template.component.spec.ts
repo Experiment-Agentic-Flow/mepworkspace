@@ -80,7 +80,7 @@ describe('CustomTemplateComponent', () => {
     {
       dataField: 'requestPrice',
       caption: 'Price',
-      expectedText: '$100',
+      expectedText: '$100.00',
       expectedRow: '0',
       expectField: 'requestPrice',
     },
@@ -101,7 +101,7 @@ describe('CustomTemplateComponent', () => {
     {
       dataField: 'responsePrice',
       caption: 'Price',
-      expectedText: '$110',
+      expectedText: '$110.00',
       expectedRow: '0',
       expectField: 'responsePrice',
     },
@@ -165,18 +165,15 @@ describe('QuotesAndOrdersDetailsCustomCellTemplateComponent', () => {
   const cellMockData = [
     {
       dataField: 'requestPrice',
-      text: '100',
-      expectedText: '$100',
+      expectedResult: true
     },
     {
       dataField: 'responseUom',
-      text: 'M',
-      expectedText: 'M',
+      expectedResult: false
     },
     {
       dataField: 'responsePrice',
-      text: '110',
-      expectedText: '$110',
+      expectedResult: true
     },
   ];
 
@@ -192,13 +189,13 @@ describe('QuotesAndOrdersDetailsCustomCellTemplateComponent', () => {
     }).compileComponents();
   }));
 
-  describe('getCellValue', () => {
+  describe('getDisplayStatus', () => {
     cellMockData.forEach((testData) => {
-      it(`should call the method getCellValue`, () => {
+      it(`should call the method getDisplayStatus`, () => {
         const fixture = TestBed.createComponent(QuotesAndOrdersDetailsCustomCellTemplateComponent);
         const component = fixture.componentInstance;
-        const result = component.getCellValue(testData.dataField, testData.text);
-        expect(result).toEqual(testData.expectedText);
+        const result = component.getDisplayStatus(testData.dataField);
+        expect(result).toEqual(testData.expectedResult);
       });
     });
   });
