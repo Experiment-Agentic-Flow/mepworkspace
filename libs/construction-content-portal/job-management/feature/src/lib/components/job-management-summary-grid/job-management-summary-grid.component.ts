@@ -145,6 +145,16 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
             breadCrumbs: breadCrumbs,
           },
         })
+	      break;
+      case JobManagementStatus.JobReviewPublish:
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.changeSummary`) + ' (' + this.manufacturerName + ')', path: '' });
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/jobReviewPublish'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
+        break;
     }
   }
 
@@ -167,6 +177,8 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       case JobManagementStatus.SpecificationValueMapping:
         return true;
       case JobManagementStatus.PriceValueMapping:
+        return true;
+	    case JobManagementStatus.JobReviewPublish:
         return true;
     }
   }

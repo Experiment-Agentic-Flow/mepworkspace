@@ -126,5 +126,15 @@
   "downloadExcel": "Download Excel",
   "downloadWord": "Download Word",
   "fileDownload": "File downloaded successfully",
-  "actions": "Actions"
+  "actions": "Actions",
+  "manufacturer": "Manufacturer",
+  "product": "Product",
+  "component": "Component",
+  "header": "Header",
+  "before": "Before",
+  "after": "After",
+  "authorisingAgent": "Authorising Agent",
+  "changeSummary": "Change Summary",
+  "containsPrice": "Does this file contain Pricing",
+  "requestSubmitted": "Request submitted successfully"
 }

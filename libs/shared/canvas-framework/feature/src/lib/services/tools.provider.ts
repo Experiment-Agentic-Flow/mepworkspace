@@ -390,26 +390,6 @@ export class ToolsProvider {
     };
   }
 
-  get linkedPointGroup(): CanvasCommand {
-    return {
-      id: 'canvasToolLinkedManualCount',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      name: 'Linked Count',
-      tool: {
-        name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
-        isAddition: false,
-        groupId: '',
-        takeoffId: ObjectUtils.generateGuid(),
-      },
-      svgIcon: this.assetPath('pointGroup.svg'),
-      enabled: true,
-      active: false,
-    };
-  }
-
   get searchResults(): CanvasCommand {
     return {
       id: 'canvasToolSearchResults',
@@ -445,27 +425,6 @@ export class ToolsProvider {
       enabled: true,
       active: false,
       hotkey: KEY_BINDING_ACTION.length,
-    };
-  }
-
-  get linkedConnectedLine(): CanvasCommand {
-    return {
-      id: 'canvasToolLinkedLength',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      name: 'Linked Length',
-      tool: {
-        name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
-        isAddition: false,
-        groupId: '',
-        hoverCursor: 'default',
-        takeoffId: ObjectUtils.generateGuid(),
-      },
-      svgIcon: this.assetPath('length.svg'),
-      enabled: true,
-      active: false,
     };
   }
 
