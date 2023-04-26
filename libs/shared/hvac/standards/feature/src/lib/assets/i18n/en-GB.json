@@ -22,7 +22,6 @@
     "editStandardError": "Failed to edit standard.",
     "deleteStandardError": "Failed to delete standard.",
     "editStandardTooltip": "Edit Standard",
-    "addTreeItemTooltip": "Add Standard or pressure",
     "addStandard": "Add Standard",
     "addPressure": "Add Pressure",
     "editStandardDialog": {
