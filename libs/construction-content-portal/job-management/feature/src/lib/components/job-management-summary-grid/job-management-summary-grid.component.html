@@ -68,6 +68,7 @@
     <dxi-column dataField="priority" caption="{{t('priority')}}" cellTemplate="priorityCellTemplate" [width]="150"></dxi-column>
     <dxi-column dataField="assignee" caption="{{t('assignee')}}" cellTemplate="assigneeCellTemplate"></dxi-column>
     <dxi-column dataField="lastUpdated" caption="{{t('uploadedDate')}}" dataType="date" [width]="180"></dxi-column>
+    <dxi-column dataField="action" caption="{{t('actions')}}" [allowSorting]="false" [allowHeaderFiltering]="false" cellTemplate="actionsTemplate"></dxi-column>
 
     <div *dxTemplate="let cell of 'jobNameCellTemplate'">
       <div
@@ -105,6 +106,7 @@
       >
       </ng-select>
     </div>
+    <mep-job-management-actions-cell-template></mep-job-management-actions-cell-template>
   </dx-tree-list>
 
   <!-- Job Import Dialog -->
