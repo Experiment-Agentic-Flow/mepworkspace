@@ -95,18 +95,18 @@ export class JobConfigurationReviewComponent implements OnInit, CanComponentDeac
         messageHtml: this.translocoService.translate(`jobManagement.exitScreenConfirmMessage`),
         buttons: [
           {
-            text: this.translocoService.translate(`jobManagement.yes`),
-            elementAttr: { class: 'modal-blue-button' },
-            onClick: () => {
-              return true;
-            },
-          },
-          {
             text: this.translocoService.translate(`jobManagement.no`),
+            elementAttr: { class: 'modal-blue-button' },
             onClick: () => {
               return false;
             },
           },
+          {
+            text: this.translocoService.translate(`jobManagement.yes`),
+            onClick: () => {
+              return true;
+            },
+          }
         ],
         showTitle: true,
       })
