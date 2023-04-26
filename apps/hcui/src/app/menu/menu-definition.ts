@@ -214,7 +214,7 @@ export class MenuDefinition {
       id: 'menuAttachments',
       text: this.translocoService.translate('leftNavigation.attachments'),
       link: '/attachments',
-      icon: 'icon-attachments.svg',
+      icon: 'icon-document-manager.svg',
       items: [],
     };
   }
