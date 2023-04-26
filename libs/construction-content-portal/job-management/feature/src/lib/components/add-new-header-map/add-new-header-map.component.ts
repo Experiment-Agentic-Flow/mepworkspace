@@ -1,6 +1,8 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MapStatusEnum, NewPropertyDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 @Component({
@@ -9,7 +11,6 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./add-new-header-map.component.scss']
 })
 export class AddNewHeaderMapComponent implements OnInit {
-  @Output() isToastVisible: EventEmitter<boolean> = new EventEmitter();
   readonly translationBaseSelector = 'jobManagement';
   public propertyGroup: string;
   public headerName: string;
@@ -18,7 +19,7 @@ export class AddNewHeaderMapComponent implements OnInit {
   public isAddNewPropertyDialogVisible$: Observable<NewPropertyDialog>;
   private unsubscribe = new Subject<void>();
 
-  constructor(private jobManagamentFacade: JobManagementFacade) { }
+  constructor(private jobManagamentFacade: JobManagementFacade, private translocoService: TranslocoService, private toastService: MepToastService) { }
 
   ngOnInit(): void {
     this.isAddNewPropertyDialogVisible$ = this.jobManagamentFacade.isAddNewPropertyDialogVisible$;
@@ -60,8 +61,8 @@ export class AddNewHeaderMapComponent implements OnInit {
         res.flag = false;
     });
 
-    //Using static toast until API's are ready
-    this.isToastVisible.emit(true);
+    const message: string = this.translocoService.translate('jobManagement.requestSubmitted');
+    this.toastService.success(message, 'newPropertyAddedToastSuccess');
   }
 
   public ngOnDestroy(): void {

@@ -122,5 +122,6 @@
   "priceValueMapping": "Price Value Mapping",
   "expandAll": "Expand All",
   "collapseAll": "Collapse All",
-  "containsPrice": "Does this file contain Pricing"
+  "containsPrice": "Does this file contain Pricing",
+  "requestSubmitted": "Request submitted successfully"
 }
