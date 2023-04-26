@@ -1288,6 +1288,7 @@ describe('OrderItemsComponent', () => {
       stateService.isSendToERPEnabled$ = of(false);
       mockOrder.erpSync.syncDateTime = new Date();
       ordersFacade.order$ = of(mockOrder);
+      ordersFacade.orderLines$ = of(mockOrderLines);
       component.order = mockOrder;
 
       component.ngOnChanges();
@@ -1295,6 +1296,8 @@ describe('OrderItemsComponent', () => {
       component.isSendToERPEnabled$.subscribe((val) => {
         expect(val).toEqual(false);
       });
+
+      expect(component.isOrderSync).toEqual(true);
       expect(component.syncDateTime).toEqual(mockOrder.erpSync.syncDateTime);
     });
 
@@ -1304,8 +1307,8 @@ describe('OrderItemsComponent', () => {
 
       stateService.isSendToERPEnabled$ = of(true);
       mockOrder.erpSync = new ErpSync();
-
       ordersFacade.order$ = of(mockOrder);
+      ordersFacade.orderLines$ = of(mockOrderLines);
       component.order = mockOrder;
 
       component.ngOnChanges();
@@ -2049,20 +2052,20 @@ describe('OrderItemsComponent', () => {
   });
 
   describe('initializeERPStatus', () => {
-    [[ProgressStatusEnum.Completed, 'en.orders.orderItems.erpSyncedCompleted' ], 
+    [[ProgressStatusEnum.Completed, 'en.orders.orderItems.erpSyncedCompleted' ],
       [ProgressStatusEnum.Failed, 'en.orders.orderItems.erpSyncedFailed'],
-      [ProgressStatusEnum.Pending, 'en.orders.orderItems.erpSyncedSubmitted'],
-      [ProgressStatusEnum.InProgress, '']].forEach((status) => {
+      [ProgressStatusEnum.InProgress, 'en.orders.orderItems.erpSyncedSubmitted'],
+      [ProgressStatusEnum.Pending, '']].forEach((status) => {
      it(`should handle the status when = ${status}`, () => {
-       
+
 
         var order = new OrderResponse( );
-        order.erpSync = { 
-          status: { value: ProgressStatusEnum[status[0]], reason: '' }, 
+        order.erpSync = {
+          status: { value: ProgressStatusEnum[status[0]], reason: '' },
           erpJobCode: '',
           vendorCode: '',
           glCode: '',
-          syncDateTime: null 
+          syncDateTime: null
         };
 
        component.initializeERPStatus(order);
