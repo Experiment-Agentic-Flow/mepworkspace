@@ -67,6 +67,7 @@ export interface IFeatureToggle {
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
   TruEst_DEV_RefactorCustomTakeoff: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
+  TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -145,6 +146,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
   TruEst_DEV_RefactorCustomTakeoff: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
+  TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -223,4 +225,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Dev_DeleteTakeoff_Saga: false,
   TruEst_DEV_RefactorCustomTakeoff: false,
   TruEst_LC_OrganizeDrawings: false,
+  TruEst_LC_DEV_RecogniseDrawingNameOCR: false,
 };
