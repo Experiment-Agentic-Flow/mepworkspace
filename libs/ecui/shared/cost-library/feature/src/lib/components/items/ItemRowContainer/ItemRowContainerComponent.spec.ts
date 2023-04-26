@@ -22,6 +22,7 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { of, throwError } from 'rxjs';
 import { WbsType as WbsTypeVM, Wbs as WbsVM, WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
+  BsComponentModalComponent,
   MoreKeys,
   TabComponent,
   TabsComponent,
@@ -35,7 +36,7 @@ import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowCom
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
-import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqRateTableDto, LabEqType, LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
@@ -1087,6 +1088,47 @@ describe(ItemRowContainerComponent.name, () => {
     comp.itemWasCreated();
     expect(comp.file).toBeNull();
     expect(comp.imgSrc).toEqual('');
+  });
+
+  it("should show Crew Selection Modal on button click",()=>{
+
+    let db = {
+      id: "1", name: "labor", type: LabEqType.Labor, isDeleted: false, lastModified: new Date()
+    }
+    let rateTable = new LabEqRateTableDto();
+    rateTable.id = "rt1";
+    rateTable.databaseId = "1";
+    rateTable.name = "rt1";
+
+    comp.labEqData = {crews: [], databases: [db], rateTableMembers: [], rateTables: [rateTable], trades: []};
+    
+    const chooseCrewComponent = jasmine.createSpyObj('ChooseCrewComponent', ['state', 'showSelectedValues']);
+    const stateInit = jasmine.createSpy('state.init');
+    const stateLoad = jasmine.createSpy('state.loadData');
+    chooseCrewComponent.state.init = stateInit;
+    chooseCrewComponent.state.loadData = stateLoad;
+    chooseCrewComponent.loadData = ()=> {};
+    comp.chooseCrewComponent = chooseCrewComponent;
+    
+    let spy = spyOn(comp.chooseCrewComponent,'loadData');
+
+    comp.chooseCrewDialog = new BsComponentModalComponent();
+    let crewSpy = spyOn(comp.chooseCrewDialog,'show');
+    comp.showCrewSelectionModal('');
+    expect(crewSpy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
+
+  });
+
+  it("should get choose Crew Dialog Style",()=>{
+    expect(comp.chooseCrewDialogStyle).toEqual({ width: '800px', left: 'calc(50% - 400px)', height: '500px', top: 'calc(50% - 250px)' });
+  });
+
+  it("should hide Choose Crew",()=>{
+    comp.chooseCrewDialog = new BsComponentModalComponent();
+    let crewSpy = spyOn(comp.chooseCrewDialog,'hide');
+    comp.hideChooseCrew();
+    expect(crewSpy).toHaveBeenCalled();
   });
 
   afterAll(() => {
