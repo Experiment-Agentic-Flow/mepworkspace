@@ -33,10 +33,11 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { RowHelperColors, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { EventEmitter } from '@angular/core';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LabEqRateTableDto, LabEqType, LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { ChooseCrewComponent, ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
@@ -1131,6 +1132,29 @@ describe(ItemRowContainerComponent.name, () => {
     expect(crewSpy).toHaveBeenCalled();
   });
 
+  it("should emit selected value on choose crew popup ok click",()=>{
+    let chooseCrewResult : ChooseCrewResult = {
+      databaseId: '1',
+      crewCode: 'crew',
+      rateTableName: 'rt1',
+      rateTableColumnName: 'rtc1',
+      rate: 5
+    };
+
+    let translocoService = TestBed.inject(TranslocoService);
+    comp.chooseCrewComponent = new ChooseCrewComponent(translocoService);
+    comp.chooseCrewComponent.id = '1';
+
+    comp.chooseCrewDialog = new BsComponentModalComponent();
+    let crewSpy = spyOn(comp.chooseCrewDialog,'hide');
+    let subjectSpy = spyOn(comp.chooseCrewResultSubject,'next');
+
+    comp.assignChosenCrew(chooseCrewResult);
+
+    expect(crewSpy).toHaveBeenCalled();
+    expect(subjectSpy).toHaveBeenCalledWith({id: '1', result: chooseCrewResult});
+
+  })
   afterAll(() => {
     comp.ngOnDestroy();
     TestBed.resetTestingModule();
