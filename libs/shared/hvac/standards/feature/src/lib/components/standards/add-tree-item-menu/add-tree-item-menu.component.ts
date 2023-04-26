@@ -8,7 +8,7 @@ import { Component, HostListener, Output, OnInit, EventEmitter } from '@angular/
 // This component is necessary to enable the hide menu fuctionality when the user clicks outside the menu area, 
 // since clickInside and clickout are 'locked' to the component 'surface'
 export class AddTreeItemMenuComponent {
-  @Output() onOutsideClick = new EventEmitter(); // Used to hide the menu, triggered when the user clicks outside the component
+  @Output() onOutsideClick = new EventEmitter(); // Used to hide the menu, triggered when the user clicks outside the component or on one of the menu items
   @Output() onAddStandardClick = new EventEmitter();  // Triggered when the user clicks the Add Standard menu item
   @Output() onAddPressureClick = new EventEmitter(); // Triggered when the user clicks the Add Pressure menu item
   private clickedInside = true;
@@ -16,16 +16,14 @@ export class AddTreeItemMenuComponent {
   constructor() {}
 
   @HostListener('click')
-  clickInside() {
-    console.log('AddTreeItemMenuComponent', 'clickInside'); //TODO logging
-
+  clickInside() {    
     this.clickedInside = true;
   }
 
   @HostListener('document:click', ['$event'])
   clickout() {
-    console.log('AddTreeItemMenuComponent', 'clickout', this.clickedInside); //TODO logging
-
+    // If the user clicks outside, only clickout is called, so we can hide the dialog
+    // If the user clicks inside, both clickInside and clickout are called
     if (!this.clickedInside) {
       this.onOutsideClick?.emit();
     }
@@ -33,13 +31,11 @@ export class AddTreeItemMenuComponent {
   }
 
   openAddStandardDialog(): void {
-    console.log('AddTreeItemMenuComponent', 'openAddStandardDialog'); //TODO logging
     this.onOutsideClick?.emit();
     this.onAddStandardClick?.emit();
   }
 
   openAddPressureDialog(): void {
-    console.log('AddTreeItemMenuComponent', 'openAddPressureDialog'); //TODO logging
     this.onOutsideClick?.emit();
     this.onAddPressureClick?.emit();
   }

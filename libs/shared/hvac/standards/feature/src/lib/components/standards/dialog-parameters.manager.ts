@@ -16,8 +16,6 @@ export class DialogParametersManager {
     readonly isDialogVisible$: BehaviorSubject<boolean>,
     readonly isSpinnerVisible$: BehaviorSubject<boolean> 
   ) {
-    console.log(`DialogParametersManager: constructor`); //TODO logging
-
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((standards) => {
@@ -32,7 +30,6 @@ export class DialogParametersManager {
   }
 
   createEditStandardDialog(selectedStandard: Standard): any {
-    console.log(`DialogParametersManager: createEditStandardDialog`); //TODO logging
     this.selectedStandardItem = selectedStandard;
 
     return {
@@ -56,9 +53,6 @@ export class DialogParametersManager {
   }
 
   createAddStandardDialog(): any {
-    console.log(`DialogParametersManager: createAddStandardDialog`); //TODO logging
-    console.log(`DialogParametersManager: createAddStandardDialog`, 'metalsDataSource', this.metalsDataSource); //TODO logging
-
     return {
       action: 'add',
       title: this.translocoService.translate('hvacStandards.standards.editStandardDialog.createStandard'),
@@ -91,20 +85,14 @@ export class DialogParametersManager {
       return false;
     }
 
-    //console.log(`DialogParametersManager: isSubmitButtonEnabled`, 'data.inputField.input', data.inputField.input); //TODO remove logging
-
     if (data.inputField.input.trim().length <= 0) {
       return false;
     };
 
-    //console.log(`DialogParametersManager: isSubmitButtonEnabled`, 'data.selectField', data.selectField); //TODO remove logging
-
     if (!data.selectField) {
-      // If the drop down is not enabled, return here
+      // If the dropdown is not enabled, return here
       return true;
     }
-
-    //console.log(`DialogParametersManager: isSubmitButtonEnabled`, 'data.selectField.selectedValue', data.selectField.selectedValue); //TODO remove logging
 
     if (!data.selectField.selectedValue) {
       // If there is no value selected in the dropdown
@@ -115,14 +103,11 @@ export class DialogParametersManager {
   }
 
   editDialogCallback(data: any): void {
-    console.log(`DialogParametersManager: editDialogCallback`, 'data.inputField.input', data.inputField.input); //TODO logging
     this.editStandard(data.inputField.input.trim());
     this.dialogHide(data);
   }
 
   addDialogCallback(data: any): void {
-    console.log(`DialogParametersManager: addDialogCallback`, 'data.inputField.input', data.inputField.input, 'data.selectField.selectedValue', data.selectField.selectedValue); //TODO logging
-
     this.isSpinnerVisible$.next(true);
 
     this.createStandard(data.inputField.input.trim(), data.selectField.selectedValue);
@@ -130,13 +115,11 @@ export class DialogParametersManager {
   }
 
   dialogHide(data: any): void {
-    console.log(`DialogParametersManager: dialogHide`, data); //TODO logging
     data.inputField.input = null; // Early return from isSubmitButtonEnabled
     this.isDialogVisible$.next(false);
   }
 
   getStandardsForUniqueNameCheck(): Observable<Standard[]> {
-    console.log(`DialogParametersManager: getStandardsForUniqueNameCheck`); //TODO logging
     if (this.selectedStandardItem) {
       return this.hvacStandardsFacade.standards$.pipe(
         map((standards) => standards.filter((standard) => standard.standardId !== this.selectedStandardItem.standardId))
@@ -147,21 +130,19 @@ export class DialogParametersManager {
   }
 
   createStandard(standardName: string, metalId: string): void {
-    console.log(`DialogParametersManager: createStandard`, standardName, metalId); //TODO logging
     const metal = this.metalsDataSource.find(m => m.metalId == metalId);
-    const createStandardRequest = { name: standardName, metalId: metal.metalId, metalName: metal.name } as CreateStandardRequest;
+    const createStandardRequest : CreateStandardRequest = { name: standardName, metalId: metal.metalId, metalName: metal.name };
     this.hvacStandardsFacade.createStandard(createStandardRequest);
   }
 
   editStandard(standardName: string): void {
-    console.log(`DialogParametersManager: editStandard`); //TODO logging
     const standard = this.standardsDataSource.find(s => s.standardId == this.selectedStandardItem.standardId);
-    const standardReplaceRequest = { 
+    const standardReplaceRequest : UpdateStandardRequest = { 
       name: standardName, 
       metalId: standard.metalId,
        metalName: standard.metalName, 
        pressureClasses: standard.pressureClasses
-    } as UpdateStandardRequest;
+    };
     this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, standardReplaceRequest);
   }
 }

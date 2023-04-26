@@ -47,7 +47,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService
   ) {
-      this.dialogParametersManager = new DialogParametersManager(hvacStandardsFacade, translocoService, this.isDialogVisible$, this.isSpinnerVisible$); // TODO - is this fine for the UTs?
+      this.dialogParametersManager = new DialogParametersManager(hvacStandardsFacade, translocoService, this.isDialogVisible$, this.isSpinnerVisible$);
    }
 
   ngOnInit(): void {
@@ -61,9 +61,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
       .subscribe(([standards, selectedStandardId]) => {
-        if (standards) {
-          console.log('StandardsComponent', 'hvacStandardsFacade.standards$', 'standards', standards, 'selectedStandardId', selectedStandardId); //TODO logging          
-
+        if (standards) {      
           this.isSpinnerVisible$.next(false);
 
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
@@ -80,6 +78,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
               }
               // allows the TreeView to repaint after updates
               this.mepTree.treeView.instance.endUpdate();
+
               this.isEditDisabled$.next(false);
             });
           }
@@ -120,8 +119,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         ...defaultAddToolbarItem,
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
-          console.log('StandardsComponent', 'add item clicked'); //TODO logging
-          // Show/Hide the add item menu
+          // Show/Hide the add item popover menu
           this.isAddTreeItemPopoverVisible = !this.isAddTreeItemPopoverVisible;
         },
       }),
@@ -153,18 +151,17 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   openAddStandardDialog(): void {
-    console.log('StandardsComponent', 'openAddStandardDialog'); //TODO logging
-
     this.dialogParameters = this.dialogParametersManager.createAddStandardDialog();
     this.isDialogVisible$.next(true);
     this.dialog.instance.show();
   }
 
   openAddPressureDialog(): void {
-    console.log('StandardsComponent', 'openAddPressureDialog'); //TODO logging
+    //TODO - to implement
   }
 
   private getEditItemTooltip(): string {
+    // TODO - tooltips are inconsistent, since the edit action can act on pressure classes as well. Other tooltips were not defined because of this
     return this.translocoService.translate('hvacStandards.standards.editStandardTooltip');
   }
 
