@@ -402,6 +402,50 @@ describe('DrawingCanvasSnackbarService', () => {
     });
   });
 
+  describe('toggleAnnotationLink', () => {
+    it(`should set the annotation link config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.AnnotationLink,
+        content: 'translatedContent',
+        type: 'snack-info',
+        okBtnText: 'translatedOk',
+        cancelBtnText: 'translatedCancel',
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+        'translatedOk',
+        'translatedCancel'
+      );
+
+      service.toggleAnnotationLink(true);
+
+      expect(service.annotationLinkConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual(
+        'sharedGraphicalTakeoffFeature.annotationLinkToast.toastContent'
+      );
+      expect(translateSpy.calls.all()[1].args[0]).toEqual(
+        'sharedGraphicalTakeoffFeature.annotationLinkToast.linkButton'
+      );
+      expect(translateSpy.calls.all()[2].args[0]).toEqual(
+        'sharedGraphicalTakeoffFeature.annotationLinkToast.cancelButton'
+      );
+    });
+
+    it(`should set the annotation link config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      service.toggleAnnotationLink(false);
+
+      expect(service.annotationLinkConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('hideAllSnackbars', () => {
     it(`should hide all the snackbars`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
@@ -416,6 +460,7 @@ describe('DrawingCanvasSnackbarService', () => {
       const multiPageRunSelectSpy = spyOn(service, 'toggleMultiPageRunSelect');
       const multiPageRunInProgressSpy = spyOn(service, 'toggleMultiPageRunInProgress');
       const multiPageRunNoScaleSpy = spyOn(service, 'toggleMultiPageRunNoScale');
+      const annotationLinkTakeoffSpy = spyOn(service, 'toggleAnnotationLink');
 
       service.hideAllSnackbars();
 
@@ -430,6 +475,7 @@ describe('DrawingCanvasSnackbarService', () => {
       expect(multiPageRunSelectSpy).toHaveBeenCalledWith(false);
       expect(multiPageRunInProgressSpy).toHaveBeenCalledWith(false);
       expect(multiPageRunNoScaleSpy).toHaveBeenCalledWith(false);
+      expect(annotationLinkTakeoffSpy).toHaveBeenCalledWith(false);
     });
   });
 });
