@@ -88,6 +88,15 @@ describe('JobReviewPublishComponent', () => {
           status: [
             {
               state: 'Approved',
+            },
+            {
+              state: 'Approved',
+            },
+            {
+              state: 'Approved',
+            },
+            {
+              state: 'Approved',
             }
           ],
           authorisingAgent: [],
@@ -104,6 +113,15 @@ describe('JobReviewPublishComponent', () => {
           before: [],
           after: [ ],
           status: [
+            {
+              state: 'Not Approved',
+            },
+            {
+              state: 'Not Approved',
+            },
+            {
+              state: 'Not Approved',
+            },
             {
               state: 'Not Approved',
             }
