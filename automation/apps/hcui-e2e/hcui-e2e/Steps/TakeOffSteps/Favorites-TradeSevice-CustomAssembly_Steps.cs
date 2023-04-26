@@ -99,17 +99,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _customAssemblyHelper.AddFavoriteToCustomAssembly();
 
       _contentSearchHelper.TakeoffCustomAssembly(length_Assembly_02, quantity, true);
-    }
-
-    [Then(@"the Custom count only Assembly by adding a Count based Favorites item is displayed in the audit trail")]
-    public void ThenTheCustomCountOnlyAssemblyByAddingACountBasedFavoritesItemIsDisplayedInTheAuditTrail()
-    {
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, countAssembly, 0);
-
-      _projectHelper.DeleteAllProjects();
-    }
-
+    } 
   }
 }
