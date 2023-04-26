@@ -187,18 +187,6 @@ describe('DrawingSelectionComponent', () => {
 
       expect(component.drawings).toEqual([]);
     });
-
-    it('should show no-drawing item always on the top', () => {
-      component.allDrawings = [
-        { id: 'id1', name: 'ABC' },
-        { id: 'id2', name: 'abc' },
-        { id: 'id3', name: 'def' },
-        { id: 'id4', name: 'no drawing', order: 1000000 },
-      ];
-      component.clearDrawingSearch();
-
-      expect(component.drawings[0]).toEqual({ id: 'id4', name: 'no drawing', order: 1000000 });
-    });
   });
 
   describe('getScaleStringById()', () => {

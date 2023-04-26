@@ -160,15 +160,8 @@ export class LoginEffects {
       }),
       map(([url, selectedDrawing, drawings]) => {
         drawings = drawings.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
-        // Put "No Drawing" at top of list
-        const ndIndex = drawings.findIndex((drawing) => drawing.order === 1000000);
-        if (ndIndex > -1) {
-          drawings.unshift(drawings[ndIndex]);
-          drawings.splice(ndIndex + 1, 1);
-        }
-        // Select first in list that's not "No drawing" otherwise choose "No Drawing"
-        const selection = drawings[0].order === 1000000 && drawings.length > 1 ? 1 : 0;
-        return new SelectDrawing(drawings[selection].id);
+        
+        return new SelectDrawing(drawings[0].id);
       })
     )
   );
