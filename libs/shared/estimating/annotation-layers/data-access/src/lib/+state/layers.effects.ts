@@ -240,6 +240,7 @@ export class LayersEffects {
         });
 
         return this.organizerService.bulkUpdateNodes(updatedNodes, forestId, treeId).pipe(
+          retryRequestWithIncrementalDelay(3, 300),
           map((result) => {
             if (result.response.ok) {
               return LayersActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: updatedNodes });

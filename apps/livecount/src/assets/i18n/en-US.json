@@ -73,6 +73,9 @@
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
+    },
+    "styles": {
+      "companyStylesMigrationFailed": "Failed Company Styles Migration"
     }
   },
   "estimateTakeoff": {

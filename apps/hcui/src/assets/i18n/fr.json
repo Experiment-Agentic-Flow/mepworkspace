@@ -586,6 +586,9 @@
     "annotationSplitToast": {
       "toastContent": "Sélectionner la section pour rester lié à l'estimation",
       "cancelButton": "Annuler"
+    },
+    "styles": {
+      "companyStylesMigrationFailed": "Failed Company Styles Migration"
     }
   },
   "estimateTakeoff": {

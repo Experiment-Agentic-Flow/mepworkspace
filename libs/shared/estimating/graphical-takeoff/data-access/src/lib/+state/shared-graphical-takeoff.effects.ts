@@ -13,11 +13,13 @@ import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { fetch } from '@nrwl/angular';
-import { combineLatest, forkJoin, of, Subject, zip } from 'rxjs';
+import { of, Subject, zip } from 'rxjs';
 import { catchError, filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
@@ -92,11 +94,23 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     zip(
       this.actions$.pipe(ofType(LayersActions.bulkUpdateLayerNodesStylesSuccess)),
       this.actions$.pipe(ofType(AnnotationsActions.updateAnnotationStylesSuccess))
-    ).pipe(
-      switchMap(() => of(SharedGraphicalTakeoffActions.migrateCompanyStylesSuccess())),
-      catchError(() => {
-        // this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
-        return of(SharedGraphicalTakeoffActions.migrateCompanyStylesFailure());
+    ).pipe(switchMap(() => of(SharedGraphicalTakeoffActions.migrateCompanyStylesSuccess())))
+  );
+
+  migrateCompanyStylesFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        StylesActions.copyCompanyStylesToJobFailure,
+        LayersActions.bulkUpdateLayerNodesStylesFailure,
+        AnnotationsActions.updateAnnotationStylesFailure
+      ),
+      map((_) => {
+        const migrateCompanyStylesFailedMessage = this.translocoService.translate(
+          'graphicalTakeoff.styles.companyStylesMigrationFailed'
+        );
+        this.toastService.error(migrateCompanyStylesFailedMessage);
+
+        return SharedGraphicalTakeoffActions.migrateCompanyStylesFailure();
       })
     )
   );
@@ -107,7 +121,9 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     private readonly annotationsFacade: AnnotationsFacade,
     private readonly layersFacade: LayersFacade,
     private readonly drawingsFacade: DrawingsFacade,
-    private readonly estimatesFacade: EstimatesFacade
+    private readonly estimatesFacade: EstimatesFacade,
+    private readonly toastService: MepToastService,
+    private readonly translocoService: TranslocoService
   ) {}
 
   ngrxOnInitEffects(): Action {

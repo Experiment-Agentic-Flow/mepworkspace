@@ -861,7 +861,7 @@
     "addButton": "Add",
     "subtractButton": "Subtract",
     "replaceButton": "Replace",
-    "removeButton": "Remove",      
+    "removeButton": "Remove",
     "takeoff2DButton": "2D Takeoff",
     "clickToLink": "Click to link",
     "clickToUnlink": "Click to unlink",
@@ -912,7 +912,7 @@
     "passNumberTitleEdit": "Pass [[value]] (Edit)",
     "passNumberTitleUpdate": "Pass [[value]] (Update)",
     "passNumberTitle": "Pass [[value]]",
-    "numberOfPassesTitle": "Number of Passes: [[value]]", 
+    "numberOfPassesTitle": "Number of Passes: [[value]]",
     "numberOfOutofSyncPassesTitle": "Number of out-of-sync Passes: [[value]]",
     "currentPassTitle": "Current Pass: [[value]]",
     "addPassSnackbar": "Created a Pass that added [[value]]",
@@ -1832,6 +1832,9 @@
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
+    },
+    "styles": {
+      "companyStylesMigrationFailed": "Failed Company Styles Migration"
     }
   },
   "estimateTakeoff": {

@@ -42,6 +42,9 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.migrateCompanyStylesSuccess, (state) => {
     return { ...state, isMigratingCompanyStylesInProgress: false };
+  }),
+  on(SharedGraphicalTakeoffActions.migrateCompanyStylesFailure, (state) => {
+    return { ...state, isMigratingCompanyStylesInProgress: false };
   })
 );
 
