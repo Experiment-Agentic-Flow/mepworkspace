@@ -50,13 +50,17 @@
     </section>
     <section id="fault-conditions-section">
       <h3>Fault Conditions</h3>
-      <div *ngIf="systemEarthingOptions != undefined">
+      <div *ngIf="systemEarthingOptions !== undefined && systemEarthingOptions.available">
         <label>Supply System</label>
         <mat-radio-group [(ngModel)]="supply.systemEarthing" name="SystemEarthing">
           <mat-radio-button *ngFor="let systemEarthing of systemEarthingOptions.availableOptions" [value]="systemEarthing.value" [checked]="systemEarthing.value == supply.systemEarthing">
-          {{systemEarthing.displayValue}}
+            <label>{{systemEarthing.displayValue}}</label>
           </mat-radio-button>
         </mat-radio-group>
+        <div *ngIf="supply.ttEarthingSettings != undefined">
+          <input type="checkbox" [(ngModel)]="supply.ttEarthingSettings.protectiveEquipotentialBonding" [disabled]="!enableProtectiveEquipotentialBonding(supply.systemEarthing!)"/> 
+          <label [ngStyle]="{'color': enableProtectiveEquipotentialBonding(supply.systemEarthing!) ? 'black' : 'gray'}">Protective Equipotential Bonding connections comply with 411.3.1.2</label>
+        </div>
       </div>
       <!-- Test values for SystemEarthing -->
       <!-- <label>System Earthing: {{this.supply.systemEarthing}}</label> -->
