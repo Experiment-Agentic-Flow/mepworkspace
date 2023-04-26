@@ -62,7 +62,7 @@ namespace hcui_e2e.Pages.Takeoff
     public void WaitForCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogueNumber);
 
     public void WaitForItemDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
-
+    public void WaitForContentSearchInputToBeClickable() => WaitHelper.WaitUntilElementIsClickable(_byContentSearchInput);
     public void WaitForContentSourcesToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byContentSources);
 
     public void WaitForToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);

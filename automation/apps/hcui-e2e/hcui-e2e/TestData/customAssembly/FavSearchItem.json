@@ -1,11 +1,12 @@
  [
   {
-
     "catalogNumber": "TP7102",
     "searchKey": "Device Box 2-Gang 5-Hub 2@Top+2@Bottom+Back - Diecast Aluminum Gray",
-    "size": "3505mm",
-    "itemType": "",
-    "manufacturer": "Zehnder Group Schweiz AG",
+    "itemSource": "Trade Service"
+  },
+  {
+    "catalogNumber": "THHN-1/0-RED-STR-AL-1000R",
+    "searchKey": "Wire THHN - Aluminum Compact",
     "itemSource": "Trade Service"
   }
-  ]
+ ]
