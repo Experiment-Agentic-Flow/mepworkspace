@@ -219,13 +219,6 @@ describe('JobConfigurationComponent', () => {
     expect(component.onAddNewPropertyDialogClose).toHaveBeenCalled();
   });
 
-  it('should display toster message', () => {
-    let data = true;
-    spyOn(component, 'isToastVisible').and.callThrough();
-    component.isToastVisible(data);
-    expect(component.isToastVisible).toHaveBeenCalled();
-  });
-
   it('should set the selected tab when a tab is clicked', () => {
     component.activeTab = JobManagamentTabs.JobConfiguration;
     fixture.detectChanges();

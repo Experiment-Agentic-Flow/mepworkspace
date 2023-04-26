@@ -2,7 +2,7 @@
     <div class="add-new-property-body">
       <div class="property-group">
         <label>{{t('lookUpTable')}}*</label>
-        <ng-select
+        <!-- <ng-select
           id="propertyLookupTable"
           class="property-group-select"
           [items]="lookUpTableList"
@@ -15,7 +15,12 @@
           [(ngModel)]="lookUpTable"
           ngDefaultControl
         >
-        </ng-select>
+        </ng-select> -->
+        <div class="dx-field">
+          <div class="dx-field-value">
+            <dx-text-box id="propertyLookupTable" [(ngModel)]="lookUpTable"></dx-text-box>
+          </div>
+        </div>
       </div>
       <div class="header-name">
         <label>{{t('value')}}*</label>
@@ -52,4 +57,3 @@
       </div>
     </div>
   </div>
-  

@@ -33,7 +33,6 @@ export class JobConfigurationComponent implements OnInit, CanComponentDeactivate
   public tabs: any[];
   public breadcrumbList: Breadcrumb[] = [];
   public activeTab = JobManagamentTabs.JobConfiguration;
-  public isToastVisibleFlag = false;
   public jobConfigData: JobConfigurationModel = {
     id: null,
     importedFileHeader: null,
@@ -119,11 +118,6 @@ export class JobConfigurationComponent implements OnInit, CanComponentDeactivate
       jobConfigData: this.jobConfigData,
     };
     this.jobManagamentFacade.handleAddNewPropertyDialog(newPropertyDialog);
-  }
-
-  // Using static toaster until API's are ready
-  public isToastVisible(eve: boolean) {
-    this.isToastVisibleFlag = eve;
   }
 
   private loadTabs() {
