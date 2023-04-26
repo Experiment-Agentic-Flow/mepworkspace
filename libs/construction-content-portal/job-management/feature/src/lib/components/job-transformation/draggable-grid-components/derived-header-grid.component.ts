@@ -21,7 +21,13 @@ import { JobTransformationDerivedHeaderModel } from '@hcworkspace/construction-c
         <dxo-scrolling mode="none"></dxo-scrolling>
         <dxo-sorting mode="none"></dxo-sorting>
         <dxi-column
-          [width]="300"
+          [width]="50"
+          caption="{{ t('Sno') }}"
+          dataField="id"
+          alignment = "left"
+        ></dxi-column>
+        <dxi-column
+          [width]="250"
           caption="{{ t('derivedHeader') }}"
           dataField="derivedHeaderName"
           cellTemplate="derivedHeaderTemplate"
