@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/takeoff/estimate/feature';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 
 @Component({
@@ -47,6 +47,13 @@ export class TakeoffBottomPanelComponent {
         return isAutoFittingsFeatureEnabled && isDrawingSelected && isLengthMeasure;
       })
     );
+
+    stateService.featureDevRefactorCustomTakeoff$
+      .pipe(take(1))
+      .subscribe(
+        (featureDevRefactorCustomTakeoff) =>
+          (this.featureDevRefactorCustomTakeoff = featureDevRefactorCustomTakeoff)
+    );
   }
 
   @ViewChild(TakeoffAuditTrailComponent) auditTrail: TakeoffAuditTrailComponent;
@@ -77,7 +84,7 @@ export class TakeoffBottomPanelComponent {
 
   featureDevRefactorTakeoff = false;
   featureDevRefactorAssemblyTakeoff = false;
-
+  featureDevRefactorCustomTakeoff = false;
   isAutoFittingsEnabled$: Observable<boolean>;
 
   closePanel() {

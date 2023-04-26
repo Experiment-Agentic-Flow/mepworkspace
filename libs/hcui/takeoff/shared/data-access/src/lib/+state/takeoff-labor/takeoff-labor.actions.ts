@@ -1,11 +1,5 @@
 import { createAction, props } from "@ngrx/store";
 
-export const takeoffLaborLoaded = createAction(
-  '[Shared Takeoff] Takeoff Labor Loaded',
-  props<{ labor: number; laborUnit: number }>()
-);
-
-export const takeoffLaborCalculated = createAction(
-  '[Shared Takeoff] Takeoff Labor Calculated',
-  props<{ laborTotal: number }>()
-);
+// The actions declared within this file are to be dispatched exclusively by the TakeoffLaborComponent via the TakeoffLaborFacade
+// No other component or part of the system should be allowed dispatch these actions.
+// They should be scoped using suffix [Shared Takeoff Labor]

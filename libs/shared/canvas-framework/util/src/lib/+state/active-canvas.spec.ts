@@ -36,7 +36,7 @@ describe('Active Canvas', () => {
   });
 
   describe('absolutePan', () => {
-    it('should absolte pan the background and other canvases', () => {
+    it('should absolute pan the background and other canvases', () => {
       spyOn(ActiveCanvas, 'requestRenderAll');
       (ActiveCanvas.backgroundCanvas.absolutePan as jasmine.Spy).and.callFake(function () {
         this.viewportTransform = [10, 0, 0, 0, 40, 50, 0];
