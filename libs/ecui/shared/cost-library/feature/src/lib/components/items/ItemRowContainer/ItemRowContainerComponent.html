@@ -79,11 +79,18 @@
                     [itemRow]="itemRow"
                     [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems"
                     [updated$]="itemRow.costItemUpdated$"
-                    (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)"
+                    [crewUpdated$]="chooseCrewResult$"
                     [isEstimateItem]="false"
+                    (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)"
+                    (showChooseDialog)="showCrewSelectionModal($event)"
                   >
                   </item-form-cost-row>
                 </ng-container>
+                <twineworkspace-bs-component-modal [id]="'choose-crew-dialog'" [backgroundColor]="'#F3F3F7'"
+                [style]="chooseCrewDialogStyle" #chooseCrewDialog>
+                  <twineworkspace-choose-crew #chooseCrewComponent [id]="'choose-crew-component'" (onClickOK)="assignChosenCrew($event)"
+                  (onClickCancel)="hideChooseCrew()"></twineworkspace-choose-crew>
+              </twineworkspace-bs-component-modal>
               </div>
               <div style="width: 100%; background-color: #F3F3F7;">
                 <div class="pl-3 pb-3 centerVertical">
