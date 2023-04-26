@@ -1,13 +1,13 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { IEvent } from 'fabric/fabric-impl';
-import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants, { MODES } from '../config/constants';
+import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import { CancelRunCallBackData } from '../core/callback-invoker';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
+import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
 
 export default class ArrowLineTool extends AnnotationTool {
@@ -17,8 +17,13 @@ export default class ArrowLineTool extends AnnotationTool {
   private circle: any;
   private objectsToSave: any[] = [];
 
-  constructor(private _connection: Connection, private _dataSerializer: DataSerializer) {
-    super();
+  constructor(
+    private connection: Connection,
+    private dataSerializer: DataSerializer,
+    private objectFactory: ObjectFactory,
+    utilities: Utilities
+  ) {
+    super(utilities);
   }
 
   isActive(): boolean {
@@ -34,7 +39,7 @@ export default class ArrowLineTool extends AnnotationTool {
 
   onMouseUp(ev: IEvent): void {
     if (this.runStarted) {
-      this._dataSerializer.saveObjects(this.objectsToSave, {
+      this.dataSerializer.saveObjects(this.objectsToSave, {
         isNew: true,
         unCount: false,
         notify: false,
@@ -52,15 +57,15 @@ export default class ArrowLineTool extends AnnotationTool {
       this.line.ordinal = 2;
       this.triangle = ObjectFactory.buildTriangle(this.options, -45, 20, 20);
       this.triangle.ordinal = 3;
-      this.circle = ObjectFactory.buildCircle(this.options, this.line.x2, this.line.y2);
+      this.circle = this.objectFactory.buildCircle(this.options, this.line.x2, this.line.y2);
       this.circle.ordinal = 1;
 
       const connectionStart: ObjectConnection[] = [{ attach: 'start', line: this.line, mirrorObj: this.triangle }];
       const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: this.line, mirrorObj: this.circle }];
 
-      this._connection.connect(this.circle, connectionStart);
+      this.connection.connect(this.circle, connectionStart);
 
-      this._connection.connect(this.triangle, connectionEnd);
+      this.connection.connect(this.triangle, connectionEnd);
 
       this.canvas.add(this.line);
       this.canvas.add(this.circle);

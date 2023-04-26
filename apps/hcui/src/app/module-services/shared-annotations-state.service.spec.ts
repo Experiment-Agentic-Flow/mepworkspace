@@ -18,7 +18,6 @@ import { hot } from 'jasmine-marbles/es6';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedAnnotationStateService', () => {
@@ -125,7 +124,6 @@ describe('SharedAnnotationStateService', () => {
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
-        { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         {
@@ -321,17 +319,6 @@ describe('SharedAnnotationStateService', () => {
         },
       ]);
     });
-  });
-
-  describe('enableDetachedWindowSelect$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindowSelect: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.enableDetachedWindowSelect$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   describe('featureSaveOverlays$', () => {

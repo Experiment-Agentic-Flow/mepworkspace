@@ -92,6 +92,7 @@ describe(`Input ${ChipComponent.name}`, () => {
     comp.edit();
     fixture.detectChanges();
 
+    comp.isTextContainsError = false;
     comp.onEditorFocusOut();
     fixture.detectChanges();
     expect(comp.isEditing).toBeFalsy();

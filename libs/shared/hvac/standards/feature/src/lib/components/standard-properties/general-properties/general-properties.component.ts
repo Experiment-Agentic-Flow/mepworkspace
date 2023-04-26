@@ -49,9 +49,9 @@ export class GeneralPropertiesComponent implements OnInit, OnDestroy {
   }
 
   onMetalChanged(metalId) {
-    const standardName = this.standards.find(s => s.standardId == this.selectedStandardId).name;
+    const standard = this.standards.find(s => s.standardId == this.selectedStandardId);
     const metalName = this.metals.find(m => m.metalId == metalId).name;
-    const updateStandardRequest: UpdateStandardRequest = { name: standardName, metalId: metalId, metalName: metalName };
+    const updateStandardRequest: UpdateStandardRequest = { name: standard.name, metalId: metalId, metalName: metalName, pressureClasses: standard.pressureClasses };
     this.hvacStandardsFacade.editStandard(this.selectedStandardId, updateStandardRequest);
   }
 

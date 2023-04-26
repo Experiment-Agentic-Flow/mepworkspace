@@ -40,7 +40,6 @@ import { ToolsService } from '../../services/tools.service';
   styleUrls: ['./canvas.component.css'],
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
-  private detachedWindowSelect = false;
   private renderPdfOnCanvas = false;
   private unsubscribe$ = new Subject();
 
@@ -56,12 +55,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private activeCanvasService: ActiveCanvasService,
     private toolsService: ToolsService
   ) {
-    stateService.enableDetachedWindowSelect$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((enableDetachedWindowSelect) => {
-        this.detachedWindowSelect = enableDetachedWindowSelect;
-      });
-
     stateService.enableRenderPDFOnCanvas$.pipe(takeUntil(this.unsubscribe$)).subscribe((enableRenderPDFOnCanvas) => {
       this.renderPdfOnCanvas = enableRenderPDFOnCanvas;
     });
@@ -127,7 +120,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       jobName: this.appSettings ? this.appSettings.jobName : '',
       activeUser: this.userSettings ? this.userSettings.userId : '',
       detached: this.detachedMode,
-      detachedWindowSelect: this.detachedWindowSelect,
       activeIndustry: this.appSettings ? this.appSettings.activeIndustry : '',
       activeLayer: this.appSettings ? this.appSettings.activeLayer : '',
       polarCountEnabled: this.polarSettings.polarCountEnabled,
@@ -170,9 +162,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         }
 
         if ((nextTakeOff && nextTakeOff.isLinkToEstimatingStep) || takeoffToolsDisabled) {
-          this.canvasManager.disableAllTakeoff();
+          this.canvasManager.disableAllTakeoffSelection();
         } else {
-          this.canvasManager.enableAllTakeoff();
+          this.canvasManager.resetTakeoffSelectionBehavior();
         }
       });
   }

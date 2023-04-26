@@ -65,13 +65,6 @@ describe('JobConfigurationReworkComponent', () => {
     expect(component.receiveApprovalStatusValue).toHaveBeenCalled();
   });
 
-  it('should display toster message', () => {
-    let data = true;
-    spyOn(component, 'isToastVisible').and.callThrough();
-    component.isToastVisible(data);
-    expect(component.isToastVisible).toHaveBeenCalled();
-  });
-
   it('should set the selected tab when a tab is clicked', () => {
     component.activeTab = JobManagamentTabs.JobConfigurationRework;
     fixture.detectChanges();
@@ -112,7 +105,7 @@ describe('JobConfigurationReworkComponent', () => {
         const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
         expect(confirmSpy).toHaveBeenCalled();
         expect(dialogButtons[0].onClick(null)).toBeFalsy();
-        expect(dialogButtons[1].elementAttr).toEqual({ class: 'modal-delete-button' });
+        expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
         expect(dialogButtons[1].onClick(null)).toBeTruthy();
   
         const showFunc = {

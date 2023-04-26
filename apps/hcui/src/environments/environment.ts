@@ -60,20 +60,16 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
-    drawingCompare: false,
-    keyboardShortcuts: false,
     multiPageRuns: false,
-    detachedWindows: false,
     debugTools: false,
-    selectionOutline: false,
     craftTableAssemblyTakeoff: false,
-    detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
+    organizeDrawings: false,
   },
-  logRocketKey: 'nrtgow/truest',
+  logRocketKey: 'nrtgow/estimationmeplocal',
   termsCommonTag: 'MEP-COMMON',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
     regionsIndustries: [
@@ -296,10 +292,10 @@ export const environment: IEnvironment = {
   },
   get takeoffSagaHubConfig() {
     return {
-      hubName: 'CreateLineItemsAnnotation',
-      url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/createlineitemsannotation',
+      hubName: 'TakeoffHub',
+      url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
     };
-    //return { hubName: 'CreateLineItemsAnnotation', url: 'http://localhost:57947/takeofforchestrators/createlineitemsannotation' };
+    //return { hubName: 'TakeoffHub', url: 'http://localhost:57947/takeofforchestrators/takeoffhub' };
   },
   get takeoffV2_URI() {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2';

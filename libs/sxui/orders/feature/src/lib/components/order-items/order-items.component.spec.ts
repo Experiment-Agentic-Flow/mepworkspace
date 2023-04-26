@@ -1288,6 +1288,7 @@ describe('OrderItemsComponent', () => {
       stateService.isSendToERPEnabled$ = of(false);
       mockOrder.erpSync.syncDateTime = new Date();
       ordersFacade.order$ = of(mockOrder);
+      ordersFacade.orderLines$ = of(mockOrderLines);
       component.order = mockOrder;
 
       component.ngOnChanges();
@@ -1295,6 +1296,8 @@ describe('OrderItemsComponent', () => {
       component.isSendToERPEnabled$.subscribe((val) => {
         expect(val).toEqual(false);
       });
+
+      expect(component.isOrderSync).toEqual(true);
       expect(component.syncDateTime).toEqual(mockOrder.erpSync.syncDateTime);
     });
 
@@ -1304,8 +1307,8 @@ describe('OrderItemsComponent', () => {
 
       stateService.isSendToERPEnabled$ = of(true);
       mockOrder.erpSync = new ErpSync();
-
       ordersFacade.order$ = of(mockOrder);
+      ordersFacade.orderLines$ = of(mockOrderLines);
       component.order = mockOrder;
 
       component.ngOnChanges();
@@ -1411,9 +1414,9 @@ describe('OrderItemsComponent', () => {
 
       it('should display error-toast message', () => {
         const translocoService = TestBed.inject(TranslocoService);
+
         spyOn(translocoService, 'translate')
-          .withArgs('orders.orderItems.syncFailed', { orderNumber: component.order.number })
-          .and.returnValue('Purchase Order purchase-order-no-1 sync failed');
+          .and.returnValues('ERP Sync Failed', 'ERP Sync Failed', 'Purchase Order purchase-order-no-1 sync failed');
 
         isSyncOrderFailureSubject.next(true);
         fixture.detectChanges();
@@ -1747,9 +1750,9 @@ describe('OrderItemsComponent', () => {
     describe('Disable Column Editing >', () => {
       (
         [
-          { isDigital: true, status: { value: OrderStatusEnum.Submitted } },
-          { isDigital: true, status: { value: OrderStatusEnum.ChangesPending } },
-          { isDigital: true, status: { value: OrderStatusEnum.Resubmitted } },
+          { isDigital: true, status: { value: OrderStatusEnum.Submitted }, erpSync : { status: { value: ProgressStatusEnum.Pending } } },
+          { isDigital: true, status: { value: OrderStatusEnum.ChangesPending }, erpSync : { status: { value: OrderStatusEnum.ChangesPending } }  },
+          { isDigital: true, status: { value: OrderStatusEnum.Resubmitted }, erpSync: { status: { value: ProgressStatusEnum.Pending } } },
         ] as OrderResponse[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
@@ -2047,4 +2050,28 @@ describe('OrderItemsComponent', () => {
       });
     });
   });
+
+  describe('initializeERPStatus', () => {
+    [[ProgressStatusEnum.Completed, 'en.orders.orderItems.erpSyncedCompleted' ],
+      [ProgressStatusEnum.Failed, 'en.orders.orderItems.erpSyncedFailed'],
+      [ProgressStatusEnum.InProgress, 'en.orders.orderItems.erpSyncedSubmitted'],
+      [ProgressStatusEnum.Pending, '']].forEach((status) => {
+     it(`should handle the status when = ${status}`, () => {
+
+
+        var order = new OrderResponse( );
+        order.erpSync = {
+          status: { value: ProgressStatusEnum[status[0]], reason: '' },
+          erpJobCode: '',
+          vendorCode: '',
+          glCode: '',
+          syncDateTime: null
+        };
+
+       component.initializeERPStatus(order);
+
+       expect(component.erpStatusDisplay).toEqual(status[1]);
+     });
+   });
+ });
 });

@@ -32,7 +32,6 @@ import {
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
@@ -106,19 +105,19 @@ describe('CanvasManager', () => {
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
   let canvasStyleMapper: CanvasStyleMapper;
-  let dialogService: MepDialogService;
   let connection: Connection;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
+  let dialogService: MepDialogService;
   let drawingCompareProcessor: DrawingCompareProcessor;
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
+  let objectFactory: ObjectFactory;
   let panZoomEventsHandler: PanZoomEventsHandler;
   let patternUtils: PatternUtils;
-  let toastService: ToastService;
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -182,6 +181,9 @@ describe('CanvasManager', () => {
     objectEventsHandler = MockService(ObjectEventsHandler);
     spyOnAllFunctions(objectEventsHandler);
 
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
     panZoomEventsHandler = MockService(PanZoomEventsHandler);
     spyOnAllFunctions(panZoomEventsHandler);
 
@@ -192,9 +194,6 @@ describe('CanvasManager', () => {
 
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
-
-    toastService = MockService(ToastService);
-    spyOnAllFunctions(toastService);
 
     translocoService = MockService(TranslocoService);
     spyOnAllFunctions(translocoService);
@@ -244,12 +243,10 @@ describe('CanvasManager', () => {
     spyOn(CallbackInvoker, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackInvoker, 'invokeNotify');
 
-    spyOn(Utilities, 'enableAll');
     spyOn(Utilities, 'disableAll');
     spyOn(Utilities, 'resetCursorForActiveMode');
     spyOn(Utilities, 'setCursors');
     spyOn(Utilities, 'showAnnotations');
-    spyOn(Utilities, 'setObjectSelectionBehavior');
 
     spyResults = {
       Selector: {
@@ -299,7 +296,6 @@ describe('CanvasManager', () => {
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
-        { provide: MepDialogService, useValue: dialogService },
         { provide: Connection, useValue: connection },
         { provide: CursorEventsHandler, useValue: cursorEventsHandler },
         { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
@@ -308,10 +304,11 @@ describe('CanvasManager', () => {
         { provide: DrawingCompareProcessor, useValue: drawingCompareProcessor },
         { provide: FabricExtensionsService, useValue: fabricExtensionsService },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: MepDialogService, useValue: dialogService },
         { provide: ObjectEventsHandler, useValue: objectEventsHandler },
+        { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
         { provide: PatternUtils, useValue: patternUtils },
-        { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
@@ -363,18 +360,18 @@ describe('CanvasManager', () => {
         annotationToolsHandler,
         canvasBackgroundManager,
         canvasStyleMapper,
-        dialogService,
         connection,
         cursorEventsHandler,
         cursorEventsProcessor,
         dataSerializer,
         decoration,
+        dialogService,
         drawingCompareProcessor,
         keyboardEventsHandler,
         objectEventsHandler,
+        objectFactory,
         panZoomEventsHandler,
         patternUtils,
-        toastService,
         translocoService,
         utilities,
         workspaceUtil
@@ -1563,28 +1560,32 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'saveObjects');
     });
 
-    it('should lock an unlock annotation', () => {
-      const testAnnotation = { selectable: true, locked: false, hoverCursor: '' };
+    it('should lock a unlocked annotation and every other one in the group', () => {
+      const obj1 = { id: 'test-id-1', selectable: false, locked: false, hoverCursor: '' };
+      const obj2 = { id: 'test-id-2', selectable: false, locked: false, hoverCursor: '' };
+      (Selector.getGroupByObject as jasmine.Spy).and.returnValue([obj1, obj2]);
 
-      canvasManager.toggleAnnotationLock(testAnnotation);
+      canvasManager.toggleLockAndSaveGroup(obj1);
 
-      expect(testAnnotation.selectable).toEqual(false);
-      expect(testAnnotation.locked).toEqual(true);
-      expect(testAnnotation.hoverCursor).toEqual('default');
+      expect(obj1.locked).toEqual(true);
+      expect(obj2.locked).toEqual(true);
+      expect(utilities.setObjectSelectionBehavior).toHaveBeenCalledWith(obj1);
 
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([testAnnotation], {});
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([obj1, obj2], {});
     });
 
-    it('should unlock a locked annotation', () => {
-      const testAnnotation = { selectable: false, locked: true, hoverCursor: '' };
+    it('should unlock a locked annotation and every other one in the group', () => {
+      const obj1 = { id: 'test-id-1', selectable: false, locked: true, hoverCursor: '' };
+      const obj2 = { id: 'test-id-2', selectable: false, locked: true, hoverCursor: '' };
+      (Selector.getGroupByObject as jasmine.Spy).and.returnValue([obj1, obj2]);
 
-      canvasManager.toggleAnnotationLock(testAnnotation);
+      canvasManager.toggleLockAndSaveGroup(obj1);
 
-      expect(testAnnotation.selectable).toEqual(true);
-      expect(testAnnotation.locked).toEqual(false);
-      expect(testAnnotation.hoverCursor).toEqual('move');
+      expect(obj1.locked).toEqual(false);
+      expect(obj2.locked).toEqual(false);
+      expect(utilities.setObjectSelectionBehavior).toHaveBeenCalledWith(obj1);
 
-      expect(canvasManager.saveObjects).toHaveBeenCalledWith([testAnnotation], {});
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([obj1, obj2], {});
     });
   });
 
@@ -1663,7 +1664,7 @@ describe('CanvasManager', () => {
       canvasManager.cleanupCalibration();
 
       expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cleanupCalibration);
-      expect(Utilities.enableAll).toHaveBeenCalled();
+      expect(utilities.enableAll).toHaveBeenCalled();
     });
   });
 
@@ -3105,7 +3106,7 @@ describe('CanvasManager', () => {
     describe('drawSearchResults', () => {
       beforeEach(() => {
         fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
-        spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);
+        (objectFactory.buildCircle as jasmine.Spy).and.returnValue(fabricCircle);
 
         spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
           baseFill: 'red',
@@ -3160,7 +3161,7 @@ describe('CanvasManager', () => {
             layerId: resultsToDraw.layer.id,
           };
 
-          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
+          expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
@@ -3203,7 +3204,7 @@ describe('CanvasManager', () => {
             layerId: resultsToDraw.layer.id,
           };
 
-          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
+          expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
@@ -3213,7 +3214,7 @@ describe('CanvasManager', () => {
     describe('drawReviewResults', () => {
       beforeEach(() => {
         fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
-        spyOn(ObjectFactory, 'buildCircleForReview').and.returnValue(fabricCircle);
+        (objectFactory.buildCircleForReview as jasmine.Spy).and.returnValue(fabricCircle);
       });
 
       [
@@ -3249,7 +3250,7 @@ describe('CanvasManager', () => {
               counted: result.counted,
             };
 
-            expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
+            expect(objectFactory.buildCircleForReview).toHaveBeenCalledWith(
               options,
               coords.x,
               coords.y,
@@ -3287,7 +3288,7 @@ describe('CanvasManager', () => {
             counted: result.counted,
           };
 
-          expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(options, coords.x, coords.y, options.radius);
+          expect(objectFactory.buildCircleForReview).toHaveBeenCalledWith(options, coords.x, coords.y, options.radius);
         });
       });
 
@@ -3335,11 +3336,11 @@ describe('CanvasManager', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      it('should call temporaryDisableAll', () => {
-        spyOn(canvasManager, 'temporaryDisableAll');
+      it('should call disableAllObjectsSelection', () => {
+        spyOn(canvasManager, 'disableAllObjectsSelection');
 
         canvasManager.drawReviewResults(resultsToDraw);
-        expect(canvasManager.temporaryDisableAll).toHaveBeenCalled();
+        expect(canvasManager.disableAllObjectsSelection).toHaveBeenCalled();
       });
 
       it('should hide annotations on canvas except workspaces and review results', () => {
@@ -4543,7 +4544,6 @@ describe('CanvasManager', () => {
       const canvasObjectsToAdd = canvasManager.enlivenObjects(annotationObject);
 
       ActiveCanvas.detached = true;
-      ActiveCanvas.detachedWindowSelect = true;
 
       spyOnProperty(activeCanvasService, 'takeoffEditingEnabled', 'get').and.returnValue(false);
 
@@ -4551,7 +4551,7 @@ describe('CanvasManager', () => {
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
-      spyOn(canvasManager, 'disableAllTakeoff');
+      spyOn(canvasManager, 'disableAllTakeoffSelection');
 
       canvasManager.loadAnnotations(annotationObject);
 
@@ -4561,11 +4561,11 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
 
-      expect(canvasManager.disableAllTakeoff).toHaveBeenCalled();
+      expect(canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
-    it('should not call disableAllTakeoff and temporaryLockByGroupType if takeoff editing is enabled and detached mode is not active', () => {
+    it('should not call disableAllTakeoffSelection and disableSelectionByGroupType if takeoff editing is enabled and detached mode is not active', () => {
       const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
         takeoffId: 'tid1',
       });
@@ -4584,8 +4584,8 @@ describe('CanvasManager', () => {
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([oldObjects[0]]);
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
-      spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'temporaryLockByGroupType');
+      spyOn(canvasManager, 'disableAllTakeoffSelection');
+      spyOn(canvasManager, 'disableSelectionByGroupType');
 
       canvasManager.loadAnnotations(annotationObject);
 
@@ -4595,8 +4595,8 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
 
-      expect(canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
-      expect(canvasManager.temporaryLockByGroupType).not.toHaveBeenCalled();
+      expect(canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
+      expect(canvasManager.disableSelectionByGroupType).not.toHaveBeenCalled();
       expect(activeCanvasService.setAnyAnnotationsLoaded).toHaveBeenCalledWith(true);
     });
 
@@ -4632,8 +4632,8 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'bindConnectedObjects');
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'toggleShadows');
-      spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'temporaryLockByGroupType');
+      spyOn(canvasManager, 'disableAllTakeoffSelection');
+      spyOn(canvasManager, 'disableSelectionByGroupType');
 
       canvasManager.loadAnnotations(annotations);
 
@@ -4683,8 +4683,8 @@ describe('CanvasManager', () => {
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue(['stickyId']);
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
-      spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'temporaryLockByGroupType');
+      spyOn(canvasManager, 'disableAllTakeoffSelection');
+      spyOn(canvasManager, 'disableSelectionByGroupType');
       const enterEditingSpy = spyOn(enlivenedObjects[0], 'enterEditing');
       const selectAllSpy = spyOn(enlivenedObjects[0], 'selectAll');
 
@@ -4735,8 +4735,8 @@ describe('CanvasManager', () => {
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue(['stickyId']);
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
-      spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'temporaryLockByGroupType');
+      spyOn(canvasManager, 'disableAllTakeoffSelection');
+      spyOn(canvasManager, 'disableSelectionByGroupType');
       const enterEditingSpy = spyOn(enlivenedObjects[0], 'enterEditing');
       const selectAllSpy = spyOn(enlivenedObjects[0], 'selectAll');
 
@@ -4777,8 +4777,8 @@ describe('CanvasManager', () => {
       (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue(['stickyId']);
       spyOn(canvasManager, 'bindObjectDecorations');
       spyOn(canvasManager, 'bindConnectedObjects');
-      spyOn(canvasManager, 'disableAllTakeoff');
-      spyOn(canvasManager, 'temporaryLockByGroupType');
+      spyOn(canvasManager, 'disableAllTakeoffSelection');
+      spyOn(canvasManager, 'disableSelectionByGroupType');
 
       canvasManager.loadAnnotations(annotationsObj);
 
@@ -4786,7 +4786,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('enableAllTakeoff', () => {
+  describe('resetTakeoffSelectionBehavior', () => {
     it(`should enable all takeoff annotations`, () => {
       const objects = [
         {
@@ -4800,11 +4800,11 @@ describe('CanvasManager', () => {
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects]);
       (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
 
-      canvasManager.enableAllTakeoff();
+      canvasManager.resetTakeoffSelectionBehavior();
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(Utilities.setObjectSelectionBehavior).toHaveBeenCalled();
-      expect(objects[0].locked).toEqual(false);
+      expect(utilities.setObjectSelectionBehavior).toHaveBeenCalled();
+      expect(objects[0].locked).toEqual(true); // should not change locked state
     });
 
     it('should do nothing if takeoff annotations are not linked', () => {
@@ -4820,15 +4820,15 @@ describe('CanvasManager', () => {
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects]);
       (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(false);
 
-      canvasManager.enableAllTakeoff();
+      canvasManager.resetTakeoffSelectionBehavior();
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(Utilities.setObjectSelectionBehavior).not.toHaveBeenCalled();
+      expect(utilities.setObjectSelectionBehavior).not.toHaveBeenCalled();
       expect(objects[0].locked).toEqual(true);
     });
   });
 
-  describe('disableAllTakeoff', () => {
+  describe('disableAllTakeoffSelection', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'clearSelection');
     });
@@ -4849,14 +4849,14 @@ describe('CanvasManager', () => {
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects]);
       (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
 
-      canvasManager.disableAllTakeoff();
+      canvasManager.disableAllTakeoffSelection();
 
       expect(canvasManager.clearSelection).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(objects[0].selectable).toEqual(false);
       expect(objects[0].hasControls).toEqual(false);
       expect(objects[0].hasBorders).toEqual(false);
-      expect(objects[0].locked).toEqual(true);
+      expect(objects[0].locked).toEqual(false); // should not change locked state
     });
 
     it('should do nothing if takeoff annotations are not linked', () => {
@@ -4875,7 +4875,7 @@ describe('CanvasManager', () => {
       (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects]);
       (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(false);
 
-      canvasManager.disableAllTakeoff();
+      canvasManager.disableAllTakeoffSelection();
 
       expect(canvasManager.clearSelection).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();

@@ -127,17 +127,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     );
   });
 
-  describe('enableKeyboardShortcutsFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_KeyboardShortcuts: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableKeyboardShortcutsFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   it('should return defaultKeyboardShortcuts', () => {
     const result = [];
     const defaultKeyboardShortcuts = {
@@ -160,17 +149,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
     subject.defaultKeyboardShortcuts$.subscribe((res) => result.push(res));
     expect(result[0]).toEqual(defaultKeyboardShortcuts);
-  });
-
-  describe('enableSelectionOutlineFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SelectionOutline: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableSelectionOutlineFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   describe('userSettings$', () => {

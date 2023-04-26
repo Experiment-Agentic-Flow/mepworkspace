@@ -149,6 +149,24 @@ export class HvacStandardsEffects {
     )
   );
 
+  deleteStandard$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.deleteStandard),
+      switchMap((action) => {
+        return this.hvacShopDataService.deleteStandard(action.standardId).pipe(
+          map(() => {
+            return hvacStandardsActions.deleteStandardSuccess({ standardId: action.standardId });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.deleteStandardError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.deleteStandardFailure());
+          })
+        );
+      })
+    )
+  );
+
   // Whenever a material is selected, retrieve the corresponding gauges
   setSelectedMaterial$ = createEffect(() =>
     this.actions$.pipe(

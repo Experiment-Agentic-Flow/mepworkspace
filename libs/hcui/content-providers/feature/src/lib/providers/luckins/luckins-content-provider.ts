@@ -1,13 +1,13 @@
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { Injectable } from '@angular/core';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { take, filter, map, switchMap } from 'rxjs/operators';
+import { take, filter, map } from 'rxjs/operators';
 import { scopeName } from '../../transloco.scope';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { LuckinsSearchAdapter, LuckinsSearchService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
+import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class LuckinsContentProvider implements ContentProvider {
@@ -34,7 +34,7 @@ export class LuckinsContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getGridColumns(),
+                gridOptions: createGridOptions({ columns: this.getGridColumns() }),
               },
             },
           },
@@ -66,37 +66,37 @@ export class LuckinsContentProvider implements ContentProvider {
     );
   }
 
-  private getGridColumns(): GridColumn[] {
+  private getGridColumns(): Array<MEPColumnOptions> {
     return [
-      {
+      createColumnOptions({
         dataField: 'catalogueNumber',
         caption: this.translocoService.translate(`${scopeName}.luckins.catalogNumber`),
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'description',
         caption: this.translocoService.translate(`${scopeName}.luckins.description`),
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'size',
         caption: this.translocoService.translate(`${scopeName}.luckins.size`),
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'finish',
         caption: this.translocoService.translate(`${scopeName}.luckins.material`),
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'manufacturer',
         caption: this.translocoService.translate(`${scopeName}.luckins.manufacturer`),
-      },
-      {
+      }),
+      createColumnOptions({
         dataField: 'price',
         caption: this.translocoService.translate(`${scopeName}.luckins.price`),
-        cellTextAlign: 'right',
-      },
-      {
+        alignment: 'right',
+      }),
+      createColumnOptions({
         dataField: 'per',
         caption: this.translocoService.translate(`${scopeName}.luckins.priceUnit`),
-      },
+      }),
     ];
   }
 }

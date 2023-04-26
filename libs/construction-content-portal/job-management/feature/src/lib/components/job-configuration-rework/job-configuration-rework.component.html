@@ -43,7 +43,7 @@
           [showRowLines]="false"
           [showColumnLines]="false"
           [hoverStateEnabled]="true"
-          [columnWidth]="200"
+          [columnMinWidth]="200"
         >
           <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
           <dxo-scrolling mode="infinite"></dxo-scrolling>
@@ -146,7 +146,7 @@
     (onHiding)="onAddNewPropertyDialogClose()"
   >
   <dx-scroll-view class="scroll-view">
-    <mep-add-new-header-map (isToastVisible)="isToastVisible($event)" *ngIf="newHeaderMap.flag"></mep-add-new-header-map>
+    <mep-add-new-header-map *ngIf="newHeaderMap.flag"></mep-add-new-header-map>
   </dx-scroll-view>
   </dx-popup>
 
@@ -169,8 +169,4 @@
   </dx-popup>
 
 </div>
-
-<!-- Using static toaster until API's are ready -->
-<dx-toast [(visible)]="isToastVisibleFlag" [type]="'success'" [message]="'Request Submitted'">
-</dx-toast>
 

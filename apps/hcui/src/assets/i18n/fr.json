@@ -1417,7 +1417,7 @@
     "myDistributors": "Mes Fournisseurs",
     "contacts": "Contacts",
     "sites": "Sites",
-    "attachments": "Pièces jointes",
+    "attachments": "Gestionnaire de documents",
     "projects": "Projets"
   },
   "linkedView": {
@@ -1434,9 +1434,7 @@
   },
   "breadcrumb": {
     "estimates": "Offres",
-    "takeoff": "Saisie",
     "summary": "Aperçu",
-    "projects": "Projets",
     "pickSuppliers": "Sélectionner les fournisseurs",
     "priceResults": "Résultats de tarification",
     "labor": "Main d'œuvre",
