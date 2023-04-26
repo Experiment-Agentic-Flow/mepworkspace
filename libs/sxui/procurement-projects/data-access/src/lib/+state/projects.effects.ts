@@ -9,6 +9,7 @@ import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
 import { DistributorIntegrationService } from '../services/distributor-integration.service';
+import { SignalRService } from '../services/signalr.service';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
@@ -19,7 +20,8 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     protected projectsService: ProjectsService,
     protected projectsFacade: SxuiProjectsFacade,
     private bomService: BomService,
-    private distributorIntegrationService: DistributorIntegrationService
+    private distributorIntegrationService: DistributorIntegrationService,
+    private signalRService: SignalRService
   ) {
     super(actions$, toastService, translocoService, projectsService, projectsFacade);
   }
@@ -77,4 +79,36 @@ export class SxuiProjectsEffects extends ProjectsEffects {
       })
     )
   );
+
+  createBoms$ = createEffect(() => 
+  this.actions$.pipe(
+    ofType(SxuiProjectsActions.createBom),
+      switchMap((action) => {
+        return this.bomService.createBom(action.bom).pipe(
+          map((bom) => {
+            return SxuiProjectsActions.createBomSuccess({ bomId: bom });
+          }),
+          catchError((error) => {
+            console.error('Create Bom Error', error);
+            return of(SxuiProjectsActions.createBomFailure({ errorMessage: error }));
+          })
+        );
+      })
+  ));
+
+  submitBomFile$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(SxuiProjectsActions.submitFileToSignalR),
+      switchMap((action) => {
+        return this.signalRService.submitBomFileToSignalR(action.bomFile).pipe(
+          map((bom) => {
+            return SxuiProjectsActions.submitFileToSignalRSuccess({ bomId: bom });
+          }),
+          catchError((error) => {
+            console.error('Create Bom Error', error);
+            return of(SxuiProjectsActions.submitFileToSignalRFailure({ errorMessage: error }));
+          })
+        );
+      })
+  ));
 }

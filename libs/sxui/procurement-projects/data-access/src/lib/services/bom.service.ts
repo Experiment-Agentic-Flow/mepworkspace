@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BomModel, BomRequestOptions } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomModel, BomRequestOptions, CreateBomRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
@@ -9,6 +9,7 @@ import { Store } from '@ngrx/store';
 import { ProjectsPartialState } from '@hcworkspace/shared/platform/projects/data-access';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { BomConfig } from '../config/bomConfig';
+import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -27,6 +28,10 @@ export class BomService {
 
   getBoms(projectId: string) {
     return this.httpClient.get<BomModel[]>(`${this.config.contentProcurementManagerURI}/bom/${projectId}`);
+  }
+
+  createBom(bom: CreateBomRequest) {
+    return of('a');
   }
 
   getBomsCount(projectId: string) {

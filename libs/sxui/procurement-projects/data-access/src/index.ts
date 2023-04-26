@@ -9,6 +9,7 @@ export * from './lib/config/bomConfig';
 export * from './lib/services/bom.service';
 export * from './lib/services/procurement-projects.service'
 export * from './lib/services/procurement-projects.service';
+export * from './lib/services/signalr.service'
 export * from './lib/config/distributor-integration.config';
 
 export { SxuiProjectsActions };
