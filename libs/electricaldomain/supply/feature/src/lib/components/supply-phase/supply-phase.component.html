@@ -1,4 +1,4 @@
-<div *ngIf="phaseOptions !== undefined">
+<div *ngIf="phaseOptions !== undefined && phaseOptions.available">
     <label>Phase</label>
     &nbsp;
     <select id='phase' name='Phase' [(ngModel)]="phase" (change)="onUpdatePhase()"
