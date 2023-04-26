@@ -64,7 +64,6 @@ export const environment: IEnvironment = {
     mergeSplit: true,
     createJobs: false,
     multiPageRuns: true,
-    fakeLinked: false,
     debugTools: false,
     subJobs: true,
     craftTableAssemblyTakeoff: false,

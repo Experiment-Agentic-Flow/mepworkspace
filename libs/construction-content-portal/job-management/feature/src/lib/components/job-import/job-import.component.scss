@@ -213,6 +213,15 @@
 
 }
 
+.price-details{
+  margin-left: -20px;
+}
+
+.mandatory-span{
+  color: $col_red;
+  margin: 0 3px;
+}
+
  ::ng-deep .create-job-dropdown.ng-dropdown-panel:not(.ignore-overrides) {
   margin-top: 4px;
   border-radius: 0px;
