@@ -50,7 +50,7 @@
   "permanentlyDeleteItem": "nl - Permanently Delete Item?",
   "yesDelete": "nl - Yes, Delete",
   "chooseFile": "nl - Browse...",
-  "optionalPlaceholder": "nl - Optional",  
+  "optionalPlaceholder": "nl - Optional",
   "enterFieldDisplayNamePlaceholder": "nl - Enter {{fieldDisplayName}}",
   "emptyStateNoRowsTitle": "nl - No rows to display",
   "emptyStateNoRowsText": "nl - Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Create&nbsp;&nbsp;</span> to create a new row.",
@@ -835,7 +835,7 @@
     "addQuantity2": "nl - by adding [[value]] with the Takeoff Calculator",
     "subtractQuantity2": "nl - by subtracting [[value]] with the Takeoff Calculator",
     "replacePass": "nl - by replacing Pass",
-    "removePass": "nl - by removing Pass",    
+    "removePass": "nl - by removing Pass",
     "undo": "nl - by undoing",
     "redo": "nl - by redoing",
     "editItem": "nl - by editing in the Item Explorer",
@@ -861,11 +861,11 @@
     "addButton": "nl - Add",
     "subtractButton": "nl - Subtract",
     "replaceButton": "nl - Replace",
-    "removeButton": "nl - Remove",          
+    "removeButton": "nl - Remove",
     "takeoff2DButton": "nl - 2D Takeoff",
     "clickToLink": "nl - Click to link",
     "clickToUnlink": "nl - Click to unlink",
-    "showLink": "nl - Show linked Annotation",    
+    "showLink": "nl - Show linked Annotation",
     "linked": "nl - Linked",
     "emptyStateInnerText": "nl - Dimension variables associated with selected estimate items will be shown here."
   },
@@ -911,7 +911,7 @@
     "passNumberTitleEdit": "nl - Pass [[value]] (Edit)",
     "passNumberTitleUpdate": "nl - Pass [[value]] (Update)",
     "passNumberTitle": "nl - Pass [[value]]",
-    "numberOfPassesTitle": "nl - Number of Passes: [[value]]", 
+    "numberOfPassesTitle": "nl - Number of Passes: [[value]]",
     "numberOfOutofSyncPassesTitle": "nl - Number of out-of-sync Passes: [[value]]",
     "currentPassTitle": "nl - Current Pass: [[value]]",
     "addPassSnackbar": "nl - Created a Pass that added [[value]]",
@@ -1824,6 +1824,9 @@
     "split": {
       "success": "nl - Annotation was successfully split",
       "failure": "nl - Annotation was not successfully split"
+    },
+    "styles": {
+      "companyStylesMigrationFailed": "Failed Company Styles Migration"
     }
   },
   "estimateTakeoff": {
@@ -2057,7 +2060,7 @@
     },
     "addBaseRateColumnButton": "nl - Add Base Rate",
     "addUserRateColumnButton": "nl - Add Custom Rate",
-    "enterNamePlaceholder": "nl - Enter a Rate Table name",       
+    "enterNamePlaceholder": "nl - Enter a Rate Table name",
     "rateTableNameLabel": "nl -Name",
     "multiplierLabel": "nl - Multiplier",
     "notes": "nl - Notes",

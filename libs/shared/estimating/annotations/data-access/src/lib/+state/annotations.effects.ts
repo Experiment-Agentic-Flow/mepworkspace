@@ -878,6 +878,7 @@ export class AnnotationsEffects {
       ofType(AnnotationActions.updateAnnotationStyles),
       switchMap((action) => {
         return this.annotationsService.updateAnnotationStyles(action.jobId, action.stylesMap).pipe(
+          retryRequestWithIncrementalDelay(3, 300),
           map((data: any) => {
             return AnnotationActions.updateAnnotationStylesSuccess({
               updatedAnnotationIds: data.annotationIds,
