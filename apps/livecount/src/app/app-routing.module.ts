@@ -250,7 +250,7 @@ const routes: Routes = [
     data: {
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
       menuType: menuType.jobs,
-      menuItemIds: ['menuAttachments'],
+      menuItemIds: ['menuDocumentManager'],
     },
   },
   // this route MUST be always the last one
