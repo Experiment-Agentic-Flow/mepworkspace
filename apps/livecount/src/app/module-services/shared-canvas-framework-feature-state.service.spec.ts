@@ -69,16 +69,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-  describe('enableManualLinkedCountTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_FakeLinked: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableManualLinkedCountTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
+ 
   describe('enableManualCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -101,16 +92,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
-  describe('enableManualLinkedLengthTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_FakeLinked: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableManualLinkedLengthTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
+ 
   describe('enableAutoCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -142,17 +124,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableDrawingCompare$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingCompare: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableDrawingCompare$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

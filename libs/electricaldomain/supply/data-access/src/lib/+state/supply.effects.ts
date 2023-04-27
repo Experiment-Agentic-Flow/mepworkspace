@@ -20,10 +20,9 @@ this.actions$.pipe(
     action => {
       return this.supplyService.getSupplyOptions(action.projectId, action.supplyId).pipe(
         map(
-          (response: SupplyEntity) => SupplyActions.initializeSupplySuccess({supply: response}),
+          (response: SupplyEntity) => SupplyActions.initializeSupplySuccess({supply: response})),
           catchError((error) => of(SupplyActions.initializeSupplyFailure({ error })))
         )
-      )
     }
   )
 )
@@ -38,9 +37,8 @@ this.actions$.pipe(
     action => {
       return this.supplyService.getSupplyOptionsWithCurrentState(action.projectId, action.supplyId, action.viewSupply).pipe(
         map(
-          (response: SupplyEntity) => SupplyActions.updateSupplyOptionsSuccess({supply: response}),
+          (response: SupplyEntity) => SupplyActions.updateSupplyOptionsSuccess({supply: response})),
           catchError((error) => of(SupplyActions.updateSupplyOptionsFailure({ error })))
-        )
       )
     }
   )
@@ -55,13 +53,13 @@ this.actions$.pipe(
     action => {
       return this.supplyService.updateSupply(action.projectId, action.supplyId, action.viewSupply).pipe(
         map(
-          (response: ApplyResponse) => SupplyActions.updateSupplySuccess({applyResponse: response}),
+          (response: ApplyResponse) => SupplyActions.updateSupplySuccess({applyResponse: response})),
           catchError((error) => {
             console.log(error);
             
             return of(SupplyActions.updateSupplyFailure({ error }))}
             )
-        )
+        
       )
     }
   )
@@ -76,9 +74,8 @@ this.actions$.pipe(
     action => {
       return this.supplyService.getSinglePhaseNominalVoltage(action.voltage).pipe(
         map(
-          (response: number) => SupplyActions.update1PhaseVoltageSuccess({voltage: response}),
+          (response: number) => SupplyActions.update1PhaseVoltageSuccess({voltage: response})),
           catchError((error) => of(SupplyActions.update1PhaseVoltageFailure({ error })))
-        )
       )
     }
   )
@@ -93,9 +90,8 @@ this.actions$.pipe(
     action => {
       return this.supplyService.getThreePhaseNominalVoltage(action.voltage).pipe(
         map(
-          (response: number) => SupplyActions.update3PhaseVoltageSuccess({voltage: response}),
+          (response: number) => SupplyActions.update3PhaseVoltageSuccess({voltage: response})),
           catchError((error) => of(SupplyActions.update3PhaseVoltageFailure({ error })))
-        )
       )
     }
   )

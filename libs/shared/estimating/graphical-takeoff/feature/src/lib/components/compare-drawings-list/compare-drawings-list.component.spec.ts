@@ -199,30 +199,6 @@ describe('CompareDrawingsListComponent', () => {
     expect(component.drawingSelectedForComparison.emit).not.toHaveBeenCalled();
   });
 
-  it('should disable the rows if it hasAnnotations ', () => {
-    const gridMockDataClone = { ...gridMockData, rowType: 'data', data: { hasAnnotations: true } };
-    spyOn(gridMockData.rowElement.classList, 'add');
-    fixture.detectChanges();
-    component.onRowPrepared(gridMockDataClone);
-    expect(gridMockData.rowElement.classList.add).toHaveBeenCalled();
-  });
-
-  it('should not disable the rows if rowType is not "data" and it has no hasAnnotations', () => {
-    const gridMockDataClone = { ...gridMockData, rowType: 'notData', data: { hasAnnotations: false } };
-    spyOn(gridMockDataClone.rowElement.classList, 'add');
-    fixture.detectChanges();
-    component.onRowPrepared(gridMockDataClone);
-    expect(gridMockDataClone.rowElement.classList.add).not.toHaveBeenCalled();
-  });
-
-  it('should not disable the rows if rowType is "data" and it has no hasAnnotations', () => {
-    const gridMockDataClone = { ...gridMockData, rowType: 'data', data: { hasAnnotations: false } };
-    spyOn(gridMockDataClone.rowElement.classList, 'add');
-    fixture.detectChanges();
-    component.onRowPrepared(gridMockDataClone);
-    expect(gridMockDataClone.rowElement.classList.add).not.toHaveBeenCalled();
-  });
-
   it('should set specific configuration to the mep-grid', () => {
     component.drawingsList = mockList;
     component.gridOptions = getMockGridOptions();

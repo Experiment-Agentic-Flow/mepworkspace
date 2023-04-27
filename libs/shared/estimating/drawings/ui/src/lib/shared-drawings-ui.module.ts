@@ -16,7 +16,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     SharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
-    AngularSvgIconModule,
+    AngularSvgIconModule.forRoot(),
   ],
   declarations: [
     ThumbnailCellTemplateComponent,

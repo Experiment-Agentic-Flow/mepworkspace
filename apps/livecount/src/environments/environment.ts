@@ -107,9 +107,7 @@ export const environment: IEnvironment = {
     areaTool: true,
     mergeSplit: true,
     createJobs: false,
-    drawingCompare: false,
     multiPageRuns: true,
-    fakeLinked: false,
     debugTools: false,
     subJobs: true,
     craftTableAssemblyTakeoff: false,
@@ -128,4 +126,5 @@ export const environment: IEnvironment = {
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices'
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
+  trimbleConnectEnvironment: 'stage',
 };
