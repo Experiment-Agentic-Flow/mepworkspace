@@ -141,6 +141,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
 
                 if (update.fieldName === CLItem.KeyCostCenterId) {
                     this.setLabel();
+                    this.updateIdForLogics();
                 }
             }
         },
@@ -153,6 +154,12 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         this.label = this.costType.name;
         if (this.costItem && this.costItem.costCenter)
             this.label += " (" + this.costItem.costCenter.name + ")";
+    }
+
+    private updateIdForLogics(){
+        this.dataEntryLogics.forEach(logic => {
+            logic.id = this.generateElementId(logic.dataEntryInfo.fieldName);
+        });
     }
 
     initFromInputs() {
@@ -559,7 +566,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                 costItem = costItems.find(ci => ci.costCenter?.name === costCenterName);
             }
         }
-        if(!hasCostCenter || this.costItem == costItem){
+        if((!hasCostCenter && !this.costItem.costCenter) || this.costItem == costItem){
             let crewDataEntryLogic = this.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldDisplayName === "Crew");
             let rateDataEntryLogic = this.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldName === "rate");
     
