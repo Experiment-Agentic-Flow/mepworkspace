@@ -104,6 +104,7 @@
       "count": "Count",
       "length": "Length",
       "autoCount": "Auto Count",
+      "automateTakeoff": "Automate Takeoff",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
       "searchResults": "Search Results",
