@@ -13,7 +13,7 @@ namespace MEP.automation.drawingCompare.Pages
       _webDriverManager = WebDriverManager;
     }
     #region By Locators
-
+    private By _byCompareDrawingsButton = By.Id("compareDrawingsButtonInfoGraphic");
     private By _byCanvasDrawingCompareButton = By.Id("canvasDrawingCompare");
     private By _byCompareToDrawingList = By.CssSelector("[class=\"dx-row dx-data-row dx-row-lines\"]");
     private By _byCopyAllAnnotationsButton = By.Id("copyAllAnnotationsButton");
@@ -27,6 +27,7 @@ namespace MEP.automation.drawingCompare.Pages
     #region Methods
 
     public void ClickCanvasDrawingCompareButton() => ActionsHelper.Click(_byCanvasDrawingCompareButton);
+    public void ClickCompareToDrawingsButton() => ActionsHelper.Click(_byCompareDrawingsButton);
     public void ClickCompareToDrawingByIndex(int index) => ActionsHelper.Click(_byCompareToDrawingList, index: index);
     public void ClickCopyAllAnnotationsButton() => ActionsHelper.Click(_byCopyAllAnnotationsButton);
     public void ClickDrawingScaleDiffersOkButton() => ActionsHelper.Click(_byDrawingScaleDiffersOkButton);

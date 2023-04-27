@@ -117,7 +117,7 @@
     "erpSyncedCompleted": "ERP Sync Completed",
     "erpSyncedFailed": "ERP Sync Failed",
     "erpSyncedSubmitted": "ERP Sync Submitted",
-    "dateTimeFormat": "MM/dd/yyyy @ h:mma z",
+    "dateTimeFormat": "MM/dd/yyyy @ h:mma",
     "syncedOn": "Synced on",
     "priceOfItemWarning": "The price of item is 0. Please remove this item.",
     "priceOfItemsWarning": "The price of items is 0. Please remove these items.",
@@ -142,6 +142,7 @@
     "totalOrderAmount": "Total Cost of Order",
     "totalOfItems": "Total Quantity of Order",
     "status": "Status",
+    "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "MM/dd/yyyy",
     "noData": "No data"
   },

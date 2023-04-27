@@ -59,6 +59,7 @@ export interface IEnvironment {
   readonly connectURI: string;
   readonly connectLicensesURI: string;
   readonly extendedProjectsURI: string;
+  readonly trimbleConnectEnvironment: string;
 }
 
 interface IEnvironmentFeatures {
@@ -69,11 +70,11 @@ interface IEnvironmentFeatures {
   manualCountTool: boolean;
   lengthTool: boolean;
   autoCountTool: boolean;
+  automateTakeoffTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
   createJobs: boolean;
   multiPageRuns: boolean;
-  fakeLinked: boolean;
   debugTools: boolean;
   subJobs: boolean;
   craftTableAssemblyTakeoff: boolean;
@@ -135,4 +136,5 @@ export class IEnvironmentTest implements IEnvironment {
   lmpURI = null;
   myTrimbleURI = null;
   viewsURI = null;
+  trimbleConnectEnvironment = null;
 }

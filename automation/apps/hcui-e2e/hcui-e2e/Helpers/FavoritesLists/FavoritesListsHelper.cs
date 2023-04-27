@@ -355,9 +355,22 @@ namespace hcui_e2e.Helpers.FavoritesLists
     {
       CommonStepsToSelectItemsToAFavoritesList(searchItem);
       WaitForAllThreeSpinnersToBeInvisible();
-      _addItemsPage.EnterItemSearchText(searchItem.SearchKey);
+     _addItemsPage.EnterItemSearchText(searchItem.SearchKey);
+      _addItemsPage.ClickSearchButton();
+     _addItemsPage.WaitForItemDescriptionToBeVisible();
+      WaitForAllThreeSpinnersToBeInvisible();
+      _addItemsPage.ClickItemAt(searchItem.SearchKey);
+      WaitForAllThreeSpinnersToBeInvisible();
+      CommonStepsToAddItemToAFavoritesList();
+    }
+  public void AddItemToFavoritesFromTradeService(SearchItem searchItem)
+    {
+      CommonStepsToSelectItemsToAFavoritesList(searchItem);
+      WaitForAllThreeSpinnersToBeInvisible();
+      _addItemsPage.EnterItemSearchText(searchItem.CatalogNumber);
       _addItemsPage.ClickSearchButton();
       _addItemsPage.WaitForItemDescriptionToBeVisible();
+      _addItemsPage.WaitForCatalogNumberToBeVisible();
       WaitForAllThreeSpinnersToBeInvisible();
       _addItemsPage.ClickItemAt(searchItem.SearchKey);
       WaitForAllThreeSpinnersToBeInvisible();
@@ -440,6 +453,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
       _addItemsPage.WaitForContentSourcesToBeVisible();
       _addItemsPage.ClickContentSourcesDropdownArrow();
       WaitForAllThreeSpinnersToBeInvisible();
+      _addItemsPage.WaitForContentSearchInputToBeClickable();
       _addItemsPage.SelectContentSource(searchItem.ItemSource);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }

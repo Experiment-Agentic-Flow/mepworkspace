@@ -729,6 +729,13 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
     }
   }
 
+  get isCodeOrDescriptionHasError(): boolean {
+    const errorRow = this.allWbses.firstOrDefault((row) => row.wbsHasError);
+    if (errorRow) { 
+      return true;
+    }
+  }
+
   get isDisabled(): boolean {
     return false;
     // if (this.wbsRow.wbsHasError) {

@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/takeoff/estimate/feature';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
 import { CustomItemsTakeoffComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';

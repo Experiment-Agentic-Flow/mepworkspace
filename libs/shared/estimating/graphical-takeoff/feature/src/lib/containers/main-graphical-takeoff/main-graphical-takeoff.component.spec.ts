@@ -74,6 +74,7 @@ import {
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutomateTakeoffSidePanelComponent } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -368,6 +369,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(SliderPanelComponent),
         MockComponent(AutoCountSidePanelComponent),
+        MockComponent(AutomateTakeoffSidePanelComponent),
         MockComponent(AutoCountSearchPopupComponent),
         MockComponent(AdderElevationPaneComponent),
         MockComponent(CanvasAlertComponent),
@@ -1102,24 +1104,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(drawings.some((d) => d.name === 'abc')).toEqual(true);
         expect(drawings.some((d) => d.name === 'def')).toEqual(false);
         done();
-      });
-    });
-
-    it('should place the "No drawing" drawing at the head of the list', () => {
-      stateService.allDrawings$ = of([
-        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-        { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-      ] as Drawing[]);
-
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      stateService.drawingsListFilterText$ = of('');
-      fixture.detectChanges();
-
-      component.drawings$.subscribe((drawings) => {
-        expect(drawings[0].name).toEqual('No drawing');
-        expect(drawings[0].id).toEqual('noDrawingId');
       });
     });
   });
@@ -2693,6 +2677,19 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
+    describe('toggleAutomateTakeoffPanel', () => {
+      it('should toggle isAutomateTakeoffPanelOpen on toggleAutomateTakeoffPanel', () => {
+        const event = { name: CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback } as CanvasCallback;
+        component.isAutomateTakeoffPanelOpen = false;
+
+        component.onNotifyUser(event);
+        expect(component.isAutomateTakeoffPanelOpen).toBeTruthy();
+
+        component.onNotifyUser(event);
+        expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
+      });
+    });
+
     describe('toggleDebugTools', () => {
       it('should toggle isDebugToolsPanelOpen on toggleDebugTools', fakeAsync(() => {
         const event = { name: CANVAS_CALLBACK_NAME.toggleDebugToolsCallback } as CanvasCallback;
@@ -3841,6 +3838,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should set isAutoCountPanelOpen to false on panel cancelled', () => {
         component.onAutoCountPanelCancelled();
         expect(component.isAutoCountPanelOpen).toBeFalsy();
+      });
+    });
+
+    describe('onAutomateTakeoffPanelCancelled', () => {
+      it('should set isAutomateTakeoffPanelOpen to false on panel cancelled', () => {
+        component.onAutomateTakeoffPanelCancelled();
+        expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
       });
     });
 
