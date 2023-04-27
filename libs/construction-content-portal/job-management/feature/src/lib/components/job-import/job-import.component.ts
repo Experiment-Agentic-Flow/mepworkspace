@@ -123,7 +123,7 @@ export class JobImportComponent implements OnInit {
     this.uploadedFile = [];
     this.fileTypeFlag = false;
     this.enableUpload = false;
-    this.manufacturerForm.patchValue({ rowRange: '', columnRange: '' });
+    this.manufacturerForm.patchValue({ rowRange: '', columnRange: '', pricingField: '' });
     this.manufacturerForm.get('rowNumber').clearValidators();
   }
 

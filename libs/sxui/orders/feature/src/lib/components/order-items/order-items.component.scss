@@ -8,25 +8,28 @@
 }
 
 #order-items-title {
-  margin-bottom: 17px;
+  margin-bottom: 0px;
 }
 
 #order-items-subtitle {
   font-size: 12px;
 }
 
-#btnSyncToERP {
-  margin-bottom: 15px;
-}
-
-.sync-order-container {
+.flex-center {
   display: flex;
+  align-items: center;
   flex-direction: column;
-  align-items: flex-end;
 }
 
-.erp-status-chip{
-  margin-bottom: 8px;
+.flex-end {
+  display: flex;
+  align-items: end;
+  flex-direction: column;
+}
+
+.flex-column-reverse {
+  display: flex;
+  flex-direction: column-reverse;
 }
 
 .sync-data-date-margin{
@@ -34,6 +37,7 @@
 }
 
 .sync-data-time {
+  margin-top: 8px;
   font-size: 12px;
 }
 
@@ -69,6 +73,6 @@
   margin-right: 40px;
 }
 
-.margin-bottom-17 {
-  margin-bottom: 17px;
+.margin-bottom-14 {
+  margin-bottom: 14px;
 }
