@@ -74,7 +74,6 @@ interface IEnvironmentFeatures {
   mergeSplit: boolean;
   createJobs: boolean;
   multiPageRuns: boolean;
-  fakeLinked: boolean;
   debugTools: boolean;
   subJobs: boolean;
   craftTableAssemblyTakeoff: boolean;

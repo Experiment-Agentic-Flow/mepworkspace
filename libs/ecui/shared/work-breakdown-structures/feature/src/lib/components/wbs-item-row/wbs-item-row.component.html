@@ -183,7 +183,7 @@
       id="add-level-button"
       class="row align-items-center"
       style="flex-wrap: nowrap"
-      [ngClass]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || isDisabled ? 'disableAddLevel' : 'enableAddLevel'"
+      [ngClass]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || isDisabled || isCodeOrDescriptionHasError ? 'disableAddLevel' : 'enableAddLevel'"
       *ngIf="wbsRow?.levelNumber < wbsTypes?.length"
       (keyup)="onTabAddChildLevel($event)"
       [attr.disabled]="wbsRow?.isNewWbsRow || wbsRow?.wbsHasError || isDisabled"
