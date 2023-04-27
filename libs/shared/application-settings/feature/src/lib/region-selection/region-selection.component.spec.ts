@@ -24,7 +24,7 @@ describe('RegionSelectionComponent', () => {
 
   beforeEach(() => {
     const scopes = [];
-    const translocoServiceStub: TranslocoService = <any>{
+    const translocoServiceStub: TranslocoService = {
       selectTranslate(key) {
         switch (key) {
           case 'UK':
@@ -206,7 +206,7 @@ describe('RegionSelectionComponent', () => {
     it('should set industry checked to true if the industry is in the selectedIndustries list ', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
 
-      appSettingsFacade.applicationSettings$ = of(<any>{
+      appSettingsFacade.applicationSettings$ = of({
         region: 'UK',
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
         industry: DiscriminatorIndustry.Electrical,
