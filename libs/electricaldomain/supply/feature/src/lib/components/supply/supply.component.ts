@@ -20,7 +20,6 @@ export class SupplyComponent implements OnInit {
     this.phaseOptions = {} as SelectionOptions<Phase>;
     this.frequencyOptions = {} as SelectionOptions<number>;
     this.isLoaded$ = of(false);
-    this.selectedSupplySystem = 'TN';
     this.systemEarthingOptions = {} as SelectionOptions<SystemEarthing>;
     this.supplyId = route.snapshot.paramMap.get('supplyId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
@@ -33,6 +32,7 @@ export class SupplyComponent implements OnInit {
     this.isValidFrequency = true;
     this.isValid3pVoltage = true;
     this.isValid1pVoltage = true;
+    this.isValidSystemEarthing = true;
   }
 
   supplies: SupplyEntity[];
@@ -50,7 +50,6 @@ export class SupplyComponent implements OnInit {
   systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
   nominalThreePhaseVoltageOptions: NumberOptions | undefined;
   nominalSinglePhaseVoltageOptions: NumberOptions | undefined;
-  selectedSupplySystem: string;
 
   // Proprieties used for Validation
   isValid: boolean;
@@ -58,6 +57,7 @@ export class SupplyComponent implements OnInit {
   isValidFrequency: boolean;
   isValid3pVoltage: boolean;
   isValid1pVoltage: boolean;
+  isValidSystemEarthing: boolean;
 
   ngOnInit(): void {
     // this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
@@ -95,7 +95,7 @@ export class SupplyComponent implements OnInit {
   }
 
   isFormValid(): boolean {
-    var isFormValid = this.isValidPhase && this.isValidFrequency && this.isValid1pVoltage;
+    var isFormValid = this.isValidPhase && this.isValidFrequency && this.isValid1pVoltage && this.isValidSystemEarthing;
 
     if(SupplyComponent.isThreePhase(this.supply.phase!)){
       isFormValid = isFormValid && this.isValid3pVoltage;
@@ -106,11 +106,5 @@ export class SupplyComponent implements OnInit {
   static isThreePhase(phase: number): boolean {
     // Phase correspondence: L1 -> 1, L2 -> 2, L3 -> 3, L123 -> 4. Thus, if phase is 4 then it is three phase.
     return phase === 4;
-  }
-
-  enableProtectiveEquipotentialBonding(systemEarthing: number){
-    // System Earthing correspondence: Unspecified -> 0, Tn -> 1, Tt -> 2
-    // The Protective Equipotential Bonding is enabled only when using the TT system earthing
-    return systemEarthing === 2;
   }
 }
