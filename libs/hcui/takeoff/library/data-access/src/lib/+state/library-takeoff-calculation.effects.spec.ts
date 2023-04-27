@@ -196,7 +196,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
           catalog: '',
           labor: {
             labor: 10.32,
-            laborUnit: 5,
+            laborQuantity: 5,
           },
         });
         actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
@@ -214,7 +214,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
           catalog: 'other-content-catalog',
           labor: {
             labor: 10.32,
-            laborUnit: 5,
+            laborQuantity: 5,
           },
         });
         actions$.next(broadcastEvents.takeoffCountChanged({ updatedValue: 35 }));
@@ -233,7 +233,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
           catalog: '',
           labor: {
             labor: 10.32,
-            laborUnit: 5,
+            laborQuantity: 5,
           },
         });
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
@@ -251,7 +251,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
           catalog: 'other-content-catalog',
           labor: {
             labor: 10.32,
-            laborUnit: 5,
+            laborQuantity: 5,
           },
         });
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
@@ -264,13 +264,13 @@ describe('LibraryTakeoffCalculationEffects', () => {
     });
 
     describe('calculateTotalLabor', () => {
-      it('should return the calulated labor to three decimal places if labor, quantity and laborUnit are greater than 0', () => {
+      it('should return the calulated labor to three decimal places if labor, quantity and laborQuantity are greater than 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
           catalog: '',
           labor: {
             labor: 10.325786,
-            laborUnit: 5,
+            laborQuantity: 5,
           },
         });
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
@@ -288,7 +288,7 @@ describe('LibraryTakeoffCalculationEffects', () => {
           catalog: '',
           labor: {
             labor: 0,
-            laborUnit: 5,
+            laborQuantity: 5,
           },
         });
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
@@ -300,13 +300,13 @@ describe('LibraryTakeoffCalculationEffects', () => {
         expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 0 })]);
       });
 
-      it('should return 0 if laborUnit is 0', () => {
+      it('should return 0 if laborQuantity is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
           catalog: '',
           labor: {
             labor: 10.325786,
-            laborUnit: 0,
+            laborQuantity: 0,
           },
         });
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 35 }));
@@ -318,13 +318,13 @@ describe('LibraryTakeoffCalculationEffects', () => {
         expect(emits).toEqual([takeoffLaborCalculated({ laborTotal: 0 })]);
       });
 
-      it('should return 0 if laborUnit is 0', () => {
+      it('should return 0 if quantity is 0', () => {
         const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
         sharedTakeoffFacade.activeTakeoff$ = of(<any>{
           catalog: '',
           labor: {
             labor: 10.325786,
-            laborUnit: 5,
+            laborQuantity: 5,
           },
         });
         actions$.next(broadcastEvents.takeoffLengthChanged({ updatedValue: 0 }));
