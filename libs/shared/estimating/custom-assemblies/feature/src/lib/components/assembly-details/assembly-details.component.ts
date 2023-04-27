@@ -11,7 +11,6 @@ export class AssemblyDetailsComponent implements OnInit {
   @Output() validateAssembly = new EventEmitter<boolean>();
   @Output() changeAssemblyName = new EventEmitter<string>();
   @Input() assemblyName: string;
-  @ViewChild('assemblyGrid') assemblyDetailsGrid: AssemblyDetailsGridComponent;
 
   assemblyNameForm: FormGroup;
 

@@ -8,6 +8,7 @@ import { map, takeUntil } from 'rxjs/operators';
 
 import { AssemblyItemView } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { AssemblyItemsUpdateMonitor } from '../../services/assembly-items-update-monitor';
 import { featureScopeName } from '../../transloco.scope';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
@@ -32,7 +33,8 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   constructor(
     private gridConfig: AssemblyDetailsGridConfig,
     private translocoService: TranslocoService,
-    private assembliesFacade: AssembliesFacade
+    private assembliesFacade: AssembliesFacade,
+    private assemblyItemsUpdateMonitor: AssemblyItemsUpdateMonitor
   ) {}
 
   ngOnInit(): void {
@@ -76,6 +78,21 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
           this.selectedRow.next(undefined);
         }
       });
+    this.assembliesFacade.isAssemblyItemsGridUpdated$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isAssemblyItemsGridUpdated) => {
+        if (isAssemblyItemsGridUpdated) {
+          this.assemblyItemsUpdateMonitor.saveAssemblyItemsGridData.next(false);
+        }
+      });
+
+    this.assemblyItemsUpdateMonitor.saveAssemblyItemsGridData
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((saveAssemblyItemsGridData) => {
+        if (saveAssemblyItemsGridData) {
+          this.saveAssemblyItemGridData()
+        }
+      });
 
     window.onresize = () => {
       this.addNoDataText({
@@ -84,7 +101,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     };
   }
 
-  setupGridOptions(): void {
+   setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.editing.mode = 'cell';
@@ -121,8 +138,8 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
         },
       },
     ];
-     this.gridOptions.onRowUpdated = this.onRowUpdated;
-     this.gridOptions.onEditingStart = this.onEditingStart;
+    this.gridOptions.onRowUpdated = this.onRowUpdated;
+    this.gridOptions.onEditingStart = this.onEditingStart;
   }
 
   private toolTipDeleteButtonDisabled(): string {
@@ -151,13 +168,18 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     }
   }
 
+  private saveAssemblyItemGridData(){
+    const dataGrid = this.mepGrid.dxGrid.instance;
+          dataGrid.saveEditData().then(async () => {
+            if (!dataGrid.hasEditData()) {
+              this.assembliesFacade.setIsAssemblyItemsGridUpdated(true);
+            }
+          });
+  }
+
   onRowValidating = (e) => {
     this.validateAssembly.emit(e.isValid);
   };
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-  }
 
   onSelectionChanged(e) {
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
@@ -184,5 +206,9 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     if (e.event.key === 'Escape') {
       this.validateAssembly.emit(true);
     }
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }

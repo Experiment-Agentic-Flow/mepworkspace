@@ -22,6 +22,7 @@ const getSaveFolderStatus = createSelector(getAssembliesState, (state) => state.
 const getTopazItems = createSelector(getAssembliesState, (state) => state.topazItems);
 const getIsSpinnerVisible = createSelector(getAssembliesState, (state) => state.isSpinnerVisible);
 const getIsEditingAssemblyItem = createSelector(getAssembliesState, (state) => state.isEditingAssemblyItem);
+const getIsAssemblyItemsGridUpdated = createSelector(getAssembliesState, (state) => state.isAssemblyItemsGridUpdated);
 const getIsCreatorInitialized = createSelector(getAssembliesState, (state) => state.isCreatorInitialized);
 const getExpandedFoldersKeys = createSelector(getAssembliesState, (state) => state.expandedFoldersKeys);
 const getAllAssemblies = createSelector(getAssembliesState, (state) => state.assemblies);
@@ -54,5 +55,6 @@ export const assembliesQuery = {
   getSplitterConfigurations,
   getSplitterConfigurationForAssemblies,
   getSplitterConfigurationForAssemblyBuilder,
-  getIsEditingAssemblyItem
+  getIsEditingAssemblyItem,
+  getIsAssemblyItemsGridUpdated,
 };
