@@ -17,6 +17,7 @@ describe('TakeoffCustomItemsStateService', () => {
     hcuiEstimatesFacade = MockService(HcuiEstimatesFacade);
     spyOnAllFunctions(hcuiEstimatesFacade);
     hcuiEstimatesFacade.currency$ = EMPTY;
+    hcuiEstimatesFacade.selectedEstimateId$ = EMPTY;
 
     mepAuthenticateFacade = MockService(MepAuthenticateFacade);
     spyOnAllFunctions(mepAuthenticateFacade);
@@ -84,9 +85,8 @@ describe('TakeoffCustomItemsStateService', () => {
 
   it('should return selectedEstimateId from HcuiEstimatesFacade', () => {
 
-    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimatesFacade, 'selectedEstimateId$').and.returnValue(of('id'));
-
+    hcuiEstimatesFacade.selectedEstimateId$ = of('id');
+    
     const subject: TakeoffCustomItemsStateService = TestBed.inject(TakeoffCustomItemsStateService);
 
     const emit = [];
