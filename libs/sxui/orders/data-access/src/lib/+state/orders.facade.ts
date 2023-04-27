@@ -104,6 +104,10 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.orderDetailsChanged({ order }));
   }
 
+  orderLinesDetailsChanged(orderLines: OrderLineResponse[]) {
+    this.store.dispatch(OrdersActions.orderLinesDetailsChanged({ orderLines: orderLines }));
+  }
+
   loadProjectInfo(projectInfo: ProjectInfo) {
     this.store.dispatch(OrdersActions.loadProjectInfo(projectInfo));
   }

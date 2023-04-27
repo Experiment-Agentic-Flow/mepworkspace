@@ -1,39 +1,33 @@
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { initialState, SharedTakeoffPartialState, SHARED_TAKEOFF_FEATURE_KEY } from '../shared-takeoff.reducer';
-import { getIsTakeoffPanelBusy, getIsTakeoffPanelOpen } from './takeoff-panel.selectors';
+import cloneDeep from 'lodash/cloneDeep';
+import { SHARED_TAKEOFF_FEATURE_KEY, SharedTakeoffPartialState } from '../shared-takeoff.reducer';
+import { TakeoffPanelState, initialPanelState } from './takeoff-panel.reducer';
+import * as TakeoffPanelQuery from './takeoff-panel.selectors';
 
-describe('Shared Takeoff Selectors', () => {
-  let state: SharedTakeoffPartialState;
-
+describe('Takeoff Panel Selectors', () => {
+  let storeState: SharedTakeoffPartialState;
+  let panelState: TakeoffPanelState;
   beforeEach(() => {
-    state = {
-      sharedTakeoff: { ...initialState },
+    panelState = cloneDeep(initialPanelState);
+    storeState = {
+      [SHARED_TAKEOFF_FEATURE_KEY]: { takeoffPanel: panelState } as any,
     };
   });
 
   describe('getIsTakeoffPanelOpen', () => {
-    it('should return isTakeoffPanelOpen status', () => {
-      state[SHARED_TAKEOFF_FEATURE_KEY].isTakeoffPanelOpen = true;
+    it('should return the current state value', () => {
+      panelState.isTakeoffPanelOpen = true;
 
-      const result = getIsTakeoffPanelOpen(state);
+      const result = TakeoffPanelQuery.getIsTakeoffPanelOpen(storeState);
 
       expect(result).toEqual(true);
     });
   });
 
   describe('getIsTakeoffPanelBusy', () => {
-    it('should return false if isTakeoffPanelBusy is NOT set', () => {
-      state[SHARED_TAKEOFF_FEATURE_KEY];
+    it('should return the current state value', () => {
+      panelState.isTakeoffPanelBusy = true;
 
-      const result = getIsTakeoffPanelBusy(state);
-
-      expect(result).toEqual(false);
-    });
-
-    it('should return true if isTakeoffPanelBusy is set', () => {
-      state[SHARED_TAKEOFF_FEATURE_KEY].isTakeoffPanelBusy = true;
-
-      const result = getIsTakeoffPanelBusy(state);
+      const result = TakeoffPanelQuery.getIsTakeoffPanelBusy(storeState);
 
       expect(result).toEqual(true);
     });

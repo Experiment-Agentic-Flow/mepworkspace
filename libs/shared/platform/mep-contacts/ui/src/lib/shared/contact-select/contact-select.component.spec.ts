@@ -123,7 +123,7 @@ describe('ContactSelectComponent', () => {
 
   describe('Selected Contacts', () => {
     it('should display the selected contacts when specified', () => {
-      const expected =  [{ id: '1', email: 'contact-a@email.com' }, { id: '2', email: 'contact-a@email.com' }] as any;
+      const expected = [{ id: '1', email: 'contact-a@email.com' }, { id: '2', email: 'contact-a@email.com' }] as any;
       component.selectedContacts = expected;
       fixture.detectChanges();
 
@@ -565,7 +565,7 @@ describe('ContactSelectComponent', () => {
         fixture.detectChanges();
         tick();
 
-        const inputError = fixture.debugElement.query(By.css('.t-input-error-message'));
+        const inputError = fixture.debugElement.query(By.css('.theme-input-error-message'));
         expect(inputError.nativeElement.outerText).toContain('.contacts.emailAddressRequired');
       })
     );

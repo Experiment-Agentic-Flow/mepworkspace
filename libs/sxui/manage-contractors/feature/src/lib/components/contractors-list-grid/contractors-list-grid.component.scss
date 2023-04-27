@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 #contractorsListContainer {
   box-sizing: border-box;
@@ -271,7 +271,7 @@
 }
 
 ::ng-deep .dx-popup-bottom.dx-toolbar {
-  padding: 40px 15px 0px 40px;
+  padding: 50px 15px 0px 40px;
 }
 
 ::ng-deep .dx-header-filter-menu {
@@ -297,4 +297,8 @@
 .point-of-contact-close-btn {
   padding: 0px;
   font-size: 23px;
+}
+
+#pointOfContactCancelBtn {
+  padding-right: 8px;
 }
