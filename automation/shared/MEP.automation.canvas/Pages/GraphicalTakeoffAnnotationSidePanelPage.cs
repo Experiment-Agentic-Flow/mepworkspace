@@ -51,7 +51,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextAnnotationState() => ActionsHelper.ReturnText(_byAnnotationStateBadge);
     public string ReturnTextFillColorValue() => ActionsHelper.ReturnAttributeValue(_byFillColor, "value");
     public string ReturnTextLineColorValue() => ActionsHelper.ReturnAttributeValue(_byLineColor, "value");
-    public bool ReturnIsSelectedIncludeInCheckbox() => ActionsHelper.ReturnIsElementSelected(IncludeInCheckBox, _byIncludeInCheckBox);
+    public bool ReturnIsSelectedIncludeInCheckbox() => ActionsHelper.ReturnIsElementSelected(_byIncludeInCheckBox);
     public string ReturnTextStyleDropdown() => ActionsHelper.ReturnText(_byStyleDropdown);
     public string ReturnTextStyleDropdownValue() => ActionsHelper.ReturnText(_byStyleDropdownValue);
     public string ReturnTextLayerDropdown() => ActionsHelper.ReturnText(_byLayerDropdown);
@@ -73,6 +73,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.Clear(_byAdderValueField);
       ActionsHelper.SendKeys(_byAdderValueField, verticalValue);
     }
+    public void WaitForIncludeInCheckBoxToBeVisible() => ActionsHelper.IsElementVisible(_byIncludeInCheckBox);
+
     #endregion
   }
 }
