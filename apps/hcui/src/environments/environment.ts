@@ -293,10 +293,10 @@ export const environment: IEnvironment = {
   },
   get takeoffSagaHubConfig() {
     return {
-      hubName: 'CreateLineItemsAnnotation',
-      url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/createlineitemsannotation',
+      hubName: 'TakeoffHub',
+      url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
     };
-    //return { hubName: 'CreateLineItemsAnnotation', url: 'http://localhost:57947/takeofforchestrators/createlineitemsannotation' };
+    //return { hubName: 'TakeoffHub', url: 'http://localhost:57947/takeofforchestrators/takeoffhub' };
   },
   get takeoffV2_URI() {
     return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2';

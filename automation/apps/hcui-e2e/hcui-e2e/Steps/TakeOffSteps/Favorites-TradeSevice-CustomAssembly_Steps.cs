@@ -30,6 +30,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     CustomItemsData countAssembly = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[4];
     Content count_Assembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[0];
+    Content length_Assembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
+    Content length_Assembly_02 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[2];
     Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     public Favorites_TradeSevice_CustomAssembly_Steps(AuditTrailHelper auditTrailHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CommonHelper commonHelper, CustomAssemblyHelper customAssemblyHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
@@ -70,5 +72,33 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
       _contentSearchHelper.TakeoffCustomAssembly(count_Assembly, quantity, true);
     }
+
+    [When(@"the estimator choose to take off a Custom Length only assembly and length based Favorites item")]
+    public void WhenTheEstimatorChooseToTakeOffACustomLengthOnlyAssemblyAndLengthBasedFavoritesItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+
+      _contentSearchHelper.CommonStepsToSearchForAssemblies(length_Assembly.Source, length_Assembly.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddFavoriteToCustomAssembly();
+
+      _contentSearchHelper.TakeoffCustomAssembly(length_Assembly, quantity, true);
+    }
+
+    [When(@"the estimator choose to take off a Custom LnC assembly and count based Favorites item")]
+    public void WhenTheEstimatorChooseToTakeOffACustomLnCAssemblyAndCountBasedFavoritesItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+
+      _contentSearchHelper.CommonStepsToSearchForAssemblies(length_Assembly_02.Source, length_Assembly_02.SearchString);
+
+      _contentSearchHelper.CommonStepsBeforeTakeoffAssembly();
+
+      _customAssemblyHelper.AddFavoriteToCustomAssembly();
+
+      _contentSearchHelper.TakeoffCustomAssembly(length_Assembly_02, quantity, true);
+    } 
   }
 }

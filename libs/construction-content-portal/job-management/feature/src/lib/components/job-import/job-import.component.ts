@@ -123,7 +123,7 @@ export class JobImportComponent implements OnInit {
     this.uploadedFile = [];
     this.fileTypeFlag = false;
     this.enableUpload = false;
-    this.manufacturerForm.patchValue({ rowRange: '', columnRange: '' });
+    this.manufacturerForm.patchValue({ rowRange: '', columnRange: '', pricingField: '' });
     this.manufacturerForm.get('rowNumber').clearValidators();
   }
 
@@ -154,16 +154,16 @@ export class JobImportComponent implements OnInit {
         messageHtml: this.translocoService.translate(`jobManagement.confirmDialogMessage`),
         buttons: [
           {
-            text: this.translocoService.translate(`jobManagement.yes`),
+            text: this.translocoService.translate(`jobManagement.no`),
             elementAttr: { class: 'modal-blue-button' },
             onClick: () => {
-              return true;
+              return false;
             },
           },
           {
-            text: this.translocoService.translate(`jobManagement.no`),
+            text: this.translocoService.translate(`jobManagement.yes`),
             onClick: () => {
-              return false;
+              return true;
             },
           },
         ],
