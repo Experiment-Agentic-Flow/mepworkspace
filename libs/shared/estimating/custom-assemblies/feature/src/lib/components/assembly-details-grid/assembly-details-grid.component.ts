@@ -1,16 +1,16 @@
-import { map, takeUntil } from 'rxjs/operators';
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { createScrollOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import * as $ from 'jquery';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 
+import { AssemblyItemView } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { featureScopeName } from '../../transloco.scope';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
-import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItemView } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-assembly-details-grid',
@@ -121,7 +121,8 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
         },
       },
     ];
-    this.gridOptions.onRowUpdated = this.onRowUpdated;
+     this.gridOptions.onRowUpdated = this.onRowUpdated;
+     this.gridOptions.onEditingStart = this.onEditingStart;
   }
 
   private toolTipDeleteButtonDisabled(): string {
@@ -173,6 +174,10 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       updateAssemblyItem.measureType,
       updateAssemblyItem.quantity.value
     );
+  };
+
+  onEditingStart = () => {
+    this.assembliesFacade.setIsEditingAssemblyItem(true);
   };
 
   onKeyDown(e) {

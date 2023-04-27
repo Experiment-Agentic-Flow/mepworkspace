@@ -21,6 +21,7 @@ export interface AssembliesState {
   saveFolderStatus: string;
   topazItems: TopazItem[];
   isSpinnerVisible: boolean;
+  isEditingAssemblyItem: boolean;
   isCreatorInitialized: boolean;
   isRootFoldersLoaded: boolean;
   expandedFoldersKeys: string[];
@@ -43,6 +44,7 @@ export const initialState: AssembliesState = {
   saveFolderStatus: null,
   topazItems: [],
   isSpinnerVisible: false,
+  isEditingAssemblyItem: false,
   isCreatorInitialized: false,
   isRootFoldersLoaded: false,
   expandedFoldersKeys: [],
@@ -355,6 +357,7 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       assemblyItems: action.assemblyItems,
+      isEditingAssemblyItem: false,
     };
   }),
   on(AssembliesActions.saveAssemblySuccess, (state, action) => {
@@ -486,6 +489,10 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.duplicateAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
+  })),
+  on(AssembliesActions.setIsEditingAssemblyItem, (state, action) => ({
+    ...state,
+    isEditingAssemblyItem: action.isEditingAssemblyItem,
   })),
   on(AssembliesActions.saveSplitterConfiguration, (state, action) => {
     const splitterConfigurations: SplitterConfig[] = state.splitterConfigurations.map((item) =>

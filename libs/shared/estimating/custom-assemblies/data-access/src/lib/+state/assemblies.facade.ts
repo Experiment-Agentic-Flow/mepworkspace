@@ -33,6 +33,7 @@ export class AssembliesFacade {
   expandedFoldersKeys$ = this.store.select(assembliesQuery.getExpandedFoldersKeys);
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
+  isEditingAssemblyItem$= this.store.select(assembliesQuery.getIsEditingAssemblyItem);
 
   splitterConfigurationForAssemblies$ = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
@@ -157,5 +158,8 @@ export class AssembliesFacade {
 
   saveSplitterConfiguration(config: SplitterConfig) {
     this.store.dispatch(AssembliesActions.saveSplitterConfiguration({ config }));
+  }
+  setIsEditingAssemblyItem(isEditingAssemblyItem: boolean) {
+    this.store.dispatch(AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem }));
   }
 }
