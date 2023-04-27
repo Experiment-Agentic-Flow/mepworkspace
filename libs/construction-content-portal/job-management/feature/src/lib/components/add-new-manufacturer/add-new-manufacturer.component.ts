@@ -53,16 +53,16 @@ export class AddNewManufacturerComponent implements OnInit {
         messageHtml: this.translocoService.translate(`jobManagement.confirmDialogMessage`),
         buttons: [
           {
-            text: this.translocoService.translate(`jobManagement.yes`),
+            text: this.translocoService.translate(`jobManagement.no`),
             elementAttr: { class: 'modal-blue-button' },
             onClick: () => {
-              return true;
+              return false;
             },
           },
           {
-            text: this.translocoService.translate(`jobManagement.no`),
+            text: this.translocoService.translate(`jobManagement.yes`),
             onClick: () => {
-              return false;
+              return true;
             },
           },
         ],
