@@ -22,6 +22,7 @@ export interface AssembliesState {
   topazItems: TopazItem[];
   isSpinnerVisible: boolean;
   isEditingAssemblyItem: boolean;
+  isAssemblyItemsGridUpdated: boolean;
   isCreatorInitialized: boolean;
   isRootFoldersLoaded: boolean;
   expandedFoldersKeys: string[];
@@ -45,6 +46,7 @@ export const initialState: AssembliesState = {
   topazItems: [],
   isSpinnerVisible: false,
   isEditingAssemblyItem: false,
+  isAssemblyItemsGridUpdated: false,
   isCreatorInitialized: false,
   isRootFoldersLoaded: false,
   expandedFoldersKeys: [],
@@ -169,12 +171,12 @@ const assembliesReducer = createReducer(
     //If no new data, return the current state data
     //Map based on id to exclude duplicate folders
     //Set unique folders into state
-    if(action.folders.length===0){
+    if (action.folders.length === 0) {
       return {
         ...state,
         isSpinnerVisible: false,
       };
-    } else{
+    } else {
       const allFolders = action.folders.concat(state.folders);
       const uniqueFolders = [...new Map(allFolders.map((folder) => [folder.id, folder])).values()];
       return {
@@ -371,6 +373,7 @@ const assembliesReducer = createReducer(
       selectedAssembly: action.assembly,
       assemblies: currentAssemblies,
       isSpinnerVisible: false,
+      isAssemblyItemsGridUpdated: false,
     };
   }),
   on(AssembliesActions.saveAssembly, (state, action) => ({
@@ -493,6 +496,10 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.setIsEditingAssemblyItem, (state, action) => ({
     ...state,
     isEditingAssemblyItem: action.isEditingAssemblyItem,
+  })),
+  on(AssembliesActions.setIsAssemblyItemsGridUpdated, (state, action) => ({
+    ...state,
+    isAssemblyItemsGridUpdated: action.isAssemblyItemsGridUpdated,
   })),
   on(AssembliesActions.saveSplitterConfiguration, (state, action) => {
     const splitterConfigurations: SplitterConfig[] = state.splitterConfigurations.map((item) =>

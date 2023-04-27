@@ -16,8 +16,7 @@ import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
-import { AssembliesService } from '../../services/assemblies.service';
+import { AssemblyItemsUpdateMonitor } from '../../services/assembly-items-update-monitor';
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -28,7 +27,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   private readonly unsubscribe$ = new Subject<void>();
   viewer: Web3DViewer;
   @ViewChild('viewerParent') viewerParent: ElementRef;
-  @ViewChild('assemblyDetails') assemblyDetails: AssemblyDetailsComponent;
 
   isAssemblyValid = false;
   breadCrumbs: Breadcrumb[];
@@ -53,7 +51,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     private router: Router,
     private mepDialogService: MepDialogService,
     private translocoService: TranslocoService,
-    private assembliesService: AssembliesService
+    private assemblyItemsUpdateMonitor: AssemblyItemsUpdateMonitor
   ) {
     combineLatest([
       this.assembliesFacade.selectedRootFolderId$,
@@ -168,15 +166,17 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     this.assembliesFacade.splitterConfigurationForAssemblyBuilder$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
     });
-    
-    combineLatest([this.assembliesFacade.isEditingAssemblyItem$, this.assembliesService.isAssemblyItemsGridUpdated])
+
+    combineLatest([this.assembliesFacade.isEditingAssemblyItem$, this.assembliesFacade.isAssemblyItemsGridUpdated$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([editingAssemblyItem, isAssemblyItemsGridUpdated]) => {
         this.isEditingAssemblyItem = editingAssemblyItem;
 
+        //assembly can be saved only after updatedItems notification from creator (isEditingAssemblyItem is consequently set on false)
+        // and after the assembly items data grid has successfully saved the edited item (assemblyItemsUpdateMonitor makes the communication possible between
+        // AssemblyBuilderComponent and AssemblyDetailsGridComponent)
         if (!editingAssemblyItem && isAssemblyItemsGridUpdated) {
           this.assembliesFacade.saveAssembly(this.assemblyName);
-          this.assembliesService.isAssemblyItemsGridUpdated.next(false);
         }
       });
   }
@@ -223,12 +223,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
 
   onSaveAssembly() {
     if (this.isEditingAssemblyItem) {
-      const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid;
-      dataGrid.instance.saveEditData().then(async () => {
-        if (!dataGrid.instance.hasEditData()) {
-          this.assembliesService.isAssemblyItemsGridUpdated.next(true);
-        }
-      });
+      this.assemblyItemsUpdateMonitor.saveAssemblyItemsGridData.next(true);
     } else {
       this.assembliesFacade.saveAssembly(this.assemblyName);
     }

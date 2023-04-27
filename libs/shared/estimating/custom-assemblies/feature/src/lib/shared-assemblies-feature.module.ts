@@ -9,7 +9,7 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -28,8 +28,8 @@ import { AssembliesFeatureConfig } from './config/assemblies-feature.config';
 import { AssembliesComponent } from './containers/assemblies/assemblies.component';
 import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
 import { AssembliesGuard } from './services/assemblies.guard';
+import { AssemblyItemsUpdateMonitor } from './services/assembly-items-update-monitor';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { AssembliesService } from './services/assemblies.service';
 
 @NgModule({
   imports: [
@@ -75,7 +75,7 @@ import { AssembliesService } from './services/assemblies.service';
       multi: true,
     },
     AssembliesGuard,
-    AssembliesService
+    AssemblyItemsUpdateMonitor
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

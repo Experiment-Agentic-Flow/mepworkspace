@@ -2,6 +2,6 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
-export class AssembliesService {
-  public isAssemblyItemsGridUpdated = new BehaviorSubject<boolean>(false);
+export class AssemblyItemsUpdateMonitor {
+  public saveAssemblyItemsGridData = new BehaviorSubject<boolean>(false);
 }
