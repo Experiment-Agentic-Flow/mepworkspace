@@ -1,4 +1,4 @@
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { StateService } from '../../application-services/state.service';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { map, take, takeUntil } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -22,7 +22,8 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 export class CustomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
-  isAlive = true;
+  private unsubscribe$ = new Subject();
+
   @Input() dataSource: DataSource;
   @Input() deselectRow: Observable<boolean>;
   @Input() isGridEditingDisabled = false;
@@ -41,7 +42,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService
   ) {
-    this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
+    this.stateService.contentViewType$.pipe(takeUntil(this.unsubscribe$)).subscribe((viewType) => {
       this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
       this.setUpGridOptions();
     });
@@ -56,7 +57,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
     });
     this.gridOptions.dataSource = this.dataSource;
     this.gridOptions.toolbarOptions.visible = this.isToolbarVisible;
-    this.deselectRow?.pipe(takeWhile(() => this.isAlive)).subscribe((deselectRow) => {
+    this.deselectRow?.pipe(takeUntil(this.unsubscribe$)).subscribe((deselectRow) => {
       if (deselectRow) {
         this.mepGrid.dxGrid?.instance.deselectAll();
       }
@@ -129,7 +130,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.isAlive = false;
+    this.unsubscribe$.next();
   }
 
   replaceSelectedRow() {

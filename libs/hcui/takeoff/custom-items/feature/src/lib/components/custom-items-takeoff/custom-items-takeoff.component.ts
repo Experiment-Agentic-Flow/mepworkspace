@@ -6,10 +6,9 @@ import {
   RequestOptions,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-custom-items-takeoff',
@@ -18,7 +17,7 @@ import { StateService } from '../../application-services/state.service';
 })
 export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   itemsDataSource: DataSource;
-  isAlive = true;
+  private unsubscribe$ = new Subject();
   selectedEstimateId: string;
   shouldDeselectRow = new BehaviorSubject(false);
   @Input() gridStoreKey = 'custom-item-grid';
@@ -29,7 +28,7 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.isAlive)).subscribe((selectedEstimateId) => {
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       const filter: FilterOptions = {
         estimateId: selectedEstimateId,
         catalog: Catalog.Custom,
@@ -38,7 +37,7 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
       const requestOptions: RequestOptions = {
         filterOptions: filter,
       };
-      
+
       this.itemsDataSource = this.customItemDataSourceBuilderService.getDataSourceConfiguration(
         this.itemsDataSource,
         requestOptions
@@ -48,6 +47,6 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.isAlive = false;
+    this.unsubscribe$.next();
   }
 }

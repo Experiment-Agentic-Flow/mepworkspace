@@ -1,6 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
-import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
@@ -10,21 +8,47 @@ import { CustomItemDataSourceBuilderService } from '@hcworkspace/hcui/takeoff/cu
 
 describe('CustomItemGridNaMechanicalConfig', () => {
   beforeEach(() => {
-    const translocoServiceStub = {
-      translate() {},
-    };
-
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: EMPTY,
     });
 
     const customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
+    const customItemGridColumnDefinition = MockService(CustomItemGridColumnDefinition);
+    spyOnProperty(customItemGridColumnDefinition, 'catalogNumber', 'get').and.returnValue({
+      dataField: 'catalogNumber',
+    });
+    spyOnProperty(customItemGridColumnDefinition, 'itemDescription', 'get').and.returnValue({
+      dataField: 'itemDescription',
+    });
+    spyOnProperty(customItemGridColumnDefinition, 'size', 'get').and.returnValue({
+      dataField: 'sizes',
+    });
+    spyOnProperty(customItemGridColumnDefinition, 'itemType', 'get').and.returnValue({
+      dataField: 'itemType',
+    });
+    spyOnProperty(customItemGridColumnDefinition, 'manufacturer', 'get').and.returnValue({
+      dataField: 'manufacturer',
+    });
+    spyOnProperty(customItemGridColumnDefinition, 'price', 'get').and.returnValue({
+      dataField: 'unitPrice',
+    });
+    spyOnProperty(customItemGridColumnDefinition, 'labor', 'get').and.returnValue({
+      dataField: 'labor',
+    });
+    spyOnProperty(customItemGridColumnDefinition, 'priceUnit', 'get').and.returnValue({
+      dataField: 'priceQuantity',
+    });
+    spyOnProperty(customItemGridColumnDefinition, 'laborUnit', 'get').and.returnValue({
+      dataField: 'laborQuantity',
+    });
+    spyOnProperty(customItemGridColumnDefinition, 'material', 'get').and.returnValue({
+      dataField: 'material',
+    });
 
     TestBed.configureTestingModule({
       providers: [
         CustomItemGridNaMechanicalConfig,
-        CustomItemGridColumnDefinition,
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: CustomItemGridColumnDefinition, useValue: customItemGridColumnDefinition },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: CustomItemDataSourceBuilderService, useFactory: () => customItemDataSourceBuilderService },
       ],
