@@ -159,6 +159,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showRenameCurrentDrawingForm = false;
   filterAndViewsPanelTitleText: string;
   isReviewOnDrawing = false;
+  autoRenameDrawingEnabled: boolean;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -694,6 +695,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(([estimateId]) => {
         this.stylesFacade.loadJobStyles(estimateId);
       });
+
+    this.stateService.autoRenameDrawingEnabled$
+      .pipe(take(1))
+      .subscribe((autoRenameDrawingEnabled) => (this.autoRenameDrawingEnabled = autoRenameDrawingEnabled));
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -1141,7 +1146,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           const partialGroup = this.annotationSerializer.groupObjects(this.activeRun, this.selectedItemId);
           //Dispatch an action to update the current 'Annotation' object
           //Remove undefined properties
-          Object.keys(partialGroup).forEach(key => partialGroup[key] === undefined ? delete partialGroup[key] : {});
+          Object.keys(partialGroup).forEach((key) => (partialGroup[key] === undefined ? delete partialGroup[key] : {}));
           this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
         }
         break;
@@ -1395,7 +1400,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     const deleteTakeoff = <any>{
       itemId: this.takeoffIdToDelete,
       itemDescription: null,
-      annotationGroupIdToDelete: this.annotationGroupIdToDelete
+      annotationGroupIdToDelete: this.annotationGroupIdToDelete,
     };
 
     if (this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {

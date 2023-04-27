@@ -18,6 +18,7 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
   providedIn: 'root',
 })
 export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateService {
+  autoRenameDrawingEnabled$ = this.licenseFacade.featureAutoRenameDrawing$;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
   allDrawings$ = this.drawingsFacade.allDrawings$;
