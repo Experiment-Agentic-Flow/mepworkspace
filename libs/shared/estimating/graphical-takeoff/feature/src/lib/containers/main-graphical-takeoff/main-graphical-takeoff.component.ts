@@ -354,13 +354,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
               drawing.name.toLowerCase().includes(filterText.toLowerCase())
             );
           }
-          // Now manually reorder "No Drawing" to the head/top of the list
-          const ndIndex = sortedFiltered.findIndex((drawing) => drawing.order === 1000000);
-          if (ndIndex > -1) {
-            sortedFiltered.unshift(sortedFiltered[ndIndex]);
-            sortedFiltered.splice(ndIndex + 1, 1);
-          }
-
           this.allDrawingsIds = allDrawings.map((dr) => dr.id);
         }
         return sortedFiltered;

@@ -1104,24 +1104,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         done();
       });
     });
-
-    it('should place the "No drawing" drawing at the head of the list', () => {
-      stateService.allDrawings$ = of([
-        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-        { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-      ] as Drawing[]);
-
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      stateService.drawingsListFilterText$ = of('');
-      fixture.detectChanges();
-
-      component.drawings$.subscribe((drawings) => {
-        expect(drawings[0].name).toEqual('No drawing');
-        expect(drawings[0].id).toEqual('noDrawingId');
-      });
-    });
   });
 
   describe('setCanRotate', () => {

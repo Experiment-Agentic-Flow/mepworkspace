@@ -34,6 +34,12 @@ const getAllDrawings = createSelector(getDrawingsList, getActiveSort, (drawingsL
           sensitivity: 'base',
         });
   });
+  
+  const ndIndex = sortedList.findIndex((drawing) => drawing.order === 1000000);
+  if (ndIndex > -1) {
+    sortedList.unshift(sortedList[ndIndex]);
+    sortedList.splice(ndIndex + 1, 1);
+  }
 
   return sortedList;
 });
