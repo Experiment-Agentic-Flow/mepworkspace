@@ -71,19 +71,13 @@ namespace MEP.automation.drawingUpload.Pages
     public void MoveToFlyoutScaleByIndex(int index) => ActionsHelper.MoveToElement(ScalesFlyout.ElementAt(index), _byScalesFlyout);
     public void MoveToScaleDropdown() => ActionsHelper.MoveToElement(ScalesCombobox.Last(), _byScalesCombobox);
     public int ReturnCountOfAllDrawingsDisplayed() => ActionsHelper.ReturnCount(_byDrawingName);
-    public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(ScaleOptions, _byScaleOptions);
+    public int ReturnCountOfAllDrawingScaleOptions() => ActionsHelper.ReturnCount(_byScaleOptions);
     public string ReturnTextAllDrawingsScales(int index) => ActionsHelper.ReturnText(_byScaleOptions, index: index);
     public string ReturnTextAssignedDrawingScale(int index) => ActionsHelper.ReturnText(_byAssignedDrawingScale, index: index);
     public string ReturnTextDrawingName(int index) => ActionsHelper.ReturnText(_byDrawingName, index: index);
     public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(_byUploadedDate, index: index);
-    public void SendKeysDrawingRenameTextField(string updatedDrawingName)
-
-    {
-      //ActionsHelper.Clear(_byDrawingNameTextField);
-      ActionsHelper.SendKeys(_byDrawingNameTextField, updatedDrawingName);
-    }
-
-  public void UploadDrawing(string drawingFileName, FileExtension fileExtension)
+    public void SendKeysDrawingRenameTextField(string updatedDrawingName) => ActionsHelper.SendKeys(_byDrawingNameTextField, updatedDrawingName);
+    public void UploadDrawing(string drawingFileName, FileExtension fileExtension)
     {
       WaitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
 
