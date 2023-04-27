@@ -70,6 +70,9 @@
     <None Update="TestData\customAssembly\customAssembly.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\customAssembly\FavSearchItem.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\CustomItems\CustomItemsData.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
