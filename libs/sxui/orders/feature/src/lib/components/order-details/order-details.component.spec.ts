@@ -84,6 +84,22 @@ describe('OrderDetailsComponent', () => {
     lastModified: new Date()
   } as OrderResponse;
 
+  const mockCustomOrder = {
+    accountNumber: 'account-no-1',
+    billing: mockBillingAddress,
+    bomName: 'bom-name-1',
+    contactEmails: ['contact-email-1'],
+    erpSync: mockErp,
+    id: 'id-1',
+    internalNotes: 'internal-notes-1',
+    projectName: 'project-name-1',
+    projectId: 'project-id-1',
+    number: 'purchase-order-no-1',
+    requiredByDate: new Date(),
+    delivery: mockDeliveryAddress,
+    status: { value: OrderStatusEnum.Ordered },
+  } as OrderResponse;
+
   const mockSelectedProject = {
     id: "id",
     name: "name",
@@ -996,7 +1012,7 @@ describe('OrderDetailsComponent', () => {
     it('should populate the order form with the values from the order and project model', () => {
       component.orderForm.patchValue = jasmine.createSpy('patchValue');
 
-      const expected = mockOrder;
+      const expected = mockCustomOrder;
       const expectedProject = mockSelectedProject;
 
       // Act
@@ -1817,43 +1833,6 @@ describe('OrderDetailsComponent', () => {
     });
   });
 
-
-  describe('onOrderDeliveryDetailsChanged', () => {
-    it('should set the same delivery and billing address when sameAddress checkbox is check', () => {
-      const fixture = TestBed.createComponent(OrderDetailsComponent);
-      const orderSubject = new Subject<OrderResponse>();
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      const component = fixture.componentInstance;
-
-      ordersFacade.order$ = orderSubject.asObservable();
-
-      component.sameAddressIsCheck = true;
-      orderSubject.next(mockOrder);
-
-      fixture.detectChanges();
-      component.onOrderDeliveryDetailsChanged({ updatedOrder: mockOrder, areFormsValid: true });
-
-      expect(component.order.billing).toEqual(component.order.delivery);
-    });
-
-    it('should the delivery and billing address to be different when sameAddress checkbox is uncheck', () => {
-      const fixture = TestBed.createComponent(OrderDetailsComponent);
-      const orderSubject = new Subject<OrderResponse>();
-      const ordersFacade = TestBed.inject(OrdersFacade);
-      const component = fixture.componentInstance;
-
-      ordersFacade.order$ = orderSubject.asObservable();
-
-      component.sameAddressIsCheck = false;
-      orderSubject.next(mockOrder);
-
-      fixture.detectChanges();
-      component.onOrderDeliveryDetailsChanged({ updatedOrder: mockOrder, areFormsValid: true });
-
-      expect(component.order.billing).not.toEqual(component.order.delivery);
-    });
-  });
-
   describe('onSameAddressCheckChange', () => {
     it('should set the sameAddressIsCheck to true when the checkbox is check', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
@@ -1942,6 +1921,44 @@ describe('OrderDetailsComponent', () => {
       component.addressesAreNull();
 
       expect(component.isChecked).toEqual(false);
+    });
+  });
+
+  describe('onOrderDeliveryDetailsChanged', () => {
+    it('should set the same delivery and billing address when sameAddress checkbox is check', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const orderSubject = new Subject<OrderResponse>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const component = fixture.componentInstance;
+
+      ordersFacade.order$ = orderSubject.asObservable();
+
+      component.sameAddressIsCheck = true;
+      orderSubject.next(mockCustomOrder);
+      orderBehaviorSubject$.next(mockCustomOrder);
+
+      fixture.detectChanges();
+      component.onOrderDeliveryDetailsChanged({ updatedOrder: mockCustomOrder, areFormsValid: true });
+
+      expect(component.order.billing).toEqual(component.order.delivery);
+    });
+
+    it('should the delivery and billing address to be different when sameAddress checkbox is uncheck', () => {
+      const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const orderSubject = new Subject<OrderResponse>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const component = fixture.componentInstance;
+
+      ordersFacade.order$ = orderSubject.asObservable();
+
+      component.sameAddressIsCheck = false;
+      orderSubject.next(mockCustomOrder);
+      orderBehaviorSubject$.next(mockCustomOrder);
+
+      fixture.detectChanges();
+      component.onOrderDeliveryDetailsChanged({ updatedOrder: mockCustomOrder, areFormsValid: true });
+
+      expect(component.order.billing).not.toEqual(component.order.delivery);
     });
   });
 });
