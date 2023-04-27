@@ -138,8 +138,8 @@
   }
 }
 
-:host ::ng-deep #ordersDetailsListGrid {
-  .dx-datagrid-text-content {
+:host ::ng-deep #ordersAndQuoteDetailsListGrid {
+  .dx-datagrid-text-content, .custom-column-header {
     font-family: $sans-serif;
     font-style: normal !important;
     font-size: $font-size-14;
@@ -147,7 +147,7 @@
     line-height: 20px !important;
     color: $col_gray_14 !important;
   }
-
+  
   .header-row {
     padding: 24px 32px;
     background-color: #f1f1f6;
@@ -161,6 +161,10 @@
 
   .dx-header-row td {
     background-color: $col_gray_12;
+  }
+
+  .dx-datagrid-text-content.column-total-items {
+    background-color: $col-white;
   }
 
   .dx-datagrid-text-content {
@@ -199,6 +203,10 @@
     td {
       font-family: $sans-serif !important;
     }
+  }
+
+  .dx-datagrid-total-footer {
+    border-bottom: none;
   }
 
   .dx-datagrid-focus-overlay {
@@ -241,15 +249,25 @@
   .order-total-wrapper {
     display: flex;
     align-items: center;
-
+    margin: 30px;
     .footer-total-lable {
       font-size: $font-size-14;
       font-family: $sans-serif;
     }
 
     .footer-total-value {
-      margin: 30px;
+      margin-left: 30px;
       width: 100px !important;
+    }
+
+    .order-total {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 16px;
+      line-height: 24px;
+      letter-spacing: 0.15px;
+      color: #252a2e;
     }
   }
 }
@@ -270,4 +288,17 @@
     color: #252a2e;
     font-family: $sans-serif;
   }
+}
+
+.input-symbol-dollar {
+  position: relative;
+}
+.input-symbol-dollar input {
+  padding-left: 18px;
+}
+.input-symbol-dollar:before {
+  position: absolute;
+  top: 0;
+  content: '$';
+  left: 5px;
 }

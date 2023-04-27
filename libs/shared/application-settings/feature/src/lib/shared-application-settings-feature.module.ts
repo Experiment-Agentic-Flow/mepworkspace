@@ -1,18 +1,19 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { DxButtonModule, DxFormModule, DxValidationSummaryModule } from 'devextreme-angular';
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
 
-import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 
-import { RegionSelectionComponent } from './region-selection/region-selection.component';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { RouterModule, Routes } from '@angular/router';
+import { RegionSelectionComponent } from './region-selection/region-selection.component';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 const routes: Routes = [
   {
@@ -35,22 +36,19 @@ const routes: Routes = [
     SharedLegacyUiModule,
     SharedApplicationSettingsDataAccessModule,
     TranslocoModule,
+    TranslocoLocaleModule.forRoot(),
     RouterModule.forChild(routes),
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
-        scope: scopeName,
-        loader: scopeLoader,
+        scope: featureScopeName,
+        loader: featureScopeLoader,
       },
       multi: true,
     },
   ],
   declarations: [RegionSelectionComponent],
 })
-export class SharedApplicationSettingsFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class SharedApplicationSettingsFeatureModule {}
