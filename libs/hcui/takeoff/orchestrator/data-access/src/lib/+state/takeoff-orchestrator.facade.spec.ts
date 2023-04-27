@@ -78,7 +78,7 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(hub.off).toHaveBeenCalledTimes(4);
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationCompleted');
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationError');
-    expect(hub.off).toHaveBeenCalledWith('UnlinkAnnotationCompleted');
+    expect(hub.off).toHaveBeenCalledWith('UnlinkLineItemAnnotationCompleted');
     expect(hub.off).toHaveBeenCalledWith('DeleteTakeoffCompleted');
   });
 
