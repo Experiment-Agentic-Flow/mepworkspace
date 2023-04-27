@@ -230,5 +230,214 @@
         </div>
       </div>
     </div>
+    <div id="ordersAndQuoteDetailsDrawerViewContent" class="drawer-view-content">
+      <div id="ordersAndQuoteDetailsListGrid">
+        <dx-data-grid
+          #ordersDetailsListGridRef
+          [dataSource]="ordersDetailsListDataSource"
+          [remoteOperations]="false"
+          [allowColumnReordering]="false"
+          [allowColumnResizing]="true"
+          [rowAlternationEnabled]="false"
+          [showBorders]="true"
+          [columnAutoWidth]="true"
+          [showColumnLines]="true"
+          [enabled]="false"
+          (onCellPrepared)="onCellPrepared($event)"
+        >
+          <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true" [allowAdding]="true"> </dxo-editing>
+          <dxo-toolbar>
+            <dxi-item id="quotesAndOrdersDetailsListCount" location="before" cssClass="list-count" name="listCount">
+              {{ ordersDetailsListDataSource.totalCount() }} {{ t('lines') }}
+            </dxi-item>
+          </dxo-toolbar>
+          <dxi-column
+            name="groupHeaderBomRequest"
+            caption="{{ t('bomRequest') }}"
+            headerCellTemplate="customGroupHeaderCellTemplate"
+          >
+            <dxi-column
+              dataField="manufacturer"
+              data-test-field="manufacturer"
+              caption="{{ t('manufacturer') }}"
+              [minWidth]="150"
+              [allowSorting]="false"
+              [allowEditing]="false"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            ></dxi-column>
+            <dxi-column
+              dataField="catalogNumber"
+              data-test-field="catalogNumber"
+              caption="{{ t('catalogNumber') }}"
+              [minWidth]="150"
+              [allowSorting]="false"
+              [allowEditing]="false"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            ></dxi-column>
+            <dxi-column
+              dataField="upc"
+              data-test-field="upc"
+              caption="{{ t('upc') }}"
+              [minWidth]="170"
+              [allowSorting]="false"
+              [allowEditing]="false"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            ></dxi-column>
+            <dxi-column
+              dataField="description"
+              data-test-field="description"
+              caption="{{ t('description') }}"
+              [minWidth]="150"
+              [allowSorting]="false"
+              [allowEditing]="false"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            >
+            </dxi-column>
+            <dxi-column
+              dataField="requestQty"
+              data-test-field="requestQty"
+              caption="{{ t('qty') }}"
+              [minWidth]="80"
+              [allowSorting]="false"
+              [allowEditing]="false"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            ></dxi-column>
+            <dxi-column
+              dataField="requestUom"
+              data-test-field="requestUom"
+              caption="{{ t('uom') }}"
+              [minWidth]="80"
+              [allowSorting]="false"
+              [allowEditing]="false"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            ></dxi-column>
+            <dxi-column
+              dataField="requestPrice"
+              data-test-field="requestPrice"
+              caption="{{ t('price') }}"
+              [minWidth]="80"
+              [allowSorting]="false"
+              [allowEditing]="false"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            ></dxi-column>
+          </dxi-column>
+          <dxi-column
+            name="groupHeaderResponse"
+            caption="{{ t('response') }}"
+            headerCellTemplate="customGroupHeaderCellTemplate"
+          >
+            <dxi-column
+              dataField="responseQty"
+              data-test-field="responseQty"
+              alignment="left"
+              caption="{{ t('qty') }}"
+              [minWidth]="80"
+              [allowSorting]="false"
+              [allowEditing]="true"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            ></dxi-column>
+            <dxi-column
+              dataField="responseUom"
+              data-test-field="responseUom"
+              caption="{{ t('uom') }}"
+              [minWidth]="80"
+              [allowSorting]="false"
+              [allowEditing]="true"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            ></dxi-column>
+            <dxi-column
+              dataField="responsePrice"
+              data-test-field="responsePrice"
+              caption="{{ t('price') }}"
+              [minWidth]="80"
+              [allowSorting]="false"
+              [allowEditing]="true"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            >
+            </dxi-column>
+            <dxi-column
+              dataField="availableDate"
+              data-test-field="availableDate"
+              caption="{{ t('availableDate') }}"
+              [minWidth]="80"
+              [allowSorting]="false"
+              [allowEditing]="true"
+              cellTemplate="dateTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            ></dxi-column>
+            <dxi-column
+              dataField="distributorUpc"
+              data-test-field="distributorUpc"
+              caption="{{ t('distributorUpc') }}"
+              [minWidth]="80"
+              [allowSorting]="false"
+              [allowEditing]="true"
+              cellTemplate="customCellTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            ></dxi-column>
+          </dxi-column>
+          <dxo-summary>
+            <dxi-total-item
+              id="totalResponsePrice"
+              name="totalResponsePrice"
+              column="responsePrice"
+              summaryType="sum"
+              valueFormat="currency"
+              displayFormat="SubTotal: {0}"
+              [alignByColumn]="true"
+              cssClass="column-total-items"
+            >
+            </dxi-total-item>
+          </dxo-summary>
+          <mep-quotes-and-orders-details-custom-cell-template></mep-quotes-and-orders-details-custom-cell-template>
+          <mep-quotes-and-orders-details-date-cell-template></mep-quotes-and-orders-details-date-cell-template>
+          <mep-quotes-and-orders-details-header-custom-cell-template></mep-quotes-and-orders-details-header-custom-cell-template>
+          <mep-quotes-and-orders-details-group-header-custom-cell-template></mep-quotes-and-orders-details-group-header-custom-cell-template>
+          <dxo-scrolling columnRenderingMode="standard"></dxo-scrolling>
+        </dx-data-grid>
+      </div>
+      <div id="ordersAndQuoteDetailsTotalFooter">
+        <div id="footerTotalWrapper" class="footer-total-wrapper">
+          <div class="total-wrapper fx-layout-row">
+            <div id="shippingLabel" class="footer-total-lable">{{ t('shipping') }}</div>
+            <div class="footer-total-value">
+              <span class="input-symbol-dollar">
+                <input id="shippingValue" type="number" [(ngModel)]="shipping" class="theme-input" />
+              </span>
+            </div>
+          </div>
+          <div class="total-wrapper fx-layout-row">
+            <div id="handlingLabel" class="footer-total-lable">{{ t('handling') }}</div>
+            <div class="footer-total-value">
+              <span class="input-symbol-dollar">
+                <input id="handlingValue" type="number" [(ngModel)]="handling" class="theme-input" />
+              </span>
+            </div>
+          </div>
+          <div class="total-wrapper fx-layout-row">
+            <div id="taxLabel" class="footer-total-lable">{{ t('tax') }}</div>
+            <div class="footer-total-value">
+              <span class="input-symbol-dollar">
+                <input id="taxValue" type="number" [(ngModel)]="tax" class="theme-input" />
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="order-total-wrapper">
+          <div id="orderTotalLabel" class="footer-total-lable">{{ t('orderTotal') }}</div>
+          <div id="orderTotalValue" class="footer-total-value order-total">${{ getOrderTotal() }}</div>
+        </div>
+      </div>
+    </div>
   </dx-drawer>
 </div>

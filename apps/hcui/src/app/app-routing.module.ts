@@ -568,7 +568,7 @@ const appRoutes: Routes = [
     data: {
       breadcrumb: { skip: true },
       menuType: menuType.projects,
-      menuItemIds: ['menuAttachments'],
+      menuItemIds: ['menuDocumentManager'],
     },
   },
   {

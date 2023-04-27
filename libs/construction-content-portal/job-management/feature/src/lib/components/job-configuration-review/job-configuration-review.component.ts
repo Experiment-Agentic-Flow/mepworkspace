@@ -20,7 +20,6 @@ export class JobConfigurationReviewComponent implements OnInit, CanComponentDeac
   public jobConfigReviewData: JobConfigurationReviewModel[];
   public importedHeadersCount: any;
   public primaryKey: string;
-  public priceEffectiveDate: Date;
   public tabDisabled: boolean = true;
   public approveButtonStatus: boolean = true;
   public breadcrumbList: Breadcrumb[] = [];
@@ -40,7 +39,6 @@ export class JobConfigurationReviewComponent implements OnInit, CanComponentDeac
   public assignDefaultData():void {
     // Using static values until API's are ready..
     this.primaryKey = "UPC";
-    this.priceEffectiveDate = new Date();
     this.importedFileHeaders = importedFileHeaders;
     this.breadcrumbList = this.router.getCurrentNavigation()?.extras?.state?.breadCrumbs;
     if(!this.breadcrumbList) {
@@ -97,18 +95,18 @@ export class JobConfigurationReviewComponent implements OnInit, CanComponentDeac
         messageHtml: this.translocoService.translate(`jobManagement.exitScreenConfirmMessage`),
         buttons: [
           {
-            text: this.translocoService.translate(`jobManagement.yes`),
-            elementAttr: { class: 'modal-blue-button' },
-            onClick: () => {
-              return true;
-            },
-          },
-          {
             text: this.translocoService.translate(`jobManagement.no`),
+            elementAttr: { class: 'modal-blue-button' },
             onClick: () => {
               return false;
             },
           },
+          {
+            text: this.translocoService.translate(`jobManagement.yes`),
+            onClick: () => {
+              return true;
+            },
+          }
         ],
         showTitle: true,
       })

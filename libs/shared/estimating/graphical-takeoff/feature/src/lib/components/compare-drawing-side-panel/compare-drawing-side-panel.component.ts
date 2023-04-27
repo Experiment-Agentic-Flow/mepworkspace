@@ -5,6 +5,8 @@ import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
+import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.component';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-drawing-compare-side-panel',
@@ -13,6 +15,8 @@ import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.compone
 })
 export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   @ViewChild('savedOverlays') savedOverlaysComponent: SavedOverlaysComponent;
+  @ViewChild('overlaySettings') overlaySettingsComponent: OverlaySettingsComponent;
+  
   @Input() isOpen: boolean;
 
   @Output() drawingComparePanelCancelled = new EventEmitter();
@@ -28,13 +32,24 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   overlaysForDrawing: DrawingOverlay[];
   activeDrawing: Drawing;
   selectedItem: DrawingOverlay = null;
+  allDrawings: Drawing[];
+  activeDrawingName: string;
+  overlayDrawingName: string;
+
 
   isExportOverlayPopupOpen = false;
 
-  constructor(private stateService: StateService, private canvasManager: CanvasManager) {
+  constructor(
+    private stateService: StateService, 
+    private canvasManager: CanvasManager,
+    private translocoService: TranslocoService,
+  ) {
     stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.stateService.getDrawingOverlays(estimateId);
     });
+
+    stateService.allDrawings$.pipe(takeUntil(this.unsubscribe))
+      .subscribe(allDrawings => this.allDrawings = allDrawings);
 
     this.allOverlaysForEstimate$ = stateService.drawingOverlays$.pipe(takeUntil(this.unsubscribe));
 
@@ -85,6 +100,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       this.canvasManager.removeOverlayImage();
     } else {
       this.setOverlayImageOnCanvas(drawingOverlay);
+      this.overlaySettingsComponent?.resetSettings();
     }
     this.currentOverlay = drawingOverlay;
     this.currentOverlayChange.emit(drawingOverlay);
@@ -107,10 +123,12 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     let overlayDrawingPath: string;
     let overlayMatrix: TransformMatrix;
     let invertOverlayMatrix = false;
+    this.activeDrawingName = this.activeDrawing.name;
+
     if (drawingOverlay.revisedDrawingId === this.activeDrawing.id) {
       // revised is active => overlay is the initial
       overlayDrawingPath = drawingOverlay.initialDrawingPath;
-
+      this.overlayDrawingName = this.getDrawingName(drawingOverlay.initialDrawingId);
       if (this.activeDrawing.transformMatrix) {
         overlayMatrix = drawingOverlay.initialDrawingMatrix;
       } else {
@@ -123,6 +141,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       // original is active => overlay is the revised
       overlayDrawingPath = drawingOverlay.revisedDrawingPath;
       overlayMatrix = drawingOverlay.revisedDrawingMatrix;
+      this.overlayDrawingName = this.getDrawingName(drawingOverlay.revisedDrawingId);
     }
 
     this.canvasManager
@@ -136,5 +155,16 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       .catch(() => {
         console.error('Setting overlay image on canvas failed.');
       });
+  }
+
+  private getDrawingName(drawingId): string {
+    const drawing = this.allDrawings.find(drawing => drawing.id === drawingId);
+
+    if (drawing){
+      return drawing.name;
+    }
+    else{
+      return this.translocoService.translate('sharedAnnotations.drawingCompare.deletedDrawing');
+    }
   }
 }

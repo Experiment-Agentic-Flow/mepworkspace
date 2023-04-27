@@ -79,12 +79,6 @@ export class DrawingSelectionComponent implements OnInit {
         );
       }
       sortedFiltered = sortedFiltered.sort((a, b) => (a.order > b.order ? 1 : a.order < b.order ? -1 : 0));
-      // Now manually reorder "No Drawing" to the head/top of the list
-      const ndIndex = sortedFiltered.findIndex((drawing) => drawing.order === 1000000);
-      if (ndIndex > -1) {
-        sortedFiltered.unshift(sortedFiltered[ndIndex]);
-        sortedFiltered.splice(ndIndex + 1, 1);
-      }
     }
     this.drawings = sortedFiltered;
   }
