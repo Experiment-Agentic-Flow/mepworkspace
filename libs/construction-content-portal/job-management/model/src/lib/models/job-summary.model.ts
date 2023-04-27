@@ -1,6 +1,5 @@
 export interface JobsModel {
   id: number;
-  Head_ID: number;
   name: string;
   parentName: string;
   mfrName: string;
@@ -9,4 +8,5 @@ export interface JobsModel {
   assignee: string;
   lastUpdated: string;
   priceEffectiveDate?: string;
+  propertyGroups?: JobsModel[]
 }

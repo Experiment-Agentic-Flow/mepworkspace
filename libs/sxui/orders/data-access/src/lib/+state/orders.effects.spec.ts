@@ -15,13 +15,14 @@ import {
   OrderResponse,
   CivicAddress,
   OrderLineResponse,
+  BatchResponse,
 } from '@hcworkspace/sxui/orders/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { OrdersFacade } from './orders.facade';
 import { OrderService } from '../services/order.service';
 import { StateService } from '../application-services/state.service';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { HttpEventType } from '@angular/common/http';
+import { HttpEventType, HttpResponse } from '@angular/common/http';
 
 describe('OrdersEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -130,6 +131,13 @@ describe('OrdersEffects', () => {
     ]
   } as CreateOrderResponse
 
+  const batchResponseMock = {
+    requestCount: 1,
+    missingCount: 0,
+    itemCount: 1,
+    items: []
+  } as BatchResponse;
+
   beforeEach(() => {
     const orderServiceStub = MockService(OrderService, {
       createOrders: () => EMPTY,
@@ -138,7 +146,7 @@ describe('OrdersEffects', () => {
       getOrderLinesByOrderId: () => EMPTY,
       calculateOrderLineTotalPrice: () => EMPTY,
       deleteOrder: () => EMPTY,
-      saveOrder: () => EMPTY,
+      updateOrder: () => EMPTY,
       sendOrder: () => EMPTY
     });
 
@@ -191,8 +199,8 @@ describe('OrdersEffects', () => {
             catalogNumber: 'catlog-number-1',
             componentId: 'component-id-1',
             currency: 'USD',
-            description: 'description-1',
-            manufacturer: 'manufacturer-1',
+            componentName: 'component-name-1',
+            manufacturerName: 'manufacturer-name-1',
             quantity: 10,
             size: 'size-1',
             supplierId: 'supplier-id-1',
@@ -230,8 +238,8 @@ describe('OrdersEffects', () => {
             catalogNumber: 'catlog-number-1',
             componentId: 'component-id-1',
             currency: 'USD',
-            description: 'description-1',
-            manufacturer: 'manufacturer-1',
+            componentName: 'component-name-1',
+            manufacturerName: 'manufacturer-name-1',
             quantity: 10,
             size: 'size-1',
             supplierId: 'supplier-id-1',
@@ -459,7 +467,7 @@ describe('OrdersEffects', () => {
     });
   });
 
-  describe('saveOrder$', () => {
+  describe('updateOrder$', () => {
     it('should return an action when save order succeeds', () => {
       const order = {
         id: '1',
@@ -480,14 +488,25 @@ describe('OrdersEffects', () => {
         totalPages: 1,
         pageNumber: 1
       } as Paginated<OrderLineResponse>;
+
+      const response = {
+        status: 204,
+        statusText: 'No Content',
+        ok: true,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'saveOrder').withArgs(order, orderLines).and.returnValue(of(true));
+      spyOn(orderService, 'updateOrder').withArgs(order).and.returnValue(of(response));
+      spyOn(orderService, 'updateOrderLine').withArgs(order.id, orderLines).and.returnValue(of(batchResponseMock));
+
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
-      effects.saveOrder$.subscribe((result) => emits.push(result));
+      effects.updateOrder$.subscribe((result) => emits.push(result));
 
       actions$.next(OrdersActions.saveOrder());
 
@@ -510,14 +529,25 @@ describe('OrdersEffects', () => {
         totalPages: 1,
         pageNumber: 1
       } as Paginated<OrderLineResponse>;
+
+      const response = {
+        status: 400,
+        statusText: 'Bad Request',
+        ok: false,
+        type: HttpEventType.Response
+      } as HttpResponse<Object>;
+
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'saveOrder').withArgs(order, orderLines).and.returnValue(of(false));
+      spyOn(orderService, 'updateOrder').withArgs(order).and.returnValue(of(response));
+      spyOn(orderService, 'updateOrderLine').withArgs(order.id, orderLines).and.returnValue(of(batchResponseMock));
+
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
-      effects.saveOrder$.subscribe((result) => emits.push(result));
+      effects.updateOrder$.subscribe((result) => emits.push(result));
 
       actions$.next(OrdersActions.saveOrder());
 
@@ -542,13 +572,16 @@ describe('OrdersEffects', () => {
       } as Paginated<OrderLineResponse>;
 
       const orderService = TestBed.inject(OrderService);
-      spyOn(orderService, 'saveOrder').withArgs(order, orderLines).and.returnValue(throwError('error'));
+      spyOn(orderService, 'updateOrder').withArgs(order).and.returnValue(throwError('error'));
+      spyOn(orderService, 'updateOrderLine').withArgs(order.id, orderLines).and.returnValue(of(batchResponseMock));
+
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = new BehaviorSubject(order).asObservable();
       ordersFacade.orderLines$ = new BehaviorSubject(orderLines).asObservable();
+
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
-      effects.saveOrder$.subscribe((result) => emits.push(result));
+      effects.updateOrder$.subscribe((result) => emits.push(result));
 
       actions$.next(OrdersActions.saveOrder());
 
