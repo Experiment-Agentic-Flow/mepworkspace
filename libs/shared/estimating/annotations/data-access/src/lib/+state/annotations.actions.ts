@@ -323,7 +323,7 @@ export const updateAnnotationStyles = createAction(
 
 export const updateAnnotationStylesSuccess = createAction(
   '[Annotations] Update Annotation Styles Success',
-  props<{ updatedAnnotationIds: string[]; stylesMap: any }>()
+  props<{ updatedAnnotationGroupIds: string[]; stylesMap: any }>()
 );
 
 export const updateAnnotationStylesFailure = createAction('[Annotations] Update Annotation Styles Failure');

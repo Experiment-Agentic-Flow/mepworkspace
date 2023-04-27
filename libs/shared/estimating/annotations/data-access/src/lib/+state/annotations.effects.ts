@@ -881,7 +881,7 @@ export class AnnotationsEffects {
           retryRequestWithIncrementalDelay(3, 300),
           map((data: any) => {
             return AnnotationActions.updateAnnotationStylesSuccess({
-              updatedAnnotationIds: data.annotationIds,
+              updatedAnnotationGroupIds: data.annotationGroupIds,
               stylesMap: action.stylesMap,
             });
           }),

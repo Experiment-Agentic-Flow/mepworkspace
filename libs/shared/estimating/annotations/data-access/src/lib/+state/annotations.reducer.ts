@@ -573,14 +573,11 @@ export function annotationsReducer(
       break;
     }
     case updateAnnotationStylesSuccess.type: {
-      const { updatedAnnotationIds, stylesMap } = action;
+      const { updatedAnnotationGroupIds, stylesMap } = action;
       const annotationGroupsToUpdate = state.annotationGroups.map((group) => {
-        if (group.annotations.some((annotation) => updatedAnnotationIds.includes(annotation.id))) {
+        if (updatedAnnotationGroupIds.includes(group.id)) {
           const annotationsToUpdate = group.annotations.map((annotation) => {
-            if (stylesMap.hasOwnProperty(annotation.styleId)) {
-              return { ...annotation, styleId: stylesMap[annotation.styleId] };
-            }
-            return annotation;
+            return { ...annotation, styleId: stylesMap[annotation.styleId] };
           });
           return { ...group, annotations: annotationsToUpdate };
         }
