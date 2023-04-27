@@ -618,7 +618,6 @@ describe('CustomItemGridComponent', () => {
     stateService.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.isAlive = true;
     component.dataSource = new DataSource({
       store: {
         type: 'array',
@@ -635,7 +634,6 @@ describe('CustomItemGridComponent', () => {
     fixture.detectChanges();
     component.refreshGrid();
     expect(deselectSpy).toHaveBeenCalledTimes(1);
-
   });
 
   describe('refresh grid', () => {
@@ -644,7 +642,6 @@ describe('CustomItemGridComponent', () => {
       stateService.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.isAlive = true;
       component.dataSource = new DataSource({
         store: {
           type: 'array',
@@ -666,6 +663,4 @@ describe('CustomItemGridComponent', () => {
       expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
   });
-
-
 });
