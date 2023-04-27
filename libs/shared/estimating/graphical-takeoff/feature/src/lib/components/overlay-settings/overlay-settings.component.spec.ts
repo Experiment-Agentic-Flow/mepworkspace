@@ -1,24 +1,22 @@
-import { SimpleChange } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { By } from '@angular/platform-browser';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { MockComponent } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
-import { SavedOverlaysService } from '../../services/saved-overlays.service';
-import { ExportOverlayPopupComponent } from '../export-overlay-popup/export-overlay-popup.component';
 import { OverlaySettingsComponent } from './overlay-settings.component';
-
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 describe('OverlaySettingsComponent', () => {
   let component: OverlaySettingsComponent;
   let fixture: ComponentFixture<OverlaySettingsComponent>;
   let savedOverlaysService;
+  let canvasManager: CanvasManager;
 
   beforeEach(async () => {
+    canvasManager = MockService(CanvasManager);
     savedOverlaysService = {
       notifyOverlayClosed$: new Subject(),
     };
@@ -37,6 +35,7 @@ describe('OverlaySettingsComponent', () => {
       declarations: [OverlaySettingsComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: CanvasManager, useValue: canvasManager },
       ],
     }).compileComponents();
   });
@@ -49,5 +48,133 @@ describe('OverlaySettingsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('onToggleImage', () => {
+    describe('hide/show active image', () => {
+      it('should hide the active image and set the activeImageToggle if there is not a reset in progress and the toggle for the active image is switched on', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        spyOn(canvasManager, 'hideImage');
+        component.resetInProgress = false;
+        const isOverlayImage = false;
+        component.activeImageToggle = null;
+        component.overlayImageToggle = null;
+
+        component.onToggleImage({ value: true, component: 'active' }, isOverlayImage);
+
+        expect(component.activeImageToggle).toEqual('active');
+        expect(component.overlayImageToggle).toBeNull();
+        expect(canvasManager.hideImage).toHaveBeenCalledWith(false);
+      });
+
+      it('should show the active image and set the activeImageToggle if there is not a reset in progress and the toggle for the active image is switched off', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        spyOn(canvasManager, 'showImage');
+        component.resetInProgress = false;
+        const isOverlayImage = false;
+        component.activeImageToggle = null;
+        component.overlayImageToggle = null;
+
+        component.onToggleImage({ value: false, component: 'active' }, isOverlayImage);
+
+        expect(component.activeImageToggle).toEqual('active');
+        expect(component.overlayImageToggle).toBeNull();
+        expect(canvasManager.showImage).toHaveBeenCalledWith(false);
+      });
+
+      it('should not call show or hide or set the activeImageToggle if a reset in progress', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        spyOn(canvasManager, 'showImage');
+        component.resetInProgress = true;
+        const isOverlayImage = false;
+        component.activeImageToggle = null;
+        component.overlayImageToggle = null;
+
+        component.onToggleImage({ value: false, component: 'active' }, isOverlayImage);
+
+        expect(component.activeImageToggle).toBeNull();
+        expect(component.overlayImageToggle).toBeNull();
+        expect(canvasManager.showImage).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('hide/show overlay image', () => {
+      it('should hide the overlay image and set the overlayImageToggle if there is not a reset in progress and the toggle for the overlay image is switched on', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        spyOn(canvasManager, 'hideImage');
+        component.resetInProgress = false;
+        const isOverlayImage = true;
+        component.activeImageToggle = null;
+        component.overlayImageToggle = null;
+
+        component.onToggleImage({ value: true, component: 'overlay' }, isOverlayImage);
+
+        expect(component.overlayImageToggle).toEqual('overlay');
+        expect(component.activeImageToggle).toBeNull();
+        expect(canvasManager.hideImage).toHaveBeenCalledWith(true);
+      });
+
+      it('should show the overlay image and set the overlayImageToggle if there is not a reset in progress and the toggle for the overlay image is switched off', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        spyOn(canvasManager, 'showImage');
+        component.resetInProgress = false;
+        const isOverlayImage = true;
+        component.activeImageToggle = null;
+        component.overlayImageToggle = null;
+
+        component.onToggleImage({ value: false, component: 'overlay' }, isOverlayImage);
+
+        expect(component.overlayImageToggle).toEqual('overlay');
+        expect(component.activeImageToggle).toBeNull();
+        expect(canvasManager.showImage).toHaveBeenCalledWith(true);
+      });
+
+      it('should not call show or hide or set the overlayImageToggle if a reset in progress', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        spyOn(canvasManager, 'showImage');
+        component.resetInProgress = true;
+        const isOverlayImage = true;
+        component.activeImageToggle = null;
+        component.overlayImageToggle = null;
+
+        component.onToggleImage({ value: false, component: 'active' }, isOverlayImage);
+
+        expect(component.activeImageToggle).toBeNull();
+        expect(component.overlayImageToggle).toBeNull();
+        expect(canvasManager.showImage).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('reset in progress', () => {
+      it('should switch the toggles to off ', () => {
+        component.activeImageToggle = { option() {} };
+        component.overlayImageToggle = { option() {} };
+
+        spyOn(component.activeImageToggle, 'option');
+        spyOn(component.overlayImageToggle, 'option');
+
+        component.resetSettings();
+
+        expect(component.overlayImageToggle.option).toHaveBeenCalledWith('value', false);
+        expect(component.activeImageToggle.option).toHaveBeenCalledWith('value', false);
+      });
+    });
+  });
+
+  describe('resetSettings', () => {
+    it('should set', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      spyOn(canvasManager, 'hideImage');
+      component.resetInProgress = false;
+      const isOverlayImage = false;
+      component.activeImageToggle = null;
+      component.overlayImageToggle = null;
+
+      component.onToggleImage({ value: true, component: 'active' }, isOverlayImage);
+
+      expect(component.activeImageToggle).toEqual('active');
+      expect(component.overlayImageToggle).toBeNull();
+      expect(canvasManager.hideImage).toHaveBeenCalledWith(false);
+    });
   });
 });
