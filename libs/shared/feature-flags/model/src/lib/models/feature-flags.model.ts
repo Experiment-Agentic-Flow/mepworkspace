@@ -21,6 +21,7 @@ export interface IFeatureToggle {
   TruEst_LC_LengthAnnotation: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
+  TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_LC_AreaAnnotation: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
@@ -95,6 +96,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_LengthAnnotation: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
+  TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_LC_AreaAnnotation: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
@@ -173,6 +175,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_LengthAnnotation: false,
   CX_Distributor_Management: false,
   TruEst_LC_AutoCount: false,
+  TruEst_LC_2DCanvas_AutomateTakeoff: false,
   TruEst_LC_AreaAnnotation: false,
   TruEst_CX_Supplier_Pricing: false,
   TruEst_AutomaticFittings: false,
