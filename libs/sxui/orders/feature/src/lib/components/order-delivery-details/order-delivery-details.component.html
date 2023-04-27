@@ -64,10 +64,8 @@
           [attr.disabled]="isOrderReadonly ? true : undefined"
           [placeholder]="t('adr1Placeholder')"/>
 
-          <dx-tooltip *ngIf="syncOrderEnabled" [target]="addressLine1" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-            <p>
-              {{ t('orderItems.requiredWarning') }}
-            </p>
+          <dx-tooltip *ngIf="isSyncSubmitted" [target]="addressLine1" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            {{ t('orderItems.requiredWarning') }}
           </dx-tooltip>
 
           <label
@@ -138,10 +136,8 @@
                   [attr.disabled]="isOrderReadonly ? true : undefined"
                   [placeholder]="t('cityPlaceholder')"/>
 
-                <dx-tooltip *ngIf="syncOrderEnabled" [target]="city" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-                  <p>
-                    {{ t('orderItems.requiredWarning') }}
-                  </p>
+                <dx-tooltip *ngIf="isSyncSubmitted" [target]="city" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                  {{ t('orderItems.requiredWarning') }}
                 </dx-tooltip>
 
                 <label
@@ -230,10 +226,8 @@
                 [attr.disabled]="isOrderReadonly ? true : undefined"
                 [placeholder]="t('postalCodePlaceholder')"/>
 
-                <dx-tooltip *ngIf="syncOrderEnabled" [target]="postalCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-                  <p>
-                    {{ t('orderItems.requiredWarning') }}
-                  </p>
+                <dx-tooltip *ngIf="isSyncSubmitted" [target]="postalCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                  {{ t('orderItems.requiredWarning') }}
                 </dx-tooltip>
 
                 <label
