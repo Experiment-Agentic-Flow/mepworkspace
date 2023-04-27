@@ -588,7 +588,7 @@
       "cancelButton": "Abbrechen"
     },
     "styles": {
-      "companyStylesMigrationFailed": "Failed Company Styles Migration"
+      "companyStylesMigrationFailed": "Stile konnten nicht eingerichtet werden"
     }
   },
   "estimateTakeoff": {
