@@ -12,5 +12,6 @@ namespace sxui_e2e.TestData
     public string BillingAddress2 { get; set; }
     public string BillingCity { get; set; }
     public string BillingPostalCode { get; set; }
+    public string FileName { get; set; }
   }
 }
