@@ -49,6 +49,7 @@ export class SharedAnnotationStateService extends StateService {
   currentAdderOrElevationValue$: Observable<number>;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   isIndustrySelectionEnabled$: Observable<boolean>;
+  autoRenameDrawingEnabled$: Observable<boolean>;
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) =>
@@ -142,6 +143,7 @@ export class SharedAnnotationStateService extends StateService {
     );
 
     this.isIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
+    this.autoRenameDrawingEnabled$ = this.licenseFacade.featureAutoRenameDrawing$;
     //end of constructor
   }
 

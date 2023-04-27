@@ -345,6 +345,19 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
+  describe('autoRenameDrawingEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureAutoRenameDrawing$ = of(value);
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        let result: boolean;
+        subject.autoRenameDrawingEnabled$.subscribe((res) => (result = res));
+        expect(result).toEqual(value);
+      })
+    );
+  });
+
   it('should call the setActiveLayer on the layersFacade when setActiveStyle is called', () => {
     const layersFacadeStub = TestBed.inject(LayersFacade);
     const facadeSpy = spyOn(layersFacadeStub, 'setActiveLayer');
