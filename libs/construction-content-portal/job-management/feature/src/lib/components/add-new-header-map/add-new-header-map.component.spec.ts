@@ -6,6 +6,8 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AddNewHeaderMapComponent } from './add-new-header-map.component';
+import { TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 describe('AddNewPropertyMapComponent', () => {
   let component: AddNewHeaderMapComponent;
@@ -30,10 +32,34 @@ describe('AddNewPropertyMapComponent', () => {
       })
     });
 
+    const toastServiceStub = MockService(MepToastService, {
+      success: () => {},
+      error: () => {},
+    });
+
+    const translocoServiceStub: TranslocoService = <any>{
+      translate(value: any) {
+        return value;
+      },
+      getActiveLang() {
+        return '';
+      },
+      config: {
+        availableLangs: ['ro-ro'],
+        defaultLang: 'ro-ro',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
       declarations: [ AddNewHeaderMapComponent ],
-      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+      providers: [
+        { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: MepToastService, useFactory: () => toastServiceStub },
+      ],
     })
     .compileComponents();
 

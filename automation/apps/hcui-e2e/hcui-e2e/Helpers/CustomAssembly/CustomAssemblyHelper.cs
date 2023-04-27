@@ -48,5 +48,39 @@ namespace hcui_e2e.Helpers.CustomAssembly
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _addAssemblyPage.ClickClosePanel();
     }
+
+    public void AddTradeServiceItemToCustomAssembly(string contentSource, string catalogNumber)
+    {
+      _addAssemblyPage.ClickAddButton();
+      _addAssemblyPage.WaitforLibraryLinkToBeVisible();
+      _waitHelper.WaitUntilUrlContains("assemblies");
+      _addAssemblyPage.ClickLibraryLink();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assemblies");
+      _addAssemblyPage.ClickContentSourcesDropdownArrow();
+      _addAssemblyPage.SelectContentSource(contentSource);
+      _addAssemblyPage.EnterDataInContentSourceSearchTextbox(catalogNumber);
+      _addAssemblyPage.ClickSearchButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _addAssemblyPage.ClickFirstDataRow();
+      _addAssemblyPage.ClickAddItem();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _addAssemblyPage.ClickClosePanel();
+    }
+
+    public void AddFavoriteToCustomAssembly()
+    {
+      _addAssemblyPage.ClickAddButton();
+      _addAssemblyPage.WaitforLibraryLinkToBeVisible();
+      _waitHelper.WaitUntilUrlContains("assemblies");
+      _addAssemblyPage.ClickFavoritesLink();
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assemblies");
+      _addAssemblyPage.ClickFavoritesFirstItem();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _addAssemblyPage.ClickFirstDataRow();
+      _addAssemblyPage.ClickAddItem();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _addAssemblyPage.ClickClosePanel();
+
+    }
   }
 }
