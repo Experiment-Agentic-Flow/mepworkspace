@@ -1500,7 +1500,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onAnnotationLinkBtnClicked() {
-    //this.canvasManager.resumeActiveTool();
   }
 
   onAnnotationLinkActivated(): void {

@@ -551,7 +551,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
       takeoffAuditTrailComponent.annotationIconClicked.emit();
 
-      expect(component.annotationLinkChange.emit).toHaveBeenCalled();
+      expect(component.annotationLinkChange.emit).toHaveBeenCalledTimes(1);
     });
   });
 

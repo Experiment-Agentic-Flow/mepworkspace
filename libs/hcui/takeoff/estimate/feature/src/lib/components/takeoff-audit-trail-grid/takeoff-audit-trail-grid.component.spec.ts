@@ -1918,7 +1918,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       item.itemClicked(undefined);
       fixture.detectChanges();
 
-      expect(component.annotationLinkClicked.emit).toHaveBeenCalledWith(true);
+      expect(component.annotationLinkClicked.emit).toHaveBeenCalledOnceWith(true);
     });
   });
 

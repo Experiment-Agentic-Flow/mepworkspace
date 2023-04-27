@@ -454,7 +454,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
         fixture.detectChanges();
 
-        expect(annotationLinkIconClickedSpy).toHaveBeenCalledWith(isOpen);
+        expect(annotationLinkIconClickedSpy).toHaveBeenCalledOnceWith(isOpen);
       });
     });
   });
