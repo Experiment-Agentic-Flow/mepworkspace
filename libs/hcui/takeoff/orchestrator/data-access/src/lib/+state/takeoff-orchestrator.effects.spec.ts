@@ -70,7 +70,7 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'CreateLineItemsAnnotationError') {
               return EMPTY;
             }
-            if (eventName === 'UnlinkAnnotationCompleted') {
+            if (eventName === 'UnlinkLineItemAnnotationCompleted') {
               return EMPTY;
             }
             if (eventName === 'DeleteTakeoffCompleted') {
@@ -134,7 +134,7 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'CreateLineItemsAnnotationError') {
               return EMPTY;
             }
-            if (eventName === 'UnlinkAnnotationCompleted') {
+            if (eventName === 'UnlinkLineItemAnnotationCompleted') {
               return EMPTY;
             }
             if (eventName === 'DeleteTakeoffCompleted') {
@@ -194,7 +194,7 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'CreateLineItemsAnnotationError') {
             return of(takeoffErrorInformation);
           }
-          if (eventName === 'UnlinkAnnotationCompleted') {
+          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
             return EMPTY;
           }
           if (eventName === 'DeleteTakeoffCompleted') {
@@ -230,7 +230,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(toastService.error).toHaveBeenCalledTimes(1);
     });
 
-    it('should start hub, handle "UnlinkAnnotationCompleted" event and show a success toast message', () => {
+    it('should start hub, handle "UnlinkLineItemAnnotationCompleted" event and show a success toast message', () => {
       const message = 'Successfully unlinked item from annotation';
       const toastService: ToastService = TestBed.inject(ToastService);
       toastService.success = jasmine.createSpy('success');
@@ -248,7 +248,7 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'CreateLineItemsAnnotationError') {
             return EMPTY;
           }
-          if (eventName === 'UnlinkAnnotationCompleted') {
+          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
             return of(unlinkResultInformation);
           }
           if (eventName === 'DeleteTakeoffCompleted') {
@@ -303,7 +303,7 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'CreateLineItemsAnnotationError') {
             return EMPTY;
           }
-          if (eventName === 'UnlinkAnnotationCompleted') {
+          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
             return EMPTY;
           }
           if (eventName === 'DeleteTakeoffCompleted') {

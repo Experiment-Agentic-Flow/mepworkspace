@@ -14,6 +14,8 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
+import { Directive, Input } from '@angular/core';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -53,6 +55,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
       toolbarOptions: {},
     };
   };
+
+  @Directive({ selector: '[mepSpinner]' })
+  class MepSpinnerDirectiveStub {
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
+    @Input() mepSpinnerPosition;
+  }
 
   beforeEach(() => {
     const stateServiceStub = {
@@ -122,6 +131,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         TakeoffAuditTrailGridComponent,
         MockComponent(MEPGridComponent),
         MockDirective(MEPTemplateDirective),
+        MepSpinnerDirectiveStub,
+        MockDirective(SpinnerDirective),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -1728,62 +1739,59 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         expect(item.visible).toEqual(testcase.visible);
       });
+    });
 
-      it(`should have the link-off.svg image`, () => {
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        fixture.detectChanges();
+    it(`should have the link-off.svg image`, () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
 
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
-        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
 
-        expect(item.imageSrc).toEqual('assets/estimation/images/link-off.svg');
+      expect(item.imageSrc).toEqual('assets/estimation/images/link-off.svg');
+    });
+
+    it('should call unlinkLineItemsAnnotation when the icon is clicked', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+      const unlinkLineItemAnnotationSpy = spyOn(stateService, 'unlinkLineItemAnnotation');
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
+
+      const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+      mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [selectedRow],
       });
+      item.itemClicked(undefined);
+      fixture.detectChanges();
 
-      it('should call unlinkLineItemsAnnotation when the icon is clicked', () => {
-        const stateService = TestBed.inject(StateService);
-        spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
-        const unlinkLineItemAnnotationSpy = spyOn(stateService, 'unlinkLineItemAnnotation');
-
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const component = fixture.componentInstance;
-        const dataGridStub = { dxGrid: { instance: { beginCustomLoading: jasmine.createSpy('beginCustomLoading') } } };
-        Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
-        fixture.detectChanges();
-
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
-        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
-
-        const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
-        mepGrid.gridOptions.onSelectionChanged(<any>{
-          selectedRowsData: [selectedRow],
-        });
-        item.itemClicked(undefined);
-        fixture.detectChanges();
-
-        expect(unlinkLineItemAnnotationSpy).toHaveBeenCalledOnceWith({
-          estimateLineItemId: selectedRow.id,
-          estimateId: selectedRow.estimateId,
-        });
+      expect(unlinkLineItemAnnotationSpy).toHaveBeenCalledOnceWith({
+        estimateLineItemId: selectedRow.id,
+        estimateId: selectedRow.estimateId,
       });
+    });
 
-      it('should show the spinner while unlinking is done on the server', () => {
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const component = fixture.componentInstance;
+    it('should show the spinner while unlinking is done on the server', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+      component.isSpinnerVisible = false;
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {}  } } };
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRow] });
+      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
-        const dataGridStub = { dxGrid: { instance: { beginCustomLoading: jasmine.createSpy('beginCustomLoading') } } };
-        Object.defineProperty(component, 'mepGrid', { get: () => dataGridStub, set: () => {} });
+      component.unlinkLineItemAnnotation();
+      fixture.detectChanges();
 
-        fixture.detectChanges();
-
-        const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
-        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRow] });
-
-        component.unlinkLineItemAnnotation();
-
-        expect((component.mepGrid.dxGrid.instance.beginCustomLoading as jasmine.Spy).calls.argsFor(0)).toEqual(['']);
-      });
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(true);
+      expect(spinner.mepSpinnerSize).toEqual('large');
+      expect(spinner.mepSpinnerPosition).toEqual('centre');
+      expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(true);
     });
 
     it('should call refreshGrid when featureLinkUnlinkAnnotation$ and isUnlinkedSuccessfully$ are true', () => {
@@ -1802,17 +1810,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should stop the spinner when featureLinkUnlinkAnnotation$ and isUnlinkedSuccessfully$ are true', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
       spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(true));
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ endCustomLoading() {} } } };
-      const endCustomLoadingSpy = spyOn(component.mepGrid.dxGrid.instance, 'endCustomLoading');
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isSpinnerVisible = true;
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {}  } } };
+      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
       fixture.detectChanges();
 
-      expect(endCustomLoadingSpy).toHaveBeenCalledTimes(1);
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(false);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
     });
 
     [
@@ -1823,7 +1835,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       it('should not call refreshGrid when featureLinkUnlinkAnnotation$ or isUnlinkedSuccessfully$ is false', () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const stateService = TestBed.inject(StateService);
-        spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(item.featureLinkUnlinkAnnotation));
+        spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(
+          of(item.featureLinkUnlinkAnnotation)
+        );
         spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(item.isUnlinkedSuccessfully));
 
         const component = fixture.componentInstance;

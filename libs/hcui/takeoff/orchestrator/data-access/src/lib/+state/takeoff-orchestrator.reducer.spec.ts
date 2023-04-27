@@ -41,8 +41,8 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result.unlinkInformation).toBe(unlinkInformation);
   });
 
-  it('should set unlinkInformation with undefined when unlinkAnnotationCompleted()', () => {
-    const action = TakeoffOrchestratorActions.unlinkAnnotationCompleted();
+  it('should set unlinkInformation with undefined when unlinkLineItemAnnotationCompleted()', () => {
+    const action = TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted();
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 

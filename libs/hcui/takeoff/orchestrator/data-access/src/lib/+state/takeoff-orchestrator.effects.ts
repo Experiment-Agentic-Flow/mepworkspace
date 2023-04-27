@@ -84,7 +84,7 @@ export class TakeoffOrchestratorEffects {
           );
 
         const onUnlinkAnnotationSuccess$ = hub
-          .on<{ success: boolean; estimateLineItemId: string }>('UnlinkAnnotationCompleted')
+          .on<{ success: boolean; estimateLineItemId: string }>('UnlinkLineItemAnnotationCompleted')
           .pipe(
             map((unlinkResultInformation) => {
               this.toastService.success(

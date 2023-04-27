@@ -68,6 +68,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isLineItemAttachmentsEnabled: boolean;
   isLinkUnlinkAnnotationEnabled: boolean;
   isDeleteTakeoffSagaEnabled: boolean;
+  isSpinnerVisible: boolean;
   unsubscribe$ = new Subject();
 
   @Input() dataSource: DataSource;
@@ -338,8 +339,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         )
       )
       .subscribe(() => {
-        // stop the spinner because the unlink was done on the server
-        this.mepGrid.dxGrid.instance.endCustomLoading();
+        this.onToggleSpinner(false);
         this.refreshGrid();
         const unlinkedLineItem: EstimateLineItem = {
           ...this.selectedRows.value[0],
@@ -447,8 +447,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   unlinkLineItemAnnotation() {
-    // show spinner while unlinking is done on the server
-    this.mepGrid.dxGrid.instance.beginCustomLoading('');
+    this.onToggleSpinner(true);
     this.stateService.unlinkLineItemAnnotation({
       estimateLineItemId: this.selectedRows.value[0].id,
       estimateId: this.selectedRows.value[0].estimateId,
@@ -477,11 +476,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (e.dataField === 'quantity' && (isLengthColumn || isCountColumn)) {
       e.component.cancelEditData();
     }
-  }
-
-  ngOnDestroy() {
-    this.isAlive = false;
-    this.unsubscribe$.next();
   }
 
   loadWbsLookUpData = (cell) => {
@@ -596,5 +590,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           'success'
         );
       });
+  }
+
+  onToggleSpinner(value: boolean) {
+    this.isSpinnerVisible = value;
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
+    this.unsubscribe$.next();
   }
 }

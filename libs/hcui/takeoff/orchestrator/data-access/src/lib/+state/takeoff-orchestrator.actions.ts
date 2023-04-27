@@ -46,7 +46,7 @@ export const unlinkLineItemAnnotationSuccess = createAction(
 );
 
 export const unlinkAnnotationFailed = createAction('[TakeoffOrchestrator] Unlink Annotation Failed');
-export const unlinkAnnotationCompleted = createAction('[TakeoffOrchestrator] Unlink Annotation Completed');
+export const unlinkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Unlink Line Item Annotation Completed');
 
 export const startDeleteTakeoff = createAction(
   '[TakeoffOrchestrator] Start Delete Takeoff',
@@ -75,7 +75,7 @@ const takeoffOrchestratorActions = union({
   unlinkLineItemAnnotation,
   unlinkLineItemAnnotationSuccess,
   unlinkAnnotationFailed,
-  unlinkAnnotationCompleted,
+  unlinkLineItemAnnotationCompleted,
   startDeleteTakeoff,
   deleteTakeoff,
   deleteTakeoffSuccess,

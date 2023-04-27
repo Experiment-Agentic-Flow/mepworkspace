@@ -1134,7 +1134,7 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should return unlinkTakeoffsSuccess with empty unlinkTakeoffIds list on unlinkLineItemAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+  it('should return unlinkAnnotationSuccess with the unlinkTakeoffIds list on unlinkLineItemAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
 
@@ -1149,7 +1149,7 @@ describe('Orchestration effects', () => {
 
     expect(effect.unlinkAnnotation$).toBeObservable(
       hot('a', {
-        a: AnnotationsActions.unlinkTakeoffsSuccess({
+        a: AnnotationsActions.unlinkAnnotationSuccess({
           unlinkTakeoffIds: [
             {
               takeoffId: estimateLineItemId,
@@ -1160,19 +1160,19 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should return unlinkAnnotationCompleted on unlinkTakeoffsSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+  it('should return unlinkLineItemAnnotationCompleted on unlinkAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
 
     actions$ = hot('a', {
-      a: AnnotationsActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds: [] }),
+      a: AnnotationsActions.unlinkAnnotationSuccess({ unlinkTakeoffIds: [] }),
     });
 
     const effect = TestBed.inject(OrchestrationEffects);
 
-    expect(effect.unlinkAnnotationCompleted$).toBeObservable(
+    expect(effect.unlinkLineItemAnnotationCompleted$).toBeObservable(
       hot('a', {
-        a: TakeoffOrchestratorActions.unlinkAnnotationCompleted(),
+        a: TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted(),
       })
     );
   });
