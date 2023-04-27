@@ -29,6 +29,7 @@ import { AssembliesComponent } from './containers/assemblies/assemblies.componen
 import { AssemblyBuilderComponent } from './containers/assembly-builder/assembly-builder.component';
 import { AssembliesGuard } from './services/assemblies.guard';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { AssembliesService } from './services/assemblies.service';
 
 @NgModule({
   imports: [
@@ -74,6 +75,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
       multi: true,
     },
     AssembliesGuard,
+    AssembliesService
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

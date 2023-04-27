@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { AssembliesState, ASSEMBLIES_FEATURE_KEY } from './assemblies.reducer';
+import { ASSEMBLIES_FEATURE_KEY, AssembliesState } from './assemblies.reducer';
 
 const getAssembliesState = createFeatureSelector<AssembliesState>(ASSEMBLIES_FEATURE_KEY);
 
@@ -21,6 +21,7 @@ const getError = createSelector(getAssembliesState, (state) => state.error);
 const getSaveFolderStatus = createSelector(getAssembliesState, (state) => state.saveFolderStatus);
 const getTopazItems = createSelector(getAssembliesState, (state) => state.topazItems);
 const getIsSpinnerVisible = createSelector(getAssembliesState, (state) => state.isSpinnerVisible);
+const getIsEditingAssemblyItem = createSelector(getAssembliesState, (state) => state.isEditingAssemblyItem);
 const getIsCreatorInitialized = createSelector(getAssembliesState, (state) => state.isCreatorInitialized);
 const getExpandedFoldersKeys = createSelector(getAssembliesState, (state) => state.expandedFoldersKeys);
 const getAllAssemblies = createSelector(getAssembliesState, (state) => state.assemblies);
@@ -53,4 +54,5 @@ export const assembliesQuery = {
   getSplitterConfigurations,
   getSplitterConfigurationForAssemblies,
   getSplitterConfigurationForAssemblyBuilder,
+  getIsEditingAssemblyItem
 };

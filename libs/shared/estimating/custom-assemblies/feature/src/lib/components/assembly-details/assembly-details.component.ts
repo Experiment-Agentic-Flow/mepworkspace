@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -10,6 +11,7 @@ export class AssemblyDetailsComponent implements OnInit {
   @Output() validateAssembly = new EventEmitter<boolean>();
   @Output() changeAssemblyName = new EventEmitter<string>();
   @Input() assemblyName: string;
+  @ViewChild('assemblyGrid') assemblyDetailsGrid: AssemblyDetailsGridComponent;
 
   assemblyNameForm: FormGroup;
 

@@ -7,15 +7,17 @@ import {
   ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyItem, BaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { TranslocoService } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { cloneDeep } from 'lodash';
+import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { cloneDeep } from 'lodash';
+import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
+import { AssembliesService } from '../../services/assemblies.service';
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -26,6 +28,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   private readonly unsubscribe$ = new Subject<void>();
   viewer: Web3DViewer;
   @ViewChild('viewerParent') viewerParent: ElementRef;
+  @ViewChild('assemblyDetails') assemblyDetails: AssemblyDetailsComponent;
 
   isAssemblyValid = false;
   breadCrumbs: Breadcrumb[];
@@ -41,6 +44,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   };
   config: SplitterConfig;
   assembliesHiddenIndustryFolder: string;
+  isEditingAssemblyItem = false;
 
   constructor(
     private assetManager: AssetManagerService,
@@ -48,7 +52,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     private stateService: StateService,
     private router: Router,
     private mepDialogService: MepDialogService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private assembliesService: AssembliesService
   ) {
     combineLatest([
       this.assembliesFacade.selectedRootFolderId$,
@@ -163,6 +168,17 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     this.assembliesFacade.splitterConfigurationForAssemblyBuilder$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
     });
+    
+    combineLatest([this.assembliesFacade.isEditingAssemblyItem$, this.assembliesService.isAssemblyItemsGridUpdated])
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([editingAssemblyItem, isAssemblyItemsGridUpdated]) => {
+        this.isEditingAssemblyItem = editingAssemblyItem;
+
+        if (!editingAssemblyItem && isAssemblyItemsGridUpdated) {
+          this.assembliesFacade.saveAssembly(this.assemblyName);
+          this.assembliesService.isAssemblyItemsGridUpdated.next(false);
+        }
+      });
   }
 
   onValidateAssembly(e) {
@@ -206,10 +222,22 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   onSaveAssembly() {
-    this.assembliesFacade.saveAssembly(this.assemblyName);
+    if (this.isEditingAssemblyItem) {
+      const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid;
+      dataGrid.instance.saveEditData().then(async () => {
+        if (!dataGrid.instance.hasEditData()) {
+          this.assembliesService.isAssemblyItemsGridUpdated.next(true);
+        }
+      });
+    } else {
+      this.assembliesFacade.saveAssembly(this.assemblyName);
+    }
   }
 
   onCloseAssembly() {
+    if (this.isEditingAssemblyItem) {
+      this.hasUnsavedChanges = true;
+    }
     this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
   }
 
