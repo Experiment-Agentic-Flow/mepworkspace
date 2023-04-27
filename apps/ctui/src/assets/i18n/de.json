@@ -21,10 +21,5 @@
     },
     "companySettings": "Unternehmenseinstellungen"
   },
-  "region": {
-    "mechanical": "Gebäudetechnik",
-    "electrical": "Elektro",
-    "hvac": "HLK"
-  },
   "permanentlyDeleteItem": " "
 }

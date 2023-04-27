@@ -32,6 +32,7 @@ import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphic
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { OverlaySettingsComponent } from './components/overlay-settings/overlay-settings.component';
+import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 
 @NgModule({
   imports: [
@@ -43,6 +44,7 @@ import { OverlaySettingsComponent } from './components/overlay-settings/overlay-
     DxListModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
+    SharedEstimatingAutomateTakeoffFeatureModule,
     SharedCanvasFrameworkFeatureModule,
     SharedDrawingsFeatureModule,
     SharedEstimatingGraphicalTakeoffDataAccessModule,
