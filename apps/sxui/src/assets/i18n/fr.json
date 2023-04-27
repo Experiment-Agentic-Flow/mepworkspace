@@ -28,7 +28,8 @@
     "mySuppliers": "Mes fournisseurs",
     "contractorManagement": "Manage Contractors",
     "jobAnalysis": "Job Analysis",
-    "quotesAndOrders":"Quotes & Orders"
+    "quotesAndOrders":"Quotes & Orders",
+    "priceFileProcessing":"Price File Processing"
   },
   "yesDelete": "Oui, supprimer",
   "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
@@ -42,11 +43,6 @@
   },
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "Erreur lors du recalcul des valeurs des articles modifiés"
-  },
-  "region": {
-    "mechanical": "CVS",
-    "electrical": "Électricité",
-    "hvac": "CVC"
   },
   "countries": {
     "AF": "Afghanistan",

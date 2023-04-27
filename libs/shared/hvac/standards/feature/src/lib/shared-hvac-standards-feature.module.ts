@@ -37,7 +37,7 @@ import { GaugeEditCellTemplateComponent } from './components/pressure-classes/te
   imports: [
     CommonModule,
     AngularSplitModule,
-    AngularSvgIconModule,
+    AngularSvgIconModule.forRoot(),
     SharedPlatformProjectsFeatureModule,
     DxPopupModule,
     DxTemplateModule,

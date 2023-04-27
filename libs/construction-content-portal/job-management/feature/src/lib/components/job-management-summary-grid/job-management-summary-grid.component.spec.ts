@@ -138,7 +138,30 @@ describe('JobManagementSummaryGridComponent', () => {
         priority: 'High',
         assignee: 'John Doe',
         lastUpdated: '01/01/2023',
+      }, 
+      {
+        id: 7,
+        Head_ID: 2,
+        name: 'Eaton',
+        parentName: 'Signify',
+        mfrName: 'Signify',
+        status: 'Price Value Mapping',
+        priority: 'High',
+        assignee: 'John Doe',
+        lastUpdated: '01/01/2023',
       },
+      {
+        id: 8,
+        Head_ID: -1,
+        name: "3M UK Plc _ Review",
+        parentName: "3M UK Plc",
+        mfrName: "3M UK Plc",
+        status: "Job Review Publish Pending",
+        priority: "High",
+        assignee: "John Duggan",
+        lastUpdated: "05/26/2010",
+        priceEffectiveDate: ""
+      }
     ];
     cases.forEach((data) => {
       it('should on Job Name Click', () => {
@@ -158,7 +181,9 @@ describe('JobManagementSummaryGridComponent', () => {
       'Job Configuration Re-Work Required',
       'Attribute Value Mapping',
       'Core Value Mapping',
-      'Specification Value Mapping'
+      'Specification Value Mapping',
+      'Price Value Mapping',
+      'Job Review Publish Pending'
     ];
     cases.forEach((data) => {
       it('should return true/false based on status', () => {
@@ -180,5 +205,41 @@ describe('JobManagementSummaryGridComponent', () => {
     component.onConfigExistsDialogClose();
     expect(component.isConfigExistsFlag).toBeFalsy();
   });
+
+  it('should expand/collapse the tree list', () => {
+    component.expanded = false;
+    spyOn(component, 'expandCollapse').and.callThrough();
+    component.expandCollapse();
+    expect(component.expanded).toBeTruthy();
+  });
+
+  it('should clear the filter for tree list', () => {
+    component.treeList = { instance: { clearFilter() { } } } as any;
+    const selectItemSpy = spyOn(component.treeList.instance, 'clearFilter');
+    spyOn(component, 'clearFilters').and.callThrough();
+    component.clearFilters();
+    expect(component.clearFilters).toHaveBeenCalled();
+    expect(selectItemSpy).toHaveBeenCalled();
+  });
+
+  describe('expand/collapse button behaviour', ()=> {
+   const cases = [
+      {
+        data: {component: { getCombinedFilter () {}}} as any,
+        expected: false
+      },
+      {
+        data: {component: { getCombinedFilter () { return 'abc'}}} as any,
+        expected: true
+      }
+    ]
+    cases.forEach(e=>{
+      it('should enable/disable expand button based on applied filter', () => {
+        spyOn(component, 'onContentReady').and.callThrough();
+        component.onContentReady(e.data);
+        expect(component.disableExpandBtn).toBe(e.expected);
+      });
+    })
+  })
   
 });

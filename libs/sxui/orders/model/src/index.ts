@@ -1,6 +1,6 @@
 export * from './lib/models/create-orders-request';
 export * from './lib/models/create-order-line-view.model';
-export * from './lib/models/save-order-request.model';
+export * from './lib/models/update-order-request.model';
 export * from './lib/models/order-email-request.model';
 export * from './lib/models/order-line-view.model';
 export * from './lib/models/enum/order-status-enum';
@@ -30,3 +30,6 @@ export * from './lib/models/enum/resolution-enum';
 export * from './lib/models/order-line-response.model';
 export * from './lib/models/order-response.model';
 export * from './lib/models/enum/progress-status-enum';
+export * from './lib/models/update-order-line-view.model';
+export * from './lib/models/update-order-lines-request.model';
+export * from './lib/models/common/batch-response.model';

@@ -1,11 +1,17 @@
 <div class="compare-drawings-toolbar" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
   <div id="leftDiv" class="left-division" [ngClass]="isInManualAlignMode ? 'man-align-mode' : 'normal-mode'">
-    <p id="saveOverlayDrawingNamesText" *ngIf="drawingNamesText && !isInManualAlignMode && saveOverlaysEnabled" class="drawing-name">{{ drawingNamesText }}</p>
-    <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep==='step1'">
+    <p
+      id="saveOverlayDrawingNamesText"
+      *ngIf="drawingNamesText && !isInManualAlignMode && saveOverlaysEnabled"
+      class="drawing-name"
+    >
+      {{ drawingNamesText }}
+    </p>
+    <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step1'">
       <div class="drawing-name-label">{{ t('drawing') }} 1:&nbsp;</div>
       <div class="drawing-name">{{ originalDrawingName }}</div>
     </div>
-    <div id="drawing2Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep==='step2'">
+    <div id="drawing2Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step2'">
       <div class="drawing-name-label">{{ t('drawing') }} 2:&nbsp;</div>
       <div class="drawing-name">{{ revisedDrawingName }}</div>
     </div>
@@ -20,7 +26,7 @@
       {{ t('exitButton') }}
     </button>
 
-    <button 
+    <button
       id="nextButton"
       *ngIf="isInManualAlignMode"
       [disabled]="isNextBtnDisabled"
@@ -50,17 +56,25 @@
       class="theme-button-secondary manual-align-button"
       (click)="onSaveOverlay()"
     >
-    {{ t('saveOverlay') }}
-  </button>
+      {{ t('saveOverlay') }}
+    </button>
     <button
       *ngIf="!isInManualAlignMode"
       id="copyAllAnnotationsButton"
       class="theme-button-primary"
       (click)="onCopyAllAnnotations()"
+      [title]="copyAllAnnotationsEnabled ? '' : t('copyAllAnnotationsButtonRestriction')"
+      [disabled]="!copyAllAnnotationsEnabled"
     >
       {{ t('copyAllAnnotationsButton') }}
     </button>
     <!-- To be removed when save overlays is complete -->
-    <p id="drawingNamesText"*ngIf="drawingNamesText && !isInManualAlignMode && !saveOverlaysEnabled" class="drawing-name">{{ drawingNamesText }}</p>
+    <p
+      id="drawingNamesText"
+      *ngIf="drawingNamesText && !isInManualAlignMode && !saveOverlaysEnabled"
+      class="drawing-name"
+    >
+      {{ drawingNamesText }}
+    </p>
   </div>
 </div>

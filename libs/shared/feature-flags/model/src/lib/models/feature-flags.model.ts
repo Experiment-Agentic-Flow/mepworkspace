@@ -21,14 +21,13 @@ export interface IFeatureToggle {
   TruEst_LC_LengthAnnotation: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
+  TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_LC_AreaAnnotation: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
-  TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_CX_Procurement: boolean;
-  TruEst_LC_FakeLinked: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
@@ -68,6 +67,7 @@ export interface IFeatureToggle {
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
   TruEst_DEV_RefactorCustomTakeoff: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
+  TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -96,16 +96,15 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_LengthAnnotation: boolean;
   CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
+  TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_LC_AreaAnnotation: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
   LC_CreateJobs: boolean;
-  TruEst_LC_DrawingCompare: boolean;
   TruEst_LC_MultiPageRuns: boolean;
   TruEst_CX_Procurement: boolean;
   LC_DebugTools: boolean;
-  TruEst_LC_FakeLinked: boolean;
   TruEst_CraftTableAssemblyTakeoff: boolean;
   TruEst_Dev_AddTakeoff_Saga: boolean;
   TruEst_ImproveFavorites: boolean;
@@ -147,6 +146,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
   TruEst_DEV_RefactorCustomTakeoff: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
+  TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -175,16 +175,15 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_LengthAnnotation: false,
   CX_Distributor_Management: false,
   TruEst_LC_AutoCount: false,
+  TruEst_LC_2DCanvas_AutomateTakeoff: false,
   TruEst_LC_AreaAnnotation: false,
   TruEst_CX_Supplier_Pricing: false,
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
   LC_CreateJobs: false,
-  TruEst_LC_DrawingCompare: false,
   TruEst_LC_MultiPageRuns: false,
   TruEst_CX_Procurement: false,
   LC_DebugTools: false,
-  TruEst_LC_FakeLinked: false,
   TruEst_CraftTableAssemblyTakeoff: false,
   TruEst_Dev_AddTakeoff_Saga: false,
   TruEst_ImproveFavorites: false,
@@ -226,4 +225,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Dev_DeleteTakeoff_Saga: false,
   TruEst_DEV_RefactorCustomTakeoff: false,
   TruEst_LC_OrganizeDrawings: false,
+  TruEst_LC_DEV_RecogniseDrawingNameOCR: false,
 };

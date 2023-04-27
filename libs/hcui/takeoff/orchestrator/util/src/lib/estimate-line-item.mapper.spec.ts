@@ -21,7 +21,7 @@ describe('Estimate Line Item Mapper', () => {
       },
       labor: <TakeoffLabor>{
         labor: 3,
-        laborUnit: 5.4,
+        laborQuantity: 5.4,
         laborTotal: 22.5,
       },
       measureType: 'count',
@@ -61,7 +61,7 @@ describe('Estimate Line Item Mapper', () => {
       },
       labor: <TakeoffLabor>{
         labor: 3,
-        laborUnit: 5.4,
+        laborQuantity: 5.4,
         laborTotal: 22.5,
       },
       measureType: 'length',

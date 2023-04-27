@@ -24,3 +24,5 @@ export * from './lib/models/map-status.model';
 export * from './lib/models/job-management-tabs.model';
 export * from './lib/models/specification-property-value-mapping-accordion.model';
 export * from './lib/models/specification-property-value-mapping-grid.model';
+export * from './lib/models/action-item.model';
+export * from './lib/models/job-review-publish-model';
