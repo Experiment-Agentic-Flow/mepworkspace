@@ -25,7 +25,16 @@
     "content": "Inhalt",
     "projects": "Projekte",
     "myOrders": "Meine Bestellungen",
-    "mySuppliers": "Meine Lieferanten"
+    "mySuppliers": "Meine Lieferanten",
+    "schemaManagement": "Schema Management",
+    "contentTools": "Content Tools",
+    "contentLifecycle": "Content Lifecycle",
+    "manufacturerEditing": "Manufacturer Editing",
+    "propertyValueEditing": "Property Value Editing",
+    "propertyHeader": "Property Header",
+    "searchEditComponent": "Search & Edit Component",
+    "searchEditClassificationComponent": "Search & Edit Classification of Component",
+    "contentEnhancementDashboard": "Content Enhancement Dashboard"
   },
   "yesDelete": "Ja, löschen",
   "permanentlyDeleteItem": "Artikel endgültig löschen?",
