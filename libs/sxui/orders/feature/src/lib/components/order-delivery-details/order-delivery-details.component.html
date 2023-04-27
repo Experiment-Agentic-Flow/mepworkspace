@@ -25,7 +25,7 @@
 
         <label
           *ngIf="orderDeliveryForm.get('country').errors?.required && isSyncSubmitted"
-          class="t-input-error-message"
+          class="theme-input-error-message"
           data-test-error="country"
           >
           {{ t('orderItems.requiredWarning') }}
@@ -33,7 +33,7 @@
 
         <label
           *ngIf="orderDeliveryForm.get('country').errors?.required && displayErrorMessage()"
-          class="t-input-error-message"
+          class="theme-input-error-message"
           data-test-error="country"
           >
           {{ t('countryWarning') }}
@@ -64,15 +64,13 @@
           [attr.disabled]="isOrderReadonly ? true : undefined"
           [placeholder]="t('adr1Placeholder')"/>
 
-          <dx-tooltip *ngIf="syncOrderEnabled" [target]="addressLine1" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-            <p>
-              {{ t('orderItems.requiredWarning') }}
-            </p>
+          <dx-tooltip *ngIf="isSyncSubmitted" [target]="addressLine1" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+            {{ t('orderItems.requiredWarning') }}
           </dx-tooltip>
 
           <label
             *ngIf="orderDeliveryForm.get('addressLine1').errors?.required && isSyncSubmitted"
-            class="t-input-error-message"
+            class="theme-input-error-message"
             data-test-error="addressLine1"
             >
               {{ t('orderItems.requiredWarning') }}
@@ -80,7 +78,7 @@
 
           <label
             *ngIf="orderDeliveryForm.get('addressLine1').errors?.required && displayErrorMessage()"
-            class="t-input-error-message"
+            class="theme-input-error-message"
             data-test-error="addressLine1"
             >
               {{ t('addressLine1Warning') }}
@@ -138,15 +136,13 @@
                   [attr.disabled]="isOrderReadonly ? true : undefined"
                   [placeholder]="t('cityPlaceholder')"/>
 
-                <dx-tooltip *ngIf="syncOrderEnabled" [target]="city" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-                  <p>
-                    {{ t('orderItems.requiredWarning') }}
-                  </p>
+                <dx-tooltip *ngIf="isSyncSubmitted" [target]="city" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                  {{ t('orderItems.requiredWarning') }}
                 </dx-tooltip>
 
                 <label
                   *ngIf="orderDeliveryForm.get('city').errors?.required && isSyncSubmitted"
-                  class="t-input-error-message"
+                  class="theme-input-error-message"
                   data-test-error="city"
                   >
                     {{ t('orderItems.requiredWarning') }}
@@ -154,7 +150,7 @@
 
                 <label
                   *ngIf="orderDeliveryForm.get('city').errors?.required && displayErrorMessage()"
-                  class="t-input-error-message"
+                  class="theme-input-error-message"
                   data-test-error="city"
                   >
                     {{ t('cityWarning') }}
@@ -197,7 +193,7 @@
 
                 <label
                   *ngIf="orderDeliveryForm.get('state').errors?.required && isSyncSubmitted"
-                  class="t-input-error-message"
+                  class="theme-input-error-message"
                   data-test-error="state"
                   >
                     {{ t('orderItems.requiredWarning') }}
@@ -205,7 +201,7 @@
 
                 <label
                   *ngIf="orderDeliveryForm.get('state').errors?.required && displayErrorMessage()"
-                  class="t-input-error-message"
+                  class="theme-input-error-message"
                   data-test-error="state"
                   >
                     {{ t('stateWarning') }}
@@ -230,15 +226,13 @@
                 [attr.disabled]="isOrderReadonly ? true : undefined"
                 [placeholder]="t('postalCodePlaceholder')"/>
 
-                <dx-tooltip *ngIf="syncOrderEnabled" [target]="postalCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-                  <p>
-                    {{ t('orderItems.requiredWarning') }}
-                  </p>
+                <dx-tooltip *ngIf="isSyncSubmitted" [target]="postalCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                  {{ t('orderItems.requiredWarning') }}
                 </dx-tooltip>
 
                 <label
                   *ngIf="orderDeliveryForm.get('postalCode').errors?.required && isSyncSubmitted"
-                  class="t-input-error-message"
+                  class="theme-input-error-message"
                   data-test-error="shipping-address"
                   >
                     {{ t('orderItems.requiredWarning') }}
@@ -246,7 +240,7 @@
 
                 <label
                   *ngIf="orderDeliveryForm.get('postalCode').errors?.required && displayErrorMessage()"
-                  class="t-input-error-message"
+                  class="theme-input-error-message"
                   data-test-error="shipping-address"
                   >
                     {{ t('postalCodeWarning') }}

@@ -22,7 +22,7 @@ namespace hcui_e2e.Pages.Takeoff
     private By _byContentSearchInput = By.Id("contentSearchInput");
     private By _byContentSources = By.Id("content-sources");
     private By _byFirstItemListFolder = By.ClassName("dx-treelist-text-content");
-    private By _byItemDescription = By.CssSelector("[data-test-field='name']");
+    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byNgOptionLabel = By.ClassName("ng-option-label");
     private By _byToastMessage = By.Id("toastSuccess");
     private By _byUSCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
@@ -62,7 +62,7 @@ namespace hcui_e2e.Pages.Takeoff
     public void WaitForCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogueNumber);
 
     public void WaitForItemDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
-
+    public void WaitForContentSearchInputToBeClickable() => WaitHelper.WaitUntilElementIsClickable(_byContentSearchInput);
     public void WaitForContentSourcesToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byContentSources);
 
     public void WaitForToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);

@@ -59,9 +59,9 @@ describe('AddNewManufacturerComponent', () => {
         component.onAddNewMfrDialogClose();
         const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
         expect(confirmSpy).toHaveBeenCalled();
-        expect(dialogButtons[0].onClick(null)).toBeTruthy();
+        expect(dialogButtons[0].onClick(null)).toBeFalsy();
         expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
-        expect(dialogButtons[1].onClick(null)).toBeFalsy();
+        expect(dialogButtons[1].onClick(null)).toBeTruthy();
 
         const showFunc = {
           show: (): Promise<boolean> => {
