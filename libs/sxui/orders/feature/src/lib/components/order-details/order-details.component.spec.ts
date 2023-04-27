@@ -1878,11 +1878,15 @@ describe('OrderDetailsComponent', () => {
   describe('Addresses Are Null', () => {
     it('should set isCheck to ture when addresses are equal', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const ordersFacade = TestBed.inject(OrdersFacade);
       const component = fixture.componentInstance;
 
-      component.order.billing = component.order.delivery = mockSameAddress;
+      ordersFacade.order$ = orderBehaviorSubject$.asObservable();
 
       fixture.detectChanges();
+
+      mockOrder.billing = mockOrder.delivery = mockSameAddress;
+      orderBehaviorSubject$.next(mockOrder);
 
       component.addressesAreNull();
 
@@ -1891,12 +1895,13 @@ describe('OrderDetailsComponent', () => {
 
     it('should set isCheck to false when addresses are not equal', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const ordersFacade = TestBed.inject(OrdersFacade);
       const component = fixture.componentInstance;
 
-      component.order.billing = mockBillingAddress;
-      component.order.delivery = mockDeliveryAddress;
+      ordersFacade.order$ = orderBehaviorSubject$.asObservable();
 
       fixture.detectChanges();
+      orderBehaviorSubject$.next(mockOrder);
 
       component.addressesAreNull();
 
@@ -1905,7 +1910,10 @@ describe('OrderDetailsComponent', () => {
 
     it('should set isCheck to false when addresses are null', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const ordersFacade = TestBed.inject(OrdersFacade);
       const component = fixture.componentInstance;
+
+      ordersFacade.order$ = orderBehaviorSubject$.asObservable();
 
       Object.keys(mockOrder.billing).forEach(key => {
         mockOrder.billing[key as keyof CivicAddress] = null;
@@ -1915,8 +1923,8 @@ describe('OrderDetailsComponent', () => {
         mockOrder.delivery[key as keyof CivicAddress] = null;
       });
 
-      component.order = mockOrder;
       fixture.detectChanges();
+      orderBehaviorSubject$.next(mockOrder);
 
       component.addressesAreNull();
 
@@ -1927,36 +1935,38 @@ describe('OrderDetailsComponent', () => {
   describe('onOrderDeliveryDetailsChanged', () => {
     it('should set the same delivery and billing address when sameAddress checkbox is check', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
-      const orderSubject = new Subject<OrderResponse>();
       const ordersFacade = TestBed.inject(OrdersFacade);
       const component = fixture.componentInstance;
 
-      ordersFacade.order$ = orderSubject.asObservable();
-
-      component.sameAddressIsCheck = true;
-      orderSubject.next(mockCustomOrder);
-      orderBehaviorSubject$.next(mockCustomOrder);
+      ordersFacade.order$ = orderBehaviorSubject$.asObservable();
 
       fixture.detectChanges();
+
+      component.sameAddressIsCheck = true;
+      orderBehaviorSubject$.next(mockCustomOrder);
+
       component.onOrderDeliveryDetailsChanged({ updatedOrder: mockCustomOrder, areFormsValid: true });
+      ordersFacade.orderDetailsChanged(mockCustomOrder);
 
       expect(component.order.billing).toEqual(component.order.delivery);
     });
 
     it('should the delivery and billing address to be different when sameAddress checkbox is uncheck', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
-      const orderSubject = new Subject<OrderResponse>();
       const ordersFacade = TestBed.inject(OrdersFacade);
       const component = fixture.componentInstance;
 
-      ordersFacade.order$ = orderSubject.asObservable();
-
-      component.sameAddressIsCheck = false;
-      orderSubject.next(mockCustomOrder);
-      orderBehaviorSubject$.next(mockCustomOrder);
+      ordersFacade.order$ = orderBehaviorSubject$.asObservable();
 
       fixture.detectChanges();
+
+      component.sameAddressIsCheck = false;
+      orderBehaviorSubject$.next(mockCustomOrder);
+
       component.onOrderDeliveryDetailsChanged({ updatedOrder: mockCustomOrder, areFormsValid: true });
+      ordersFacade.orderDetailsChanged(mockCustomOrder);
+
+      fixture.detectChanges();
 
       expect(component.order.billing).not.toEqual(component.order.delivery);
     });
