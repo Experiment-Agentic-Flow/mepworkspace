@@ -20,15 +20,16 @@
 
         <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
         <dxo-scrolling mode="infinite"></dxo-scrolling>
+        <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
 
-        <dxi-column [minWidth]="270" caption="{{ t('manufacturer') }}" dataField="manufacturer"></dxi-column>
-        <dxi-column caption="{{ t('product') }}" dataField="productName"></dxi-column>
-        <dxi-column [minWidth]="220" caption="{{ t('component') }}" dataField="componentName"></dxi-column>
-        <dxi-column caption="{{ t('header') }}" dataField="header" cellTemplate="headersCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
-        <dxi-column caption="{{ t('before') }}" dataField="before" cellTemplate="beforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
-        <dxi-column caption="{{ t('after') }}" dataField="after" cellTemplate="afterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
-        <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
-        <dxi-column caption="{{ t('authorisingAgent') }}" [minWidth]="220" dataField="authorisingAgent" cellTemplate="authorisingAgentCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
+        <dxi-column [minWidth]="270" caption="{{ t('manufacturer') }}" dataField="manufacturer" [allowEditing]="false"></dxi-column>
+        <dxi-column caption="{{ t('product') }}" dataField="productName" [allowEditing]="false"></dxi-column>
+        <dxi-column [minWidth]="220" caption="{{ t('component') }}" dataField="componentName" [allowEditing]="false"></dxi-column>
+        <dxi-column caption="{{ t('header') }}" dataField="header" cellTemplate="headersCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+        <dxi-column caption="{{ t('before') }}" dataField="before" cellTemplate="beforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+        <dxi-column caption="{{ t('after') }}" dataField="after" cellTemplate="afterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+        <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+        <dxi-column caption="{{ t('authorisingAgent') }}" [minWidth]="220" dataField="authorisingAgent" cellTemplate="authorisingAgentCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
         <dxi-column caption="{{ t('notes') }}" dataField="notes"></dxi-column>
 
         <div *dxTemplate="let cell of 'headersCellTemplate'">
