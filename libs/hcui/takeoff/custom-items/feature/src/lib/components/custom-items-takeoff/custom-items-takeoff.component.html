@@ -10,3 +10,8 @@
     (replaceSelectedRowClicked)="onCustomItemGridReplaceRowClicked($event)"
   ></mep-custom-item-grid>
 </div>
+
+<custom-items-takeoff-panel
+  *ngIf="isCustomItemsTakeoffPanelOpened"
+  id="customItemsTakeoffPanel"
+></custom-items-takeoff-panel>
