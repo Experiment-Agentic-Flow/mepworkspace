@@ -1,10 +1,11 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, PressureClass } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest, PressureClass, Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap } from 'rxjs/operators';
 import mockData from './mock-data.json';
+import { v4 as uuidv4 } from 'uuid';
 //import { LogsFacade } from '@hcworkspace/shared/legacy/logger'; // TODO - add later, see feature flags
 
 @Injectable({ providedIn: 'root' })
@@ -54,9 +55,24 @@ export class HvacShopDataService {
     return this.getMockStandards().find(s => s.standardId == standardId);
   }
 
-  getMockPressureClasses(standardId): PressureClass[] {
-    const pressureClasses: PressureClass[] = mockData.pressureClasses;
-    return pressureClasses.filter(pressureClass => pressureClass.standardId == standardId);
+  // getMockPressureClasses(standardId): PressureClass[] {
+  //   const pressureClasses: PressureClass[] = mockData.pressureClasses;
+  //   return pressureClasses.filter(pressureClass => pressureClass.standardId == standardId);
+  // }
+
+  getMockDimensions(pressureClassId): Dimension[] {
+    const dims = [8, 12, 14, 18, 20, 24, 28, 30, 35, 42, 48, 54, 60, 72, 84, 96, 108, 120];
+    const dimensions = [];
+    dims.forEach(d => {
+        dimensions.push({
+          dimensionId: uuidv4(),
+          pressureClassId: pressureClassId,
+          dimension: d,
+          gauge: 16,
+          shape: Shape.Rectangular
+        });
+    });
+    return dimensions;
   }
 
   getMockPressureClass(pressureClassId): PressureClass {
@@ -196,16 +212,31 @@ export class HvacShopDataService {
     );
   }
 
-  getPressureClasses(standardId: string): Observable<PressureClass[]> {
-    this.debugLogger('getPressureClasses start', arguments);
-    //return this.httpClient.get<PressureClass[]>(`${this.config.hvacShopDataURI}/pressureClasses/${standardId}`);
+  // getPressureClasses(standardId: string): Observable<PressureClass[]> {
+  //   this.debugLogger('getPressureClasses start', arguments);
+  //   //return this.httpClient.get<PressureClass[]>(`${this.config.hvacShopDataURI}/pressureClasses/${standardId}`);
 
-    const availablePressureClasses : PressureClass[] = this.getMockPressureClasses(standardId);
+  //   const availablePressureClasses : PressureClass[] = this.getMockPressureClasses(standardId);
 
-    return of(availablePressureClasses).pipe(
+  //   return of(availablePressureClasses).pipe(
+  //     delay(1500),
+  //     concatMap( item => {
+  //       this.debugLogger('Pressure Classes retrieved:', availablePressureClasses);
+  //       return of(item);
+  //     })
+  //   );
+  // }
+
+  getDimensionsByPressureClassId(pressureClassId: string): Observable<Dimension[]> {
+    this.debugLogger('getDimensions start', arguments);
+    //return this.httpClient.get<Dimension[]>(`${this.config.hvacShopDataURI}/dimensions/${pressureClassId}`);
+
+    const availableDimensions : Dimension[] = this.getMockDimensions(pressureClassId);
+
+    return of(availableDimensions).pipe(
       delay(1500),
       concatMap( item => {
-        this.debugLogger('Pressure Classes retrieved:', availablePressureClasses);
+        this.debugLogger('Dimensions retrieved:', availableDimensions);
         return of(item);
       })
     );
@@ -213,7 +244,7 @@ export class HvacShopDataService {
 
   getPressureClass(pressureClassId: string): Observable<PressureClass> {
     this.debugLogger('getPressureClass start', arguments);
-    //return this.httpClient.get<PressureClass>(`${this.config.hvacShopDataURI}/pressureClassed/${pressureClassId}`);
+    //return this.httpClient.get<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses/${pressureClassId}`);
 
     const availablePressureClass : PressureClass = this.getMockPressureClass(pressureClassId);
 

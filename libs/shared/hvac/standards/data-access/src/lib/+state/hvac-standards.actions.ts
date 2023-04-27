@@ -1,4 +1,4 @@
-import { Gauge, Metal, UpdateMetalRequest, Standard, UpdateStandardRequest, PressureClass } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Standard, UpdateStandardRequest, PressureClass, Dimension } from '@hcworkspace/shared/hvac/standards/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createShop = createAction(
@@ -104,15 +104,26 @@ export const deleteStandardSuccess = createAction(
 export const deleteStandardFailure = createAction(
   '[HvacStandards] Delete Standard Failure'
 );
-export const loadPressureClasses = createAction(
+// export const loadPressureClasses = createAction(
+//   '[HvacStandards] Load Pressure Classes',
+//   props<{ standardId: string }>()
+// );
+// export const loadPressureClassesSuccess = createAction(
+//   '[HvacStandards] Load Pressure Classes Success',
+//   props<{ pressureClasses: PressureClass[] }>()
+// );
+// export const loadPressureClassesFailure = createAction(
+//   '[HvacStandards] Load Pressure Classes Failure'
+// );
+export const loadDimensions = createAction(
   '[HvacStandards] Load Pressure Classes',
-  props<{ standardId: string }>()
+  props<{ pressureClassId: string }>()
 );
-export const loadPressureClassesSuccess = createAction(
+export const loadDimensionsSuccess = createAction(
   '[HvacStandards] Load Pressure Classes Success',
-  props<{ pressureClasses: PressureClass[] }>()
+  props<{ dimensions: Dimension[] }>()
 );
-export const loadPressureClassesFailure = createAction(
+export const loadDimensionsFailure = createAction(
   '[HvacStandards] Load Pressure Classes Failure'
 );
 export const loadPressureClass = createAction(

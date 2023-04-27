@@ -194,6 +194,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
       console.log('c', this.selectedStandardItem);
       if(this.selectedStandardItem.metalId) {
         console.log('d', this.selectedStandardItem.standardId);
+        this.hvacStandardsFacade.setSelectedMaterial(this.selectedStandardItem.metalId);
         this.hvacStandardsFacade.setSelectedStandard(this.selectedStandardItem.standardId);
         this.hvacStandardsFacade.setSelectedPressureClass(undefined);
         this.isPressureClassSelected$.next(false);
@@ -217,7 +218,18 @@ export class StandardsComponent implements OnInit, OnDestroy {
     }
   }
 
+  resetStandardState() {
+    // removes the expanded/selected state so it does not persist after navigation
+    this.standardsDataSource?.forEach((s: any) => {
+      delete s.expanded;
+      delete s.selected
+    });
+    this.expandedStandards = [];
+    this.hvacStandardsFacade.setSelectedStandard(undefined);
+  }
+
   ngOnDestroy(): void {
+    // this.resetStandardState();
     this.hvacStandardsFacade.setSelectedStandard(undefined);
     this.unsubscribe$.next();
   }

@@ -18,8 +18,7 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
   isSpinnerVisible = false;
-  pressureClass: PressureClass;
-    
+
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly stateService: StateService,
@@ -31,30 +30,45 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
     this.setupGridOptions();
 
     this.hvacStandardsFacade.selectedPressureClassId$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
-      .subscribe(([selectedPressureClassId, selectedStandardId]) => {
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(([selectedPressureClassId]) => {
         if (selectedPressureClassId) {
           // Show the spinner only if a pressureClass is selected
           this.isSpinnerVisible = true;
+          this.hvacStandardsFacade.loadDimensions(selectedPressureClassId);
         }
-        this.hvacStandardsFacade.loadPressureClasses(selectedStandardId);
     });
 
-    this.hvacStandardsFacade.pressureClasses$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedPressureClassId$))
-      .subscribe(([pressureClasses, selectedPressureClassId]) => {
-        if (selectedPressureClassId && pressureClasses) {
+    this.hvacStandardsFacade.dimensions$
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(
+        this.hvacStandardsFacade.selectedPressureClassId$,
+        this.hvacStandardsFacade.gauges$,
+        this.hvacStandardsFacade.standards$
+      ))
+      .subscribe(([dimensions, selectedPressureClassId, allGauges, standards]) => {
+        if (selectedPressureClassId && dimensions && allGauges && standards) {
           this.isSpinnerVisible = false;
-          this.pressureClass = pressureClasses.find(x => x.pressureClassId === selectedPressureClassId);
-          
-          this.gridOptions.dataSource = pressureClasses;//this.pressureClass;
-        }    
+          console.log('a', selectedPressureClassId, dimensions, allGauges, standards);
+          const metalId = standards.find(s => s.pressureClasses.find(p => p.pressureClassId == selectedPressureClassId)).metalId;
+          const gauges = allGauges.filter(g => g.metalId == metalId);//.map(g => g.gaugeNumber);
+
+          const dataSource = dimensions.map(x => {
+            x.gauge = gauges[0]?.gaugeNumber;
+            x['gauges'] = gauges;
+            return x;
+          });//{...pressureClasses, gauges};
+
+          console.log('dataSource', dataSource);
+
+          this.gridOptions.dataSource = dataSource;
+          // this.gridOptions.dataSource = gauges;
+        }
     });
   }
 
   private setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
-    
+
     this.gridOptions['editing'].mode = 'cell';
     this.gridOptions.wordWrapEnabled = true;
     this.gridOptions.height = '100%';
@@ -65,6 +79,7 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.showColumnLines = true;
     this.gridOptions.showRowLines = true;
+    this.gridOptions.selection.showRowSelector = true;
   }
 
   ngOnDestroy(): void {
