@@ -83,12 +83,14 @@ export class ImportPopupComponent implements OnInit, OnDestroy {
   }
 
   onOk() {
-    let hasCode = this.importOptions.mappedFieldNames?.find(field => field === "Code");
-    if(hasCode) {
-      this.showWarningMessage = false;
-      this.close.emit(this.importOptions);
-    } else {
-      this.showWarningMessage = true;
+    if(!this.okDisabled) {
+      let hasCode = this.importOptions.mappedFieldNames?.find(field => field === "Code");
+      if(hasCode) {
+        this.showWarningMessage = false;
+        this.close.emit(this.importOptions);
+      } else {
+        this.showWarningMessage = true;
+      }
     }
   }
 

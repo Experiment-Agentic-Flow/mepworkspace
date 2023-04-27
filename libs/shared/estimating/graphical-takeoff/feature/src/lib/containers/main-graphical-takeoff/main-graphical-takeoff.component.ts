@@ -135,6 +135,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showFiltersPanel = false;
   showDrawingsPanel = false;
   isAutoCountPanelOpen = false;
+  isAutomateTakeoffPanelOpen = false;
   isSaveOverlaysFeatureEnabled = false;
   isDrawingComparePanelOpen = false;
   currentDrawingOverlay: DrawingOverlay = null;
@@ -354,13 +355,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
               drawing.name.toLowerCase().includes(filterText.toLowerCase())
             );
           }
-          // Now manually reorder "No Drawing" to the head/top of the list
-          const ndIndex = sortedFiltered.findIndex((drawing) => drawing.order === 1000000);
-          if (ndIndex > -1) {
-            sortedFiltered.unshift(sortedFiltered[ndIndex]);
-            sortedFiltered.splice(ndIndex + 1, 1);
-          }
-
           this.allDrawingsIds = allDrawings.map((dr) => dr.id);
         }
         return sortedFiltered;
@@ -1148,7 +1142,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           const partialGroup = this.annotationSerializer.groupObjects(this.activeRun, this.selectedItemId);
           //Dispatch an action to update the current 'Annotation' object
           //Remove undefined properties
-          Object.keys(partialGroup).forEach(key => partialGroup[key] === undefined ? delete partialGroup[key] : {});
+          Object.keys(partialGroup).forEach((key) => (partialGroup[key] === undefined ? delete partialGroup[key] : {}));
           this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
         }
         break;
@@ -1168,6 +1162,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
+        break;
+      case CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback:
+        this.toggleAutomateTakeoffPanel();
         break;
       case CANVAS_CALLBACK_NAME.toggleDebugToolsCallback:
         this.toggleDebugToolsPanel();
@@ -1402,7 +1399,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     const deleteTakeoff = <any>{
       itemId: this.takeoffIdToDelete,
       itemDescription: null,
-      annotationGroupIdToDelete: this.annotationGroupIdToDelete
+      annotationGroupIdToDelete: this.annotationGroupIdToDelete,
     };
 
     if (this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {
@@ -1427,6 +1424,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = false;
   }
 
+  onAutomateTakeoffPanelCancelled(): void {
+    this.isAutomateTakeoffPanelOpen = false;
+  }
+
   onDrawingComparePanelCancelled(toolbarClicked: boolean = false): void {
     this.isDrawingComparePanelOpen = false;
     if (!toolbarClicked) {
@@ -1438,6 +1439,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
+  }
+
+  private toggleAutomateTakeoffPanel() {
+    this.isAutomateTakeoffPanelOpen = !this.isAutomateTakeoffPanelOpen;
   }
 
   private toggleDebugToolsPanel() {

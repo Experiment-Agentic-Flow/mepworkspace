@@ -4,7 +4,74 @@
   margin: 0 16px;
 }
 
-#overlaySettingsHeaderSubtitle {  
+#overlaySettingsHeaderSubtitle {
   padding-top: 20px;
   color: $col_gray_8;
+}
+
+.settings-container {
+  display: flex;
+}
+
+.hide-toggle-container {
+  float: right;
+  margin-right: 16px;
+}
+
+#hideHeader {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  padding-top: 4px;
+  margin-right: 8px;
+}
+
+.drawing-names {
+  font-family: 'Open Sans';
+  font-style: italic;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 18px;
+  width: 272px;
+  float: left;
+  padding-right: 10px;
+}
+
+::ng-deep .drawing-hide-toggle .toggle-label {
+  display: inline;
+}
+
+::ng-deep mep-toggle-button.drawing-hide-toggle > .toggle-container > div > dx-switch#toggle {
+  margin-bottom: 0;
+}
+
+::ng-deep .drawing-hide-toggle dx-switch > .dx-switch-wrapper > .dx-switch-container {
+  width: 26.67px;
+  height: 13.33px;
+  border-radius: 9px;
+  border: 0;
+}
+
+::ng-deep .drawing-hide-toggle .dx-switch-container > .dx-switch-inner > .dx-switch-handle:before {
+  background-color: $col_white;
+  width: 9px;
+  height: 9px;
+}
+
+::ng-deep .drawing-hide-toggle .dx-switch-container > .dx-switch-inner > .dx-switch-handle {
+  background-color: $col_white;
+  width: 9px;
+  height: 9px;
+  flex-basis: 9px;
+}
+
+::ng-deep .drawing-hide-toggle .dx-switch {
+  height: 100%;
+  width: 26px;
+}
+
+::ng-deep .drawing-hide-toggle .dx-switch .dx-switch-wrapper {
+  width: auto;
 }
