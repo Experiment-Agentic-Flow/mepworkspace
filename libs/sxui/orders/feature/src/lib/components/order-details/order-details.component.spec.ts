@@ -1817,14 +1817,19 @@ describe('OrderDetailsComponent', () => {
     });
   });
 
-  
+
   describe('onOrderDeliveryDetailsChanged', () => {
     it('should set the same delivery and billing address when sameAddress checkbox is check', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const orderSubject = new Subject<OrderResponse>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
       const component = fixture.componentInstance;
 
+      ordersFacade.order$ = orderSubject.asObservable();
+
       component.sameAddressIsCheck = true;
-      component.order = mockOrder;
+      orderSubject.next(mockOrder);
+
       fixture.detectChanges();
       component.onOrderDeliveryDetailsChanged({ updatedOrder: mockOrder, areFormsValid: true });
 
@@ -1833,11 +1838,15 @@ describe('OrderDetailsComponent', () => {
 
     it('should the delivery and billing address to be different when sameAddress checkbox is uncheck', () => {
       const fixture = TestBed.createComponent(OrderDetailsComponent);
+      const orderSubject = new Subject<OrderResponse>();
+      const ordersFacade = TestBed.inject(OrdersFacade);
       const component = fixture.componentInstance;
 
+      ordersFacade.order$ = orderSubject.asObservable();
+
       component.sameAddressIsCheck = false;
-      component.order.billing = mockBillingAddress;
-      component.order.delivery = mockDeliveryAddress;
+      orderSubject.next(mockOrder);
+
       fixture.detectChanges();
       component.onOrderDeliveryDetailsChanged({ updatedOrder: mockOrder, areFormsValid: true });
 
