@@ -1500,10 +1500,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onAnnotationLinkCancelled(): void {
-    this.cancelAnnotationLink();
-  }
-
-  cancelAnnotationLink() {
     this.snackbarService.toggleAnnotationLink(false);
   }
 
