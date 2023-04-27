@@ -1,5 +1,5 @@
 import { Action, on, createReducer } from '@ngrx/store';
-import { Gauge, Metal, PressureClass, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Dimension, Gauge, Metal, PressureClass, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import * as hvacStandardsActions from './hvac-standards.actions';
 
 export const HVAC_STANDARDS_FEATURE_KEY = 'hvac-standards';
@@ -13,6 +13,7 @@ export interface HvacStandardsState {
   metals: Metal[];
   standards: Standard[];
   pressureClasses: PressureClass[];
+  dimensions: Dimension[];
   selectedMaterialId: string;
   selectedShopId: string;
   selectedStandardId: string;
@@ -24,6 +25,7 @@ export const initialState: HvacStandardsState = {
   metals: null,
   standards: null,
   pressureClasses: null,
+  dimensions: null,
   selectedMaterialId: null,
   selectedShopId: null,
   selectedStandardId: null,
@@ -56,9 +58,13 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     standards: [...state.standards.filter((standard) => standard.standardId !== action.standard.standardId), action.standard],
   })),
-  on(hvacStandardsActions.loadPressureClassesSuccess, (state, action) => ({
+  // on(hvacStandardsActions.loadPressureClassesSuccess, (state, action) => ({
+  //   ...state,
+  //   pressureClasses: action.pressureClasses,
+  // })),
+  on(hvacStandardsActions.loadDimensionsSuccess, (state, action) => ({
     ...state,
-    pressureClasses: action.pressureClasses,
+    dimensions: action.dimensions,
   })),
   on(hvacStandardsActions.loadPressureClassSuccess, (state, action) => ({
     ...state,

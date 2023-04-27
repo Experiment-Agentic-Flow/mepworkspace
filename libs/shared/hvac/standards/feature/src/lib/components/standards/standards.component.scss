@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 
-.standards {
+.standards, .details-container {
   height: 100%;
   width: 100%;
   background-color: white;
@@ -105,11 +105,11 @@
   & .dx-treeview-node-container .dx-treeview-node .dx-treeview-item {
     padding-left: 28px;
   }
-  
+
   & .dx-treeview-node-container .dx-treeview-node-container-opened .dx-treeview-item .flat-template.dx-template-wrapper.dx-item-content.dx-treeview-item-content {
     padding-left: 12px;
   }
-  
+
   & .dx-state-selected > .dx-treeview-item span {
     color: $col_trimble_blue;
     font-weight: 600;

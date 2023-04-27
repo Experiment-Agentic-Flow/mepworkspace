@@ -1,2 +1,72 @@
 @import 'trimbleThemes/theme.scss';
 
+#pressureClassesGridContainer {
+  padding: 16px;
+  height: 100%;
+}
+
+:host ::ng-deep #pressureClassesGrid {
+  & .grid-column-header {
+    font-style: normal;
+    font-weight: 400;
+    color: $col_neutral_gray_10;
+  }
+
+  & .dx-header-row td {
+    & .dx-datagrid-text-content {
+      background-color: $col_neutral_gray_light; // Without this there is a white edge around the text in the table header
+    }
+  }
+
+  // .dx-datagrid .dx-datagrid-rowsview {
+  //   border: none;
+  // }
+
+  // .dx-datagrid .dx-datagrid-headers {
+  //   border: none;
+  // }
+
+  .dx-datagrid {
+    .dx-datagrid-rowsview, .dx-datagrid-headers {
+      border: none;
+    }
+  }
+
+  .read-only-cell:has(ng-select) {
+    padding: 0;
+  }
+
+  .ng-select-container {
+    border-width: 0;
+
+    .ng-arrow-wrapper {
+      margin-left: 2px;
+    }
+  }
+
+  .ng-select-opened.ng-select-container {
+    border-width: 0 0 2px 0;
+  }
+
+  .ng-value-container > .ng-value {
+    text-align: right;
+    width:100%;
+  }
+
+  .dx-selection .ng-select-container {
+    background-color: $col_blue_pale;
+  }
+
+  tr.dx-row:hover {
+    & > td:nth-child(2), div.dx-template-wrapper {
+      background-color: inherit;
+    }
+  }
+}
+
+// because it's attached to the body, we have to target it separately
+::ng-deep ng-dropdown-panel {
+  .ng-dropdown-panel-items.scroll-host {
+    text-align: right;
+  }
+}

@@ -2,6 +2,7 @@ import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { GaugeCellTemplateComponent } from '../templates/gauge-cell-template.component';
+import { GaugeEditCellTemplateComponent } from '../templates/gauge-edit-cell-template.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { DimensionCellTemplateComponent } from '../templates/dimension-cell-template.component';
 
@@ -17,15 +18,20 @@ export class PressureClassesGridColumnDefinition {
       alignment: 'right',
       allowResizing: true,
       allowReordering: false,
-      allowEditing: true,
+      allowEditing: false,
       caption: this.getGaugeCaption(),
-      dataField: 'gauge',
+      dataField: 'gauges',
       name: 'gauge',
-      editorOptions: this.getEditorOptions(),
+      // showEditorAlways: true,
+      //editorOptions: this.getEditorOptions(),
       customCellTemplate: {
         templateName: 'gaugeTemplate',
         component: GaugeCellTemplateComponent
       },
+      // customEditCellTemplate: {
+      //   templateName: 'gaugeTemplate',
+      //   component: GaugeCellTemplateComponent
+      // }
     })
   }
 
@@ -36,7 +42,7 @@ export class PressureClassesGridColumnDefinition {
       allowReordering: false,
       allowEditing: true,
       caption: this.getDimensionCaption(),
-      dataField: 'cost',
+      dataField: 'dimension',
       name: 'cost',
       editorOptions: this.getEditorOptions(),
       customCellTemplate: {

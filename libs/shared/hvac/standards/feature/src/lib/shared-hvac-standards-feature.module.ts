@@ -14,7 +14,7 @@ import { UnderConstructionComponent } from './components/under-construction/unde
 import { SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import { MaterialsComponent } from './components/materials/materials.component';
 import { AngularSplitModule } from 'angular-split';
-import { DxPopupModule, DxTemplateModule, DxToolbarModule } from 'devextreme-angular';
+import { DxDropDownBoxModule, DxLookupModule, DxPopupModule, DxTemplateModule, DxToolbarModule } from 'devextreme-angular';
 import { EditDialogComponent } from './components/edit-dialog/edit-dialog.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
@@ -31,6 +31,7 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
 import { PressureClassesComponent } from './components/pressure-classes/pressure-classes.component';
 import { DimensionCellTemplateComponent } from './components/pressure-classes/templates/dimension-cell-template.component';
 import { GaugeCellTemplateComponent } from './components/pressure-classes/templates/gauge-cell-template.component';
+import { GaugeEditCellTemplateComponent } from './components/pressure-classes/templates/gauge-edit-cell-template.component';
 
 @NgModule({
   imports: [
@@ -41,6 +42,8 @@ import { GaugeCellTemplateComponent } from './components/pressure-classes/templa
     DxPopupModule,
     DxTemplateModule,
     DxToolbarModule,
+    DxLookupModule,
+    DxDropDownBoxModule,
     NgSelectModule,
     FormsModule,
     ReactiveFormsModule,
@@ -64,6 +67,7 @@ import { GaugeCellTemplateComponent } from './components/pressure-classes/templa
     WeightCellTemplateComponent,
     FlatSheetPriceCellTemplateComponent,
     GaugeCellTemplateComponent,
+    GaugeEditCellTemplateComponent,
     DimensionCellTemplateComponent,
     UnderConstructionComponent,
     StandardsComponent,

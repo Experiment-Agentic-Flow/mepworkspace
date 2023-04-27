@@ -4,7 +4,7 @@ import { PressureClassesGridColumnDefinition } from "./pressure-classes-grid-col
 
 @Injectable()
 export class PressureClassesGridConfig {
-  constructor(private columnDefinitions: PressureClassesGridColumnDefinition) 
+  constructor(private columnDefinitions: PressureClassesGridColumnDefinition)
   {}
 
   getGridOptions = (): MEPGridOptions =>

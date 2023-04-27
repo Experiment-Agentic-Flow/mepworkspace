@@ -12,7 +12,9 @@ export class HvacStandardsFacade {
   metals$ = this.store.select(hvacStandardsQuery.getMetals);
   gauges$ = this.store.select(hvacStandardsQuery.getGauges);
   standards$ = this.store.select(hvacStandardsQuery.getStandards);
-  pressureClasses$ = this.store.select(hvacStandardsQuery.getPressureClasses);
+  // pressureClasses$ = this.store.select(hvacStandardsQuery.getPressureClasses);
+  pressureClass$ = this.store.select(hvacStandardsQuery.getDimensions);
+  dimensions$ = this.store.select(hvacStandardsQuery.getDimensions);
   selectedMaterialId$ = this.store.select(hvacStandardsQuery.getSelectedMaterialId);
   selectedShopId$ = this.store.select(hvacStandardsQuery.getSelectedShopId);
   selectedStandardId$ = this.store.select(hvacStandardsQuery.getSelectedStandardId);
@@ -54,8 +56,12 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.setSelectedStandard({ standardId }));
   }
 
-  loadPressureClasses(standardId: string) {
-    this.store.dispatch(hvacStandardsActions.loadPressureClasses({ standardId }));
+  // loadPressureClasses(standardId: string) {
+  //   this.store.dispatch(hvacStandardsActions.loadPressureClasses({ standardId }));
+  // }
+
+  loadDimensions(pressureClassId: string) {
+    this.store.dispatch(hvacStandardsActions.loadDimensions({ pressureClassId }));
   }
 
   loadPressureClass(pressureClassId: string) {
