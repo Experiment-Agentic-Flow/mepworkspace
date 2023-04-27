@@ -103,8 +103,8 @@ export class SupplyComponent implements OnInit {
     return isFormValid;
   }
 
-  static isThreePhase(phase: number): boolean {
-    // Phase correspondence: L1 -> 1, L2 -> 2, L3 -> 3, L123 -> 4. Thus, if phase is 4 then it is three phase.
-    return phase === 4;
+  static isThreePhase(phase: Phase): boolean {
+    // Phase correspondence: SingleA -> 1, SingleB -> 2, SingleC -> 3, Three -> 4. Thus, if phase is 4 then it is three phase.
+    return Phase[phase] === "Three";
   }
 }

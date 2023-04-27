@@ -42,19 +42,24 @@ export class SupplySystemComponent implements OnInit {
 
     // Update the System Earthing output
     this.changeSystemEarthing.emit(this.systemEarthing);
+
+    this.isValidSystemEarthing = this.isSystemEarthingPresentInSystemEarthingOptions();
+
+    // Update the isValid output
+    this.isValid.emit(this.isValidSystemEarthing);
   }
 
-  enableProtectiveEquipotentialBonding(systemEarthing: number){
+  enableProtectiveEquipotentialBonding(systemEarthing: SystemEarthing){
     // System Earthing correspondence: Unspecified -> 0, Tn -> 1, Tt -> 2
     // The Protective Equipotential Bonding is enabled only when using the TT system earthing
-    return systemEarthing === 2;
+    return SystemEarthing[systemEarthing] === "Tt";
   }
 
   systemEarthingValidationError(): string {
-    var systemEarthingValidationError = "The " + this.systemEarthing + " Aystem Earthing is not present in the list of available System Earthing  Options(";
+    var systemEarthingValidationError = "The " + SystemEarthing[this.systemEarthing!] + " System Earthing is not present in the list of available System Earthing  Options (";
 
     this.systemEarthingOptions?.availableOptions.forEach((systemEarthingOption) => {
-      systemEarthingValidationError += systemEarthingOption.value + " Hz, "
+      systemEarthingValidationError += SystemEarthing[systemEarthingOption.value!] + ", "
     });
 
     // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available frequency Option)
