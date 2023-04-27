@@ -448,8 +448,8 @@ describe('TakeoffAuditTrailComponent', () => {
 
   describe('onAnnotationLinkClicked', () => {
     [true, false].forEach((isOpen) => {
-      it('should emit annotationIconClicked event with the isOpen value', () => {
-        const annotationLinkIconClickedSpy = spyOn(component.annotationIconClicked, 'emit');
+      it('should emit linkAnnotationClicked event with the isOpen value', () => {
+        const annotationLinkIconClickedSpy = spyOn(component.linkAnnotationClicked, 'emit');
         component.onAnnotationLinkClicked(isOpen);
 
         fixture.detectChanges();

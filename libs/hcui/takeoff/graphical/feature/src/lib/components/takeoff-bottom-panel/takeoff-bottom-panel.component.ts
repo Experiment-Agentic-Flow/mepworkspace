@@ -70,7 +70,7 @@ export class TakeoffBottomPanelComponent {
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
   @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
-  @Output() annotationLinkChange = new EventEmitter<boolean>();
+  @Output() linkAnnotationChanged = new EventEmitter<boolean>();
 
   @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
@@ -130,7 +130,7 @@ export class TakeoffBottomPanelComponent {
   }
 
   onLinkChange(isOpen: boolean) {
-    this.annotationLinkChange.emit(isOpen);
+    this.linkAnnotationChanged .emit(isOpen);
   }
 
   get takeoffBottomPanelType() {

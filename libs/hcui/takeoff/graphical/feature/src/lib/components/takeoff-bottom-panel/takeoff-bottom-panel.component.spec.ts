@@ -547,11 +547,11 @@ describe('GraphicalPanelBottomComponent', () => {
     });
 
     it('should emit an event when annotation link snackbar open status is changed from audit trail', () => {
-      spyOn(component.annotationLinkChange, 'emit');
+      spyOn(component.linkAnnotationChanged , 'emit');
 
       takeoffAuditTrailComponent.annotationIconClicked.emit();
 
-      expect(component.annotationLinkChange.emit).toHaveBeenCalledTimes(1);
+      expect(component.linkAnnotationChanged .emit).toHaveBeenCalledTimes(1);
     });
   });
 

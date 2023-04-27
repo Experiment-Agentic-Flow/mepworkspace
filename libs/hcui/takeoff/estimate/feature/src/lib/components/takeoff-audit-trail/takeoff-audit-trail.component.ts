@@ -9,8 +9,8 @@ import {
   ViewChild,
 } from '@angular/core';
 import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/takeoff/estimate/data-access';
-import { combineLatest, Observable } from 'rxjs';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { filter, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
 import cloneDeep from 'lodash/cloneDeep';
@@ -42,7 +42,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
   @Output() removeRow = new EventEmitter<any>();
   @Output() selectedItemId = new EventEmitter<string>();
-  @Output() annotationIconClicked = new EventEmitter<boolean>();
+  @Output() linkAnnotationClicked = new EventEmitter<boolean>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
   constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
@@ -118,9 +118,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   onAnnotationLinkClicked(isOpen) {
-    this.annotationIconClicked.emit(isOpen);
+    this.linkAnnotationClicked.emit(isOpen);
   }
-  
+
   refreshAuditTrail() {
     this.auditTrailGrid.refreshGrid();
   }
@@ -131,6 +131,4 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     }
     return false;
   }
-
-  
 }
