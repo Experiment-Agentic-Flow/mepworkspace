@@ -17,5 +17,6 @@
   "cancel": "Cancel",
   "save": "Save",
   "industryResetSuccessfully": "Industry successfully reset",
+  "industriesResetSuccessfully": "Selected industries updated successfully",
   "industryResetError": "An error occurred, please try again."
 }

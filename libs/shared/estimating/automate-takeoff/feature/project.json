@@ -1,0 +1,32 @@
+{
+  "name": "shared-estimating-automate-takeoff-feature",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/automate-takeoff/feature/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/automate-takeoff/feature/**/*.ts",
+          "libs/shared/estimating/automate-takeoff/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/automate-takeoff/feature/src/test.ts",
+        "tsConfig": "libs/shared/estimating/automate-takeoff/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/automate-takeoff/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-automate-takeoff-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}
