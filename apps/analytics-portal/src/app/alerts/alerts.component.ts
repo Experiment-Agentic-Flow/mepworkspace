@@ -147,7 +147,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
             count: alert.count,
             monitor: AlertMonitor[alert.monitor],
             ads: alert.ads,
-            catalogCodes: alert.searchFilters.catalogCodes,
+            catalogKeys: alert.searchFilters.catalogKeys,
             regionalFilters: alert.searchFilters.regionalFilters,
             name: alert.name,
             dataStartDate: alert.dataStartDate,

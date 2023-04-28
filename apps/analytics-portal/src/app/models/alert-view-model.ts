@@ -27,7 +27,7 @@ export class AlertViewModel {
   public count: number;
   public monitor: AlertMonitor;
   public ads: string[];
-  public catalogCodes: string[];
+  public catalogKeys: string[];
   public regionalFilters: RegionalViewModel[];
   public name: string;
   public dataStartDate: string;

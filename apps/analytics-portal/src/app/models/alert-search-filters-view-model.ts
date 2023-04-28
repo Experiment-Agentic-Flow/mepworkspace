@@ -20,6 +20,6 @@ import { RegionalViewModel } from './regional-view-model';
 
 
 export class AlertSearchFiltersViewModel {
-  public catalogCodes: string[];
+  public catalogKeys: string[];
   public regionalFilters: RegionalViewModel[];
 }
