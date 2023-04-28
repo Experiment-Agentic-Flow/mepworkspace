@@ -15,6 +15,12 @@
     "baseUrl": "./",
     "module": "esnext",
     "paths": {
+      "@hcworkspace/construction-content-portal/content-tools/feature": [
+        "libs/construction-content-portal/content-tools/feature/src/index.ts"
+      ],
+      "@hcworkspace/construction-content-portal/content-tools/model": [
+        "libs/construction-content-portal/content-tools/model/src/index.ts"
+      ],
       "@hcworkspace/construction-content-portal/job-management/data-access": [
         "libs/construction-content-portal/job-management/data-access/src/index.ts"
       ],

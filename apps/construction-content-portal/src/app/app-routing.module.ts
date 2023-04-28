@@ -62,6 +62,15 @@ const routes: Routes = [
     },
   },
   {
+    path: 'contentTools',
+    canActivate: [MepAuthenticateGuard],
+    loadChildren: () => import('@hcworkspace/construction-content-portal/content-tools/feature').then((m) => m.ConstructionContentPortalContentToolsFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuContentTools'],
+    },
+  },
+  {
     path: 'companysettings',
     canActivate: [MepAuthenticateGuard],
     loadChildren: () =>
