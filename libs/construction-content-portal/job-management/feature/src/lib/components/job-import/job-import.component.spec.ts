@@ -49,7 +49,7 @@ describe('JobImportComponent', () => {
 
   it('Clear Event', () => {
     let event = { target: { value: '' } };
-    component.manufacturerForm.controls['selectMfr'].setValue('Signify');
+    component.manufacturerForm.controls['selectProvider'].setValue('Signify');
     spyOn(component, 'clearEvent').and.callThrough();
     component.clearEvent(event);
     expect(component.clearEvent).toHaveBeenCalled();
@@ -64,19 +64,19 @@ describe('JobImportComponent', () => {
   it('should display upload container when manufacturer is selected', () => {
     let event = '';
     let mfr = { name: 'Signify', type: 'Abc' };
-    spyOn(component, 'selectedMfr').and.callThrough();
-    component.selectedMfr(event);
-    component.manufacturerForm.patchValue({ selectMfr: mfr.name });
-    expect(component.selectedMfr).toHaveBeenCalled();
+    spyOn(component, 'selectedProvider').and.callThrough();
+    component.selectedProvider(event);
+    component.manufacturerForm.patchValue({ selectProvider: mfr.name });
+    expect(component.selectedProvider).toHaveBeenCalled();
   });
 
   it('should display upload container when manufacturer is selected', () => {
     let event = 'Signify';
     let mfr = { name: 'Signify', type: 'Abc' };
-    spyOn(component, 'selectedMfr').and.callThrough();
-    component.selectedMfr(event);
-    component.manufacturerForm.patchValue({ selectMfr: mfr.name });
-    expect(component.selectedMfr).toHaveBeenCalled();
+    spyOn(component, 'selectedProvider').and.callThrough();
+    component.selectedProvider(event);
+    component.manufacturerForm.patchValue({ selectProvider: mfr.name });
+    expect(component.selectedProvider).toHaveBeenCalled();
   });
 
   describe('Should check for acceptable file types', () => {
