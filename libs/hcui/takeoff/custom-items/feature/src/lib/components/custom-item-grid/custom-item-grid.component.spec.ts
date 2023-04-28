@@ -1,29 +1,29 @@
-import { TestBed } from '@angular/core/testing';
-import { CustomItemGridComponent } from './custom-item-grid.component';
+import { By } from '@angular/platform-browser';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockService } from 'ng-mocks';
+import { CustomItemGridComponent } from './custom-item-grid.component';
 import { CustomItemGridConfigFactory } from './configuration/custom-item-grid-config-factory';
 import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
-import { By } from '@angular/platform-browser';
-import DataSource from 'devextreme/data/data_source';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { MEPGridComponent, MEPGridOptions, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MockComponent, MockService } from 'ng-mocks';
+import { StateService } from '../../application-services/state.service';
+import { TestBed } from '@angular/core/testing';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
 
 describe('CustomItemGridComponent', () => {
   beforeEach(() => {
     const mockGridOptions = (): Partial<MEPGridOptions> => {
       return {
         columns: [],
-        dataSource: <any>{},
+        dataSource: {} as DataSource,
         editing: {},
         keyboardNavigation: {},
         paging: {},
         scrolling: {},
         selection: {},
-        toolbarOptions: <any>{},
+        toolbarOptions: {} as MEPToolbarOptions,
         stateStoring: {},
         errorRowEnabled: false,
       };
@@ -68,7 +68,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
@@ -80,7 +80,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
@@ -92,7 +92,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
@@ -104,7 +104,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
@@ -116,19 +116,19 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
       expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     });
 
-    it('should allow ondemand data loading', () => {
+    it('should allow on demand data loading', () => {
       const stateservice = TestBed.inject(StateService);
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
@@ -141,7 +141,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
@@ -153,7 +153,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
@@ -165,7 +165,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       component.isToolbarVisible = true;
       fixture.detectChanges();
@@ -179,7 +179,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.userId$ = of('user-id-1');
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
 
       fixture.detectChanges();
@@ -192,7 +192,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
@@ -205,7 +205,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.userId$ = of('user-id-1');
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       component.gridStoreKey = 'sampleKey';
 
@@ -219,7 +219,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
@@ -232,7 +232,7 @@ describe('CustomItemGridComponent', () => {
     stateservice.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.dataSource = <any>{};
+    component.dataSource = {} as DataSource;
     component.deselectRow = of(true);
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
@@ -247,7 +247,7 @@ describe('CustomItemGridComponent', () => {
     stateservice.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.dataSource = <any>{};
+    component.dataSource = {} as DataSource;
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
@@ -261,7 +261,7 @@ describe('CustomItemGridComponent', () => {
     stateservice.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.dataSource = <any>{};
+    component.dataSource = {} as DataSource;
     component.deselectRow = of(false);
 
     fixture.detectChanges();
@@ -274,7 +274,7 @@ describe('CustomItemGridComponent', () => {
     stateservice.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.dataSource = <any>{};
+    component.dataSource = {} as DataSource;
     component.deselectRow = of(false);
 
     fixture.detectChanges();
@@ -288,7 +288,7 @@ describe('CustomItemGridComponent', () => {
     stateservice.contentViewType$ = of(ContentViewType.UK);
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.dataSource = <any>{};
+    component.dataSource = {} as DataSource;
     component.deselectRow = of(false);
     fixture.detectChanges();
 
@@ -304,7 +304,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       component.isToolbarVisible = true;
       fixture.detectChanges();
@@ -317,7 +317,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       component.isToolbarVisible = false;
       fixture.detectChanges();
@@ -330,7 +330,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
       spyOn(component.createCustomItem, 'emit');
@@ -345,7 +345,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
@@ -361,7 +361,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
@@ -377,7 +377,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
       spyOn(component.takeoffSelectedCustomItem, 'emit');
@@ -393,7 +393,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.NAElectrical);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
       spyOn(component.takeoffSelectedCustomItem, 'emit');
@@ -417,7 +417,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
@@ -433,7 +433,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       fixture.detectChanges();
 
@@ -465,7 +465,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       component.isGridEditingDisabled = false;
       stateservice.userId$ = of('user1');
@@ -496,7 +496,7 @@ describe('CustomItemGridComponent', () => {
       stateservice.contentViewType$ = of(ContentViewType.UK);
       const fixture = TestBed.createComponent(CustomItemGridComponent);
       const component = fixture.componentInstance;
-      component.dataSource = <any>{};
+      component.dataSource = {} as DataSource;
       component.deselectRow = of(false);
       component.isGridEditingDisabled = true;
       component.gridOptions.columns = columnList;
