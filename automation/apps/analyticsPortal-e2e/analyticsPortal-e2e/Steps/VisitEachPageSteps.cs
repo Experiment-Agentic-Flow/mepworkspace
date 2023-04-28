@@ -1,5 +1,4 @@
 using analyticsPortal_e2e.Helper;
-using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using System.Collections;
@@ -20,7 +19,6 @@ namespace analyticsPortal_e2e.Steps
     private WebDriverManager _webDriverManager;
     private readonly ModusNavHelper _modusNavHelper;
     private readonly DataHelper _dataHelper;
-    private readonly UICommonPage _uICommonPage;
     string testRole;
     string nextPage;
     List<bool> pageLoaded;
@@ -31,7 +29,6 @@ namespace analyticsPortal_e2e.Steps
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
-      _uICommonPage = new UICommonPage(_webDriverManager);
       _dataHelper = new DataHelper(output);
       _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
       _output = output;
@@ -70,7 +67,7 @@ namespace analyticsPortal_e2e.Steps
     {
       string targetPage = _dataHelper.GetDataSetting(testRole, nextPage + "Page");
       bool result = _modusNavHelper.VerifyPageLoaded(targetPage);                         // verify 'testRole' has landed on the specified page
-      _output.WriteLine("  ---- Asserting CORRECT page displayed.  targetpage= " + targetPage);
+      _output.WriteLine(" --- Assert each page visited= {0},  Page= {1}", result, targetPage);
       Assert.True(result);
     }
 
