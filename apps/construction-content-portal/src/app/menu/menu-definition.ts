@@ -36,7 +36,7 @@ export class MenuDefinition {
         {
           id: 'menuContentLifecycle',
           text: this.translocoService.translate('leftNavigation.contentLifecycle'),
-          link: '',
+          link: '/contentTools/contentLifeCycleTool',
           icon: '',
           items: [],
         },
