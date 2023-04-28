@@ -2,20 +2,21 @@
   <form [formGroup]="manufacturerForm">
       <div class="create-job-container-zone">
           <div class="select-mfr">
-              <label>{{ t('manufacturerName')}}<span class="mandatory-span">*</span></label>
+              <label>{{ t('providerName')}}<span class="mandatory-span">*</span></label>
               <div id="modalContainer">
                 <ng-select
+                  id="jobImportProvider"
                   (mousewheel)="mousewheel($event)"
                   class="create-job-dropdown"
-                  [items]="manufacturersList"
+                  [items]="providersList"
                   bindLabel="name"
                   [multiple]="false"
                   [clearable]="false"
                   [searchable]="true"
-                  (change)="selectedMfr($event)"
+                  (change)="selectedProviderEvent($event)"
                   [appendTo]="'body'"
-                  formControlName="selectMfr"
-                  placeholder="{{ t('selectMfr') }}"
+                  formControlName="selectProvider"
+                  placeholder="{{ t('selectProvider') }}"
                   [isOpen]="closeDropdown"
                   ngDefaultControl
                   >
