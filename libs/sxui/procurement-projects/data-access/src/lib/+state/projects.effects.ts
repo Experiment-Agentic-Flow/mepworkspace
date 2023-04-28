@@ -9,7 +9,7 @@ import { BomService } from '../services/bom.service';
 import * as SxuiProjectsActions from './projects.actions';
 import { SxuiProjectsFacade } from './projects.facade';
 import { DistributorIntegrationService } from '../services/distributor-integration.service';
-import { SignalRService } from '../services/signalr.service';
+import { SignalRService } from '../services/create-bom-signalr.service';
 
 @Injectable()
 export class SxuiProjectsEffects extends ProjectsEffects {
