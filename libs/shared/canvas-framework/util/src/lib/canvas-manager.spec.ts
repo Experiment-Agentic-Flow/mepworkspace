@@ -1907,6 +1907,13 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('toggleAutomateTakeoffPanel', () => {
+    it('should invoke CallbackInvoker with toggleAutomateTakeoffPanel', () => {
+      canvasManager.toggleAutomateTakeoffPanel();
+      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback);
+    });
+  });
+
   describe('setPolarMode', () => {
     beforeEach(() => {
       PolarUtils.polarMode = false;

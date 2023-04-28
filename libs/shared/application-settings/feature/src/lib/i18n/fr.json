@@ -17,5 +17,6 @@
   "cancel": "Annuler",
   "save": "Enregistrer",
   "industryResetSuccessfully": "Secteur réinitialisée avec succès",
+  "industriesResetSuccessfully": "Les industries sélectionnées ont bien été mises à jour",
   "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
 }

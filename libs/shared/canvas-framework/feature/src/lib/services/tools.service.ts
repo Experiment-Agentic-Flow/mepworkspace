@@ -22,6 +22,7 @@ export class ToolsService implements OnDestroy {
   private enableManualCountTool = false;
   private enableLengthTool = false;
   private enableAutoCountTool = false;
+  private enableAutomateTakeoff = false;
   private enableAreaTool = false;
   private enableLegend = false;
   private enableDebugTool = false;
@@ -42,6 +43,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableAutoCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutoCountTool) => {
       this.enableAutoCountTool = enableAutoCountTool;
+    });
+    stateService.enableAutomateTakeoffTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutomateTakeoff) => {
+      this.enableAutomateTakeoff = enableAutomateTakeoff;
     });
     stateService.enableAreaTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAreaTool) => {
       this.enableAreaTool = enableAreaTool;
@@ -472,6 +476,9 @@ export class ToolsService implements OnDestroy {
     }
     if (this.enableAutoCountTool) {
       !detached && tools.push(this.toolsProvider.autoCount);
+    }
+    if (this.enableAutomateTakeoff) {
+      !detached && tools.push(this.toolsProvider.automateTakeoff);
     }
 
     return tools;
