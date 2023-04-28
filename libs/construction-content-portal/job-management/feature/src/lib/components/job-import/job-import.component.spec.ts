@@ -64,19 +64,19 @@ describe('JobImportComponent', () => {
   it('should display upload container when manufacturer is selected', () => {
     let event = '';
     let mfr = { name: 'Signify', type: 'Abc' };
-    spyOn(component, 'selectedProvider').and.callThrough();
-    component.selectedProvider(event);
+    spyOn(component, 'selectedProviderEvent').and.callThrough();
+    component.selectedProviderEvent(event);
     component.manufacturerForm.patchValue({ selectProvider: mfr.name });
-    expect(component.selectedProvider).toHaveBeenCalled();
+    expect(component.selectedProviderEvent).toHaveBeenCalled();
   });
 
   it('should display upload container when manufacturer is selected', () => {
     let event = 'Signify';
     let mfr = { name: 'Signify', type: 'Abc' };
-    spyOn(component, 'selectedProvider').and.callThrough();
-    component.selectedProvider(event);
+    spyOn(component, 'selectedProviderEvent').and.callThrough();
+    component.selectedProviderEvent(event);
     component.manufacturerForm.patchValue({ selectProvider: mfr.name });
-    expect(component.selectedProvider).toHaveBeenCalled();
+    expect(component.selectedProviderEvent).toHaveBeenCalled();
   });
 
   describe('Should check for acceptable file types', () => {

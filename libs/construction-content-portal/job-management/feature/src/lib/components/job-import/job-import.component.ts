@@ -127,7 +127,7 @@ export class JobImportComponent implements OnInit {
     this.manufacturerForm.get('rowNumber').clearValidators();
   }
 
-  public selectedProvider(event: any) {
+  public selectedProviderEvent(event: any) {
     if (event === null || event === '') {
       this.mfrSelected = false;
       this.uploadedFile = [];
