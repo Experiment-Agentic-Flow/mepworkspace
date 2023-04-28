@@ -38,6 +38,7 @@ describe('TakeoffOrchestrator Actions', () => {
     expect(
       TakeoffOrchestratorActions.unlinkLineItemAnnotation({
         unlinkItem: {
+          annotationGroupId: 'annotationGroupId' ,
           estimateLineItemId: 'estimateLineItemId',
           estimateId: 'estimateId',
         },
