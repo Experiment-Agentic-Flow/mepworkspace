@@ -27,8 +27,12 @@ export class EntityListComponent implements OnInit {
   @Input() entitiesUniqueIdentifierPropertyName = 'id';
   @Input() loadEntitiesCallback: () => ScrollBarResult;
   @Input() set editEntity(value: any) {
+    this.dataGrid.instance.getDataSource().reload();
     this.editProduct = value;
     this.setInfiniteScrollDataSource();
+    if(this.validationLoadData){
+      this.validationLoadData.firstTimeEdit = true;
+    }
   }
   @Input() resetListSubject = new Subject<any>();
   @Output() selectEntity = new EventEmitter<any>();
@@ -97,7 +101,7 @@ export class EntityListComponent implements OnInit {
         Number(event.component.getRowIndexByKey(selectedItem[this.entitiesUniqueIdentifierPropertyName])) + 1;
       selectedItem = { ...selectedItem, index: editProductIndex };
     }
-
+    console.log(selectedItem);
     this.dispatchSelectedElement(selectedItem);
   }
 
@@ -105,7 +109,57 @@ export class EntityListComponent implements OnInit {
    * Preselect element in UI for Edit Mode
    * @param event:any
    */
+  preselectElementInEditModeV2(items: any[], dataGrid: DxDataGridComponent) {
+    this.selectedRowItem = null;
+    if (!this.editProduct || !this.validationLoadData.firstTimeEdit || !items || !items.length) {
+      return;
+    }
+
+    
+    // get edit element from data grid
+    let editProductIndex = items.findIndex((item) => item[this.entitiesUniqueIdentifierPropertyName] === this.editProduct[this.entitiesUniqueIdentifierPropertyName]);
+    let preselectRowData = null;
+    
+    if (items.length > editProductIndex) {
+      preselectRowData = items[editProductIndex];
+    }
+    
+    const preselectedRow = dataGrid.instance.getRowElement(editProductIndex);
+    if (!preselectedRow || !preselectedRow[0]) {
+      return;
+    }
+    
+    this.selectItem({
+      rowElement: preselectedRow[0],
+      component: dataGrid.instance,
+      data: preselectRowData
+    })
+    // // add selectedItemCss class for preselect row
+    // this.selectedRowItem = preselectedRow[0];
+    // this.selectedRowItem.classList.add(this.selectedItemCss);
+
+    this.validationLoadData.firstTimeEdit = false;
+    // editProductIndex++;
+
+    // // dispacth the selected element
+    // this.dispatchSelectedElement({
+    //   ...preselectRowData,
+    //   index: editProductIndex,
+    // });
+
+    // if (editProductIndex <= this.middleAditionalIndex) {
+    //   return;
+    // }
+
+    //this.scrollToCorrectPosition(event.component, preselectedRow, editProductIndex);
+  }
+
+  /**
+   * Preselect element in UI for Edit Mode
+   * @param event:any
+   */
   preselectElementInEditMode(event: any) {
+    console.log(event);
     if (!this.editProduct || !this.validationLoadData.firstTimeEdit || !event || !event.component) {
       return;
     }
@@ -119,6 +173,7 @@ export class EntityListComponent implements OnInit {
 
     const items = event.component.getDataSource().items();
 
+    console.log(items);
     if (items.length > editProductIndex) {
       preselectRowData = items[editProductIndex];
     }
@@ -180,6 +235,8 @@ export class EntityListComponent implements OnInit {
       this.middleAditionalIndex,
       this.loadingScreenSubject,
       this.entitiesUniqueIdentifierPropertyName,
+      this.dataGrid,
+      (eventItems: any) => this.preselectElementInEditMode({component: this.dataGrid.instance}),
       true
     );
   }
@@ -194,6 +251,8 @@ export class EntityListComponent implements OnInit {
     midlleIndex: number,
     loadingScreenSubject: Subject<boolean>,
     entitiesUniqueIdentifier: string,
+    dataGrid: DxDataGridComponent,
+    preselectEditMode: (eventItems: any) => void,
     resetPage = false
   ) {
     this.customStore = new CustomStore({

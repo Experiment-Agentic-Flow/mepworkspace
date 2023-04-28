@@ -122,7 +122,10 @@ export class ContentBrowserShellComponent implements OnInit {
       preselectedComponentGroup: DataTransformationType.Default,
       preselectedProductType: DataTransformationType.Default,
       trimbleIdForEdit: DataTransformationType.Default,
+      category: DataTransformationType.Default,
+      discipline: DataTransformationType.Default
     });
+    
     if (!UserConfig.BasePortalConfig?.accessToken) {
       this.boundObjectName = UserConfig.setBoundObject(url);
     }
