@@ -910,6 +910,7 @@ describe('EstimateTakeoffStateService', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
     spyOn(takeoffOrchestratorFacade, 'unlinkLineItemAnnotation');
     const unlinkInformation = {
+      annotationGroupId: 'annotationGroupId1',
       estimateLineItemId: 'eliId1',
       estimateId: 'estId1',
     };

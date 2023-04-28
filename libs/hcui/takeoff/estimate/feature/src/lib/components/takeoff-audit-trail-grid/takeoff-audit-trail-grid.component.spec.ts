@@ -1772,6 +1772,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(unlinkLineItemAnnotationSpy).toHaveBeenCalledOnceWith({
         estimateLineItemId: selectedRow.id,
         estimateId: selectedRow.estimateId,
+        annotationGroupId: selectedRow.annotationGroupId
       });
     });
 

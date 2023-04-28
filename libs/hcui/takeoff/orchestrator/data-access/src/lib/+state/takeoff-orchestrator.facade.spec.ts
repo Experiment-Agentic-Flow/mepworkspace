@@ -100,11 +100,11 @@ describe('Service: TakeoffOrchestrator', () => {
     );
   });
 
-  it('unlinkAnnotation() should dispatch an unlinkAnnotation() action with the line item and estimate ids', () => {
+  it('unlinkAnnotation() should dispatch an unlinkAnnotation() action with the line item id, estimate id and annotation group id', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const item = { estimateLineItemId: 'estimateLineItemId1', estimateId: 'estId1' };
+    const item = { estimateLineItemId: 'estimateLineItemId1', estimateId: 'estId1',  annotationGroupId: 'annotationGroupId'  };
 
     subject.unlinkLineItemAnnotation(item);
 

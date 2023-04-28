@@ -451,6 +451,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.unlinkLineItemAnnotation({
       estimateLineItemId: this.selectedRows.value[0].id,
       estimateId: this.selectedRows.value[0].estimateId,
+      annotationGroupId: this.selectedRows.value[0].annotationGroupId
     });
   }
 
