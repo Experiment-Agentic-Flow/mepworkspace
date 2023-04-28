@@ -81,6 +81,8 @@ export class SystemManagerShellComponent implements OnInit {
       featureFlags: DataTransformationType.JsonParse,
       content: DataTransformationType.Default,
       preselectedDiscipline: DataTransformationType.Default,
+      category: DataTransformationType.Default,
+      discipline: DataTransformationType.Default
     });
     if (!UserConfig.BasePortalConfig?.accessToken) {
       this.boundObjectName = UserConfig.setBoundObject(url);

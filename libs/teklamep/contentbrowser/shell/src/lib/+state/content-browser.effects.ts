@@ -134,7 +134,11 @@ export class ContentBrowserEffects {
                 errorType: errorUtil.warningType,
               });
             }
+            console.log("change effect")
+            //debugger;
+            console.log(editEntity);
             return contentBrowserActions.changeEditEntity({ editEntity });
+
           })
         );
       }),

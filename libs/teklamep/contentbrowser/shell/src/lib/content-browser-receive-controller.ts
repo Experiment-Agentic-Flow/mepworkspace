@@ -1,4 +1,4 @@
-import { ContentBrowserConfig, ReceiveController } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ContentBrowserConfig, ReceiveController, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ContentBrowserFacade } from './+state/content-browser.facade';
 
 export class ContentBrowserReceiveController extends ReceiveController {
@@ -7,6 +7,12 @@ export class ContentBrowserReceiveController extends ReceiveController {
   }
 
   public initialize(obj: ContentBrowserConfig): void {
+    UserConfig.setPortalConfig(obj);
+    console.log(obj);
+    if(obj.isEditMode && obj.trimbleIdForEdit){
+      this.contentBrowserFacade.InitializeEditMode(obj.trimbleIdForEdit);
+      
+    }else
     if (obj.preselectedProductType) {
       this.contentBrowserFacade.LoadPreselectedProductType(obj.preselectedProductType);
     } else if (obj.preselectedComponentGroup) {

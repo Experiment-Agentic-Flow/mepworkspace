@@ -100,6 +100,10 @@ export class UserConfig {
     return UserConfig.portalConfig as T;
   }
 
+  static setPortalConfig<T extends PortalConfigBase>(portalConfig: T): void {
+    UserConfig.portalConfig = portalConfig;
+  }
+
   static get StringEmpty(): string {
     return UserConfig.stringEmpty;
   }
@@ -205,12 +209,14 @@ export class UserConfig {
   }
 
   static setCommunicationConfig<T extends PortalConfigBase>(params: URL, input: DataInput<T>): void {
+    console.log("setCommunicationConfig");
     this.getParametersFromURL(params);
     const configurationManager = new PortalConfigurationManager();
     this.portalConfig = configurationManager.getConfig<T>(input);
   }
 
   static setBoundObject(params: URL): string {
+    console.log("setBoundObject");
     this.getParametersFromURL(params);
 
     if (window[this.inputObjectName]) {
@@ -226,6 +232,7 @@ export class UserConfig {
    * @param params URL paramter
    */
   private static getParametersFromURL(params: URL): void {
+    console.log("getParametersFromURL");
     const showSearchBar = 'showsearchbar';
     const inputObjectParameter = 'input_object_name';
     const e2eTrimbleId = 'e2etrimbleid';
@@ -301,6 +308,7 @@ export class UserConfig {
    * Get the parameters from the bound object
    */
   private static getParametersFromBoundObject(): void {
+    console.log("getParametersFromBoundObject");
     const wpfTrimbleId = 'trimbleID';
     const wpfAccessToken = 'accessToken';
     const wpfOpenModeUrlParam = 'openMode';
@@ -392,6 +400,7 @@ export class UserConfig {
    * Initialize parameters with the default values
    */
   private static initializeParameters() {
+    console.log("initializeParameters");
     this.resultBoundObjectName = undefined;
     this.accessToken = this.protractorAccessToken ? this.protractorAccessToken : undefined;
     this.editTrimbleId = this.protractorTrimbleId ? this.protractorTrimbleId : undefined;
