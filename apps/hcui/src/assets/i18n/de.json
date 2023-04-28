@@ -758,29 +758,6 @@
       "totalLaborHours": "Arbeitsstunden insgesamt"
     }
   },
-  "region": {
-    "UK": "Vereinigtes Königreich",
-    "US": "Vereinigte Staaten",
-    "CA": "Kanada",
-    "CH": "Schweiz",
-    "mechanical": "Gebäudetechnik",
-    "electrical": "Elektro",
-    "hvac": "HLK",
-    "regionSelectBoxTitle": "Region auswählen",
-    "regionSelectBoxText": "Ihr Land wählen",
-    "industrySelectBoxTitle": "Branche wählen",
-    "industriesSelectBoxTitle": "Branchen wählen",
-    "industrySelectBoxText": "Ihre Branche wählen",
-    "selectBoxTextReadOnly": "Region bereits ausgewählt als ",
-    "title": "Unternehmenseinstellungen",
-    "continue": "Fortsetzen",
-    "validationMessage": "Sie müssen vor dem Start eine Region auswählen!",
-    "cancel": "Abbrechen",
-    "save": "Speichern",
-    "industryResetSuccessfully": "Branche erfolgreich zurückgesetzt",
-    "industriesResetSuccessfully": "Ausgewählte Branchen erfolgreich aktualisiert",
-    "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
-  },
   "eula": {
     "trialExpiredLn1": "Ihre 60 Tage-Testversion ist abgelaufen. Wenn Sie die Software kaufen wollen, sehen Sie sich bitte die Angebote in der Registerkarte an, die wir für Sie geöffnet haben.",
     "trialExpiredLn2": "Eventuell müssen Sie Ihren Popup-Blocker deaktivieren, damit die neue Registerkarte angezeigt werden kann.",
