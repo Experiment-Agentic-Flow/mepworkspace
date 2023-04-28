@@ -6,6 +6,8 @@ import { JobManagementFacade } from '@hcworkspace/construction-content-portal/jo
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AddNewPropertyValueComponent } from './add-new-property-value.component';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('AddNewPropertyValueComponent', () => {
   let component: AddNewPropertyValueComponent;
@@ -26,10 +28,34 @@ describe('AddNewPropertyValueComponent', () => {
       })
     });
 
+    const toastServiceStub = MockService(MepToastService, {
+      success: () => {},
+      error: () => {},
+    });
+
+    const translocoServiceStub: TranslocoService = <any>{
+      translate(value: any) {
+        return value;
+      },
+      getActiveLang() {
+        return '';
+      },
+      config: {
+        availableLangs: ['ro-ro'],
+        defaultLang: 'ro-ro',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
       declarations: [ AddNewPropertyValueComponent ],
-      providers: [{ provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub }],
+      providers: [
+        { provide: JobManagementFacade, useFactory: () => jobManagementFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: MepToastService, useFactory: () => toastServiceStub },
+      ],
     })
     .compileComponents();
 
@@ -40,13 +66,6 @@ describe('AddNewPropertyValueComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should allow scroll inside ngselect', () => {
-    const event = { stopPropagation: () => {}, preventDefault: () => {} } as MouseEvent;
-    spyOn(component, 'mousewheel').and.callThrough();
-    component.mousewheel(event);
-    expect(component.mousewheel).toHaveBeenCalled();
   });
 
   it('should close add new property value dialog', () => {

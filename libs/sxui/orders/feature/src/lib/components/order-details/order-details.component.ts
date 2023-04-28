@@ -28,7 +28,6 @@ export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
   @ViewChild(OrderDeliveryDetailsComponent) orderDeliveryDetailsComponent: OrderDeliveryDetailsComponent;
 
-  @Input() syncOrderEnabled: boolean;
   @Output() detailsChanged = new EventEmitter();
   @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
   @Output() syncOrderValidationChnaged = new EventEmitter<boolean>();
@@ -126,7 +125,7 @@ export class OrderDetailsComponent implements OnInit {
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
 
-    this.ordersFacade.order$.pipe( 
+    this.ordersFacade.order$.pipe(
         filter((order) => !!order),
         take(1)
       ).subscribe((order) => {

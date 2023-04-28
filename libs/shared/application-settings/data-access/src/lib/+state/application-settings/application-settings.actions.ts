@@ -43,8 +43,3 @@ export const updateApplicationSettingsLoading = createAction(
 export const selectRegionForApplicationSettings = createAction(
   '[ApplicationSettings] Select Region For ApplicationSettings'
 );
-
-export const setDefaultIndustrySettings = createAction(
-  '[ApplicationSettings] Set Default IndustrySettings',
-  props<{ applicationSettings: ApplicationSettings }>()
-);

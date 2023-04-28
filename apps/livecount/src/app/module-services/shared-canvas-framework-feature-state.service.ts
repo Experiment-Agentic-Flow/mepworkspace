@@ -27,10 +27,9 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableMergeSplitAnnotations$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
-  enableManualLinkedCountTool$: Observable<boolean>;
   enableLengthTool$: Observable<boolean>;
-  enableManualLinkedLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
+  enableAutomateTakeoffTool$: Observable<boolean>;
   enableAreaTool$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
@@ -67,17 +66,14 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
     );
-    this.enableManualLinkedCountTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_FakeLinked || environmentFeatures.fakeLinked)
-    );
     this.enableLengthTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool)
     );
-    this.enableManualLinkedLengthTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_FakeLinked || environmentFeatures.fakeLinked)
-    );
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
+    );
+    this.enableAutomateTakeoffTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_2DCanvas_AutomateTakeoff || environmentFeatures.automateTakeoffTool)
     );
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)

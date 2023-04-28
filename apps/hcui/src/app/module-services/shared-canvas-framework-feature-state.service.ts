@@ -26,10 +26,9 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableMergeSplitAnnotations$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
-  enableManualLinkedCountTool$: Observable<boolean> = of(false);
-  enableManualLinkedLengthTool$: Observable<boolean> = of(false);
   enableLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
+  enableAutomateTakeoffTool$: Observable<boolean>;
   enableAreaTool$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
@@ -70,6 +69,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
+    );
+    this.enableAutomateTakeoffTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_2DCanvas_AutomateTakeoff || environmentFeatures.automateTakeoffTool)
     );
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
