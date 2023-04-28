@@ -37,6 +37,7 @@ export const environment: IEnvironment = {
     manualCountTool: false,
     lengthTool: false,
     autoCountTool: false,
+    automateTakeoffTool: false,
     areaTool: false,
     mergeSplit: false,
     multiPageRuns: false,
@@ -108,8 +109,8 @@ export const environment: IEnvironment = {
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffOrchestratorURI: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
   takeoffSagaHubConfig: {
-    hubName: 'CreateLineItemsAnnotation',
-    url: 'https://euservices.trimbleplatform.com/takeofforchestrators/createlineitemsannotation',
+    hubName: 'TakeoffHub',
+    url: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeoffhub',
   },
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',

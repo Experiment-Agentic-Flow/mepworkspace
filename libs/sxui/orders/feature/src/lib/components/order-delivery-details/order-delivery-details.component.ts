@@ -16,7 +16,6 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
 
   @Output() deliveryDetailsChanged = new EventEmitter();
 
-  @Input() syncOrderEnabled: boolean;
   @Input() isSyncSubmitted: boolean;
   @Input() isShippingForm: boolean;
   @Input() isSendSubmitted: boolean;
@@ -204,7 +203,7 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
   }
 
   setupRequiredField() {
-    return this.syncOrderEnabled || (this.order?.isDigital || this.isEmailToSupplierCheck);
+    return this.isSyncSubmitted || (this.order?.isDigital || this.isEmailToSupplierCheck);
   }
 
   displayErrorMessage() {

@@ -134,6 +134,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the Custom LnC Assembly by adding a length based Favorites item is displayed in the audit trail")]
     [Then(@"the Custom LnC assembly by adding a Length based Trade Service item is displayed in the audit trail")]
     public void ThenTheCustomLnCAssemblyByAddingALengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
     {
@@ -144,6 +145,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the Custom Length only assembly by adding a Length based Favorites item is displayed in the audit trail")]
     [Then(@"the Custom Length only assembly by adding a Length based Trade Service item is displayed in the audit trail")]
     public void ThenTheCustomLengthOnlyAssemblyByAddingALengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
     {
@@ -154,6 +156,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the Custom LnC assembly by adding a Count based Favorites item is displayed in the audit trail")]
     [Then(@"the Custom LnC assembly by adding a Count based Trade Service is displayed in the audit trail")]
     public void ThenTheCustomLnCAssemblyByAddingACountBasedTradeServiceIsDisplayedInTheAuditTrail()
     {
@@ -164,6 +167,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the Custom LnC assembly with a count based Favorites item is displayed in the audit trail")]
     [Then(@"the Custom LnC assembly from a LnC assembly is displayed in the audit trail")]
     public void ThenTheCustomLnCAssemblyFromALnCAssemblyIsDisplayedInTheAuditTrail()
     {
@@ -174,6 +178,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the Custom LnC assembly with a length based Favorites item is displayed in the audit trail")]
     [Then(@"the Custom LnC assembly by adding a length based Trade Service is displayed in the audit trail")]
     public void ThenTheCustomLnCAssemblyByAddingALengthBasedTradeServiceIsDisplayedInTheAuditTrail()
     {

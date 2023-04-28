@@ -3,18 +3,10 @@
         <div class="cost-icon"><i class="ticons ticons-{{iconName}}"></i></div>
         <span [id]="costLabelId" class="cost-row-label">{{label}}</span>
     </div>
-    <div [ngStyle]="{ 'border-bottom': isEstimateItem ? '1px solid #e9e3e3' : '', 'padding-bottom': isEstimateItem ? '13px' : '' }">
+    <div
+        [ngStyle]="{ 'border-bottom': isEstimateItem ? '1px solid #e9e3e3' : '', 'padding-bottom': isEstimateItem ? '13px' : '' }">
         <span *ngFor="let dataEntryLogic of dataEntryLogics" style="display: inline-block; vertical-align: top;">
             <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
         </span>
     </div>
 </div>
-<twineworkspace-bs-component-modal [id]="'choose-crew-dialog'" [backgroundColor]="'#F3F3F7'"
-[style]="chooseCrewDialogStyle" #chooseCrewDialog>
-<twineworkspace-choose-crew 
-  #chooseCrewComponent 
-  [id]="'choose-crew-dialog'" 
-  (onClickOK)="assignChosenCrew($event)" 
-  (onClickCancel)="hideChooseCrew()"
-></twineworkspace-choose-crew>
-</twineworkspace-bs-component-modal>
