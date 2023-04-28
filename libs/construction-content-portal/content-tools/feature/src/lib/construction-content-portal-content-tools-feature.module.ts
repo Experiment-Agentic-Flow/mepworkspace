@@ -5,7 +5,7 @@ import { ContentLifecycleToolGridComponent } from './components/content-lifecycl
 
 export const contentToolsFeatureRoutes: Route[] = [
   {
-    path: '',
+    path: 'contentLifeCycleTool',
     component: ContentLifecycleToolGridComponent,
   }
 ];
