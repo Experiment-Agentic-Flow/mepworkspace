@@ -3,7 +3,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { ManufacturerModel, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable } from 'rxjs';
-import manufacturersList from './../../assets/json/manufacturersList.json';
+import providersList from './../../assets/json/manufacturersList.json';
 import columnOptionsMock from './../../assets/json/columnOptions.json';
 import rowOptionsMock from './../../assets/json/rowOptions.json';
 import rowDelimiterOptionsMock from './../../assets/json/rowDelimiterList.json';
@@ -20,7 +20,7 @@ import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 export class JobImportComponent implements OnInit {
 
   readonly translationBaseSelector = 'jobManagement';
-  public manufacturersList: ManufacturerModel[];
+  public providersList: ManufacturerModel[];
   public manufacturerForm: FormGroup;
   public uploadedFile = [];
   public fileTypeFlag: boolean = false;
@@ -38,6 +38,7 @@ export class JobImportComponent implements OnInit {
   public isAddNewMfrDialogVisible$: Observable<boolean>;
   public closeDropdown = null;
   public dialogFns: DialogFnsType = { alert, custom };
+  public options = ["Yes", "No"];
 
   constructor(
     private fb: FormBuilder,
@@ -46,11 +47,13 @@ export class JobImportComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.manufacturersList = manufacturersList;
+    this.providersList = providersList;
     this.manufacturerForm = this.fb.group({
-      selectMfr: [null, Validators.required],
+      selectProvider: [null, Validators.required],
       rowRange: ['', Validators.required],
       columnRange: ['', Validators.required],
+      pricingField: ['', Validators.required],
+      priceEffectiveDate: [''],
       rowNumber: ['1'],
       encoding: ['utf-8', Validators.required],
       locale: ['en-us', Validators.required],
@@ -105,6 +108,7 @@ export class JobImportComponent implements OnInit {
         this.uploadedFile.push(file);
         this.manufacturerForm.controls['rowRange'].patchValue('New Line');
         this.manufacturerForm.controls['columnRange'].patchValue(',');
+        this.manufacturerForm.get('rowNumber').addValidators(Validators.required);
         break;
       default:
         this.fileTypeFlag = true;
@@ -119,10 +123,11 @@ export class JobImportComponent implements OnInit {
     this.uploadedFile = [];
     this.fileTypeFlag = false;
     this.enableUpload = false;
-    this.manufacturerForm.patchValue({ rowRange: '', columnRange: '' });
+    this.manufacturerForm.patchValue({ rowRange: '', columnRange: '', pricingField: '' });
+    this.manufacturerForm.get('rowNumber').clearValidators();
   }
 
-  public selectedMfr(event: any) {
+  public selectedProviderEvent(event: any) {
     if (event === null || event === '') {
       this.mfrSelected = false;
       this.uploadedFile = [];
@@ -149,16 +154,16 @@ export class JobImportComponent implements OnInit {
         messageHtml: this.translocoService.translate(`jobManagement.confirmDialogMessage`),
         buttons: [
           {
-            text: this.translocoService.translate(`jobManagement.yes`),
+            text: this.translocoService.translate(`jobManagement.no`),
             elementAttr: { class: 'modal-blue-button' },
             onClick: () => {
-              return true;
+              return false;
             },
           },
           {
-            text: this.translocoService.translate(`jobManagement.no`),
+            text: this.translocoService.translate(`jobManagement.yes`),
             onClick: () => {
-              return false;
+              return true;
             },
           },
         ],
@@ -173,5 +178,11 @@ export class JobImportComponent implements OnInit {
 
   public mousewheel(event: any) {
     event.stopPropagation();
+  }
+
+  public onValueChanged(e){
+    e.value === 'Yes'
+      ? this.manufacturerForm.get('priceEffectiveDate').addValidators(Validators.required)
+      : this.manufacturerForm.get('priceEffectiveDate').clearValidators();
   }
 }

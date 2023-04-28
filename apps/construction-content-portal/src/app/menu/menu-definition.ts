@@ -19,13 +19,70 @@ export class MenuDefinition {
     };
   }
 
-  schemaManagement(): Menu {
+  contentTools(): Menu {
     return {
-      id: 'menuSchemaManagement',
-      text: this.translocoService.translate('leftNavigation.schemaManagement'),
-      link: '/schemaManagement',
+      id: 'menuContentTools',
+      text: this.translocoService.translate('leftNavigation.contentTools'),
+      link: '',
       icon: 'Group.svg',
-      items: [],
+      items: [
+        {
+          id: 'menuSchemaManagement',
+          text: this.translocoService.translate('leftNavigation.schemaManagement'),
+          link: '/schemaManagement',
+          icon: '',
+          items: [],
+        },
+        {
+          id: 'menuContentLifecycle',
+          text: this.translocoService.translate('leftNavigation.contentLifecycle'),
+          link: '/contentTools/contentLifeCycleTool',
+          icon: '',
+          items: [],
+        },
+        {
+          id: 'menuManufacturerEditing',
+          text: this.translocoService.translate('leftNavigation.manufacturerEditing'),
+          link: '/',
+          icon: '',
+          items: [],
+        },
+        {
+          id: 'menuPropertyValueEditing',
+          text: this.translocoService.translate('leftNavigation.propertyValueEditing'),
+          link: '',
+          icon: '',
+          items: [],
+        },
+        {
+          id: 'menuPropertyHeader',
+          text: this.translocoService.translate('leftNavigation.propertyHeader'),
+          link: '',
+          icon: '',
+          items: [],
+        },
+        {
+          id: 'menuSearchEditComponent',
+          text: this.translocoService.translate('leftNavigation.searchEditComponent'),
+          link: '',
+          icon: '',
+          items: [],
+        },
+        {
+          id: 'menuSearchEditClassificationComponent',
+          text: this.translocoService.translate('leftNavigation.searchEditClassificationComponent'),
+          link: '',
+          icon: '',
+          items: [],
+        },
+        {
+          id: 'menuContentEnhancementDashboard',
+          text: this.translocoService.translate('leftNavigation.contentEnhancementDashboard'),
+          link: '',
+          icon: '',
+          items: [],
+        },
+      ],
     };
   }
 
