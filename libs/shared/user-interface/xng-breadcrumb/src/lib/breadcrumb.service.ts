@@ -69,7 +69,11 @@ export class BreadcrumbService {
     this.setupBreadcrumbs(this.activatedRoute.snapshot);
 
     this.router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
+      .pipe(
+        filter(
+          (event): event is NavigationEnd => event instanceof NavigationEnd
+        )
+      )
       .subscribe((event) => {
         // activatedRoute doesn't carry data when shouldReuseRoute returns false
         // use the event data with GuardsCheckEnd as workaround
@@ -141,7 +145,8 @@ export class BreadcrumbService {
     activatedRouteSnapshot: ActivatedRouteSnapshot,
     routeLinkPrefix: string
   ): Breadcrumb[] | void {
-    if (activatedRouteSnapshot.routeConfig?.path) {
+    //path is empty here for summary
+    if (activatedRouteSnapshot.routeConfig?.path || activatedRouteSnapshot.routeConfig?.data?.breadcrumb?.showBreadcrumb === true ) {
       const breadcrumbItem = this.prepareBreadcrumbItem(
         activatedRouteSnapshot,
         routeLinkPrefix
@@ -271,9 +276,7 @@ export class BreadcrumbService {
     let baseChild;
     if (routeConfig.loadChildren) {
       // To handle a module with empty child route
-      baseChild = routeConfig._loadedRoutes.find(
-        (route) => route.path === ''
-      );
+      baseChild = routeConfig._loadedRoutes.find((route) => route.path === '');
     } else if (routeConfig.children) {
       // To handle a component with empty child route
       baseChild = routeConfig.children.find((route) => route.path === '');
@@ -396,11 +399,7 @@ export class BreadcrumbService {
    * function: callback that gets invoked with resolved path param
    * object: additional data defined along with breadcrumb label that gets passed to *xngBreadcrumbItem directive
    */
-  private extractLabel(
-    config: BreadcrumbConfig,
-    resolvedParam: string,
-    activatedRouteSnapshot: ActivatedRouteSnapshot
-  ) {
+  private extractLabel(config: BreadcrumbConfig, resolvedParam: string, activatedRouteSnapshot: ActivatedRouteSnapshot) {
     const label = typeof config === 'object' ? config.label : config;
     if (typeof label === 'function') {
       return label(resolvedParam, activatedRouteSnapshot);
