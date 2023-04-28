@@ -20,6 +20,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byAddNewItemList = By.Id("addNewItemListOption");
     private By _byAllFolderNames = By.CssSelector("[class=\"folder list-item\"]");
     private By _byAllItemListNames = By.CssSelector("[class=\"list list-item\"]");
+    private By _byCancelButton = By.Id("modalCancel");
     private By _byDeleteButton = By.Id("deleteButton");
     private By _byEditNameButton = By.Id("editNameButton");
     private By _byFirstFolder = By.CssSelector("[class=\"folder-text sort-order-1\"]");
@@ -41,6 +42,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     public void ClickAddNewButton() => ActionsHelper.Click(_byAddNewButton);
     public void ClickAddNewFolder() => ActionsHelper.Click(_byAddNewFolder);
     public void ClickAddNewItemList() => ActionsHelper.Click(_byAddNewItemList);
+    public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
     public void ClickEditNameButton() => ActionsHelper.Click(_byEditNameButton);
     public void ClickFirstFolderName() => ActionsHelper.Click(_byAllFolderNames);

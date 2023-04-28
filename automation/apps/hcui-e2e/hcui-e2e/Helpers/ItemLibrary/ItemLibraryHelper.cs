@@ -126,6 +126,16 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemLibraryPage.ClickAddItemListButton();
     }
 
+    public void CancelAddNewItemList(string itemListName)
+    {
+      _itemLibraryPage.WaitForNoItemsCardToBeVisible();
+      _itemLibraryPage.ClickAddNewButton();
+      _itemLibraryPage.ClickAddNewItemList();
+      _itemLibraryPage.EnterItemListName(itemListName);
+      _itemLibraryPage.ClickCancelButton();
+      WaitForAllThreeSpinnersToBeInvisible();
+    }
+
     public void WaitForAllThreeSpinnersToBeInvisible()
     {
       _spinner.WaitForBigOrangerSpinnerToBeInvisible();
