@@ -276,7 +276,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    */
   commoditiesToCatalogs(): CatalogViewModel[]{
     let selectedCatalogs: CatalogViewModel[] = [];
-    selectedCatalogs = this.hideCatalogs.filter(x => this.alert.catalogCodes.indexOf(x.catalogCode) !== -1);
+    selectedCatalogs = this.hideCatalogs.filter(x => this.alert.catalogKeys.indexOf(x.catalogCode) !== -1);
 
     return selectedCatalogs;
   }
@@ -370,8 +370,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
             this.loadInitialCatalogBuffer();
             this.stateService.hideModalProgress();
             // FOR EDITING
-            if(this.alert.catalogCodes && this.alertForm.value.catalogNumbers.length === 0){
-              if(this.alert.catalogCodes.length === 0){
+            if(this.alert.catalogKeys && this.alertForm.value.catalogNumbers.length === 0){
+              if(this.alert.catalogKeys.length === 0){
                 this.selectAllCatalogs();
               }
               else{
@@ -658,7 +658,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       count: this.alertForm.value.triggerCount,
       monitor: this.alertForm.value.monitorSelection as AlertMonitor,
       ads: this.adSelection ? this.alertForm.value.selectedAds : null,
-      catalogCodes: [],
+      catalogKeys: [],
       // companies: this.checkCompanies(),
       // commodities: this.sortCommodities(),
       regionalFilters: this.sortRegions(),
@@ -680,7 +680,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       count: this.alertForm.value.triggerCount,
       monitor: this.alertForm.value.monitorSelection as AlertMonitor,
       ads: this.adSelection ? this.alertForm.value.selectedAds : null,
-      catalogCodes: [],
+      catalogKeys: [],
       // companies: this.checkCompanies(),
       // commodities: this.sortCommodities(),
       regionalFilters: this.sortRegions(),
