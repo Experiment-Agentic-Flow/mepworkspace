@@ -164,8 +164,9 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.REGION,
-    component: RegionSelectionComponent,
     canActivate: [MepAuthenticateGuard],
+    loadChildren: () =>
+    import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
@@ -178,8 +179,9 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.COMPANY_SETTINGS,
-    component: RegionSelectionComponent,
     canActivate: [MepAuthenticateGuard],
+    loadChildren: () =>
+    import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
@@ -250,7 +252,7 @@ const routes: Routes = [
     data: {
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
       menuType: menuType.jobs,
-      menuItemIds: ['menuAttachments'],
+      menuItemIds: ['menuDocumentManager'],
     },
   },
   // this route MUST be always the last one

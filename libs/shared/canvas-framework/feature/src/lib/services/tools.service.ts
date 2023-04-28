@@ -20,10 +20,9 @@ import { ToolsProvider } from './tools.provider';
 })
 export class ToolsService implements OnDestroy {
   private enableManualCountTool = false;
-  private enableManualLinkedCountTool = false;
-  private enableManualLinkedLengthTool = false;
   private enableLengthTool = false;
   private enableAutoCountTool = false;
+  private enableAutomateTakeoff = false;
   private enableAreaTool = false;
   private enableLegend = false;
   private enableDebugTool = false;
@@ -45,22 +44,15 @@ export class ToolsService implements OnDestroy {
     stateService.enableAutoCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutoCountTool) => {
       this.enableAutoCountTool = enableAutoCountTool;
     });
+    stateService.enableAutomateTakeoffTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutomateTakeoff) => {
+      this.enableAutomateTakeoff = enableAutomateTakeoff;
+    });
     stateService.enableAreaTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAreaTool) => {
       this.enableAreaTool = enableAreaTool;
     });
     stateService.enableLegend$.pipe(takeWhile(() => this.alive)).subscribe((enableLegend) => {
       this.enableLegend = enableLegend;
     });
-    stateService.enableManualLinkedCountTool$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableManualLinkedCountTool) => {
-        this.enableManualLinkedCountTool = enableManualLinkedCountTool;
-      });
-    stateService.enableManualLinkedLengthTool$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableManualLinkedCountTool) => {
-        this.enableManualLinkedLengthTool = enableManualLinkedCountTool;
-      });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
     });
@@ -485,6 +477,9 @@ export class ToolsService implements OnDestroy {
     if (this.enableAutoCountTool) {
       !detached && tools.push(this.toolsProvider.autoCount);
     }
+    if (this.enableAutomateTakeoff) {
+      !detached && tools.push(this.toolsProvider.automateTakeoff);
+    }
 
     return tools;
   }
@@ -583,17 +578,5 @@ export class ToolsService implements OnDestroy {
 
     return tools;
   }
-
-  getLinkedTakeoffTools(): CanvasCommand[] {
-    const tools: CanvasCommand[] = [];
-
-    if (this.enableManualLinkedCountTool) {
-      tools.push(this.toolsProvider.linkedPointGroup);
-    }
-    if (this.enableManualLinkedLengthTool) {
-      tools.push(this.toolsProvider.linkedConnectedLine);
-    }
-
-    return tools;
-  }
+ 
 }

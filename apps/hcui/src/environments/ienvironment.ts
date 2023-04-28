@@ -112,6 +112,7 @@ interface IEnvironmentFeatures {
   manualCountTool: boolean;
   lengthTool: boolean;
   autoCountTool: boolean;
+  automateTakeoffTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
   multiPageRuns: boolean;

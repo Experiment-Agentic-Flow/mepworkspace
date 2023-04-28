@@ -15,7 +15,6 @@ export class PropertyValueMappingComponent implements OnInit, OnChanges {
   @Input() filteredValue: string;
   public newPropertyMappingArray: PropertyValueMappingAccordion[];
   public isAddNewPropertyValueDialogVisible$: Observable<NewPropertyValueDialog>
-  public isToastVisibleFlag = false;
 
   constructor(private jobManagamentFacade: JobManagementFacade) { }
 
@@ -62,11 +61,6 @@ export class PropertyValueMappingComponent implements OnInit, OnChanges {
       }
     };
     this.jobManagamentFacade.handleAddNewPropertyValueDialog(newPropertyValueDialog);
-  }
-
-  // Using static toaster until API's are ready
-  public isToastVisible(eve: boolean) {
-    this.isToastVisibleFlag = eve;
   }
 
 }
