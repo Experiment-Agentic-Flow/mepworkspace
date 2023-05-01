@@ -1,5 +1,18 @@
 ﻿{
   "priceFileProcessingListGrid": {
-
+    "upload":"Upload",
+    "priceFIleProcessing":"Price File Processing",
+    "showHideColumns": "Show or hide columns",
+    "priceFile":"Price File",
+    "processedOn":"Processed On",
+    "distributorBranch":"Branch Name",
+    "fileName":"File Name",
+    "source":"Source",
+    "totalItems":"Total Items",
+    "processedItems":"Processed Items",
+    "status":"Status",
+    "action":"Action",
+    "apply":"Apply",
+    "itemsNotProcessed":"Items not Processed."
   }
 }
