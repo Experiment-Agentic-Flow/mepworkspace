@@ -25,6 +25,8 @@
             {{ data.selectField.label }}
           </label>
 
+          <!--The appendTo attribute is needed to solve the issue of the dropdown appearing below the popup. See-->
+          <!--https://github.com/ng-select/ng-select/issues/589 and https://stackoverflow.com/questions/61011313/ng-select-dropdown-is-hidden-by-the-dialog-->
           <ng-select
             [clearable]="false"
             [searchable]="false"
@@ -33,6 +35,7 @@
             name="dialogSelect"
             id="dialogSelect"
             [(ngModel)]="data.selectField.selectedValue"
+            appendTo="body"
           >
             <ng-option [value]="option[data.selectField.bindValue]" *ngFor="let option of data.selectField.options">
               <span id="{{ option[data.selectField.bindValue] }}">
