@@ -21,6 +21,13 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxTreeListComponent, { static: false }) treeList: DxTreeListComponent;
   readonly translationBaseSelector = 'jobManagement';
+  public jobHeaderInterval = ['Job Name', 'Property Groups'];
+  public jobHeaderFilter: any = [];
+  public jobValue : any = [];
+  public jobValueList: any = [];
+  public propertyGroup: any = [];
+  public propertyGroupList: any = [];
+  public flattenData: any = [];
   public prioritiesList = ['High', 'Low', 'Medium'];
   public assigneeList: AssigneeListModel[];
   public jobsDataSource: JobsModel[];
@@ -56,6 +63,21 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public getJobs() {
     this.jobsDataSource = jobsList;
     this.assigneeList = assigneeMockData;
+    this.flattenData = this.flattenArray(jobsList);
+    this.getJobNames(this.flattenData);
+    this.getPropertyGroups(this.flattenData);
+    this.jobHeaderFilter = [
+      {
+        text: 'Job Name',
+        value: this.jobValueList,
+        items: this.jobValue
+      },
+      {
+        text: 'Property Groups',
+        value: this.propertyGroupList,
+        items: this.propertyGroup
+      }
+    ]
   }
 
   public onJobImportDialogOpen() {
@@ -128,15 +150,33 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
           },
         })
         break;
-        case JobManagementStatus.SpecificationValueMapping:
-          breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.specificationValueMapping`) + ' (' + this.manufacturerName + ')', path: '' });
-          localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
-          this.router.navigate(['/jobManagement/specificationValueMapping'], {
-            state: {
-              breadCrumbs: breadCrumbs,
-            },
-          })
-          break;
+      case JobManagementStatus.SpecificationValueMapping:
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.specificationValueMapping`) + ' (' + this.manufacturerName + ')', path: '' });
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/specificationValueMapping'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
+        break;
+      case JobManagementStatus.PriceValueMapping:
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.priceValueMapping`) + ' (' + this.manufacturerName + ')', path: '' });
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/priceValueMapping'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
+	      break;
+      case JobManagementStatus.JobReviewPublish:
+        breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.changeSummary`) + ' (' + this.manufacturerName + ')', path: '' });
+        localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        this.router.navigate(['/jobManagement/jobReviewPublish'], {
+          state: {
+            breadCrumbs: breadCrumbs,
+          },
+        })
+        break;
     }
   }
 
@@ -157,6 +197,10 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       case JobManagementStatus.CoreValueMapping:
         return true;
       case JobManagementStatus.SpecificationValueMapping:
+        return true;
+      case JobManagementStatus.PriceValueMapping:
+        return true;
+	    case JobManagementStatus.JobReviewPublish:
         return true;
     }
   }
@@ -200,4 +244,57 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public onContentReady(e) {
     e.component.getCombinedFilter() ? this.disableExpandBtn = true : this.disableExpandBtn = false;
   }
+
+  public flattenArray(array) {
+    let propertyGroups = [];
+    const flattenMembers = array.map(m => {
+      if (m.propertyGroups && m.propertyGroups.length) {
+        propertyGroups = [...propertyGroups, ...m.propertyGroups];
+      }
+      return m;
+    });
+    return flattenMembers.concat(propertyGroups.length ? this.flattenArray(propertyGroups) : propertyGroups);
+  }
+
+  public getJobNames(arrayData) {
+   arrayData.filter(val => {
+      if (val.name === val.parentName) {
+        this.jobValue.push({
+          text: val.parentName,
+          value: ['parentName', 'contains', val.parentName]
+        });
+        this.jobValueList.push(
+          ['parentName', 'contains', val.parentName] ,'or'
+        );
+      }
+    });
+    
+    if (this.jobValue) {
+      this.jobValue = this.jobValue.filter((v, i, a) => a.findIndex(v2 => ['text'].every(k => v2[k] === v[k])) === i);
+      this.jobValue = this.jobValue.sort((a, b) => a.text.localeCompare(b.text));
+    }
+  }
+
+  public getPropertyGroups(arrayData) {
+    let propGroupData = [];
+    arrayData.filter(val => {
+      if (val.name !== val.parentName) {
+        propGroupData.push({
+          text: val.name,
+          value: ['name', 'contains', val.name]
+        });
+      }
+    });
+
+    if (propGroupData) {
+      propGroupData = propGroupData.filter((v, i, a) => a.findIndex(v2 => ['text'].every(k => v2[k] === v[k])) === i);
+      propGroupData = propGroupData.sort((a, b) => a.text.localeCompare(b.text));
+      this.propertyGroup = propGroupData;
+
+      propGroupData.map((data) => {
+        this.propertyGroupList.push(['parentName', 'contains', data.text], 'or');
+      });
+    }
+  }
+
 }

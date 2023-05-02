@@ -46,7 +46,7 @@ export interface ViewSupply{
     earthFaultLevels?: FaultLevels | null
     systemEarthing?: SystemEarthing
     tnEarthingSettings?: TnEarthingSettings
-    ttEarhtSettings?: TtEarthingSettings
+    ttEarthingSettings?: TtEarthingSettings
     voltageDropSettings?: object
     output?: string
 }

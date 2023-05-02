@@ -93,6 +93,7 @@ export const environment = {
     manualCountTool: true,
     lengthTool: true,
     autoCountTool: false,
+    automateTakeoffTool: false,
     createJobs: false,
     areaTool: true,
     mergeSplit: false,

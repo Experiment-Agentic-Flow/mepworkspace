@@ -56,6 +56,13 @@ describe('ToolsProvider', () => {
     });
   });
 
+  describe('automateTakeoff', () => {
+    it('should define COMMAND.toggleAutomateTakeoffPanel', () => {
+      const canvasCommand = toolsProvider.automateTakeoff;
+      expect(canvasCommand.command).toEqual(COMMAND.toggleAutomateTakeoffPanel);
+    });
+  });
+
   describe('pointText', () => {
     it('should define COMMAND.togglePointText', () => {
       const canvasCommand = toolsProvider.pointText;
@@ -101,22 +108,6 @@ describe('ToolsProvider', () => {
         enabled: true,
         active: false,
       });
-    });
-  });
-
-  describe('linkedPointGroup', () => {
-    it('should use existing pointGroup tool and draw annotations', () => {
-      const canvasCommand = toolsProvider.linkedPointGroup;
-      expect(canvasCommand.command).toEqual(COMMAND.drawAnnotation);
-      expect(canvasCommand.tool.name).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
-    });
-  });
-
-  describe('linkedConnectedLine', () => {
-    it('should use existing connectedLine tool and draw annotations', () => {
-      const canvasCommand = toolsProvider.linkedConnectedLine;
-      expect(canvasCommand.command).toEqual(COMMAND.drawAnnotation);
-      expect(canvasCommand.tool.name).toEqual(CANVAS_OBJECT_GROUP_TYPE.connectedLine);
     });
   });
 

@@ -22,6 +22,15 @@ describe('OrderDeliveryDetails', () => {
     postalCode: 'postalCode-test'
   };
 
+  const mockInvalidAddress = {
+    address1: '',
+    address2: '',
+    stateProvince:'',
+    city: '',
+    postalCode: '',
+    country: ''
+  }
+
   const mockAddress = {
     address1: "address-1",
     address2: "address-2",
@@ -83,6 +92,7 @@ describe('OrderDeliveryDetails', () => {
 
     component.sameAddressEvent = new EventEmitter<boolean>();
     component.isEmailToSupplierEvent = new EventEmitter<boolean>();
+    component.saveOrderEvent = new EventEmitter<boolean>();
 
     fixture.detectChanges();
   }));
@@ -179,8 +189,6 @@ describe('OrderDeliveryDetails', () => {
       component.order = mockOrder;
       fixture.detectChanges();
 
-      component.ngOnChanges();
-
       component.countryControl.setValue(data.country);
       component.addressLine1Control.setValue(data.addressLine1);
       component.addressLine2Control.setValue(data.addressLine2);
@@ -214,7 +222,6 @@ describe('OrderDeliveryDetails', () => {
 
     let result: boolean;
     component.order = mockOrder;
-    component.ngOnChanges();
     component.sameAddressEvent.subscribe(value => { result = value });
 
     component.setupFormStatus();
@@ -234,7 +241,6 @@ describe('OrderDeliveryDetails', () => {
 
     let result: boolean;
     component.order = mockOrder;
-    component.ngOnChanges();
     component.sameAddressEvent.subscribe(value => { result = value });
 
     component.setupFormStatus();
@@ -409,41 +415,12 @@ describe('OrderDeliveryDetails', () => {
       const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
       const component = fixture.componentInstance;
 
-      component.syncOrderEnabled = true;
+      component.isSyncSubmitted = true;
       fixture.detectChanges();
 
       const result = component.setupRequiredField();
 
       expect(result).toEqual(true);
-    });
-
-    it('the setupRequiredField function should return true when shipping form has values', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-      const component = fixture.componentInstance;
-
-      component.syncOrderEnabled = false;
-      component.shippingFormHasValues = true;
-      fixture.detectChanges();
-
-      const result = component.setupRequiredField();
-
-      expect(result).toEqual(true);
-    });
-
-    it('the setupRequiredField function should return false', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-      const component = fixture.componentInstance;
-
-      mockOrder.isDigital = false;
-
-      component.isEmailToSupplierCheck = false;
-      component.syncOrderEnabled = false;
-      component.shippingFormHasValues = false;
-      fixture.detectChanges();
-
-      const result = component.setupRequiredField();
-
-      expect(result).toEqual(false);
     });
 
     it('the setupRequiredField function should return true when order is digital', () => {
@@ -521,8 +498,68 @@ describe('OrderDeliveryDetails', () => {
     });
   });
 
+  describe('SaveOrderEvent', () => {
+    it('should set isBillingValid and isShippingValid to true when saveOrder is emmit and are valid', () => {
+      type EventEmitterSubscription = (value: boolean) => void;
+      spyOn(component.saveOrderEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+        cb(true);
+        return { unsubscribe: () => {} } as Subscription;
+      });
+
+      let result: boolean;
+      component.order = mockOrder;
+
+      component.saveOrderEvent.subscribe(value => { result = value });
+
+      sessionStorage.setItem('isBillingFormEmpty', JSON.stringify(true));
+      sessionStorage.setItem('isShippingFormEmpty', JSON.stringify(true));
+
+      component.saveOrder();
+
+      expect(result).toBe(true);
+      component.saveOrderEvent.subscribe(value => {
+        expect(value).toEqual(true);
+      });
+
+      expect(component.isBillingValid).toBe(true);
+      expect(component.isShippingValid).toBe(true);
+
+      sessionStorage.clear();
+    });
+
+    it('should set isBillingValid and isShippingValid to false when saveOrder is emmit and are not valid', () => {
+      type EventEmitterSubscription = (value: boolean) => void;
+      spyOn(component.saveOrderEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+        cb(true);
+        return { unsubscribe: () => {} } as Subscription;
+      });
+
+      let result: boolean;
+      mockOrder.billing = mockInvalidAddress;
+      mockOrder.delivery = mockInvalidAddress;
+      component.order = mockOrder;
+
+      component.saveOrderEvent.subscribe(value => { result = value });
+
+      sessionStorage.setItem('isBillingFormEmpty', JSON.stringify(false));
+      sessionStorage.setItem('isShippingFormEmpty', JSON.stringify(false));
+
+      component.saveOrder();
+
+      expect(result).toBe(true);
+      component.saveOrderEvent.subscribe(value => {
+        expect(value).toEqual(true);
+      });
+
+      expect(component.isBillingValid).toBe(false);
+      expect(component.isShippingValid).toBe(false);
+
+      sessionStorage.clear();
+    });
+  });
+
   describe('SetupOrderDeliveryForm', () => {
-    it('should set isShippingFormValid to true and isBillingFormValid to false when form is shipping and VALID', () => {
+    it('should set isShippingFormValid and isBillingFormValid to true when form is shipping and VALID', () => {
       const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
       const component = fixture.componentInstance;
 
@@ -532,8 +569,6 @@ describe('OrderDeliveryDetails', () => {
       component.order = mockOrder;
       fixture.detectChanges();
 
-      component.ngOnChanges();
-
       component.countryControl.setValue(mockData.country);
       component.addressLine1Control.setValue(mockData.addressLine1);
       component.addressLine2Control.setValue(mockData.addressLine2);
@@ -541,35 +576,13 @@ describe('OrderDeliveryDetails', () => {
       component.stateControl.setValue(mockData.state);
       component.postalCodeControl.setValue(mockData.postalCode);
 
-      component['setupOrderDeliveryForm']();
+      component['validateShippingForm']();
+      component['validateBillingForm']();
 
       expect(JSON.parse(sessionStorage.getItem('isShippingFormValid'))).toEqual(true);
-      expect(JSON.parse(sessionStorage.getItem('isBillingFormValid'))).toEqual(false);
-    });
-
-    it('should set isShippingFormValid to false and isBillingFormValid to true when form is not shipping and VALID', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-      const component = fixture.componentInstance;
-
-      component.isEmailToSupplierCheck = true;
-      component.isShippingForm = false;
-
-      component.order = mockOrder;
-      fixture.detectChanges();
-
-      component.ngOnChanges();
-
-      component.countryControl.setValue(mockData.country);
-      component.addressLine1Control.setValue(mockData.addressLine1);
-      component.addressLine2Control.setValue(mockData.addressLine2);
-      component.cityControl.setValue(mockData.city);
-      component.stateControl.setValue(mockData.state);
-      component.postalCodeControl.setValue(mockData.postalCode);
-
-      component['setupOrderDeliveryForm']();
-
-      expect(JSON.parse(sessionStorage.getItem('isShippingFormValid'))).toEqual(false);
       expect(JSON.parse(sessionStorage.getItem('isBillingFormValid'))).toEqual(true);
+
+      sessionStorage.clear();
     });
 
     it('should set isShippingFormValid and isBillingFormValid to false when form is INVALID', () => {
@@ -582,8 +595,6 @@ describe('OrderDeliveryDetails', () => {
       component.order = mockOrder;
       fixture.detectChanges();
 
-      component.ngOnChanges();
-
       component.countryControl.setValue('');
       component.addressLine1Control.setValue('');
       component.addressLine2Control.setValue('');
@@ -591,32 +602,100 @@ describe('OrderDeliveryDetails', () => {
       component.stateControl.setValue('');
       component.postalCodeControl.setValue('');
 
-      component['setupOrderDeliveryForm']();
+      component['validateShippingForm']();
+      component['validateBillingForm']();
 
       expect(JSON.parse(sessionStorage.getItem('isShippingFormValid'))).toEqual(false);
       expect(JSON.parse(sessionStorage.getItem('isBillingFormValid'))).toEqual(false);
+
+      sessionStorage.clear();
+    });
+  });
+
+  describe('ngOnChnages', () => {
+    it('should call setupFormStatus, isEmailToSupplier, and saveOrder functions on ngOnChanges', () => {
+      spyOn(component, 'setupFormStatus');
+      spyOn(component, 'isEmailToSupplier');
+      spyOn(component, 'saveOrder');
+
+      component.ngOnChanges();
+
+      expect(component.setupFormStatus).toHaveBeenCalled();
+      expect(component.isEmailToSupplier).toHaveBeenCalled();
+      expect(component.saveOrder).toHaveBeenCalled();
+    });
+  });
+
+  describe('displayErrorMessage', () => {
+    it('the displayErrorMessage function should return true when isSendSubmitted is enabled', () => {
+      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+      const component = fixture.componentInstance;
+
+      component.isSendSubmitted = true;
+      fixture.detectChanges();
+
+      const result = component.displayErrorMessage();
+
+      expect(result).toEqual(true);
     });
 
-    it('should set isShippingFormValid to true when isEmailToSupplierCheck is uncheck', () => {
+    it('the displayErrorMessage function should return true when isShippingValid is false', () => {
       const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
       const component = fixture.componentInstance;
 
       component.isShippingForm = true;
-      component.isEmailToSupplierCheck = false;
-      component.shippingFormHasValues = false;
-      component.order = mockOrder;
+      component.isShippingValid = false;
       fixture.detectChanges();
 
-      component.countryControl.setValue('');
-      component.addressLine1Control.setValue('');
-      component.addressLine2Control.setValue('');
-      component.cityControl.setValue('');
-      component.stateControl.setValue('');
-      component.postalCodeControl.setValue('');
+      const result = component.displayErrorMessage();
 
-      component['setupOrderDeliveryForm']();
+      expect(result).toEqual(true);
+    });
 
-      expect(JSON.parse(sessionStorage.getItem('isShippingFormValid'))).toEqual(true);
+    it('the displayErrorMessage function should return true when isBillingValid is false', () => {
+      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+      const component = fixture.componentInstance;
+
+      component.isShippingForm = component.isBillingValid = false;
+      fixture.detectChanges();
+
+      const result = component.displayErrorMessage();
+
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('loadInformations', () => {
+    it('should populate the states property with the Canada states', () => {
+      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      mockAddress.country = Countries[0].name;
+      mockOrder.billing = mockAddress;
+      mockOrder.delivery = mockAddress;
+      component.order = mockOrder;
+
+      component['loadInformations']();
+
+      expect(component.states).toEqual(ProvincesOfCA.map(x => x.name));
+    });
+
+    it('should populate the states property with the USA states', () => {
+      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      mockAddress.country = Countries[1].name;
+      mockOrder.billing = mockAddress;
+      mockOrder.delivery = mockAddress;
+      component.order = mockOrder;
+
+      component['loadInformations']();
+
+      expect(component.states).toEqual(StatesOfUS.map( x=> x.name));
     });
   });
 });

@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { JobImportComponent } from './job-import.component';
@@ -49,7 +49,7 @@ describe('JobImportComponent', () => {
 
   it('Clear Event', () => {
     let event = { target: { value: '' } };
-    component.manufacturerForm.controls['selectMfr'].setValue('Signify');
+    component.manufacturerForm.controls['selectProvider'].setValue('Signify');
     spyOn(component, 'clearEvent').and.callThrough();
     component.clearEvent(event);
     expect(component.clearEvent).toHaveBeenCalled();
@@ -64,19 +64,19 @@ describe('JobImportComponent', () => {
   it('should display upload container when manufacturer is selected', () => {
     let event = '';
     let mfr = { name: 'Signify', type: 'Abc' };
-    spyOn(component, 'selectedMfr').and.callThrough();
-    component.selectedMfr(event);
-    component.manufacturerForm.patchValue({ selectMfr: mfr.name });
-    expect(component.selectedMfr).toHaveBeenCalled();
+    spyOn(component, 'selectedProviderEvent').and.callThrough();
+    component.selectedProviderEvent(event);
+    component.manufacturerForm.patchValue({ selectProvider: mfr.name });
+    expect(component.selectedProviderEvent).toHaveBeenCalled();
   });
 
   it('should display upload container when manufacturer is selected', () => {
     let event = 'Signify';
     let mfr = { name: 'Signify', type: 'Abc' };
-    spyOn(component, 'selectedMfr').and.callThrough();
-    component.selectedMfr(event);
-    component.manufacturerForm.patchValue({ selectMfr: mfr.name });
-    expect(component.selectedMfr).toHaveBeenCalled();
+    spyOn(component, 'selectedProviderEvent').and.callThrough();
+    component.selectedProviderEvent(event);
+    component.manufacturerForm.patchValue({ selectProvider: mfr.name });
+    expect(component.selectedProviderEvent).toHaveBeenCalled();
   });
 
   describe('Should check for acceptable file types', () => {
@@ -183,13 +183,13 @@ describe('JobImportComponent', () => {
         }));
         fixture.detectChanges();
         component.onJobImportDialogClose();
-  
+
         const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
         expect(confirmSpy).toHaveBeenCalled();
-        expect(dialogButtons[0].onClick(null)).toBeTruthy();
+        expect(dialogButtons[0].onClick(null)).toBeFalsy();
         expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
-        expect(dialogButtons[1].onClick(null)).toBeFalsy();
-  
+        expect(dialogButtons[1].onClick(null)).toBeTruthy();
+
         const showFunc = {
           show: (): Promise<boolean> => {
             return Promise.resolve(flag);
@@ -200,4 +200,18 @@ describe('JobImportComponent', () => {
       });
     });
   });
+
+  describe('price effective date form control', ()=> {
+    const cases = [{value: 'Yes', expected: true}, {value: 'No', expected: false}];
+    cases.forEach(data=>{
+      it('should add/remove require validator form control from price effective date', () => {
+        spyOn(component, 'onValueChanged').and.callThrough();
+        component.onValueChanged(data);
+
+        const priceEffectiveControl = component.manufacturerForm.get('priceEffectiveDate');
+        expect(priceEffectiveControl.hasValidator(Validators.required)).toEqual(data.expected);
+      });
+    });
+  });
+
 });

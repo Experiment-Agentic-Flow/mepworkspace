@@ -20,7 +20,6 @@ export class SupplyComponent implements OnInit {
     this.phaseOptions = {} as SelectionOptions<Phase>;
     this.frequencyOptions = {} as SelectionOptions<number>;
     this.isLoaded$ = of(false);
-    this.selectedSupplySystem = 'TN';
     this.systemEarthingOptions = {} as SelectionOptions<SystemEarthing>;
     this.supplyId = route.snapshot.paramMap.get('supplyId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
@@ -29,8 +28,12 @@ export class SupplyComponent implements OnInit {
 
     // Proprieties used for Validation
     this.isValid = true;
-    this.isValidVoltage = true;
-    }
+    this.isValidPhase = true;
+    this.isValidFrequency = true;
+    this.isValid3pVoltage = true;
+    this.isValid1pVoltage = true;
+    this.isValidSystemEarthing = true;
+  }
 
   supplies: SupplyEntity[];
   selectedSupply: SupplyEntity | undefined;
@@ -47,11 +50,14 @@ export class SupplyComponent implements OnInit {
   systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
   nominalThreePhaseVoltageOptions: NumberOptions | undefined;
   nominalSinglePhaseVoltageOptions: NumberOptions | undefined;
-  selectedSupplySystem: string;
 
   // Proprieties used for Validation
   isValid: boolean;
-  isValidVoltage: boolean;
+  isValidPhase: boolean;
+  isValidFrequency: boolean;
+  isValid3pVoltage: boolean;
+  isValid1pVoltage: boolean;
+  isValidSystemEarthing: boolean;
 
   ngOnInit(): void {
     // this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
@@ -88,8 +94,17 @@ export class SupplyComponent implements OnInit {
     console.log(supply);
   }
 
-  IsFormValid(): boolean {
-    return this.isValidVoltage;
+  isFormValid(): boolean {
+    var isFormValid = this.isValidPhase && this.isValidFrequency && this.isValid1pVoltage && this.isValidSystemEarthing;
+
+    if(SupplyComponent.isThreePhase(this.supply.phase!)){
+      isFormValid = isFormValid && this.isValid3pVoltage;
+    }
+    return isFormValid;
   }
 
+  static isThreePhase(phase: Phase): boolean {
+    // Phase correspondence: SingleA -> 1, SingleB -> 2, SingleC -> 3, Three -> 4. Thus, if phase is 4 then it is three phase.
+    return Phase[phase] === "Three";
+  }
 }

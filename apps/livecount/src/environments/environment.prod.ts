@@ -60,11 +60,11 @@ export const environment: IEnvironment = {
     manualCountTool: true,
     lengthTool: true,
     autoCountTool: false,
+    automateTakeoffTool: false,
     areaTool: true,
     mergeSplit: true,
     createJobs: false,
     multiPageRuns: true,
-    fakeLinked: false,
     debugTools: false,
     subJobs: true,
     craftTableAssemblyTakeoff: false,
@@ -85,4 +85,5 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects/project',
+  trimbleConnectEnvironment: 'prod',
 };

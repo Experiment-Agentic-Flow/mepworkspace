@@ -55,6 +55,7 @@ export const environment: IEnvironment = {
     symbolPoints: false,
     manualCountTool: false,
     lengthTool: false,
+    automateTakeoffTool: false,
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
@@ -133,8 +134,8 @@ export const environment: IEnvironment = {
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   takeoffOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',
   takeoffSagaHubConfig: {
-    hubName: 'CreateLineItemsAnnotation',
-    url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/createlineitemsannotation',
+    hubName: 'TakeoffHub',
+    url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
   },
   takeoffV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',

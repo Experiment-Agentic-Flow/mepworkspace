@@ -9,15 +9,6 @@
       <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async"></mep-breadcrumb>
     </div>
 
-    <div
-      class="item-header"
-      [ngClass]="{
-        'item-list-item-header': isItemListActive
-      }"
-    >
-      {{ header$ | async }}
-    </div>
-
     <ng-container *ngIf="isItemLibraryActive">
       <button
         *ngIf="selectedItemId$ | async"

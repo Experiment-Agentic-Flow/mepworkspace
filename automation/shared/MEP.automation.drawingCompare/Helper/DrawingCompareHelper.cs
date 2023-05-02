@@ -42,6 +42,7 @@ namespace MEP.automation.drawingCompare.Helper
     public void PerformBasicDrawingCompareAutoManualAlignment(string alignmentOption)
     {
       _drawingComparePage.ClickCanvasDrawingCompareButton();
+      _drawingComparePage.ClickCompareToDrawingsButton();
       _drawingComparePage.ClickCompareToDrawingByIndex(0);
       _drawingComparePage.ClickModalCompareDrawingButton();
       WaitForDrawingCompareSpinner();

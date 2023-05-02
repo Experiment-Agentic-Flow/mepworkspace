@@ -390,26 +390,6 @@ export class ToolsProvider {
     };
   }
 
-  get linkedPointGroup(): CanvasCommand {
-    return {
-      id: 'canvasToolLinkedManualCount',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      name: 'Linked Count',
-      tool: {
-        name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
-        isAddition: false,
-        groupId: '',
-        takeoffId: ObjectUtils.generateGuid(),
-      },
-      svgIcon: this.assetPath('pointGroup.svg'),
-      enabled: true,
-      active: false,
-    };
-  }
-
   get searchResults(): CanvasCommand {
     return {
       id: 'canvasToolSearchResults',
@@ -448,27 +428,6 @@ export class ToolsProvider {
     };
   }
 
-  get linkedConnectedLine(): CanvasCommand {
-    return {
-      id: 'canvasToolLinkedLength',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      name: 'Linked Length',
-      tool: {
-        name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
-        isAddition: false,
-        groupId: '',
-        hoverCursor: 'default',
-        takeoffId: ObjectUtils.generateGuid(),
-      },
-      svgIcon: this.assetPath('length.svg'),
-      enabled: true,
-      active: false,
-    };
-  }
-
   get autoCount(): CanvasCommand {
     return {
       id: 'canvasToolAutoCount',
@@ -478,6 +437,20 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.autoCount'),
       svgIcon: this.assetPath('autoCount.svg'),
+      enabled: true,
+      active: false,
+    };
+  }
+
+  get automateTakeoff(): CanvasCommand {
+    return {
+      id: 'canvasToolAutomateTakeoff',
+      type: TOOL_TYPE.simple,
+      command: COMMAND.toggleAutomateTakeoffPanel,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.automateTakeoff'),
+      svgIcon: this.assetPath('gears.svg'),
       enabled: true,
       active: false,
     };
