@@ -1,0 +1,15 @@
+<div *ngIf="systemEarthingOptions !== undefined && systemEarthingOptions.available">
+    <label>Supply System</label>
+    <mat-radio-group [(ngModel)]="systemEarthing" name="SystemEarthing">
+        <mat-radio-button *ngFor="let systemEarthingOption of systemEarthingOptions.availableOptions" [value]="systemEarthingOption.value" [checked]="systemEarthingOption.value == systemEarthing"
+        (change)="onUpdateSystemEarthing($event)">
+            <label>{{systemEarthingOption.displayValue}}</label>
+        </mat-radio-button>
+    </mat-radio-group>
+    <div *ngIf="ttEarthingSettings != undefined">
+        <input type="checkbox" [(ngModel)]="ttEarthingSettings.protectiveEquipotentialBonding" [disabled]="!enableProtectiveEquipotentialBonding(systemEarthing!)"/> 
+        <label [ngStyle]="{'color': enableProtectiveEquipotentialBonding(systemEarthing!) ? 'black' : 'gray'}">Protective Equipotential Bonding connections comply with 411.3.1.2</label>
+    </div>
+    <!-- Validation for System Earthing -->
+    <div *ngIf="!isValidSystemEarthing" class="validationError">{{systemEarthingValidationError()}}</div>
+</div>
