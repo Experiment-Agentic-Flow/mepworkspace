@@ -22,10 +22,10 @@ class WrapperComponent {
       fileName: "file1.jpg",
       source: "Manual",
       totalItems: 2,
-      processedItems:5,
+      processedItems: 5,
       processedPercentage: 0,
       status: "Failed"
-  },
+    },
   ];
   dataField = '';
   caption = '';

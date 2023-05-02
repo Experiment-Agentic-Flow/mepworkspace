@@ -14,6 +14,7 @@
     "action":"Action",
     "apply":"Apply",
     "itemsNotProcessed":"Items not Processed.",
-    "suspiciousPriceChange":"Suspicious Price Change."
+    "suspiciousPriceChange":"Suspicious Price Change.",
+    "download": "Download"
   }
 }

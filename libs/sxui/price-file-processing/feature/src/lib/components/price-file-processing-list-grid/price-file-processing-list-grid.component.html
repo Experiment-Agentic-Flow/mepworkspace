@@ -5,11 +5,11 @@
 >
 <div class="fx-layout-row header-row">
   <div class="fx-flex-80 fx-layout-align-start">
-    <div id="quotesAndOrdersHeaderTitle" class="header">{{ t('priceFIleProcessing') }}</div>
+    <div id="priceFileProcessingHeaderTitle" class="header">{{ t('priceFIleProcessing') }}</div>
   </div>
   <div class="fx-flex-20 fx-layout-align-end">
     <dx-button
-      id="downloadBtn"
+      id="priceFileProcessingUploadBtn"
       class="download-btn"
       stylingMode="outlined"
       type="default"
@@ -20,11 +20,6 @@
     </dx-button>
   </div>
 </div>
-  <!-- <div class="col-10">
-    <div class="header">{{ t('priceFIleProcessing') }}</div>
-  </div>
-  <div class="col-2">
-  </div> -->
 <dx-data-grid
 [dataSource]="priceFileProcessingListDataSource"
 [remoteOperations]="false"
@@ -35,7 +30,7 @@
 [columnAutoWidth]="true"
 [showColumnLines]="true"
 [enabled]="false"
-[elementAttr]="{ id: 'quotesAndOrdersListGrid' }"
+[elementAttr]="{ id: 'priceFileProcessingListGrid' }"
 (onRowDblClick)="onRowDoubleClick($event)"
 >
 <dxo-sorting mode="multiple"></dxo-sorting>
@@ -50,7 +45,7 @@
     name="columnChooserButton"
     [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
   ></dxi-item>
-  <dxi-item id="quotesAndOrdersListCount" location="before" cssClass="list-count" name="listCount">
+  <dxi-item id="priceFileProcessingListCount" location="before" cssClass="list-count" name="listCount">
     {{ priceFileProcessingListDataSource.totalCount() }} {{ t('priceFile') }}
   </dxi-item>
 </dxo-toolbar>

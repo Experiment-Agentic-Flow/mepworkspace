@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import mockData from './../../assets/json/mockdata.json';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { PriceFileProcessing } from '@hcworkspace/sxui/price-file-processing/model';
 
 @Component({
   selector: 'mep-price-file-processing-list-grid',
@@ -10,7 +11,7 @@ import ArrayStore from 'devextreme/data/array_store';
 })
 export class PriceFileProcessingListGridComponent {
   priceFileProcessingListDataSource: DataSource;
-  priceFileProcessingList:any = mockData.priceFileProcessingMockData;
+  priceFileProcessingList:PriceFileProcessing[] = mockData.priceFileProcessingMockData;
 
   constructor() {
     this.priceFileProcessingListDataSource = new DataSource({

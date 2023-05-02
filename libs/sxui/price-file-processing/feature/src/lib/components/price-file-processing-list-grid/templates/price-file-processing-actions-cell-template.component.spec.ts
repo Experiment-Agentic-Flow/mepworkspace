@@ -25,8 +25,8 @@ describe('PriceFileProcessingActionsCellTemplateComponent', () => {
   };
 
   const toastServiceStub = MockService(MepToastService, {
-    success: () => {},
-    error: () => {},
+    success: () => { },
+    error: () => { },
   });
 
   beforeEach(async () => {
@@ -45,5 +45,25 @@ describe('PriceFileProcessingActionsCellTemplateComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  }); 
+  });
+  const columnMockData = [
+    {
+      value: 0,
+      isNotification: true
+    },
+    {
+      value: 0,
+      isNotification: false
+    }
+  ];
+  describe('onNotificationTooltipClick', () => {
+    columnMockData.forEach((testData) => {
+      it(`should get the notification or warning tooltip : ${testData.value}`, () => {
+        const fixture = TestBed.createComponent(PriceFileProcessingActionsCellTemplateComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'onNotificationTooltipClick').and.callThrough();
+        const result = component.onNotificationTooltipClick(testData.value, testData.isNotification);
+      });
+    });
+  });
 });
