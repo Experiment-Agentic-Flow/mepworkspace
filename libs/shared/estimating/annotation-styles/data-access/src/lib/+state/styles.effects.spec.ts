@@ -9,6 +9,7 @@ import * as StylesActions from './styles.actions';
 import { StylesService } from '../services/styles.service';
 import { StylesFacade } from './styles.facade';
 import { MockService } from 'ng-mocks';
+import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('StylesEffects', () => {
   let actions$: Observable<any>;
@@ -35,6 +36,7 @@ describe('StylesEffects', () => {
     createStyle: (style) => EMPTY,
     updateStyle: (style) => EMPTY,
     deleteStyle: (styleId) => EMPTY,
+    copyCompanyStylesToJob: (jobId, industry) => EMPTY,
   });
 
   const stylesFacadeStub = MockService(StylesFacade, {
@@ -115,6 +117,48 @@ describe('StylesEffects', () => {
       actions$ = hot('a', { a: StylesActions.loadJobStyles({ jobId: JOB_ID }) });
 
       expect(effects.loadJobStyles$).toBeObservable(hot('a', { a: StylesActions.loadJobStylesError() }));
+    });
+  });
+
+  describe('copyCompanyStylesToJob$', () => {
+    it('should call copyCompanyStylesToJob and dispatch the action copyCompanyStylesToJobSuccess()', () => {
+      const stylesService = TestBed.inject(StylesService);
+      const copyCompanyStylesToJobSpy = spyOn(stylesService, 'copyCompanyStylesToJob').and.returnValues(
+        <any>of({
+          styles: STYLES_MOCK,
+          stylesMap: { oldStyleId: 'newStyleId' },
+        })
+      );
+      const JOB_ID = 'job-id';
+
+      actions$ = hot('a', {
+        a: StylesActions.copyCompanyStylesToJob({ jobId: JOB_ID, industry: IndustryType.Electrical }),
+      });
+
+      effects = TestBed.inject(StylesEffects);
+      expect(effects.copyCompanyStylesToJob$).toBeObservable(
+        hot('a', {
+          a: StylesActions.copyCompanyStylesToJobSuccess({
+            styles: STYLES_MOCK,
+            stylesMap: { oldStyleId: 'newStyleId' },
+          }),
+        })
+      );
+      expect(copyCompanyStylesToJobSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch copyCompanyStylesToJobFailure action when service return result invalid', () => {
+      const stylesService = TestBed.inject(StylesService);
+      spyOn(stylesService, 'copyCompanyStylesToJob').and.returnValue(<any>throwError(''));
+      const JOB_ID = 'job-id';
+
+      actions$ = hot('a', {
+        a: StylesActions.copyCompanyStylesToJob({ jobId: JOB_ID, industry: IndustryType.Electrical }),
+      });
+
+      expect(effects.copyCompanyStylesToJob$).toBeObservable(
+        hot('a', { a: StylesActions.copyCompanyStylesToJobFailure() })
+      );
     });
   });
 

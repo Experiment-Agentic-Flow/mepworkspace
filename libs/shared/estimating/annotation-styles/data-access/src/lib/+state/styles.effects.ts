@@ -44,8 +44,6 @@ export class StylesEffects {
     )
   );
 
-  //intermediary effect + busy spinner  - copyCompanyStyles
-
   copyCompanyStylesToJob$ = createEffect(() =>
     this.actions$.pipe(
       ofType(StylesActionTypes.copyCompanyStylesToJob),
