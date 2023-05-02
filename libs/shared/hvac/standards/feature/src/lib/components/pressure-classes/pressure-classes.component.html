@@ -2,7 +2,11 @@
   [mepSpinner]="isSpinnerVisible"
   mepSpinnerSize="medium"
 >
+  <div id="pressureClassesDescription">
+    {{ t('standards.pressureClass.description') }}
+  </div>
+
   <div id="pressureClassesGridContainer" class="mep-grid mep-grid-compact">
-    <mep-grid id="pressureClassesGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true"></mep-grid>
+    <mep-grid id="pressureClassesGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true" #mepGrid></mep-grid>
   </div>
 </div>

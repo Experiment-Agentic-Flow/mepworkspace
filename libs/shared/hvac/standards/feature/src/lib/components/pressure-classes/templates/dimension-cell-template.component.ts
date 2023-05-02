@@ -9,8 +9,8 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
       *dxTemplate="let cell of 'dimensionTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
+      class="right-align"
     >
-    <!-- {{ formatDimension(cell.data[cell.column.dataField]) }} -->
     {{ cell.data[cell.column.dataField] }}
     </div>
   `,
@@ -22,10 +22,4 @@ export class DimensionCellTemplateComponent extends BaseCellTemplateComponent {
   constructor(private translocoLocaleService: TranslocoLocaleService) {
     super();
   }
-
-  public formatDimension = (value) => {
-    const converted = Number(value);
-    return Number.isNaN(converted) ? value : this.translocoLocaleService.localizeNumber(converted, 'decimal',
-      this.translocoLocaleService.getLocale(), { maximumFractionDigits: 4 });
-  };
 }
