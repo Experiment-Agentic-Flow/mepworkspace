@@ -269,7 +269,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Convert list of catalogs from the exisitng alert to the format used in the dropdown.
+   * Convert list of catalogs from the existing alert to the format used in the dropdown.
    * FOR EDITING
    *
    * @memberof AlertSetupComponent
@@ -658,9 +658,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       count: this.alertForm.value.triggerCount,
       monitor: this.alertForm.value.monitorSelection as AlertMonitor,
       ads: this.adSelection ? this.alertForm.value.selectedAds : null,
-      catalogKeys: [],
-      // companies: this.checkCompanies(),
-      // commodities: this.sortCommodities(),
+      catalogKeys: this.sortCommodities(),
       regionalFilters: this.sortRegions(),
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
@@ -680,9 +678,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       count: this.alertForm.value.triggerCount,
       monitor: this.alertForm.value.monitorSelection as AlertMonitor,
       ads: this.adSelection ? this.alertForm.value.selectedAds : null,
-      catalogKeys: [],
-      // companies: this.checkCompanies(),
-      // commodities: this.sortCommodities(),
+      catalogKeys: this.sortCommodities(),
       regionalFilters: this.sortRegions(),
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
@@ -878,40 +874,21 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Format selected items into lists of catalogs under single commodity names.
+   * Format selected items into list of catalogs.
    *
    * @memberof AlertSetupComponent
    */
   sortCommodities() {
-    // if(!this.searchSelection){
-    //   return null;
-    // }
-    // // All selected to empty array
-    // const selectedCatalogs: CatalogViewModel[] = this.alertForm.value.catalogNumbers;
-    // if(selectedCatalogs.length === this.catalogNumberSelect.length || this.largeSelectAll){
-    //   return [];
-    // }
-    // // Catalog numbers into lists under commodity names
-    // selectedCatalogs.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
-    // const selectedCommodities: CommodityViewModel[] = [];
-    // let current: CommodityViewModel = null;
-    // selectedCatalogs.forEach((a) => {
-    //   if(a.commodity === 'No Commodity'){
-    //     a.commodity = null;
-    //   }
-    //   if(current === null || current.name !== a.commodity){
-    //     if(current !== null) {
-    //       selectedCommodities.push(current);
-    //     }
-    //     current = {
-    //       name: a.commodity,
-    //       catalogKeys: []
-    //     };
-    //   }
-    //   current.catalogKeys.push(a.catalogCode);
-    // });
-    // selectedCommodities.push(current);
-    // return selectedCommodities;
+    if(!this.searchSelection){
+      return null;
+    }
+    // All selected to empty array
+    const selectedCatalogs: CatalogViewModel[] = this.alertForm.value.catalogNumbers;
+    if(selectedCatalogs.length === this.catalogNumberSelect.length || this.largeSelectAll){
+      return [];
+    }
+    // Catalog numbers into lists under commodity names
+    return selectedCatalogs.map(x => x.catalogCode);
   }
 
   /**

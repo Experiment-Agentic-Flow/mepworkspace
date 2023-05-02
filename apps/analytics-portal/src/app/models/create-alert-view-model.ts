@@ -25,7 +25,6 @@ export class CreateAlertViewModel {
   public count: number;
   public monitor: AlertMonitor;
   public ads: string[];
-  //public companies: any[];
   public catalogKeys: string[];
   public regionalFilters: RegionalViewModel[];
   public name: string;
