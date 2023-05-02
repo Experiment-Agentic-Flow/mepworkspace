@@ -1,3 +1,4 @@
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -5,6 +6,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit.Sdk;
 
 namespace liveCount_e2e.Steps.Annotations.Arrow.CopyPaste
 {
@@ -17,15 +19,18 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.CopyPaste
 
       private CanvasContextMenuHelper _canvasContextMenuHelper;
       private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+      private WaitHelper _waitHelper;
 
     public CopyPasteArrowAnnotationFeatureSteps
      (
       CanvasContextMenuHelper canvasContextMenuHelper,
-      CanvasDrawingDropdownPage canvasDrawingDropdownPage
+      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
+      WaitHelper waitHelper
        )
       {
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
+      _waitHelper = waitHelper;
       }
 
     [When(@"the estimator copy and pastes the arrow annotation on same drawing")]
@@ -41,7 +46,10 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.CopyPaste
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
+      _waitHelper.PowerNap("large");
     }
   }
 }
