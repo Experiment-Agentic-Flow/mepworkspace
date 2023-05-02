@@ -546,12 +546,22 @@ describe('GraphicalPanelBottomComponent', () => {
       expect(takeoffAuditTrailComponent.hasGraphicalTakeoff).toBeTruthy();
     });
 
-    it('should emit an event when annotation link snackbar open status is changed from audit trail', () => {
-      spyOn(component.linkAnnotationChanged , 'emit');
+    [
+      false,
+      true,
+    ].forEach((testCase) => {
+      it('should emit an event when annotation link snackbar open status is changed from audit trail', () => {
+        fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-      takeoffAuditTrailComponent.annotationIconClicked.emit();
+        const linkAnnotationSpy = spyOn(component.linkAnnotationChanged, 'emit');
+        component.onLinkChange(testCase);
 
-      expect(component.linkAnnotationChanged .emit).toHaveBeenCalledTimes(1);
+        fixture.detectChanges();
+
+        expect(linkAnnotationSpy).toHaveBeenCalledWith(testCase);
+      });
     });
   });
 
