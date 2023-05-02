@@ -1,13 +1,13 @@
 import { Component, HostListener, Output, OnInit, EventEmitter } from '@angular/core';
 
 @Component({
-  selector: 'add-tree-item-menu',
-  templateUrl: './add-tree-item-menu.component.html',
-  styleUrls: ['./add-tree-item-menu.component.scss']
+  selector: 'create-popover-menu',
+  templateUrl: './create-popover-menu.component.html',
+  styleUrls: ['./create-popover-menu.component.scss']
 })
 // This component is necessary to enable the hide menu fuctionality when the user clicks outside the menu area, 
 // since clickInside and clickout are 'locked' to the component 'surface'
-export class AddTreeItemMenuComponent {
+export class CreatePopoverMenuComponent {
   @Output() onOutsideClick = new EventEmitter(); // Used to hide the menu, triggered when the user clicks outside the component or on one of the menu items
   @Output() onAddStandardClick = new EventEmitter();  // Triggered when the user clicks the Add Standard menu item
   @Output() onAddPressureClick = new EventEmitter(); // Triggered when the user clicks the Add Pressure menu item

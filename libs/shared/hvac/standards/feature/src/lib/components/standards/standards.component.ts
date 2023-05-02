@@ -16,7 +16,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
-import { DialogParametersManager } from './dialog-parameters.manager';
+import { ManageDialogHandler } from './manage-dialog-handler';
 
 @Component({
   selector: 'mep-hvac-standards',
@@ -24,7 +24,7 @@ import { DialogParametersManager } from './dialog-parameters.manager';
   styleUrls: ['./standards.component.scss']
 })
 export class StandardsComponent implements OnInit, OnDestroy {
-  @ViewChild('editDialog') dialog: DxPopupComponent;
+  @ViewChild('manageDialog') dialog: DxPopupComponent;
   @ViewChild('mepTree') mepTree: MepTreeComponent;
   @ViewChild('selectStandard', { static: true }) selectStandard: TemplateRef<any>;
 
@@ -39,7 +39,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   expandedStandards = [];
   isEditDisabled$ = new BehaviorSubject(true);
   isDialogVisible$ = new BehaviorSubject(false);
-  dialogParametersManager : DialogParametersManager;
+  manageDialogHandler : ManageDialogHandler;
   isAddTreeItemPopoverVisible = false;
 
   constructor(
@@ -47,7 +47,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     private readonly translocoService: TranslocoService,
     private dialogService: MepDialogService
   ) {
-      this.dialogParametersManager = new DialogParametersManager(hvacStandardsFacade, translocoService, this.isDialogVisible$, this.isSpinnerVisible$);
+      this.manageDialogHandler = new ManageDialogHandler(hvacStandardsFacade, translocoService, this.isDialogVisible$, this.isSpinnerVisible$);
    }
 
   ngOnInit(): void {
@@ -145,13 +145,13 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   openEditStandardDialog(): void {
-    this.dialogParameters = this.dialogParametersManager.createEditStandardDialog(this.selectedStandardItem);
+    this.dialogParameters = this.manageDialogHandler.createEditStandardDialog(this.selectedStandardItem);
     this.isDialogVisible$.next(true); // TODO - maybe move this inside the method? concurrency issues?
     this.dialog.instance.show();
   }
 
   openAddStandardDialog(): void {
-    this.dialogParameters = this.dialogParametersManager.createAddStandardDialog();
+    this.dialogParameters = this.manageDialogHandler.createAddStandardDialog();
     this.isDialogVisible$.next(true);
     this.dialog.instance.show();
   }
@@ -195,6 +195,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.hvacStandardsFacade.setSelectedStandard(undefined);
     this.unsubscribe$.next();
-    this.dialogParametersManager.unsubscribe$.next();
+    this.manageDialogHandler.unsubscribe$.next();
   }
 }

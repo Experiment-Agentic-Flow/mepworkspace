@@ -1,8 +1,8 @@
 @import 'trimbleThemes/theme.scss';
 
 // Not using :host here because it will "box" the style into this child dialog component
-//::ng-deep .add-tree-item-menu {
-  #addTreeItemPopOver {
+//::ng-deep .create-popover-menu {
+  #createPopoverMenu {
     display: block;
     position: absolute;
     float: right;

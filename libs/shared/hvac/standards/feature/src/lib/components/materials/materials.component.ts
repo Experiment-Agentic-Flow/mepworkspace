@@ -21,7 +21,7 @@ import dxTreeView from 'devextreme/ui/tree_view';
   styleUrls: ['./materials.component.scss']
 })
 export class MaterialsComponent implements OnInit, OnDestroy {
-  @ViewChild('editDialog') dialog: DxPopupComponent;
+  @ViewChild('manageDialog') dialog: DxPopupComponent;
   @ViewChild('mepTree') mepTree: MepTreeComponent;
   @ViewChild('selectMaterial', { static: true }) selectMaterial: TemplateRef<any>;
 
@@ -99,13 +99,13 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         tooltipText: this.getEditItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
-          this.openEditDialog();
+          this.openManageDialog();
         },
       }),
     ] as MEPToolbarItem[];
   }
 
-  openEditDialog(): void {
+  openManageDialog(): void {
     this.dialogParameters = {
       action: 'edit',
       title: this.translocoService.translate('hvacStandards.materials.editMaterialDialog.editMaterial'),
