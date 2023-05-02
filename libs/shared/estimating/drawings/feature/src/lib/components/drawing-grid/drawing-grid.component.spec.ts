@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -14,7 +14,7 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -125,6 +125,7 @@ describe('DrawingGridComponent', () => {
       userId$: of(),
       selectedEstimate$: of(),
       accessToken$: of(),
+      enableOrganizeDrawings$:of(),
       updateAnnotationsScale() {},
       updateEstimateItemsScale() {},
       clearSession() {},
@@ -1337,7 +1338,10 @@ describe('DrawingGridComponent', () => {
     });
 
     describe('Upload button', () => {
-      it('should always show the button', () => {
+      it('should always show the button with upload drawing label when organize drawings feature is disabled', () => {
+        const stateservice = TestBed.inject(StateService);
+        stateservice.enableOrganizeDrawings$ = of(false);
+
         const fixture = TestBed.createComponent(DrawingGridComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -1347,6 +1351,23 @@ describe('DrawingGridComponent', () => {
         );
 
         expect(uploadButton).toBeDefined();
+        expect(uploadButton.text).toBe('en.drawingsFeature.newDrawingList.uploadDrawing');
+      });
+
+      it('should always show the button with add drawings label when organize drawings feature is enabled', () => {
+        const stateservice = TestBed.inject(StateService);
+        stateservice.enableOrganizeDrawings$ = of(true);
+
+        const fixture = TestBed.createComponent(DrawingGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const uploadButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'new-drawing-list-upload-button'
+        );
+
+        expect(uploadButton).toBeDefined();
+        expect(uploadButton.text).toBe('en.drawingsFeature.newDrawingList.addDrawings');
       });
     });
 

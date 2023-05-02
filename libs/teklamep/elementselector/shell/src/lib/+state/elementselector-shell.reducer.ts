@@ -81,7 +81,7 @@ export const initialFiltersState: FiltersState = {
   fittingsMap: undefined,
   discipline: 'Piping',
   availableDisciplines: [],
-  shape: {
+  shape: {  
     id: RoundShape,
     name: RoundShape,
   },
@@ -293,6 +293,11 @@ export const getTrimbleId = createSelector(getSelectedItemState, (state: Selecte
 const treeViewReducer = createReducer(
   initialTreeViewState,
   on(
+    ESActions.resetAll,
+    (state): TreeViewState => 
+    initialTreeViewState
+  ),
+  on(
     ESActions.loadManufacturersSuccess,
     (state, { manufacturers, noContent }): TreeViewState => ({
       ...state,
@@ -313,6 +318,10 @@ const treeViewReducer = createReducer(
 
 const filtersReducer = createReducer(
   initialFiltersState,
+  on(
+    ESActions.resetAll,
+    (state): FiltersState => 
+      initialFiltersState),
   on(
     ESActions.loadFittingsSuccess,
     (state, { fittingsMap, newFitting }): FiltersState => ({
@@ -386,6 +395,11 @@ const filtersReducer = createReducer(
 const selectablePropertiesReducer = createReducer(
   initialSelectablePropertiesState,
   on(
+    ESActions.resetAll,
+    (state): SelectablePropertiesState => 
+    initialSelectablePropertiesState
+  ),
+  on(
     ESActions.loadSelectablePropertiesContentSuccess,
     (state, { selectablePropertiesContent, components, noContent }): SelectablePropertiesState => ({
       ...state,
@@ -415,6 +429,9 @@ const selectablePropertiesReducer = createReducer(
 
 const editComponentReducer = createReducer(
   initialEditComponentState,
+  on(
+    ESActions.resetAll,
+    (state): EditComponentState => initialEditComponentState),
   on(
     ESActions.loadToBeEditedComponentSuccess,
     (state, { editComponent }): EditComponentState => ({
@@ -452,6 +469,7 @@ const editComponentReducer = createReducer(
 
 const selectedItemReducer = createReducer(
   initialSelectedItemState,
+  on(ESActions.resetAll, (state) => initialSelectedItemState),
   on(ESActions.changeSelectedItemManufacturer, (state, { manufacturer }) => ({
     ...state,
     manufacturerName: manufacturer,

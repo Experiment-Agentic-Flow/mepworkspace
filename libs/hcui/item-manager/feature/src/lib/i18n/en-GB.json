@@ -104,5 +104,10 @@
     "itemLibrary": "Item Library",
     "assemblyLibrary": "Assembly Library",
     "favoriteLists": "Favourites Lists"
+  },
+  "region":{
+    "mechanical": "Mechanical",
+    "electrical": "Electrical",
+    "hvac": "HVAC"
   }
 }

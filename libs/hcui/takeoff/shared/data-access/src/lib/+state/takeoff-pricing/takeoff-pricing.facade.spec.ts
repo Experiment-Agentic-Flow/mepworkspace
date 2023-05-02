@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
-import { SharedTakeoffState } from '../shared-takeoff.reducer';
 import { TakeoffPricingFacade } from './takeoff-pricing.facade';
 import * as TakeoffPricingQuery from './takeoff-pricing.selectors';
 

@@ -135,6 +135,12 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemHelper.CreateItem(naElecItem);
     }
 
+    [When(@"the estimator creates and take off an item without drawing")]
+    public void WhenTheEstimatorCreatesAndTakeOffAnItemWithoutDrawing()
+    {
+      WhenTheEstimatorCreatesAnItemInAnItemList();
+    }
+
     [When(@"the estimator creates a Length Based item in an item list")]
     public void WhenTheEstimatorCreatesALengthBasedItemInAnItemList()
     {

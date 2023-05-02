@@ -74,12 +74,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   startSubscriptions() {
-    this.stateService.enableDetachedWindowSelect$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((enableDetachedWindowSelect) => {
-        this.displayCanvasToolbar = enableDetachedWindowSelect;
-      });
-
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.selectedEstimateId = estimateId;
     });
@@ -167,12 +161,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
             sortedFiltered = allDrawings.filter((drawing) =>
               drawing.name.toLowerCase().includes(searchText.toLowerCase())
             );
-          }
-          // Now manually reorder "No Drawing" to the head/top of the list
-          const ndIndex = sortedFiltered.findIndex((drawing) => drawing.order === 1000000);
-          if (ndIndex > -1) {
-            sortedFiltered.unshift(sortedFiltered[ndIndex]);
-            sortedFiltered.splice(ndIndex + 1, 1);
           }
         }
         return sortedFiltered;

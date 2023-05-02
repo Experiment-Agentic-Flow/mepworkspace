@@ -1,8 +1,10 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup } from '@angular/forms';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-assembly-takeoff-detail',
@@ -11,9 +13,17 @@ import { filter, takeUntil } from 'rxjs/operators';
 })
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
-
   isDestroyed$ = new Subject<void>();
-  constructor(private sharedTakeoffFacade: SharedTakeoffFacade) {}
+
+  isCountDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
+    map((assemblyType) => assemblyType === AssemblyType.Length)
+  );
+
+  isLengthDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
+    map((assemblyType) => assemblyType === AssemblyType.Count)
+  );
+
+  constructor(private assemblyTakeoffFacade: AssemblyTakeoffFacade, private sharedTakeoffFacade: SharedTakeoffFacade) {}
 
   ngOnInit(): void {
     this.setupTakeoffForm();

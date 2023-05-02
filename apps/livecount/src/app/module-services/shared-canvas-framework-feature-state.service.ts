@@ -27,16 +27,14 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableMergeSplitAnnotations$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
-  enableManualLinkedCountTool$: Observable<boolean>;
   enableLengthTool$: Observable<boolean>;
-  enableManualLinkedLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
+  enableAutomateTakeoffTool$: Observable<boolean>;
   enableAreaTool$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableAddersElevation$: Observable<boolean>;
-  enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   showSegmentLength$: Observable<boolean>;
   showVerticalLength$: Observable<string>;
@@ -45,7 +43,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   selectedDrawing$: Observable<Drawing>;
   enableDebugTool$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
-  enableDetachedWindowSelect$: Observable<boolean>;
   featureMeasurementSummary$: Observable<boolean>;
   enableRenderPDFOnCanvas$: Observable<boolean>;
 
@@ -66,23 +63,17 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
     );
-    this.enableDrawingCompare$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
-    );
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
-    );
-    this.enableManualLinkedCountTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_FakeLinked || environmentFeatures.fakeLinked)
     );
     this.enableLengthTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool)
     );
-    this.enableManualLinkedLengthTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_FakeLinked || environmentFeatures.fakeLinked)
-    );
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
+    );
+    this.enableAutomateTakeoffTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_2DCanvas_AutomateTakeoff || environmentFeatures.automateTakeoffTool)
     );
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
@@ -131,10 +122,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
     this.keyboardShortcuts$ = sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
-    );
-
-    this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );
 
     this.featureMeasurementSummary$ = this.licenseFacade.featureFlagData$.pipe(

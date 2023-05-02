@@ -1,9 +1,9 @@
 import { inject, TestBed } from '@angular/core/testing';
-import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -76,7 +76,7 @@ describe('MenuEstimatesConfig', () => {
       return <any>{ id: 'menuOldCloseout', link: '/closeout' };
     },
     attachments() {
-      return <any>{ id: 'menuAttachments', link: '/attachments' };
+      return <any>{ id: 'menuDocumentManager', link: '/attachments' };
     },
     projects() {
       return <any>{ id: 'menuProjects', link: '/projects' };
@@ -154,7 +154,7 @@ describe('MenuEstimatesConfig', () => {
       expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
       expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
       expect(emissions[0].menuTop[2].id).toEqual('menuEstimates');
-      expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+      expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
       expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
       expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
     })
@@ -198,7 +198,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[6].id).toEqual('menuTicksheet');
@@ -260,7 +260,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[6].id).toEqual('menuTicksheet');
@@ -291,7 +291,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[6].id).toEqual('menuSystems');
@@ -319,7 +319,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[6].id).toEqual('menuSystems');
@@ -348,7 +348,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[6].id).toEqual('menuSystems');
@@ -381,7 +381,7 @@ describe('MenuEstimatesConfig', () => {
         expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
         expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
         expect(emissions[0].menuTop[2].id).toEqual('menuEstimates');
-        expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+        expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
         expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
         expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
         expect(emissions[0].menuTop[6].id).toEqual('menuSystems');
@@ -413,7 +413,7 @@ describe('MenuEstimatesConfig', () => {
         expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
         expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
         expect(emissions[0].menuTop[2].id).toEqual('menuEstimates');
-        expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+        expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
         expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
         expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
         expect(emissions[0].menuTop[6].id).toEqual('menuSystems');
@@ -442,7 +442,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[6].id).toEqual('menuSystems');
@@ -472,7 +472,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].link).toEqual('/1/estimates');
-    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[6].id).toEqual('menuSystems');

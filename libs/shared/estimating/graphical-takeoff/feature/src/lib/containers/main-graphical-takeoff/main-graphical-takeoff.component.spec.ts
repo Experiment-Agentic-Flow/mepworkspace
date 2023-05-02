@@ -74,6 +74,7 @@ import {
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutomateTakeoffSidePanelComponent } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -82,7 +83,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxoPositionTestDoubleComponent,
@@ -157,7 +158,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       activeDrawingScale$: EMPTY,
       currentDrawingScale$: EMPTY,
       enableAddersElevation$: of(true),
-      enableDetachedWindows$: of(true),
       currentAdderOrElevationValue$: of(null),
       allDrawings$: of([
         {
@@ -251,7 +251,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       updateCurrentAdderOrElevationValue(value) {},
       drawingsListFilterText$: of(''),
       setDrawingsListFilterText: jasmine.createSpy('setDrawingsListFilterText') as any,
-      enableDetachedWindowSelect$: of(false),
       selectedSubJob$: EMPTY,
       swapDrawings() {},
       saveDrawingOverlay() {},
@@ -376,6 +375,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(SliderPanelComponent),
         MockComponent(AutoCountSidePanelComponent),
+        MockComponent(AutomateTakeoffSidePanelComponent),
         MockComponent(AutoCountSearchPopupComponent),
         MockComponent(AdderElevationPaneComponent),
         MockComponent(CanvasAlertComponent),
@@ -390,7 +390,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AnnotationFlyoutComponent),
         MockComponent(DrawingCompareSidePanelComponent),
       ],
-      imports: [TranslocoTestingModule, MultiWindowModule],
+      imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
@@ -1111,24 +1111,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(drawings.some((d) => d.name === 'abc')).toEqual(true);
         expect(drawings.some((d) => d.name === 'def')).toEqual(false);
         done();
-      });
-    });
-
-    it('should place the "No drawing" drawing at the head of the list', () => {
-      stateService.allDrawings$ = of([
-        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-        { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-      ] as Drawing[]);
-
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      stateService.drawingsListFilterText$ = of('');
-      fixture.detectChanges();
-
-      component.drawings$.subscribe((drawings) => {
-        expect(drawings[0].name).toEqual('No drawing');
-        expect(drawings[0].id).toEqual('noDrawingId');
       });
     });
   });
@@ -2279,8 +2261,25 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     describe('getCurrentRunCallBack', () => {
-      it('should update the count and call updateCurrentAnnotationGroup with all raw shape data', () => {
-        const dummyRawShapes: Annotation[] = [<Annotation>{ type: 'circle' }, <Annotation>{ type: 'circle' }];
+      it('should update the count and call updateCurrentAnnotationGroup with all raw shape data but remove any properties that are undefined', () => {
+        component.selectedItemId = '123456';
+
+        const dummyRawShapes: Annotation[] = [
+          <Annotation>{ id: '123', type: 'circle' },
+          <Annotation>{ id: '456', type: 'circle' },
+        ];
+        const partialGroup = {
+          annotations: [...dummyRawShapes],
+          customDescription: undefined,
+          description: undefined,
+          detailScaleMultiplier: undefined,
+          multiPageId: null,
+          subJobId: undefined,
+          totalIsoLength: 0,
+          workspaceId: undefined,
+        };
+
+        (annotationSerializer.groupObjects as jasmine.Spy).and.returnValue(partialGroup);
 
         const dummyEvent = {
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
@@ -2294,8 +2293,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.onNotifyUser(dummyEvent);
         fixture.detectChanges();
 
-        expect(annotationSerializer.groupObjects).toHaveBeenCalled();
-        expect(annotationsFacade.updateCurrentAnnotationGroup).toHaveBeenCalled();
+        expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(<any>dummyRawShapes, '123456');
+        expect(annotationsFacade.updateCurrentAnnotationGroup).toHaveBeenCalledWith({
+          annotations: dummyRawShapes,
+          multiPageId: null,
+          totalIsoLength: 0,
+        });
       });
 
       it('should NOT update the count or call updateCurrentAnnotationGroup when the activeCommand is null', () => {
@@ -2678,6 +2681,19 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onNotifyUser(event);
         expect(component.isAutoCountPanelOpen).toBeFalsy();
+      });
+    });
+
+    describe('toggleAutomateTakeoffPanel', () => {
+      it('should toggle isAutomateTakeoffPanelOpen on toggleAutomateTakeoffPanel', () => {
+        const event = { name: CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback } as CanvasCallback;
+        component.isAutomateTakeoffPanelOpen = false;
+
+        component.onNotifyUser(event);
+        expect(component.isAutomateTakeoffPanelOpen).toBeTruthy();
+
+        component.onNotifyUser(event);
+        expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
       });
     });
 
@@ -3829,6 +3845,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should set isAutoCountPanelOpen to false on panel cancelled', () => {
         component.onAutoCountPanelCancelled();
         expect(component.isAutoCountPanelOpen).toBeFalsy();
+      });
+    });
+
+    describe('onAutomateTakeoffPanelCancelled', () => {
+      it('should set isAutomateTakeoffPanelOpen to false on panel cancelled', () => {
+        component.onAutomateTakeoffPanelCancelled();
+        expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
       });
     });
 

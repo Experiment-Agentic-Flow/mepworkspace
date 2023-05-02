@@ -1,8 +1,8 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 .details-container {
   background-color: white;
-  padding: 2px 16px 9px 16px;
+  padding: 2px 16px 42px 16px;
 }
 
 .order-status-select {
@@ -86,7 +86,11 @@
 }
 
 #internalNotes {
-  height: 85px;
+  height: 229px;
+}
+
+.margin-bottom-5 {
+  margin-bottom: 5px;
 }
 
 .margin-bottom-8 {
@@ -109,8 +113,8 @@
   margin-bottom: 15px;
 }
 
-.margin-top-15 {
-  margin-top: 15px;
+.margin-top-10 {
+  margin-top: 10px;
 }
 
 .margin-top-20 {
@@ -119,6 +123,10 @@
 
 .margin-top-22 {
   margin-top: 22px;
+}
+
+.margin-top-60 {
+  margin-top: 60px;
 }
 
 .margin-right-10{
@@ -165,7 +173,7 @@
 
 .smooth-scroll {
   overflow-y: scroll;
-  height: 677px;
+  height: 588px;
   padding-right: 10px;
 }
 
@@ -215,5 +223,26 @@
 }
 
 #customInternalNotes {
-  height: 160px;
+  height: 271px;
+}
+
+.mat-expansion-panel-header.mat-expanded {
+  height: 32px !important;
+}
+
+.mat-expansion-panel-header {
+  padding: 0px 6px 0px 0px !important;
+  height: 30px !important;
+}
+
+.mat-expansion-panel{
+  box-shadow: none !important;
+}
+
+::ng-deep .mat-expansion-indicator::after {
+  margin-bottom: 5px !important;
+}
+
+::ng-deep .mat-expansion-panel-body{
+  padding: 0px !important;
 }

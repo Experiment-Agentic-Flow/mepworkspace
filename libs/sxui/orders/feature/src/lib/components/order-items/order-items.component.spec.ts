@@ -1281,39 +1281,20 @@ describe('OrderItemsComponent', () => {
   });
 
   describe('ngOnChanges', () => {
-    it('should set isSendToERPEnabled$ to false, syncCompleted to true and syncDateTime to not be null when sync was made', () => {
-      const stateService = TestBed.inject(StateService);
-      const ordersFacade = TestBed.inject(OrdersFacade);
+    it('the setupDatasource should be called', () => {
+      let fixture = TestBed.createComponent(OrderItemsComponent);
+      let component = fixture.componentInstance;
 
-      stateService.isSendToERPEnabled$ = of(false);
-      mockOrder.erpSync.syncDateTime = new Date();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const setupDatasource = spyOn(component, 'setupDatasource');
+
       ordersFacade.order$ = of(mockOrder);
+      ordersFacade.orderLines$ = of(mockOrderLines);
       component.order = mockOrder;
 
       component.ngOnChanges();
 
-      component.isSendToERPEnabled$.subscribe((val) => {
-        expect(val).toEqual(false);
-      });
-      expect(component.syncDateTime).toEqual(mockOrder.erpSync.syncDateTime);
-    });
-
-    it('should set isSendToERPEnabled$ to true, syncCompleted to false and syncDateTime to be null when sync was not made', () => {
-      const stateService = TestBed.inject(StateService);
-      const ordersFacade = TestBed.inject(OrdersFacade);
-
-      stateService.isSendToERPEnabled$ = of(true);
-      mockOrder.erpSync = new ErpSync();
-
-      ordersFacade.order$ = of(mockOrder);
-      component.order = mockOrder;
-
-      component.ngOnChanges();
-
-      component.isSendToERPEnabled$.subscribe((val) => {
-        expect(val).toEqual(true);
-      });
-      expect(component.syncDateTime).toEqual(undefined);
+      expect(setupDatasource).toHaveBeenCalled();
     });
   });
 
@@ -1411,6 +1392,7 @@ describe('OrderItemsComponent', () => {
 
       it('should display error-toast message', () => {
         const translocoService = TestBed.inject(TranslocoService);
+
         spyOn(translocoService, 'translate')
           .withArgs('orders.orderItems.syncFailed', { orderNumber: component.order.number })
           .and.returnValue('Purchase Order purchase-order-no-1 sync failed');
@@ -1747,9 +1729,9 @@ describe('OrderItemsComponent', () => {
     describe('Disable Column Editing >', () => {
       (
         [
-          { isDigital: true, status: { value: OrderStatusEnum.Submitted } },
-          { isDigital: true, status: { value: OrderStatusEnum.ChangesPending } },
-          { isDigital: true, status: { value: OrderStatusEnum.Resubmitted } },
+          { isDigital: true, status: { value: OrderStatusEnum.Submitted }, erpSync : { status: { value: ProgressStatusEnum.Pending } } },
+          { isDigital: true, status: { value: OrderStatusEnum.ChangesPending }, erpSync : { status: { value: OrderStatusEnum.ChangesPending } }  },
+          { isDigital: true, status: { value: OrderStatusEnum.Resubmitted }, erpSync: { status: { value: ProgressStatusEnum.Pending } } },
         ] as OrderResponse[]
       ).forEach((order) => {
         describe(`${order.isDigital ? 'Digital' : 'Non Digital'} > ${order.status}`, () => {
@@ -2044,6 +2026,67 @@ describe('OrderItemsComponent', () => {
 
         let expectedResponse = `input${columnName.charAt(0).toUpperCase() + columnName.slice(1)}`;
         expect(inputElement.id).toEqual(expectedResponse);
+      });
+    });
+  });
+
+  describe('initializeERPStatus', () => {
+    [[ProgressStatusEnum.Completed, 'en.orders.orderItems.erpSyncedCompleted' ],
+      [ProgressStatusEnum.Failed, 'en.orders.orderItems.erpSyncedFailed'],
+      [ProgressStatusEnum.InProgress, 'en.orders.orderItems.erpSyncedSubmitted'],
+      [ProgressStatusEnum.Pending, '']].forEach((status) => {
+     it(`should handle the status when = ${status}`, () => {
+
+
+        var order = new OrderResponse( );
+        order.erpSync = {
+          status: { value: ProgressStatusEnum[status[0]], reason: '' },
+          erpJobCode: '',
+          vendorCode: '',
+          glCode: '',
+          syncDateTime: new Date()
+        };
+
+       component.initializeERPStatus(order);
+
+       expect(component.erpStatusDisplay).toEqual(status[1]);
+     });
+   });
+ });
+
+  describe('setVisibilityOfSyncButton', () => {
+    it('the erpSync button should be visibile when isSendToERPEnabled$ is true and erpSync.status is undefined', () => {
+      let fixture = TestBed.createComponent(OrderItemsComponent);
+      let ordersFacade = TestBed.inject(OrdersFacade);
+      let stateService = TestBed.inject(StateService);
+
+      let component = fixture.componentInstance;
+      mockOrder.erpSync.status.value = undefined;
+
+      stateService.isSendToERPEnabled$ = of(true);
+      ordersFacade.order$ = of(mockOrder);
+
+      component['setVisibilityOfSyncButton']();
+
+      component.isSendToERPEnabled$.subscribe((result) => {
+        expect(result).toEqual(true);
+      });
+    });
+
+    it('the erpSync button should not be visibile when isSendToERPEnabled$ is true and erpSync.status has value', () => {
+      let fixture = TestBed.createComponent(OrderItemsComponent);
+      let ordersFacade = TestBed.inject(OrdersFacade);
+      let stateService = TestBed.inject(StateService);
+      let component = fixture.componentInstance;
+
+      stateService.isSendToERPEnabled$ = of(true);
+      mockOrder.erpSync.status.value = ProgressStatusEnum.Completed;
+      ordersFacade.order$ = of(mockOrder);
+
+      component['setVisibilityOfSyncButton']();
+
+      component.isSendToERPEnabled$.subscribe((result) => {
+        expect(result).toEqual(false);
       });
     });
   });

@@ -763,29 +763,6 @@
       "totalLaborHours": "Total des heures de main d'œuvre"
     }
   },
-  "region": {
-    "UK": "Royaume-Uni",
-    "US": "Etats-Unis",
-    "CA": "Canada",
-    "CH": "Suisse",
-    "mechanical": "CVS",
-    "electrical": "Électricité",
-    "hvac": "CVC",
-    "regionSelectBoxTitle": "Sélectionner la région",
-    "regionSelectBoxText": "Choisir votre pays",
-    "industrySelectBoxTitle": "Sélectionner un secteur",
-    "industriesSelectBoxTitle": "Sélectionner les industries",
-    "industrySelectBoxText": "Choisir votre secteur",
-    "selectBoxTextReadOnly": "Région déjà sélectionnée comme ",
-    "title": "Paramètres de l'entreprise",
-    "continue": "Continuer",
-    "validationMessage": "Vous devez sélectionner une région avant de commencer !",
-    "cancel": "Annuler",
-    "save": "Enregistrer",
-    "industryResetSuccessfully": "Secteur réinitialisée avec succès",
-    "industriesResetSuccessfully": "Les industries sélectionnées ont bien été mises à jour",
-    "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
-  },
   "eula": {
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
     "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet.",
@@ -1420,7 +1397,7 @@
     "myDistributors": "Mes Fournisseurs",
     "contacts": "Contacts",
     "sites": "Sites",
-    "attachments": "Pièces jointes",
+    "attachments": "Gestionnaire de documents",
     "projects": "Projets"
   },
   "linkedView": {
@@ -1437,9 +1414,7 @@
   },
   "breadcrumb": {
     "estimates": "Offres",
-    "takeoff": "Saisie",
     "summary": "Aperçu",
-    "projects": "Projets",
     "pickSuppliers": "Sélectionner les fournisseurs",
     "priceResults": "Résultats de tarification",
     "labor": "Main d'œuvre",

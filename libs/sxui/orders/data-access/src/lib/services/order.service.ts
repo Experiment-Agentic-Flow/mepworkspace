@@ -10,10 +10,13 @@ import {
   OrderSummaryResponse,
   OrderViewModel,
   Paginated,
-  SaveOrderRequest,
   SendOrderRequest,
   OrderResponse,
-  OrderLineResponse
+  OrderLineResponse,
+  UpdateOrderRequest,
+  UpdateOrderLinesRequest,
+  UpdateOrderLineView,
+  BatchResponse
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 
@@ -60,21 +63,36 @@ export class OrderService {
     return this.httpClient.delete(url, { observe: 'response' });
   }
 
-  saveOrder(orderResponse: OrderResponse, orderLineResponse: Paginated<OrderLineResponse>): Observable<boolean> {
-    let order = this.mapOrderToOldDto(orderResponse);
-    let orderLines = this.mapOrderLinesToOldDto(orderLineResponse);
+  updateOrder(orderResponse: OrderResponse) {
+    const updateOrderRequest = {
+      status: orderResponse.status.value,
+      isEmailToSupplier: orderResponse.isEmailToSupplier,
+      contactEmails: orderResponse.contactEmails,
+      requiredByDate: orderResponse.requiredByDate ? orderResponse.requiredByDate.toLocaleString() : undefined,
+      shipping: this.allPropertiesAreNull(orderResponse.delivery) ? null : orderResponse.delivery,
+      billing: this.allPropertiesAreNull(orderResponse.billing) ? null : orderResponse.billing,
+      internalNotes: orderResponse.internalNotes,
+      erpSync: orderResponse.erpSync
+    } as UpdateOrderRequest;
 
-    const saveOrderRequest = {
-      order,
-      orderLines,
-    } as SaveOrderRequest;
-    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/saveorder`, saveOrderRequest);
+    const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/${orderResponse.id}`;
+
+    return this.httpClient.put(url, updateOrderRequest, { observe: 'response' });
   }
 
-  sendOrder(orderResponse: OrderResponse, orderLineResponse: Paginated<OrderLineResponse>, emailRequest: OrderEmailRequestModel) {
-    let order = this.mapOrderToOldDto(orderResponse);
-    let orderLines = this.mapOrderLinesToOldDto(orderLineResponse);
+  updateOrderLine(orderId: string, orderLineResponse: Paginated<OrderLineResponse>): Observable<BatchResponse> {
+    const items = this.mapOrderLines(orderLineResponse.items);
+    const updateOrderLineRequest = {
+      orderId: orderId,
+      items: items
+    } as UpdateOrderLinesRequest;
 
+    const url = `${this.config.procurementOrderURI}/${secondVersion}/orderLines`;
+
+    return this.httpClient.put<BatchResponse>(url, updateOrderLineRequest);
+  }
+
+  sendOrder(order: OrderResponse, orderLines: OrderLineResponse[], emailRequest: OrderEmailRequestModel) {
     const sendOrderRequest = {
       order,
       orderLines,
@@ -92,66 +110,24 @@ export class OrderService {
     return this.httpClient.post<number>(`${this.config.procurementOrderURI}/${defaultVersion}/orderline/calculatetotalprice`, request);
   }
 
-  //this function was added because we need to map the new dto returned by GET order and GET orderLines endpoints to the old dto which is still
-  //used by the save and send endpoints. After these endpoints are updated to use the new dtos we can remove this function.
-  private mapOrderToOldDto(order: OrderResponse): OrderViewModel {
-    return {
-      id: order.id,
-      accountNo: order.accountNumber,
-      billingAddress: order?.billing?.address1,
-      bomName: order.bomName,
-      contactEmails: order.contactEmails,
-      hasSynced: order?.erpSync?.status?.value !== undefined ? true : false,
-      internalNotes: order.internalNotes,
-      isDigital: order.isDigital,
-      isEmailToSupplier: order.isEmailToSupplier,
-      projectName: order.projectName,
-      projectId: order.projectId,
-      purchaseOrderNo: order.number,
-      requiredByDate: order.requiredByDate,
-      shippingAddress: order?.delivery?.address1,
-      status: order.status.value,
-      supplierId: order.supplierId,
-      supplierName: order.supplierName,
-      syncDateTime: order?.erpSync?.syncDateTime ?? undefined,
-      totalOrderCost: order.totalCost,
-      totalOrderQuantity: order.totalQuantity,
-      erpJobCode: order.erpSync.erpJobCode,
-      glCode: order.erpSync.glCode,
-      vendorCode: order?.erpSync?.vendorCode
-    }
-  }
+  private mapOrderLines(orderLines: OrderLineResponse[]): UpdateOrderLineView[] {
+    let updateOrderLine: UpdateOrderLineView[] = [];
 
-  //this function was added because we need to map the new dto returned by GET order and GET orderLines endpoints to the old dto which is still
-  //used by the save and send endpoints. After these endpoints are updated to use the new dtos we can remove this function.
-  private mapOrderLinesToOldDto(orderLines: Paginated<OrderLineResponse>): OrderLineViewModel[] {
-    let orderLinesView: OrderLineViewModel[] = [];
-
-    orderLines.items.forEach((item) => {
-      let orderLine: OrderLineViewModel = {
-        id: item.id,
-        bomLineId: item.bomLineId,
-        catalogNumber: item.catalogNumber,
-        componentId: item.componentId,
-        description: item.componentName,
-        currency: item.currency,
-        manufacturer: item.manufacturerName,
-        orderId: item.orderId,
+    orderLines.forEach((item) => {
+      let orderLine: UpdateOrderLineView = {
+        orderLineId: item.id,
         quantity: item.quantity,
-        size: item.size,
-        totalPrice: item.totalCost,
-        unitPrice: item.unitPrice,
-        uom: item.uomQuantity,
-        isDeleted: item.isDeleted,
-        costCode: item.costCode,
-        supplierPrice: item.supplierPrice,
-        supplierQuantity: item.supplierQuantity,
-        resolution: item.resolution
+        totalCost: item.totalCost,
+        costCode: item.costCode
       }
 
-      orderLinesView.push(orderLine);
+      updateOrderLine.push(orderLine);
     });
 
-    return orderLinesView;
+    return updateOrderLine;
+  }
+
+  private allPropertiesAreNull(obj: any): boolean {
+    return Object.values(obj).every((val) => val === null || val === "" || val === undefined);
   }
 }

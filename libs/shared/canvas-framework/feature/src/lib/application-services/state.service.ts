@@ -10,13 +10,13 @@ import { Observable } from 'rxjs';
 export abstract class StateService {
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
 
-  abstract enableDrawingCompare$: Observable<boolean>;
-
   abstract enableManualCountTool$: Observable<boolean>;
 
   abstract enableLengthTool$: Observable<boolean>;
 
   abstract enableAutoCountTool$: Observable<boolean>;
+
+  abstract enableAutomateTakeoffTool$: Observable<boolean>;
 
   abstract enableAreaTool$: Observable<boolean>;
 
@@ -39,9 +39,6 @@ export abstract class StateService {
   abstract showPointText$: Observable<string>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract enableDebugTool$: Observable<boolean>;
-  abstract enableManualLinkedCountTool$: Observable<boolean>;
-  abstract enableManualLinkedLengthTool$: Observable<boolean>;
-  abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract featureMeasurementSummary$: Observable<boolean>;
   abstract enableRenderPDFOnCanvas$: Observable<boolean>;
 

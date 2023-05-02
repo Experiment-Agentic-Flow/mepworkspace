@@ -283,7 +283,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       bomId: this.selectedBom.id,
       bomName: this.selectedBom.name,
       items: items,
-      erpSync: new ErpSync(),
+      erpSync: undefined,
       applicationName: this.selectedBom.applicationName
     });
 
@@ -344,8 +344,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       catalogNumber: row.catalogNumber,
       componentId: row.componentId,
       currency: 'USD',
-      description: row.description,
-      manufacturer: row.manufacturerName,
+      componentName: row.description,
+      manufacturerName: row.manufacturerName,
       quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row),
       size: row.size,
       supplierId: row.supplierId,
