@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { CustomItemsConfig } from '../config/custom-items.config';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import {  ContentCatalogs  } from '@hcworkspace/hcui/takeoff/shared/model';
+import {  ContentCatalog  } from '@hcworkspace/hcui/takeoff/shared/model';
 
 
 @Injectable({
@@ -86,7 +86,7 @@ export class CustomItemDataSourceBuilderService {
   private buildFilter() {
     
     const filter = [['estimateId', '=', this.selectedEstimateId]];
-    filter.push(['catalog', '=', ContentCatalogs.Custom]);
+    filter.push(['catalog', '=', ContentCatalog.Custom]);
 
     return filter;
   }
