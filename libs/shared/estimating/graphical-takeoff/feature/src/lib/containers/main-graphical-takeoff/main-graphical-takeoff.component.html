@@ -61,10 +61,10 @@
   </mep-calibrate-drawing-pane>
 </div>
 <div *ngIf="showRenameCurrentDrawingForm" id="renameDrawingContainer">
-  <div *ngIf="autoRenameDrawingEnabled" class="rename-drawing-menu-container">
+  <div *ngIf="isAutoRenameDrawingEnabled$ | async" class="rename-drawing-menu-container">
     <mep-rename-drawing-menu></mep-rename-drawing-menu>
   </div>
-  <div *ngIf="!autoRenameDrawingEnabled" class="rename-drawing-container">
+  <div *ngIf="!(isAutoRenameDrawingEnabled$ | async)" class="rename-drawing-container">
     <mep-rename-drawing></mep-rename-drawing>
   </div>
 </div>

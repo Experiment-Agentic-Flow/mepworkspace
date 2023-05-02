@@ -5310,12 +5310,14 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('autoRenameDrawingEnabled', () => {
+  describe('isAutoRenameDrawingEnabled', () => {
     [true, false].forEach((value) => {
-      it(`should set the autoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
+      it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
         stateService.autoRenameDrawingEnabled$ = of(value);
         component.startSubscriptions();
-        expect(component.autoRenameDrawingEnabled).toEqual(value);
+        let result : boolean;
+        component.isAutoRenameDrawingEnabled$.subscribe((value)=>result = value);
+        expect(result).toEqual(value);
       });
     });
   });

@@ -133,7 +133,7 @@ describe('LicenseFacade', () => {
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
 
       const emits = [];
-      facade.featureAutoRenameDrawing$.subscribe((data) => emits.push(data));
+      facade.featureDevAutoRenameDrawing$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });
