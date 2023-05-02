@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CustomItemDataSourceBuilderService, RequestOptions } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CustomItemDataSourceBuilderService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY } from 'rxjs';
@@ -12,7 +12,6 @@ describe('CustomItemsTakeoffComponent', () => {
   let fixture: ComponentFixture<CustomItemsTakeoffComponent>;
 
   beforeEach(async () => {
-    
     const stateServiceStub = MockService(StateService, {
       selectedEstimateId$: EMPTY,
       currencySymbol$: EMPTY,
@@ -40,9 +39,7 @@ describe('CustomItemsTakeoffComponent', () => {
 
   describe('Setup DataSource', () => {
     let fixture: ComponentFixture<CustomItemsTakeoffComponent>;
-    let getDataSourceConfigurationSpy: jasmine.Spy<
-      (dataSource: DataSource, requestOptions: RequestOptions) => DataSource
-    >;
+    let getDataSourceConfigurationSpy: jasmine.Spy<(dataSource: DataSource) => DataSource>;
     const dataSource = <any>{ reload: () => {} };
     let selectedEstimateIdSubject: BehaviorSubject<string>;
 
@@ -58,15 +55,7 @@ describe('CustomItemsTakeoffComponent', () => {
       component = fixture.componentInstance;
     });
 
-    it('should setup DataSource by setting selected estimate id as filter options', () => {
-      expect(getDataSourceConfigurationSpy.calls.all()[0].args[1].filterOptions.estimateId).toEqual('estimate-id-1');
-    });
-
-    it("should setup DataSource by setting catalog as 'custom' in filter options", () => {
-      expect(getDataSourceConfigurationSpy.calls.all()[0].args[1].filterOptions.catalog).toEqual('Custom');
-    });
-
-    it('should load DataSource on custom items grid by given request options', () => {
+    it('should load DataSource on custom items grid', () => {
       expect(component.itemsDataSource).toEqual(dataSource);
     });
   });

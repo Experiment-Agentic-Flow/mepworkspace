@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { map, take } from 'rxjs/operators';
-import { CustomItemDataSourceBuilderService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { CustomItemValidationService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import {
   SizeCellTemplateComponent,
   SizeEditCellTemplateComponent,
@@ -20,7 +20,7 @@ import { TranslocoService } from '@ngneat/transloco';
 export class CustomItemGridColumnDefinition {
   constructor(
     private translocoService: TranslocoService,
-    private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
+    private customItemValidationService: CustomItemValidationService,
   ) {
   }
 
@@ -144,7 +144,7 @@ export class CustomItemGridColumnDefinition {
   }
 
   private validateItemDescriptionUnique(event) {
-    return this.customItemDataSourceBuilderService
+    return this.customItemValidationService
       .customItemExists(event.data.itemId, event.data.estimateId, event.data.itemDescription, event.data.sizeString)
       .pipe(map((result) => !result))
       .toPromise();
