@@ -21,15 +21,11 @@ export class ApplicationSettingsEffects {
       ofType(ApplicationSettingsActions.loadApplicationSettings),
       switchMap(() =>
         this.applicationSettingsService.getApplicationSettings().pipe(
-          map((settings) => {
-            if (!settings.region || settings.selectedIndustries?.length === 0) {
-              return ApplicationActions.selectRegionForApplicationSettings();
-            } else {
-              if (!settings.industry) {
-                //put first selected industry as default. It's a workaround for old records that have selected industries but not default industry.
-                settings.industry = settings.selectedIndustries[0];
-              }
+          map((settings) => {          
+            if (settings.region && Boolean(settings.selectedIndustries?.length > 0)) {
               return ApplicationActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
+            } else {
+              return ApplicationActions.selectRegionForApplicationSettings();
             }
           }),
           catchError((error) => {
