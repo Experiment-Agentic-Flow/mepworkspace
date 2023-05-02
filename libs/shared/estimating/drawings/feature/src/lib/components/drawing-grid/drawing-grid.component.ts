@@ -51,19 +51,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   isDialogVisible = false;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
   enableOrganizeDrawings: boolean;
-  tabs = [
-    {
-      id: 'addFromFileId',
-      label: this.translocoService.translate('drawingsFeature.newDrawingList.addFromFile'),
-      active: true,
-    },
-    {
-      id: 'uploadDrawingId',
-      label: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing'),
-    },
-  ];
   isAddDrawingsModalVisible = false;
-  activeTab: string;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -566,7 +554,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
           ...defaultCreateToolbarItem,
           id: 'add-drawings-button',
           text: this.translocoService.translate('drawingsFeature.newDrawingList.addDrawings'),
-          itemClicked: () => this.toggleAddDrawingsModal(),
+          itemClicked: () => this.toggleAddDrawingModal(),
         }
       : {
           ...defaultCreateToolbarItem,
@@ -575,12 +563,18 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         };
   }
 
-  toggleAddDrawingsModal() {
-    this.activeTab = this.tabs[0].id;
+  toggleAddDrawingModal() {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
   }
 
-  onTabChange(event) {
-    this.activeTab = event.detail;
+  onContentReady(event) {
+    const contentElement = event.component.content();
+    if (event.element.id === 'addDrawingsModalId') {
+      contentElement.style.padding = '16px 16px 0';
+
+      contentElement.onmousewheel = function (e) {
+        e.stopPropagation();
+      };
+    }
   }
 }
