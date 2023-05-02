@@ -184,7 +184,7 @@ describe('CustomItemGridComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.gridOptions.stateStoring.storageKey).toEqual('custom-item-grid-user-state-user-id-1');
+      expect(component.gridOptions.stateStoring.storageKey).toEqual('custom-items-grid-user-state-user-id-1');
     });
 
     it('should set grid editing refresh mode to repaint', () => {
