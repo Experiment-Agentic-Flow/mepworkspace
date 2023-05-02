@@ -4,7 +4,7 @@
 ::ng-deep .dx-edit-dialog .dx-popup-normal {
   padding: 0;
   width: 308px;
-  //max-width: 308px;
+  max-width: 308px;
 
   & .dx-popup-content {
     padding: 16px;
@@ -58,6 +58,10 @@
     & .form-group {
       margin: 0;
       width: 100%;
+
+      & #subGroupSeparatingSpace {
+        height: 8px;
+      }
     }
   }
 
@@ -82,8 +86,8 @@
     font-size: 0.625rem;
   }
 
-  #dialogInput {
-    //max-width: 275px;
+  #dialogInput, .form-group > div:has(ng-select) { // Apply max width if the select dropdown is hidden
+    max-width: 275px;
 
     &.input-container.error {
       border-bottom-color: $col_red;

@@ -43,11 +43,9 @@ export class HvacStandardsEffects {
       switchMap((action) =>
         this.hvacShopDataService.createStandard(action.createStandardRequest).pipe(
           map((newStandardId) => {
-            let newStandard = {
-              standardId: newStandardId,
-              name: action.createStandardRequest.name,
-              metalId: action.createStandardRequest.metalId,
-              metalName: action.createStandardRequest.metalName,
+            const newStandard = {
+              ...action.createStandardRequest,
+              standardId: newStandardId,              
             } as Standard;
             return hvacStandardsActions.createStandardSuccess({standard: newStandard});
           }),

@@ -19,8 +19,10 @@
           [ngClass]="{'error': itemName.errors?.duplicateName}"
         />
         <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">{{data.inputField.duplicateNameErrorMessage}}</div>
-
+        
         <div class="select-subgroup" *ngIf="data.selectField">
+          <div id="subGroupSeparatingSpace"></div>
+
           <label id="dialogSelectFieldLabel" class="dialog-label theme-input-label theme-input-required-asterisk" for="dialogSelect">
             {{ data.selectField.label }}
           </label>
