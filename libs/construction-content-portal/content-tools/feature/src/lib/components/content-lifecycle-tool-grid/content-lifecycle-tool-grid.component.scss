@@ -34,11 +34,25 @@
   }
 }
 
+.mfrDetails {
+  display: flex;
+  &-icon {
+    margin-top: 6px;
+    margin-left: 6px;
+  }
+  .modus-icons{
+    color: #FBAD26;
+  }
+}
+
 :host ::ng-deep #contentLifeCycleGrid{
   #toggle {
     margin-bottom: 5px !important;
   }
-  .dx-template-wrapper {
+  .toggle-container {
+    margin-top: -20px;
+  }
+  .modus-icons{
     line-height: 0;
   }
   .dx-treelist-cell-expandable {
@@ -83,6 +97,30 @@
   .ng-select .ng-select-container {
     border: none;
   }
+
+  .dx-treelist-container .dx-sort-down::before {
+    content: '\f053';
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+
+  .dx-treelist-container .dx-sort-up::before {
+    content: '\f054';
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+
+  .dx-sort-none::before {
+    content: '\f053';
+    font-family: DXIcons, sans-serif;
+    margin-right: 10px;
+    color: $col_gray_14;
+  }
+
+  .dx-sort-none {
+    display: inline-block !important;
+    color: $col_gray_14;
+  }
 }
 
 ::ng-deep #contentLifeCycleGrid {
@@ -104,5 +142,19 @@
 
   .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
     border: none !important;
+  }
+}
+
+::ng-deep .dx-header-filter-menu {
+  .dx-overlay-content {
+    padding-bottom: 16px;
+  }
+
+  .dx-popup-content {
+    padding: 20px 20px 16px 20px;
+  }
+
+  .dx-popup-bottom {
+    padding-top: 0px !important;
   }
 }
