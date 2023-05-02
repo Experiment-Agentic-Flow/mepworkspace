@@ -71,8 +71,7 @@ export const summaryRoutes: Route[] = [
         },
         showBreadcrumb: true
       },
-     routeTranslationKey: 'summary',
-    breadcrumbInformation: [{key:'summary', path:'summary'}]
+      breadcrumbInformation: [{ key: 'summary', path: 'summary' }]
     },
     resolve: {
       SummaryResolverService, breadcrumbData: SummaryBreadcrumbResolver
@@ -95,8 +94,7 @@ export const summaryRoutes: Route[] = [
           return null;
         },
       },
-      routeTranslationKey: 'pickSuppliers',
-      breadcrumbInformation: [{key:'summary', path:'summary'}, {key:'pickSuppliers', path:'summary/pricing'}]
+      breadcrumbInformation: [{ key: 'summary', path: 'summary' }, { key: 'pickSuppliers', path: 'summary/pricing' }]
     },
     resolve: {
       breadcrumbData: SummaryBreadcrumbResolver
@@ -183,4 +181,4 @@ export const summaryRoutes: Route[] = [
     },
   ],
 })
-export class HcuiSummaryFeatureModule {}
+export class HcuiSummaryFeatureModule { }
