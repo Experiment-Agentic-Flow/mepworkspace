@@ -259,13 +259,14 @@
                     </mat-panel-title>
                   </mat-expansion-panel-header>
 
-                  <mep-sxui-order-delivery-details
+                  <mep-sxui-order-civic-address
+                    [civicAddress]="billingAddress"
                     [isSyncSubmitted]="isSyncSubmitted"
                     [isSendSubmitted]="isSendSubmitted"
                     [isEmailToSupplierEvent]="isEmailToSupplierEvent"
                     [saveOrderEvent]="saveOrderEvent"
                     (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
-                  </mep-sxui-order-delivery-details>
+                  </mep-sxui-order-civic-address>
                 </mat-expansion-panel>
               </div>
 
@@ -291,14 +292,15 @@
                     </mat-panel-title>
                   </mat-expansion-panel-header>
 
-                  <mep-sxui-order-delivery-details
+                  <mep-sxui-order-civic-address
+                    [civicAddress]="deliveryAddress"
                     [isShippingForm]="true"
                     [isSendSubmitted]="isSendSubmitted"
                     [sameAddressEvent]="sameAddressEvent"
                     [isEmailToSupplierEvent]="isEmailToSupplierEvent"
                     [saveOrderEvent]="saveOrderEvent"
                     (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
-                  </mep-sxui-order-delivery-details>
+                  </mep-sxui-order-civic-address>
 
                 </mat-expansion-panel>
               </div>

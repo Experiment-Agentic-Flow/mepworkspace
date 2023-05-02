@@ -1,13 +1,12 @@
-import { OrderDeliveryDetailsComponent } from './../order-delivery-details/order-delivery-details.component';
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress, OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { OrdersTranslocoLoadService } from '../../orders-transloco-load.service';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
@@ -18,6 +17,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import isEqual from 'lodash.isequal';
+import { OrderCivicAddressComponent } from '../order-civic-address/order-civic-address.component';
 
 @Component({
   selector: 'mep-sxui-order-details',
@@ -26,7 +26,7 @@ import isEqual from 'lodash.isequal';
 })
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
-  @ViewChild(OrderDeliveryDetailsComponent) orderDeliveryDetailsComponent: OrderDeliveryDetailsComponent;
+  @ViewChild(OrderCivicAddressComponent) orderCivicAddressComponent: OrderCivicAddressComponent;
 
   @Output() detailsChanged = new EventEmitter();
   @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
@@ -45,6 +45,8 @@ export class OrderDetailsComponent implements OnInit {
   sameAddressIsCheck: boolean;
   selectedProject: ProcurementProjectResponse;
   isChecked: boolean;
+  billingAddress: CivicAddress;
+  deliveryAddress: CivicAddress;
 
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -197,7 +199,7 @@ export class OrderDetailsComponent implements OnInit {
     this.isSyncSubmitted = true;
 
     this.validateERPFields();
-    this.orderDeliveryDetailsComponent.submitSyncRequest();
+    this.orderCivicAddressComponent.submitSyncRequest();
 
     let isOrderDetailFormValid = this.erpJobCodeControl.valid && this.glCodeControl.valid && this.vendorCodeControl.valid;
 
@@ -304,7 +306,13 @@ export class OrderDetailsComponent implements OnInit {
     const billingIsNull = Object.values(this.order?.billing).every(value => value === null);
     const deliveryIsNull = Object.values(this.order?.delivery).every(value => value === null);
 
-    this.isChecked = billingIsNull && deliveryIsNull ? false : isEqual(this.order?.billing, this.order?.delivery);
+    if(billingIsNull && deliveryIsNull) {
+      this.isChecked = false;
+    } else {
+      this.billingAddress = this.order.billing;
+      this.deliveryAddress = this.order.delivery;
+      this.isChecked = isEqual(this.order.billing, this.order.delivery)
+    }
   }
 
   ngOnDestroy() {

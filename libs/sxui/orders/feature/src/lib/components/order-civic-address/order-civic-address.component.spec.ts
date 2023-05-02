@@ -1,7 +1,7 @@
 import { Subscription, EMPTY, of } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, waitForAsync, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { OrderDeliveryDetailsComponent } from './order-delivery-details.component';
+import { OrderDeliveryDetailsComponent } from './order-civic-address.component';
 import { EventEmitter } from '@angular/core';
 import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
 import { CivicAddress, ErpSync, OrderResponse, OrderStatusEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';

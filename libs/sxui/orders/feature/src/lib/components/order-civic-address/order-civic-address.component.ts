@@ -8,14 +8,15 @@ import { filter, takeUntil } from "rxjs/operators";
 import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
-  selector: 'mep-sxui-order-delivery-details',
-  templateUrl: './order-delivery-details.component.html',
-  styleUrls: ['./order-delivery-details.component.scss']
+  selector: 'mep-sxui-order-civic-address',
+  templateUrl: './order-civic-address.component.html',
+  styleUrls: ['./order-civic-address.component.scss']
 })
-export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestroy {
+export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy {
 
   @Output() deliveryDetailsChanged = new EventEmitter();
 
+  @Input() civicAddress: CivicAddress;
   @Input() isSyncSubmitted: boolean;
   @Input() isShippingForm: boolean;
   @Input() isSendSubmitted: boolean;
@@ -71,16 +72,13 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
 
     this.ordersFacade.order$.pipe(filter((order) => !!order), takeUntil(this.unsubscribe$)).subscribe((order) => {
       this.order = cloneDeep(order);
-      this.loadInformations();
-
-      this.isDraft = this.order?.status?.value === OrderStatusEnum.Draft;
-      this.isOrderReadonly = this.order?.isDigital && (this.order?.status?.value === OrderStatusEnum.Submitted || this.order?.status?.value === OrderStatusEnum.Resubmitted);
     });
 
     this.areFormsEmpty();
   }
 
   ngOnChanges(): void {
+    this.loadInformations();
     this.setupFormStatus();
     this.isEmailToSupplier();
     this.saveOrder();
@@ -212,15 +210,17 @@ export class OrderDeliveryDetailsComponent implements OnInit, OnChanges, OnDestr
 
   private loadInformations() {
     this.orderDeliveryForm.patchValue({
-      country: this.isShippingForm ? this.order.delivery.country : this.order.billing.country,
-      addressLine1: this.isShippingForm ? this.order.delivery.address1 : this.order.billing.address1,
-      addressLine2: this.isShippingForm ? this.order.delivery.address2 : this.order.billing.address2,
-      city: this.isShippingForm ? this.order.delivery.city : this.order.billing.city,
-      state: this.isShippingForm ? this.getNameOfState(this.order.delivery.stateProvince) : this.getNameOfState(this.order.billing.stateProvince),
-      postalCode: this.isShippingForm ? this.order.delivery.postalCode : this.order.billing.postalCode
+      country: this.civicAddress.country,
+      addressLine1: this.civicAddress.address1,
+      addressLine2: this.civicAddress.address2,
+      city: this.civicAddress.city,
+      state: this.getNameOfState(this.civicAddress.stateProvince),
+      postalCode: this.civicAddress.postalCode
     },{ emitEvent: false });
 
     this.states = this.countryControl.value === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
+    this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
+    this.isOrderReadonly = this.order.isDigital && (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
   }
 
   validateERPFields() {
