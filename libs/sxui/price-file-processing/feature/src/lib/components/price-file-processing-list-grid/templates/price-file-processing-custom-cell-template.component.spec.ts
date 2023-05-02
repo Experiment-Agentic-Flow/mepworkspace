@@ -20,10 +20,10 @@ class WrapperComponent {
       fileName: "file1.jpg",
       source: "Manual",
       totalItems: 2,
-      processedItems:5,
+      processedItems: 5,
       processedPercentage: 0,
       status: "Failed"
-  },
+    },
   ];
   dataField = '';
   caption = '';
@@ -32,11 +32,11 @@ class WrapperComponent {
 describe('CustomTemplateComponent', () => {
   const columnMockData = [
     {
-      dataField: 'requestType',
-      caption: 'Request Type',
-      expectedText: 'Order',
+      dataField: 'processedOn',
+      caption: 'Processed On',
+      expectedText: '2020-04-30T02:15:12.356Z',
       expectedRow: '0',
-      expectField: 'requestType',
+      expectField: 'processedOn',
     },
     {
       dataField: 'distributorBranch',
@@ -46,39 +46,39 @@ describe('CustomTemplateComponent', () => {
       expectField: 'distributorBranch',
     },
     {
-      dataField: 'contractor',
-      caption: 'Contractor',
-      expectedText: 'Trade Service Distributor-1',
+      dataField: 'fileName',
+      caption: 'File Name',
+      expectedText: 'file1.jpg',
       expectedRow: '0',
-      expectField: 'contractor',
+      expectField: 'fileName',
     },
     {
-      dataField: 'shipTo',
-      caption: 'Ship To',
-      expectedText: '15092 Avenue',
+      dataField: 'source',
+      caption: 'Source',
+      expectedText: 'Manual',
       expectedRow: '0',
-      expectField: 'shipTo',
+      expectField: 'source',
     },
     {
-      dataField: 'lineCount',
-      caption: 'Line Count',
-      expectedText: '20',
+      dataField: 'totalItems',
+      caption: 'Total Items',
+      expectedText: '2',
       expectedRow: '0',
-      expectField: 'lineCount',
+      expectField: 'totalItems',
     },
     {
-      dataField: 'totalCost',
-      caption: 'Total Cost',
-      expectedText: '$3463.75',
+      dataField: 'processedItems',
+      caption: 'Processed Items',
+      expectedText: '5',
       expectedRow: '0',
-      expectField: 'totalCost',
+      expectField: 'processedItems',
     },
     {
-      dataField: 'submittedBy',
-      caption: 'Submitted By',
-      expectedText: 'Melisa Glundberg',
+      dataField: 'status',
+      caption: 'Status',
+      expectedText: 'Failed',
       expectedRow: '0',
-      expectField: 'submittedBy',
+      expectField: 'status',
     },
   ];
 

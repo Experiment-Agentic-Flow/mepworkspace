@@ -4,6 +4,23 @@ import { PriceFileProcessingStatusCellTemplateComponent } from './price-file-pro
 describe('PriceFileProcessingStatusCellTemplateComponent', () => {
   let component: PriceFileProcessingStatusCellTemplateComponent;
   let fixture: ComponentFixture<PriceFileProcessingStatusCellTemplateComponent>;
+  const columnMockData = [
+    {
+      value: 'Failed',
+      percentage: 0,
+      expectedClass: 'price-file-processing-failed',
+    },
+    {
+      value: 'Completed',
+      percentage: 50,
+      expectedClass: 'price-file-processing-warning',
+    },
+    {
+      value: 'Completed',
+      percentage: 100,
+      expectedClass: 'price-file-processing-completed',
+    }
+  ];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -19,4 +36,15 @@ describe('PriceFileProcessingStatusCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('getStatusColorClass', () => {
+    columnMockData.forEach((testData) => {
+      it(`should get the class for value : ${testData.value}`, () => {
+        const fixture = TestBed.createComponent(PriceFileProcessingStatusCellTemplateComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'getStatusColorClass').and.callThrough();
+        const result = component.getStatusColorClass(testData.value, testData.percentage);
+        expect(result).toEqual(testData.expectedClass);
+      });
+    });
+  });
 });

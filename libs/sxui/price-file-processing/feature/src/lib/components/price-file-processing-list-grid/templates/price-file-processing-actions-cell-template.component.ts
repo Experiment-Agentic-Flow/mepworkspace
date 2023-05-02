@@ -10,18 +10,18 @@ import { TranslocoService } from '@ngneat/transloco';
     [attr.data-test-field]="cell.column.dataField"
   >
     <div class="icon-wrapper" *transloco="let t; read: 'priceFileProcessing.priceFileProcessingListGrid'">
-      <a id="notification{{ cell.rowIndex }}" (click)="showPopOver(cell.rowIndex, true)"><img src="/assets/images/notification-warning.svg" /></a>
-      <a id="warning{{ cell.rowIndex }}" *ngIf="cell.rowIndex===1" (click)="showPopOver(cell.rowIndex, false)"  style="margin-left:16px"><img src="/assets/images/warning.svg" /></a>
-       <dx-tooltip target="{{ popUpTarget }}" [(visible)]="popupVisible" position="{{popOverPosition}}">
+      <a id="notification{{ cell.rowIndex }}" [attr.data-test-field]="'priceFileNotificationIcon'" (click)="onNotificationTooltipClick(cell.rowIndex, true)"><img src="/assets/images/notification-warning.svg" /></a>
+      <a id="warning{{ cell.rowIndex }}" [attr.data-test-field]="'priceFileWarningIcon'" class="warning-icon" *ngIf="cell.rowIndex===1" (click)="onNotificationTooltipClick(cell.rowIndex, false)"><img src="/assets/images/warning.svg" /></a>
+       <dx-tooltip [wrapperAttr]="{ class: 'notification-tooltip'}" target="{{ tooltipTarget }}" [(visible)]="tooltipVisisble" position="{{tooltipPosition}}">
           <div *dxTemplate="let data of 'content'">
-            <p>{{popOverConentText}}</p>
+            <p id="notificationTooltipContentTitle">{{tooltipContentText}}</p>
             <div>
               <dx-button
-                id="downloadBtn"
+                id="notificationDownloadBtn"
                 class="download-btn"
                 stylingMode="contained"
                 type="default"
-                text="Download"
+                text="{{t('download')}}"
                 height="24px"
               >
               </dx-button>
@@ -33,25 +33,25 @@ import { TranslocoService } from '@ngneat/transloco';
 `,
 })
 export class PriceFileProcessingActionsCellTemplateComponent {
-  popupVisible: boolean = false;
-  popUpTarget: string;
-  popOverPosition: string;
-  popOverConentText: string;
-  baseTranslate: string = `priceFileProcessing.priceFileProcessingListGrid`;
+  tooltipVisisble: boolean = false;
+  tooltipTarget: string;
+  tooltipPosition: string;
+  tooltipContentText: string;
+  translationBaseSelector: string = `priceFileProcessing.priceFileProcessingListGrid`;
 
   constructor(private translocoService: TranslocoService) { }
 
   ngOnInit() {
   }
 
-  showPopOver(rowIndex: number, isNotification) {
-    this.popUpTarget = isNotification ? `#notification${rowIndex}`:`#warning${rowIndex}`;
-    this.popOverPosition = isNotification ? "top" : "left";
-    this.popOverConentText = isNotification ? this.translateText("itemsNotProcessed") : this.translateText("suspiciousPriceChange");
-    this.popupVisible = !this.popupVisible;    
+  onNotificationTooltipClick(rowIndex: number, isNotification) {
+    this.tooltipTarget = isNotification ? `#notification${rowIndex}` : `#warning${rowIndex}`;
+    this.tooltipPosition = isNotification ? "top" : "left";
+    this.tooltipContentText = isNotification ? this.getTranslatedValue(this.translationBaseSelector + '.itemsNotProcessed') : this.getTranslatedValue(this.translationBaseSelector + '.suspiciousPriceChange');
+    this.tooltipVisisble = !this.tooltipVisisble;
   }
 
-  translateText(value: string) {
-    return this.translocoService?.translate(`${this.baseTranslate}.${value}`)
+  getTranslatedValue(key: string) {
+    return this.translocoService?.translate(key)
   }
 }

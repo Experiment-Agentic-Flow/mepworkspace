@@ -9,8 +9,8 @@ import { DxTreeListComponent } from 'devextreme-angular/ui/tree-list';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-    <span class="float-left">{{ cell.data.processedItems }}</span>
-    <span class="float-right">{{ cell.data.processedPercentage}}%</span>
+    <span class="float-left" [attr.data-test-field]="'processedItemsCount'">{{ cell.data.processedItems }}</span>
+    <span class="float-right" [attr.data-test-field]="'processedPercentage'">{{ cell.data.processedPercentage}}%</span>
 
     </div>
   `,

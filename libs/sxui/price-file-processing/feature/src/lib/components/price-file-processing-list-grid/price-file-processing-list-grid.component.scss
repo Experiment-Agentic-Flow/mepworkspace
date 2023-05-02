@@ -24,6 +24,9 @@
     float: right;
     margin-right: 0px;
   }
+  .warning-icon {
+    margin-left: 16px;
+  }
 }
 
 ::ng-deep .custom-column-chooser-btn {
@@ -151,6 +154,7 @@
       border-color: #fbd4d7 !important;
     }
   }
+
   :host ::ng-deep .price-file-processing-warning .colored-chip {
     color: #fbad26 !important;
     background-color: #fff5e4 !important;
@@ -164,3 +168,28 @@
   .float-left {
     float: left;
   }
+
+  ::ng-deep .notification-tooltip .dx-overlay-content .dx-popup-content {
+    width: 150px !important;
+    height: 70px !important;
+    #notificationTooltipContentTitle {
+      text-align: left;
+      font-style: normal;
+      font-weight: $font-weight-regular;
+      font-size: $font-size-14;
+      line-height: 21px;
+    }
+    #notificationDownloadBtn{
+      width: 90px;
+      height: 24px;
+      background: #CBCDD6;
+      border-radius: 2px;
+      font-size: 12px;
+      float: right;
+      margin-top: 18px;
+      .dx-button-content {
+        color: #252A2E;
+        padding: 4px;
+      }
+    }
+}

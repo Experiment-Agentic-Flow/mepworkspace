@@ -18,9 +18,9 @@ import { Component } from '@angular/core';
   `,
 })
 export class PriceFileProcessingStatusCellTemplateComponent {
-  constructor() {}
-  getStatusColorClass(value: string, processedPercentage?: number) {
-    if(processedPercentage>0 && processedPercentage<100) {
+  constructor() { }
+  getStatusColorClass(value: string, processedPercentage: number) {
+    if (processedPercentage > 0 && processedPercentage < 100) {
       return 'price-file-processing-warning';
     } else {
       return 'price-file-processing-' + value.replace(/\s/g, '').toLocaleLowerCase();
