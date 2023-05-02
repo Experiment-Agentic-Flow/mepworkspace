@@ -60,28 +60,26 @@ export class ExportProcessor {
   }
 
   private async createCanvasFromOverlay(overlay: DrawingOverlay) {
-    if (overlay){
-      const canvas = new fabric.Canvas(null, {
-        renderOnAddRemove: false,
-        enableRetinaScaling: false,
-        backgroundColor: 'white',
-      });
+    const canvas = new fabric.Canvas(null, {
+      renderOnAddRemove: false,
+      enableRetinaScaling: false,
+      backgroundColor: 'white',
+    });
 
-      let backgroundImage = await this.loadImage(overlay.initialDrawingPath, 0, overlay.initialDrawingMatrix)
-      let overlayImage = await this.loadImage(overlay.revisedDrawingPath, 0, overlay.initialDrawingMatrix)
-      
-      ActiveCanvas.setCanvasTextureSize([backgroundImage, overlayImage]);
-      canvas.requestRenderAll();
-     
-      backgroundImage = await this.setBackgroundImage(canvas, backgroundImage, 0, overlay.initialDrawingMatrix);
-      ActiveCanvas.applyColorToImage(backgroundImage, overlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    let backgroundImage = await this.loadImage(overlay.initialDrawingPath, 0, overlay.initialDrawingMatrix)
+    let overlayImage = await this.loadImage(overlay.revisedDrawingPath, 0, overlay.initialDrawingMatrix)
+    
+    ActiveCanvas.setCanvasTextureSize([backgroundImage, overlayImage]);
+    canvas.requestRenderAll();
+    
+    backgroundImage = await this.setBackgroundImage(canvas, backgroundImage, 0, overlay.initialDrawingMatrix);
+    ActiveCanvas.applyColorToImage(backgroundImage, overlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
 
-      overlayImage =  await this.setOverlayImage(canvas, overlayImage, overlay.revisedDrawingColor, overlay.revisedDrawingMatrix);
+    overlayImage =  await this.setOverlayImage(canvas, overlayImage, overlay.revisedDrawingColor, overlay.revisedDrawingMatrix);
 
-      this.setCanvasSize([backgroundImage, overlayImage], canvas);
+    this.setCanvasSize([backgroundImage, overlayImage], canvas);
 
-      return canvas;
-    }
+    return canvas;
   }
 
   private setCanvasSize(images: fabric.Image[], canvas: fabric.Canvas) {
