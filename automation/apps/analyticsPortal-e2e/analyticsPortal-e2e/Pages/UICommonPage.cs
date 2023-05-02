@@ -22,7 +22,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byMenuButton = By.CssSelector("#header-button-menu > a");
     private By _byMenuBtnDiv = By.CssSelector("#header-button-menu");
     private By _byHomeButton = By.CssSelector("#mainSidebar a[href='/home'] > span > i");
-    private By _byReportsButton = By.CssSelector("li > a[href = '/reports'] > span > i");  
+    private By _byReportsButton = By.CssSelector("li > a[href = '/reports'] > span > i");
     private By _byContactsButton = By.CssSelector("li > a[href = '/contacts'] > span > i");
     private By _byAlertsButton = By.CssSelector("li > a[href = '/alerts'] > span");
     private By _byHelpButton = By.CssSelector("li > a[href = '/help'] > span");
@@ -45,7 +45,6 @@ namespace analyticsPortal_e2e.Pages
     public void ClickMyProfile() => ActionsHelper.Click(_byProfileButton);
     public string GetMyProfileEmailAddress() => ActionsHelper.ReturnText(_byProfileEmailAddress);
     public void ClickMyProfileCancelButton() => ActionsHelper.Click(_byProfileCancelButton);
-    //public void MenuBtnWaitElementIsVisible() => _waitHelper.WaitUntilElementIsVisible(_byMenuButton, 45000);
 
     public void MenuBtnClickableWait()
     {
