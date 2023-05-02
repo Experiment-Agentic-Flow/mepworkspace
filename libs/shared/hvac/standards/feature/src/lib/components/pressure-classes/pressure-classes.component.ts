@@ -1,11 +1,11 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StateService } from '../../application-services/state.service';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { PressureClassesGridConfig } from './configuration/pressure-classes-grid-config';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { PressureClass } from '@hcworkspace/shared/hvac/standards/model';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Dimension } from '@hcworkspace/shared/hvac/standards/model';
 import { PressureClassesGridColumnDefinition } from './configuration/pressure-classes-grid-column-definition';
 
 @Component({
@@ -18,6 +18,10 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
   isSpinnerVisible = false;
+  dimensions: Dimension[];
+  focusedCell: {row: 0, column: 0};
+  @ViewChild('mepGrid') dimensionsGrid: MEPGridComponent;
+
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
@@ -48,20 +52,18 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
       .subscribe(([dimensions, selectedPressureClassId, allGauges, standards]) => {
         if (selectedPressureClassId && dimensions && allGauges && standards) {
           this.isSpinnerVisible = false;
-          console.log('a', selectedPressureClassId, dimensions, allGauges, standards);
           const metalId = standards.find(s => s.pressureClasses.find(p => p.pressureClassId == selectedPressureClassId)).metalId;
-          const gauges = allGauges.filter(g => g.metalId == metalId);//.map(g => g.gaugeNumber);
+          const gauges = allGauges.filter(g => g.metalId == metalId);
 
-          const dataSource = dimensions.map(x => {
-            x.gauge = gauges[0]?.gaugeNumber;
-            x['gauges'] = gauges;
-            return x;
-          });//{...pressureClasses, gauges};
+          if(!this.gridOptions.columns.find(c => c.name == 'gauge').lookup.dataSource) {
+            this.gridOptions.columns.find(c => c.name == 'gauge').lookup.dataSource = gauges;
+          }
 
-          console.log('dataSource', dataSource);
-
-          this.gridOptions.dataSource = dataSource;
-          // this.gridOptions.dataSource = gauges;
+          this.dimensions = dimensions.map(d => {
+            d.gauge = gauges.find(g => g.gaugeNumber == d.gauge)?.gaugeNumber ?? gauges[0]?.gaugeNumber;
+            return d;
+          });
+          this.gridOptions.dataSource = this.dimensions;
         }
     });
   }
@@ -80,6 +82,26 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
     this.gridOptions.showColumnLines = true;
     this.gridOptions.showRowLines = true;
     this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.onSaved = (event) => this.onSaved(event);
+    this.gridOptions.onFocusedCellChanged = (event) => this.onFocusedCellChanged(event);
+  }
+
+  onFocusedCellChanged(event) {
+    this.focusedCell = {row: event.rowIndex, column: event.columnIndex};
+    console.log('dataGrid', this.dimensionsGrid.dxGrid);
+  }
+
+  onSaved(event) {
+    if(!event.changes[0].key.gauges) {
+      return;
+    }
+    const dimension = this.dimensions.find(d => d.dimensionId == event.changes[0].data.dimensionId);
+    dimension.gauge = event.changes[0].key.gauges.gaugeNumber;
+
+    // this is used to re-select the focused cell after dropdown edit
+    setTimeout(() => {
+      this.dimensionsGrid.dxGrid.instance.getCellElement(this.focusedCell.row, this.focusedCell.column).focus();
+    });
   }
 
   ngOnDestroy(): void {

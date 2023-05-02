@@ -1,50 +1,40 @@
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
-import { GaugeCellTemplateComponent } from '../templates/gauge-cell-template.component';
-import { GaugeEditCellTemplateComponent } from '../templates/gauge-edit-cell-template.component';
 import { featureScopeName } from '../../../transloco.scope';
 import { DimensionCellTemplateComponent } from '../templates/dimension-cell-template.component';
 
 @Injectable()
 export class PressureClassesGridColumnDefinition {
 
-  isMetric = false;
-
   constructor(private translocoService: TranslocoService) { }
 
   get gauge() {
     return createColumnOptions({
-      alignment: 'right',
       allowResizing: true,
       allowReordering: false,
-      allowEditing: false,
+      allowEditing: true,
       caption: this.getGaugeCaption(),
       dataField: 'gauges',
       name: 'gauge',
-      // showEditorAlways: true,
-      //editorOptions: this.getEditorOptions(),
-      customCellTemplate: {
-        templateName: 'gaugeTemplate',
-        component: GaugeCellTemplateComponent
-      },
-      // customEditCellTemplate: {
-      //   templateName: 'gaugeTemplate',
-      //   component: GaugeCellTemplateComponent
-      // }
+      dataType: 'string',
+      calculateDisplayValue: (rowData) => rowData.gauge,
+      calculateCellValue: (rowData) => rowData.gauge,
+      showEditorAlways: true,
+      lookup: { allowClearing: false, displayExpr: 'gaugeNumber' },
+      editorOptions: this.getLookupOptions(),
     })
   }
 
   get dimension() {
     return createColumnOptions({
-      alignment: 'right',
       allowResizing: true,
       allowReordering: false,
       allowEditing: true,
       caption: this.getDimensionCaption(),
       dataField: 'dimension',
-      name: 'cost',
-      editorOptions: this.getEditorOptions(),
+      name: 'dimension',
+      editorOptions: this.getDefaultEditorOptions(),
       customCellTemplate: {
         templateName: 'dimensionTemplate',
         component: DimensionCellTemplateComponent
@@ -53,41 +43,34 @@ export class PressureClassesGridColumnDefinition {
   }
 
   private getGaugeCaption() {
-    return 'gauge';
-    const gaugeUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
-      : this.translocoService.translate(`${featureScopeName}.materials.units.pound`);
-    const areaUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.squareMeter`)
-      : this.translocoService.translate(`${featureScopeName}.materials.units.squareFoot`);
-
-    const caption = this.translocoService.translate(`${featureScopeName}.materials.PressureClassesGrid.gauge`) + ' ' + `(${gaugeUnitSymbol}/${areaUnitSymbol})`;
+    const caption = this.translocoService.translate(`${featureScopeName}.standards.pressureClass.gauge`);
     return caption;
   }
 
   private getDimensionCaption() {
-    return 'dimension';
-    const currencySymbol = '$';
-    const gaugeUnitSymbol = this.isMetric ? this.translocoService.translate(`${featureScopeName}.materials.units.kilogram`)
-      : this.translocoService.translate(`${featureScopeName}.materials.units.pound`);
-
-    const caption = this.translocoService.translate(`${featureScopeName}.materials.PressureClassesGrid.dimension`)
-      + ' ' + `(${currencySymbol}/${gaugeUnitSymbol})`;
+    const caption = this.translocoService.translate(`${featureScopeName}.standards.pressureClass.dimension`);
     return caption;
   }
 
-  private getEditorOptions() {
+  private getDefaultEditorOptions() {
     return {
-      format: '#,##0.####',
-      mode: 'number',
-      precision: 4,
-      min: 0,
-      pattern:'[^-]+',
-      onChange: this.truncateValue,
+      elementAttr: {class: 'right-align'},
+      inputAttr: {class: 'right-align'}
     };
   }
 
-  public truncateValue(event) {
-    const stringParts = String(event.event.target.value).split('.');
-    stringParts[0] = stringParts[0].replace(/\,+/g, '').slice(0,6);
-    event.event.target.value = stringParts.join('.');
-  };
+  private getLookupOptions() {
+    return {
+      ...this.getDefaultEditorOptions(),
+      showDataBeforeSearch: true,
+      searchTimeout: 0,
+      // useItemTextAsTitle: true,
+      placeholder: '',
+      onOptionChanged: (event) => this.onOptionChanged(event)
+    };
+  }
+
+  private onOptionChanged(event) {
+    console.log('onOptionChanged', event);
+  }
 }

@@ -116,7 +116,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
         // reset the state of the standard to be deleted in case of failure
         this.mepTree.treeView.instance.collapseItem(standardId);
         this.mepTree.treeView.instance.unselectItem(standardId);
-        
+
         this.expandedStandards = this.expandedStandards.filter(s => s !== standardId);
         this.hvacStandardsFacade.deleteStandard(standardId);
         this.selectedStandardItem = undefined;
@@ -186,26 +186,28 @@ export class StandardsComponent implements OnInit, OnDestroy {
   // https://supportcenter.devexpress.com/ticket/details/t846469/treeview-how-to-prevent-unselect-for-current-selected-item
   onItemClick(event): void {
     setTimeout(() => {
-      console.log('a', event);
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
-      if (this.selectedStandardItem?.standardId === event.itemData.standardId) {
-        // Same item selected, nothing to do
-        console.log('b', this.selectedStandardItem);
-        return;
-      }
-      this.mepTree.treeView.instance.expandItem(event.itemData.standardId);
-      this.selectedStandardItem = event.itemData;
-      console.log('c', this.selectedStandardItem);
-      if(this.selectedStandardItem.metalId) {
-        console.log('d', this.selectedStandardItem.standardId);
+      // if it has a metalId, it's a standard
+      if(event.itemData.metalId) {
+        if (this.selectedStandardItem?.standardId === event.itemData.standardId) {
+          // Same item selected, nothing to do
+          return;
+        }
+        this.mepTree.treeView.instance.expandItem(event.itemData.standardId);
+        this.selectedStandardItem = event.itemData;
         this.hvacStandardsFacade.setSelectedMaterial(this.selectedStandardItem.metalId);
         this.hvacStandardsFacade.setSelectedStandard(this.selectedStandardItem.standardId);
         this.hvacStandardsFacade.setSelectedPressureClass(undefined);
         this.isPressureClassSelected$.next(false);
       }
-      else if(!this.selectedStandardItem.metalId) {
-        console.log('e', this.selectedStandardItem.pressureClassId);
+      // if it has a pressureClassId, it's a pressure class
+      else if(event.itemData.pressureClassId) {
+        if (this.selectedStandardItem?.pressureClassId === event.itemData.pressureClassId) {
+          // Same item selected, nothing to do
+          return;
+        }
+        this.selectedStandardItem = event.itemData;
         this.hvacStandardsFacade.setSelectedPressureClass(this.selectedStandardItem.pressureClassId);
         this.isPressureClassSelected$.next(true);
       }

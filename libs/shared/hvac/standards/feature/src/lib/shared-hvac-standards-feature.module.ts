@@ -30,8 +30,6 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { PressureClassesComponent } from './components/pressure-classes/pressure-classes.component';
 import { DimensionCellTemplateComponent } from './components/pressure-classes/templates/dimension-cell-template.component';
-import { GaugeCellTemplateComponent } from './components/pressure-classes/templates/gauge-cell-template.component';
-import { GaugeEditCellTemplateComponent } from './components/pressure-classes/templates/gauge-edit-cell-template.component';
 
 @NgModule({
   imports: [
@@ -66,8 +64,6 @@ import { GaugeEditCellTemplateComponent } from './components/pressure-classes/te
     MaterialDetailsComponent,
     WeightCellTemplateComponent,
     FlatSheetPriceCellTemplateComponent,
-    GaugeCellTemplateComponent,
-    GaugeEditCellTemplateComponent,
     DimensionCellTemplateComponent,
     UnderConstructionComponent,
     StandardsComponent,
