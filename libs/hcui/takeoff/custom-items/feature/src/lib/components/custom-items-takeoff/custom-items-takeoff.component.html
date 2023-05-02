@@ -4,10 +4,8 @@
     [dataSource]="itemsDataSource"
     [deselectRow]="shouldDeselectRow"
     [gridStoreKey]="gridStoreKey"
+    (takeoffSelectedCustomItem)="onCustomItemSelected($event)"
   ></mep-custom-item-grid>
-</div>
 
-<custom-items-takeoff-panel
-  *ngIf="isCustomItemsTakeoffPanelOpened"
-  id="customItemsTakeoffPanel"
-></custom-items-takeoff-panel>
+  <mep-custom-items-takeoff-panel id="customItemsTakeoffPanel"></mep-custom-items-takeoff-panel>
+</div>
