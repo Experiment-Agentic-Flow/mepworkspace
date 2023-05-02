@@ -21,6 +21,7 @@
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
     [disabled]="isNoDrawing || isReviewOnDrawing"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
+    [isAutomateTakeoffPanelOpen]="isAutomateTakeoffPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
@@ -324,6 +325,12 @@
   (repeatSearchClicked)="onShowRepeatSearch()"
 >
 </mep-autocount-side-panel>
+
+<mep-automate-takeoff-side-panel
+  [isOpen]="isAutomateTakeoffPanelOpen"
+  (automateTakeoffPanelCancelled)="onAutomateTakeoffPanelCancelled()"
+>
+</mep-automate-takeoff-side-panel>
 
 <mep-drawing-compare-side-panel
   [isOpen]="isDrawingComparePanelOpen"

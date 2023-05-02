@@ -135,6 +135,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showFiltersPanel = false;
   showDrawingsPanel = false;
   isAutoCountPanelOpen = false;
+  isAutomateTakeoffPanelOpen = false;
   isSaveOverlaysFeatureEnabled = false;
   isDrawingComparePanelOpen = false;
   currentDrawingOverlay: DrawingOverlay = null;
@@ -1172,6 +1173,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
         break;
+      case CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback:
+        this.toggleAutomateTakeoffPanel();
+        break;
       case CANVAS_CALLBACK_NAME.toggleDebugToolsCallback:
         this.toggleDebugToolsPanel();
         break;
@@ -1430,6 +1434,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = false;
   }
 
+  onAutomateTakeoffPanelCancelled(): void {
+    this.isAutomateTakeoffPanelOpen = false;
+  }
+
   onDrawingComparePanelCancelled(toolbarClicked: boolean = false): void {
     this.isDrawingComparePanelOpen = false;
     if (!toolbarClicked) {
@@ -1441,6 +1449,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
+  }
+
+  private toggleAutomateTakeoffPanel() {
+    this.isAutomateTakeoffPanelOpen = !this.isAutomateTakeoffPanelOpen;
   }
 
   private toggleDebugToolsPanel() {

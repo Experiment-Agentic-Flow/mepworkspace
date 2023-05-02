@@ -46,7 +46,7 @@
             <div class="fx-flex-19 order-details-column" #erpJobCode>
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderForm.get('erpJobCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
+                [class.theme-input-required-asterisk]="!orderForm.get('erpJobCode').value && (isSendToERPEnabled$ | async) && isSyncSubmitted"
                 data-test-label="erp-job-code"
               >
                 {{ t('erpJobCode') }}
@@ -80,7 +80,7 @@
             <div class="fx-flex-19 order-details-column" #glCode>
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderForm.get('glCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
+                [class.theme-input-required-asterisk]="!orderForm.get('glCode').value && (isSendToERPEnabled$ | async) && isSyncSubmitted"
                 data-test-label="gl-code"
                 >
                   {{ t('glCode') }}
@@ -88,10 +88,8 @@
 
               <input id="glCode" class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="isOrderReadonly ? true : undefined" />
 
-              <dx-tooltip *ngIf="syncOrderEnabled" [target]="glCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-                <p>
-                  {{ t('orderItems.requiredWarning') }}
-                </p>
+              <dx-tooltip *ngIf="isSyncSubmitted" [target]="glCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                {{ t('orderItems.requiredWarning') }}
               </dx-tooltip>
 
               <label
@@ -118,7 +116,7 @@
             <div class="fx-flex-19 order-details-column" #vendorCode>
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderForm.get('vendorCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
+                [class.theme-input-required-asterisk]="!orderForm.get('vendorCode').value && (isSendToERPEnabled$ | async) && isSyncSubmitted"
                 data-test-label="vendor-code"
                 >
                   {{ t('vendorCode') }}
@@ -126,10 +124,8 @@
 
               <input id="vendorCode" class="theme-input" name="vendorCode" formControlName="vendorCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
 
-              <dx-tooltip *ngIf="syncOrderEnabled" [target]="vendorCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-                <p>
-                  {{ t('orderItems.requiredWarning') }}
-                </p>
+              <dx-tooltip *ngIf="isSyncSubmitted" [target]="vendorCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                {{ t('orderItems.requiredWarning') }}
               </dx-tooltip>
 
               <label
@@ -266,7 +262,6 @@
                   <mep-sxui-order-delivery-details
                     [isSyncSubmitted]="isSyncSubmitted"
                     [isSendSubmitted]="isSendSubmitted"
-                    [syncOrderEnabled]="syncOrderEnabled"
                     [isEmailToSupplierEvent]="isEmailToSupplierEvent"
                     [saveOrderEvent]="saveOrderEvent"
                     (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
