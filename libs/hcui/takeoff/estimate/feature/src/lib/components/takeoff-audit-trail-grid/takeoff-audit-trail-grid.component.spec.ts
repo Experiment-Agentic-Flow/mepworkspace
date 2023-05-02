@@ -1907,7 +1907,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.annotationLinkClicked.emit = jasmine.createSpy('emit');
+      component.linkAnnotationClicked.emit = jasmine.createSpy('emit');
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
 
@@ -1918,7 +1918,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       item.itemClicked(undefined);
       fixture.detectChanges();
 
-      expect(component.annotationLinkClicked.emit).toHaveBeenCalledOnceWith(true);
+      expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(true);
     });
   });
 
