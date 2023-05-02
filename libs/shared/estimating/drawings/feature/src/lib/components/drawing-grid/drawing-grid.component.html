@@ -12,30 +12,18 @@
 
   <dx-popup
     *transloco="let t; read: 'drawingsFeature'"
-    id="cannotSetScaleDialog"
+    id="addDrawingsModalId"
     [(visible)]="isAddDrawingsModalVisible"
-    [height]="'700px'"
+    [maxHeight]="'700px'"
     [width]="'700px'"
     [dragEnabled]="false"
     [showCloseButton]="false"
     [closeOnOutsideClick]="false"
     [showTitle]="true"
     title="{{ t('newDrawingList.addDrawingsModalTitle') }}"
+    (onContentReady)="onContentReady($event)"
   >
-    <modus-tabs *ngIf="isAddDrawingsModalVisible" [tabs]="tabs" (tabChange)="onTabChange($event)"></modus-tabs>
-    <div id="addDrawingsContainer" *ngIf="activeTab === tabs[0].id">
-      <div id="addDrawingsDescription">
-        {{ t('newDrawingList.addDrawingsTo') }} <b>{{selectedEstimateName}}</b>. {{ t('newDrawingList.canSelectMoreFiles') }}
-      </div>
-    </div>
-    <div class="add-drawings-modal-buttons">
-      <button class="theme-button-outline" (click)="toggleAddDrawingsModal()">
-        {{ t('newDrawingList.cancel') }}
-      </button>
-      <button class="theme-button-primary btn-primary">
-        {{ t('newDrawingList.addDrawings') }}
-      </button>
-    </div>
+    <mep-add-drawings (close)="toggleAddDrawingModal()"></mep-add-drawings>
   </dx-popup>
 
   <mep-grid id="newDrawingsListGrid" [gridOptions]="gridOptions"></mep-grid>

@@ -211,18 +211,4 @@
     display: flex;
     justify-content: flex-end;
   }
-
-  .add-drawings-modal-buttons {
-    position: absolute;
-    display: flex;
-    gap: $spacing-02;
-    bottom: 0;
-    right: 0;
-    margin: $spacing-03;
-  }
-}
-
-#addDrawingsDescription {
-  font-size: 15px;
-  margin: $spacing-03 $spacing-03 $spacing-03 0px;
 }
