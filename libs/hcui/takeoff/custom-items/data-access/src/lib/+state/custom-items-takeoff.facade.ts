@@ -6,7 +6,7 @@ import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 export class CustomItemsTakeoffFacade {
   constructor(private store: Store<any>) {}
 
-  takeoffSelectedCustomItem(catalog: string, itemId: string) {
-    this.store.dispatch(CustomItemsTakeoffAction.customItemSelected({catalog: catalog, itemId: itemId }));
+  customItemSelected(catalog: string, itemId: string) {
+    this.store.dispatch(CustomItemsTakeoffAction.customItemSelected({ catalog: catalog, itemId: itemId }));
   }
 }

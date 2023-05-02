@@ -50,7 +50,7 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onCustomItemSelected(item: EstimateLineItem) {
-    this.customItemsTakeoffFacade.takeoffSelectedCustomItem(item.catalog, item.itemId);
+    this.customItemsTakeoffFacade.customItemSelected(item.catalog, item.itemId);
   }
 
   ngOnDestroy(): void {

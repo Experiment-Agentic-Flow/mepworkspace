@@ -1,8 +1,9 @@
 import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
+import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { CustomItemsTakeoffState, customItemsTakeoffReducer, initialState } from './custom-items-takeoff.reducer';
 
-describe('HvacTakeoffReducer', () => {
+describe('CustomItemsTakeoffReducer', () => {
   let state: CustomItemsTakeoffState;
 
   beforeEach(() => {
@@ -16,6 +17,18 @@ describe('HvacTakeoffReducer', () => {
       const result = customItemsTakeoffReducer(state, action);
 
       expect(result).toBe(state);
+    });
+  });
+
+  describe('contentSelected', () => {
+    it('should set the catalog the current content being taken off originates from', () => {
+      const contentCatalog = 'catalog';
+      const result = customItemsTakeoffReducer(
+        state,
+        CustomItemsTakeoffAction.customItemSelected({ catalog: contentCatalog, itemId: '' })
+      );
+
+      expect(result.contentCatalog).toEqual(contentCatalog);
     });
   });
 });
