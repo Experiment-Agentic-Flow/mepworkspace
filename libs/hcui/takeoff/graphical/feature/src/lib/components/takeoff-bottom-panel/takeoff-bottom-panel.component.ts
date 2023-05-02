@@ -130,7 +130,7 @@ export class TakeoffBottomPanelComponent {
   }
 
   onLinkChange(isOpen: boolean) {
-    this.linkAnnotationChanged .emit(isOpen);
+    this.linkAnnotationChanged.emit(isOpen);
   }
 
   get takeoffBottomPanelType() {
