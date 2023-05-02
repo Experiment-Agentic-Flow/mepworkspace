@@ -5,7 +5,7 @@ import { Route, RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { DxButtonModule, DxDropDownBoxModule, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
+import { DxButtonModule, DxDropDownBoxModule, DxDataGridModule, DxTooltipModule, DxPopoverModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { PriceFileProcessingHeaderCustomCellTemplateComponent } from './components/price-file-processing-list-grid/templates/price-file-processing-header-custom-cell-template';
 import { PriceFileProcessingCustomCellTemplateComponent } from './components/price-file-processing-list-grid/templates/price-file-processing-custom-cell-template.component';
@@ -31,7 +31,8 @@ export const priceFileProcessingFeatureRoute: Route[] = [
     DxButtonModule,
     DxDataGridModule,
     SharedUserInterfaceMepChipsModule,
-    DxTooltipModule
+    DxTooltipModule,
+    DxPopoverModule
   ],
   declarations: [
     PriceFileProcessingListGridComponent,
