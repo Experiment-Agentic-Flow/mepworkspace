@@ -4,13 +4,13 @@
 
   <as-split direction="horizontal" unit="pixel" gutterSize="0">
     <as-split-area size="284" id="standardsTreeArea">
-      <add-tree-item-menu 
+      <create-popover-menu 
         *ngIf="isAddTreeItemPopoverVisible"
         (onOutsideClick)="isAddTreeItemPopoverVisible=false"
         (onAddStandardClick)="openAddStandardDialog()"
         (onAddPressureClick)="openAddPressureDialog()"
         >
-      </add-tree-item-menu>
+      </create-popover-menu>
 
       <mep-tree
         #mepTree
@@ -47,7 +47,7 @@
   </as-split>
 
   <dx-popup
-    #editDialog
+    #manageDialog
     id="editStandardDialog"
     [width]="358"
     [height]="'auto'"
@@ -61,7 +61,7 @@
     [wrapperAttr]="{ class: 'dx-edit-dialog' }"
   >
     <div *dxTemplate="let data of 'content'">
-      <mep-hvac-edit-dialog [data]="dialogParameters"></mep-hvac-edit-dialog>
+      <mep-hvac-manage-dialog [data]="dialogParameters"></mep-hvac-manage-dialog>
     </div>
   </dx-popup>
 </div>

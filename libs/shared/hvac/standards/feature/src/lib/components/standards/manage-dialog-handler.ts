@@ -4,7 +4,7 @@ import { Subject, BehaviorSubject, Observable } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
-export class DialogParametersManager {
+export class ManageDialogHandler {
   standardsDataSource: Standard[];
   metalsDataSource: Metal[]; // This item can be removed and we can use the facade observable directly if the metal name will not be a field in the standard type
   selectedStandardItem: Standard = undefined;
@@ -38,7 +38,7 @@ export class DialogParametersManager {
       cancel: this.translocoService.translate('cancelButton'),
       submit: this.translocoService.translate('saveButton'),
       submitButtonIsEnabled: this.isSubmitButtonEnabled,
-      primaryCallback: this.editDialogCallback.bind(this),
+      primaryCallback: this.manageDialogCallback.bind(this),
       secondaryCallback: this.dialogHide.bind(this),
       inputField: {
         input: this.selectedStandardItem.name,
@@ -102,7 +102,7 @@ export class DialogParametersManager {
     return true;
   }
 
-  editDialogCallback(data: any): void {
+  manageDialogCallback(data: any): void {
     this.editStandard(data.inputField.input.trim());
     this.dialogHide(data);
   }

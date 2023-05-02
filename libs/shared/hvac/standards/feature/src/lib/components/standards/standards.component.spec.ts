@@ -193,7 +193,7 @@ describe('StandardsComponent', () => {
         const expectedParameters = {};
 
         const showSpy = spyOn(component.dialog.instance, 'show');
-        const dialogParameterManagerSpy = spyOn(component.dialogParametersManager, 'createAddStandardDialog').and.returnValue(expectedParameters);
+        const dialogParameterManagerSpy = spyOn(component.manageDialogHandler, 'createAddStandardDialog').and.returnValue(expectedParameters);
 
         component.openAddStandardDialog();
 
@@ -216,7 +216,7 @@ describe('StandardsComponent', () => {
         const expectedParameters = {};
 
         const showSpy = spyOn(component.dialog.instance, 'show');
-        const dialogParameterManagerSpy = spyOn(component.dialogParametersManager, 'createEditStandardDialog').and.returnValue(expectedParameters);
+        const dialogParameterManagerSpy = spyOn(component.manageDialogHandler, 'createEditStandardDialog').and.returnValue(expectedParameters);
 
         component.openEditStandardDialog();
 

@@ -15,7 +15,7 @@ import { SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-inter
 import { MaterialsComponent } from './components/materials/materials.component';
 import { AngularSplitModule } from 'angular-split';
 import { DxPopupModule, DxTemplateModule, DxToolbarModule } from 'devextreme-angular';
-import { EditDialogComponent } from './components/edit-dialog/edit-dialog.component';
+import { ManageDialogComponent } from './components/manage-dialog/manage-dialog.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
 import { MaterialDetailsComponent } from './components/material-details/material-details.component';
@@ -28,7 +28,7 @@ import { SharedHvacStandardsModelModule } from '@hcworkspace/shared/hvac/standar
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { AddTreeItemMenuComponent } from './components/standards/add-tree-item-menu/add-tree-item-menu.component';
+import { CreatePopoverMenuComponent } from './components/standards/create-popover-menu/create-popover-menu.component';
 
 @NgModule({
   imports: [
@@ -57,7 +57,7 @@ import { AddTreeItemMenuComponent } from './components/standards/add-tree-item-m
   declarations: [
     ShellComponent,
     MaterialsComponent,
-    EditDialogComponent,
+    ManageDialogComponent,
     MaterialDetailsComponent,
     WeightCellTemplateComponent,
     FlatSheetPriceCellTemplateComponent,
@@ -65,7 +65,7 @@ import { AddTreeItemMenuComponent } from './components/standards/add-tree-item-m
     StandardsComponent,
     StandardPropertiesComponent,
     GeneralPropertiesComponent,
-    AddTreeItemMenuComponent,
+    CreatePopoverMenuComponent,
   ],
   providers: [
     DatePipe,

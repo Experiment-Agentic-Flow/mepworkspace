@@ -1,13 +1,12 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
 
-import { AddTreeItemMenuComponent } from './add-tree-item-menu.component';
+import { CreatePopoverMenuComponent } from './create-popover-menu.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-describe('EditDialogComponent', () => {
-  let component: AddTreeItemMenuComponent;
-  let fixture: ComponentFixture<AddTreeItemMenuComponent>;
+describe('ManageDialogComponent', () => {
+  let component: CreatePopoverMenuComponent;
+  let fixture: ComponentFixture<CreatePopoverMenuComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -16,12 +15,12 @@ describe('EditDialogComponent', () => {
         TranslocoTestingModule, TranslocoLocaleModule,
       ],
       declarations: [
-        AddTreeItemMenuComponent
+        CreatePopoverMenuComponent
       ],
     })
     .compileComponents();
  
-    fixture = TestBed.createComponent(AddTreeItemMenuComponent);
+    fixture = TestBed.createComponent(CreatePopoverMenuComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }));

@@ -122,8 +122,8 @@ describe('MaterialsComponent', () => {
 
   describe('setToolbarItems', () => {
     describe('edit', () => {
-      it('should call openEditDialog on item clicked', () => {
-        const openDialogSpy = spyOn(component, 'openEditDialog');
+      it('should call openManageDialog on item clicked', () => {
+        const openDialogSpy = spyOn(component, 'openManageDialog');
         component.setToolbarItems();
         fixture.detectChanges();
 
@@ -159,7 +159,7 @@ describe('MaterialsComponent', () => {
       component.dialog = { instance: { show() { }, hide() { } } } as any;
     });
 
-    describe('openEditDialog', () => {
+    describe('openManageDialog', () => {
       it('should set the expected dialog parameters and show the dialog', () => {
         const showSpy = spyOn(component.dialog.instance, 'show');
         const selectedMaterialItemName = 'selectedMaterialItemName';
@@ -178,7 +178,7 @@ describe('MaterialsComponent', () => {
           }
         };
 
-        component.openEditDialog();
+        component.openManageDialog();
 
         expect(component.dialogParameters.action).toBe(expectedParameters.action);
         expect(component.dialogParameters.title).toBe(expectedParameters.title);
