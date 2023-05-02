@@ -9,4 +9,4 @@ export const ContentCatalogs = {
     TopazComponent: TOPAZ_COMPONENT_PROVIDER_KEY
   }
   
-export type Catalog = typeof ContentCatalogs;
+export type ContentCatalog = typeof ContentCatalogs;
