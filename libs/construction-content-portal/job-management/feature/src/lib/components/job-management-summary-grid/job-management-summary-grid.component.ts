@@ -21,7 +21,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxTreeListComponent, { static: false }) treeList: DxTreeListComponent;
   readonly translationBaseSelector = 'jobManagement';
-  public jobHeaderInterval = ['Job Name', 'Property Groups']
+  public jobHeaderInterval = ['Job Name', 'Property Groups'];
   public jobHeaderFilter: any = [];
   public jobValue : any = [];
   public jobValueList: any = [];

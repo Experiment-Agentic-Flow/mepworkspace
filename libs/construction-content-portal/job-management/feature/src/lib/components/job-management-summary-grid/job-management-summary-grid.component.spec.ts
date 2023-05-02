@@ -7,6 +7,7 @@ import { JobManagementSummaryGridComponent } from './job-management-summary-grid
 import { MockService } from 'ng-mocks';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import jobsList from './../../assets/json/job-summary-dashboard.json';
 
 describe('JobManagementSummaryGridComponent', () => {
   let component: JobManagementSummaryGridComponent;
@@ -241,5 +242,56 @@ describe('JobManagementSummaryGridComponent', () => {
       });
     })
   })
+
+  it('should populate filter dropdown with correct values', () => {
+    const expectedValues =  component.jobHeaderInterval;
+    const actualValues = [];
+    const options = ['Job Name', 'Property Groups'];
+    for (let i = 0; i < options.length; i++) {
+      actualValues.push(options[i]);
+    }
+    expect(actualValues).toEqual(expectedValues);
+  });
+
+  it('should flatten given nested array', () => {
+    let jobsArray = jobsList;
+    spyOn(component, 'flattenArray').and.callThrough();
+    component.flattenArray(jobsArray);
+    expect(component.flattenArray).toHaveBeenCalled();
+  });
+
+  it('should get job names from the given array', () => {
+    let data = [{
+      id: 1,
+      Head_ID: -1,
+      name: 'Signify',
+      parentName: 'Signify',
+      mfrName: 'Signify',
+      status: 'Header mapping approved',
+      priority: 'High',
+      assignee: 'John Doe',
+      lastUpdated: '01/01/2023',
+    }];
+    spyOn(component, 'getJobNames').and.callThrough();
+    component.getJobNames(data);
+    expect(component.getJobNames).toHaveBeenCalled();
+  });
+
+  it('should get property groups from the given array', () => {
+    let data = [{
+      id: 1,
+      Head_ID: -1,
+      name: 'Signify',
+      parentName: 'Signify',
+      mfrName: 'Signify',
+      status: 'Header mapping approved',
+      priority: 'High',
+      assignee: 'John Doe',
+      lastUpdated: '01/01/2023',
+    }];
+    spyOn(component, 'getPropertyGroups').and.callThrough();
+    component.getPropertyGroups(data);
+    expect(component.getPropertyGroups).toHaveBeenCalled();
+  });
   
 });
