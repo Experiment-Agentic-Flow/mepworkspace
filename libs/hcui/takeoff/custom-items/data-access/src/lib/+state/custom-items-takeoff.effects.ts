@@ -9,7 +9,7 @@ import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 export class CustomItemsTakeoffEffects {
   constructor(private actions$: Actions) {}
 
-  takeoffSelectedCustomItem$ = createEffect(() =>
+  contentLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.customItemSelected),
       map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: action.catalog, itemId: action.itemId }))

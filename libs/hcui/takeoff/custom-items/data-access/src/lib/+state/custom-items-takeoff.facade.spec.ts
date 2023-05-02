@@ -2,9 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
+import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { CustomItemsTakeoffFacade } from './custom-items-takeoff.facade';
 
-describe('AssemblyTakeoffFacade', () => {
+describe('CustomItemsTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
@@ -24,17 +25,17 @@ describe('AssemblyTakeoffFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  // describe('takeoffContentSelected', () => {
-  //   it('should dispatch the content selected action', () => {
-  //     const storeMock = TestBed.inject(MockStore);
-  //     const dispatchSpy = spyOn(storeMock, 'dispatch');
+  describe('customItemSelected', () => {
+    it('should dispatch the customItemSelected action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-  //     const subject = TestBed.inject(HvacTakeoffFacade);
-  //     subject.takeoffContentSelected('catalog', 'item-id');
+      const subject = TestBed.inject(CustomItemsTakeoffFacade);
+      subject.customItemSelected('catalog', 'item-id');
 
-  //     expect(dispatchSpy).toHaveBeenCalledWith(
-  //       HvacTakeoffAction.contentSelected({ catalog: 'catalog', itemId: 'item-id' })
-  //     );
-  //   });
-  // });
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        CustomItemsTakeoffAction.customItemSelected({ catalog: 'catalog', itemId: 'item-id' })
+      );
+    });
+  });
 });
