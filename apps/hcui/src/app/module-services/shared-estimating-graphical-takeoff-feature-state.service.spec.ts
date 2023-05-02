@@ -167,7 +167,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureAutoRenameDrawing$ = of(value);
+        licenseFacadeStub.featureDevAutoRenameDrawing$ = of(value);
         const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
         let result: boolean;
         service.autoRenameDrawingEnabled$.subscribe((res) => (result = res));

@@ -159,7 +159,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showRenameCurrentDrawingForm = false;
   filterAndViewsPanelTitleText: string;
   isReviewOnDrawing = false;
-  autoRenameDrawingEnabled: boolean;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -223,6 +222,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isAnnotationPanelEnabled$: Observable<boolean>;
   isAnnotationPropertiesOpen$: Observable<boolean>;
+  isAutoRenameDrawingEnabled$: Observable<boolean>;
 
   isStylePopupVisible$: Observable<boolean> = this.stylesFacade.isPopupVisible$;
   isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
@@ -696,9 +696,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stylesFacade.loadJobStyles(estimateId);
       });
 
-    this.stateService.autoRenameDrawingEnabled$
-      .pipe(take(1))
-      .subscribe((autoRenameDrawingEnabled) => (this.autoRenameDrawingEnabled = autoRenameDrawingEnabled));
+    this.isAutoRenameDrawingEnabled$ = this.stateService.autoRenameDrawingEnabled$;
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
