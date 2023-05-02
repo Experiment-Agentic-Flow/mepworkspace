@@ -59,6 +59,7 @@ import {
   updateCurrentAnnotationGroup,
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
+  unlinkAnnotationSuccess
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -670,6 +671,7 @@ export function annotationsReducer(
       };
       break;
     }
+    case unlinkAnnotationSuccess.type:
     case unlinkTakeoffsSuccess.type: {
       const annotationsGroups = [...state.annotationGroups];
 
