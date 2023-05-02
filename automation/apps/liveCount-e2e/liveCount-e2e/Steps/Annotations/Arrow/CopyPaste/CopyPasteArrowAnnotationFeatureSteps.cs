@@ -22,7 +22,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.CopyPaste
     public CopyPasteArrowAnnotationFeatureSteps
      (
       CanvasContextMenuHelper canvasContextMenuHelper,
-      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
+      CanvasDrawingDropdownPage canvasDrawingDropdownPage
        )
       {
       _canvasContextMenuHelper = canvasContextMenuHelper;
