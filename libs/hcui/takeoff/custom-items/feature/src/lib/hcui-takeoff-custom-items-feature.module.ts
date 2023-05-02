@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
 import { CustomItemsTakeoffComponent } from './components/custom-items-takeoff/custom-items-takeoff.component';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeLoader, scopeName } from './transloco.scope';
 import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -33,15 +33,11 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
       provide: TRANSLOCO_SCOPE,
       useValue: {
         scope: scopeName,
-        loader: scopeLoader,
+        loader: featureScopeLoader,
       },
       multi: true,
     },
   ],
-  exports: [CustomItemsTakeoffComponent, CustomItemGridComponent]
+  exports: [CustomItemsTakeoffComponent, CustomItemGridComponent],
 })
-export class HcuiTakeoffCustomItemsFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class HcuiTakeoffCustomItemsFeatureModule {}

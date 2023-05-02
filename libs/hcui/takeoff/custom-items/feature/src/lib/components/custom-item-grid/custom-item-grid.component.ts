@@ -15,7 +15,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
-  selector: 'mep-custom-item-grid',
+  selector: 'mep-custom-items-grid',
   templateUrl: './custom-item-grid.component.html',
   styleUrls: ['./custom-item-grid.component.scss'],
 })
@@ -28,7 +28,7 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @Input() deselectRow: Observable<boolean>;
   @Input() isGridEditingDisabled = false;
   @Input() isToolbarVisible = true;
-  @Input() gridStoreKey = 'custom-item-grid';
+  @Input() gridStoreKey = 'custom-items-grid';
 
   @Output() createCustomItem = new EventEmitter();
   @Output() takeoffSelectedCustomItem = new EventEmitter<EstimateLineItem>();

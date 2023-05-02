@@ -1,9 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { DataSourceLoadService } from './data-source-load.service';
-import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
-import { RequestOptions } from '../models/request-options';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -23,12 +21,13 @@ describe('CustomItemDataSourceBuilderService', () => {
     const configStub = {};
     const stateServiceStub = MockService(StateService, {
       accessToken$: of(accessTokenValue),
+      selectedEstimateId$: of('testEstimateId'),
     });
 
     const dataSourceLoadServiceStub: DataSourceLoadService = MockService(DataSourceLoadService, {
       getLoadFunction() {},
     });
-    
+
     const mepToastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
@@ -50,6 +49,9 @@ describe('CustomItemDataSourceBuilderService', () => {
   });
 
   it('should validate that an estimate id has been specified', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of(undefined);
+
     const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
     const getStore = (options: any) => {
       const store = new CustomStore(options);
@@ -70,13 +72,8 @@ describe('CustomItemDataSourceBuilderService', () => {
     };
 
     spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: Catalog.Custom,
-        estimateId: '',
-      },
-    };
-    expect(() => customItemDataSourceBuilderService.getDataSourceConfiguration(null, requestOptions)).toThrow();
+
+    expect(() => customItemDataSourceBuilderService.getDataSourceConfiguration(null)).toThrow();
   });
 
   it('getDataSourceConfiguration should check the value of the data source', () => {
@@ -91,15 +88,11 @@ describe('CustomItemDataSourceBuilderService', () => {
       return deferred.promise();
     });
 
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: Catalog.Custom,
-        estimateId: 'testEstimateId',
-      },
-    };
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('testEstimateId');
 
     const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    const result: any = service.getDataSourceConfiguration(null, requestOptions);
+    const result: any = service.getDataSourceConfiguration(null);
 
     expect(result).toBeDefined();
     expect(result.key()).toEqual('id');
@@ -130,13 +123,10 @@ describe('CustomItemDataSourceBuilderService', () => {
     const estimateLineItemService = TestBed.inject(CustomItemDataSourceBuilderService);
 
     const createStoreSpy = spyOn(AspNetData, 'createStore').and.returnValue(getStore(options));
-    const requestoptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: Catalog.Custom,
-        estimateId: '123',
-      },
-    };
-    estimateLineItemService.getDataSourceConfiguration(null, requestoptions);
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('123');
+
+    estimateLineItemService.getDataSourceConfiguration(null);
     const beforeSendOptions = { headers: <any>{} };
     createStoreSpy.calls.first().args[0].onBeforeSend(undefined, beforeSendOptions);
 
@@ -148,15 +138,11 @@ describe('CustomItemDataSourceBuilderService', () => {
 
     spyOn(dataSourceLoadService, 'getLoadFunction').and.returnValue(undefined);
 
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: Catalog.Custom,
-        estimateId: '123',
-      },
-    };
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('123');
 
     const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    const result: any = service.getDataSourceConfiguration(null, requestOptions);
+    const result: any = service.getDataSourceConfiguration(null);
 
     expect(result).toBeDefined();
 
@@ -175,54 +161,22 @@ describe('CustomItemDataSourceBuilderService', () => {
       return deferred.promise();
     });
 
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: Catalog.Custom,
-        estimateId: 'testEstimateId',
-      },
-    };
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('123');
 
     const expectedFilterOptions = [
-      ['estimateId', '=', requestOptions.filterOptions.estimateId],
+      ['estimateId', '=', '123'],
       ['catalog', '=', Catalog.Custom],
     ];
 
     const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    const result = service.getDataSourceConfiguration(null, requestOptions);
+    const result = service.getDataSourceConfiguration(null);
 
     expect(result).toBeDefined();
     expect(result.filter()).toEqual(expectedFilterOptions);
   });
 
-  it('getDataSourceConfiguration should set the filter only with estimateId when catalog is undefined', () => {
-    const dataSourceLoadService = TestBed.inject(DataSourceLoadService);
-
-    spyOn(dataSourceLoadService, 'getLoadFunction').and.returnValue(() => {
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-
-      return deferred.promise();
-    });
-
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: undefined,
-        estimateId: 'testEstimateId',
-      },
-    };
-
-    const expectedFilterOptions = [['estimateId', '=', requestOptions.filterOptions.estimateId]];
-
-    const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    const result = service.getDataSourceConfiguration(null, requestOptions);
-
-    expect(result).toBeDefined();
-    expect(result.filter()).toEqual(expectedFilterOptions);
-  });
-
-  it('getDataSourceConfiguration should set DataSource when requestOptions is defined', () => {
+  it('getDataSourceConfiguration should set DataSource', () => {
     const dataSourceLoadService = TestBed.inject(DataSourceLoadService);
 
     spyOn(dataSourceLoadService, 'getLoadFunction').and.returnValue(() => {
@@ -234,16 +188,8 @@ describe('CustomItemDataSourceBuilderService', () => {
       return deferred.promise();
     });
 
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: Catalog.Custom,
-        estimateId: '5558-9666',
-      },
-      distinctBy: 'ItemId',
-    };
-
     const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    const result = service.getDataSourceConfiguration(null, requestOptions);
+    const result = service.getDataSourceConfiguration(null);
 
     expect(result).toBeDefined();
   });
@@ -271,14 +217,8 @@ describe('CustomItemDataSourceBuilderService', () => {
       return getMockStore(options);
     });
 
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: Catalog.Custom,
-        estimateId: 'testEstimateId',
-      },
-    };
     const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    service.getDataSourceConfiguration(null, requestOptions);
+    service.getDataSourceConfiguration(null);
 
     // Act
     configuredOptions.onBeforeSend('update', {});
@@ -305,43 +245,13 @@ describe('CustomItemDataSourceBuilderService', () => {
       return getMockStore(options);
     });
 
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: Catalog.Custom,
-        estimateId: 'testEstimateId',
-      },
-    };
     const service: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-    service.getDataSourceConfiguration(null, requestOptions);
+    service.getDataSourceConfiguration(null);
 
     // Act
     configuredOptions.onBeforeSend('load', {});
     configuredOptions.errorHandler(<any>{ message: 'load error' });
 
     expect(toastService.error).toHaveBeenCalledWith('load error');
-  });
-
-  describe('customItemExists', () => {
-    it('should check for duplicate custom item description', () => {
-      const config = TestBed.inject(CustomItemsConfig);
-      config.estimateLineItemURI = 'http://estimatelineitem.service';
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: CustomItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
-
-      let emittedResult = null;
-      subject
-        .customItemExists('item-id', 'estimate-id', 'item-description', 'size-string')
-        .subscribe((result) => (emittedResult = result));
-
-      const expectedUrl =
-        config.estimateLineItemURI +
-        '/customlineitem/records/exists?itemId=item-id&estimateId=estimate-id&itemDescription=item-description&sizeString=size-string';
-
-      const request = httpTestingController.expectOne(expectedUrl);
-      expect(request.request.method).toEqual('GET');
-      request.flush('true');
-      expect(emittedResult).toBeTruthy();
-    });
   });
 });
