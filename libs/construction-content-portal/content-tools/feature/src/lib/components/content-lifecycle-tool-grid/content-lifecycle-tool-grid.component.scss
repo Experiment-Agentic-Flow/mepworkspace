@@ -11,8 +11,9 @@
 }
 
 .content-lifecycle-tool{
+  background-color: $col_gray_12;
   &-header{
-    padding: 10px;
+    padding: 10px 0px;
     &-text {
       font-family: 'Open Sans';
       font-style: normal;
