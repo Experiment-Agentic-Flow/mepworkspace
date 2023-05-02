@@ -1,10 +1,10 @@
 <div *transloco="let t; read: 'orders'">
-  <form [formGroup]="orderDeliveryForm" id="orderDeliveryForm" name="orderDeliveryForm">
+  <form [formGroup]="civicAddressForm" id="civicAddressForm" name="civicAddressForm">
     <div class="delivery-details-container">
       <div class="form-group fx-flex-50">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="!orderDeliveryForm.get('country').value && setupRequiredField()">
+          [class.theme-input-required-asterisk]="!civicAddressForm.get('country').value && setupRequiredField()">
             {{t('country')}}
         </label>
 
@@ -24,7 +24,7 @@
         </dx-select-box>
 
         <label
-          *ngIf="orderDeliveryForm.get('country').errors?.required && isSyncSubmitted"
+          *ngIf="civicAddressForm.get('country').errors?.required && isSyncSubmitted"
           class="theme-input-error-message"
           data-test-error="country"
           >
@@ -32,7 +32,7 @@
         </label>
 
         <label
-          *ngIf="orderDeliveryForm.get('country').errors?.required && displayErrorMessage()"
+          *ngIf="civicAddressForm.get('country').errors?.required && displayErrorMessage()"
           class="theme-input-error-message"
           data-test-error="country"
           >
@@ -40,7 +40,7 @@
         </label>
 
         <label
-          *ngIf="orderDeliveryForm.get('country').errors?.maxlength"
+          *ngIf="civicAddressForm.get('country').errors?.maxlength"
           class="theme-input-error-message"
           data-test-error="country"
           >
@@ -51,7 +51,7 @@
       <div class="form-group">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="!orderDeliveryForm.get('addressLine1').value && setupRequiredField()">
+          [class.theme-input-required-asterisk]="!civicAddressForm.get('addressLine1').value && setupRequiredField()">
             {{ t('addressLine1') }}
         </label>
 
@@ -69,7 +69,7 @@
           </dx-tooltip>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine1').errors?.required && isSyncSubmitted"
+            *ngIf="civicAddressForm.get('addressLine1').errors?.required && isSyncSubmitted"
             class="theme-input-error-message"
             data-test-error="addressLine1"
             >
@@ -77,7 +77,7 @@
           </label>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine1').errors?.required && displayErrorMessage()"
+            *ngIf="civicAddressForm.get('addressLine1').errors?.required && displayErrorMessage()"
             class="theme-input-error-message"
             data-test-error="addressLine1"
             >
@@ -85,7 +85,7 @@
           </label>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine1').errors?.maxlength"
+            *ngIf="civicAddressForm.get('addressLine1').errors?.maxlength"
             class="theme-input-error-message"
             data-test-error="addressLine1"
           >
@@ -109,7 +109,7 @@
           [placeholder]="t('adr2Placeholder')"/>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine2').errors?.maxlength"
+            *ngIf="civicAddressForm.get('addressLine2').errors?.maxlength"
             class="theme-input-error-message"
             data-test-error="addressLine2"
           >
@@ -123,7 +123,7 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('city').value && setupRequiredField()">
+                [class.theme-input-required-asterisk]="!civicAddressForm.get('city').value && setupRequiredField()">
                   {{ t('city') }}
                 </label>
 
@@ -141,7 +141,7 @@
                 </dx-tooltip>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('city').errors?.required && isSyncSubmitted"
+                  *ngIf="civicAddressForm.get('city').errors?.required && isSyncSubmitted"
                   class="theme-input-error-message"
                   data-test-error="city"
                   >
@@ -149,7 +149,7 @@
                 </label>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('city').errors?.required && displayErrorMessage()"
+                  *ngIf="civicAddressForm.get('city').errors?.required && displayErrorMessage()"
                   class="theme-input-error-message"
                   data-test-error="city"
                   >
@@ -157,7 +157,7 @@
                 </label>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('city').errors?.minlength || orderDeliveryForm.get('city').errors?.maxlength"
+                  *ngIf="civicAddressForm.get('city').errors?.minlength || civicAddressForm.get('city').errors?.maxlength"
                   class="theme-input-error-message"
                   data-test-error="city"
                 >
@@ -170,7 +170,7 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('state').value && setupRequiredField()">
+                [class.theme-input-required-asterisk]="!civicAddressForm.get('state').value && setupRequiredField()">
                   {{ t('stateProvince') }}
                 </label>
 
@@ -192,7 +192,7 @@
                 </dx-select-box>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('state').errors?.required && isSyncSubmitted"
+                  *ngIf="civicAddressForm.get('state').errors?.required && isSyncSubmitted"
                   class="theme-input-error-message"
                   data-test-error="state"
                   >
@@ -200,7 +200,7 @@
                 </label>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('state').errors?.required && displayErrorMessage()"
+                  *ngIf="civicAddressForm.get('state').errors?.required && displayErrorMessage()"
                   class="theme-input-error-message"
                   data-test-error="state"
                   >
@@ -213,7 +213,7 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('postalCode').value && setupRequiredField()">
+                [class.theme-input-required-asterisk]="!civicAddressForm.get('postalCode').value && setupRequiredField()">
                   {{ t('postalCode') }}
               </label>
 
@@ -231,7 +231,7 @@
                 </dx-tooltip>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('postalCode').errors?.required && isSyncSubmitted"
+                  *ngIf="civicAddressForm.get('postalCode').errors?.required && isSyncSubmitted"
                   class="theme-input-error-message"
                   data-test-error="shipping-address"
                   >
@@ -239,7 +239,7 @@
                 </label>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('postalCode').errors?.required && displayErrorMessage()"
+                  *ngIf="civicAddressForm.get('postalCode').errors?.required && displayErrorMessage()"
                   class="theme-input-error-message"
                   data-test-error="shipping-address"
                   >
@@ -247,7 +247,7 @@
                 </label>
 
                 <label
-                  *ngIf=" orderDeliveryForm.get('postalCode').errors?.minlength || orderDeliveryForm.get('postalCode').errors?.maxlength"
+                  *ngIf=" civicAddressForm.get('postalCode').errors?.minlength || civicAddressForm.get('postalCode').errors?.maxlength"
                   class="theme-input-error-message"
                   data-test-error="postalCode"
                 >
