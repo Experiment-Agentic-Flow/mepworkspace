@@ -24,7 +24,7 @@ namespace MEP.automation.settings.Pages
     private By _byCustomLCNStyle = By.CssSelector("[title='_LCN AUTO STYLE']");
     private By _byDeleteStyleButton = By.Id("deleteButton");
     private By _byHighlighterWidth = By.CssSelector("[formcontrolname='highlighterWidth']");
-    private By _byLinePatternDropdown = By.CssSelector("[class=\"dx-dropdowneditor-input-wrapper dx-selectbox-container\"]");
+    private By _byLinePatternDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
     private By _byLinePatternComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byPickFillColorSelector = By.CssSelector(".custom-style-content div:nth-of-type(4) > .colorPicker");
     private By _byPickFillColorBlue = By.CssSelector(".custom-style-content div:nth-of-type(4) div:nth-of-type(18)");
@@ -36,7 +36,7 @@ namespace MEP.automation.settings.Pages
     private By _byPickPointColorOrange = By.CssSelector(".custom-style-content div:nth-of-type(3) div:nth-of-type(13)");
     private By _byPointSizeField = By.CssSelector("[formcontrolname='pointSize']");
     private By _byPointStyleComboBox = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-list-item-content\"]");
-    private By _byPointStyleDropdown = By.CssSelector("[class=\"row point-style-field-container dx-template-wrapper\"]");
+    private By _byPointStyleDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
     private By _byPointTextField = By.CssSelector("[placeholder=\"Enter Point Text\"]");
     private By _bySettingsOverlayDisabled = By.CssSelector("[class=\"dx-overlay-wrapper dx-popup-wrapper style-dialog dx-overlay-shader\"]");
     private By _bySettingsStyleTab = By.CssSelector("[class=\"navigation-link\"]");
