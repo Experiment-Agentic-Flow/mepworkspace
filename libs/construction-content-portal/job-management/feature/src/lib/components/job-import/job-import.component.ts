@@ -123,8 +123,9 @@ export class JobImportComponent implements OnInit {
     this.uploadedFile = [];
     this.fileTypeFlag = false;
     this.enableUpload = false;
-    this.manufacturerForm.patchValue({ rowRange: '', columnRange: '', pricingField: '' });
+    this.manufacturerForm.patchValue({ rowRange: '', columnRange: '', pricingField: '' , priceEffectiveDate: ''});
     this.manufacturerForm.get('rowNumber').clearValidators();
+    this.manufacturerForm.get('priceEffectiveDate').clearValidators();
   }
 
   public selectedProviderEvent(event: any) {
