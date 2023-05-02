@@ -42,12 +42,11 @@ namespace MEP.automation.settings.Pages
     private By _bySettingsStyleTab = By.CssSelector("[class=\"navigation-link\"]");
     private By _byStrokeWidthField = By.CssSelector("[placeholder='Enter Stroke Width']");
     private By _byStyleCreationDialog = By.ClassName("custom-style-container");
-    private By _byStyleDropdownContent = By.CssSelector("[class=\"dx-overlay-content dx-popup-normal dx-resizable\"]");
     private By _byStylesListRow = By.CssSelector("[data-test-field=\"name\"]");
     private By _byStylesListSearchField = By.CssSelector("[aria-label='Search in the data grid']");
     private By _byStyleNameField = By.CssSelector("[placeholder=\"Enter Name\"]");
     private By _byTransparencySlider = By.CssSelector(".custom-style-container [formcontrolname='transparency']");
-   
+
     #endregion
 
     // IWebElement elements
@@ -101,8 +100,7 @@ namespace MEP.automation.settings.Pages
     public void SendKeysStyleNameField(string styleNameField) => ActionsHelper.SendKeys(_byStyleNameField, styleNameField);
     public void SendKeysStylesListSearchField(string styleName) => ActionsHelper.SendKeys(_byStylesListSearchField, styleName);
     public void WaitUntilCustomStyleElementRemoved() => WaitHelper.WaitUntilElementIsInvisible(_byCustomLCNStyle);
-    public void WaitUntilSyleDropdownContentIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byStyleDropdownContent);
-    public void WaitUntilSyleDropdownContentIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStyleDropdownContent);
+
     #endregion
   }
 }

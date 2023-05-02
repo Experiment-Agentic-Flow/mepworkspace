@@ -59,15 +59,14 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);
       _waitHelper.PowerNap("medium");
       _settingsStylePage.ClickPointStyleDropdown();
-      _settingsStylePage.WaitUntilSyleDropdownContentIsVisible();
       // small sleep to allow dropdown to expand and symbol points to load / display
       _waitHelper.PowerNap("large");
       _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
-      _settingsStylePage.WaitUntilSyleDropdownContentIsInvisible();
+      _waitHelper.PowerNap("medium");
       _settingsStylePage.ClickLinePatternDropdown();
-      _settingsStylePage.WaitUntilSyleDropdownContentIsVisible();
+      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(customStyleProperties.linePattern);
-      _settingsStylePage.WaitUntilSyleDropdownContentIsInvisible();
+      _waitHelper.PowerNap("medium");
       _settingsStylePage.SendKeysPointSizeField(customStyleProperties.pointSize);
       _settingsStylePage.SendKeysStrokeWidthField(customStyleProperties.strokeWidth);
       _settingsStylePage.SendKeysPointTextField(customStyleProperties.pointText);
