@@ -2,7 +2,7 @@
     "priceFileProcessingMockData": [
         {
             "id": "01",
-            "processedOn": "2020-04-30T02:15:12.356Z",
+            "processedOn": "2020-04-13T02:15:12.356Z",
             "distributorBranch": "Distributor Branch 1",
             "fileName": "file1.jpg",
             "source": "Manual",
@@ -30,7 +30,7 @@
             "source": "Manual",
             "totalItems": 20,
             "processedItems":25,
-            "processedPercentage": 100,
+            "processedPercentage": 99,
             "status": "Completed"
         },
         {

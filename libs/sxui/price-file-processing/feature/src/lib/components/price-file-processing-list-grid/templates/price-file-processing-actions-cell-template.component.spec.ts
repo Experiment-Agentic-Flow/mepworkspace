@@ -56,14 +56,38 @@ describe('PriceFileProcessingActionsCellTemplateComponent', () => {
       isNotification: false
     }
   ];
-  describe('onNotificationTooltipClick', () => {
+  describe('onNotificationClick', () => {
     columnMockData.forEach((testData) => {
       it(`should get the notification or warning tooltip : ${testData.value}`, () => {
         const fixture = TestBed.createComponent(PriceFileProcessingActionsCellTemplateComponent);
         const component = fixture.componentInstance;
-        spyOn(component, 'onNotificationTooltipClick').and.callThrough();
-        const result = component.onNotificationTooltipClick(testData.value, testData.isNotification);
+        spyOn(component, 'onNotificationClick').and.callThrough();
+        const result = component.onNotificationClick(testData.value, testData.isNotification);
       });
+    });
+  });
+
+  describe('onNotificationDownloadClick', () => {
+    it(`should call onNotificationDownloadClick method`, () => {
+      const fixture = TestBed.createComponent(PriceFileProcessingActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const onItemClickSpy = spyOn(component, 'onNotificationDownloadClick').and.callThrough();
+      component.onNotificationDownloadClick();
+      expect(onItemClickSpy).toHaveBeenCalled();
+    });
+
+    it('should show toast message when file downloaded successfully', () => {
+      const message = 'File downloaded successfully';
+      const toastService = TestBed.inject(MepToastService);
+      toastService.success = jasmine.createSpy('success');
+      const fixture = TestBed.createComponent(PriceFileProcessingActionsCellTemplateComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOn(component, 'getTranslatedValue').and.returnValue(message);
+      spyOn(component, 'onNotificationDownloadClick').and.callThrough();
+      component.onNotificationDownloadClick();
+      expect(toastService.success).toHaveBeenCalledWith(message, 'priceFileProcessingFileDownloadToastSuccess');
     });
   });
 });
