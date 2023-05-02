@@ -1,4 +1,4 @@
-<div *ngIf="frequencyOptions !== undefined">
+<div *ngIf="frequencyOptions !== undefined && frequencyOptions.available">
     <label>Frequency</label>
     &nbsp;
     <select id='frequency' name='Frequency' [(ngModel)]="frequency" (change)="onUpdateFrequency()"
