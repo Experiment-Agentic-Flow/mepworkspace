@@ -29,14 +29,14 @@ export class MenuDefinition {
         {
           id: 'menuSchemaManagement',
           text: this.translocoService.translate('leftNavigation.schemaManagement'),
-          link: '/schemaManagement',
+          link: '/contentTools/schemaManagement',
           icon: '',
           items: [],
         },
         {
           id: 'menuContentLifecycle',
           text: this.translocoService.translate('leftNavigation.contentLifecycle'),
-          link: '',
+          link: '/contentTools/contentLifeCycleTool',
           icon: '',
           items: [],
         },

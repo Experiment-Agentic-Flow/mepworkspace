@@ -61,7 +61,9 @@
       </dxi-item>
   </dxo-toolbar>
 
-    <dxi-column dataField="name" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate" [minWidth]="220"></dxi-column>
+    <dxi-column dataField="name" dataType="text" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate" [minWidth]="220">
+      <dxo-header-filter [dataSource]="jobHeaderFilter"  [groupInterval]=jobHeaderInterval></dxo-header-filter>
+    </dxi-column>
     <dxi-column dataField="priceEffectiveDate" dataType="date" [allowSorting]="false"></dxi-column>
     <dxi-column dataField="mfrName" caption="{{t('mfrName')}}"></dxi-column>
     <dxi-column dataField="status" caption="{{t('status')}}"></dxi-column>
