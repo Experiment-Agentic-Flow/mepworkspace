@@ -14,7 +14,7 @@ import cloneDeep from 'lodash/cloneDeep';
 })
 export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy {
 
-  @Output() deliveryDetailsChanged = new EventEmitter();
+  @Output() civicAddressChanged = new EventEmitter();
 
   @Input() civicAddress: CivicAddress;
   @Input() isSyncSubmitted: boolean;
@@ -24,7 +24,7 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
   @Input() isEmailToSupplierEvent: EventEmitter<boolean>;
   @Input() saveOrderEvent: EventEmitter<boolean>;
 
-  orderDeliveryForm: FormGroup;
+  civicAddressForm: FormGroup;
   tooltipText: string;
   states: string[];
   countries: string[];
@@ -39,27 +39,27 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
   private unsubscribe$ = new Subject();
 
   get countryControl() {
-    return this.orderDeliveryForm?.get('country');
+    return this.civicAddressForm?.get('country');
   }
 
   get addressLine1Control() {
-    return this.orderDeliveryForm?.get('addressLine1');
+    return this.civicAddressForm?.get('addressLine1');
   }
 
   get addressLine2Control() {
-    return this.orderDeliveryForm?.get('addressLine2');
+    return this.civicAddressForm?.get('addressLine2');
   }
 
   get cityControl() {
-    return this.orderDeliveryForm?.get('city');
+    return this.civicAddressForm?.get('city');
   }
 
   get stateControl() {
-    return this.orderDeliveryForm?.get('state');
+    return this.civicAddressForm?.get('state');
   }
 
   get postalCodeControl() {
-    return this.orderDeliveryForm?.get('postalCode');
+    return this.civicAddressForm?.get('postalCode');
   }
 
   constructor(
@@ -125,7 +125,7 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   private setupOrderDeliveryForm() {
-    this.orderDeliveryForm = this.formBuilder.group({
+    this.civicAddressForm = this.formBuilder.group({
       country: [null, [Validators.required, Validators.maxLength(128)]],
       addressLine1: [null, [Validators.required, Validators.maxLength(55)]],
       addressLine2: [null, [Validators.maxLength(55)]],
@@ -140,11 +140,11 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
       this.states = val === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
     });
 
-    this.orderDeliveryForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.civicAddressForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       let selectedState = ProvincesOfCA.find(x => x.name === this.stateControl.value) ??
         StatesOfUS.find(x => x.name === this.stateControl.value);
 
-      this.order[this.isShippingForm ? 'delivery' : 'billing'] = {
+      this.civicAddress = {
         country: this.countryControl.value,
         address1: this.addressLine1Control.value,
         address2: this.addressLine2Control.value,
@@ -153,27 +153,7 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
         postalCode: this.postalCodeControl.value
       } as CivicAddress;
 
-      this.areFormsEmpty();
-    });
-
-    this.orderDeliveryForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
-      this.isShippingValid = this.isBillingValid = true;
-
-      if(this.isShippingForm) {
-        let isShippingFormEmpty = JSON.parse(sessionStorage.getItem('isShippingFormEmpty'));
-
-        if(this.isSameAddressCheck || isShippingFormEmpty) {
-          sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
-        } else {
-          this.validateShippingForm();
-        }
-      } else {
-        this.validateBillingForm();
-      }
-
-      let areFormsValid = JSON.parse(sessionStorage.getItem('isShippingFormValid')) && JSON.parse(sessionStorage.getItem('isBillingFormValid'));
-
-      this.deliveryDetailsChanged.emit({updatedOrder: this.order, areFormsValid: areFormsValid});
+      this.civicAddressChanged.emit({updatedCivicAddress: this.civicAddress });
     });
   }
 
@@ -183,10 +163,10 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
         this.isSameAddressCheck = event;
 
         if(event === true) {
-          this.orderDeliveryForm.disable();
-          this.orderDeliveryForm.reset();
+          this.civicAddressForm.disable();
+          this.civicAddressForm.reset();
         } else {
-          this.orderDeliveryForm.enable();
+          this.civicAddressForm.enable();
         }
       });
     }
@@ -209,7 +189,7 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   private loadInformations() {
-    this.orderDeliveryForm.patchValue({
+    this.civicAddressForm.patchValue({
       country: this.civicAddress.country,
       addressLine1: this.civicAddress.address1,
       addressLine2: this.civicAddress.address2,
@@ -245,21 +225,21 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
 
   private areFormsEmpty() {
     if(this.isShippingForm){
-      let isShippingFormEmpty = this.allPropertiesAreNullOrEmpty(this.orderDeliveryForm.value);
+      let isShippingFormEmpty = this.allPropertiesAreNullOrEmpty(this.civicAddressForm.value);
       sessionStorage.setItem('isShippingFormEmpty', JSON.stringify(isShippingFormEmpty));
     } else {
-      let isBillingFormEmpty = this.allPropertiesAreNullOrEmpty(this.orderDeliveryForm.value);
+      let isBillingFormEmpty = this.allPropertiesAreNullOrEmpty(this.civicAddressForm.value);
       sessionStorage.setItem('isBillingFormEmpty', JSON.stringify(isBillingFormEmpty));
     }
   }
 
   private validateShippingForm() {
-    let isShippingFormValid = this.orderDeliveryForm.status === "DISABLED" || this.orderDeliveryForm.status !== "INVALID";
+    let isShippingFormValid = this.civicAddressForm.status === "DISABLED" || this.civicAddressForm.status !== "INVALID";
     sessionStorage.setItem('isShippingFormValid', JSON.stringify(isShippingFormValid));
   }
 
   private validateBillingForm() {
-    let isBillingFormValid = this.orderDeliveryForm.status !== "DISABLED" && this.orderDeliveryForm.status !== "INVALID";
+    let isBillingFormValid = this.civicAddressForm.status !== "DISABLED" && this.civicAddressForm.status !== "INVALID";
     sessionStorage.setItem('isBillingFormValid', JSON.stringify(isBillingFormValid));
   }
 }
