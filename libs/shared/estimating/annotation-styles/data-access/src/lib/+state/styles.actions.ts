@@ -75,7 +75,13 @@ export const loadJobStylesError = createAction(StylesActionTypes.loadJobStylesEr
 
 export const copyCompanyStylesToJob = createAction(StylesActionTypes.copyCompanyStylesToJob, props<{ jobId: string, industry: IndustryType }>());
 
-export const copyCompanyStylesToJobSuccess = createAction(StylesActionTypes.copyCompanyStylesToJobSuccess, props<{ stylesMap: any; styles: Style[] }>());
+export const copyCompanyStylesToJobSuccess = createAction(StylesActionTypes.copyCompanyStylesToJobSuccess, props<{
+ /**
+  *  Key: old style id, Value: new style id
+  */
+  stylesMap: Record<string, string>;
+  styles: Style[]
+}>());
 
 export const copyCompanyStylesToJobFailure = createAction(StylesActionTypes.copyCompanyStylesToJobFailure);
 

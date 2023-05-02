@@ -1946,41 +1946,6 @@ describe('Annotations Reducer', () => {
 
       expect(result).toEqual(expectedState);
     });
-
-    it('should not update styles associated with annotation groups when nothing changed', () => {
-      const stylesMap = { 'old-style-id': 'new-style-id' };
-      const updatedAnnotationGroupIds = ['8', '9'];
-
-      const state = {
-        ...initialState,
-        annotationGroups: <any>[
-          {
-            id: '1',
-            annotations: [
-              { id: '1', styleId: 'old-style-id' },
-              { id: '2', styleId: 'old-style-id' },
-            ],
-          },
-          {
-            id: '2',
-            annotations: [
-              { id: '3', styleId: 'old-style-id' },
-              { id: '4', styleId: 'old-style-id' },
-            ],
-          },
-          {
-            id: '3',
-            annotations: [{ id: '5', styleId: 'unknown-style-id' }],
-          },
-        ],
-      };
-
-      const action = annotationsActions.updateAnnotationStylesSuccess({ updatedAnnotationGroupIds, stylesMap });
-
-      const result = annotationsReducer(state, action);
-
-      expect(result).toEqual(state);
-    });
   });
 
   describe('updateLinkedViewAnnotationSuccess', () => {

@@ -238,7 +238,6 @@ export class LayersEffects {
 
           return updatedLayer;
         });
-
         return this.organizerService.bulkUpdateNodes(updatedNodes, forestId, treeId).pipe(
           retryRequestWithIncrementalDelay(3, 300),
           map((result) => {

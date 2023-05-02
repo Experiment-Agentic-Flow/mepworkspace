@@ -7,6 +7,7 @@ import { of } from 'rxjs';
 import { StylesService } from '../services/styles.service';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { StylesFacade } from './styles.facade';
+import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 
 @Injectable()
 export class StylesEffects {
@@ -49,6 +50,7 @@ export class StylesEffects {
       ofType(StylesActionTypes.copyCompanyStylesToJob),
       switchMap((action: any) => {
         return this.stylesService.copyCompanyStylesToJob(action.jobId, action.industry).pipe(
+          retryRequestWithIncrementalDelay(3, 300),
           map((data: any) => {
             return StylesActions.copyCompanyStylesToJobSuccess({ stylesMap: data.stylesMap, styles: data.styles });
           }),

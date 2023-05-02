@@ -64,7 +64,12 @@ export const loadLayerNodesFailure = createAction('[Layers] Load Layer Nodes Fai
 
 export const bulkUpdateLayerNodesStyles = createAction(
   '[Layers] Bulk Update Layer Nodes Styles',
-  props<{ stylesMap: any }>()
+  props<{
+    /**
+     *  Key: old style id, Value: new style id
+     */
+    stylesMap: Record<string, string>;
+  }>()
 );
 
 export const bulkUpdateLayerNodesStylesSuccess = createAction(
