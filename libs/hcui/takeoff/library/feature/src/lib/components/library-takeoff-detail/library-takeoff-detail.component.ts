@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
@@ -36,7 +36,7 @@ export class LibraryTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   private setupTakeoffForm() {
-    this.takeoffForm.addControl('size', new FormControl<string>(''));
+    this.takeoffForm.addControl('size', new FormControl<string>('', Validators.required));
   }
 
   private updateTakeoffOnFormEdits() {

@@ -1,16 +1,18 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { MenuDefinition } from './menu-definition';
 import { MenuJobsConfig } from './menu-jobs-config';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { EMPTY, of } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('MenuJobsConfig', () => {
   let mepAuthenticateFacade;
   let licenseFacade: LicenseFacade;
+  let estimatesFacade: EstimatesFacade;
 
   const menuDefinitionStub = {
     projects() {
@@ -19,6 +21,10 @@ describe('MenuJobsConfig', () => {
 
     jobs() {
       return <Menu>{ id: 'menuJobs', link: '/jobs' };
+    },
+
+    attachments() {
+      return <Menu>{ id: 'menuDocumentManager', link: '/attachments' };
     },
 
     drawings() {
@@ -39,19 +45,28 @@ describe('MenuJobsConfig', () => {
   };
 
   beforeEach(() => {
-    mepAuthenticateFacade = MockService(MepAuthenticateFacade);
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
+      hasIdToken$: EMPTY,
+    });
     spyOnAllFunctions(mepAuthenticateFacade);
-    mepAuthenticateFacade.hasIdToken$ = of();
 
-    licenseFacade = MockService(LicenseFacade);
-    licenseFacade.featureFlagData$ = EMPTY;
+    licenseFacade = MockService(LicenseFacade, {
+      featureFlagData$: EMPTY,
+    });
+
+    estimatesFacade = MockService(EstimatesFacade, {
+      selectedEstimateId$: of('selectedEstimateId'),
+      selectedEstimate$: EMPTY,
+    });
+    spyOnAllFunctions(estimatesFacade);
 
     TestBed.configureTestingModule({
       providers: [
         MenuJobsConfig,
+        { provide: EstimatesFacade, useValue: estimatesFacade },
+        { provide: LicenseFacade, useValue: licenseFacade },
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
       ],
     });
   });
@@ -78,6 +93,25 @@ describe('MenuJobsConfig', () => {
     expect(emissions[0].menuTop[3].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[4].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[5].id).toEqual('menuGraphicalTakeoff');
+  });
+
+  it('should include Document Manager, Drawings and GraphicalTakeoff when is not standalone browser app (has id token) and organize drawings are enabled', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.hasIdToken$ = of(false);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of({ TruEst_LC_OrganizeDrawings: true } as FeatureToggleData);
+    const subject = TestBed.inject(MenuJobsConfig);
+
+    const emissions = [];
+    const menuOptions = subject.getMenuItems();
+    menuOptions.subscribe((opt: MenuOptions) => {
+      emissions.push(opt);
+    });
+
+    expect(emissions[0].menuTop[0].id).toEqual('menuDocumentManager');
+    expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[3].id).toEqual('menuGraphicalTakeoff');
   });
 
   it('should include Job, Drawings and GraphicalTakeoff when is standalone browser app (has id token) and projects are not enabled', () => {

@@ -77,7 +77,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextAutoCountSearchName(int index) => ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchName, index: index);
     public string ReturnTextAutoCountSearchCount(int index) => ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchCount, index: index);
     public void SendKeysCreateSearchNameFieldAutoCount(string searchNameAutoCount) => ActionsHelper.SendKeys(_byCreateSearchNameAutoCount, searchNameAutoCount);
-    public void WaitForVisibilityOfFirstReturnedPrimarySearchResults() => WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount);
+    public void WaitForVisibilityOfFirstReturnedPrimarySearchResults() => WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
 
     #endregion
   }

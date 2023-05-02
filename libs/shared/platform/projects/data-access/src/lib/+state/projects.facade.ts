@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { ProjectsPartialState } from './projects.reducer';
-import * as ProjectsActions from './projects.actions';
-import { projectsQuery } from './projects.selectors';
 import { SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
+import { Store } from '@ngrx/store';
+import * as ProjectsActions from './projects.actions';
+import { ProjectsPartialState } from './projects.reducer';
+import { projectsQuery } from './projects.selectors';
 
 @Injectable({
   providedIn: 'root',

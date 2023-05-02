@@ -16,6 +16,8 @@ export abstract class StateService {
 
   abstract enableAutoCountTool$: Observable<boolean>;
 
+  abstract enableAutomateTakeoffTool$: Observable<boolean>;
+
   abstract enableAreaTool$: Observable<boolean>;
 
   abstract polarSettings$: Observable<PolarSettings>;
@@ -37,8 +39,6 @@ export abstract class StateService {
   abstract showPointText$: Observable<string>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract enableDebugTool$: Observable<boolean>;
-  abstract enableManualLinkedCountTool$: Observable<boolean>;
-  abstract enableManualLinkedLengthTool$: Observable<boolean>;
   abstract featureMeasurementSummary$: Observable<boolean>;
   abstract enableRenderPDFOnCanvas$: Observable<boolean>;
 

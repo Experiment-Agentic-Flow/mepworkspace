@@ -1,12 +1,16 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Route } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import {FormsModule} from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { SupplyComponent } from './components/supply/supply.component';
-import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
-import {MatProgressBarModule } from '@angular/material/progress-bar';
-import {MatRadioModule, MAT_RADIO_DEFAULT_OPTIONS} from '@angular/material/radio';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatRadioModule, MAT_RADIO_DEFAULT_OPTIONS } from '@angular/material/radio';
+
+import { SupplyPhaseComponent } from './components/supply-phase/supply-phase.component';
+import { SupplyFrequencyComponent } from './components/supply-frequency/supply-frequency.component';
 import { SupplyVoltageComponent } from './components/supply-voltage/supply-voltage.component';
+import { SupplySystemComponent } from './components/supply-system/supply-system.component';
 
 export const supplyRoutes: Route[] = [
   {
@@ -30,7 +34,10 @@ export const supplyRoutes: Route[] = [
       ],
   declarations: [
     SupplyComponent,
-    SupplyVoltageComponent
+    SupplyPhaseComponent,
+    SupplyFrequencyComponent,
+    SupplyVoltageComponent,
+    SupplySystemComponent
   ],
   exports: [
     SupplyComponent
