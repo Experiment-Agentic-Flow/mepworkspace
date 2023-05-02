@@ -9,8 +9,4 @@ export class CustomItemsTakeoffPanelComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {}
-
-  onTakeoffCommitted() {
-    console.log('commit clicked');
-  }
 }

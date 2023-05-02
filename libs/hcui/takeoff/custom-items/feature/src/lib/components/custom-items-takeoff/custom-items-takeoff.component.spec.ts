@@ -1,10 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CustomItemDataSourceBuilderService, RequestOptions } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import {
+  CustomItemDataSourceBuilderService,
+  CustomItemsTakeoffFacade,
+  RequestOptions,
+} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
+import { CustomItemsTakeoffPanelComponent } from '../custom-items-takeoff-panel/custom-items-takeoff-panel.component';
 import { CustomItemsTakeoffComponent } from './custom-items-takeoff.component';
 
 describe('CustomItemsTakeoffComponent', () => {
@@ -12,20 +18,24 @@ describe('CustomItemsTakeoffComponent', () => {
   let fixture: ComponentFixture<CustomItemsTakeoffComponent>;
 
   beforeEach(async () => {
-    
     const stateServiceStub = MockService(StateService, {
       selectedEstimateId$: EMPTY,
       currencySymbol$: EMPTY,
     });
 
-    await TestBed.configureTestingModule({
-      declarations: [CustomItemsTakeoffComponent, MockComponent(CustomItemGridComponent)],
+    TestBed.configureTestingModule({
+      declarations: [
+        CustomItemsTakeoffComponent,
+        MockComponent(CustomItemGridComponent),
+        MockComponent(CustomItemsTakeoffPanelComponent),
+      ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         {
           provide: CustomItemDataSourceBuilderService,
           useFactory: () => MockService(CustomItemDataSourceBuilderService),
         },
+        { provide: CustomItemsTakeoffFacade, useFactory: () => MockService(CustomItemsTakeoffFacade) },
       ],
     }).compileComponents();
 
@@ -68,6 +78,17 @@ describe('CustomItemsTakeoffComponent', () => {
 
     it('should load DataSource on custom items grid by given request options', () => {
       expect(component.itemsDataSource).toEqual(dataSource);
+    });
+  });
+
+  describe('onCustomItemSelected', () => {
+    it('should call customItemSelected from customItemsTakeoffFacade with selected item catalog and item Id', () => {
+      const facade = TestBed.inject(CustomItemsTakeoffFacade);
+      const customItemSelectedSpy = spyOn(facade, 'customItemSelected');
+
+      component.onCustomItemSelected((<any>{ catalog: 'catalog', itemId: 'itemId' }) as EstimateLineItem);
+
+      expect(customItemSelectedSpy).toHaveBeenCalledWith('catalog', 'itemId');
     });
   });
 });
