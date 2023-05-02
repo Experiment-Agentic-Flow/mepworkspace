@@ -214,10 +214,8 @@ export class HvacShopDataService {
     //return this.httpClient.post<CreateStandardRequest>(`${this.config.hvacShopDataURI}/standards/`);
 
     let newStandard = {
+      ...createRequest,
       standardId: `New Standard ${Math.floor((Math.random() * 1000) + 1)}`,
-      name: createRequest.name,
-      metalId: createRequest.metalId,
-      metalName: createRequest.metalName,
     } as Standard;
     
     this.standards.push(newStandard);
