@@ -29,7 +29,7 @@ export class MenuDefinition {
         {
           id: 'menuSchemaManagement',
           text: this.translocoService.translate('leftNavigation.schemaManagement'),
-          link: '/schemaManagement',
+          link: '/contentTools/schemaManagement',
           icon: '',
           items: [],
         },

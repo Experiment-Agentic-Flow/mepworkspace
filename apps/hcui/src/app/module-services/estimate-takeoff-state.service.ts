@@ -74,7 +74,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isUnlinkedSuccessfully$: Observable<boolean>;
   isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
-  featureDevRefactorCustomTakeoff$:  Observable<boolean>;
+  featureDevRefactorCustomTakeoff$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -204,8 +204,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.takeoffOrchestratorFacade.saveTakeoff(lineItems, annotationGroup);
   }
 
-  unlinkLineItemsAnnotation(unlinkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
-    this.takeoffOrchestratorFacade.unlinkLineItemsAnnotation(unlinkItem);
+  unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string, annotationGroupId: string }) {
+    this.takeoffOrchestratorFacade.unlinkLineItemAnnotation(unlinkItem);
   }
 
   initializeGraphicalTakeoffStateForSaga() {
