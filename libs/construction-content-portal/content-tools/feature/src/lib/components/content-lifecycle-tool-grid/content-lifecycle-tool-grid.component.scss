@@ -37,11 +37,12 @@
 .mfrDetails {
   display: flex;
   &-icon {
-    margin-top: 6px;
-    margin-left: 6px;
+    font-size: 20px;
+    margin-top: 5px;
+    margin-left: 5px;
   }
   .modus-icons{
-    color: #FBAD26;
+    color: $col_trimble_yellow;
   }
 }
 
