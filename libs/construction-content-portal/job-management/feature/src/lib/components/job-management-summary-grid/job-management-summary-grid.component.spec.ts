@@ -12,7 +12,17 @@ import jobsList from './../../assets/json/job-summary-dashboard.json';
 describe('JobManagementSummaryGridComponent', () => {
   let component: JobManagementSummaryGridComponent;
   let fixture: ComponentFixture<JobManagementSummaryGridComponent>;
-
+  const mockJobData = [{
+    id: 1,
+    Head_ID: -1,
+    name: 'Signify',
+    parentName: 'Signify',
+    mfrName: 'Signify',
+    status: 'Header mapping approved',
+    priority: 'High',
+    assignee: 'John Doe',
+    lastUpdated: '01/01/2023',
+  }];
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
@@ -21,7 +31,7 @@ describe('JobManagementSummaryGridComponent', () => {
       handleAddNewPropertyDialog: () => {},
       handleAddNewPropertyValueDialog: () => {},
     });
-
+    
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [JobManagementSummaryGridComponent],
@@ -261,34 +271,14 @@ describe('JobManagementSummaryGridComponent', () => {
   });
 
   it('should get job names from the given array', () => {
-    let data = [{
-      id: 1,
-      Head_ID: -1,
-      name: 'Signify',
-      parentName: 'Signify',
-      mfrName: 'Signify',
-      status: 'Header mapping approved',
-      priority: 'High',
-      assignee: 'John Doe',
-      lastUpdated: '01/01/2023',
-    }];
+    let data = mockJobData;
     spyOn(component, 'getJobNames').and.callThrough();
     component.getJobNames(data);
     expect(component.getJobNames).toHaveBeenCalled();
   });
 
   it('should get property groups from the given array', () => {
-    let data = [{
-      id: 1,
-      Head_ID: -1,
-      name: 'Signify',
-      parentName: 'Signify',
-      mfrName: 'Signify',
-      status: 'Header mapping approved',
-      priority: 'High',
-      assignee: 'John Doe',
-      lastUpdated: '01/01/2023',
-    }];
+    let data = mockJobData;
     spyOn(component, 'getPropertyGroups').and.callThrough();
     component.getPropertyGroups(data);
     expect(component.getPropertyGroups).toHaveBeenCalled();
