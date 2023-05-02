@@ -1,8 +1,8 @@
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { TestBed } from '@angular/core/testing';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StylesEffects } from './styles.effects';
 import * as StylesActions from './styles.actions';
@@ -147,19 +147,28 @@ describe('StylesEffects', () => {
       expect(copyCompanyStylesToJobSpy).toHaveBeenCalled();
     });
 
-    it('should dispatch copyCompanyStylesToJobFailure action when service return result invalid', () => {
-      const stylesService = TestBed.inject(StylesService);
-      spyOn(stylesService, 'copyCompanyStylesToJob').and.returnValue(<any>throwError(''));
-      const JOB_ID = 'job-id';
+    it('should dispatch copyCompanyStylesToJobFailure action when service return result invalid', fakeAsync(() => {
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
 
-      actions$ = hot('a', {
-        a: StylesActions.copyCompanyStylesToJob({ jobId: JOB_ID, industry: IndustryType.Electrical }),
+      const JOB_ID = 'job-id';
+      const error = new Error('Failed to update annotation styles');
+      const stylesService = TestBed.inject(StylesService);
+      spyOn(stylesService, 'copyCompanyStylesToJob').and.callFake(() => {
+        return throwError(error);
       });
 
-      expect(effects.copyCompanyStylesToJob$).toBeObservable(
-        hot('a', { a: StylesActions.copyCompanyStylesToJobFailure() })
-      );
-    });
+      const styleEffects = TestBed.inject(StylesEffects);
+      let emittedAction;
+      styleEffects.copyCompanyStylesToJob$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      actionsSubject.next(StylesActions.copyCompanyStylesToJob({ jobId: JOB_ID, industry: IndustryType.Electrical }));
+      tick(2000);
+
+      expect(emittedAction).toEqual(StylesActions.copyCompanyStylesToJobFailure());
+    }));
   });
 
   describe('createCompanyStyle$', () => {

@@ -318,12 +318,24 @@ export const updateDescriptionsByTakeoffIdsError = createAction(
 
 export const updateAnnotationStyles = createAction(
   '[Annotations] Update Annotation Styles',
-  props<{ jobId: string; stylesMap: any }>()
+  props<{
+    jobId: string;
+    /**
+     *  Key: old style id, Value: new style id
+     */
+    stylesMap: Record<string, string>;
+  }>()
 );
 
 export const updateAnnotationStylesSuccess = createAction(
   '[Annotations] Update Annotation Styles Success',
-  props<{ updatedAnnotationGroupIds: string[]; stylesMap: any }>()
+  props<{
+    updatedAnnotationGroupIds: string[];
+    /**
+     *  Key: old style id, Value: new style id
+     */
+    stylesMap: Record<string, string>;
+  }>()
 );
 
 export const updateAnnotationStylesFailure = createAction('[Annotations] Update Annotation Styles Failure');
@@ -492,7 +504,7 @@ const allAnnotationActions = union({
   getMeasurementReportDataError,
   updateCurrentAdderOrElevationValue,
   deleteTakeoffSuccess,
-  unlinkAnnotationSuccess
+  unlinkAnnotationSuccess,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
