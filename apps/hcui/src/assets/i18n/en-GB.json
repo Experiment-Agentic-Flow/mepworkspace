@@ -666,6 +666,7 @@
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right",
       "autoCount": "Auto Count",
+      "automateTakeoff": "Automate Takeoff",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
       "searchResults": "Search Results",
