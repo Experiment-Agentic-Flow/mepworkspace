@@ -40,7 +40,7 @@ namespace analyticsPortal_e2e.Hooks
       }
       else
       {
-        outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
+        outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title}, base URL= " + ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
         webDriverManager.StartWebDriver(scenarioRegionIndustry, 1280, 825);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))

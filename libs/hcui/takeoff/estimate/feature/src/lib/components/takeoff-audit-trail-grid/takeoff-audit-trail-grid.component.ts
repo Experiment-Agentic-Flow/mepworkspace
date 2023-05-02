@@ -216,7 +216,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.openAttachmentsPanel();
         },
         visible: this.isLineItemAttachmentsEnabled,
-        templateCssClass: 't-input-icon ticons ticons-attach_file action-icon',
+        templateCssClass: 'theme-input-icon ticons ticons-attach_file action-icon',
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -256,7 +256,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail,
-        templateCssClass: 't-input-icon ticons ticons-content_copy action-icon',
+        templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
       },
       {
         ...defaultDeleteToolbarItem,
@@ -438,7 +438,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   unlinkAnnotation() {
-    this.stateService.unlinkAnnotation({
+    this.stateService.unlinkLineItemsAnnotation({
       estimateLineItemId: this.selectedRows.value[0].id,
       annotationGroupId: this.selectedRows.value[0].annotationGroupId,
       estimateId: this.selectedRows.value[0].estimateId,

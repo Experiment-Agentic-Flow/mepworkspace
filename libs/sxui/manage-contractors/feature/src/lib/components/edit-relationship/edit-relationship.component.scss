@@ -1,8 +1,8 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 #edit-relationship-container {
   .edit-relationship-details-wrapper {
-    margin-bottom: 12px;
+    margin-bottom: 16px;
   }
 
   .edit-relationship-label {
@@ -190,4 +190,8 @@
 
 ::ng-deep .edit-relationship-wrap .dx-texteditor.dx-editor-outlined {
   border-radius: 0px;
+}
+
+#editRelationshipCancelBtn {
+  padding-right: 8px;
 }

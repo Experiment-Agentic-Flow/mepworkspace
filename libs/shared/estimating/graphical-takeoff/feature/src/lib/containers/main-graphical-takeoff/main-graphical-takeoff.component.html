@@ -21,6 +21,7 @@
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
     [disabled]="isNoDrawing || isReviewOnDrawing"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
+    [isAutomateTakeoffPanelOpen]="isAutomateTakeoffPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
@@ -90,10 +91,10 @@
           {{ d('deleteMessage') }}
         </div>
         <div id="deleteDialogButtons" class="dialog-buttons">
-          <button id="button-cancel" class="t-button secondary-color" (click)="hideDeleteTakeoffDialog()">
+          <button id="button-cancel" class="th-button theme-button-secondary" (click)="hideDeleteTakeoffDialog()">
             {{ 'cancel' | transloco }}
           </button>
-          <button id="buttonDeleteAnnotations" class="t-button danger-button" (click)="deleteTakeoff()">
+          <button id="buttonDeleteAnnotations" class="th-button theme-button-danger" (click)="deleteTakeoff()">
             {{ d('deleteButton') }}
           </button>
         </div>
@@ -282,13 +283,13 @@
           (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
         ></mep-compare-drawings-list>
         <div id="cancelCompareDialogButton" class="dialog-buttons">
-          <button id="buttonCancel" class="t-button secondary-color" (click)="cancelDrawingCompareDialog()">
+          <button id="buttonCancel" class="th-button theme-button-secondary" (click)="cancelDrawingCompareDialog()">
             {{ 'cancelButton' | transloco }}
           </button>
           <button
             id="compareDrawingButton"
             [disabled]="!revisedDrawingForCompare"
-            class="t-button primary-button"
+            class="th-button theme-button-primary"
             (click)="compareDrawings()"
           >
             {{ d('compareButton') }}
@@ -324,6 +325,12 @@
   (repeatSearchClicked)="onShowRepeatSearch()"
 >
 </mep-autocount-side-panel>
+
+<mep-automate-takeoff-side-panel
+  [isOpen]="isAutomateTakeoffPanelOpen"
+  (automateTakeoffPanelCancelled)="onAutomateTakeoffPanelCancelled()"
+>
+</mep-automate-takeoff-side-panel>
 
 <mep-drawing-compare-side-panel
   [isOpen]="isDrawingComparePanelOpen"

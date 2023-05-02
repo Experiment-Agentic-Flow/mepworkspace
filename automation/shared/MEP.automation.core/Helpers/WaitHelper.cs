@@ -58,10 +58,11 @@ namespace MEP.automation.core.Helpers
       _wait.Until(d => d.FindElement(locator).GetAttribute(attribute) != value);
     }
 
-    public void WaitUntilElementExists(By locator, double maxWaitMS = Times.MINUTE)
+    public IWebElement WaitUntilElementExists(By locator, double maxWaitMS = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMS);
-      _wait.Until(ExpectedConditions.ElementExists(locator));
+      var element = _wait.Until(ExpectedConditions.ElementExists(locator));
+      return element;
     }
 
     public void WaitUntilElementIsInvisible(By locator, double maxWaitMs = Times.MINUTE)
@@ -97,6 +98,12 @@ namespace MEP.automation.core.Helpers
         var elements = driver.FindElements(locator);
         return elements.FirstOrDefault(el => IsElementClickable(el) && exactText.Equals(el.Text));
       });
+    }
+
+    public void WaitUntilElementToBeClickable(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+      _wait.Until(ExpectedConditions.ElementToBeClickable(locator));
     }
 
     [Obsolete("Please use By instead of IWebElement")]

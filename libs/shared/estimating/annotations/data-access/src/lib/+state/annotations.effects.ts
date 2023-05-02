@@ -27,7 +27,6 @@ import { AnnotationsFacade } from './annotations.facade';
 
 @Injectable()
 export class AnnotationsEffects {
-  enableDetachedWindow: boolean;
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private annotationsService: AnnotationsService,
@@ -41,9 +40,6 @@ export class AnnotationsEffects {
     private drawingsFacade: DrawingsFacade,
     private toastService: MepToastService
   ) {
-    this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe((enableDetachedWindow) => {
-      this.enableDetachedWindow = enableDetachedWindow;
-    });
   }
 
   createAnnotationGroup$ = createEffect(() =>

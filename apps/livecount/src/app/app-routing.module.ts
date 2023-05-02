@@ -10,7 +10,8 @@ import {
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/estimating/drawings/feature';
+import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
+import { DrawingsResolver, drawingRoutes } from '@hcworkspace/shared/estimating/drawings/feature';
 import {
   CustomerResolverService,
   InvalidLicenseComponent,
@@ -163,8 +164,9 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.REGION,
-    component: RegionSelectionComponent,
     canActivate: [MepAuthenticateGuard],
+    loadChildren: () =>
+    import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
@@ -177,8 +179,9 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.COMPANY_SETTINGS,
-    component: RegionSelectionComponent,
     canActivate: [MepAuthenticateGuard],
+    loadChildren: () =>
+    import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
@@ -240,6 +243,16 @@ const routes: Routes = [
         isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
+    },
+  },
+  {
+    path: ROUTE_PATHS.ATTACHMENTS,
+    children: [...attachmentsFeatureRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard],
+    data: {
+      projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
+      menuType: menuType.jobs,
+      menuItemIds: ['menuDocumentManager'],
     },
   },
   // this route MUST be always the last one

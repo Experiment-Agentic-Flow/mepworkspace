@@ -75,6 +75,7 @@
         "cancel": "Cancel",
         "cancelImport": "Import Cancelled",
         "importSuccess": "File Import Successful.",
-        "for": "For"
+        "for": "For",
+        "addItem":"Add Item"
     }
 }

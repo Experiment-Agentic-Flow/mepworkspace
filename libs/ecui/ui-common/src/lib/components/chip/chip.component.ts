@@ -311,6 +311,7 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
   @Output() onAllowEditingWhileAdding = new EventEmitter<{ onResult: Function }>();
 
   isEditing = false;
+  isTextContainsError = false;
   editInputFocus = false;
   ChipTypes = ChipTypes;
   private _hasMouse = false;
@@ -455,11 +456,13 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
   }
 
   onEditorFocusOut() {
-    this.editInputFocus = false;
-    const t1 = this.item as InputChipItem;
-    if (t1 && t1.textInput.hasError) return;
-    this.isEditing = false;
-    this._hasMouse = false;
+    if(!this.isTextContainsError) {
+      this.editInputFocus = false;
+      const t1 = this.item as InputChipItem;
+      if (t1 && t1.textInput.hasError) return;
+      this.isEditing = false;
+      this._hasMouse = false;
+    }
   }
 
   applyChanges() {
@@ -481,13 +484,15 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
           // Don't emit
           t1.chipItemError = undefined;
         }
-
+        this.isTextContainsError = false;
         this.onSave.next(this.item);
         this.isEditing = false;
         setTimeout(() => this.getWidth(), 250);
       } else {
         // Raise error
         t1.textInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
+        this.isEditing = true;
+        this.isTextContainsError = true;
         t1.chipItemError = { code: t1.textInput.errorCode };
       }
     }

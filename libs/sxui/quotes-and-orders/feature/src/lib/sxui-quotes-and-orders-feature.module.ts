@@ -4,7 +4,7 @@ import { QuotesAndOrdersListGridComponent } from './components/quotes-and-orders
 import { Route, RouterModule } from '@angular/router';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxDataGridModule, DxDropDownButtonModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule, DxDrawerModule, DxDropDownButtonModule, DxTextAreaModule, DxTextBoxModule, DxToolbarModule, DxPopupModule, DxNumberBoxModule } from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { QuotesAndOrdersStatusCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-status-cell-template.component';
@@ -13,6 +13,12 @@ import { QuotesAndOrdersCustomCellTemplateComponent } from './components/quotes-
 import { QuotesAndOrdersHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-header-custom-cell-template';
 import { QuotesAndOrdersDateCellTemplateComponent } from './components/quotes-and-orders-list-grid/templates/quotes-and-orders-date-cell-template.component';
 import { QuotesAndOrdersDetailsComponent } from './components/quotes-and-orders-details/quotes-and-orders-details.component';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { FormsModule } from '@angular/forms';
+import { QuotesAndOrdersDetailsCustomCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-custom-cell-template.component';
+import { QuotesAndOrdersDetailsHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-header-custom-cell-template';
+import { QuotesAndOrdersDetailsDateCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-date-cell-template.component';
+import { QuotesAndOrdersDetailsGroupHeaderCustomCellTemplateComponent } from './components/quotes-and-orders-details/templates/quotes-and-orders-details-group-header-cell-template.component';
 
 export const QuoteAndOrdersFeatureRoute: Route[] = [
   {
@@ -33,7 +39,16 @@ export const QuoteAndOrdersFeatureRoute: Route[] = [
     TranslocoLocaleModule,
     DxDataGridModule,
     SharedUserInterfaceMepChipsModule,
-    DxDropDownButtonModule
+    DxDropDownButtonModule,
+    DxDrawerModule,
+    DxToolbarModule,
+    DxButtonModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    DxTextAreaModule,
+    DxTextBoxModule,
+    DxPopupModule,
+    DxNumberBoxModule,
+    FormsModule
   ],
   declarations: [
     QuotesAndOrdersListGridComponent,
@@ -41,7 +56,12 @@ export const QuoteAndOrdersFeatureRoute: Route[] = [
     QuotesAndOrdersActionsCellTemplateComponent,
     QuotesAndOrdersCustomCellTemplateComponent,
     QuotesAndOrdersHeaderCustomCellTemplateComponent,
-    QuotesAndOrdersDateCellTemplateComponent
+    QuotesAndOrdersDateCellTemplateComponent,
+    QuotesAndOrdersDetailsComponent,
+    QuotesAndOrdersDetailsCustomCellTemplateComponent,
+    QuotesAndOrdersDetailsHeaderCustomCellTemplateComponent,
+    QuotesAndOrdersDetailsDateCellTemplateComponent,
+    QuotesAndOrdersDetailsGroupHeaderCustomCellTemplateComponent
   ],
   providers: [
     {

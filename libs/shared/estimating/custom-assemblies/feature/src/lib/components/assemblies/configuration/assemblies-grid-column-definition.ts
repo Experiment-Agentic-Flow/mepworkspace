@@ -12,7 +12,7 @@ export class AssembliesGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
-    width: '50%',
+    width: '33%',
   });
 
   creationDate = createColumnOptions({
@@ -24,7 +24,7 @@ export class AssembliesGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
-    visible: false,
+    width: '33%',
   });
 
   modificationDate = createColumnOptions({
@@ -36,7 +36,7 @@ export class AssembliesGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
-    width: '50%',
+    width: '33%',
   });
 
 }

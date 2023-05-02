@@ -185,4 +185,16 @@ describe('Estimates Selectors', () => {
     const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
     expect(result).toBe(MeasurementSystem.MetricScale);
   });
+
+  it('getCanvasTabOpening() should return the current canvas tab opening status from storeState', () => {
+    storeState = {
+      estimates: {
+        ...storeState.estimates,
+        isCanvasTabOpening: true,
+      },
+    };
+
+    const result = estimatesQuery.getCanvasTabOpening(storeState);
+    expect(result).toBeTruthy();
+  });
 });

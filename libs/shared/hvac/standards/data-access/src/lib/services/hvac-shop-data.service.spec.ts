@@ -142,8 +142,9 @@ describe('HvacShopDataService', () => {
       const standardId = 'standardId';
       const metalId = 'metalId';
       const metalName = 'metalName';
-      const request = {name: 'Old standard name',  metalId: metalId, metalName: metalName};
-      const editedStandard = {name: name, standardId: standardId, metalId: metalId, metalName: metalName};
+      const pressureClasses = [{name: '2" W.G. (Mock)'}];
+      const request = {name: 'Old standard name',  metalId: metalId, metalName: metalName, pressureClasses: pressureClasses};
+      const editedStandard = {name: name, standardId: standardId, metalId: metalId, metalName: metalName, pressureClasses: pressureClasses};
       const editStandardSpy = spyOn(service, 'editMockStandard').and.returnValue(editedStandard);
       const emissions = [];
       service.editStandard(standardId, request).subscribe((e) => emissions.push(e));
@@ -154,6 +155,22 @@ describe('HvacShopDataService', () => {
       expect(editStandardSpy).toHaveBeenCalledTimes(1);
       expect(editStandardSpy).toHaveBeenCalledWith(standardId, request);
       expect(emissions[0]).toEqual(editedStandard);
+    }));
+  });
+
+  // this really can't be tested without a backend
+  describe('deleteStandard', () => {
+    it('should delete a standard', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      // mock the results so that we can test what we get back
+      const standardId = 'Aluminum SMACNA';
+      const emissions = [];
+      service.deleteStandard(standardId).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0]).toEqual(standardId);
     }));
   });
 
@@ -235,8 +252,8 @@ describe('HvacShopDataService', () => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
       const testStandards: Standard[] = [
-        { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", "metalId": "Aluminum", "metalName": "Aluminum (Mock)"},
-        { "standardId": "GalvanizedSteel SMACNA", "name": "Galvanized Steel SMACNA (Mock)", "metalId": "GalvanizedSteel", "metalName": "Galvanized Steel (Mock)"},
+        { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", "metalId": "Aluminum", "metalName": "Aluminum (Mock)", pressureClasses: [{name: '2" W.G. (Mock)'}]},
+        { "standardId": "GalvanizedSteel SMACNA", "name": "Galvanized Steel SMACNA (Mock)", "metalId": "GalvanizedSteel", "metalName": "Galvanized Steel (Mock)", pressureClasses: [{name: '2" W.G. (Mock)'}]},
       ];
       const getStandardsSpy = spyOn(service, 'getMockStandards').and.returnValue(testStandards);
       const emissions = [];
@@ -254,7 +271,7 @@ describe('HvacShopDataService', () => {
     it('should get a single standard', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
-      const testStandard: Standard = { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", "metalId": "Aluminum", "metalName": "Aluminum (Mock)"};
+      const testStandard: Standard = { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", "metalId": "Aluminum", "metalName": "Aluminum (Mock)", pressureClasses: [{name: '2" W.G. (Mock)'}]};
       const getStandardSpy = spyOn(service, 'getMockStandard').and.returnValue(testStandard);
       const emissions = [];
       service.getStandard(null).subscribe((e) => emissions.push(e));
@@ -292,7 +309,8 @@ describe('HvacShopDataService', () => {
       const name = 'New standard name';
       const metalId = 'metalId';
       const metalName = 'metalName';
-      const request : UpdateStandardRequest = {name: name, metalId: metalId, metalName: metalName};
+      const pressureClasses = [{name: '2" W.G. (Mock)'}];
+      const request : UpdateStandardRequest = {name: name, metalId: metalId, metalName: metalName, pressureClasses: pressureClasses};
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       const editedStandard = service.editMockStandard(standardId, request);
 

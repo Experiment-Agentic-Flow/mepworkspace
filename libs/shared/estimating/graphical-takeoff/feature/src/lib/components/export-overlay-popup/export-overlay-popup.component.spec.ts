@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
+import { MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs/internal/observable/of';
 import { StateService } from '../../application-services/state.service';
 import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
@@ -16,13 +17,14 @@ describe('ExportOverlayDialogComponent', () => {
   beforeEach(async () => {
     const stateService = MockService(StateService, {
       downloadDrawingOverlay: () => {},
+      downloadMultipleDrawingOverlays: () => {},
       isDownloadDrawingOverlayInProgress$: of(false),
     });
     spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ExportOverlayPopupComponent, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective],
+      declarations: [ExportOverlayPopupComponent, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective, MockDirective(SpinnerDirective)],
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -84,15 +86,25 @@ describe('ExportOverlayDialogComponent', () => {
     });
   });
 
-  describe('exportOverlay', () => {
-    it('should download the current selected overlay', () => {
+  describe('exportSelectedOverlays', () => {
+    it('should download the current selected overlay if only one selected', () => {
       const stateService = TestBed.inject(StateService);
       component.selectedOverlays = new Set(['5678']);
       component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
 
-      component.exportOverlay();
+      component.exportSelectedOverlays();
 
       expect(stateService.downloadDrawingOverlay).toHaveBeenCalledWith(<any>{ id: '5678' });
+    });
+
+    it('should download multiple overlays if multiple are selected', () => {
+      const stateService = TestBed.inject(StateService);
+      component.selectedOverlays = new Set(['5678', '1234']);
+      component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
+
+      component.exportSelectedOverlays();
+
+      expect(stateService.downloadMultipleDrawingOverlays).toHaveBeenCalledWith([<any>{ id: '1234' }, { id: '5678' }]);
     });
   });
 });
