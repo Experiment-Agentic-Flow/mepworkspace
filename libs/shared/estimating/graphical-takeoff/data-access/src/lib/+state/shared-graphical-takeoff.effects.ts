@@ -42,7 +42,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  $migrateCompanyStyles = createEffect(() =>
+  migrateCompanyStyles$ = createEffect(() =>
     this.actions$.pipe(
       ofType(StylesActions.loadJobStylesSuccess),
       filter((action) => action.payload.length == 0),
@@ -69,13 +69,8 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.actions$.pipe(
       ofType(StylesActions.copyCompanyStylesToJobSuccess),
       filter((action) => !!action.stylesMap),
-      withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
-      map(([action, forestId, treeId]) => {
-        return LayersActions.bulkUpdateLayerNodesStyles({
-          forestId: forestId,
-          treeId: treeId,
-          stylesMap: action.stylesMap,
-        });
+      map((action) => {
+        return LayersActions.bulkUpdateLayerNodesStyles({ stylesMap: action.stylesMap });
       })
     )
   );
@@ -119,7 +114,6 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     private readonly actions$: Actions,
     private store: Store<any>,
     private readonly annotationsFacade: AnnotationsFacade,
-    private readonly layersFacade: LayersFacade,
     private readonly drawingsFacade: DrawingsFacade,
     private readonly estimatesFacade: EstimatesFacade,
     private readonly toastService: MepToastService,

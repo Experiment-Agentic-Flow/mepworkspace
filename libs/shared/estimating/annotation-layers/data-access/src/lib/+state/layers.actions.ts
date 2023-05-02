@@ -62,14 +62,20 @@ export const loadLayerNodesSuccess = createAction(
 
 export const loadLayerNodesFailure = createAction('[Layers] Load Layer Nodes Failure', props<{ error: any }>());
 
-export const bulkUpdateLayerNodesStyles = createAction('[Layers] Bulk Update Layer Nodes Styles', props<{ forestId: string; treeId: string; stylesMap: any }>());
+export const bulkUpdateLayerNodesStyles = createAction(
+  '[Layers] Bulk Update Layer Nodes Styles',
+  props<{ stylesMap: any }>()
+);
 
 export const bulkUpdateLayerNodesStylesSuccess = createAction(
   '[Layers] Bulk Update Layer Nodes Styles Success',
   props<{ layerNodes: LayerNode[] }>()
 );
 
-export const bulkUpdateLayerNodesStylesFailure = createAction('[Layers] Bulk Update Layer Nodes Styles Failure', props<{ error: any }>());
+export const bulkUpdateLayerNodesStylesFailure = createAction(
+  '[Layers] Bulk Update Layer Nodes Styles Failure',
+  props<{ error: any }>()
+);
 
 export const addLayerNode = createAction('[Layers] Add Layer Node', props<{ layerName: string; styleId: string }>());
 
@@ -145,7 +151,7 @@ const layersActions = union({
   setActiveLayer,
   bulkUpdateLayerNodesStyles,
   bulkUpdateLayerNodesStylesSuccess,
-  bulkUpdateLayerNodesStylesFailure
+  bulkUpdateLayerNodesStylesFailure,
 });
 
 export type layersActionsUnion = typeof layersActions;

@@ -8,7 +8,6 @@ import {
   OnChanges,
   OnDestroy,
   OnInit,
-  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -16,7 +15,6 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { StateService } from '../../application-services/state.service';
 import { switchMap, take } from 'rxjs/operators';
-import { Observable } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
