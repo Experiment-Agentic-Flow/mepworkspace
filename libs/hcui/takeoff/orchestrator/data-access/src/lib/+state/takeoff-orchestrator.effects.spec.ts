@@ -70,7 +70,7 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'CreateLineItemsAnnotationError') {
               return EMPTY;
             }
-            if (eventName === 'UnlinkAnnotationCompleted') {
+            if (eventName === 'UnlinkLineItemAnnotationCompleted') {
               return EMPTY;
             }
             if (eventName === 'DeleteTakeoffCompleted') {
@@ -134,7 +134,7 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'CreateLineItemsAnnotationError') {
               return EMPTY;
             }
-            if (eventName === 'UnlinkAnnotationCompleted') {
+            if (eventName === 'UnlinkLineItemAnnotationCompleted') {
               return EMPTY;
             }
             if (eventName === 'DeleteTakeoffCompleted') {
@@ -194,7 +194,7 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'CreateLineItemsAnnotationError') {
             return of(takeoffErrorInformation);
           }
-          if (eventName === 'UnlinkAnnotationCompleted') {
+          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
             return EMPTY;
           }
           if (eventName === 'DeleteTakeoffCompleted') {
@@ -230,7 +230,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(toastService.error).toHaveBeenCalledTimes(1);
     });
 
-    it('should start hub, handle "UnlinkAnnotationCompleted" event and show a success toast message', () => {
+    it('should start hub, handle "UnlinkLineItemAnnotationCompleted" event and show a success toast message', () => {
       const message = 'Successfully unlinked item from annotation';
       const toastService: ToastService = TestBed.inject(ToastService);
       toastService.success = jasmine.createSpy('success');
@@ -239,7 +239,7 @@ describe('TakeoffOrchestratorEffects', () => {
         .withArgs('estimateTakeoffFeature.unlinkAnnotation.successUnlink')
         .and.returnValue(message);
 
-      const unlinkResult = true;
+      const unlinkResultInformation = { success: true, estimateLineItemId: 'estimateLineItemId' };
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
           if (eventName === 'CreateLineItemsAnnotationCompleted') {
@@ -248,8 +248,8 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'CreateLineItemsAnnotationError') {
             return EMPTY;
           }
-          if (eventName === 'UnlinkAnnotationCompleted') {
-            return of(unlinkResult);
+          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
+            return of(unlinkResultInformation);
           }
           if (eventName === 'DeleteTakeoffCompleted') {
             return EMPTY;
@@ -275,8 +275,8 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(ab|)', {
-          a: TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({
-            unlinkInformation: { success: unlinkResult },
+          a: TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess({
+            unlinkInformation: unlinkResultInformation,
           }),
           b: { type: 'fake-startSignalRHub', hub },
         })
@@ -303,7 +303,7 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'CreateLineItemsAnnotationError') {
             return EMPTY;
           }
-          if (eventName === 'UnlinkAnnotationCompleted') {
+          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
             return EMPTY;
           }
           if (eventName === 'DeleteTakeoffCompleted') {
@@ -423,11 +423,11 @@ describe('TakeoffOrchestratorEffects', () => {
         estimateId: 'estId1',
       };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.unlinkLineItemsAnnotation({ unlinkItem: item }),
+        a: TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemsAnnotation').and.returnValue(of(<any>{}));
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemAnnotation').and.returnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -443,12 +443,12 @@ describe('TakeoffOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.unlinkLineItemsAnnotation({ unlinkItem: item }),
+        a: TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const errorMessage = <any>{ message: 'Server error' };
-      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemsAnnotation').and.returnValue(throwError(errorMessage));
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemAnnotation').and.returnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
