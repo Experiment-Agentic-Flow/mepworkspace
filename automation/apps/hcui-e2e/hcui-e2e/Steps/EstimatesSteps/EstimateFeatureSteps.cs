@@ -1,3 +1,4 @@
+using hcui_e2e.Features.Estimate;
 using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Pages.Estimates;
 using MEP.automation.core.Helpers;
@@ -19,7 +20,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
 
     public string cancelCreateEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string cancelEditEstimateName = "CancelEditCreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-    public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");    
+    // changed this to be the same as EstimateSelectingAnExistingProjectSteps since it can be off by a few milliseconds from creation to validation
+    public string createEstimateName = EstimateSelectingAnExistingProjectSteps.createEstimateName;
     public string editEstimateName = "EditEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");    
 
