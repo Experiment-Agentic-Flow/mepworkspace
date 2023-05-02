@@ -1,0 +1,442 @@
+[
+  {
+    "id": 1,
+    "name": "Manufacturer 1",
+    "softDelete": true,
+    "disconnected": false,
+    "disabled": true,
+    "changeStatus": true,
+    "childItems": [
+      {
+        "id": 2,
+        "name": "Product 1",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false,
+        "childItems": [
+          {
+            "id": 3,
+            "name": "Component 1",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 4,
+            "name": "Component 2",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 5,
+            "name": "Component 3",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "name": "Product 2",
+        "softDelete": false,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false,
+        "childItems": [
+          {
+            "id": 7,
+            "name": "Component 1",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 8,
+            "name": "Component 2",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 9,
+            "name": "Component 3",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "name": "Product 3",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false,
+        "childItems": [
+          {
+            "id": 11,
+            "name": "Component 1",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Manufacturer 2",
+    "softDelete": false,
+    "disconnected": true,
+    "disabled": true,
+    "changeStatus": true,
+    "childItems": [
+      {
+        "id": 13,
+        "name": "Product 1",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false,
+        "childItems": [
+          {
+            "id": 14,
+            "name": "Component 1",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 15,
+            "name": "Component 2",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 16,
+            "name": "Component 3",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "name": "Product 2",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false,
+        "childItems": [
+          {
+            "id": 18,
+            "name": "Component 1",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 19,
+            "name": "Component 2",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 20,
+            "name": "Component 3",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "name": "Product 3",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "name": "Manufacturer 3",
+    "softDelete": true,
+    "disconnected": true,
+    "disabled": true,
+    "changeStatus": true,
+    "childItems": [
+      {
+        "id": 23,
+        "name": "Product 1",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false,
+        "childItems": [
+          {
+            "id": 24,
+            "name": "Component 1",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 25,
+            "name": "Component 2",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 26,
+            "name": "Component 3",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          }
+        ]
+      },
+      {
+        "id": 27,
+        "name": "Product 2",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false,
+        "childItems": [
+          {
+            "id": 28,
+            "name": "Component 1",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 29,
+            "name": "Component 2",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 30,
+            "name": "Component 3",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          }
+        ]
+      },
+      {
+        "id": 31,
+        "name": "Product 3",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false
+      }
+    ]
+  },
+  {
+    "id": 32,
+    "name": "Manufacturer 4",
+    "softDelete": false,
+    "disconnected": false,
+    "disabled": true,
+    "changeStatus": true,
+    "childItems": [
+      {
+        "id": 33,
+        "name": "Product 1",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false,
+        "childItems": [
+          {
+            "id": 34,
+            "name": "Component 1",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 35,
+            "name": "Component 2",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 36,
+            "name": "Component 3",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          }
+        ]
+      },
+      {
+        "id": 37,
+        "name": "Product 2",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false,
+        "childItems": [
+          {
+            "id": 38,
+            "name": "Component 1",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 39,
+            "name": "Component 2",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 40,
+            "name": "Component 3",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          }
+        ]
+      },
+      {
+        "id": 41,
+        "name": "Product 3",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false
+      }
+    ]
+  },
+  {
+    "id": 42,
+    "name": "Manufacturer 5",
+    "softDelete": true,
+    "disconnected": true,
+    "disabled": true,
+    "changeStatus": true,
+    "childItems": [
+      {
+        "id": 43,
+        "name": "Product 1",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false,
+        "childItems": [
+          {
+            "id": 44,
+            "name": "Component 1",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 45,
+            "name": "Component 2",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 46,
+            "name": "Component 3",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          }
+        ]
+      },
+      {
+        "id": 47,
+        "name": "Product 2",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false,
+        "childItems": [
+          {
+            "id": 48,
+            "name": "Component 1",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 49,
+            "name": "Component 2",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          },
+          {
+            "id": 50,
+            "name": "Component 3",
+            "softDelete": true,
+            "disconnected": false,
+            "disabled": true,
+            "changeStatus": false
+          }
+        ]
+      },
+      {
+        "id": 51,
+        "name": "Product 3",
+        "softDelete": true,
+        "disconnected": false,
+        "disabled": true,
+        "changeStatus": false
+      }
+    ]
+  }
+]
