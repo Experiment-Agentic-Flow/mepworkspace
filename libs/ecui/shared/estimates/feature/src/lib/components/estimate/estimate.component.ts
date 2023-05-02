@@ -1585,6 +1585,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.changeHelper.estimate = this.estimate;
     this.wbsHierarchiesChanged();
 
+    this.setEstimateItemFieldInfoDisplayCategories();    
     this.setupWbsTypesForWbsItemGrid();
 
     //const sel = {row: 0, col: 0};
