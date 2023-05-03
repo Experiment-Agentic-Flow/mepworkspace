@@ -1,0 +1,33 @@
+{
+  "name": "hcui-takeoff-custom-items-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/takeoff/custom-items/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/takeoff/custom-items/data-access/**/*.ts",
+          "libs/hcui/takeoff/custom-items/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/takeoff/custom-items/data-access/src/test.ts",
+        "tsConfig": "libs/hcui/takeoff/custom-items/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/takeoff/custom-items/data-access/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-custom-items-data-access"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:data-access"]
+}
