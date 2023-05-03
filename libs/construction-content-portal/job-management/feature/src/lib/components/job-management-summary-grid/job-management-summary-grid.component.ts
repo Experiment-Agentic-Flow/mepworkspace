@@ -9,6 +9,7 @@ import {
 import { Observable, Subject } from 'rxjs';
 import assigneeMockData from './../../assets/json/assigneeList.json';
 import jobsList from './../../assets/json/job-summary-dashboard.json';
+import mfrPropertyList from './../../assets/json/mfr-propertyGroupListMock.json';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxTreeListComponent } from 'devextreme-angular';
@@ -21,6 +22,13 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxTreeListComponent, { static: false }) treeList: DxTreeListComponent;
   readonly translationBaseSelector = 'jobManagement';
+  public jobHeaderInterval = ['Job Name', 'Property Groups'];
+  public jobHeaderFilter: any = [];
+  public jobValue : any = [];
+  public jobValueList: any = [];
+  public propertyGroup: any = [];
+  public propertyGroupList: any = [];
+  public jobPropertyList: any = [];
   public prioritiesList = ['High', 'Low', 'Medium'];
   public assigneeList: AssigneeListModel[];
   public jobsDataSource: JobsModel[];
@@ -56,6 +64,21 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public getJobs() {
     this.jobsDataSource = jobsList;
     this.assigneeList = assigneeMockData;
+    this.jobPropertyList = mfrPropertyList;
+    this.getJobNames(this.jobPropertyList.jobNames);
+    this.getPropertyGroups(this.jobPropertyList.propertyGroups);
+    this.jobHeaderFilter = [
+      {
+        text: 'Job Name',
+        value: this.jobValueList,
+        items: this.jobValue
+      },
+      {
+        text: 'Property Groups',
+        value: this.propertyGroupList,
+        items: this.propertyGroup
+      }
+    ]
   }
 
   public onJobImportDialogOpen() {
@@ -222,4 +245,34 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public onContentReady(e) {
     e.component.getCombinedFilter() ? this.disableExpandBtn = true : this.disableExpandBtn = false;
   }
+
+  public getJobNames(arrayData) {
+    arrayData.map(val => {
+      this.jobValue.push({
+        text: val,
+        value: ['parentName', 'contains', val]
+      });
+      this.jobValueList.push(
+        ['parentName', 'contains', val], 'or'
+      );
+    });
+
+    if (this.jobValueList) {
+      this.jobValueList.pop();
+    }
+  }
+
+  public getPropertyGroups(arrayData) {
+    arrayData.map(val => {
+      this.propertyGroup.push({
+        text: val,
+        value: ['name', 'contains', val]
+      });
+      this.propertyGroupList.push(['name', 'contains', val], 'or');
+    });
+    if (this.jobValueList) {
+      this.propertyGroupList.pop();
+    }
+  }
+
 }

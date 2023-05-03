@@ -23,7 +23,7 @@
         "propertyGroups": [
           {
             "id": 10001,
-            "name": "Reference IDS",
+            "name": "Reference IDs",
             "parentName": "Signify",
             "mfrName": "Signify",
             "status": "ELT in progress",
@@ -137,7 +137,7 @@
         "propertyGroups": [
           {
             "id": 20001,
-            "name": "Reference IDS",
+            "name": "Reference IDs",
             "parentName": "Signify",
             "mfrName": "Signify",
             "status": "ELT in progress",
@@ -264,7 +264,7 @@
         "propertyGroups": [
           {
             "id": 24,
-            "name": "Reference IDS",
+            "name": "Reference IDs",
             "parentName": "Crompton Lamps",
             "mfrName": "Crompton Lamps",
             "status": "ELT in progress",
@@ -378,7 +378,7 @@
         "propertyGroups": [
           {
             "id": 34,
-            "name": "Reference IDS",
+            "name": "Reference IDs",
             "parentName": "Crompton Lamps",
             "mfrName": "Crompton Lamps",
             "status": "ELT in progress",
@@ -880,7 +880,7 @@
     "id": 78,
     "Head_ID": -1,
     "name": "3M UK Plc _ Review",
-    "parentName": "3M UK Plc",
+    "parentName": "3M UK Plc _ Review",
     "mfrName": "3M UK Plc",
     "status": "Job Review Publish Pending",
     "priority": "High",

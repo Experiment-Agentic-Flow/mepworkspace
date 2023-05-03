@@ -1,15 +1,14 @@
 import { Injectable } from '@angular/core';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingCanvasSnackbarService {
-  constructor(private translocoService: TranslocoService) {}
-
   linkedViewNextConfig: SnackbarConfig = null;
+  annotationLinkConfig: SnackbarConfig = null;
   annotationMergeConfig: SnackbarConfig = null;
   annotationSplitConfig: SnackbarConfig = null;
   autoCountDrawConfig: SnackbarConfig = null;
@@ -20,6 +19,8 @@ export class DrawingCanvasSnackbarService {
   multiPageRunSelectConfig: SnackbarConfig = null;
   multiPageRunInProgressConfig: SnackbarConfig = null;
   multiPageRunNoScaleConfig: SnackbarConfig = null;
+
+  constructor(private translocoService: TranslocoService) {}
 
   toggleLinkedViewNext(isShown) {
     if (isShown) {
@@ -32,6 +33,20 @@ export class DrawingCanvasSnackbarService {
       };
     } else {
       this.linkedViewNextConfig = null;
+    }
+  }
+
+  toggleAnnotationLink(isShown) {
+    if (isShown) {
+      this.annotationLinkConfig = {
+        id: SnackbarNames.AnnotationLink,
+        content: this.translocoService.translate('sharedGraphicalTakeoffFeature.annotationLinkToast.toastContent'),
+        type: 'snack-info',
+        okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.annotationLinkToast.linkButton'),
+        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.annotationLinkToast.cancelButton'),
+      };
+    } else {
+      this.annotationLinkConfig = null;
     }
   }
 
@@ -165,6 +180,7 @@ export class DrawingCanvasSnackbarService {
 
   hideAllSnackbars() {
     this.toggleLinkedViewNext(false);
+    this.toggleAnnotationLink(false);
     this.toggleAnnotationMerge(false);
     this.toggleAnnotationSplit(false);
     this.toggleAutoCountDraw(false);

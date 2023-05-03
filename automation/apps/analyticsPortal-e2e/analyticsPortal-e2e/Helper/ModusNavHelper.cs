@@ -1,7 +1,11 @@
 using analyticsPortal_e2e.Pages;
+using iText.Barcodes.Dmcode;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
 using Xunit.Abstractions;
 
 namespace analyticsPortal_e2e.Helper
@@ -43,14 +47,14 @@ namespace analyticsPortal_e2e.Helper
         case "HomeMFG":
           _uICommonPage.ClickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
-          _homePage.WaitForPowerBILoadingImageToClose();    
+          _homePage.WaitForPowerBILoadingImageToClose();
           break;
         case "HomeMFGbasic":
           _uICommonPage.ClickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
           break;
-        case "HomeINT":                                    
-        case "HomeCTR":                                     
+        case "HomeINT":
+        case "HomeCTR":
           _uICommonPage.ClickHomeButton();
           _waitHelper.WaitUntilUrlContains("home");
           _homePage.WaitForMyProfileCardToDisplay();
@@ -60,6 +64,7 @@ namespace analyticsPortal_e2e.Helper
         case "ReportsINT":
           _uICommonPage.ClickReportsButton();
           _waitHelper.WaitUntilUrlContains("reports");
+          _reportsPage.WaitForLoadingDataModalToBeVisible();
           _reportsPage.WaitForLoadingDataModalToClose();
           _reportsPage.WaitForReportsPageTitleToDisplay();
           break;
@@ -111,7 +116,7 @@ namespace analyticsPortal_e2e.Helper
           result = _homePage.IsGoToReportsButtonDisplayed();
           break;
         case "HomeINT":
-          result = _homePage.IsShowAboutInfoButtonDisplayed();          
+          result = _homePage.IsShowAboutInfoButtonDisplayed();
           break;
         case "ReportsMFG":
           result = _reportsPage.IsContentHealthTabDisplayed();
@@ -146,7 +151,6 @@ namespace analyticsPortal_e2e.Helper
 
     public void WaitForDefaultPageLoaded(string userRole)
     {
-
       switch (userRole)
       {
         case "InternalUser":
@@ -190,5 +194,122 @@ namespace analyticsPortal_e2e.Helper
           break;
       }
     }
+
+    public void NavigateToReportsTab(string nextTab, string testRole)
+    {
+      _uICommonPage.MenuBtnClickableWait();
+      if (testRole == "ManufacturerBasic")
+      {
+        switch (nextTab)
+        {
+          case "ContentHealth":
+            _reportsPage.ClickReportTab("reports-tab-contentHealth");
+            _waitHelper.WaitUntilUrlContains("contentHealth");
+            _reportsPage.WaitForLoadingDataModalToBeVisible();
+            _reportsPage.WaitForLoadingDataModalToClose();
+            break;
+          case "Item Search":
+            _reportsPage.ClickReportTab("reports-tab-itemSearch");
+            _waitHelper.WaitUntilUrlContains("itemSearch");
+            break;
+          case "Estimates":
+            _reportsPage.ClickReportTab("reports-tab-estimates");
+            _waitHelper.WaitUntilUrlContains(nextTab.ToLower());
+            break;
+          default:
+            _reportsPage.ClickReportTab("reports-tab-" + nextTab.ToLower());
+            _waitHelper.WaitUntilUrlContains(nextTab.ToLower());
+            break;
+        }
+        _waitHelper.PowerNap("small");
+      }
+    }
+
+    public bool VerifyTabLoaded(string tabName)
+    {
+      bool result = false;
+      string textActiveTab2 = _reportsPage.TextOnActiveTab();
+      result = _reportsPage.IsTabDisplayed(tabName);
+      _output.WriteLine(" --- VerifyTabLoaded= {0},  Active tabName= {1}", result, tabName);
+
+      return result;
+    }
+
+    public void ClickReportTab(string nextTab)
+    {
+      if (nextTab == "Estimates")                                 // text only, no Loading Data modal
+      {
+        _reportsPage.ClickReportTab("reports-tab-estimates");
+        _waitHelper.WaitUntilUrlContains(nextTab.ToLower());
+      }
+      else
+      {
+        switch (nextTab)
+        {
+          case "Content Health":
+            _reportsPage.ClickReportTab("reports-tab-contentHealth");
+            _waitHelper.WaitUntilUrlContains("contentHealth");
+            break;
+          case "Item Search":
+            _reportsPage.ClickReportTab("reports-tab-itemSearch");
+            _waitHelper.WaitUntilUrlContains("itemSearch");
+            break;
+          case "Trimble Construction Content":
+            _reportsPage.ClickReportTab("reports-tab-trimbleConstructionContent");
+            _waitHelper.WaitUntilUrlContains("contentHealth");
+            break;
+          case "Trimble Components":
+            _reportsPage.ClickReportTab("reports-tab-trimbleComponents");
+            _waitHelper.WaitUntilUrlContains("trimbleComponents");
+            break;
+          case "Account Utility":
+            _reportsPage.ClickReportTab("reports-tab-accountUtility");
+            _waitHelper.WaitUntilUrlContains("accountUtility");
+            break;
+          case "Site Analytics":
+            _reportsPage.ClickReportTab("reports-tab-siteAnalytics");
+            _waitHelper.WaitUntilUrlContains("siteAnalytics");
+            break;
+          case "Login Data":
+            _reportsPage.ClickReportTab("reports-tab-loginData");
+            _waitHelper.WaitUntilUrlContains("loginData");
+            break;
+          case "Sysque Activity":
+            _reportsPage.ClickReportTab("reports-tab-sysqueActivity");
+            _waitHelper.WaitUntilUrlContains("sysqueActivity");
+            break;
+          case "Raw Contribution":
+            _reportsPage.ClickReportTab("reports-tab-rawContribution");
+            _waitHelper.WaitUntilUrlContains("rawContribution");
+            break;
+          case "Manufacturer Gap Analysis":
+            _reportsPage.ClickReportTab("reports-tab-manufacturersGap");
+            _waitHelper.WaitUntilUrlContains("manufacturersGap");
+            break;
+          case "Manufacturer Segmentation":
+            _reportsPage.ClickReportTab("reports-tab-manufacturerSegmentation");
+            _waitHelper.WaitUntilUrlContains("manufacturerSegmentation");
+            break;
+          case "Mepcontent":
+            _reportsPage.ClickReportTab("reports-tab-mepContent");
+            _waitHelper.WaitUntilUrlContains("mepContent");
+            break;
+          case "Fabshop":
+            _reportsPage.ClickReportTab("reports-tab-fabShop");
+            _waitHelper.WaitUntilUrlContains("fabShop");
+            break;
+
+          //Single-word tabs:  sysque, mepcontent, fabshop, qbr, ads, downloads, quotes, models  
+          default:                      
+            _reportsPage.ClickReportTab("reports-tab-" + nextTab.ToLower());
+            _waitHelper.WaitUntilUrlContains(nextTab.ToLower());
+            break;
+        }
+        _reportsPage.WaitForLoadingDataModalToBeVisible();
+        _reportsPage.WaitForLoadingDataModalToClose();
+      }
+      _waitHelper.PowerNap("small");
+    }
+
   }
 }

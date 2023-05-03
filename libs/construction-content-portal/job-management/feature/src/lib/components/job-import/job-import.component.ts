@@ -3,7 +3,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { ManufacturerModel, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { Observable } from 'rxjs';
-import manufacturersList from './../../assets/json/manufacturersList.json';
+import providersList from './../../assets/json/manufacturersList.json';
 import columnOptionsMock from './../../assets/json/columnOptions.json';
 import rowOptionsMock from './../../assets/json/rowOptions.json';
 import rowDelimiterOptionsMock from './../../assets/json/rowDelimiterList.json';
@@ -20,7 +20,7 @@ import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 export class JobImportComponent implements OnInit {
 
   readonly translationBaseSelector = 'jobManagement';
-  public manufacturersList: ManufacturerModel[];
+  public providersList: ManufacturerModel[];
   public manufacturerForm: FormGroup;
   public uploadedFile = [];
   public fileTypeFlag: boolean = false;
@@ -47,9 +47,9 @@ export class JobImportComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.manufacturersList = manufacturersList;
+    this.providersList = providersList;
     this.manufacturerForm = this.fb.group({
-      selectMfr: [null, Validators.required],
+      selectProvider: [null, Validators.required],
       rowRange: ['', Validators.required],
       columnRange: ['', Validators.required],
       pricingField: ['', Validators.required],
@@ -123,11 +123,12 @@ export class JobImportComponent implements OnInit {
     this.uploadedFile = [];
     this.fileTypeFlag = false;
     this.enableUpload = false;
-    this.manufacturerForm.patchValue({ rowRange: '', columnRange: '', pricingField: '' });
+    this.manufacturerForm.patchValue({ rowRange: '', columnRange: '', pricingField: '' , priceEffectiveDate: ''});
     this.manufacturerForm.get('rowNumber').clearValidators();
+    this.manufacturerForm.get('priceEffectiveDate').clearValidators();
   }
 
-  public selectedMfr(event: any) {
+  public selectedProviderEvent(event: any) {
     if (event === null || event === '') {
       this.mfrSelected = false;
       this.uploadedFile = [];

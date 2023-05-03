@@ -15,6 +15,12 @@
     "baseUrl": "./",
     "module": "esnext",
     "paths": {
+      "@hcworkspace/construction-content-portal/content-tools/feature": [
+        "libs/construction-content-portal/content-tools/feature/src/index.ts"
+      ],
+      "@hcworkspace/construction-content-portal/content-tools/model": [
+        "libs/construction-content-portal/content-tools/model/src/index.ts"
+      ],
       "@hcworkspace/construction-content-portal/job-management/data-access": [
         "libs/construction-content-portal/job-management/data-access/src/index.ts"
       ],
@@ -143,6 +149,7 @@
       "@hcworkspace/hcui/takeoff/automatic-fittings/feature": [
         "libs/hcui/takeoff/automatic-fittings/feature/src/index.ts"
       ],
+      "@hcworkspace/hcui/takeoff/custom-items/data-access": ["libs/hcui/takeoff/custom-items/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/custom-items/feature": ["libs/hcui/takeoff/custom-items/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/hvac/data-access": ["libs/hcui/takeoff/hvac/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/hvac/feature": ["libs/hcui/takeoff/hvac/feature/src/index.ts"],
@@ -410,7 +417,11 @@
       "@hcworkspace/sxui/orders/data-access": ["libs/sxui/orders/data-access/src/index.ts"],
       "@hcworkspace/sxui/orders/feature": ["libs/sxui/orders/feature/src/index.ts"],
       "@hcworkspace/sxui/orders/model": ["libs/sxui/orders/model/src/index.ts"],
+      "@hcworkspace/sxui/price-file-processing/data-access": [
+        "libs/sxui/price-file-processing/data-access/src/index.ts"
+      ],
       "@hcworkspace/sxui/price-file-processing/feature": ["libs/sxui/price-file-processing/feature/src/index.ts"],
+      "@hcworkspace/sxui/price-file-processing/model": ["libs/sxui/price-file-processing/model/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/data-access": ["libs/sxui/procurement-projects/data-access/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/feature": ["libs/sxui/procurement-projects/feature/src/index.ts"],
       "@hcworkspace/sxui/procurement-projects/model": ["libs/sxui/procurement-projects/model/src/index.ts"],

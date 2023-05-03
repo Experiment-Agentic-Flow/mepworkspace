@@ -41,7 +41,7 @@ namespace analyticsPortal_e2e.Helper
     public bool IsContactInfoModalOpen()
     {
       bool result = false;
-      bool modal = _helpPage.IsContactInfoModalOpen();           //  .ContactInformationModalisDisplayed();
+      bool modal = _helpPage.IsContactInfoModalOpen();        
       string text = _helpPage.ContactInformationModalTitle();
       if (modal && text == "Contact Information")
       {
