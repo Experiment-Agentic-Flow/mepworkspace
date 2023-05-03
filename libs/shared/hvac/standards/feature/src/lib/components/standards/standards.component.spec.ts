@@ -240,7 +240,7 @@ describe('StandardsComponent', () => {
       });
 
       it('should re-select the item', fakeAsync(() => {
-        let event = { itemData: { standardId: 'standardId' }, component: componentStub };
+        const event = { itemData: { standardId: 'standardId' }, component: componentStub };
 
         const unselectSpy = spyOn(event.component, 'unselectAll');
         const selectSpy = spyOn(event.component, 'selectItem');
@@ -253,7 +253,7 @@ describe('StandardsComponent', () => {
       }));
 
       it('should not set selectedStandardItem when the selectedStandardItem is undefined and event.standardId is undefined', fakeAsync(() => {
-        let event = { itemData: 'testData', component: componentStub };
+        const event = { itemData: 'testData', component: componentStub };
 
         component.onItemClick(event);
         tick();
@@ -262,9 +262,9 @@ describe('StandardsComponent', () => {
       }));
 
       it('should not set selectedStandardItem when the selectedStandardItem.standardId and event.standardId have the same value', fakeAsync(() => {
-        let event = { itemData: { standardId: 'standardId' }, component: componentStub };
+        const event = { itemData: { standardId: 'standardId' }, component: componentStub };
 
-        let standard = { standardId: 'standardId' } as Standard;
+        const standard = { standardId: 'standardId' } as Standard;
         component.selectedStandardItem = standard;
 
         component.onItemClick(event);
@@ -276,7 +276,7 @@ describe('StandardsComponent', () => {
       }));
 
       it('should set selectedStandardItem when selectedStandardItem is undefined and event.standardId is defined', fakeAsync(() => {
-        let event = { itemData: { standardId: 'standardId' }, component: componentStub };
+        const event = { itemData: { standardId: 'standardId' }, component: componentStub };
 
         component.onItemClick(event);
         tick();
@@ -285,7 +285,7 @@ describe('StandardsComponent', () => {
       }));
 
       it('should set selectedStandardItem when selectedStandardItem.standardId has a different value than event.standardId', fakeAsync(() => {
-        let event = { itemData: { standardId: 'newStandardId' }, component: componentStub };
+        const event = { itemData: { standardId: 'newStandardId' }, component: componentStub };
 
         component.selectedStandardItem = { standardId: 'standardId' } as Standard;
 
@@ -296,7 +296,7 @@ describe('StandardsComponent', () => {
       }));
 
       it('should call setSelectedStandard on the facade with the selected standardId', fakeAsync(() => {
-        let event = { itemData: { standardId: 'standardId' }, component: componentStub };
+        const event = { itemData: { standardId: 'standardId' }, component: componentStub };
 
         component.onItemClick(event);
         tick();
@@ -305,7 +305,7 @@ describe('StandardsComponent', () => {
       }));
 
       it('should set isEditDisabled to false', fakeAsync(() => {
-        let event = { itemData: { standardId: 'standardId' }, component: componentStub };
+        const event = { itemData: { standardId: 'standardId' }, component: componentStub };
 
         component.isEditDisabled$.next(true);
 

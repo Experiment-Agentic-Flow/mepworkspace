@@ -167,14 +167,14 @@ describe('MaterialsComponent', () => {
 
         const expectedParameters = {
           action: 'edit',
-          title: 'en.hvacStandards.materials.editMaterialDialog.editMaterial',
+          title: 'en.hvacStandards.materials.manageMaterialDialog.editMaterial',
           cancel: 'en.cancelButton',
           submit: 'en.saveButton',
           inputField: {
             input: selectedMaterialItemName,
-            label: 'en.hvacStandards.materials.editMaterialDialog.materialName',
+            label: 'en.hvacStandards.materials.manageMaterialDialog.materialName',
             maxLength: 50,
-            duplicateNameErrorMessage: 'en.hvacStandards.materials.editMaterialDialog.duplicateNameMessage',
+            duplicateNameErrorMessage: 'en.hvacStandards.materials.manageMaterialDialog.duplicateNameMessage',
           }
         };
 

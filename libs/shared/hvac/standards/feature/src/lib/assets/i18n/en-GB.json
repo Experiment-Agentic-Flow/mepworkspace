@@ -51,7 +51,7 @@
     "loadMetalsError": "Failed to load metals.",
     "editMetalError": "Failed to edit metal.",
     "editMaterialTooltip": "Edit Material",
-    "editMaterialDialog": {
+    "manageMaterialDialog": {
       "editMaterial": "Edit Material",
       "materialName": "Material Name",
       "duplicateNameMessage": "Material name must be unique"

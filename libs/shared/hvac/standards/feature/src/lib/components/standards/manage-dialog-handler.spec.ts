@@ -19,8 +19,8 @@ describe('ManageDialogHandler', () => {
     },
     langChanges$: of(),
   };
-  let isDialogVisible$ = new BehaviorSubject(false);
-  let isSpinnerVisible$ = new BehaviorSubject(true);
+  const isDialogVisible$ = new BehaviorSubject(false);
+  const isSpinnerVisible$ = new BehaviorSubject(true);
   let manageDialogHandler : ManageDialogHandler;
 
   const defaultMetals = [
@@ -74,7 +74,7 @@ describe('ManageDialogHandler', () => {
       };
 
       manageDialogHandler.selectedStandardItem = selectedStandard;
-      let actualParameters = manageDialogHandler.createEditStandardDialog(selectedStandard);
+      const actualParameters = manageDialogHandler.createEditStandardDialog(selectedStandard);
 
       expect(actualParameters.action).toBe(expectedParameters.action);
       expect(actualParameters.title).toBe(expectedParameters.title);
@@ -112,7 +112,7 @@ describe('ManageDialogHandler', () => {
         }
       };
 
-      let actualParameters = manageDialogHandler.createAddStandardDialog();
+      const actualParameters = manageDialogHandler.createAddStandardDialog();
 
       expect(actualParameters.action).toBe(expectedParameters.action);
       expect(actualParameters.title).toBe(expectedParameters.title);

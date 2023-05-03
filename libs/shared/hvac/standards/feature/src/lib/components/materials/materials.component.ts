@@ -108,7 +108,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   openManageDialog(): void {
     this.dialogParameters = {
       action: 'edit',
-      title: this.translocoService.translate('hvacStandards.materials.editMaterialDialog.editMaterial'),
+      title: this.translocoService.translate('hvacStandards.materials.manageMaterialDialog.editMaterial'),
       cancel: this.translocoService.translate('cancelButton'),
       submit: this.translocoService.translate('saveButton'),
       submitButtonIsEnabled: this.isSubmitButtonEnabled,
@@ -116,11 +116,11 @@ export class MaterialsComponent implements OnInit, OnDestroy {
       secondaryCallback: this.dialogHide.bind(this),
       inputField: {
         input: this.selectedMaterialItem.name,
-        label: this.translocoService.translate('hvacStandards.materials.editMaterialDialog.materialName'),
+        label: this.translocoService.translate('hvacStandards.materials.manageMaterialDialog.materialName'),
         maxLength: 50,
         list$: this.getMetalsForUniqueNameCheck(),
         duplicateNameErrorMessage: this.translocoService.translate(
-          'hvacStandards.materials.editMaterialDialog.duplicateNameMessage'
+          'hvacStandards.materials.manageMaterialDialog.duplicateNameMessage'
         ),
       },
     };
