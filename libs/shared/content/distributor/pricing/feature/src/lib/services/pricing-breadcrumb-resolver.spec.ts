@@ -48,9 +48,6 @@ describe('EstimateNameBreadcrumbResolver', () => {
     };
 
     const route: ActivatedRouteSnapshot = <any>{
-        routeConfig: {
-            path: 'pricing-results',
-        },
         data: {
             routeTranslationKey: 'priceResults'
         },

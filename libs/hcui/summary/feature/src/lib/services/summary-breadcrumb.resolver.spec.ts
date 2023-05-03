@@ -77,8 +77,6 @@ describe('SummaryBreadcrumbResolver', () => {
             path: 'summary',
         };
 
-        const expectedBreadcrumb = [projectBreadCrumb, projectNameBreadCrumb, estimateBreadcrumb, summaryBreadcrumb]
-
         const projectBreadcrumbResolver: ProjectNameBreadcrumbResolver = TestBed.inject(ProjectNameBreadcrumbResolver);
         spyOn(projectBreadcrumbResolver, 'resolve').and.returnValue(of([projectBreadCrumb, projectNameBreadCrumb]));
 
@@ -93,17 +91,12 @@ describe('SummaryBreadcrumbResolver', () => {
             .and.returnValue('Summary');
 
         const route: ActivatedRouteSnapshot = <any>{
-            routeConfig: {
-                path: ':projectId/estimates',
-            },
             data: {
-                breadcrumb: {
-                    showBreadcrumb: true
-                },
                 breadcrumbInformation: [{ key: 'summary', path: 'summary' }]
             },
         };
 
+        const expectedBreadcrumb = [projectBreadCrumb, projectNameBreadCrumb, estimateBreadcrumb, summaryBreadcrumb]
         let result;
         subject.resolve(route).subscribe((r) => (result = r));
 

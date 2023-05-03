@@ -46,7 +46,6 @@ export abstract class StateService {
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
   abstract isTrialCustomer$: Observable<boolean>;
   abstract featureDevBreadcrumbs$:Observable<boolean>;
- // abstract selectedProject$: Observable<ProjectResponse>;
 
   abstract applyPriceUpdateForLuckinsItems();
   abstract closeContactsPanel();
