@@ -9,10 +9,10 @@ import { featureScopeName, featureScopeLoader } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import {
-  DxButtonModule, 
-  DxSwitchModule, 
-  DxTreeListModule, 
-  DxListModule, 
+  DxButtonModule,
+  DxSwitchModule,
+  DxTreeListModule,
+  DxListModule,
   DxTileViewModule,
   DxTooltipModule,
   DxTemplateModule,
@@ -53,7 +53,7 @@ export const contentToolsFeatureRoutes: Route[] = [
     DxTreeListModule,
     DxSwitchModule,
     DxButtonModule,
-    DxListModule, 
+    DxListModule,
     DxTileViewModule,
     SharedUserInterfaceToggleButtonModule,
     TranslocoModule,
