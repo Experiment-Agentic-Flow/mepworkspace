@@ -1,6 +1,10 @@
 @import 'trimbleThemes/theme.scss';
 
 .add-new-mfr {
+  .mandatory-field{
+    color: $col_red;
+    margin: 0 3px;
+  }
   &-details {
     display: flex;
     .form-group {
