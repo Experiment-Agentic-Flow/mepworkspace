@@ -13,15 +13,51 @@ describe('PriceFileUploadComponent', () => {
     openPriceFileUploadPopUp: () => {},
     closePriceFileUploadPopUp: () => {},
   });
+  const fileUploadMockData = [
+    {
+      type: 'upload',
+      isDraggable: false,
+      event: { target: { files: [{ name: 'abc.xlsx' }] } },
+    },
+    {
+      type: 'drag',
+      isDraggable: true,
+      event: [{ name: 'abc.xlsx' }],
+    },
+  ];
+
+  const uploadButtonStatusMockData = [
+    {
+      uploadedFile: [{ name: 'abc.xlsx' }],
+      selectedCompanyBranch: 'Branch Name',
+      isMultiplePriceColumnEnabled: true,
+      selectedPriceColumn: 'Test YE',
+      expectedStatus: false,
+    },
+    {
+      uploadedFile: [{ name: 'abc.xlsx' }],
+      selectedCompanyBranch: 'Branch Name',
+      isMultiplePriceColumnEnabled: false,
+      selectedPriceColumn: 'Test YE',
+      expectedStatus: false,
+    },
+    {
+      uploadedFile: [],
+      selectedCompanyBranch: null,
+      isMultiplePriceColumnEnabled: false,
+      selectedPriceColumn: null,
+      expectedStatus: true,
+    },
+  ];
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ PriceFileUploadComponent ],
+      declarations: [PriceFileUploadComponent],
       imports: [TranslocoTestingModule],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } }},
-        { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub }
-      ]
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: PriceFileProcessingFacade, useFactory: () => priceFileProcessingFacadeStub },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PriceFileUploadComponent);
@@ -75,17 +111,18 @@ describe('PriceFileUploadComponent', () => {
   });
 
   describe('fileDropOrUpload', () => {
-    it('Should able to upload the file', fakeAsync(() => {
-      const fixture = TestBed.createComponent(PriceFileUploadComponent);
-      const component = fixture.componentInstance;
-      let event = { target: { files: [{ name: 'abc.xlsx' }] } };
-      spyOn(component, 'fileDropOrUpload').and.callThrough();
-      component.fileDropOrUpload(event, false);
-      fixture.detectChanges();
-      tick(500);
-      expect(component.fileDropOrUpload).toHaveBeenCalled();
-      discardPeriodicTasks();
-    }));
+    fileUploadMockData.forEach((testData) => {
+      it(`Should able to ${testData.type} the file`, fakeAsync(() => {
+        const fixture = TestBed.createComponent(PriceFileUploadComponent);
+        const component = fixture.componentInstance;
+        spyOn(component, 'fileDropOrUpload').and.callThrough();
+        component.fileDropOrUpload(testData.event, testData.isDraggable);
+        fixture.detectChanges();
+        tick(500);
+        expect(component.fileDropOrUpload).toHaveBeenCalled();
+        discardPeriodicTasks();
+      }));
+    });
 
     it('Should push file while upload after progress done', fakeAsync(() => {
       const fixture = TestBed.createComponent(PriceFileUploadComponent);
@@ -94,18 +131,6 @@ describe('PriceFileUploadComponent', () => {
       spyOn(component, 'fileDropOrUpload').and.callThrough();
       component.progressValue = 100;
       component.fileDropOrUpload(event, false);
-      fixture.detectChanges();
-      tick(500);
-      expect(component.fileDropOrUpload).toHaveBeenCalled();
-      discardPeriodicTasks();
-    }));
-
-    it('Should able to drag file', fakeAsync(() => {
-      const fixture = TestBed.createComponent(PriceFileUploadComponent);
-      const component = fixture.componentInstance;
-      let event = [{ name: 'abc.xlsx' }];
-      spyOn(component, 'fileDropOrUpload').and.callThrough();
-      component.fileDropOrUpload(event, true);
       fixture.detectChanges();
       tick(500);
       expect(component.fileDropOrUpload).toHaveBeenCalled();
@@ -124,42 +149,18 @@ describe('PriceFileUploadComponent', () => {
   });
 
   describe('getUploadDisableStatus', () => {
-    it(`should disable upload button`, () => {
-      const fixture = TestBed.createComponent(PriceFileUploadComponent);
-      const component = fixture.componentInstance;
-      component.uploadedFile = [{ name: 'abc.xlsx' }];
-      component.selectedCompanyBranch = "Branch Name";
-      component.isMultiplePriceColumnEnabled = true;
-      component.selectedPriceColumn ="Test YE";
-      spyOn(component, 'getUploadDisableStatus').and.callThrough();
-      const result = component.getUploadDisableStatus();
-      expect(result).toBeFalse();
-    });
-
-    it(`should enable upload button`, () => {
-      const fixture = TestBed.createComponent(PriceFileUploadComponent);
-      const component = fixture.componentInstance;
-      const files = [];
-      component.uploadedFile = files;
-      component.selectedCompanyBranch = null;
-      component.isMultiplePriceColumnEnabled = false;
-      component.selectedPriceColumn = null;
-      spyOn(component, 'getUploadDisableStatus').and.callThrough();
-      const result = component.getUploadDisableStatus();
-      expect(result).toBeTrue();
-    });
-
-    it(`should enable upload button`, () => {
-      const fixture = TestBed.createComponent(PriceFileUploadComponent);
-      const component = fixture.componentInstance;
-      const files = [{ name: 'abc.xlsx' }];
-      component.uploadedFile = files;
-      component.selectedCompanyBranch = "Branch Name";
-      component.isMultiplePriceColumnEnabled = false;
-      component.selectedPriceColumn = "Test YE";
-      spyOn(component, 'getUploadDisableStatus').and.callThrough();
-      const result = component.getUploadDisableStatus();
-      expect(result).toBeFalse();
+    uploadButtonStatusMockData.forEach((testData) => {
+      it(`should enable or disable upload button`, () => {
+        const fixture = TestBed.createComponent(PriceFileUploadComponent);
+        const component = fixture.componentInstance;
+        component.uploadedFile = testData.uploadedFile;
+        component.selectedCompanyBranch = testData.selectedCompanyBranch;
+        component.isMultiplePriceColumnEnabled = testData.isMultiplePriceColumnEnabled;
+        component.selectedPriceColumn = testData.selectedPriceColumn;
+        spyOn(component, 'getUploadDisableStatus').and.callThrough();
+        const result = component.getUploadDisableStatus();
+        expect(result).toEqual(testData.expectedStatus);
+      });
     });
   });
 
@@ -189,7 +190,7 @@ describe('PriceFileUploadComponent', () => {
 
   describe('multiplePriceColumnToggled', () => {
     it(`should call price column toggle switch method`, () => {
-      const event= {value: true}
+      const event = { value: true };
       const fixture = TestBed.createComponent(PriceFileUploadComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
