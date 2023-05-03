@@ -4,3 +4,4 @@ export * from './lib/active-takeoff.model';
 export * from './lib/takeoff-measure.model';
 export * from './lib/takeoff-pricing.model';
 export * from './lib/takeoff-labor.model';
+export * from './lib/content-catalog';
