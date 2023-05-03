@@ -26,6 +26,8 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _auditTrailPage.WaitForNoDataTextToBeVisible();
     }
+
+    //change the references to AssertHelper_AuditTrailGrid method in the AssertHelper.cs
     public void CheckItemInAuditTrailGrid(string regionIndustry, CustomItemsData customItemData, int lineItemRowindex)
     {
       Assert.Equal(customItemData.catalogueNumber, _auditTrailPage.ReturnTextForCatalogNumber(lineItemRowindex));

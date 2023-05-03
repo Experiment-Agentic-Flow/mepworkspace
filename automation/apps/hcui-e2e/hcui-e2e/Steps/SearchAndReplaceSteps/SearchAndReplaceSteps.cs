@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Pages.AuditTrail;
@@ -17,6 +18,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
   [Binding]
   public class SearchAndReplaceSteps
   {
+    private AssertHelper _assertHelper;
     private string _scenarioRegionIndustry;
     private ScenarioContext _scenarioContext;
     private AuditTrailPage _auditTrailPage;
@@ -26,8 +28,9 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private ProjectHelper _projectHelper;
     private ContentSearchPage _contentSearchPage;
     List<CustomItemsData> customItemsList = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
-    public SearchAndReplaceSteps(ScenarioContext scenarioContext,AuditTrailPage auditTrailPage,CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper, SearchAndReplacePage searchAndReplacePage, ProjectHelper projectHelper,ContentSearchPage contentSearchPage)
+    public SearchAndReplaceSteps(AssertHelper assertHelper, ScenarioContext scenarioContext,AuditTrailPage auditTrailPage,CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper, SearchAndReplacePage searchAndReplacePage, ProjectHelper projectHelper,ContentSearchPage contentSearchPage)
     {
+      _assertHelper = assertHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _auditTrailPage = auditTrailPage;
@@ -72,7 +75,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _auditTrailPage.ClickCustomItemsLink();
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, customItemsList[6], 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customItemsList[6], 0);
       _projectHelper.DeleteAllProjects();
     }
   }

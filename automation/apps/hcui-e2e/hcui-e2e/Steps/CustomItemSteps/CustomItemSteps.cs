@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Pages.AuditTrail;
@@ -21,6 +22,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
   [Binding]
   public class CustomItemSteps
   {
+    private AssertHelper _assertHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private CustomItemPage _customItemPage;
@@ -37,10 +39,11 @@ namespace hcui_e2e.Steps.TakeoffSteps
     CustomItemsData _customLengthItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
     CustomItemsData _customCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     
-    public CustomItemSteps(ScenarioContext scenarioContext, CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
+    public CustomItemSteps(AssertHelper assertHelper, ScenarioContext scenarioContext, CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
       TakeoffOptionsPage takeoffOptionsPage, TakeoffPage takeoffPage, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
       ProjectHelper projectHelper, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper, Spinners spinner)
     {
+      _assertHelper = assertHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _customItemPage = customItemPage;
@@ -90,21 +93,21 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 0);
       _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the custom item is displayed in audit trail grid")]
     public void ThenTheCustomItemIsDisplayedInAuditTrailGrid()
     {
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 1);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 1);
       _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the Custom Length Based Item is displayed in audit trail grid")]
     public void ThenTheCustomLengthBasedItemIsDisplayedInAuditTrailGrid()
     {
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customLengthItem, 1);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _customLengthItem, 1);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -119,7 +122,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customLengthItem, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _customLengthItem, 0);
       _projectHelper.DeleteAllProjects();
     }
 

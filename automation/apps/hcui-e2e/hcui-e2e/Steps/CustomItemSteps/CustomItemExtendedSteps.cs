@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Pages.AuditTrail;
@@ -19,6 +20,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
   [Binding]
   public class CustomItemExtendedSteps
   {
+    private AssertHelper _assertHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private CustomItemPage _customItemPage;
@@ -33,10 +35,11 @@ namespace hcui_e2e.Steps.TakeoffSteps
     CustomItemsData _editCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[2];
     CustomItemsData _reTakeoffCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[3];
 
-    public CustomItemExtendedSteps(ScenarioContext scenarioContext, CustomItemPage customItemPage, 
+    public CustomItemExtendedSteps(AssertHelper assertHelper, ScenarioContext scenarioContext, CustomItemPage customItemPage, 
       AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
       ProjectHelper projectHelper, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper, Spinners spinner)
     {
+      _assertHelper = assertHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _customItemPage = customItemPage;
@@ -72,7 +75,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
     {
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _editCustomItem, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _editCustomItem, 0);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -117,8 +120,8 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
        Assert.Equal(2, _auditTrailPage.ReturnNoOfRowsInGrid());
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _reTakeoffCustomItem, 0);
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 1);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _reTakeoffCustomItem, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _customCountItem, 1);
       _projectHelper.DeleteAllProjects();
     }
   }

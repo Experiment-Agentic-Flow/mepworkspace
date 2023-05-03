@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomAssembly;
@@ -16,7 +17,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
   [Binding]
   public class TradeService_CustomAssembly_TakeOff_Steps
   {
-    private AuditTrailHelper _auditTrailHelper;
+    private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
     private ContentSearchHelper _contentSearchHelper;
     private CustomAssemblyHelper _customAssemblyHelper;
@@ -40,10 +41,10 @@ namespace hcui_e2e.Steps.TakeOffSteps
     Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     Content naElecContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
     Content naElecTradeServiceItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
-    public TradeService_CustomAssembly_TakeOff_Steps(AuditTrailHelper auditTrailHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CustomAssemblyHelper customAssemblyHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+    public TradeService_CustomAssembly_TakeOff_Steps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CustomAssemblyHelper customAssemblyHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
   {
-      _auditTrailHelper = auditTrailHelper;
-      _auditTrailPage = auditTrailPage;
+       _assertHelper = assertHelper;
+       _auditTrailPage = auditTrailPage;
       _contentSearchHelper = contentSearchHelper;
       _customAssemblyHelper = customAssemblyHelper;
       _projectHelper = projectHelper;
@@ -129,7 +130,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, countAssembly, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, countAssembly, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -140,7 +141,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -151,7 +152,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, cusLengthOnlyAssembly, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLengthOnlyAssembly, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -162,7 +163,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_02, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_02, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -173,7 +174,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_03, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_03, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -184,7 +185,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_04, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_04, 0);
 
       _projectHelper.DeleteAllProjects();
     }
