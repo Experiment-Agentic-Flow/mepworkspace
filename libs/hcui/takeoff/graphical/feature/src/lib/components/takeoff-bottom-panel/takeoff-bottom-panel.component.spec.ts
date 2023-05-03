@@ -560,7 +560,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
         fixture.detectChanges();
 
-        expect(linkAnnotationSpy).toHaveBeenCalledWith(testCase);
+        expect(linkAnnotationSpy).toHaveBeenCalledOnceWith(testCase);
       });
     });
   });
