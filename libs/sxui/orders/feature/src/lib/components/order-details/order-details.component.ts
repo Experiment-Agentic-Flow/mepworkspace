@@ -1,5 +1,5 @@
 import { ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
@@ -98,6 +98,7 @@ export class OrderDetailsComponent implements OnInit {
     private stateService: StateService,
     private matIconRegistry: MatIconRegistry,
     private domSanitzer: DomSanitizer,
+    private cdref: ChangeDetectorRef
   ) {
     this.isSendToERPEnabled$ = this.stateService.isSendToERPEnabled$;
 
@@ -201,6 +202,10 @@ export class OrderDetailsComponent implements OnInit {
         this.isSendSubmitted = false;
         this.orderForm.markAsPristine();
       });
+  }
+
+  ngAfterContentChecked() {
+    this.cdref.detectChanges();
   }
 
   saveOrder() {

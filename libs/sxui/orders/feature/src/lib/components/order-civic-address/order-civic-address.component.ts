@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from "@angular/core";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
 import { CivicAddress } from "@hcworkspace/sxui/orders/model";
@@ -30,7 +30,6 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
   states: string[];
   countries: string[];
   isEmailToSupplierCheck = false;
-  isSameAddressCheck = false;
   isSyncSubmitted = false;
   isFormValid = false;
 
@@ -61,11 +60,11 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   constructor(
-    private formBuilder: FormBuilder,
-    private cdr: ChangeDetectorRef) { }
+    private formBuilder: FormBuilder) { }
 
   ngOnInit(): void {
     this.setupOrderDeliveryForm();
+    this.setupFormStatus();
 
     this.submitSendOrderEvent();
     this.emailToSupplierEvent();
@@ -73,40 +72,35 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
     this.submitSaveOrderEvent();
   }
 
-  ngOnChanges(): void {
+  ngOnChanges() {
     this.loadInformations();
-    this.setupFormStatus();
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
 
-  ngAfterViewChecked(){
-    this.cdr.detectChanges();
-  }
-
   emailToSupplierEvent() {
-    this.emailToSupplierCheck.subscribe((event) => {
+    this.emailToSupplierCheck?.subscribe((event) => {
       this.isEmailToSupplierCheck = event;
     });
   }
 
   submitSendOrderEvent() {
-    this.sendOrderEvent.subscribe((event) => {
+    this.sendOrderEvent?.subscribe((event) => {
       this.isFormValid = event;
     });
   }
 
   submitSyncOrderEvent() {
-    this.syncOrderEvent.subscribe((_) => {
+    this.syncOrderEvent?.subscribe((_) => {
       this.isSyncSubmitted = true;
       this.addValidationRules();
     });
   }
 
   submitSaveOrderEvent() {
-    this.saveOrderEvent.subscribe((event) => {
+    this.saveOrderEvent?.subscribe((event) => {
       this.isFormValid = !(event);
     });
   }
@@ -153,14 +147,7 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
   setupFormStatus() {
     if(this.sameAddressEvent) {
       this.sameAddressEvent.subscribe((event) => {
-        this.isSameAddressCheck = event;
-
-        if(event === true) {
-          this.civicAddressForm.disable();
-          this.civicAddressForm.reset();
-        } else {
-          this.civicAddressForm.enable();
-        }
+        event === true ? this.civicAddressForm.disable() : this.civicAddressForm.enable();
       });
     }
   }
@@ -174,7 +161,7 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   private loadInformations() {
-    this.civicAddressForm.patchValue({
+    this.civicAddressForm?.patchValue({
       country: this.civicAddress.country,
       addressLine1: this.civicAddress.address1,
       addressLine2: this.civicAddress.address2,
@@ -183,7 +170,9 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
       postalCode: this.civicAddress.postalCode
     },{ emitEvent: false });
 
-    this.states = this.countryControl.value === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
+    if(this.countries) {
+      this.states = this.countryControl.value === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
+    }
   }
 
   addValidationRules() {
