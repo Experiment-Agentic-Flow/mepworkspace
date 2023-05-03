@@ -1,0 +1,30 @@
+{
+  "ReportsPageTabs": {
+    "Manufacturer": [
+      "Content Health",
+      "Ads",
+      "Item Search",
+      "Downloads",
+      "Estimates",
+      "Quotes",
+      "Models"
+    ],
+    "Contractor": [
+      "Sysque",
+      "Mepcontent",
+      "Fabshop"
+    ],
+    "Internaluser": [
+      "Trimble Construction Content",
+      "Trimble Components",
+      "Account Utility",
+      "Site Analytics",
+      "Login Data",
+      "Sysque Activity",
+      "Raw Contribution",
+      "Manufacturer Gap Analysis",
+      "Manufacturer Segmentation",
+      "QBR"
+    ]
+  }
+}
