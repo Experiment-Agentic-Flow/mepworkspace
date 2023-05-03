@@ -104,7 +104,7 @@ export class LicenseService {
       case LicenseV4Using.Off:
         return false;
       case LicenseV4Using.On:
-        return isLicenseV4Enabled && true;
+        return isLicenseV4Enabled;
       case LicenseV4Using.Always:
         return true;
       default:
