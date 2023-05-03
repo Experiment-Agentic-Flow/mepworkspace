@@ -1,11 +1,11 @@
-<div id="customItemsTakeoffContainer">
+<div id="customItemsTakeoffContainer" class="h-100">
   Custom Items Takeoff Container
-  <mep-custom-item-grid
+  <mep-custom-items-grid
     [dataSource]="itemsDataSource"
     [deselectRow]="shouldDeselectRow"
     [gridStoreKey]="gridStoreKey"
     (takeoffSelectedCustomItem)="onCustomItemSelected($event)"
-  ></mep-custom-item-grid>
+  ></mep-custom-items-grid>
 
   <mep-custom-items-takeoff-panel id="customItemsTakeoffPanel"></mep-custom-items-takeoff-panel>
 </div>

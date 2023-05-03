@@ -104,5 +104,10 @@
     "itemLibrary": "Elementebibliothek",
     "assemblyLibrary": "Baugruppenbibliothek",
     "favoriteLists": "Favoritenlisten"
+  },
+  "region":{
+    "mechanical": "Gebäudetechnik",
+    "electrical": "Elektro",
+    "hvac": "HLK"
   }
 }

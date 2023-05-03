@@ -1,21 +1,5 @@
-import { inlineTranslocoLoader, overrideJSON } from '@hcworkspace/shared/legacy/util';
+import { scopeLoader } from '@hcworkspace/shared/legacy/util';
 
 export const scopeName = 'takeoffCustomItemsFeature';
-
-let _overrideTranslations = {};
-
-export const scopeLoader = inlineTranslocoLoader((lang, root) =>
-  import(`./${root}/${lang}.json`).then((data) => {
-    const cloneData = JSON.parse(JSON.stringify(data));
-
-    if (_overrideTranslations && _overrideTranslations[lang]) {
-      overrideJSON(cloneData, _overrideTranslations[lang]);
-      overrideJSON(cloneData.default, _overrideTranslations[lang]);
-    }
-    return cloneData;
-  })
-);
-
-export const overrideTranslations = (data: any) => {
-  _overrideTranslations = data;
-};
+export const featureTranslationImporter = (lang: any, root: any) => import(`./${root}/${lang}.json`);
+export const featureScopeLoader = scopeLoader(featureTranslationImporter);

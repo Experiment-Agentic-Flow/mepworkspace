@@ -7,17 +7,17 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
-import { CustomItemDataSourceBuilderService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import {  CustomItemValidationService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 describe('CustomItemGridColumnDefinition', () => {
-  const customItemDataSourceBuilderService = MockService(CustomItemDataSourceBuilderService);
+  const customItemValidationService = MockService(CustomItemValidationService);
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         CustomItemGridColumnDefinition,
-        { provide: CustomItemDataSourceBuilderService, useFactory: () => customItemDataSourceBuilderService },
+        { provide: CustomItemValidationService, useFactory: () => customItemValidationService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
@@ -126,7 +126,7 @@ describe('CustomItemGridColumnDefinition', () => {
               break;
 
             case 'asyncValidationFunctions':
-              const customItemDataSourceBuilderService = TestBed.inject(CustomItemDataSourceBuilderService);
+              const customItemValidationService = TestBed.inject(CustomItemValidationService);
               const asyncRules = definitions[testData.propertyName].validationRules.filter(
                 (rule) => rule.type === 'async'
               );
@@ -134,7 +134,7 @@ describe('CustomItemGridColumnDefinition', () => {
               asyncRules.forEach((asyncRule) => {
                 const functionName = testData.expected.asyncValidationFunctions[asyncRuleCount];
                 const functionSpy = jasmine.createSpy(functionName).and.returnValue(of());
-                customItemDataSourceBuilderService[functionName] = functionSpy;
+                customItemValidationService[functionName] = functionSpy;
 
                 const ruleData = testData.expected.asyncValidationRuleData[asyncRuleCount];
                 const ruleParams = testData.expected.asyncValidationRuleParams[asyncRuleCount++];

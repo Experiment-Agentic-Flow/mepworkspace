@@ -415,7 +415,7 @@ describe('OrderDeliveryDetails', () => {
       const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
       const component = fixture.componentInstance;
 
-      component.syncOrderEnabled = true;
+      component.isSyncSubmitted = true;
       fixture.detectChanges();
 
       const result = component.setupRequiredField();

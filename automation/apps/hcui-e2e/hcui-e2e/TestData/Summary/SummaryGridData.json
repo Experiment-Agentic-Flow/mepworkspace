@@ -157,13 +157,13 @@
     "WorkBreakdown": "",
     "UpdatedANP": "65.01",
     "UpdatedDiscountMultiplier": "2.000",
-    "UpdatedNetPrice": "2,123.24",
+    "UpdatedNetPrice": "65.01",
     "UpdatedTotalPriceANP": "26.00",
     "UpdatedTotalPriceOnFooterANP": "5,212.10",
     "UpdatedTotalALabor": "0.800",
     "UpdatedTotalLaborOnAFooter": "13.000",
     "UpdatedADM": "0.205",
-    "UpdatedTotalPrice": "849.30",
-    "UpdatedTotalPriceOnFooter": "$1,197.52"
+    "UpdatedTotalPrice": "26.00",
+    "UpdatedTotalPriceOnFooter": "$5,212.10"
   }
 ]

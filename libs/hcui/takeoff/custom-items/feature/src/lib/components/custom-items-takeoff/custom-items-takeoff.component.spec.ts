@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   CustomItemDataSourceBuilderService,
   CustomItemsTakeoffFacade,
-  RequestOptions,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import DataSource from 'devextreme/data/data_source';
@@ -50,9 +49,7 @@ describe('CustomItemsTakeoffComponent', () => {
 
   describe('Setup DataSource', () => {
     let fixture: ComponentFixture<CustomItemsTakeoffComponent>;
-    let getDataSourceConfigurationSpy: jasmine.Spy<
-      (dataSource: DataSource, requestOptions: RequestOptions) => DataSource
-    >;
+    let getDataSourceConfigurationSpy: jasmine.Spy<(dataSource: DataSource) => DataSource>;
     const dataSource = <any>{ reload: () => {} };
     let selectedEstimateIdSubject: BehaviorSubject<string>;
 
@@ -68,15 +65,7 @@ describe('CustomItemsTakeoffComponent', () => {
       component = fixture.componentInstance;
     });
 
-    it('should setup DataSource by setting selected estimate id as filter options', () => {
-      expect(getDataSourceConfigurationSpy.calls.all()[0].args[1].filterOptions.estimateId).toEqual('estimate-id-1');
-    });
-
-    it("should setup DataSource by setting catalog as 'custom' in filter options", () => {
-      expect(getDataSourceConfigurationSpy.calls.all()[0].args[1].filterOptions.catalog).toEqual('Custom');
-    });
-
-    it('should load DataSource on custom items grid by given request options', () => {
+    it('should load DataSource on custom items grid', () => {
       expect(component.itemsDataSource).toEqual(dataSource);
     });
   });
