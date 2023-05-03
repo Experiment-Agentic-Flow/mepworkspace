@@ -8,11 +8,12 @@ namespace hcui_e2e.Helpers.AssertHelper
   public class AssertHelper
   {
     private AuditTrailPage _auditTrailPage;
- 
+
     public AssertHelper(AuditTrailPage auditTrailPage)
     {
       _auditTrailPage = auditTrailPage;
     }
+
     public void AssertHelper_AuditTrailGrid(string regionIndustry, CustomItemsData customItemData, int lineItemRowindex)
     {
       Assert.Equal(customItemData.catalogueNumber, _auditTrailPage.ReturnTextForCatalogNumber(lineItemRowindex));
