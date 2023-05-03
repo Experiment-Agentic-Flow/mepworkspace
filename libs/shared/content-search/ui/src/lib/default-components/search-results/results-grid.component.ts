@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, createSelectionOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
@@ -7,8 +7,6 @@ import { BehaviorSubject } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
-import { EventInfo } from 'devextreme/events';
-import dxDataGrid from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -23,18 +21,19 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
   @Input() showBeginYourSearchImage = true;
+  @Input() enableMultiSelect = false;
 
-  private _selectedItems: string[];
-  get selectedItems(): string[] {
+  private _selectedItems: Array<{ id: string }>;
+  get selectedItems(): Array<{ id: string }> {
     return this._selectedItems;
   }
-  @Input() set selectedItems(items: string[]) {
+  @Input() set selectedItems(items: Array<{ id: string }>) {
     this._selectedItems = items;
     this.selectRows();
   }
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
-  @Output() selectedItemsChanged: EventEmitter<string[]> = new EventEmitter();
+  @Output() selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   @Output() componentBusy: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
 
@@ -95,7 +94,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.config.gridOptions.wordWrapEnabled = false;
     this.config.gridOptions.headerFilter = {
       allowSearch: true,
-      visible: this.enableColumnFilter
+      visible: this.enableColumnFilter,
     };
     this.config.gridOptions.stateStoring = { enabled: false };
     this.config.gridOptions.editing.allowUpdating = false;
@@ -110,6 +109,15 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.config.gridOptions.onContentReady = (e) => this.gridContentReady(e);
     this.config.gridOptions.onRowDblClick = () => this.onRowDblClicked();
     this.config.gridOptions.onSelectionChanged = (e) => this.selectedRowChanged(e);
+    this.config.gridOptions.onOptionChanged = (e) => this.onOptionChanged(e);
+
+    if (this.enableMultiSelect) {
+      this.config.gridOptions.selection = createSelectionOptions({
+        mode: 'multiple',
+        showCheckBoxesMode: 'always',
+        selectAllMode: 'page',
+      });
+    }
   }
 
   onRowDblClicked() {
@@ -145,16 +153,23 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     // Publish the latest page data, the datasource load function is awaiting it.
     this.results$.next({ data: [...results], pageNumber, totalCount });
 
-    // When data is recieved due to actions from outside of the component i.e. not from having changed page,
+    // When data is received due to actions from outside of the component i.e. not from having changed page,
     // we need to notify the grid to load the data into the store.
     if (!this.isPageLoading) {
       this.gridDataSource.reload();
     }
   }
 
-  selectedRowChanged(e: { selectedRowKeys: string[] }) {
-    this._selectedItems = e.selectedRowKeys;
-    this.selectedItemsChanged.emit(e.selectedRowKeys);
+  selectedRowChanged(e: { selectedRowsData: any[] }) {
+    this._selectedItems = e.selectedRowsData;
+    this.selectedItemsChanged.emit(e.selectedRowsData);
+  }
+
+  //clear the current selected item if multi select is disabled and the current page was changed
+  onOptionChanged(e: any) {
+    if (!this.enableMultiSelect && e.fullName === 'paging.pageIndex') {
+      this.resultsGrid.dxGrid.instance.clearSelection();
+    }
   }
 
   gridContentReady(_) {
@@ -164,7 +179,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private selectRows() {
     if (this.resultsGrid) {
       if (this.selectedItems?.length > 0) {
-        this.resultsGrid.dxGrid.instance.selectRows(this.selectedItems, false);
+        this.resultsGrid.dxGrid.instance.selectRows(this.selectedItems.map(selectedItem => selectedItem.id), false);
       } else {
         this.resultsGrid.dxGrid.instance.clearSelection();
       }

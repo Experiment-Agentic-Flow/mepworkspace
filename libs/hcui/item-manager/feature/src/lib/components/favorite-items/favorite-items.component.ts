@@ -4,14 +4,14 @@ import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile } from 'rxjs/operators';
 import { ActiveArea, AreaType, FavoritesService, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { 
-  MEPGridComponent, 
-  MEPGridOptions, 
+import {
+  MEPGridComponent,
+  MEPGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { 
-  createToolbarItem, 
-  defaultCreateToolbarItem, 
-  defaultDeleteToolbarItem,   
+import {
+  createToolbarItem,
+  defaultCreateToolbarItem,
+  defaultDeleteToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { FavoriteItemsGridConfig } from './configuration/favorite-items-grid.config';
@@ -90,7 +90,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'itemManagerFeature.favorites.addToListButton'
     );
-    
+
     this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
@@ -105,7 +105,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemAdded$.subscribe((item) => {
+    options.api.events.searchItemsAdded$.subscribe((item) => {
       this.favoritesService.addFavoriteListItemFromContentSearch(
         this.selectedFavorite.id,
         item,
@@ -141,7 +141,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
       })
     ] as MEPToolbarItem[];
   }
- 
+
   getRemoveItemTooltip(): string {
     if(this.selectedFavorite?.isSeedData) {
       return this.translocoService.translate('itemManagerFeature.favorites.seed.disabledButton');
