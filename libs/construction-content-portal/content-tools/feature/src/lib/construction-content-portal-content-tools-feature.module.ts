@@ -7,11 +7,14 @@ import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeName, featureScopeLoader } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
+
 
 export const contentToolsFeatureRoutes: Route[] = [
   {
     path: 'contentLifeCycleTool',
     component: ContentLifecycleToolGridComponent,
+    canDeactivate: [CanDeactivateGuard]
   }
 ];
 
