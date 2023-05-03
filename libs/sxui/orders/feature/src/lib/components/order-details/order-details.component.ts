@@ -26,7 +26,8 @@ import { OrderCivicAddressComponent } from '../order-civic-address/order-civic-a
 })
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
-  @ViewChild(OrderCivicAddressComponent) orderCivicAddressComponent: OrderCivicAddressComponent;
+  @ViewChild('billing') billingComponent: OrderCivicAddressComponent;
+  @ViewChild('delivery') deliveryComponent: OrderCivicAddressComponent;
 
   @Output() detailsChanged = new EventEmitter();
   @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
@@ -45,13 +46,18 @@ export class OrderDetailsComponent implements OnInit {
   sameAddressIsCheck: boolean;
   selectedProject: ProcurementProjectResponse;
   isChecked: boolean;
-  billingAddress: CivicAddress;
-  deliveryAddress: CivicAddress;
+  isBillingEpmty: boolean;
+  isBillingValid: boolean;
+  isDeliveryEmpty: boolean;
+  isDeliveryValid: boolean;
 
   private unsubscribe$ = new Subject();
   sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
-  isEmailToSupplierEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+
+  emailToSupplierCheck: EventEmitter<boolean> = new EventEmitter<boolean>();
+  sendOrderEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
   saveOrderEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+  syncOrderEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   get isEmailToSupplierControl() {
     return this.orderForm?.get('isEmailToSupplier');
@@ -81,7 +87,6 @@ export class OrderDetailsComponent implements OnInit {
   isSendSubmitted = false;
   isSyncSubmitted = false;
   isSendToERPEnabled$: Observable<boolean>;
-  areOrderDeliveryFormsValid: boolean;
   ordersToolbarItems: MEPToolbarItem[];
 
   constructor(
@@ -110,12 +115,17 @@ export class OrderDetailsComponent implements OnInit {
   submit() {
     this.isSyncSubmitted = false;
     this.isSendSubmitted = true;
+
+    this.addressesAreValid();
     this.validate();
 
-    let isOrderDetailFormValid = this.contactEmailsControl.valid;
+    this.sendOrderEvent.emit(true);
 
-    if(!isOrderDetailFormValid || !this.areOrderDeliveryFormsValid) {
-      this.changeTab(this.areOrderDeliveryFormsValid, isOrderDetailFormValid);
+    let isOrderDetailFormValid = this.contactEmailsControl.valid;
+    let areOrderDeliveryFormsValid = this.isBillingValid && this.isDeliveryValid;
+
+    if(!isOrderDetailFormValid || !areOrderDeliveryFormsValid) {
+      this.changeTab(areOrderDeliveryFormsValid, isOrderDetailFormValid);
     }
   }
 
@@ -151,7 +161,11 @@ export class OrderDetailsComponent implements OnInit {
         this.order = cloneDeep(order);
         this.checkOrderRequiredByDate(this.order);
 
-        this.addressesAreNull();
+        this.isBillingEpmty = this.addressIsEmpty(this.order.billing);
+        this.isDeliveryEmpty = this.addressIsEmpty(this.order.delivery);
+
+        this.addressesAreValid();
+        this.addressesAreEqual();
 
         this.isOrderReadonly =
           this.order.isDigital &&
@@ -190,7 +204,11 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   saveOrder() {
-    this.saveOrderEvent.emit();
+    this.isBillingValid = this.isBillingEpmty ? true : this.addressIsValid(this.billingComponent.civicAddressForm);
+    this.isDeliveryValid = this.isDeliveryEmpty ? true : this.addressIsValid(this.deliveryComponent.civicAddressForm);
+
+    let areFormsValid = this.isBillingValid && this.isDeliveryValid;
+    this.saveOrderEvent.emit(areFormsValid);
   }
 
   submitSyncRequest() {
@@ -199,15 +217,21 @@ export class OrderDetailsComponent implements OnInit {
     this.isSyncSubmitted = true;
 
     this.validateERPFields();
-    this.orderCivicAddressComponent.submitSyncRequest();
+    this.syncOrderEvent.emit();
 
     let isOrderDetailFormValid = this.erpJobCodeControl.valid && this.glCodeControl.valid && this.vendorCodeControl.valid;
 
-    if(!isOrderDetailFormValid || !this.areOrderDeliveryFormsValid) {
-      this.changeTab(this.areOrderDeliveryFormsValid, isOrderDetailFormValid);
+    if(this.isDeliveryEmpty) {
+      this.isDeliveryValid = true;
     }
 
-    this.syncOrderValidationChnaged.emit(isOrderDetailFormValid && this.areOrderDeliveryFormsValid);
+    let areOrderDeliveryFormsValid = this.isBillingValid && this.isDeliveryValid;
+
+    if(!isOrderDetailFormValid || !areOrderDeliveryFormsValid) {
+      this.changeTab(areOrderDeliveryFormsValid, isOrderDetailFormValid);
+    }
+
+    this.syncOrderValidationChnaged.emit(isOrderDetailFormValid && areOrderDeliveryFormsValid);
     this.enableERPValidation = false;
   }
 
@@ -215,17 +239,17 @@ export class OrderDetailsComponent implements OnInit {
     this.deleteOrder.emit();
   }
 
-  onOrderDeliveryDetailsChanged(event: any) {
+  onCivicAddressChanged(event: any, child: OrderCivicAddressComponent) {
     if(this.sameAddressIsCheck) {
-      this.order.billing = this.order.delivery = event.updatedOrder.billing;
+      this.order.billing = this.order.delivery = event.updatedCivicAddress;
     } else {
-      this.order = {
-        billing: event.updatedOrder.billing,
-        delivery: event.updatedOrder.delivery
-      } as OrderResponse;
+      if(child === this.billingComponent) {
+        this.order.billing = event.updatedCivicAddress;
+      } else {
+        this.order.delivery = event.updatedCivicAddress;
+      }
     }
 
-    this.areOrderDeliveryFormsValid = event.areFormsValid;
     this.ordersFacade.orderDetailsChanged(this.order);
   }
 
@@ -246,7 +270,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onIsEmailToSupplierCheckChange(e: { value: boolean }) {
-    this.isEmailToSupplierEvent.emit(e.value);
+    this.emailToSupplierCheck.emit(e.value);
     this.isSendSubmitted = false;
     this.validate();
   }
@@ -302,17 +326,13 @@ export class OrderDetailsComponent implements OnInit {
     this.sameAddressEvent.emit(event.value);
  }
 
-  addressesAreNull() {
-    const billingIsNull = Object.values(this.order?.billing).every(value => value === null);
-    const deliveryIsNull = Object.values(this.order?.delivery).every(value => value === null);
+  addressesAreEqual() {
+    this.isChecked = this.isBillingEpmty && this.isDeliveryEmpty ? false : isEqual(this.order.billing, this.order.delivery);
+  }
 
-    if(billingIsNull && deliveryIsNull) {
-      this.isChecked = false;
-    } else {
-      this.billingAddress = this.order.billing;
-      this.deliveryAddress = this.order.delivery;
-      this.isChecked = isEqual(this.order.billing, this.order.delivery)
-    }
+  addressesAreValid() {
+    this.isBillingValid = this.addressIsValid(this.billingComponent.civicAddressForm);
+    this.isDeliveryValid = this.addressIsValid(this.deliveryComponent.civicAddressForm);
   }
 
   ngOnDestroy() {
@@ -356,7 +376,7 @@ export class OrderDetailsComponent implements OnInit {
       });
 
     this.orderForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((_) => {
-      this.validationChanged.emit({ isValid: this.orderForm.valid && this.areOrderDeliveryFormsValid });
+      this.validationChanged.emit({ isValid: this.orderForm.valid && this.isBillingValid && this.isDeliveryValid });
     });
   }
 
@@ -407,5 +427,17 @@ export class OrderDetailsComponent implements OnInit {
         order.requiredByDate = null;
       }
     }
+  }
+
+  private addressIsEmpty(civicAddress: CivicAddress): boolean {
+    return this.allPropertiesAreNullOrEmpty(civicAddress);
+  }
+
+  private addressIsValid(civicAddressForm: FormGroup): boolean {
+    return civicAddressForm.status === "DISABLED" || civicAddressForm.status !== "INVALID";
+  }
+
+  private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
+    return Object.values(obj).every((val) => val === '' || val === null || val === undefined);
   }
 }

@@ -1,11 +1,9 @@
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from "@angular/core";
 import { FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { Countries, ProvincesOfCA, StatesOfUS } from "@hcworkspace/shared/legacy/utils-common";
-import { CivicAddress, OrderResponse, OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
+import { CivicAddress } from "@hcworkspace/sxui/orders/model";
 import { Subject } from "rxjs";
-import { filter, takeUntil } from "rxjs/operators";
-import cloneDeep from 'lodash/cloneDeep';
+import { takeUntil } from "rxjs/operators";
 
 @Component({
   selector: 'mep-sxui-order-civic-address',
@@ -17,24 +15,24 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
   @Output() civicAddressChanged = new EventEmitter();
 
   @Input() civicAddress: CivicAddress;
-  @Input() isSyncSubmitted: boolean;
-  @Input() isShippingForm: boolean;
-  @Input() isSendSubmitted: boolean;
+  @Input() isOrderReadonly: boolean;
+  @Input() isOrderDraft: boolean;
+
   @Input() sameAddressEvent: EventEmitter<boolean>;
-  @Input() isEmailToSupplierEvent: EventEmitter<boolean>;
-  @Input() saveOrderEvent: EventEmitter<boolean>;
+
+  @Input() emailToSupplierCheck: EventEmitter<any>
+  @Input() sendOrderEvent: EventEmitter<any>;
+  @Input() saveOrderEvent: EventEmitter<any>;
+  @Input() syncOrderEvent: EventEmitter<any>;
 
   civicAddressForm: FormGroup;
   tooltipText: string;
   states: string[];
   countries: string[];
-  order: OrderResponse;
   isEmailToSupplierCheck = false;
   isSameAddressCheck = false;
-  isOrderReadonly = false;
-  isDraft = false;
-  isBillingValid = true;
-  isShippingValid = true;
+  isSyncSubmitted = false;
+  isFormValid = false;
 
   private unsubscribe$ = new Subject();
 
@@ -64,24 +62,20 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
 
   constructor(
     private formBuilder: FormBuilder,
-    private cdr: ChangeDetectorRef,
-    private ordersFacade: OrdersFacade) { }
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.setupOrderDeliveryForm();
 
-    this.ordersFacade.order$.pipe(filter((order) => !!order), takeUntil(this.unsubscribe$)).subscribe((order) => {
-      this.order = cloneDeep(order);
-    });
-
-    this.areFormsEmpty();
+    this.submitSendOrderEvent();
+    this.emailToSupplierEvent();
+    this.submitSyncOrderEvent();
+    this.submitSaveOrderEvent();
   }
 
   ngOnChanges(): void {
     this.loadInformations();
     this.setupFormStatus();
-    this.isEmailToSupplier();
-    this.saveOrder();
   }
 
   ngOnDestroy(): void {
@@ -92,33 +86,32 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
     this.cdr.detectChanges();
   }
 
-  public submitSyncRequest() {
-    this.validateERPFields();
-  }
-
-  public saveOrder() {
-    this.saveOrderEvent.subscribe((_) => {
-      let isBillingFormEmpty = JSON.parse(sessionStorage.getItem('isBillingFormEmpty'));
-      let isShippingFormEmpty = JSON.parse(sessionStorage.getItem('isShippingFormEmpty'));
-
-      if(isBillingFormEmpty) {
-        sessionStorage.setItem('isBillingFormValid', JSON.stringify(true));
-      } else {
-        this.validateBillingForm();
-      }
-
-      if(isShippingFormEmpty) {
-        sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
-      } else {
-        this.validateShippingForm();
-      }
-
-      this.isBillingValid = JSON.parse(sessionStorage.getItem('isBillingFormValid'));
-      this.isShippingValid =JSON.parse(sessionStorage.getItem('isShippingFormValid'));
+  emailToSupplierEvent() {
+    this.emailToSupplierCheck.subscribe((event) => {
+      this.isEmailToSupplierCheck = event;
     });
   }
 
-  public updateTextOfTooltip(event: any) {
+  submitSendOrderEvent() {
+    this.sendOrderEvent.subscribe((event) => {
+      this.isFormValid = event;
+    });
+  }
+
+  submitSyncOrderEvent() {
+    this.syncOrderEvent.subscribe((_) => {
+      this.isSyncSubmitted = true;
+      this.addValidationRules();
+    });
+  }
+
+  submitSaveOrderEvent() {
+    this.saveOrderEvent.subscribe((event) => {
+      this.isFormValid = !(event);
+    });
+  }
+
+  updateTextOfTooltip(event: any) {
     const selectedItem = event.selectedItem;
 
     this.tooltipText = selectedItem ? selectedItem : "";
@@ -172,20 +165,12 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
     }
   }
 
-  isEmailToSupplier() {
-    if(this.isEmailToSupplierEvent) {
-      this.isEmailToSupplierEvent.subscribe((event) => {
-        this.isEmailToSupplierCheck = event;
-      });
-    }
-  }
-
   setupRequiredField() {
-    return this.isSyncSubmitted || (this.order?.isDigital || this.isEmailToSupplierCheck);
+    return this.isEmailToSupplierCheck || this.isSyncSubmitted;
   }
 
   displayErrorMessage() {
-    return this.isSendSubmitted || (this.isShippingForm && !this.isShippingValid) || (!this.isBillingValid && !this.isShippingForm);
+    return this.isEmailToSupplierCheck || this.isFormValid;
   }
 
   private loadInformations() {
@@ -199,11 +184,9 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
     },{ emitEvent: false });
 
     this.states = this.countryControl.value === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
-    this.isDraft = this.order.status.value === OrderStatusEnum.Draft;
-    this.isOrderReadonly = this.order.isDigital && (this.order.status.value === OrderStatusEnum.Submitted || this.order.status.value === OrderStatusEnum.Resubmitted);
   }
 
-  validateERPFields() {
+  addValidationRules() {
     this.countryControl.updateValueAndValidity();
     this.addressLine1Control.updateValueAndValidity();
     this.addressLine2Control.updateValueAndValidity();
@@ -212,34 +195,10 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
     this.postalCodeControl.updateValueAndValidity();
   }
 
-  private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
-    return Object.values(obj).every((val) => val === '' || val === null || val === undefined);
-  }
-
   private getNameOfState(abbreviation: string) {
     let result = ProvincesOfCA.find(x => x.abbreviation === abbreviation)?.name ??
                  StatesOfUS.find(x => x.abbreviation === abbreviation)?.name;
 
     return result ?? null;
-  }
-
-  private areFormsEmpty() {
-    if(this.isShippingForm){
-      let isShippingFormEmpty = this.allPropertiesAreNullOrEmpty(this.civicAddressForm.value);
-      sessionStorage.setItem('isShippingFormEmpty', JSON.stringify(isShippingFormEmpty));
-    } else {
-      let isBillingFormEmpty = this.allPropertiesAreNullOrEmpty(this.civicAddressForm.value);
-      sessionStorage.setItem('isBillingFormEmpty', JSON.stringify(isBillingFormEmpty));
-    }
-  }
-
-  private validateShippingForm() {
-    let isShippingFormValid = this.civicAddressForm.status === "DISABLED" || this.civicAddressForm.status !== "INVALID";
-    sessionStorage.setItem('isShippingFormValid', JSON.stringify(isShippingFormValid));
-  }
-
-  private validateBillingForm() {
-    let isBillingFormValid = this.civicAddressForm.status !== "DISABLED" && this.civicAddressForm.status !== "INVALID";
-    sessionStorage.setItem('isBillingFormValid', JSON.stringify(isBillingFormValid));
   }
 }
