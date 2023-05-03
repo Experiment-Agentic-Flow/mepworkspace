@@ -76,9 +76,6 @@ export class PriceFileUploadComponent implements OnInit {
     this.isMultiplePriceColumnEnabled = false;
     this.selectedPriceColumn = null;
   }
-  disabledUploadButton() {
-    return this.uploadedFile.length ? false : true;
-  }
 
   multiplePriceColumnToggled(event) {
     this.isMultiplePriceColumnEnabled = event.value;
