@@ -63,6 +63,9 @@ describe('HvacStandards Reducer', () => {
     expect(newStandard.metalId).toEqual('MetalId3');
     expect(newStandard.metalName).toEqual('Metal 3');
     expect(newStandard.pressureClasses[0]).toEqual({name: 'pressureClass3'});
+
+    // The new standard should be selected as well
+    expect(result.selectedStandardId).toEqual(standard.standardId);
   });
 
   it('should edit standard on editStandardSuccess', () => {

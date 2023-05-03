@@ -4,7 +4,7 @@ import { CreatePopoverMenuComponent } from './create-popover-menu.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-describe('ManageDialogComponent', () => {
+describe('CreatePopoverMenuComponent', () => {
   let component: CreatePopoverMenuComponent;
   let fixture: ComponentFixture<CreatePopoverMenuComponent>;
 
@@ -81,7 +81,6 @@ describe('ManageDialogComponent', () => {
 
       component.openAddPressureDialog();
       
-      expect(component.openAddPressureDialog).toHaveBeenCalled();
       expect(spy_onAddPressureClick).toHaveBeenCalled();
       expect(spy_onOutsideClick).toHaveBeenCalled();
     });

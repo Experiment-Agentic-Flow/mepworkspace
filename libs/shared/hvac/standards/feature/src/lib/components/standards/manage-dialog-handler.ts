@@ -140,10 +140,9 @@ export class ManageDialogHandler {
     const standardReplaceRequest : UpdateStandardRequest = { 
       name: standardName, 
       metalId: standard.metalId,
-       metalName: standard.metalName, 
-       pressureClasses: standard.pressureClasses
+      metalName: standard.metalName, 
+      pressureClasses: standard.pressureClasses
     };
     this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, standardReplaceRequest);
   }
 }
-
