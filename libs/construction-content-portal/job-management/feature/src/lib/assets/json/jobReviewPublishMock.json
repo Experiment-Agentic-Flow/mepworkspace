@@ -7,7 +7,7 @@
     "header": [
       {
         "name":"Amperage",
-        "isDb":false
+        "isDb":true
       },
       {
         "name":"Material",
@@ -15,11 +15,11 @@
       },
       {
         "name":"Color",
-        "isDb":true
+        "isDb":false
       },
       {
         "name":"Header Name",
-        "isDb":false
+        "isDb":true
       },
       {
         "name":"Amperage",
@@ -108,15 +108,15 @@
       },
       {
         "name":"Material",
-        "isDb":false
-      },
-      {
-        "name":"Color",
         "isDb":true
       },
       {
-        "name":"Header Name",
+        "name":"Color",
         "isDb":false
+      },
+      {
+        "name":"Header Name",
+        "isDb":true
       },
       {
         "name":"Amperage",
@@ -209,11 +209,11 @@
       },
       {
         "name":"Color",
-        "isDb":true
+        "isDb":false
       },
       {
         "name":"Header Name",
-        "isDb":false
+        "isDb":true
       },
       {
         "name":"Amperage",
@@ -306,11 +306,11 @@
       },
       {
         "name":"Color",
-        "isDb":true
+        "isDb":false
       },
       {
         "name":"Header Name",
-        "isDb":false
+        "isDb":true
       },
       {
         "name":"Amperage",
@@ -399,7 +399,7 @@
       },
       {
         "name":"Material",
-        "isDb":false
+        "isDb":true
       },
       {
         "name":"Color",
