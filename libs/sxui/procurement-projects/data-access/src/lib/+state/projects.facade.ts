@@ -7,6 +7,7 @@ import * as SxuiProjectsActions from './projects.actions';
 import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 import { Actions, ofType } from '@ngrx/effects';
+import { Observable } from 'rxjs';
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {
@@ -15,13 +16,10 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   }
   myDistributors$ = this.store.select(projectsQuery.getMyDistributors);
   approvedDistributors$ = this.store.select(projectsQuery.getApprovedDistributors);
-  isCreateBomSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomSuccess));
-  isCreateBomFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.createBomFailure));
-  isSubmitFileSuccess$ = this.actions$.pipe(ofType(SxuiProjectsActions.submitFileToSignalRSuccess));
-  isSubmitFileFailure$ = this.actions$.pipe(ofType(SxuiProjectsActions.submitFileToSignalRFailure));
   boms$ = this.store.select(projectsQuery.getBoms);
   bom$ = this.store.select(projectsQuery.getBom);
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
+  mySubscriptionId$ = new Observable<string>();
 
   loadProjectDistributors(distributors: MyDistributor[]) {
     this.store.dispatch(SxuiProjectsActions.loadProjectDistributors(distributors));
@@ -29,14 +27,6 @@ export class SxuiProjectsFacade extends ProjectsFacade {
 
   deleteProjectDistributor(relationshipId: string) {
     this.store.dispatch(SxuiProjectsActions.deleteProjectDistributor(relationshipId));
-  }
-
-  createBom(bom: CreateBomRequest) {
-    this.store.dispatch(SxuiProjectsActions.createBom( bom ));
-  }
-
-  submitBomFile(bom: any) {
-    this.store.dispatch(SxuiProjectsActions.submitFileToSignalR( bom ));
   }
 
   loadBom(bomId: string) {
