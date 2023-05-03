@@ -64,6 +64,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   annotationQuantity$ = this.stateService.currentLineItemQuantity$;
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
+  isLinkSnackBarOpen$ = new BehaviorSubject(false);
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
   drawingCompareConfig: DrawingCompareConfig;
@@ -508,6 +509,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
     }
+  }
+
+  onLinkChange(isOpen) {
+    this.isLinkSnackBarOpen$.next(isOpen);
   }
 
   onTakeoffPanelOpenChange(isOpen) {
