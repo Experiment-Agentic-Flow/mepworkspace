@@ -482,23 +482,24 @@ export class OrchestrationEffects {
 
   unlinkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess),
+      ofType(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess),
       withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
       filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
-      //call unlinkTakeoffsSuccess with empty list because the functionality is still in development
-      map(() => {
-        return AnnotationsActions.unlinkTakeoffsSuccess({ unlinkTakeoffIds: [] });
+      map(([action, _]) => {
+        return AnnotationsActions.unlinkAnnotationSuccess({
+          unlinkTakeoffIds: [{ takeoffId: action.unlinkInformation.estimateLineItemId }],
+        });
       })
     )
   );
 
-  unlinkAnnotationCompleted$ = createEffect(() =>
+  unlinkLineItemAnnotationCompleted$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationsActions.unlinkTakeoffsSuccess),
+      ofType(AnnotationsActions.unlinkAnnotationSuccess),
       withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
       filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(() => {
-        return TakeoffOrchestratorActions.unlinkAnnotationCompleted();
+        return TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted();
       })
     )
   );

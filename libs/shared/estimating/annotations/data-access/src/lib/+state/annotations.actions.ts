@@ -382,6 +382,11 @@ export const deleteTakeoffSuccess = createAction(
   (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
 );
 
+export const unlinkAnnotationSuccess = createAction(
+  '[Annotations] Unlink Annotation Success',
+  (payload: { unlinkTakeoffIds: UnlinkTakeoffId[] }) => payload
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -471,7 +476,8 @@ const allAnnotationActions = union({
   getMeasurementReportDataSuccess,
   getMeasurementReportDataError,
   updateCurrentAdderOrElevationValue,
-  deleteTakeoffSuccess
+  deleteTakeoffSuccess,
+  unlinkAnnotationSuccess
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

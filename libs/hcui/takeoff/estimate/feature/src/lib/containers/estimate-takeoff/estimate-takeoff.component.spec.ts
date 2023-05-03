@@ -161,6 +161,7 @@ describe('EstimateTakeoffComponent', () => {
       { page: 'New Assemblies', path: './assembly/takeoff', toolbarOption: ToolbarOptions.Assemblies },
       { page: 'New Ductwork', path: './hvac/takeoff', toolbarOption: ToolbarOptions.HVAC },
       { page: 'New Library', path: './library/takeoff', toolbarOption: ToolbarOptions.Search },
+      { page: 'New Custom Items', path: './custom-items/takeoff', toolbarOption: ToolbarOptions.CustomItem },
     ].forEach(({ page, path, toolbarOption }) => {
       it(`should set '${toolbarOption}' as active toolbar item on '${page}' page`, () => {
         routerEvent$.next(new NavigationEnd(1, path, '/'));

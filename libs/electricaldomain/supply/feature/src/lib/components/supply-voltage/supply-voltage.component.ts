@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SupplyEntity, update1PhaseVoltage, update3PhaseVoltage } from '@hcworkspace/electricaldomain/supply/data-access';
-import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
+import { NumberOptions, Phase } from "../../../../../../common/data-access/src/lib/common.models";
 import { SupplyComponent } from "../supply/supply.component";
 
 @Component({
@@ -24,7 +24,7 @@ export class SupplyVoltageComponent implements OnInit {
   @Input() nominalSinglePhaseVoltage: number | undefined;
   @Output() changeNominalSinglePhaseVoltage = new EventEmitter();
 
-  @Input() phase: number | undefined;
+  @Input() phase: Phase | undefined;
   @Input() optionsNominalThreePhaseVoltage: NumberOptions | undefined;
   @Input() optionsNominalSinglePhaseVoltage: NumberOptions | undefined;
 

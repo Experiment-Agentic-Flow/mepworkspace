@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SupplyEntity, update3PhaseVoltage } from '@hcworkspace/electricaldomain/supply/data-access';
-import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { SelectionOptions, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyComponent } from "../supply/supply.component";
 
 @Component({
@@ -15,10 +15,10 @@ export class SupplyPhaseComponent implements OnInit {
     this.isValid1pVoltage = true;
   }
 
-  @Input() phase: number | undefined;
+  @Input() phase: Phase | undefined;
   @Output() changePhase = new EventEmitter();
 
-  @Input() phaseOptions: SelectionOptions<number> | undefined;
+  @Input() phaseOptions: SelectionOptions<Phase> | undefined;
 
   @Input() isValid1pVoltage: boolean;
 
@@ -62,10 +62,10 @@ export class SupplyPhaseComponent implements OnInit {
   }
 
   phaseValidationError(): string {
-    var phaseValidationError = "The " + this.phase + " phase is not present in the list of available phases (";
+    var phaseValidationError = "The " + Phase[this.phase!] + " phase is not present in the list of available phases (";
 
     this.phaseOptions?.availableOptions.forEach((phaseOption) => {
-      phaseValidationError += phaseOption.value + ", "
+      phaseValidationError += Phase[phaseOption.value!] + ", "
     });
 
     // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available phase Option)
