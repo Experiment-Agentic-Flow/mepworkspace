@@ -23,6 +23,8 @@ import {
   DxDataGridModule,
 } from 'devextreme-angular';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
+import { PropertyHeaderEditingToolComponent } from './components/property-header-editing-tool/property-header-editing-tool.component';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 export const contentToolsFeatureRoutes: Route[] = [
   {
@@ -40,6 +42,14 @@ export const contentToolsFeatureRoutes: Route[] = [
     data:{
       menuType: "Home",
       menuItemIds: ['menuManufacturerEditing']
+    }
+  },
+  {
+    path: 'propertyHeaderEditingTool',
+    component: PropertyHeaderEditingToolComponent,
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuPropertyHeader']
     }
   }
 ];
@@ -64,8 +74,13 @@ export const contentToolsFeatureRoutes: Route[] = [
     DxDataGridModule,
     DxTooltipModule,
     DxTemplateModule,
+    SharedUserInterfaceMepChipsModule
   ],
-  declarations: [ContentLifecycleToolGridComponent,ManufacturerEditingToolComponent],
+  declarations: [
+    ContentLifecycleToolGridComponent,
+    ManufacturerEditingToolComponent,
+    PropertyHeaderEditingToolComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
