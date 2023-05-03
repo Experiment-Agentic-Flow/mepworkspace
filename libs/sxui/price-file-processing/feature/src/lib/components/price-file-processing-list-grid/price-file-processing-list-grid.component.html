@@ -3,133 +3,135 @@
   class="price-file-processing-wrapper"
   *transloco="let t; read: 'priceFileProcessing.priceFileProcessingListGrid'"
 >
-<div class="fx-layout-row header-row">
-  <div class="fx-flex-80 fx-layout-align-start">
-    <div id="priceFileProcessingHeaderTitle" class="header">{{ t('priceFileProcessing') }}</div>
+  <div class="fx-layout-row header-row">
+    <div class="fx-flex-80 fx-layout-align-start">
+      <div id="priceFileProcessingHeaderTitle" class="header">{{ t('priceFileProcessing') }}</div>
+    </div>
+    <div class="fx-flex-20 fx-layout-align-end">
+      <dx-button
+        id="priceFileProcessingUploadBtn"
+        class="download-btn"
+        stylingMode="outlined"
+        type="default"
+        text="{{ t('upload') }}"
+        icon="/assets/images/upload.svg"
+        height="32px"
+        (onClick)="onUploadClick()"
+        rtlEnabled="true"
+      >
+      </dx-button>
+    </div>
   </div>
-  <div class="fx-flex-20 fx-layout-align-end">
-    <dx-button
-      id="priceFileProcessingUploadBtn"
-      class="download-btn"
-      stylingMode="outlined"
-      type="default"
-      text="{{ t('upload') }}"
-      icon="/assets/images/upload.svg"
-      height="32px"
-      rtlEnabled="true"
+  <dx-data-grid
+    [dataSource]="priceFileProcessingListDataSource"
+    [remoteOperations]="false"
+    [allowColumnReordering]="false"
+    [allowColumnResizing]="true"
+    [rowAlternationEnabled]="false"
+    [showBorders]="true"
+    [columnAutoWidth]="true"
+    [showColumnLines]="true"
+    [enabled]="false"
+    [elementAttr]="{ id: 'priceFileProcessingListGrid' }"
+    (onRowDblClick)="onRowDoubleClick($event)"
+  >
+    <dxo-sorting mode="multiple"></dxo-sorting>
+    <dxo-scrolling mode="Standard"></dxo-scrolling>
+    <dxo-paging [enabled]="false"> </dxo-paging>
+    <dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
+    <dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
+    <dxo-toolbar>
+      <dxi-item
+        cssClass="custom-column-chooser-btn"
+        location="before"
+        name="columnChooserButton"
+        [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
+      ></dxi-item>
+      <dxi-item id="priceFileProcessingListCount" location="before" cssClass="list-count" name="listCount">
+        {{ priceFileProcessingListDataSource.totalCount() }} {{ t('priceFile') }}
+      </dxi-item>
+    </dxo-toolbar>
+    <dxi-column
+      dataField="processedOn"
+      dataType="date"
+      caption="{{ t('processedOn') }}"
+      filterType="exclude"
+      [minWidth]="160"
+      [allowHeaderFiltering]="true"
+      cellTemplate="dateTemplate"
+      headerCellTemplate="headerCustomCellTemplate"
+    ></dxi-column>
+    <dxi-column
+      dataField="distributorBranch"
+      caption="{{ t('distributorBranch') }}"
+      filterType="exclude"
+      [minWidth]="190"
+      [allowHeaderFiltering]="true"
+      cellTemplate="customCellTemplate"
+      headerCellTemplate="headerCustomCellTemplate"
+    ></dxi-column>
+    <dxi-column
+      dataField="fileName"
+      caption="{{ t('fileName') }}"
+      filterType="exclude"
+      [minWidth]="150"
+      [allowHeaderFiltering]="true"
+      cellTemplate="customCellTemplate"
+      headerCellTemplate="headerCustomCellTemplate"
     >
-    </dx-button>
-  </div>
-</div>
-<dx-data-grid
-[dataSource]="priceFileProcessingListDataSource"
-[remoteOperations]="false"
-[allowColumnReordering]="false"
-[allowColumnResizing]="true"
-[rowAlternationEnabled]="false"
-[showBorders]="true"
-[columnAutoWidth]="true"
-[showColumnLines]="true"
-[enabled]="false"
-[elementAttr]="{ id: 'priceFileProcessingListGrid' }"
-(onRowDblClick)="onRowDoubleClick($event)"
->
-<dxo-sorting mode="multiple"></dxo-sorting>
-<dxo-scrolling mode="Standard"></dxo-scrolling>
-<dxo-paging [enabled]="false"> </dxo-paging>
-<dxo-header-filter [visible]="true" [texts]="{ ok: t('apply') }"></dxo-header-filter>
-<dxo-column-chooser [enabled]="true" mode="select" height="400"> </dxo-column-chooser>
-<dxo-toolbar>
-  <dxi-item
-    cssClass="custom-column-chooser-btn"
-    location="before"
-    name="columnChooserButton"
-    [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
-  ></dxi-item>
-  <dxi-item id="priceFileProcessingListCount" location="before" cssClass="list-count" name="listCount">
-    {{ priceFileProcessingListDataSource.totalCount() }} {{ t('priceFile') }}
-  </dxi-item>
-</dxo-toolbar>
-<dxi-column
-  dataField="processedOn"
-  dataType="date"
-  caption="{{ t('processedOn') }}"
-  filterType="exclude"
-  [minWidth]="160"
-  [allowHeaderFiltering]="true"
-  cellTemplate="dateTemplate"
-  headerCellTemplate="headerCustomCellTemplate"
-></dxi-column>
-<dxi-column
-  dataField="distributorBranch"
-  caption="{{ t('distributorBranch') }}"
-  filterType="exclude"
-  [minWidth]="190"
-  [allowHeaderFiltering]="true"
-  cellTemplate="customCellTemplate"
-  headerCellTemplate="headerCustomCellTemplate"
-></dxi-column>
-<dxi-column
-  dataField="fileName"
-  caption="{{ t('fileName') }}"
-  filterType="exclude"
-  [minWidth]="150"
-  [allowHeaderFiltering]="true"
-  cellTemplate="customCellTemplate"
-  headerCellTemplate="headerCustomCellTemplate"
->
-</dxi-column>
-<dxi-column
-  dataField="source"
-  caption="{{ t('source') }}"
-  filterType="exclude"
-  [minWidth]="150"
-  [allowHeaderFiltering]="true"
-  cellTemplate="customCellTemplate"
-  headerCellTemplate="headerCustomCellTemplate"
-></dxi-column>
-<dxi-column
-  dataField="totalItems"
-  caption="{{ t('totalItems') }}"
-  filterType="exclude"
-  [minWidth]="150"
-  [allowHeaderFiltering]="false"
-  cellTemplate="customCellTemplate"
-  headerCellTemplate="headerCustomCellTemplate"
-></dxi-column>
-<dxi-column
-  dataField="processedItems"
-  caption="{{ t('processedItems') }}"
-  filterType="exclude"
-  [minWidth]="120"
-  [allowHeaderFiltering]="false"
-  cellTemplate="ProcessedItemsTemplate"
-  headerCellTemplate="headerCustomCellTemplate"
-></dxi-column>
-<dxi-column
-  dataField="status"
-  caption="{{ t('status') }}"
-  filterType="exclude"
-  [minWidth]="150"
-  [allowHeaderFiltering]="true"
-  cellTemplate="statusCellTemplate"
-  headerCellTemplate="headerCustomCellTemplate"
-></dxi-column>
-<dxi-column
-  dataField="action"
-  caption="{{ t('action') }}"
-  filterType="exclude"
-  [minWidth]="100"
-  [allowHeaderFiltering]="false"
-  cellTemplate="actionsTemplate"
-  headerCellTemplate="headerCustomCellTemplate"
-></dxi-column>
-<mep-price-file-processing-date-cell-template></mep-price-file-processing-date-cell-template>
-<mep-price-file-processing-status-cell-template></mep-price-file-processing-status-cell-template>
-<mep-price-file-processing-custom-cell-template></mep-price-file-processing-custom-cell-template>
-<mep-price-file-processing-header-custom-cell-template></mep-price-file-processing-header-custom-cell-template>
-<mep-price-file-processing-actions-cell-template></mep-price-file-processing-actions-cell-template>
-<mep-processed-items-cell-template></mep-processed-items-cell-template>
-<dxo-scrolling columnRenderingMode="standard"></dxo-scrolling>
-</dx-data-grid>
+    </dxi-column>
+    <dxi-column
+      dataField="source"
+      caption="{{ t('source') }}"
+      filterType="exclude"
+      [minWidth]="150"
+      [allowHeaderFiltering]="true"
+      cellTemplate="customCellTemplate"
+      headerCellTemplate="headerCustomCellTemplate"
+    ></dxi-column>
+    <dxi-column
+      dataField="totalItems"
+      caption="{{ t('totalItems') }}"
+      filterType="exclude"
+      [minWidth]="150"
+      [allowHeaderFiltering]="false"
+      cellTemplate="customCellTemplate"
+      headerCellTemplate="headerCustomCellTemplate"
+    ></dxi-column>
+    <dxi-column
+      dataField="processedItems"
+      caption="{{ t('processedItems') }}"
+      filterType="exclude"
+      [minWidth]="120"
+      [allowHeaderFiltering]="false"
+      cellTemplate="ProcessedItemsTemplate"
+      headerCellTemplate="headerCustomCellTemplate"
+    ></dxi-column>
+    <dxi-column
+      dataField="status"
+      caption="{{ t('status') }}"
+      filterType="exclude"
+      [minWidth]="150"
+      [allowHeaderFiltering]="true"
+      cellTemplate="statusCellTemplate"
+      headerCellTemplate="headerCustomCellTemplate"
+    ></dxi-column>
+    <dxi-column
+      dataField="action"
+      caption="{{ t('action') }}"
+      filterType="exclude"
+      [minWidth]="100"
+      [allowHeaderFiltering]="false"
+      cellTemplate="actionsTemplate"
+      headerCellTemplate="headerCustomCellTemplate"
+    ></dxi-column>
+    <mep-price-file-processing-date-cell-template></mep-price-file-processing-date-cell-template>
+    <mep-price-file-processing-status-cell-template></mep-price-file-processing-status-cell-template>
+    <mep-price-file-processing-custom-cell-template></mep-price-file-processing-custom-cell-template>
+    <mep-price-file-processing-header-custom-cell-template></mep-price-file-processing-header-custom-cell-template>
+    <mep-price-file-processing-actions-cell-template></mep-price-file-processing-actions-cell-template>
+    <mep-processed-items-cell-template></mep-processed-items-cell-template>
+    <dxo-scrolling columnRenderingMode="standard"></dxo-scrolling>
+  </dx-data-grid>
+  <mep-price-file-upload *ngIf="isPriceFileUploadPopupVisible$ | async"></mep-price-file-upload>
 </div>
