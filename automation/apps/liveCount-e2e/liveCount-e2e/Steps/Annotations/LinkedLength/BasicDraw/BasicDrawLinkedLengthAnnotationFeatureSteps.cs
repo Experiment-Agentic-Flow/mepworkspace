@@ -100,6 +100,10 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
 
       BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
+
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
@@ -161,6 +165,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
 
       BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
+
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":
@@ -217,6 +222,10 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       var expectedCustomData = GeneralDrawData.GetAnnotationPropertiesCustom();
 
       BasicDrawLinkedLengthData expectedBasicLinkedLengthData;
+
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+
       switch (unitOfMeasure)
       {
         case "Imperial (feet, inches)":

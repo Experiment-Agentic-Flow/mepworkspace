@@ -11,7 +11,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/ut
     [attr.data-test-field]="cell.column.dataField"
   >
     <div class="icon-wrapper" *transloco="let t; read: 'priceFileProcessing.priceFileProcessingListGrid'">
-      <a id="notification{{ cell.rowIndex }}" [attr.data-test-field]="'priceFileNotificationIcon'" (click)="onNotificationClick(cell.rowIndex, true)"><img src="/assets/images/notification-warning.svg" /></a>
+      <a id="notification{{ cell.rowIndex }}" [attr.data-test-field]="'priceFileNotificationIcon'" class="notification-icon" (click)="onNotificationClick(cell.rowIndex, true)"><img src="/assets/images/notification-warning.svg" /></a>
       <a id="warning{{ cell.rowIndex }}" [attr.data-test-field]="'priceFileWarningIcon'" class="warning-icon" *ngIf="cell.rowIndex===1" (click)="onNotificationClick(cell.rowIndex, false)"><img src="/assets/images/warning.svg" /></a>
        <dx-popover [wrapperAttr]="{ class: 'notification-wrapper'}" target="{{ popoverTarget }}" [(visible)]="popoverVisible" position="{{popoverPosition}}">
           <div *dxTemplate="let data of 'content'">

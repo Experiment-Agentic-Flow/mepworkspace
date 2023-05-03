@@ -130,14 +130,14 @@ namespace hcui_e2e.Steps.SummarySteps
     [When(@"the estimator edits net price for the assembly item")]
     public void WhenTheEstimatorEditsNetPriceForTheAssemblyItem()
     {
-      _summaryHelper.UpdateNetPrice(_summaryDataForAssemblyItems.UpdatedNetPrice, 16, true);
+      _summaryHelper.UpdateNetPrice(_summaryDataForAssemblyItems.UpdatedNetPrice, 16, false);
     }
 
     [Then(@"the dm,total price on grid and total price on the footer for the assembly item is correct")]
     public void ThenTheDmTotalPriceOnGridAndTotalPriceOnTheFooterForTheAssemblyItemIsCorrect()
     {
       AssertHelper(_summaryDataForAssemblyItems.UpdatedDiscountMultiplier, _summaryDataForAssemblyItems.UpdatedTotalPrice,
-        _summaryDataForAssemblyItems.UpdatedTotalPriceOnFooter, true);
+        _summaryDataForAssemblyItems.UpdatedTotalPriceOnFooter, false);
     }
 
     private void AssertHelper(string discountMultiplier, string totalPrice, string totalPriceInFooter, bool scroll)
