@@ -336,15 +336,15 @@ describe('FavoriteItemsComponent', () => {
       const options = new ContentSearchOptions();
       options.api = <any>{
         events: {
-          searchItemAdded$: addItemSubject.asObservable()
+          searchItemsAdded$: addItemSubject.asObservable()
         }
       };
 
       const searchItemAdded = {
         providerKey: '',
-          data: {
+          data: [{
             id: 'id',
-          },
+          }],
         };
 
       const fixture = TestBed.createComponent(FavoriteItemsComponent);

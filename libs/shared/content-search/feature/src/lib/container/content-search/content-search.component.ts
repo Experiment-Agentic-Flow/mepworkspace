@@ -103,9 +103,9 @@ export class ContentSearchComponent implements OnInit {
     this.searchFacade.selectedSearchResults$
       .pipe(withLatestFrom(this.searchProviderFacade.selectedSearchProvider$), take(1))
       .subscribe(([selectedResults, selectedProvider]) => {
-        this.eventPublisherService.publishEvent(ContentSearchEventKeys.actions.addSearchItem, {
+        this.eventPublisherService.publishEvent(ContentSearchEventKeys.actions.addSearchItems, {
           providerKey: selectedProvider.key,
-          data: selectedResults[0],
+          data: selectedResults,
         });
       });
   }
