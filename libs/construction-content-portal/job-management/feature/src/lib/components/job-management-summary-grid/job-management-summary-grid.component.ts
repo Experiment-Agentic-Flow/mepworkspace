@@ -28,7 +28,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public jobValueList: any = [];
   public propertyGroup: any = [];
   public propertyGroupList: any = [];
-  public JobPropertyList: any = [];
+  public jobPropertyList: any = [];
   public prioritiesList = ['High', 'Low', 'Medium'];
   public assigneeList: AssigneeListModel[];
   public jobsDataSource: JobsModel[];
@@ -64,9 +64,9 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
   public getJobs() {
     this.jobsDataSource = jobsList;
     this.assigneeList = assigneeMockData;
-    this.JobPropertyList = mfrPropertyList;
-    this.getJobNames(this.JobPropertyList.jobNames);
-    this.getPropertyGroups(this.JobPropertyList.propertyGroups);
+    this.jobPropertyList = mfrPropertyList;
+    this.getJobNames(this.jobPropertyList.jobNames);
+    this.getPropertyGroups(this.jobPropertyList.propertyGroups);
     this.jobHeaderFilter = [
       {
         text: 'Job Name',
