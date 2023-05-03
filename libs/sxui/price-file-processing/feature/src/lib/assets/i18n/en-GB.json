@@ -29,6 +29,9 @@
     "multiplePriceColumn": "Multiple Price Column",
     "multiplePriceColumnTooltip": "*When choosing this option, one or several price column headers must be present in the file,in the form price_PriceColumn",
     "uploadSuccessful": "Upload Successful",
-    "uploadCanceled": "Upload Canceled"
+    "uploadCanceled": "Upload Canceled",
+    "uploadfile": "Upload file",
+    "forCompanyBranch": "for company branch",
+    "andMultiplePriceColumns": "and multiple price columns"
   }
 }
