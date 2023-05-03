@@ -8,7 +8,6 @@ import jsPDF from 'jspdf';
 import { MockService } from 'ng-mocks';
 import { ExportProcessor, libs } from './export.processor';
 import { LegendProcessor } from './legend.processor';
-import { AnyAaaaRecord } from 'dns';
 
 describe('ExportProcessor', () => {
   let annotationObjectLoader: AnnotationObjectLoader;
@@ -17,7 +16,6 @@ describe('ExportProcessor', () => {
   let legendProcessor: LegendProcessor;
   let mockPdf: jsPDF;
   let exportProcessor: ExportProcessor;
-  let activeCanvas: ActiveCanvas;
 
   beforeEach(() => {
     annotationObjectLoader = MockService(AnnotationObjectLoader);
