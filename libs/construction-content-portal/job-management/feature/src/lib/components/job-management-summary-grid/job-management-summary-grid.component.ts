@@ -272,6 +272,7 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     if (this.jobValue) {
       this.jobValue = this.jobValue.filter((v, i, a) => a.findIndex(v2 => ['text'].every(k => v2[k] === v[k])) === i);
       this.jobValue = this.jobValue.sort((a, b) => a.text.localeCompare(b.text));
+      this.jobValueList.pop();
     }
   }
 
@@ -292,8 +293,9 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
       this.propertyGroup = propGroupData;
 
       propGroupData.map((data) => {
-        this.propertyGroupList.push(['parentName', 'contains', data.text], 'or');
+        this.propertyGroupList.push(['name', 'contains', data.text], 'or');
       });
+      this.propertyGroupList.pop();
     }
   }
 
