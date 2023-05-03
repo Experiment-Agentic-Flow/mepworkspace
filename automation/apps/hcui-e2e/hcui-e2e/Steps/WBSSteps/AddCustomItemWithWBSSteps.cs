@@ -1,4 +1,4 @@
-using hcui_e2e.Helpers.AuditTrail;
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Helpers.WBS;
 using hcui_e2e.Pages.AuditTrail;
@@ -20,7 +20,7 @@ namespace hcui_e2e.Steps.WBSSteps
   [Binding]
   public class AddCustomItemWithWBSSteps
   {
-    private AuditTrailHelper _auditTrailHelper;
+    private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
     private CustomItemHelper _customItemHelper;
@@ -34,11 +34,11 @@ namespace hcui_e2e.Steps.WBSSteps
     private CustomItemsData _customItemWithWbs1 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[5];
     private string _scenarioRegionIndustry;
 
-    public AddCustomItemWithWBSSteps(AuditTrailHelper auditTrailHelper, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
+    public AddCustomItemWithWBSSteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
       CustomItemHelper customItemHelper,  CustomItemPage customItemPage, ProjectHelper projectHelper,
       ScenarioContext scenarioContext, WBSComboAndSliderPage wbsComboAndSliderPage, WBSHelper wbsHelper)
     {
-      _auditTrailHelper = auditTrailHelper;
+      _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
       _customItemHelper = customItemHelper;
@@ -70,7 +70,7 @@ namespace hcui_e2e.Steps.WBSSteps
     {
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customItemWithWbs, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _customItemWithWbs, 0);
       _auditTrailPage.ClickCustomItemsLink();
       _customItemPage.ClickCreateButton();
       _wbsHelper.deleteWBSTag(_customItemWithWbs.wbsTag);

@@ -1,4 +1,4 @@
-using hcui_e2e.Helpers.AuditTrail;
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomAssembly;
 using hcui_e2e.Helpers.ItemLibrary;
@@ -17,8 +17,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
   [Binding]
   public class ItemLibrary_CustomAssembly_TakeOff_Steps
   {
+    private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
-    private AuditTrailHelper _auditTrailHelper;
     private ContentSearchHelper _contentSearchHelper;
     private CustomAssemblyHelper _customAssemblyHelper;
     private ItemLibraryHelper _itemLibraryHelper;
@@ -41,9 +41,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
     Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     ItemLibrary countItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
     ItemLibrary lengthItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
-    public ItemLibrary_CustomAssembly_TakeOff_Steps(ScenarioContext scenarioContext, AuditTrailHelper auditTrailHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CustomAssemblyHelper customAssemblyHelper, ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper)
+    public ItemLibrary_CustomAssembly_TakeOff_Steps(AssertHelper assertHelper, ScenarioContext scenarioContext, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, CustomAssemblyHelper customAssemblyHelper, ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper)
     {
-      _auditTrailHelper = auditTrailHelper;
+      _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
       _contentSearchHelper = contentSearchHelper;
       _customAssemblyHelper = customAssemblyHelper;
@@ -101,7 +101,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customCountOnlyAssembly, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _customCountOnlyAssembly, 0);
 
       _projectHelper.DeleteAllProjects();
 
@@ -113,7 +113,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly, 0);
 
       _projectHelper.DeleteAllProjects();
 
@@ -125,7 +125,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, customLengthOnlyAssembly, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customLengthOnlyAssembly, 0);
 
       _projectHelper.DeleteAllProjects();
 
@@ -137,7 +137,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly_2, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly_2, 0);
 
       _projectHelper.DeleteAllProjects();
 
@@ -149,7 +149,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly_3, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly_3, 0);
 
       _projectHelper.DeleteAllProjects();
 
@@ -161,7 +161,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly_3, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly_3, 0);
 
       _projectHelper.DeleteAllProjects();
 
