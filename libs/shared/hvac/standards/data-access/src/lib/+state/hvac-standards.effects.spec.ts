@@ -12,7 +12,7 @@ import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
@@ -36,7 +36,7 @@ describe('HvacStandardsEffects', () => {
       deleteStandard() { },
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
-    const toastService: ToastService = <any>{
+    const toastService: MepToastService = <any>{
       error() { },
     };
 
@@ -52,7 +52,7 @@ describe('HvacStandardsEffects', () => {
         HvacStandardsEffects,
         { provide: HvacStandardsConfig, useValue: {} },
         { provide: HvacShopDataService, useFactory: () => hvacShopDataService },
-        { provide: ToastService, useFactory: () => toastService },
+        { provide: MepToastService, useFactory: () => toastService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
@@ -99,7 +99,7 @@ describe('HvacStandardsEffects', () => {
     });
 
     it('should return createStandardFailure with the error message on failure', () => {
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.createStandard({ createStandardRequest: createStandardRequest })});
@@ -142,7 +142,7 @@ describe('HvacStandardsEffects', () => {
     });
 
     it('should return editMetalFailure with the error message on failure', () => {
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.editMetal({ payload: { metalId, request } }) });
@@ -185,7 +185,7 @@ describe('HvacStandardsEffects', () => {
     });
 
     it('should return editStandardFailure with the error message on failure', () => {
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.editStandard({ payload: { standardId, request } }) });
@@ -251,7 +251,7 @@ describe('HvacStandardsEffects', () => {
     it('should redirect to /apiError when an error occurs on getShops', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopName: 'DummyShopName' }) });
@@ -294,7 +294,7 @@ describe('HvacStandardsEffects', () => {
     it('should redirect to /apiError when an error occurs on createShop', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.createShop({ shopName: 'DummyShopName' }) });
@@ -338,7 +338,7 @@ describe('HvacStandardsEffects', () => {
     it('should redirect to /apiError when an error occurs on getAllMetals', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.loadMetals({ shopId: 'shopId' }) });
@@ -382,7 +382,7 @@ describe('HvacStandardsEffects', () => {
     it('should redirect to /apiError when an error occurs on getStandards', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ shopId: 'shopId' }) });
@@ -423,7 +423,7 @@ describe('HvacStandardsEffects', () => {
     it('should redirect to /apiError when an error occurs on getStandard', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.loadStandard({ standardId: 'standardId' }) });
@@ -461,7 +461,7 @@ describe('HvacStandardsEffects', () => {
     });
 
     it('should return deleteStandardFailure with the error message on failure', () => {
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
       const standardId = 'standardId';
 
@@ -516,7 +516,7 @@ describe('HvacStandardsEffects', () => {
     });
 
     it('should return loadGaugesFailure with the error message on failure', () => {
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: metalId }) });
