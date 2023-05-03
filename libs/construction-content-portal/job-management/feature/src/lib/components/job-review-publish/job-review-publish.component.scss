@@ -10,6 +10,16 @@
   margin-right: 0px !important;
 }
 
+.showBordersRowsIcon {
+  display: flex;
+  .dbIcon {
+    color: $col_gray_8;
+    font-size: 20px;
+    margin-left: 5px;
+    margin-top: 5px;
+  }
+}
+
 .job-review-publish-default {
   .job-review-publish-footer {
     background-color: $col_white;
