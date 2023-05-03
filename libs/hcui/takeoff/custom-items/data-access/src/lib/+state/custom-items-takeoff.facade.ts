@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 
@@ -6,7 +7,7 @@ import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 export class CustomItemsTakeoffFacade {
   constructor(private store: Store<any>) {}
 
-  customItemSelected(catalog: string, itemId: string) {
-    this.store.dispatch(CustomItemsTakeoffAction.customItemSelected({ catalog: catalog, itemId: itemId }));
+  customItemSelected(content: EstimateLineItem) {
+    this.store.dispatch(CustomItemsTakeoffAction.customItemSelected({ content }));
   }
 }

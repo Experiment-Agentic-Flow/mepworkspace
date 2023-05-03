@@ -1,14 +1,15 @@
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createReducer, on } from '@ngrx/store';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 
 export const CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY = 'customItemsTakeoff';
 
 export interface CustomItemsTakeoffState {
-  contentCatalog: string | undefined;
+  selectedCustomItem: EstimateLineItem | undefined;
 }
 
 export const initialState: CustomItemsTakeoffState = {
-  contentCatalog: undefined,
+  selectedCustomItem: undefined,
 };
 
 export interface CustomItemsTakeoffPartialState {
@@ -19,6 +20,6 @@ export const customItemsTakeoffReducer = createReducer(
   initialState,
   on(CustomItemsTakeoffAction.customItemSelected, (state, action) => ({
     ...state,
-    contentCatalog: action.catalog,
+    selectedCustomItem: action.content,
   }))
 );
