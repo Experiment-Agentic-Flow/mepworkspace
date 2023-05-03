@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -13,10 +14,9 @@ describe('CustomItemsTakeoffEffects', () => {
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-    let initialState = {} as any;
 
     TestBed.configureTestingModule({
-      providers: [CustomItemsTakeoffEffects, provideMockActions(() => actions$), provideMockStore({ initialState })],
+      providers: [CustomItemsTakeoffEffects, provideMockActions(() => actions$), provideMockStore({})],
     });
   });
 
@@ -31,59 +31,49 @@ describe('CustomItemsTakeoffEffects', () => {
 
   describe('contentLoading$', () => {
     it('should dispatch a contentLoading action when content has been selected for takeoff', () => {
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
-      actions$.next(CustomItemsTakeoffAction.customItemSelected(selectedContent));
+      const content = {
+        catalog: Catalog.Custom,
+        itemId: 'itemId',
+      } as EstimateLineItem;
+
+      actions$.next(CustomItemsTakeoffAction.customItemSelected({ content }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
       const emits = [];
       effect.contentLoading$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoading(selectedContent));
+      expect(emits[0]).toEqual(
+        SharedTakeoffAction.takeoffContentLoading({ catalog: content.catalog, itemId: content.itemId })
+      );
     });
   });
 
   describe('loadContent$', () => {
-    it('should dispatch a content details loaded action with empty ContentItem object', () => {
-      const contentDetails = {} as ContentItem;
-
-      const selectedContent = { catalog: 'test-catalog', itemId: 'item-id' };
-      actions$.next(CustomItemsTakeoffAction.customItemSelected(selectedContent));
-      const effect = TestBed.inject(CustomItemsTakeoffEffects);
-
-      // Act
-      const emits = [];
-      effect.loadContent$.subscribe((action) => emits.push(action));
-
-      // Assert
-      expect(emits[0]).toEqual(CustomItemsTakeoffAction.customItemDetailsLoaded({ content: contentDetails as any }));
-    });
-  });
-
-  describe('takeoffDetails$', () => {
-    it('should map content details loaded action into takeoff details loaded action', () => {
-      const contentDetails = {
-        catalog: 'test-catalog',
-        itemId: 'item-id',
+    it('should dispatch a SharedTakeoffActions.takeoffDetailsLoaded action with mapped content details form action EstimateLineItem object', () => {
+      const estimateLineItem = {
+        catalog: Catalog.Custom,
+        itemId: 'itemId',
         catalogNumber: 'cat-no',
         itemDescription: 'assembly',
         measureType: ItemMeasureType.Count,
-        manufacturerName: 'Trimble',
-      };
-      actions$.next(CustomItemsTakeoffAction.customItemDetailsLoaded({ content: contentDetails as any }));
+        manufacturer: 'Trimble',
+      } as EstimateLineItem;
+
+      actions$.next(CustomItemsTakeoffAction.customItemSelected({ content: estimateLineItem }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
       const emits = [];
-      effect.takeoffDetails$.subscribe((action) => emits.push(action));
+      effect.loadContent$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(
         SharedTakeoffAction.takeoffDetailsLoaded({
           details: {
-            catalog: 'test-catalog',
-            itemId: 'item-id',
+            catalog: 'Custom',
+            itemId: 'itemId',
             catalogNumber: 'cat-no',
             description: 'assembly',
             measureType: ItemMeasureType.Count,
             manufacturer: 'Trimble',
-          } as any,
+          },
         })
       );
     });

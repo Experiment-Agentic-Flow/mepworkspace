@@ -1,18 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject } from 'rxjs';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { CustomItemsTakeoffFacade } from './custom-items-takeoff.facade';
 
 describe('CustomItemsTakeoffFacade', () => {
-  let actions$: ReplaySubject<any>;
-
   beforeEach(() => {
-    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [CustomItemsTakeoffFacade, provideMockStore({}), provideMockActions(() => actions$)],
+      providers: [CustomItemsTakeoffFacade, provideMockStore({})],
     });
   });
 
@@ -30,11 +27,12 @@ describe('CustomItemsTakeoffFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
+      const estimateLineItem = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
       const subject = TestBed.inject(CustomItemsTakeoffFacade);
-      subject.customItemSelected('catalog', 'item-id');
+      subject.customItemSelected(estimateLineItem);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        CustomItemsTakeoffAction.customItemSelected({ catalog: 'catalog', itemId: 'item-id' })
+        CustomItemsTakeoffAction.customItemSelected({ content: estimateLineItem })
       );
     });
   });

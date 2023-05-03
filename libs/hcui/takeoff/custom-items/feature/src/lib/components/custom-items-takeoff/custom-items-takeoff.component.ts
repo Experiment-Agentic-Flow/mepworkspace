@@ -6,8 +6,8 @@ import {
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-custom-items-takeoff',
@@ -36,7 +36,7 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onCustomItemSelected(item: EstimateLineItem) {
-    this.customItemsTakeoffFacade.customItemSelected(item.catalog, item.itemId);
+    this.customItemsTakeoffFacade.customItemSelected(item);
   }
 
   ngOnDestroy(): void {

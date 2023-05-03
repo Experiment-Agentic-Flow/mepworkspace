@@ -1,3 +1,5 @@
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
@@ -20,15 +22,23 @@ describe('CustomItemsTakeoffReducer', () => {
     });
   });
 
-  describe('contentSelected', () => {
-    it('should set the catalog the current content being taken off originates from', () => {
-      const contentCatalog = 'catalog';
+  describe('customItemSelected', () => {
+    it('should set the catalog the selectedCustomItem being taken off', () => {
+      const estimateLineItem = {
+        catalog: Catalog.Custom,
+        itemId: 'itemId',
+        catalogNumber: 'cat-no',
+        itemDescription: 'assembly',
+        measureType: ItemMeasureType.Count,
+        manufacturer: 'Trimble',
+      } as EstimateLineItem;
+
       const result = customItemsTakeoffReducer(
         state,
-        CustomItemsTakeoffAction.customItemSelected({ catalog: contentCatalog, itemId: '' })
+        CustomItemsTakeoffAction.customItemSelected({ content: estimateLineItem })
       );
 
-      expect(result.contentCatalog).toEqual(contentCatalog);
+      expect(result.selectedCustomItem).toEqual(estimateLineItem);
     });
   });
 });
