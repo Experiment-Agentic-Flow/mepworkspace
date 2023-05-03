@@ -1,1 +1,8 @@
-<div id="customItemsTakeoffContainer">Custom Items Takeoff Container</div>
+<div id="customItemsTakeoffContainer" class="h-100">
+  Custom Items Takeoff Container
+  <mep-custom-items-grid
+    [dataSource]="itemsDataSource"
+    [deselectRow]="shouldDeselectRow"
+    [gridStoreKey]="gridStoreKey"
+  ></mep-custom-items-grid>
+</div>
