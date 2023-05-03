@@ -111,6 +111,31 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
     this.tooltipText = selectedItem ? selectedItem : "";
   }
 
+  setupFormStatus() {
+    if(this.sameAddressEvent) {
+      this.sameAddressEvent.subscribe((event) => {
+        event === true ? this.civicAddressForm.disable() : this.civicAddressForm.enable();
+      });
+    }
+  }
+
+  setupRequiredField() {
+    return this.isEmailToSupplierCheck || this.isSyncSubmitted;
+  }
+
+  displayErrorMessage() {
+    return this.isEmailToSupplierCheck || this.isFormValid;
+  }
+
+  addValidationRules() {
+    this.countryControl.updateValueAndValidity();
+    this.addressLine1Control.updateValueAndValidity();
+    this.addressLine2Control.updateValueAndValidity();
+    this.cityControl.updateValueAndValidity();
+    this.stateControl.updateValueAndValidity();
+    this.postalCodeControl.updateValueAndValidity();
+  }
+
   private setupOrderDeliveryForm() {
     this.civicAddressForm = this.formBuilder.group({
       country: [null, [Validators.required, Validators.maxLength(128)]],
@@ -144,22 +169,6 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
     });
   }
 
-  setupFormStatus() {
-    if(this.sameAddressEvent) {
-      this.sameAddressEvent.subscribe((event) => {
-        event === true ? this.civicAddressForm.disable() : this.civicAddressForm.enable();
-      });
-    }
-  }
-
-  setupRequiredField() {
-    return this.isEmailToSupplierCheck || this.isSyncSubmitted;
-  }
-
-  displayErrorMessage() {
-    return this.isEmailToSupplierCheck || this.isFormValid;
-  }
-
   private loadInformations() {
     this.civicAddressForm?.patchValue({
       country: this.civicAddress.country,
@@ -173,15 +182,6 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
     if(this.countries) {
       this.states = this.countryControl.value === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
     }
-  }
-
-  addValidationRules() {
-    this.countryControl.updateValueAndValidity();
-    this.addressLine1Control.updateValueAndValidity();
-    this.addressLine2Control.updateValueAndValidity();
-    this.cityControl.updateValueAndValidity();
-    this.stateControl.updateValueAndValidity();
-    this.postalCodeControl.updateValueAndValidity();
   }
 
   private getNameOfState(abbreviation: string) {
