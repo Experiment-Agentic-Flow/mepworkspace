@@ -1,0 +1,55 @@
+<div class="manufacturer-editing-tool" *transloco="let t; read: translationBaseSelector">
+  <div class="row manufacturer-editing-tool-header">
+    <div class="col-xl-8 manufacturer-editing-tool-header-text">
+      {{ t('contentLifeycleTool') }}
+    </div>
+    <div class="col-xl-4 manufacturer-editing-tool-header-buttons">
+      <dx-button
+        id="manufacturerEditingSaveBtn"
+        class="save-btn"
+        text="{{ t('save') }}"
+        stylingMode="contained"
+        type="default"
+      >
+      </dx-button>
+      <dx-button
+        id="manufacturerEditingToolContentSubmitBtn"
+        class="submit-btn"
+        text="{{ t('submit') }}"
+        stylingMode="contained"
+        type="default"
+      >
+      </dx-button>
+    </div>
+  </div>
+  <div id="manufacturerEditingToolContent">
+    <div class="row">
+      <div class="left-content">
+        <dx-list
+          class="list"
+          [dataSource]="dataSource"
+          [grouped]="true"
+          [searchEnabled]="true"
+          selectionMode="single"
+          [selectedItemKeys]="[currentManufacturer.id]"
+          (onSelectionChanged)="listSelectionChanged($event)"
+        >
+          <div *dxTemplate="let item of 'item'">
+            <div class="row">
+              <div class="col-xl-10">{{ item.manufacturerName }}</div>
+              <div class="col-xl-2"><i class="modus-icons" aria-hidden="true">chevron_right_bold</i></div>
+            </div>
+          </div>
+        </dx-list>
+      </div>
+      <div class="center-content"></div>
+      <div class="right-content">
+        <div class="header">
+          <div class="name-container">
+            <div class="name">{{ currentManufacturer.manufacturerName }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
