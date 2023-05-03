@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import notify from 'devextreme/ui/notify';
 
 /**
- * @deprecated Use MepDialogService from shared/user-interface/mep-dialog instead.
+ * @deprecated Use MepToastService from @hcworkspace/shared/user-interface/mep-toast/util instead.
  */
 @Injectable({
   providedIn: 'root',

@@ -46,7 +46,6 @@ class SliderPanelStub {
   @Input() mepBusyPosition = 'centre';
   @Input() translocoRead = null;
   @Input() isOpen = false;
-  @Input() isHeaderHidden = false;
 }
 
 describe('ItemManagerComponent', () => {
@@ -64,8 +63,7 @@ describe('ItemManagerComponent', () => {
       loadFolder() {},
       saveFolder() {},
       editFolder() {},
-      selectedItemId$: of(),
-      header$: of(),
+      selectedItemId$: of()
     };
 
     const stateServiceStub = <any>{
@@ -142,7 +140,6 @@ describe('ItemManagerComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.accessCraftTableEnabled$ = of(false);
 
-        component.header$ = of('');
         fixture.detectChanges();
 
         expect(component.navDataItems.length).toEqual(2);
@@ -166,7 +163,6 @@ describe('ItemManagerComponent', () => {
           const stateService = TestBed.inject(StateService);
           stateService.accessCraftTableEnabled$ = of(testCase.accessCraftTableEnabled);
 
-          component.header$ = of('');
           fixture.detectChanges();
 
           expect(component.navDataItems.some((item) => item.path === '/mycontent')).toEqual(true);
@@ -261,7 +257,6 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.header$ = of('');
       component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
       component.isItemListActive = true;
 
@@ -274,7 +269,6 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.header$ = of('');
       component.isItemLibraryActive = true;
 
       fixture.detectChanges();
@@ -289,7 +283,6 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{ addItem() {}, toolbarItems: [{ id: '123456' }] };
-      component.header$ = of('');
       component.isFavoritesActive = true;
 
       const addNewDropDown = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNewDropDown');
@@ -302,7 +295,6 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{ addItem() {} };
-      component.header$ = of('');
       component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
       component.isItemListActive = true;
 
@@ -315,7 +307,6 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.header$ = of('');
       component.activeComponent = <any>{
         clearSelectedItem() {},
         addItem: jasmine.createSpy('addItem'),
@@ -344,7 +335,6 @@ describe('ItemManagerComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.header$ = of('');
       component.activeComponent = <any>{
         addItem: jasmine.createSpy('addItem'),
         clearSelectedItem() {},
@@ -376,7 +366,6 @@ describe('ItemManagerComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.header$ = of('');
       component.activeComponent = <any>{
         addItem: jasmine.createSpy('addItem'),
         clearSelectedItem() {},
