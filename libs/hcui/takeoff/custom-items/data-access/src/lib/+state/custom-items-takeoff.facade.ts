@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 
-@Injectable({ providedIn: 'any' })
+@Injectable({ providedIn: 'root' })
 export class CustomItemsTakeoffFacade {
   constructor(private store: Store<any>) {}
 
