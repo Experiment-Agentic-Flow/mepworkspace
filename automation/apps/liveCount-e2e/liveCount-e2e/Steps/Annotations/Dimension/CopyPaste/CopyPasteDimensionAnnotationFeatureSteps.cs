@@ -15,40 +15,55 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.CopyPaste
     //Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
+    CanvasCoordinates xy118CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[22];
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
 
     public CopyPasteDimensionAnnotationFeatureSteps
      (
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasContextMenuHelper canvasContextMenuHelper,
-      CanvasDrawingDropdownPage canvasDrawingDropdownPage
+      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage
      )
 
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
     }
 
     [When(@"the estimator copy and pastes the dimension annotation on same drawing")]
     public void WhenTheEstimatorCopyAndPastesTheDimensionAnnotationOnSameDrawing()
     {
-      int[] xyCoords = { xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord };
+      int[] xyCoordsOutsideAnnotation = { xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord };
+      // xyCoordsSelectAnnotation coordinates are no longer valid in the case of adding new features in the context menu. Pasting the annotation will be done in the middle of the pasting feature from the context menu.
+      int[] xyCoordsSelectAnnotation = { xy100CanvasCoordinates.xCoord, xy118CanvasCoordinates.xCoord };
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsOutsideAnnotation);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsOutsideAnnotation);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsSelectAnnotation);
     }
 
     [When(@"the estimator copy and pastes the dimension annotation on different drawing")]
     public void WhenTheEstimatorCopyAndPastesTheDimensionAnnotationOnDifferentDrawing()
     {
+      int[] xyCoordsOutsideAnnotation = { xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      // xyCoordsSelectAnnotation coordinates are no longer valid in the case of adding new features in the context menu. Pasting the annotation will be done in the middle of the pasting feature from the context menu.
+      int[] xyCoordsSelectAnnotation = { xy100CanvasCoordinates.xCoord, xy118CanvasCoordinates.xCoord };
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsOutsideAnnotation);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsSelectAnnotation);
+
     }
   }
 }

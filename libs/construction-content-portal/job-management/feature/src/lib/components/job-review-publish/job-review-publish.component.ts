@@ -19,7 +19,7 @@ export class JobReviewPublishComponent implements OnInit, CanComponentDeactivate
   public primaryKey: string;
   public priceEffectiveDate: Date;
   public tabDisabled: boolean = true;
-  public approveButtonStatus: boolean = true;
+  public submitButtonStatus: boolean = true;
   public breadcrumbList: Breadcrumb[] = [];
   public dialogFns: DialogFnsType = { alert, custom };
   public approvalStatusEnum = ApprovalStatusEnum;
@@ -89,11 +89,11 @@ export class JobReviewPublishComponent implements OnInit, CanComponentDeactivate
       ? (cell.data.status[i].state = ApprovalStatusEnum.NotApproved)
       : (cell.data.status[i].state = ApprovalStatusEnum.Approved);
 
-      this.approveButtonStatus = false;
+      this.submitButtonStatus = false;
       this.jobReviewPublishData.filter(res=>{
         res.status.filter(r=>{
           if(r.state === ApprovalStatusEnum.NotApproved){
-            this.approveButtonStatus = true;
+            this.submitButtonStatus = true;
             return
           }
         })

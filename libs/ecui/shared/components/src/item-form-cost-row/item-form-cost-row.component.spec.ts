@@ -37,9 +37,23 @@ describe(ItemFormCostRowComponent.name, () => {
   const testUnitCost = 80;
   const costCenterName = 'Central';
   const mockService = new MockCostLibraryItemService();
+  const crewUpdated$ = undefined;
 
   beforeEach(async () => {
     const createComponentStub = <any>{};
+    let store = {};
+    const mockLocalStorage = {
+      getItem: (key: string): string => {
+        return key in store ? store[key] : null;
+      },
+      setItem: (key: string, value: string) => {
+        store[key] = `${value}`;
+      }
+    };
+    spyOn(localStorage, 'getItem')
+      .and.callFake(mockLocalStorage.getItem);
+    spyOn(localStorage, 'setItem')
+      .and.callFake(mockLocalStorage.setItem);
 
     await TestBed.configureTestingModule({
       declarations: [ItemFormCostRowComponent, ChooseCrewComponent],
@@ -118,11 +132,13 @@ describe(ItemFormCostRowComponent.name, () => {
 
     component.initFromInputs();
     component.initFromUpdated();
+    component.crewUpdated$ = of({id:'item:1:cost:labor_Central:selectCrew', result: undefined});
 
     // simulate angular reporting changes to inputs
     component.ngOnChanges({
       item: new SimpleChange(undefined, item, true),
-      costItem: new SimpleChange(undefined, costItem, true)
+      costItem: new SimpleChange(undefined, costItem, true),
+      crewUpdated$: new SimpleChange(undefined, crewUpdated$, true)
     });
 
     const elem = document.createElement('div');
@@ -137,30 +153,6 @@ describe(ItemFormCostRowComponent.name, () => {
     expect(component.dataEntryLogics.length).toBeGreaterThan(0);
   });
 
-  it("should load choose crew dropdown data on ngAfterViewInit",()=>{
-    let db = {
-      id: "1", name: "labor", type: LabEqType.Labor, isDeleted: false, lastModified: new Date()
-    }
-    let rateTable = new LabEqRateTableDto();
-    rateTable.id = "rt1";
-    rateTable.databaseId = "1";
-    rateTable.name = "rt1";
-
-    component.labEqData = {crews: [], databases: [db], rateTableMembers: [], rateTables: [rateTable], trades: []};
-    
-    const chooseCrewComponent = jasmine.createSpyObj('ChooseCrewComponent', ['state', 'showSelectedValues']);
-    const stateInit = jasmine.createSpy('state.init');
-    const stateLoad = jasmine.createSpy('state.loadData');
-    chooseCrewComponent.state.init = stateInit;
-    chooseCrewComponent.state.loadData = stateLoad;
-    chooseCrewComponent.loadData = ()=> {};
-    component.chooseCrewComponent = chooseCrewComponent;
-    
-    let spy = spyOn(component.chooseCrewComponent,'loadData');
-
-    component.ngAfterViewInit();
-    expect(spy).toHaveBeenCalled();
-  })
   it('should display required UI items', () => {
     fixture.detectChanges();
     const helper = new TestHelper(fixture.debugElement);
@@ -539,25 +531,6 @@ describe(ItemFormCostRowComponent.name, () => {
 
   });
 
-  it("should show Crew Selection Modal on button click",()=>{
-
-    component.chooseCrewDialog = new BsComponentModalComponent();
-    let crewSpy = spyOn(component.chooseCrewDialog,'show');
-    component.showCrewSelectionModal('','', null,null);
-    expect(crewSpy).toHaveBeenCalled();
-
-  });
-
-  it("should get choose Crew Dialog Style",()=>{
-    expect(component.chooseCrewDialogStyle).toEqual({ width: '800px', left: 'calc(50% - 400px)', height: '500px', top: 'calc(50% - 250px)' });
-  });
-
-  it("should hide Choose Crew",()=>{
-    component.chooseCrewDialog = new BsComponentModalComponent();
-    let crewSpy = spyOn(component.chooseCrewDialog,'hide');
-    component.hideChooseCrew();
-    expect(crewSpy).toHaveBeenCalled();
-  });
 
   it("should assign Chosen Crew and rate on ok",()=>{
     let chooseCrewResult : ChooseCrewResult = {
@@ -567,9 +540,7 @@ describe(ItemFormCostRowComponent.name, () => {
       rateTableColumnName: 'rtc1',
       rate: 5
     };
-    component.chooseCrewDialog = new BsComponentModalComponent();
-    let crewSpy = spyOn(component.chooseCrewDialog,'hide');
-
+    component.crewUpdated$ = of({id:'item:1:cost:labor_Central:selectCrew', result: chooseCrewResult});
     let crewData = new DataEntryInfo(DataEntryMode.TextInput, 'crew', 1, "Crew", '123px', '', '', undefined, true);
     let rateData = new DataEntryInfo(DataEntryMode.TextInput, 'rate', 1, "rate", '123px', '', '', undefined, true);
 
@@ -578,11 +549,20 @@ describe(ItemFormCostRowComponent.name, () => {
 
     let crewDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldDisplayName === "Crew");
     let rateDataEntryLogic = component.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldName === "rate");
+    
+    let costItem = new CostItem();
+    const costCenter = new CostCenter();
 
-    component.assignChosenCrew(chooseCrewResult);
+    costCenter.id = '1';
+    costCenter.name = costCenterName;
+
+    costItem.costCenter = costCenter;
+    component.itemRow.costItems.push(costItem);
+    component.costItem = costItem;
+
+    component.assignChosenCrew();
     expect(crewDataEntryLogic.textInputLogic.value).toEqual('crew');
     expect(rateDataEntryLogic.textInputLogic.value).toEqual('5.00');
-    expect(crewSpy).toHaveBeenCalled();
 
     chooseCrewResult = {
       databaseId: '1',
@@ -591,11 +571,10 @@ describe(ItemFormCostRowComponent.name, () => {
       rateTableColumnName: 'rtc1',
       rate: 0
     }
-    
-    component.assignChosenCrew(chooseCrewResult);
+    component.crewUpdated$ = of({id:'item:1:cost:labor_Central:selectCrew', result: chooseCrewResult});
+    component.assignChosenCrew();
     expect(crewDataEntryLogic.textInputLogic.value).toEqual('');
     expect(rateDataEntryLogic.textInputLogic.value).toEqual('');
-    expect(crewSpy).toHaveBeenCalledTimes(2);
 
   })
 });

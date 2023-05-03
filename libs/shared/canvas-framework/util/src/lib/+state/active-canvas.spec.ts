@@ -755,6 +755,40 @@ describe('Active Canvas', () => {
         options
       );
     });
+
+    it('should reject on error', (done) => {
+      ActiveCanvas.backgroundCanvas = {
+        setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+          callback(null, true);
+        }) as any,
+      } as AnnotationCanvas;
+
+      ActiveCanvas.setBackgroundImageAsync('test-url').catch(() => {
+        done();
+      });
+    });
+
+    it('should return background canvas image on success', async () => {
+      const testImage = {
+        opacity: 1,
+        name: 'test',
+        top: 200,
+        left: 500,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      ActiveCanvas.backgroundCanvas = {
+        setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+          ActiveCanvas.backgroundCanvas.backgroundImage = testImage;
+          callback();
+        }) as any,
+      } as AnnotationCanvas;
+
+      const result = await ActiveCanvas.setBackgroundImageAsync('test-url');
+
+      expect(result).toBe(testImage);
+    });
   });
 
   describe('disposeFilterBackend', () => {
