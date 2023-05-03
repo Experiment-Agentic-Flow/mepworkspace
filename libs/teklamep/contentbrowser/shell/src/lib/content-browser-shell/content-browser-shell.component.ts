@@ -123,9 +123,9 @@ export class ContentBrowserShellComponent implements OnInit {
       preselectedProductType: DataTransformationType.Default,
       trimbleIdForEdit: DataTransformationType.Default,
       category: DataTransformationType.Default,
-      discipline: DataTransformationType.Default
+      discipline: DataTransformationType.Default,
     });
-    
+
     if (!UserConfig.BasePortalConfig?.accessToken) {
       this.boundObjectName = UserConfig.setBoundObject(url);
     }
@@ -227,6 +227,7 @@ export class ContentBrowserShellComponent implements OnInit {
     this.router.navigate(['/selector']).then(() => {
       this.contentBrowserFacade.updateSelectedFilters(selectedIds);
       this.contentBrowserFacade.changeSelectedEntity({});
+      this.contentBrowserFacade.resetEditEntity();
     });
   }
 

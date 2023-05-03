@@ -76,12 +76,12 @@ export class DetailsComponent implements OnInit, OnDestroy {
     this.setFilterProperties();
     this.setViewCreationEmitter();
     const sub = this.contentBrowserFacade.editEntity$
-    .pipe(filter((item) => item.componentId))
-        .subscribe((editEntity) => {
-          this.firstTimeEdit = true;
-          this.editProduct = editEntity;
-          this.dataService.setImageAndGeometry(this.editProduct);
-        });
+      .pipe(filter((item) => item.componentId))
+      .subscribe((editEntity) => {
+        this.firstTimeEdit = true;
+        this.editProduct = editEntity;
+        this.dataService.setImageAndGeometry(this.editProduct);
+      });
     UserConfig.resetEditTrimbleId();
     this.openSubscriptions.push(sub);
   }
