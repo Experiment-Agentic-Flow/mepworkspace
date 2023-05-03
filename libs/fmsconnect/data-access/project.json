@@ -1,0 +1,19 @@
+{
+  "name": "fmsconnect-data-access",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/fmsconnect/data-access/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/fmsconnect/data-access/src/test.ts",
+        "tsConfig": "libs/fmsconnect/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/fmsconnect/data-access/karma.conf.js",
+        "polyfills": ["zone.js", "zone.js/testing"]
+      }
+    }
+  },
+  "tags": ["scope:fmsconnect", "type:data-access"]
+}
