@@ -445,4 +445,17 @@ describe('TakeoffAuditTrailComponent', () => {
 
     expect(selectedItemId).toHaveBeenCalledWith(eventMock);
   });
+
+  describe('onAnnotationLinkClicked', () => {
+    [true, false].forEach((isOpen) => {
+      it('should emit onLinkAnnotationClicked event with the isOpen value', () => {
+        const annotationLinkIconClickedSpy = spyOn(component.onLinkAnnotationClicked, 'emit');
+        component.onAnnotationLinkClicked(isOpen);
+
+        fixture.detectChanges();
+
+        expect(annotationLinkIconClickedSpy).toHaveBeenCalledOnceWith(isOpen);
+      });
+    });
+  });
 });
