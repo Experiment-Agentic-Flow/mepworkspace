@@ -18,15 +18,15 @@ export class PricingBreadcrumbResolver implements Resolve<BreadcrumbData[]>
     }
 
     resolve(route: ActivatedRouteSnapshot) {
-
-        const result$ = this.translocoService.selectTranslate(route.data?.routeTranslationKey, {}, this.scopes.find(x => x.scope === scopeName)).pipe(map((translatedValue) => {
-            let pricingBreadCrumb: BreadcrumbData = {
-                name: translatedValue,
-                path: route.data?.path,
-            };
-            return [pricingBreadCrumb]
-        }),
-            take(1));
+        const result$ = this.translocoService.selectTranslate(route.data?.routeTranslationKey, {}, this.scopes.find(x => x.scope === scopeName))
+            .pipe(map((translatedValue) => {
+                let pricingBreadCrumb: BreadcrumbData = {
+                    name: translatedValue,
+                    path: 'summary/pricing/pricing-results',
+                };
+                return [pricingBreadCrumb]
+            }),
+                take(1));
 
         return result$;
     }

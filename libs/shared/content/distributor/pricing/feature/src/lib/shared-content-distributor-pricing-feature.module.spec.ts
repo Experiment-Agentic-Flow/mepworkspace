@@ -17,7 +17,7 @@ describe('Shared Content Distributor Pricing Feature Module', () => {
 
   it(`pricing-results path should have a breadcrumb`, () => {
     const route = distributorsPricingFeatureRoutes[0].children.find((route) => route.path === 'pricing-results');
-    const label = route.data.breadcrumb.label({}, {});
-    expect(label).toEqual([{ routeTranslationKey: 'priceResults' }]);
+    const data = route.data;
+    expect(data.routeTranslationKey).toEqual('priceResults');
   });
 });

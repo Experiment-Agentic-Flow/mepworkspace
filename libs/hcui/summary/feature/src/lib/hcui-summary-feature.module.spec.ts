@@ -13,13 +13,11 @@ describe('HcuiSummaryFeatureModule', () => {
     expect(HcuiSummaryFeatureModule).toBeDefined();
   });
 
-  it(`pricing path should have a breadcrumb`, () => {
+  it(`pricing path should contains breadcrumb information`, () => {
     const route = summaryRoutes.find((route) => route.path === 'pricing');
-    const label = route.data.breadcrumb.label({}, {});
-    expect(label).toEqual([
-      {
-        routeTranslationKey: 'pickSuppliers',
-      },
-    ]);
+    const data = route.data;
+    expect(data.breadcrumbInformation).toEqual(
+      [{ key: 'summary', path: 'summary' }, { key: 'pickSuppliers', path: 'summary/pricing' }]
+    );
   });
 });
