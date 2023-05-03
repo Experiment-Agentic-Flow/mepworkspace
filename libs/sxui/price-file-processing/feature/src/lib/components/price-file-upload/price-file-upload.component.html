@@ -24,7 +24,7 @@
                 id="priceFileUploadBranchDropdownBtn"
                 [dataSource]="branchesList"
                 displayExpr="name"
-                valueExpr="id"
+                valueExpr="name"
                 placeholder="{{ t('select') }}"
                 [(ngModel)]="selectedCompanyBranch"
               ></dx-select-box>
@@ -74,7 +74,7 @@
               <div class="d-flex">
                 <div class="d-flex file-info-name">
                   <div id="priceFileUploadSelectedFileName" class="file-info-name1">
-                    <img src="/assets/images/success-tick.svg" />
+                    <img id="priceFileUploadSuccessTickImg" src="/assets/images/success-tick.svg" />
                     {{ file.name }}
                   </div>
                 </div>
@@ -88,12 +88,12 @@
         <ng-container *ngIf="uploadedFile.length > 0">
           <div class="fx-layout-row">
             <div class="fx-flex-30">
-              <div class="multiple-price-column-label">
+              <div id="priceFileUploadMultiplePriceColumnTitle" class="multiple-price-column-label">
                 {{ t('multiplePriceColumn') }}
-                <a id="multiplePriceColumnTooltipId"><img src="/assets/images/notification-warning.svg" /></a>
-                <dx-tooltip target="#multiplePriceColumnTooltipId" showEvent="dxclick" position="top">
+                <a id="priceFileUploadMultiplePriceColumnTooltip"><img id="priceFileUploadMultiplePriceColumnTooltipImg" src="/assets/images/notification-warning.svg" /></a>
+                <dx-tooltip target="#priceFileUploadMultiplePriceColumnTooltip" showEvent="dxhoverstart" hideEvent="dxhoverend" position="top">
                   <div *dxTemplate="let data of 'content'">
-                    <p>{{ t('multiplePriceColumnTooltip') }}</p>
+                    <p id="priceFileUploadMultiplePriceColumnTooltipContent">{{ t('multiplePriceColumnTooltip') }}</p>
                   </div>
                 </dx-tooltip>
               </div>
@@ -101,7 +101,7 @@
             <div class="fx-flex-20">
               <div class="multiple-price-column-toggle">
                 <mep-toggle-button
-                  id="multiplePriceColumnToggle"
+                  id="priceFileUploadMultiplePriceColumnToggle"
                   data-test-toggle="multiplePriceColumnToggle"
                   [value]="isMultiplePriceColumnEnabled"
                   (valueChanged)="multiplePriceColumnToggled($event)"
@@ -121,7 +121,7 @@
                     id="priceFileUploadPriceColumnDropdownBtn"
                     [dataSource]="priceColumnsList"
                     displayExpr="name"
-                    valueExpr="id"
+                    valueExpr="name"
                     placeholder="{{ t('select') }}"
                     [(ngModel)]="selectedPriceColumn"
                     [disabled]="isMultiplePriceColumnEnabled"
@@ -131,8 +131,8 @@
             </div>
           </div>
           <div class="fx-layout-row">
-            <div class="price-upload-note-lable">
-              Upload file Britech.txt for company branch Medler Electric (HQ) and multiple price columns.
+            <div id="priceFileUploadNoteLable" class="price-upload-note-lable">
+              Upload file {{ fileName }} for company branch {{selectedCompanyBranch}} and multiple price columns.
             </div>
           </div>
         </ng-container>
@@ -147,7 +147,7 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="priceFileUploadConfirmDeleteBtn" [disabled]="getUploadDisableStatus()" class="theme-button-primary" (click)="onUpload()">
+      <button id="priceFileUploadBtn" [disabled]="getUploadDisableStatus()" class="theme-button-primary" (click)="onUpload()">
         {{ t('upload') }}
       </button>
     </dxi-toolbar-item>
