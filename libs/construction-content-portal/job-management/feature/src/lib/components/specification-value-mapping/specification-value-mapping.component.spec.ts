@@ -3,8 +3,11 @@ import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick, waitF
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SpecificationValueMappingComponent } from './specification-value-mapping.component';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
 
 describe('specificationValueMappingComponent', () => {
   let component: SpecificationValueMappingComponent;
@@ -73,6 +76,26 @@ describe('specificationValueMappingComponent', () => {
     },
   ]
 
+  const toastServiceStub = MockService(MepToastService, {
+    success: () => {},
+    error: () => {},
+  });
+
+  const translocoServiceStub: TranslocoService = <any>{
+    translate(value: any) {
+      return value;
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['ro-ro'],
+      defaultLang: 'ro-ro',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
+
   beforeEach(waitForAsync(() => {
 
     TestBed.configureTestingModule({
@@ -86,7 +109,11 @@ describe('specificationValueMappingComponent', () => {
         TranslocoLocaleModule.forRoot(),
       ],
       declarations: [SpecificationValueMappingComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: MepToastService, useFactory: () => toastServiceStub },
+      ],
     })
     .compileComponents();
 
@@ -219,13 +246,6 @@ describe('specificationValueMappingComponent', () => {
         expect(component.filteredValue).toEqual(data.itemData);
       });
     });
-  });
-
-  it('should display toaster message', () => {
-    let data = true;
-    spyOn(component, 'isToastVisible').and.callThrough();
-    component.isToastVisible(data);
-    expect(component.isToastVisible).toHaveBeenCalled();
   });
 
   describe('submit button behaviour', () => {
