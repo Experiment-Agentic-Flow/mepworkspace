@@ -60,6 +60,7 @@ libs/ctui/                                                          @@Beethoven
 libs/hangers/        		                                        @@Pulsar
 libs/data-models/                                                   @@EstimationGroup
 libs/ecui/                                                          @@Twine
+libs/sxui/                                                          @@Blaze
 
 libs/construction-content-portal/                                   @@Clams
 libs/electricaldomain/                                              @@Rocket
