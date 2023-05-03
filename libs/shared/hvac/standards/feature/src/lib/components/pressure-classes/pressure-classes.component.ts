@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { StateService } from '../../application-services/state.service';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { PressureClassesGridConfig } from './configuration/pressure-classes-grid-config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Dimension } from '@hcworkspace/shared/hvac/standards/model';
@@ -21,7 +21,7 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
   dimensions: Dimension[];
   focusedCell: {row: 0, column: 0};
   @ViewChild('mepGrid') dimensionsGrid: MEPGridComponent;
-
+  gauges = Array(41).fill(0).map((_, i) => (i).toString()); // used to get gauges for 0..40
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
@@ -35,7 +35,7 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
 
     this.hvacStandardsFacade.selectedPressureClassId$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([selectedPressureClassId]) => {
+      .subscribe((selectedPressureClassId) => {
         if (selectedPressureClassId) {
           // Show the spinner only if a pressureClass is selected
           this.isSpinnerVisible = true;
@@ -44,25 +44,20 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
     });
 
     this.hvacStandardsFacade.dimensions$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(
-        this.hvacStandardsFacade.selectedPressureClassId$,
-        this.hvacStandardsFacade.gauges$,
-        this.hvacStandardsFacade.standards$
-      ))
-      .subscribe(([dimensions, selectedPressureClassId, allGauges, standards]) => {
-        if (selectedPressureClassId && dimensions && allGauges && standards) {
+      .pipe(takeUntil(this.unsubscribe$), skip(1))
+      .subscribe((dimensions) => {
+        if (dimensions) {
           this.isSpinnerVisible = false;
-          const metalId = standards.find(s => s.pressureClasses.find(p => p.pressureClassId == selectedPressureClassId)).metalId;
-          const gauges = allGauges.filter(g => g.metalId == metalId);
 
-          if(!this.gridOptions.columns.find(c => c.name == 'gauge').lookup.dataSource) {
-            this.gridOptions.columns.find(c => c.name == 'gauge').lookup.dataSource = gauges;
-          }
+          this.gridOptions.columns.find(c => c.name == 'gauge').lookup.dataSource = this.gauges;
 
           this.dimensions = dimensions.map(d => {
-            d.gauge = gauges.find(g => g.gaugeNumber == d.gauge)?.gaugeNumber ?? gauges[0]?.gaugeNumber;
+            d.gauge = this.gauges.find(g => g == d.gauge) ?? this.gauges[0];
             return d;
           });
+
+          console.log('sub');
+
           this.gridOptions.dataSource = this.dimensions;
         }
     });
@@ -81,6 +76,7 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.showColumnLines = true;
     this.gridOptions.showRowLines = true;
+    this.gridOptions.keyExpr = 'dimensionId';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.onSaved = (event) => this.onSaved(event);
     this.gridOptions.onFocusedCellChanged = (event) => this.onFocusedCellChanged(event);
@@ -88,15 +84,15 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
 
   onFocusedCellChanged(event) {
     this.focusedCell = {row: event.rowIndex, column: event.columnIndex};
-    console.log('dataGrid', this.dimensionsGrid.dxGrid);
   }
 
   onSaved(event) {
-    if(!event.changes[0].key.gauges) {
+    if(!event.changes[0].data.gauges) {
       return;
     }
+
     const dimension = this.dimensions.find(d => d.dimensionId == event.changes[0].data.dimensionId);
-    dimension.gauge = event.changes[0].key.gauges.gaugeNumber;
+    dimension.gauge = event.changes[0].data.gauges;
 
     // this is used to re-select the focused cell after dropdown edit
     setTimeout(() => {

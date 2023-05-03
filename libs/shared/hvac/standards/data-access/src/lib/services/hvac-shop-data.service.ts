@@ -16,11 +16,11 @@ export class HvacShopDataService {
   ) {}
 
   editMockMetal(metalId: string, request: UpdateMetalRequest): Metal {
-    return {metalId: metalId, name: request.name} as Metal;
+    return {...request, metalId: metalId} as Metal;
   }
 
   editMockStandard(standardId: string, request: UpdateStandardRequest): Standard {
-    return {standardId: standardId, name: request.name, metalId: request.metalId, metalName: request.metalName, pressureClasses: request.pressureClasses} as Standard;
+    return {...request, standardId: standardId} as Standard;
   }
 
   getMockMetals(): Metal[] {
@@ -55,10 +55,6 @@ export class HvacShopDataService {
     return this.getMockStandards().find(s => s.standardId == standardId);
   }
 
-  // getMockPressureClasses(standardId): PressureClass[] {
-  //   const pressureClasses: PressureClass[] = mockData.pressureClasses;
-  //   return pressureClasses.filter(pressureClass => pressureClass.standardId == standardId);
-  // }
 
   getMockDimensions(pressureClassId): Dimension[] {
     const dims = [8, 12, 14, 18, 20, 24, 28, 30, 35, 42, 48, 54, 60, 72, 84, 96, 108, 120];
@@ -212,21 +208,6 @@ export class HvacShopDataService {
     );
   }
 
-  // getPressureClasses(standardId: string): Observable<PressureClass[]> {
-  //   this.debugLogger('getPressureClasses start', arguments);
-  //   //return this.httpClient.get<PressureClass[]>(`${this.config.hvacShopDataURI}/pressureClasses/${standardId}`);
-
-  //   const availablePressureClasses : PressureClass[] = this.getMockPressureClasses(standardId);
-
-  //   return of(availablePressureClasses).pipe(
-  //     delay(1500),
-  //     concatMap( item => {
-  //       this.debugLogger('Pressure Classes retrieved:', availablePressureClasses);
-  //       return of(item);
-  //     })
-  //   );
-  // }
-
   getDimensionsByPressureClassId(pressureClassId: string): Observable<Dimension[]> {
     this.debugLogger('getDimensions start', arguments);
     //return this.httpClient.get<Dimension[]>(`${this.config.hvacShopDataURI}/dimensions/${pressureClassId}`);
@@ -264,7 +245,7 @@ export class HvacShopDataService {
       console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action}`);
      }
      else if(typeof params[Symbol.iterator] === 'function' && params.length > 1) {
-      console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action} with parameters `, ...params);
+      console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action} with parameters `, {...params});
      }
      else {
       console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action} with parameter `, params);

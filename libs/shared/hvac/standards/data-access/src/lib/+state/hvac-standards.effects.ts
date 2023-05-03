@@ -189,24 +189,6 @@ export class HvacStandardsEffects {
     )
   );
 
-  // loadPressureClasses$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(hvacStandardsActions.loadPressureClasses),
-  //     switchMap((action) => {
-  //       return this.hvacShopDataService.getPressureClasses(action.standardId).pipe(
-  //         map((pressureClasses) => {
-  //           return hvacStandardsActions.loadPressureClassesSuccess({ pressureClasses });
-  //         }),
-  //         catchError((error) => {
-  //           const innerError = this.createErrorMessage('hvacStandards.standards.loadStandardError', error);
-  //           this.showErrorNotification(innerError);
-  //           return of(hvacStandardsActions.loadPressureClassesFailure());
-  //         })
-  //       );
-  //     })
-  //   )
-  // );
-
   loadDimensions$ = createEffect(() =>
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadDimensions),
@@ -224,24 +206,6 @@ export class HvacStandardsEffects {
       })
     )
   );
-
-  // setSelectedPressureClass$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(hvacStandardsActions.setSelectedPressureClass),
-  //     switchMap((action) => {
-  //       return this.hvacShopDataService.getPressureClass(action.pressureClassId).pipe(
-  //         map((pressureClass) => {
-  //           return hvacStandardsActions.loadPressureClassSuccess({ pressureClass });
-  //         }),
-  //         catchError((error) => {
-  //           const innerError = this.createErrorMessage('hvacStandards.standards.loadStandardError', error);
-  //           this.showErrorNotification(innerError);
-  //           return of(hvacStandardsActions.loadPressureClassesFailure());
-  //         })
-  //       );
-  //     })
-  //   )
-  // );
 
   private createErrorMessage(key: string, error: any): { message: string; error: any } {
     const message = this.translocoService.translateObject(key);

@@ -18,10 +18,10 @@ export class PressureClassesGridColumnDefinition {
       dataField: 'gauges',
       name: 'gauge',
       dataType: 'string',
-      calculateDisplayValue: (rowData) => rowData.gauge,
+      // calculateDisplayValue: (rowData) => rowData.gauge,
       calculateCellValue: (rowData) => rowData.gauge,
       showEditorAlways: true,
-      lookup: { allowClearing: false, displayExpr: 'gaugeNumber' },
+      lookup: { allowClearing: false, /*displayExpr: 'gaugeNumber'*/ },
       editorOptions: this.getLookupOptions(),
     })
   }
@@ -64,13 +64,13 @@ export class PressureClassesGridColumnDefinition {
       ...this.getDefaultEditorOptions(),
       showDataBeforeSearch: true,
       searchTimeout: 0,
-      // useItemTextAsTitle: true,
       placeholder: '',
-      onOptionChanged: (event) => this.onOptionChanged(event)
+      onFocusIn: (event) => this.onFocusIn(event),
     };
   }
 
-  private onOptionChanged(event) {
-    console.log('onOptionChanged', event);
+  private onFocusIn(event) {
+    console.log('onFocusIn', event);
+    event.component.open();
   }
 }
