@@ -260,12 +260,15 @@
                   </mat-expansion-panel-header>
 
                   <mep-sxui-order-civic-address
-                    [civicAddress]="billingAddress"
-                    [isSyncSubmitted]="isSyncSubmitted"
-                    [isSendSubmitted]="isSendSubmitted"
-                    [isEmailToSupplierEvent]="isEmailToSupplierEvent"
+                    #billing
+                    [isOrderDraft]="isOrderDraft"
+                    [isOrderReadonly]="isOrderReadonly"
+                    [civicAddress]="order.billing"
+                    [emailToSupplierCheck]="emailToSupplierCheck"
+                    [syncOrderEvent]="syncOrderEvent"
+                    [sendOrderEvent]="sendOrderEvent"
                     [saveOrderEvent]="saveOrderEvent"
-                    (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
+                    (civicAddressChanged)="onCivicAddressChanged($event, billing)">
                   </mep-sxui-order-civic-address>
                 </mat-expansion-panel>
               </div>
@@ -293,13 +296,15 @@
                   </mat-expansion-panel-header>
 
                   <mep-sxui-order-civic-address
-                    [civicAddress]="deliveryAddress"
-                    [isShippingForm]="true"
-                    [isSendSubmitted]="isSendSubmitted"
+                    #delivery
+                    [isOrderDraft]="isOrderDraft"
+                    [isOrderReadonly]="isOrderReadonly"
+                    [civicAddress]="order.delivery"
+                    [emailToSupplierCheck]="emailToSupplierCheck"
                     [sameAddressEvent]="sameAddressEvent"
-                    [isEmailToSupplierEvent]="isEmailToSupplierEvent"
+                    [sendOrderEvent]="sendOrderEvent"
                     [saveOrderEvent]="saveOrderEvent"
-                    (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
+                    (civicAddressChanged)="onCivicAddressChanged($event, delivery)">
                   </mep-sxui-order-civic-address>
 
                 </mat-expansion-panel>
