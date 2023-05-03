@@ -25,8 +25,8 @@ export class PriceFileUploadComponent implements OnInit {
   fileName: string = '';
   intialValue: number = 0;
   maxValue: number = 100;
-  selectedCompanyBranch: number;
-  selectedPriceColumn: number;
+  selectedCompanyBranch: string;
+  selectedPriceColumn: string;
   isMultiplePriceColumnEnabled = false;
   isPriceFileUploadPopupVisible$: Observable<boolean>;
 
