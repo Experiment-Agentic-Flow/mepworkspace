@@ -22,7 +22,7 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
 
   @Input() emailToSupplierCheck: EventEmitter<any>
   @Input() sendOrderEvent: EventEmitter<any>;
-  @Input() saveOrderEvent: EventEmitter<any>;
+  @Input() saveCivicAddressEvent: EventEmitter<any>;
   @Input() syncOrderEvent: EventEmitter<any>;
 
   civicAddressForm: FormGroup;
@@ -69,7 +69,7 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
     this.submitSendOrderEvent();
     this.emailToSupplierEvent();
     this.submitSyncOrderEvent();
-    this.submitSaveOrderEvent();
+    this.submitSaveCivicAddressEvent();
   }
 
   ngOnChanges() {
@@ -99,8 +99,8 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
     });
   }
 
-  submitSaveOrderEvent() {
-    this.saveOrderEvent?.subscribe((event) => {
+  submitSaveCivicAddressEvent() {
+    this.saveCivicAddressEvent?.subscribe((event) => {
       this.isFormValid = !(event);
     });
   }
