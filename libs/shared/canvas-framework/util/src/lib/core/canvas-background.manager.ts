@@ -109,15 +109,22 @@ export class CanvasBackgroundManager {
 
   private setRenderPdfFunc(source: BackgroundSource) {
     // running outside Angular for improved performance (UI update is not necessary here)
-    const pdfImagePromise = this.ngZone.runOutsideAngular(() => {
+    const pdfImagePromise = this.ngZone.runOutsideAngular(async () => {
       // attempting to use same DPI as PNG conversions so annotations have the correct position
-      return this.pdfLoader.loadPdf(source.pdfPath, Config.PNG_IMAGE_DPI);
+      const pdfImage = await this.pdfLoader.loadPdf(source.pdfPath, Config.PNG_IMAGE_DPI);
+
+      // `applyImageOptions` applies transform relative to the existing image scale, so we
+      // must only call it once (doing so before setting background image, which can happen
+      // multiple times with the same `pdfImage` instance)
+      ActiveCanvas.applyImageOptions(pdfImage, source.transformMatrix, source.rotation);
+
+      return pdfImage;
     });
 
     this.renderPdfFunc = async () => {
       const pdfImage = await pdfImagePromise;
       if (pdfImage) {
-        await this.setBackground(pdfImage, source.transformMatrix, source.rotation);
+        await ActiveCanvas.setBackgroundImageAsync(pdfImage);
       }
     };
   }
@@ -139,20 +146,9 @@ export class CanvasBackgroundManager {
       });
   }
 
-  private setBackgroundFromUrl(imageUrl: string, transformMatrix: TransformMatrix, angle: number) {
-    return this.setBackground(imageUrl, transformMatrix, angle, { crossOrigin: 'anonymous' });
-  }
-
-  private async setBackground(
-    imageOrImageUrl: fabric.Image | string,
-    transformMatrix: TransformMatrix,
-    angle: number,
-    setImageOptions?: fabric.IImageOptions
-  ) {
-    await ActiveCanvas.setBackgroundImageAsync(imageOrImageUrl, setImageOptions);
-    ActiveCanvas.applyBackgroundImageOptions(transformMatrix, angle);
-
-    ActiveCanvas.backgroundCanvas.requestRenderAll();
+  private async setBackgroundFromUrl(imageUrl: string, transformMatrix: TransformMatrix, angle: number) {
+    const backgroundImage = await ActiveCanvas.setBackgroundImageAsync(imageUrl, { crossOrigin: 'anonymous' });
+    ActiveCanvas.applyImageOptions(backgroundImage, transformMatrix, angle);
   }
 
   private isBackgroundSourceDifferent(backgroundSource: BackgroundSource, otherSource: BackgroundSource) {
