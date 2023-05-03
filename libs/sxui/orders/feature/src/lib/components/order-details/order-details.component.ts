@@ -56,7 +56,8 @@ export class OrderDetailsComponent implements OnInit {
 
   emailToSupplierCheck: EventEmitter<boolean> = new EventEmitter<boolean>();
   sendOrderEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
-  saveOrderEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+  saveBillingAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+  saveDeliveryAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
   syncOrderEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   get isEmailToSupplierControl() {
@@ -212,8 +213,8 @@ export class OrderDetailsComponent implements OnInit {
     this.isBillingValid = this.isBillingEpmty ? true : this.addressIsValid(this.billingComponent.civicAddressForm);
     this.isDeliveryValid = this.isDeliveryEmpty ? true : this.addressIsValid(this.deliveryComponent.civicAddressForm);
 
-    let areFormsValid = this.isBillingValid && this.isDeliveryValid;
-    this.saveOrderEvent.emit(areFormsValid);
+    this.saveBillingAddressEvent.emit(this.isBillingValid);
+    this.saveDeliveryAddressEvent.emit(this.isDeliveryValid);
   }
 
   submitSyncRequest() {

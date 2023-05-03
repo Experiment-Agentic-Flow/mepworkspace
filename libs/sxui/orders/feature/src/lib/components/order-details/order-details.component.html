@@ -267,7 +267,7 @@
                     [emailToSupplierCheck]="emailToSupplierCheck"
                     [syncOrderEvent]="syncOrderEvent"
                     [sendOrderEvent]="sendOrderEvent"
-                    [saveOrderEvent]="saveOrderEvent"
+                    [saveCivicAddressEvent]="saveBillingAddressEvent"
                     (civicAddressChanged)="onCivicAddressChanged($event, billing)">
                   </mep-sxui-order-civic-address>
                 </mat-expansion-panel>
@@ -303,7 +303,7 @@
                     [emailToSupplierCheck]="emailToSupplierCheck"
                     [sameAddressEvent]="sameAddressEvent"
                     [sendOrderEvent]="sendOrderEvent"
-                    [saveOrderEvent]="saveOrderEvent"
+                    [saveCivicAddressEvent]="saveDeliveryAddressEvent"
                     (civicAddressChanged)="onCivicAddressChanged($event, delivery)">
                   </mep-sxui-order-civic-address>
 
