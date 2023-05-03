@@ -6,7 +6,10 @@
 }
 
 .job-configuration-default{
-
+  .mandatory-field{
+    color: $col_red;
+    margin: 0 3px;
+  }
   .job-config-header{
     margin: 10px;
     label{
