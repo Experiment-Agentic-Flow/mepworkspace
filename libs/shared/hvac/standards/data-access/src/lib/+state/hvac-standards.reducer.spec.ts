@@ -42,6 +42,32 @@ describe('HvacStandards Reducer', () => {
     expect(result.metals.length).toEqual(2);
   });
 
+  it('should add standard on createStandardSuccess', () => {
+    const previousState: HvacStandardsState = <any>{
+      termsOfService: null,
+      standards: [
+        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1', pressureClasses: [{name: 'pressureClass1'}] },
+        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2', pressureClasses: [{name: 'pressureClass2'}] },
+      ],
+    };
+
+    const standard = { standardId: 'standardId3', name: 'Standard 3', metalId: 'MetalId3', metalName: 'Metal 3', pressureClasses: [{name: 'pressureClass3'}] };
+
+    const action = hvacStandardsActions.createStandardSuccess({ standard: standard });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    // the state order is not necessarily preserved, so finding them by index won't work
+    expect(result.standards.length).toEqual(3);
+    const newStandard = result.standards.find((m) => m.standardId == 'standardId3');
+    expect(newStandard.name).toEqual('Standard 3');
+    expect(newStandard.metalId).toEqual('MetalId3');
+    expect(newStandard.metalName).toEqual('Metal 3');
+    expect(newStandard.pressureClasses[0]).toEqual({name: 'pressureClass3'});
+
+    // The new standard should be selected as well
+    expect(result.selectedStandardId).toEqual(standard.standardId);
+  });
+
   it('should edit standard on editStandardSuccess', () => {
     const previousState: HvacStandardsState = <any>{
       termsOfService: null,

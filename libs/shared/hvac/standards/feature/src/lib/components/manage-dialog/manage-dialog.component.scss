@@ -58,6 +58,10 @@
     & .form-group {
       margin: 0;
       width: 100%;
+
+      & .select-subgroup {
+        margin-top: 8px;
+      }
     }
   }
 
@@ -82,7 +86,7 @@
     font-size: 0.625rem;
   }
 
-  #dialogInput {
+  #dialogInput, .form-group > div:has(ng-select) { // Apply max width if the select dropdown is hidden
     max-width: 275px;
 
     &.input-container.error {
@@ -90,4 +94,12 @@
     }
   }
 
+}
+
+// Needed because appendTo="body" is used
+// See https://github.com/ng-select/ng-select/issues/589 
+// See https://stackoverflow.com/questions/61011313/ng-select-dropdown-is-hidden-by-the-dialog
+// Value 1501 was picked to match the value for dx-popup
+::ng-deep ng-dropdown-panel.ng-dropdown-panel {
+  z-index: 1501;
 }

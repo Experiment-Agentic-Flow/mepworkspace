@@ -5,14 +5,14 @@ import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { cold, hot } from 'jasmine-marbles';
 import { HvacStandardsEffects } from './hvac-standards.effects';
-import { Gauge, Metal, Shop, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateStandardRequest, Gauge, Metal, Shop, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
@@ -26,6 +26,7 @@ describe('HvacStandardsEffects', () => {
     const hvacShopDataService: HvacShopDataService = <any>{
       getShops() { },
       createShop() { },
+      createStandard() { },
       getAllMetals() { },
       editMetal() { },
       getGauges() { },
@@ -35,7 +36,7 @@ describe('HvacStandardsEffects', () => {
       deleteStandard() { },
     };
     const routes: Routes = [{ path: 'apiError', component: FakeComponent }];
-    const toastService: ToastService = <any>{
+    const toastService: MepToastService = <any>{
       error() { },
     };
 
@@ -51,7 +52,7 @@ describe('HvacStandardsEffects', () => {
         HvacStandardsEffects,
         { provide: HvacStandardsConfig, useValue: {} },
         { provide: HvacShopDataService, useFactory: () => hvacShopDataService },
-        { provide: ToastService, useFactory: () => toastService },
+        { provide: MepToastService, useFactory: () => toastService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockActions(() => actions$),
       ],
@@ -64,6 +65,61 @@ describe('HvacStandardsEffects', () => {
       expect(hvacStandardsEffects).toBeTruthy();
     }
   ));
+
+  describe('createStandard$ effect', () => {
+    const standardId = 'standardId';
+
+    const createStandardRequest = {
+      name: 'New dummy standard',
+      metalId: "Dummy metal id",
+      metalName: "Dummy metal name"
+    } as CreateStandardRequest;
+
+    const standard = { 
+      standardId: standardId, 
+      name: createStandardRequest.name, 
+      metalId:createStandardRequest.metalId, 
+      metalName:createStandardRequest.metalName,
+    } as Standard;
+
+    it('should return createStandardSuccess with the create standard on success', () => {
+      actions$ = hot('a', { a: hvacStandardsActions.createStandard({ createStandardRequest: createStandardRequest })});
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'createStandard').and.returnValue(of(standardId));
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+
+      expect(hvacStandardsEffects.createStandard$).toBeObservable(
+        hot('a', {
+          a: hvacStandardsActions.createStandardSuccess({ standard: standard }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should return createStandardFailure with the error message on failure', () => {
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      actions$ = hot('a', { a: hvacStandardsActions.createStandard({ createStandardRequest: createStandardRequest })});
+
+      const hvacShopDataService = TestBed.inject(HvacShopDataService);
+      const serviceSpy = spyOn(hvacShopDataService, 'createStandard').and.returnValue(cold('#', {}, 'error!'));
+
+      const expectedError = { message: 'en.en.hvacStandards.standards.createStandardError', error: 'error!' };
+
+      const hvacStandardsEffects = TestBed.inject(HvacStandardsEffects);
+      expect(hvacStandardsEffects.createStandard$).toBeObservable(
+        hot('(a)', {
+          a: hvacStandardsActions.createStandardFailure({ payload: expectedError }),
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+      expect(toastSpy).toHaveBeenCalledWith(expectedError.message);
+    });
+  });
 
   describe('editMetal$ effect', () => {
     const metalId = 'metalId';
@@ -86,7 +142,7 @@ describe('HvacStandardsEffects', () => {
     });
 
     it('should return editMetalFailure with the error message on failure', () => {
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.editMetal({ payload: { metalId, request } }) });
@@ -129,7 +185,7 @@ describe('HvacStandardsEffects', () => {
     });
 
     it('should return editStandardFailure with the error message on failure', () => {
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.editStandard({ payload: { standardId, request } }) });
@@ -195,7 +251,7 @@ describe('HvacStandardsEffects', () => {
     it('should redirect to /apiError when an error occurs on getShops', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.initializeShop({ shopName: 'DummyShopName' }) });
@@ -238,7 +294,7 @@ describe('HvacStandardsEffects', () => {
     it('should redirect to /apiError when an error occurs on createShop', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.createShop({ shopName: 'DummyShopName' }) });
@@ -282,7 +338,7 @@ describe('HvacStandardsEffects', () => {
     it('should redirect to /apiError when an error occurs on getAllMetals', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.loadMetals({ shopId: 'shopId' }) });
@@ -326,7 +382,7 @@ describe('HvacStandardsEffects', () => {
     it('should redirect to /apiError when an error occurs on getStandards', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.loadStandards({ shopId: 'shopId' }) });
@@ -367,7 +423,7 @@ describe('HvacStandardsEffects', () => {
     it('should redirect to /apiError when an error occurs on getStandard', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.loadStandard({ standardId: 'standardId' }) });
@@ -405,7 +461,7 @@ describe('HvacStandardsEffects', () => {
     });
 
     it('should return deleteStandardFailure with the error message on failure', () => {
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
       const standardId = 'standardId';
 
@@ -460,7 +516,7 @@ describe('HvacStandardsEffects', () => {
     });
 
     it('should return loadGaugesFailure with the error message on failure', () => {
-      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       actions$ = hot('a', { a: hvacStandardsActions.setSelectedMaterial({ materialId: metalId }) });

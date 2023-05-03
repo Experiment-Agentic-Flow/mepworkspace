@@ -6,6 +6,7 @@ export * from './lib/models/shop.model';
 export * from './lib/models/standard.model';
 export * from './lib/models/dimension.model';
 export * from './lib/models/create-shop-request.model';
+export * from './lib/models/create-standard-request.model';
 export * from './lib/models/update-metal-request.model';
 export * from './lib/models/update-standard-request.model';
 export * from './lib/models/toolbar-options.enum';
