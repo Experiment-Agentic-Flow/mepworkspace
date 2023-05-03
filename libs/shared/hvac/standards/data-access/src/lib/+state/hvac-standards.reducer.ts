@@ -58,10 +58,6 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     standards: [...state.standards.filter((standard) => standard.standardId !== action.standard.standardId), action.standard],
   })),
-  // on(hvacStandardsActions.loadPressureClassesSuccess, (state, action) => ({
-  //   ...state,
-  //   pressureClasses: action.pressureClasses,
-  // })),
   on(hvacStandardsActions.loadDimensionsSuccess, (state, action) => ({
     ...state,
     dimensions: action.dimensions,

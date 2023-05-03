@@ -174,8 +174,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   editStandard(standardName: string): void {
     const standard = this.standardsDataSource.find(s => s.standardId == this.selectedStandardItem.standardId);
-    const standardReplaceRequest = { name: standardName, metalId: standard.metalId, metalName: standard.metalName, pressureClasses: standard.pressureClasses } as UpdateStandardRequest;
-    this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, standardReplaceRequest);
+    const updateStandardRequest = { ...standard, name: standardName } as UpdateStandardRequest;
+    this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, updateStandardRequest);
   }
 
   getEditItemTooltip(): string {
@@ -188,8 +188,9 @@ export class StandardsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
-      // if it has a metalId, it's a standard
-      if(event.itemData.metalId) {
+      console.log('event.itemData', event.itemData);
+      // if it doesn't have a pressureClassId, it's a standard
+      if(!event.itemData.pressureClassId) {
         if (this.selectedStandardItem?.standardId === event.itemData.standardId) {
           // Same item selected, nothing to do
           return;
