@@ -4,10 +4,7 @@ import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile } from 'rxjs/operators';
 import { ActiveArea, AreaType, FavoritesService, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import {
-  MEPGridComponent,
-  MEPGridOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   createToolbarItem,
   defaultCreateToolbarItem,
@@ -63,8 +60,8 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.configureGridOptions();
     this.clearSelectedItem(true);
 
-    this.route.paramMap.subscribe(pMap => {
-      const favoriteId = pMap.get('id') || "";
+    this.route.paramMap.subscribe((pMap) => {
+      const favoriteId = pMap.get('id') || '';
       this.itemManagerFacade.loadFavorite(favoriteId);
     });
 
@@ -76,8 +73,9 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
         this.populateNavItems();
         this.addItemsDisabled$.next(this.selectedFavorite.isSeedData ?? false);
         this.showAssemblies$.next(
-          this.selectedFavorite.industry === DiscriminatorIndustry.Electrical
-          && (this.selectedFavorite.region === 'US' || this.selectedFavorite.region === 'CA'));
+          this.selectedFavorite.industry === DiscriminatorIndustry.Electrical &&
+            (this.selectedFavorite.region === 'US' || this.selectedFavorite.region === 'CA')
+        );
       }
       this.isDataLoaded = true;
     });
@@ -90,27 +88,32 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'itemManagerFeature.favorites.addToListButton'
     );
+    this.contentSearchOptions.searchResults.enableMultiSelect = true;
 
     this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
 
-    this.stateService.improveFavoritesFeatureEnabled$.pipe(takeUntil(this.unsubscribe))
-      .subscribe(isEnabled => {
-        this.improveFavoritesFeatureEnabled = isEnabled;
-        if (!this.activeToolbarOption) {
-          this.onActiveToolbarItemChange(FavoriteToolbarOptions.Library);
-        }
-      });
+    this.stateService.improveFavoritesFeatureEnabled$.pipe(takeUntil(this.unsubscribe)).subscribe((isEnabled) => {
+      this.improveFavoritesFeatureEnabled = isEnabled;
+      if (!this.activeToolbarOption) {
+        this.onActiveToolbarItemChange(FavoriteToolbarOptions.Library);
+      }
+    });
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemsAdded$.subscribe((item) => {
-      this.favoritesService.addFavoriteListItemFromContentSearch(
-        this.selectedFavorite.id,
-        item,
-        this.selectedFavorite.items.length
-      );
+      item.data.forEach((i) => {
+        this.favoritesService.addFavoriteListItemFromContentSearch(
+          this.selectedFavorite.id,
+          {
+            providerKey: item.providerKey,
+            data: [i],
+          },
+          this.selectedFavorite.items.length
+        );
+      });
     });
   }
 
@@ -130,7 +133,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
         ...defaultDeleteToolbarItem,
         id: 'deleteFavoriteItem',
         tooltipText: this.getRemoveItemTooltip(),
-        disableItem$: this.menuItemDisabled$
+        disableItem$: this.menuItemDisabled$,
       }),
       createToolbarItem({
         ...defaultCreateToolbarItem,
@@ -138,19 +141,19 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
         text: this.translocoService.translate('itemManagerFeature.favorites.addItemsButton'),
         tooltipText: this.getCreateItemTooltip(),
         disableItem$: this.addItemsDisabled$,
-      })
+      }),
     ] as MEPToolbarItem[];
   }
 
   getRemoveItemTooltip(): string {
-    if(this.selectedFavorite?.isSeedData) {
+    if (this.selectedFavorite?.isSeedData) {
       return this.translocoService.translate('itemManagerFeature.favorites.seed.disabledButton');
     }
     return this.translocoService.translate('toolbarTemplates.removeItemTooltip');
   }
 
   getCreateItemTooltip(): string {
-    if(this.selectedFavorite?.isSeedData) {
+    if (this.selectedFavorite?.isSeedData) {
       return this.translocoService.translate('itemManagerFeature.favorites.seed.disabledButton');
     }
     return null;
@@ -183,7 +186,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   clearSelectedItem(internalCall = false) {
     // ItemManager component calls clearSelectedItem from a hostlistener (click add button, etc),
     // check for this to avoid duplicate calls to setSelectedItem()
-    if ( internalCall ) {
+    if (internalCall) {
       this.itemManagerFacade.setSelectedItem(undefined);
     }
     this.mepGrid?.dxGrid?.instance?.deselectAll();
@@ -195,7 +198,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.unsubscribe.next();
   }
 
-  onFavoriteItemSelected(selection){
+  onFavoriteItemSelected(selection) {
     this.itemManagerFacade.setSelectedItem(selection[0].id);
     this.selectedFavoriteItem = selection[0];
     this.menuItemDisabled$.next(this.selectedFavorite.isSeedData ?? false);
@@ -214,11 +217,11 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
 
-  importFiles(){
+  importFiles() {
     throw new Error('Method not implemented.');
   }
 
-  onActiveToolbarItemChange(e){
+  onActiveToolbarItemChange(e) {
     this.activeToolbarOption = e;
   }
 }

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { MEPGridComponent, createSelectionOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
@@ -7,6 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -40,10 +41,12 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
   private isPageLoading = false;
+  gridOptions: MEPGridOptions;
 
   constructor(private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
+    this.gridOptions = cloneDeep(this.config.gridOptions);
     this.gridDataSource = new DataSource(
       new CustomStore({
         key: 'id',
@@ -87,32 +90,32 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       })
     );
 
-    this.config.gridOptions.noDataText = this.translocoService.translateObject(
+    this.gridOptions.noDataText = this.translocoService.translateObject(
       'contentSearch.defaultComponents.searchResults.noResultsText'
     );
-    this.config.gridOptions.showColumnLines = false;
-    this.config.gridOptions.wordWrapEnabled = false;
-    this.config.gridOptions.headerFilter = {
+    this.gridOptions.showColumnLines = false;
+    this.gridOptions.wordWrapEnabled = false;
+    this.gridOptions.headerFilter = {
       allowSearch: true,
       visible: this.enableColumnFilter,
     };
-    this.config.gridOptions.stateStoring = { enabled: false };
-    this.config.gridOptions.editing.allowUpdating = false;
-    this.config.gridOptions.dataSource = this.gridDataSource;
-    this.config.gridOptions.loadPanel = { enabled: false };
-    this.config.gridOptions.remoteOperations = this.paginationMode === 'server' ? { paging: true } : false;
-    this.config.gridOptions.paging.pageSize = this.pageSize;
-    this.config.gridOptions.paging.enabled = true;
-    this.config.gridOptions.pager = { visible: 'auto', showInfo: false, showNavigationButtons: false };
-    this.config.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.config.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
-    this.config.gridOptions.onContentReady = (e) => this.gridContentReady(e);
-    this.config.gridOptions.onRowDblClick = () => this.onRowDblClicked();
-    this.config.gridOptions.onSelectionChanged = (e) => this.selectedRowChanged(e);
-    this.config.gridOptions.onOptionChanged = (e) => this.onOptionChanged(e);
+    this.gridOptions.stateStoring = { enabled: false };
+    this.gridOptions.editing.allowUpdating = false;
+    this.gridOptions.dataSource = this.gridDataSource;
+    this.gridOptions.loadPanel = { enabled: false };
+    this.gridOptions.remoteOperations = this.paginationMode === 'server' ? { paging: true } : false;
+    this.gridOptions.paging.pageSize = this.pageSize;
+    this.gridOptions.paging.enabled = true;
+    this.gridOptions.pager = { visible: 'auto', showInfo: false, showNavigationButtons: false };
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
+    this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
+    this.gridOptions.onRowDblClick = () => this.onRowDblClicked();
+    this.gridOptions.onSelectionChanged = (e) => this.selectedRowChanged(e);
+    this.gridOptions.onOptionChanged = (e) => this.onOptionChanged(e);
 
     if (this.enableMultiSelect) {
-      this.config.gridOptions.selection = createSelectionOptions({
+      this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         showCheckBoxesMode: 'always',
         selectAllMode: 'page',

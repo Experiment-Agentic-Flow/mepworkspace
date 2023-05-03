@@ -352,7 +352,7 @@ describe('ResultsGridComponent', () => {
 
       component.selectedItems = [{ id: '1' }];
 
-      expect(component.resultsGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith([{ id: '1' }], false);
+      expect(component.resultsGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['1'], false);
     });
 
     it('should clear row selection when no items are selected', () => {
