@@ -10,10 +10,6 @@ import { PriceFileUploadPopupRequest } from '@hcworkspace/sxui/price-file-proces
 export class PriceFileProcessingFacade {
   private readonly store = inject(Store);
 
-  /**
-   * Combine pieces of state using createSelector,
-   * and expose them as observables through the facade.
-   */
   isPriceFileUploadPopupVisible$ = this.store.select(PriceFileProcessingSelectors.isPriceFileUploadPopupVisible);
 
   openPriceFileUploadPopUp = (priceFileUploadPopupRequest: PriceFileUploadPopupRequest) =>
