@@ -32,7 +32,7 @@
         </div>
 
         <div class="order-details-content-container  fx-layout-column">
-          <div class="fx-layout-row  fx-layout-align-space-between-center margin-bottom-10">
+          <div class="fx-layout-row  fx-layout-align-space-between-center">
             <div  class="fx-flex-15 order-details-column">
               <label class="theme-input-label">{{ t('projectName') }}</label>
               <div id="projectName" class="order-field-value">{{ order.projectName }}</div>
@@ -79,7 +79,7 @@
 
             <div class="fx-flex-19 order-details-column" #glCode>
               <label
-                class="theme-input-label"
+                class="theme-input-label margin-bottom-8"
                 [class.theme-input-required-asterisk]="!orderForm.get('glCode').value && (isSendToERPEnabled$ | async) && isSyncSubmitted"
                 data-test-label="gl-code"
                 >
@@ -115,7 +115,7 @@
 
             <div class="fx-flex-19 order-details-column" #vendorCode>
               <label
-                class="theme-input-label"
+                class="theme-input-label margin-bottom-8"
                 [class.theme-input-required-asterisk]="!orderForm.get('vendorCode').value && (isSendToERPEnabled$ | async) && isSyncSubmitted"
                 data-test-label="vendor-code"
                 >
@@ -164,7 +164,7 @@
 
             <div class="contacts-selector margin-bottom-5">
               <label
-                class="theme-input-label"
+                class="theme-input-label margin-bottom-8"
                 data-test-label="contact-email"
                 [class.theme-input-required-asterisk]="orderForm.get('isEmailToSupplier').value"
               >
@@ -187,8 +187,8 @@
 
         <div class="{{order.isDigital ? 'margin-top-60': 'delivery-details fx-layout-column'}}">
           <div class="fx-layout-align-space-between-center">
-            <label class="theme-input-label">{{ t('internalNotes') }}</label>
-            <label class="theme-input-label">
+            <label class="theme-input-label margin-bottom-10">{{ t('internalNotes') }}</label>
+            <label class="theme-input-label margin-top-8">
               {{ orderForm.get('internalNotes').value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
             >
           </div>
@@ -218,7 +218,7 @@
 
               <div class="margin-bottom-10">
                 <label
-                  class="theme-input-label"
+                  class="theme-input-label margin-bottom-8"
                   data-test-label="required-date"
                   [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft || orderForm.get('isEmailToSupplier').value"
                 >
@@ -226,6 +226,7 @@
                 </label>
 
                 <dx-date-box
+                  class=" fx-flex-50"
                   id="requiredByDate"
                   [inputAttr]="{id: 'inputRequiredByDate'}"
                   type="date"
