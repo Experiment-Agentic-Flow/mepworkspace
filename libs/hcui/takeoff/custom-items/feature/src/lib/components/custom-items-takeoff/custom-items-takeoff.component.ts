@@ -1,16 +1,13 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
   CustomItemDataSourceBuilderService,
   CustomItemsTakeoffFacade,
-  FilterOptions,
-  RequestOptions,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-custom-items-takeoff',
@@ -19,7 +16,7 @@ import { StateService } from '../../application-services/state.service';
 })
 export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   itemsDataSource: DataSource;
-  isAlive = true;
+  private unsubscribe$ = new Subject();
   selectedEstimateId: string;
   shouldDeselectRow = new BehaviorSubject(false);
   @Input() gridStoreKey = 'custom-item-grid';
@@ -31,22 +28,11 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.isAlive)).subscribe((selectedEstimateId) => {
-      const filter: FilterOptions = {
-        estimateId: selectedEstimateId,
-        catalog: Catalog.Custom,
-      };
-
-      const requestOptions: RequestOptions = {
-        filterOptions: filter,
-      };
-
-      this.itemsDataSource = this.customItemDataSourceBuilderService.getDataSourceConfiguration(
-        this.itemsDataSource,
-        requestOptions
-      );
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
     });
+
+    this.itemsDataSource = this.customItemDataSourceBuilderService.getDataSourceConfiguration(this.itemsDataSource);
   }
 
   onCustomItemSelected(item: EstimateLineItem) {
@@ -54,6 +40,6 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.isAlive = false;
+    this.unsubscribe$.next();
   }
 }

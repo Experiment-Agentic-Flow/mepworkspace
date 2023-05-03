@@ -181,7 +181,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [When(@"the estimator selects the dimension annotation drawn with polar active")]
     public void WhenTheEstimatorSelectsTheDimensionAnnotationDrawnWithPolarActive()
     {
-      int[] xyCoords = {245, 85};
+      int[] xyCoords = {100, 85};
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 

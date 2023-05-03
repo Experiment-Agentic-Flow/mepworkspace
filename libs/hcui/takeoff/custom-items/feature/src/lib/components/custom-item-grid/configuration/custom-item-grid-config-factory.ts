@@ -4,6 +4,7 @@ import { CustomItemGridNaElectricalConfig } from './custom-item-grid-na-electric
 import { CustomItemGridNaMechanicalConfig } from './custom-item-grid-na-mechanical.config';
 import { CustomItemGridSwissConfig } from './custom-item-grid-swiss.config';
 import { CustomItemGridUkConfig } from './custom-item-grid-uk.config';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable({ providedIn: 'root' })
 export class CustomItemGridConfigFactory {
@@ -14,7 +15,7 @@ export class CustomItemGridConfigFactory {
     private ukConfig: CustomItemGridUkConfig
   ) {}
 
-  public getGridOptions(gridType: ContentViewType) {
+  public getGridOptions(gridType: ContentViewType): MEPGridOptions {
     switch (gridType) {
       case ContentViewType.NAElectrical: {
         return this.northAmericaElectricalConfig.options;

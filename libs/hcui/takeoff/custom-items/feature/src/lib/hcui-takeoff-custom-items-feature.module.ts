@@ -11,7 +11,7 @@ import { CustomItemGridConfigFactory } from './components/custom-item-grid/confi
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemsTakeoffPanelComponent } from './components/custom-items-takeoff-panel/custom-items-takeoff-panel.component';
 import { CustomItemsTakeoffComponent } from './components/custom-items-takeoff/custom-items-takeoff.component';
-import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { featureScopeLoader, scopeName } from './transloco.scope';
 
 export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
@@ -38,15 +38,11 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
       provide: TRANSLOCO_SCOPE,
       useValue: {
         scope: scopeName,
-        loader: scopeLoader,
+        loader: featureScopeLoader,
       },
       multi: true,
     },
   ],
   exports: [CustomItemsTakeoffComponent, CustomItemGridComponent],
 })
-export class HcuiTakeoffCustomItemsFeatureModule {
-  static overrideTranslations(translation: any) {
-    overrideTranslations(translation);
-  }
-}
+export class HcuiTakeoffCustomItemsFeatureModule {}

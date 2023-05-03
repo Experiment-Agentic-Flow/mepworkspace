@@ -666,6 +666,7 @@
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite",
       "autoCount": "Comptage automatique",
+      "automateTakeoff": "Saisie automatique",
       "activatePolarMode": "Activer le mode polaire",
       "deactivatePolarMode": "Désactiver le mode polaire",
       "searchResults": "Résultats de recherche",
@@ -759,29 +760,6 @@
       "totalLaborFactor": "Facteur de main d'oeuvre total",
       "totalLaborHours": "Total des heures de main d'œuvre"
     }
-  },
-  "region": {
-    "UK": "Royaume-Uni",
-    "US": "Etats-Unis",
-    "CA": "Canada",
-    "CH": "Suisse",
-    "mechanical": "CVS",
-    "electrical": "Électricité",
-    "hvac": "CVC",
-    "regionSelectBoxTitle": "Sélectionner la région",
-    "regionSelectBoxText": "Choisir votre pays",
-    "industrySelectBoxTitle": "Sélectionner un secteur",
-    "industriesSelectBoxTitle": "Sélectionner les industries",
-    "industrySelectBoxText": "Choisir votre secteur",
-    "selectBoxTextReadOnly": "Région déjà sélectionnée comme ",
-    "title": "Paramètres de l'entreprise",
-    "continue": "Continuer",
-    "validationMessage": "Vous devez sélectionner une région avant de commencer !",
-    "cancel": "Annuler",
-    "save": "Enregistrer",
-    "industryResetSuccessfully": "Secteur réinitialisée avec succès",
-    "industriesResetSuccessfully": "Les industries sélectionnées ont bien été mises à jour",
-    "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
   },
   "eula": {
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
