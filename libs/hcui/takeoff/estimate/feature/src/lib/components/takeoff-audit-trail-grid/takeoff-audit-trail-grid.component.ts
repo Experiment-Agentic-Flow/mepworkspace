@@ -80,6 +80,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
+  @Output() linkAnnotationClicked = new EventEmitter<boolean>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -176,6 +177,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledLinkButtonTooltip')
             )
           ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.linkAnnotation();
+        },
         visible: this.isLinkUnlinkAnnotationEnabled && this.hasGraphicalTakeoff === true,
         imageSrc: 'assets/estimation/images/link.svg',
       },
@@ -453,6 +457,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       estimateId: this.selectedRows.value[0].estimateId,
       annotationGroupId: this.selectedRows.value[0].annotationGroupId
     });
+  }
+
+  linkAnnotation() {
+    this.linkAnnotationClicked.emit(true);
   }
 
   openAttachmentsPanel() {

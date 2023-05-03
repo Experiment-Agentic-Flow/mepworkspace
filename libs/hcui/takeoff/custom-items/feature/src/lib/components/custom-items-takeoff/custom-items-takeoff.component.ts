@@ -1,12 +1,37 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import {
+  CustomItemDataSourceBuilderService,
+} from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import DataSource from 'devextreme/data/data_source';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-custom-items-takeoff',
   templateUrl: './custom-items-takeoff.component.html',
   styleUrls: ['./custom-items-takeoff.component.scss'],
 })
-export class CustomItemsTakeoffComponent implements OnInit {
-  constructor() {}
+export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
+  itemsDataSource: DataSource;
+  private unsubscribe$ = new Subject();
+  selectedEstimateId: string;
+  shouldDeselectRow = new BehaviorSubject(false);
+  @Input() gridStoreKey = 'custom-item-grid';
 
-  ngOnInit(): void {}
+  constructor(
+    private stateService: StateService,
+    private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService
+  ) {}
+
+  ngOnInit(): void {
+    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
+      this.selectedEstimateId = selectedEstimateId;
+    });
+    this.itemsDataSource = this.customItemDataSourceBuilderService.getDataSourceConfiguration(this.itemsDataSource);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
 }

@@ -545,6 +545,24 @@ describe('GraphicalPanelBottomComponent', () => {
     it('should set has graphical takeoff on audit trail grid', () => {
       expect(takeoffAuditTrailComponent.hasGraphicalTakeoff).toBeTruthy();
     });
+
+    [
+      false,
+      true,
+    ].forEach((testCase) => {
+      it('should emit an event when annotation link snackbar open status is changed from audit trail', () => {
+        fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const linkAnnotationSpy = spyOn(component.linkAnnotationChanged, 'emit');
+        component.onLinkChange(testCase);
+
+        fixture.detectChanges();
+
+        expect(linkAnnotationSpy).toHaveBeenCalledOnceWith(testCase);
+      });
+    });
   });
 
   it('should emit selectItemIdFromAuditTrail event with the selected line item id on onSelectItemId', () => {
