@@ -39,3 +39,23 @@ Scenario: Estimator creates a Count only assembly to Custom Count only assembly 
   Examples:
   | regionIndustry |
   | USElec         |
+
+  Scenario: Estimator creates a LnC assembly to Custom LnC assembly by adding a Count based Favorites item into it
+	Given the estimator for <regionIndustry> has logged in
+  When the estimator adds the item to the favourites list from a count based Trade service item
+  And the estimator choose to take off a Custom LnC assembly with a count based Favorites item
+	Then the Custom LnC assembly with a count based Favorites item is displayed in the audit trail
+
+  Examples:
+  | regionIndustry |
+  | USElec         |
+
+  Scenario: Estimator creates a LnC assembly to Custom LnC assembly by adding a Length based Favorites item into it
+	Given the estimator for <regionIndustry> has logged in
+  When the estimator adds the item to the favourites list from a length based Trade service item
+  And the estimator choose to take off a Custom LnC assembly with a length based Favorites item
+	Then the Custom LnC assembly with a length based Favorites item is displayed in the audit trail
+
+  Examples:
+  | regionIndustry |
+  | USElec         |

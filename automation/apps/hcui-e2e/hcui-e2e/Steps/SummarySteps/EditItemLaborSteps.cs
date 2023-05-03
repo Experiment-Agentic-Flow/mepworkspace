@@ -60,13 +60,13 @@ namespace hcui_e2e.Steps.SummarySteps
     [When(@"the estimator edits labor for the assembly item")]
     public void WhenTheEstimatorEditsLaborForTheAssemblyItem()
     {
-      _summaryHelper.UpdateLabor(_summaryDataForAssemblyItems.LaborHrs, 16, true);
+      _summaryHelper.UpdateLabor(_summaryDataForAssemblyItems.LaborHrs, 16, false);
     }
 
     [Then(@"the total labor on grid and total labor on the footer for the assembly item is correct")]
     public void ThenTheTotalLaborOnGridAndTotalLaborOnTheFooterForTheAssemblyItemIsCorrect()
     {
-      AssertHelper(_summaryDataForAssemblyItems.UpdatedTotalLaborOnFooter, true);
+      AssertHelper(_summaryDataForAssemblyItems.UpdatedTotalLaborOnFooter, false);
     }
 
     private void AssertHelper(string totalLaborInFooter, bool scroll)

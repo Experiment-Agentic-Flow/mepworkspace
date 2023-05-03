@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 #jobReviewPublish {
-  max-height: calc(100vh - 150px) !important;
+  max-height: calc(100vh - 144px) !important;
   min-width: 100%;
 }
 
@@ -24,12 +24,7 @@
       height: 35px;
       width: 108px;
     }
-    .rework-btn {
-      margin-left: 10px;
-      height: 35px;
-      width: 108px;
-    }
-    .approve-btn {
+    .submit-btn {
       margin-left: 10px;
       height: 35px;
       width: 108px;
