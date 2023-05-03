@@ -36,3 +36,4 @@ export class PriceFileProcessingListGridComponent implements OnInit {
     this.priceFileProcessingFacade.openPriceFileUploadPopUp(priceFileUploadPopupRequest);
   }
 }
+
