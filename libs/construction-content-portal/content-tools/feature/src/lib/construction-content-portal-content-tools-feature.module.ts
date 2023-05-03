@@ -21,6 +21,7 @@ import {
   DxDateBoxModule,
   DxTextAreaModule,
   DxDataGridModule,
+  DxPopupModule
 } from 'devextreme-angular';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { PropertyHeaderEditingToolComponent } from './components/property-header-editing-tool/property-header-editing-tool.component';
@@ -74,7 +75,8 @@ export const contentToolsFeatureRoutes: Route[] = [
     DxDataGridModule,
     DxTooltipModule,
     DxTemplateModule,
-    SharedUserInterfaceMepChipsModule
+    SharedUserInterfaceMepChipsModule,
+    DxPopupModule
   ],
   declarations: [
     ContentLifecycleToolGridComponent,

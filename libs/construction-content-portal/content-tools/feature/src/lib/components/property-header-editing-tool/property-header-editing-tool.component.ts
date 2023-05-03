@@ -2,16 +2,19 @@ import { Component, OnInit } from '@angular/core';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import propertyHeaderDataSource from '../../assets/json/property-header-editing-tool.json';
-
+import { PropertyHeaderEditingTool, ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
 @Component({
   selector: 'mep-property-header-editing-tool',
   templateUrl: './property-header-editing-tool.component.html',
   styleUrls: ['./property-header-editing-tool.component.scss']
 })
+
 export class PropertyHeaderEditingToolComponent implements OnInit {
   readonly translationBaseSelector = 'contentTools';
   public dataSource: DataSource;
-  currentManufacturer;
+  public currentPropertyHeader: PropertyHeaderEditingTool;
+  public newHeaderPopupFlag: boolean = false;
+  public newPropertyHeaderValue: string;
 
   constructor() { }
 
@@ -25,16 +28,42 @@ export class PropertyHeaderEditingToolComponent implements OnInit {
       group: 'city',
       searchExpr: ['propertyHeader'],
     });
-    this.currentManufacturer = data[0];
+    this.currentPropertyHeader = data[0];
   }
 
-  listSelectionChanged = (e) => {
-    this.currentManufacturer = e.addedItems[0];
+  public newPropertyChangeEvent(e){
+    this.newPropertyHeaderValue = e.target.value;
+  }
+
+  public listSelectionChanged = (e) => {
+    this.currentPropertyHeader = e.addedItems[0];
   };
 
   public getStatusColorClass = (status: string) => {
-    console.log('property-header-' + status.replace(/\s/g, "").toLocaleLowerCase())
     return 'property-header-' + status.replace(/\s/g, "").toLocaleLowerCase();
+  }
+
+  public onEditCellValue(data) {
+    data.changes[0].key.status = ApprovalStatusEnum.PendingApproval;
+  }
+
+  public onAddNewHeader(){
+    this.newHeaderPopupFlag = true;
+    this.newPropertyHeaderValue = "";
+  }
+
+  public onSubmitNewPropertyHeaderValue() {
+    let newHeaderValue = {
+      id: this.currentPropertyHeader.productDetails.length+1, 
+      value: this.newPropertyHeaderValue,
+      status: ApprovalStatusEnum.PendingApproval
+    }
+    this.currentPropertyHeader.productDetails.push(newHeaderValue);
+    this.newHeaderPopupFlag = false;
+  }
+
+  public onAddNewPropertyHeaderValueDialogClose(){
+    this.newHeaderPopupFlag = false;
   }
 
 }
