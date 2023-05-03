@@ -54,7 +54,7 @@ export class ExportProcessor {
     const imagePath = drawing.imagePath || drawing.pngPath;
     const img = await this.setBackgroundImage(canvas, imagePath, drawing.rotation, drawing.transformMatrix);
 
-    this.setCanvasSize([img], canvas);
+    this.setCanvasSizeFromImages([img], canvas);
 
     return canvas;
   }
@@ -66,23 +66,23 @@ export class ExportProcessor {
       backgroundColor: 'white',
     });
 
-    let backgroundImage = await this.loadImage(overlay.initialDrawingPath, 0, overlay.initialDrawingMatrix)
-    let overlayImage = await this.loadImage(overlay.revisedDrawingPath, 0, overlay.initialDrawingMatrix)
+    const backgroundImage = await this.loadImage(overlay.initialDrawingPath, 0, overlay.initialDrawingMatrix)
+    const overlayImage = await this.loadImage(overlay.revisedDrawingPath, 0, overlay.initialDrawingMatrix)
     
     ActiveCanvas.setCanvasTextureSize([backgroundImage, overlayImage]);
     canvas.requestRenderAll();
     
-    backgroundImage = await this.setBackgroundImage(canvas, backgroundImage, 0, overlay.initialDrawingMatrix);
+    await this.setBackgroundImage(canvas, backgroundImage, 0, overlay.initialDrawingMatrix);
     ActiveCanvas.applyColorToImage(backgroundImage, overlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
 
-    overlayImage =  await this.setOverlayImage(canvas, overlayImage, overlay.revisedDrawingColor, overlay.revisedDrawingMatrix);
+    await this.setOverlayImage(canvas, overlayImage, overlay.revisedDrawingColor, overlay.revisedDrawingMatrix);
 
-    this.setCanvasSize([backgroundImage, overlayImage], canvas);
+    this.setCanvasSizeFromImages([backgroundImage, overlayImage], canvas);
 
     return canvas;
   }
 
-  private setCanvasSize(images: fabric.Image[], canvas: fabric.Canvas) {
+  private setCanvasSizeFromImages(images: fabric.Image[], canvas: fabric.Canvas) {
     let canvasWidth = 0
     let canvasHeight = 0
 
