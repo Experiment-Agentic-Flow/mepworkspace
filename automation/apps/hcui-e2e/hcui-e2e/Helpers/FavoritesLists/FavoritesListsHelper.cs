@@ -262,6 +262,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
           _favoritesListsPage.WaitForCancelButtonToBeInvisible();
           _favoritesListsPage.WaitForHeaderNameToBeVisible();
           _favoritesListsPage.WaitForFavoritesListsToBeVisible();
+          WaitForAllThreeSpinnersToBeInvisible();
           i--;
 
           count--;
@@ -415,8 +416,10 @@ namespace hcui_e2e.Helpers.FavoritesLists
       NavigateToFavoritesHelper();
       WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.WaitForTitleNameToBeVisible(favoritesListName);
+      _favoritesListsPage.ClickTitleName(favoritesListName);
       _favoritesListsPage.DoubleClickTitleName(favoritesListName);
       WaitForAllThreeSpinnersToBeInvisible();
+      _waitHelper.PowerNap("large");
     }
 
     private void NavigateToFavoritesHelper()
@@ -438,9 +441,9 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
     public void WaitForAllThreeSpinnersToBeInvisible()
     {
-      _spinner.WaitForBigOrangerSpinnerToBeInvisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     private void CommonStepsToSelectItemsToAFavoritesList(SearchItem searchItem)
