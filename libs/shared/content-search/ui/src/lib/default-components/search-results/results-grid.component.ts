@@ -182,7 +182,19 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private selectRows() {
     if (this.resultsGrid) {
       if (this.selectedItems?.length > 0) {
-        this.resultsGrid.dxGrid.instance.selectRows(this.selectedItems.map(selectedItem => selectedItem.id), false);
+        /*Server side pagination getting records for particular page only. 
+        For multiselect preserving previous page selection and if user select row on current page.
+        Its triggering this method so its also try to select previous selected items as well.
+        But previous selected items wont available on current page items. 
+        selectRows method can't find those previous selected items. 
+        Because of that custom store load function is triggering. 
+        Functionality inside load function redirecting page to 0th index.
+        To solve issue restricting select rows for multi select only.  
+        NOTE: Not selecting any items outside of this component so selecting rows not needed here.*/
+        if (!this.enableMultiSelect) {
+          const selectedItemKeys = this.selectedItems.map((selectedItem) => selectedItem.id);
+          this.resultsGrid.dxGrid.instance.selectRows(selectedItemKeys, false);
+        }
       } else {
         this.resultsGrid.dxGrid.instance.clearSelection();
       }
