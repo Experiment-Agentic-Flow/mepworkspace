@@ -7,7 +7,6 @@ Scenario: Draw a 1 segment linked length annotation using default layer and styl
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws one segment linked length annotation on default layer with default style 
-  And the estimator selects the annotation
   Then the estimator validates the linked one segment length Annotation Properties Side Panel for <unitOfMeasure> 
 
       Examples: 
@@ -35,7 +34,6 @@ Scenario: Draw a 1 segment linked length annotation using custom layer and style
   And the estimator creates a new <unitOfMeasure> job
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a one segment linked length annotation on custom layer with custom style 
-  And the estimator selects the annotation
   Then the estimator validates the linked one segment length drawn on custom layer and style on the Annotation Properties Side Panel for <unitOfMeasure>
   And the estimator deletes the custom style
 

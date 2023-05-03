@@ -28,10 +28,8 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   activeArea: AreaType;
   activeComponent: ItemManagerChildComponent;
   selectedItemId$: Observable<string>;
-  header$: Observable<string>;
   breadCrumbs$: Observable<BreadCrumb[]>;
   itemFilters: string[] = [];
-  header: string;
   browserLang: string;
   isItemList: boolean;
 
@@ -42,9 +40,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   ) {
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
     this.breadCrumbs$ = itemManagerFacade.breadCrumbs$.pipe(filter((breadcrumbs) => !!breadcrumbs));
-
-    this.header$ = itemManagerFacade.header$;
-
     //Clear the selected estimate when Item manager is opened,this will stop other functions trying to read the selected estimate instead of the selected favorite or custom item.
     this.stateService.clearSelectedEstimate();
   }
@@ -79,7 +74,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.header$.pipe(takeWhile(() => this.alive)).subscribe((header) => (this.header = header));
     this.browserLang = getBrowserCultureLang();
   }
 

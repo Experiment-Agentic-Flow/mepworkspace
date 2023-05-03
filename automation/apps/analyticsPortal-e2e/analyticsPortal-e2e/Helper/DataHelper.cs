@@ -35,6 +35,13 @@ namespace analyticsPortal_e2e.Helper
       return helpdata;
     }
 
+    public ReportsDataRoot ReadReportsData()
+    {
+      var jsondata = File.ReadAllText(@"TestData/ReportsPageData.json");
+      ReportsDataRoot reportsdata = JsonConvert.DeserializeObject<ReportsDataRoot>(jsondata);
+      return reportsdata;
+    }
+
     public List<string> GetHelpData(string role)
     {
       List<string> result;
@@ -121,6 +128,31 @@ namespace analyticsPortal_e2e.Helper
           break;
         default:
           _output.WriteLine("~~~~ Invalid");
+          result = new List<string>();
+          break;
+      }
+      return result;
+    }
+
+    public List<string> GetReportsData(string role)
+    {
+      List<string> result;
+      ReportsDataRoot rdata = ReadReportsData();
+
+      switch (role)
+      {
+        case "Manufacturer":
+        case "ManufacturerBasic":
+          result = rdata.ReportsPageTabs.Manufacturer;
+          break;
+        case "Contractor":
+          result = rdata.ReportsPageTabs.Contractor;
+          break;
+        case "InternalUser":
+          result = rdata.ReportsPageTabs.Internaluser;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid request for Reports data");
           result = new List<string>();
           break;
       }
