@@ -14,8 +14,8 @@ import { UnderConstructionComponent } from './components/under-construction/unde
 import { SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-interface/mep-tree';
 import { MaterialsComponent } from './components/materials/materials.component';
 import { AngularSplitModule } from 'angular-split';
-import { DxDropDownBoxModule, DxLookupModule, DxPopupModule, DxTemplateModule, DxToolbarModule } from 'devextreme-angular';
-import { EditDialogComponent } from './components/edit-dialog/edit-dialog.component';
+import { ManageDialogComponent } from './components/manage-dialog/manage-dialog.component';
+import { DxPopupModule, DxDropDownBoxModule, DxLookupModule, DxPopupModule, DxTemplateModule, DxToolbarModule } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
 import { MaterialDetailsComponent } from './components/material-details/material-details.component';
@@ -30,6 +30,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { PressureClassesComponent } from './components/pressure-classes/pressure-classes.component';
 import { DimensionCellTemplateComponent } from './components/pressure-classes/templates/dimension-cell-template.component';
+import { CreatePopoverMenuComponent } from './components/standards/create-popover-menu/create-popover-menu.component';
 
 @NgModule({
   imports: [
@@ -60,7 +61,7 @@ import { DimensionCellTemplateComponent } from './components/pressure-classes/te
   declarations: [
     ShellComponent,
     MaterialsComponent,
-    EditDialogComponent,
+    ManageDialogComponent,
     MaterialDetailsComponent,
     WeightCellTemplateComponent,
     FlatSheetPriceCellTemplateComponent,
@@ -70,6 +71,7 @@ import { DimensionCellTemplateComponent } from './components/pressure-classes/te
     StandardPropertiesComponent,
     GeneralPropertiesComponent,
     PressureClassesComponent,
+    CreatePopoverMenuComponent,
   ],
   providers: [
     DatePipe,

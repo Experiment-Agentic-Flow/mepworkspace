@@ -38,8 +38,8 @@
   </as-split>
 
   <dx-popup
-    #editDialog
-    id="editMaterialDialog"
+    #manageDialog
+    id="manageMaterialDialog"
     [width]="358"
     [height]="171"
     [showTitle]="true"
@@ -53,7 +53,7 @@
     [wrapperAttr]="{ class: 'dx-edit-dialog' }"
   >
     <div *dxTemplate="let data of 'content'">
-      <mep-hvac-edit-dialog [data]="dialogParameters"></mep-hvac-edit-dialog>
+      <mep-hvac-manage-dialog [data]="dialogParameters"></mep-hvac-manage-dialog>
     </div>
   </dx-popup>
 </div>

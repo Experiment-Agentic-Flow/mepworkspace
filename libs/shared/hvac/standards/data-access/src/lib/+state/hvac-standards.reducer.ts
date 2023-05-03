@@ -34,6 +34,11 @@ export const initialState: HvacStandardsState = {
 
 export const hvacStandardsReducer = createReducer(
   initialState,
+  on(hvacStandardsActions.createStandardSuccess, (state, action) => ({
+      ...state,
+      standards: [...state.standards, action.standard],
+      selectedStandardId: action.standard.standardId,
+  })),
   on(hvacStandardsActions.editMetalSuccess, (state, action) => ({
     ...state,
     metals: [...state.metals.filter((metal) => metal.metalId !== action.payload.metalId), action.payload],
@@ -55,8 +60,8 @@ export const hvacStandardsReducer = createReducer(
     standards: action.standards,
   })),
   on(hvacStandardsActions.loadStandardSuccess, (state, action) => ({
-    ...state,
-    standards: [...state.standards.filter((standard) => standard.standardId !== action.standard.standardId), action.standard],
+      ...state,
+      standards: [...state.standards.filter((standard) => standard.standardId !== action.standard.standardId), action.standard],
   })),
   on(hvacStandardsActions.loadDimensionsSuccess, (state, action) => ({
     ...state,

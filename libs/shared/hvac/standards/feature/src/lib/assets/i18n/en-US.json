@@ -18,13 +18,18 @@
     "noItemsBody": "Select a standard in the left panel to see its settings.",
     "loadStandardsError": "Failed to load standards.",
     "loadStandardError": "Failed to load standard.",
+    "createStandardError": "Failed to create standard.",
     "editStandardError": "Failed to edit standard.",
     "deleteStandardError": "Failed to delete standard.",
     "editStandardTooltip": "Edit Standard",
+    "addStandard": "Add Standard",
+    "addPressure": "Add Pressure",
     "editStandardDialog": {
       "editStandard": "Edit Standard",
       "standardName": "Standard Name",
-      "duplicateNameMessage": "Standard name must be unique"
+      "duplicateNameMessage": "Standard name must be unique",
+      "createStandard": "Create Standard",
+      "material": "Material"
     },
     "properties": {
       "generalProperties": "General Properties",
@@ -51,7 +56,7 @@
     "loadMetalsError": "Failed to load metals.",
     "editMetalError": "Failed to edit metal.",
     "editMaterialTooltip": "Edit Material",
-    "editMaterialDialog": {
+    "manageMaterialDialog": {
       "editMaterial": "Edit Material",
       "materialName": "Material Name",
       "duplicateNameMessage": "Material name must be unique"
