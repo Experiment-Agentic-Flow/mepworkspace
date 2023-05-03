@@ -60,6 +60,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
     const urlArray = routerUrl.split('/');
     const lastUrlPath = urlArray.pop();
     const lastButOneUrlPath = urlArray.pop();
+
     switch (lastButOneUrlPath) {
       case 'assembly':
         this.activeToolbarItem = ToolbarOptions.Assemblies;
@@ -72,6 +73,9 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
       case 'library':
         this.activeToolbarItem = ToolbarOptions.Search;
         break;
+      case 'custom-items':
+          this.activeToolbarItem = ToolbarOptions.CustomItem;
+          break;
 
       default:
         this.activeToolbarItem = <ToolbarOptions>lastUrlPath;
