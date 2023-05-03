@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, SimpleChange, ViewChild, AfterViewInit } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
 import { Wbs as WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Observable, Subject, Subscription } from "rxjs";
 import { DataType, DataTypeUtils, FlagField } from "@hcworkspace/ecui/utils-common";
@@ -16,12 +16,12 @@ import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataEntryMode } from "@hcworkspace/ecui/utils-common";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { BsComponentModalComponent, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
+import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TrackableChangeUpdate } from "@hcworkspace/ecui/ui-common";
 import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "libs/ecui/shared/cost-library/feature/src/lib/item-row";
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqRateTable } from "@hcworkspace/ecui/shared/estimates/feature";
 import { LoggerService } from "@hcworkspace/shared/legacy/logger";
-import { ChooseCrewComponent, ChooseCrewResult, LabEqAllData } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { ChooseCrewResult } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { LabEqService } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/utils/labeq-service";
 import { filter, takeUntil } from "rxjs/operators";
 
@@ -33,15 +33,16 @@ import { filter, takeUntil } from "rxjs/operators";
         "./item-form-cost-row.component.css"
     ]
 })
-export class ItemFormCostRowComponent implements OnChanges, OnDestroy, AfterViewInit {
+export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     @Input() item: Item; // do not use!  Use itemRow.item
     @Input() costItem: CLCostItem;
     @Input() itemRow: ItemRow;
     @Input() jobCostCategoryWbsItems: WbsItem[];
     @Input() updated$: Observable<ItemUpdate<CLCostItem>>;
+    @Input() crewUpdated$: Observable<{id: string, result: ChooseCrewResult}>;
     @Input() isEstimateItem = false; //to format estimate dialog styles
     @Output() fieldChanged = new EventEmitter<object>();
-    @Input() labEqData: LabEqAllData;
+    @Output() showChooseDialog = new EventEmitter<string>();
 
     public costType: CostType;
 
@@ -54,9 +55,6 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy, AfterView
     public prodUnits:  {id: string, name: string}[];
     private _updatedSubscription: Subscription;
     private translationLanguageChanged: TranslationLanguageChanged;
-
-    @ViewChild('chooseCrewDialog') chooseCrewDialog: BsComponentModalComponent;
-    @ViewChild('chooseCrewComponent') chooseCrewComponent: ChooseCrewComponent;
     
     constructor(public itemService: CostLibraryItemService,
         private readonly translation: TranslocoService,
@@ -89,18 +87,6 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy, AfterView
 
     }
 
-    ngAfterViewInit(){
-        if (this.chooseCrewComponent && this.labEqData) {
-            const laborDatabases = this.labEqData.databases.filter(db => db.type == LabEqType.Labor);
-            const laborRateTables = this.labEqData.rateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
-            this.chooseCrewComponent.loadData(
-                laborDatabases,
-                this.labEqData.trades,
-                this.labEqData.crews,
-                laborRateTables,
-                this.labEqData.rateTableMembers);
-        }
-    }
 
     ngOnChanges(changes: SimpleChanges) {
 
@@ -111,6 +97,9 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy, AfterView
 
         if (this.costItem && keys.any(key => key === FieldPath.nameof<ItemFormCostRowComponent>("updated$")))
             this.initFromUpdated();
+
+        if (this.costItem && keys.any(key => key === FieldPath.nameof<ItemFormCostRowComponent>("crewUpdated$")))
+            this.assignChosenCrew();
     }
 
     ngOnDestroy() {
@@ -152,6 +141,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy, AfterView
 
                 if (update.fieldName === CLItem.KeyCostCenterId) {
                     this.setLabel();
+                    this.updateIdForLogics();
                 }
             }
         },
@@ -164,6 +154,12 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy, AfterView
         this.label = this.costType.name;
         if (this.costItem && this.costItem.costCenter)
             this.label += " (" + this.costItem.costCenter.name + ")";
+    }
+
+    private updateIdForLogics(){
+        this.dataEntryLogics.forEach(logic => {
+            logic.id = this.generateElementId(logic.dataEntryInfo.fieldName);
+        });
     }
 
     initFromInputs() {
@@ -238,7 +234,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy, AfterView
 
                     const logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
                     if(logic.dataEntryInfo.dataEntryMode === DataEntryMode.Button){
-                        logic.dataChanged = (id: string, fieldName: string, dataType: DataType, value: any) => { this.showCrewSelectionModal(id, fieldName, dataType, value)};
+                        logic.dataChanged = (id: string, fieldName: string, dataType: DataType, value: any) => { this.emitShowCrewSelectionModal(id, fieldName, dataType, value)};
                     }
                     logic.errorStateChanged = this.errorStateChanged;
                     logic.noBorder = false;
@@ -551,39 +547,64 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy, AfterView
         }
     }
 
-    showCrewSelectionModal(id: string, fieldName: string, dataType: DataType, value: any){
-        this.chooseCrewDialog.show();
+    emitShowCrewSelectionModal(id: string, fieldName: string, dataType: DataType, value: any){
+        this.showChooseDialog.emit(id);
     }
 
-    assignChosenCrew(event: ChooseCrewResult){
-        let crewDataEntryLogic = this.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldDisplayName === "Crew");
-        let rateDataEntryLogic = this.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldName === "rate");
-
-        const crewElementId = this.generateElementId(crewDataEntryLogic.dataEntryInfo.fieldName);
-        const rateElementId = this.generateElementId(rateDataEntryLogic.dataEntryInfo.fieldName);
-
-        if (event.crewCode) {
-            crewDataEntryLogic.textInputLogic.setValueDirect(event.crewCode);
-            rateDataEntryLogic.textInputLogic.setValueDirect(event.rate);
-
-            this.valueChanged(crewElementId, crewDataEntryLogic.dataEntryInfo.fieldName, crewDataEntryLogic.dataEntryInfo.dataType, event.crewCode);
-            this.valueChanged(rateElementId, rateDataEntryLogic.dataEntryInfo.fieldName, rateDataEntryLogic.dataEntryInfo.dataType, event.rate);
+    assignChosenCrew(){
+        this.crewUpdated$.subscribe(value => {
+        //for Costitems with cost centers, only the first item is getting updated everytime. So stored the selected Item Id to differentitate
+        let selectedCostItemId = value.id;
+        let costItem: CLCostItem;
+        let hasCostCenter = false;
+        let costCenterName = '';
+        if(selectedCostItemId){
+            costCenterName = this.getCostCenterNameFromId(selectedCostItemId);
+            if(costCenterName.length > 0){
+                hasCostCenter = true;
+                let costItems = [...this.itemRow.costItems] as any;
+                costItem = costItems.find(ci => ci.costCenter?.name === costCenterName);
+            }
         }
-        else {
-            crewDataEntryLogic.textInputLogic.setValueDirect("");
-            rateDataEntryLogic.textInputLogic.setValueDirect(event.rate);
-            this.valueChanged(crewElementId, crewDataEntryLogic.dataEntryInfo.fieldName, crewDataEntryLogic.dataEntryInfo.dataType, '');
-            this.valueChanged(rateElementId, rateDataEntryLogic.dataEntryInfo.fieldName, rateDataEntryLogic.dataEntryInfo.dataType, event.rate);
+        if((!hasCostCenter && !this.costItem.costCenter) || this.costItem == costItem){
+            let crewDataEntryLogic = this.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldDisplayName === "Crew");
+            let rateDataEntryLogic = this.dataEntryLogics.find(logic=> logic.dataEntryInfo.fieldName === "rate");
+    
+            const crewElementId = this.generateElementId(crewDataEntryLogic?.dataEntryInfo.fieldName);
+            const rateElementId = this.generateElementId(rateDataEntryLogic?.dataEntryInfo.fieldName);
+            
+            if (value.result.crewCode) {
+                this.valueChanged(crewElementId, crewDataEntryLogic?.dataEntryInfo.fieldName, crewDataEntryLogic?.dataEntryInfo.dataType, value.result.crewCode);
+                this.valueChanged(rateElementId, rateDataEntryLogic?.dataEntryInfo.fieldName, rateDataEntryLogic?.dataEntryInfo.dataType, value.result.rate);
+                this.updateDataLogics(crewDataEntryLogic?.dataEntryInfo.fieldName, value.result.crewCode);
+                this.updateDataLogics(rateDataEntryLogic?.dataEntryInfo.fieldName, value.result.rate);
+            }
+            else {
+                this.valueChanged(crewElementId, crewDataEntryLogic?.dataEntryInfo.fieldName, crewDataEntryLogic?.dataEntryInfo.dataType, '');
+                this.valueChanged(rateElementId, rateDataEntryLogic?.dataEntryInfo.fieldName, rateDataEntryLogic?.dataEntryInfo.dataType, value.result.rate);
+                this.updateDataLogics(crewDataEntryLogic?.dataEntryInfo.fieldName, '');
+                this.updateDataLogics(rateDataEntryLogic?.dataEntryInfo.fieldName, value.result.rate);
+            }
         }
-        this.chooseCrewDialog.hide();
+        
+    });
     }
 
-    hideChooseCrew() {
-        this.chooseCrewDialog.hide();
+    updateDataLogics(fieldNameValue, value) {
+        this.dataEntryLogics.forEach(logic => {
+            if (!fieldNameValue || fieldNameValue === logic.dataEntryInfo.fieldName)
+                logic.update(value);
+        });
     }
 
-    get chooseCrewDialogStyle(): { [key: string]: string } {
-        return { width: '800px', left: 'calc(50% - 400px)', height: '500px', top: 'calc(50% - 250px)' };
+    getCostCenterNameFromId(selectedCostItemId: string): string{
+        let idParts = selectedCostItemId.split(":");
+        let costCenterName = '';
+        if(idParts.length > 0 && idParts[3].includes("_") ){
+            let costTypeWithCC = idParts[3].split("_");
+            costCenterName = costTypeWithCC[1];
+        }
+        return costCenterName;
     }
 }
 

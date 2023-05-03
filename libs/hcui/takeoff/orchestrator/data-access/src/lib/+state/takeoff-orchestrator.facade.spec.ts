@@ -78,7 +78,7 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(hub.off).toHaveBeenCalledTimes(4);
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationCompleted');
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationError');
-    expect(hub.off).toHaveBeenCalledWith('UnlinkAnnotationCompleted');
+    expect(hub.off).toHaveBeenCalledWith('UnlinkLineItemAnnotationCompleted');
     expect(hub.off).toHaveBeenCalledWith('DeleteTakeoffCompleted');
   });
 
@@ -100,16 +100,16 @@ describe('Service: TakeoffOrchestrator', () => {
     );
   });
 
-  it('unlinkAnnotation() should dispatch an unlinkAnnotation() action with the line item, estimate and annotationGroup ids', () => {
+  it('unlinkAnnotation() should dispatch an unlinkAnnotation() action with the line item id, estimate id and annotation group id', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const item = { estimateLineItemId: 'estimateLineItemId1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+    const item = { estimateLineItemId: 'estimateLineItemId1', estimateId: 'estId1',  annotationGroupId: 'annotationGroupId'  };
 
-    subject.unlinkLineItemsAnnotation(item);
+    subject.unlinkLineItemAnnotation(item);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.unlinkLineItemsAnnotation({ unlinkItem: item })
+      TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem: item })
     );
   });
 
