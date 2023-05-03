@@ -90,8 +90,16 @@
             <div class="fx-flex-30">
               <div id="priceFileUploadMultiplePriceColumnTitle" class="multiple-price-column-label">
                 {{ t('multiplePriceColumn') }}
-                <a id="priceFileUploadMultiplePriceColumnTooltip"><img id="priceFileUploadMultiplePriceColumnTooltipImg" src="/assets/images/notification-warning.svg" /></a>
-                <dx-tooltip target="#priceFileUploadMultiplePriceColumnTooltip" showEvent="dxhoverstart" hideEvent="dxhoverend" position="top">
+                <a id="priceFileUploadMultiplePriceColumnTooltip"
+                  ><img id="priceFileUploadMultiplePriceColumnTooltipImg" src="/assets/images/notification-warning.svg"
+                /></a>
+                <dx-tooltip
+                  target="#priceFileUploadMultiplePriceColumnTooltip"
+                  showEvent="dxhoverstart"
+                  hideEvent="dxhoverend"
+                  position="bottom"
+                  [wrapperAttr]="{ class: 'price-upload-tooltip-wrapper' }"
+                >
                   <div *dxTemplate="let data of 'content'">
                     <p id="priceFileUploadMultiplePriceColumnTooltipContent">{{ t('multiplePriceColumnTooltip') }}</p>
                   </div>
@@ -132,7 +140,8 @@
           </div>
           <div class="fx-layout-row">
             <div id="priceFileUploadNoteLable" class="price-upload-note-lable">
-              Upload file {{ fileName }} for company branch {{selectedCompanyBranch}} and multiple price columns.
+              Upload file <b>{{ fileName }} </b>for company branch <b>{{ selectedCompanyBranch }}</b> and multiple price
+              columns.
             </div>
           </div>
         </ng-container>
@@ -147,7 +156,12 @@
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="priceFileUploadBtn" [disabled]="getUploadDisableStatus()" class="theme-button-primary" (click)="onUpload()">
+      <button
+        id="priceFileUploadBtn"
+        [disabled]="getUploadDisableStatus()"
+        class="theme-button-primary"
+        (click)="onUpload()"
+      >
         {{ t('upload') }}
       </button>
     </dxi-toolbar-item>

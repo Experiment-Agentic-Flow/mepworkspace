@@ -1,4 +1,3 @@
-
 @import 'trimbleThemes/theme.scss';
 ::ng-deep .upload-popup-wrapper {
   .price-file-upload-details-wrapper {
@@ -166,6 +165,11 @@
       padding: 16px 0px;
     }
   }
+}
+
+::ng-deep .price-upload-tooltip-wrapper .dx-overlay-content .dx-popup-content {
+  width: 250px !important;
+  white-space: pre-wrap;
 }
 
 .fx-flex-50 {
