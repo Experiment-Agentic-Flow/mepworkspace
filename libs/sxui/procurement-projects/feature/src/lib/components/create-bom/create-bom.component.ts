@@ -1,7 +1,7 @@
 import { DialogRef } from '@ngneat/dialog';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { SignalRService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import {  CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ToastService } from '@hcworkspace/ecui/utils-common';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { take, takeUntil } from 'rxjs/operators';
@@ -38,10 +38,7 @@ export class CreateBomComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder, 
     private dialogRef: DialogRef, 
-    private projectFacade: SxuiProjectsFacade, 
-    private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private signalRService: SignalRService
+    private service: CreateBomSignalRReceiverService
     ) {
    }
 
@@ -68,37 +65,4 @@ export class CreateBomComponent implements OnInit {
     this.dialogRef.close(undefined);
   }
 
-  submit(){
-    
-    this.projectFacade.createBom(
-      {
-        applicationName: '', 
-        sourceId: '', 
-        costCode: this.createBomForm.get('costCode').value, 
-        createdByName: '', 
-        description: this.createBomForm.get('bomDescription').value,
-        projectId: '',
-        name: this.createBomForm.get('bomName').value
-      }
-    );
-
-    this.projectFacade.isCreateBomSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.signalRService.submitBomFileToSignalR('');
-    });
-
-    this.projectFacade.isCreateBomFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService
-        .error(this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.createNewBom.createNewBomFailure'));
-    });
-
-    this.projectFacade.isSubmitFileSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService
-        .error(this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.createNewBom.createNewBomSuccess'));
-    });
-
-    this.projectFacade.isSubmitFileFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService
-        .error(this.translocoService.translate('procurementProjects.projectDetails.bomListGrid.createNewBom.submitToSignalRSuccess'));
-    });
-  }
 }

@@ -15,7 +15,6 @@ export interface SxuiProjectsState extends ProjectsState {
   myDistributors: MyDistributor[];
   boms: BomModel[];
   bom: BomModel;
-  bomRequest: CreateBomRequest;
   selectedBom: BomModel;
 }
 
@@ -28,7 +27,6 @@ export const initialState: SxuiProjectsState = {
   myDistributors: [],
   boms: [],
   bom: undefined,
-  bomRequest: undefined,
   selectedBom: undefined,
 };
 
@@ -75,7 +73,6 @@ export const reducer = (state: SxuiProjectsState | undefined, action: Action) =>
     myDistributors: state.myDistributors,
     boms: state.boms,
     bom: state.bom,
-    bomRequest: state.bomRequest,
     selectedBom: state.selectedBom,
   };
   return projectsReducer(sxuiProjectState, action);
