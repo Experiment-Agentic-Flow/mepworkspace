@@ -118,10 +118,11 @@ describe('ApplicationSettingsEffects', () => {
 
     [
       { region: 'UK', selectedIndustries: null },
+      { region: 'UK', selectedIndustries: undefined },
       { region: 'UK', selectedIndustries: [] },
-      { region: null, selectedIndustries: null },
-      { region: null, selectedIndustries: [] },
+      { region: null, selectedIndustries: null },      
       { region: null, selectedIndustries: [DiscriminatorIndustry.Mechanical] },
+      { region: undefined, selectedIndustries: [DiscriminatorIndustry.Mechanical] },
     ].forEach((testCase) => {
       it(`should return SelectRegionForApplicationSettings action when the result from service has region but doesn't have selectedIndustries`, (done) => {
         actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
