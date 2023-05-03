@@ -276,7 +276,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
    */
   commoditiesToCatalogs(): CatalogViewModel[]{
     let selectedCatalogs: CatalogViewModel[] = [];
-    selectedCatalogs = this.hideCatalogs.filter(x => this.alert.catalogKeys.indexOf(x.catalogCode) !== -1);
+    selectedCatalogs = this.hideCatalogs.filter(x => this.alert.catalogKeys.indexOf(x.catalogKey) !== -1);
 
     return selectedCatalogs;
   }
@@ -361,7 +361,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
               if(!a.commodity){
                 a.commodity = 'No Commodity';
               }
-              a.uniqueId = a.commodity + a.catalogCode;
+              a.uniqueId = a.commodity + a.catalogKey;
             });
             this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
             this.filtersLoaded = true;
@@ -831,7 +831,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       (it) => {
         const commodity = it.commodity ? it.commodity : '';
         return commodity.toLowerCase().indexOf(searchTerm) > -1
-      || it.catalogCode.toLowerCase().indexOf(searchTerm) > -1;
+      || it.catalogKey.toLowerCase().indexOf(searchTerm) > -1;
     }
     );
     this.catalogNumberBuffer = filteredArray;
@@ -842,7 +842,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     term = term.toLowerCase();
     const commodity = item.commodity ? item.commodity : '';
     return commodity.toLowerCase().indexOf(term) > -1
-    || item.catalogCode.toLowerCase().indexOf(term) > -1;
+    || item.catalogKey.toLowerCase().indexOf(term) > -1;
   }
 
   searchStates(term: string, item: RegionalFiltersViewModel){
@@ -888,7 +888,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       return [];
     }
     // Catalog numbers into lists under commodity names
-    return selectedCatalogs.map(x => x.catalogCode);
+    return selectedCatalogs.map(x => x.catalogKey);
   }
 
   /**
