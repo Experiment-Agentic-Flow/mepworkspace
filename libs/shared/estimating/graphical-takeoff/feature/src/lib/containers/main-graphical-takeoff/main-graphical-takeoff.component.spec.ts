@@ -1069,7 +1069,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.isLinkSnackBarVisible$ = new BehaviorSubject(false);
       component.ngOnInit();
       fixture.detectChanges();
-      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
     });
   });
 
@@ -5375,7 +5375,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should call toggleAnnotationLink with true', () => {
       component.onAnnotationLinkActivated();
 
-      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(true);
     });
   });
 
@@ -5383,7 +5383,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should call toggleAnnotationLink with false', () => {
       component.onAnnotationLinkCancelled();
 
-      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
     });
   });
 });

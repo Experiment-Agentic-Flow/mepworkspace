@@ -464,18 +464,18 @@ describe('DrawingCanvasSnackbarService', () => {
 
       service.hideAllSnackbars();
 
-      expect(linkedViewNextSpy).toHaveBeenCalledWith(false);
-      expect(annotationMergeSpy).toHaveBeenCalledWith(false);
-      expect(annotationSplitSpy).toHaveBeenCalledWith(false);
-      expect(autoCountDrawSpy).toHaveBeenCalledWith(false);
-      expect(autoCountDrawSecondarySpy).toHaveBeenCalledWith(false);
-      expect(autoCountReviewSpy).toHaveBeenCalledWith(false);
-      expect(linkExistingTakeoffSpy).toHaveBeenCalledWith(false);
-      expect(linkToEstimatingSpy).toHaveBeenCalledWith(false);
-      expect(multiPageRunSelectSpy).toHaveBeenCalledWith(false);
-      expect(multiPageRunInProgressSpy).toHaveBeenCalledWith(false);
-      expect(multiPageRunNoScaleSpy).toHaveBeenCalledWith(false);
-      expect(annotationLinkTakeoffSpy).toHaveBeenCalledWith(false);
+      expect(linkedViewNextSpy).toHaveBeenCalledOnceWith(false);
+      expect(annotationMergeSpy).toHaveBeenCalledOnceWith(false);
+      expect(annotationSplitSpy).toHaveBeenCalledOnceWith(false);
+      expect(autoCountDrawSpy).toHaveBeenCalledOnceWith(false);
+      expect(autoCountDrawSecondarySpy).toHaveBeenCalledOnceWith(false);
+      expect(autoCountReviewSpy).toHaveBeenCalledOnceWith(false);
+      expect(linkExistingTakeoffSpy).toHaveBeenCalledOnceWith(false);
+      expect(linkToEstimatingSpy).toHaveBeenCalledOnceWith(false);
+      expect(multiPageRunSelectSpy).toHaveBeenCalledOnceWith(false);
+      expect(multiPageRunInProgressSpy).toHaveBeenCalledOnceWith(false);
+      expect(multiPageRunNoScaleSpy).toHaveBeenCalledOnceWith(false);
+      expect(annotationLinkTakeoffSpy).toHaveBeenCalledOnceWith(false);
     });
   });
 });

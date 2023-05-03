@@ -2011,7 +2011,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'link');
 
-      const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
+      const selectedRow = { id: '1', annotationGroupId: null, estimateId: 'estId1' };
       mepGrid.gridOptions.onSelectionChanged(<any>{
         selectedRowsData: [selectedRow],
       });
