@@ -72,6 +72,7 @@ import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/bread
 import { DistributorsGuard } from './services/guards/distributors.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
+
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: '', redirectTo: 'projects', pathMatch: 'full' },

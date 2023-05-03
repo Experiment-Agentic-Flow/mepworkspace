@@ -69,11 +69,7 @@ export class BreadcrumbService {
     this.setupBreadcrumbs(this.activatedRoute.snapshot);
 
     this.router.events
-      .pipe(
-        filter(
-          (event): event is NavigationEnd => event instanceof NavigationEnd
-        )
-      )
+      .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event) => {
         // activatedRoute doesn't carry data when shouldReuseRoute returns false
         // use the event data with GuardsCheckEnd as workaround
@@ -145,7 +141,6 @@ export class BreadcrumbService {
     activatedRouteSnapshot: ActivatedRouteSnapshot,
     routeLinkPrefix: string
   ): Breadcrumb[] | void {
-    //path is empty here for summary
     if (activatedRouteSnapshot.routeConfig?.path || activatedRouteSnapshot.routeConfig?.data?.breadcrumb?.showBreadcrumb === true ) {
       const breadcrumbItem = this.prepareBreadcrumbItem(
         activatedRouteSnapshot,
