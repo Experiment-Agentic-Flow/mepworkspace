@@ -434,3 +434,10 @@
   (snackbarCancel)="onLinkedViewCancelled()"
   [config]="snackbarService.linkedViewNextConfig"
 ></mep-snackbar>
+
+<mep-snackbar
+  *ngIf="snackbarService.annotationLinkConfig"
+  (snackbarOk)="onAnnotationLinkBtnClicked()"
+  (snackbarCancel)="onAnnotationLinkCancelled()"
+  [config]="snackbarService.annotationLinkConfig"
+></mep-snackbar>

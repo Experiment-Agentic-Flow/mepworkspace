@@ -1064,6 +1064,13 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(component.isMetric).toBeFalsy();
     });
+
+    it('should call toggleAnnotationLink with false when isLinkSnackBarVisible input is false on ngOnInit', () => {
+      component.isLinkSnackBarVisible$ = new BehaviorSubject(false);
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
+    });
   });
 
   describe('list of drawings in dropdown', () => {
@@ -5352,6 +5359,31 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(component.currentDrawingOverlay).toBeNull();
       expect(overlaysService.closeOverlayClicked).toHaveBeenCalled();
+    });
+  });
+
+  describe('onAnnotationLinkBtnClicked', () => {
+    it('should call and add expected when implement link', () => {
+      component.onAnnotationLinkBtnClicked();
+      component.isLinkSnackBarVisible$ = new BehaviorSubject(false);
+
+      //TODO add expected when implement link
+    });
+  });
+
+  describe('onAnnotationLinkActivated', () => {
+    it('should call toggleAnnotationLink with true', () => {
+      component.onAnnotationLinkActivated();
+
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(true);
+    });
+  });
+
+  describe('onAnnotationLinkCancelled', () => {
+    it('should call toggleAnnotationLink with false', () => {
+      component.onAnnotationLinkCancelled();
+
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
     });
   });
 });
