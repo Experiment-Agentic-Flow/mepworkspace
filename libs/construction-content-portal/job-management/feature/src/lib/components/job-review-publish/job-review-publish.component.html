@@ -33,8 +33,8 @@
         <dxi-column caption="{{ t('notes') }}" dataField="notes"></dxi-column>
 
         <div *dxTemplate="let cell of 'headersCellTemplate'">
-          <div class="showBordersRows" *ngFor="let col of cell.data.header; let i = index">
-            <span class="showBordersRowsText">{{col.name}}</span>
+          <div class="showBordersRows showBordersRowsIcon" *ngFor="let col of cell.data.header; let i = index">
+            <span class="showBordersRowsText">{{col.name}}</span><i *ngIf="col.isDb" class="modus-icons dbIcon" aria-hidden="true">server_round</i>
           </div>
         </div>
         <div *dxTemplate="let cell of 'beforeCellTemplate'">
