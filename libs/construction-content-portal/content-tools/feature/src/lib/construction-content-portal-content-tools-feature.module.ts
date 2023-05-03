@@ -23,6 +23,7 @@ import {
   DxTextAreaModule,
   DxDataGridModule,
   DxFormModule,
+  DxPopupModule
 } from 'devextreme-angular';
 import { PropertyHeaderEditingToolComponent } from './components/property-header-editing-tool/property-header-editing-tool.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
@@ -76,7 +77,9 @@ export const contentToolsFeatureRoutes: Route[] = [
     DxDataGridModule,
     DxTooltipModule,
     DxTemplateModule,
-    SharedUserInterfaceMepChipsModule
+    SharedUserInterfaceMepChipsModule,
+    DxPopupModule,
+    DxFormModule
   ],
   declarations: [
     ContentLifecycleToolGridComponent,
