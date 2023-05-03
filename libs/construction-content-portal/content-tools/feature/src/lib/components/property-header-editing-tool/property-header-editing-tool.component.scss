@@ -55,6 +55,7 @@
       padding: 0px 25px;
     }
   }
+
   .header-value {
     .edit-icon {
       display: flex;
@@ -64,40 +65,40 @@
       }
     }
   }
-
-  .add-new-header {
-    label {
-      font-family: 'Open Sans';
-      font-style: normal;
-      font-weight: 600;
-      font-size: 12px;
-      line-height: 15px;
-      letter-spacing: 0.005em;
-      color: $col_gray_8;
-    }
-    .dx-field-value {
-      width: 100%;
-    }
-    &-footer {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 20px;
-      .submit-btn {
-        margin-left: 10px;
-        height: 35px;
-      }
-      .cancel-btn {
-        height: 35px;
-        width: 87px;
-      }
-    }
-  }
   .mandatory-field {
     color: $col_red;
     margin: 0 3px;
   }
   .dx-field-label {
     width: 100%;
+  }
+}
+
+.add-new-header {
+  label {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 15px;
+    letter-spacing: 0.005em;
+    color: $col_gray_8;
+  }
+  .dx-field-value {
+    width: 100%;
+  }
+  &-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    .submit-btn {
+      margin-left: 10px;
+      height: 35px;
+    }
+    .cancel-btn {
+      height: 35px;
+      width: 87px;
+    }
   }
 }
 
