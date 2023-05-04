@@ -200,11 +200,8 @@ export const setIsEditingAssemblyItem = createAction(
   '[Assemblies] Set IsEditingAssemblyItem',
   props<{ isEditingAssemblyItem: boolean }>()
 );
-export const setIsAssemblyItemsGridUpdated = createAction(
-  '[Assemblies] Set IsAssemblyItemsGridUpdated',
-  props<{ isAssemblyItemsGridUpdated: boolean }>()
-);
-export const setIsSaveAssemblyClicked = createAction(
-  '[Assemblies] Set IsSaveAssemblyClicked',
-  props<{ isSaveAssemblyClicked: boolean }>()
+
+export const setIsAssemblySavingStarted = createAction(
+  '[Assemblies] Set IsAssemblySavingStarted',
+  props<{ isAssemblySavingStarted: boolean }>()
 );

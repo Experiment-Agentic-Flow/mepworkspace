@@ -7,6 +7,7 @@ import {
   ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyItem, BaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
@@ -17,7 +18,6 @@ import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -44,6 +44,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   config: SplitterConfig;
   assembliesHiddenIndustryFolder: string;
   isEditingAssemblyItem = false;
+  isAssemblySavingStarted = false;
   constructor(
     private assetManager: AssetManagerService,
     private assembliesFacade: AssembliesFacade,
@@ -168,38 +169,31 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       this.config = cloneDeep(config);
     });
 
+    this.assembliesFacade.isAssemblySavingStarted$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isAssemblySavingStarted) => {
+        this.isAssemblySavingStarted = isAssemblySavingStarted;
+      });
+
     combineLatest([
       this.assembliesFacade.isEditingAssemblyItem$,
-      this.assembliesFacade.isAssemblyItemsGridUpdated$,
       this.assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$,
     ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([editingAssemblyItem, isAssemblyItemsGridUpdated, updateStatusAssemblyItemsGrid]) => {
-        this.isEditingAssemblyItem = editingAssemblyItem;
+      .subscribe(([isEditingAssemblyItem, updateStatusAssemblyItemsGrid]) => {
+        this.isEditingAssemblyItem = isEditingAssemblyItem;
 
-        //save assembly with an invalid value for quantity
-        if (updateStatusAssemblyItemsGrid === UPDATE_STATUS.updateFailure) {
-          this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
-        }
-        //save assembly with valid value
-        //assembly can be saved only after updatedItems notification from creator (isEditingAssemblyItem is consequently set on false)
-        // and after the assembly items data grid has successfully saved the edited item (assemblyItemsUpdateMonitor makes the communication possible between
-        // AssemblyBuilderComponent and AssemblyDetailsGridComponent)
-        if (
-          !editingAssemblyItem &&
-          isAssemblyItemsGridUpdated &&
-          updateStatusAssemblyItemsGrid === UPDATE_STATUS.updateSuccess
-        ) {
-          this.assembliesFacade.saveAssembly(this.assemblyName);
-        }
-
-        //save assembly when item was only clicked, not edited
-        if (
-          !editingAssemblyItem &&
-          !isAssemblyItemsGridUpdated &&
-          updateStatusAssemblyItemsGrid === UPDATE_STATUS.updating
-        ) {
-          this.assembliesFacade.saveAssembly(this.assemblyName);
+        //isEditingAssemblyItem is set on false in AssemblyDetailsGridComponent when there was a failure when updating assembly items grid because invalid data was entered
+        //OR in the reducer, after the the grid was successfully updated, the assembly items were updated in creator and the notification from creator had arrived
+        if (!isEditingAssemblyItem) {
+          //show toaster if failure
+          if (updateStatusAssemblyItemsGrid === UPDATE_STATUS.updateFailure) {
+            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
+          }
+          //save assembly when the update is completed
+          if (updateStatusAssemblyItemsGrid === UPDATE_STATUS.updateCompleted) {
+            this.assembliesFacade.saveAssembly(this.assemblyName);
+          }
         }
       });
   }
@@ -245,14 +239,20 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   onSaveAssembly() {
-    //IsSaveAssemblyClicked needed because in case that save btn was clicked isEditingAssemblyItem has to be be false
-    //after update notification from creator, but in case that the user is editing multiple items one after another
-    //isEditingAssemblyItem has to stay true 
-    this.assembliesFacade.setIsSaveAssemblyClicked(true);
-    if (this.isEditingAssemblyItem) {
-      this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updating);
-    } else {
-      this.assembliesFacade.saveAssembly(this.assemblyName);
+    // isAssemblySavingStarted is needed in the reducer because we need to know when
+    // the user is on save assembly action in order t determine when to set isEditingAssemblyItem on false
+    this.assembliesFacade.setIsAssemblySavingStarted(true);
+
+    if (this.isAssemblySavingStarted) {
+      //isEditingAssemblyItem became true when the user has clicked on an assembly item in the assembly items grid
+      if (this.isEditingAssemblyItem) {
+        //in case of edit, we have ensure that the assembly item data grid is updated before we save the assembly
+        //we change the status from 'none' to 'updateNeeded' and this will be further handled in AssemblyDetailsGridComponent
+        this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateNeeded);
+      } else {
+        //in case the user has not edited any assembly item in the grid, we can save the assembly
+        this.assembliesFacade.saveAssembly(this.assemblyName);
+      }
     }
   }
 
@@ -260,17 +260,11 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     if (this.isEditingAssemblyItem) {
       this.hasUnsavedChanges = true;
     }
-    //reset all on close
-    this.resetUpdateRelatedValuesOnClose();
+
+    this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.none);
     this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
   }
 
-  private resetUpdateRelatedValuesOnClose(){
-    this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.none);
-    this.assembliesFacade.setIsEditingAssemblyItem(false);
-    this.assembliesFacade.setIsAssemblyItemsGridUpdated(false);
-    this.assembliesFacade.setIsSaveAssemblyClicked(false);
-  }
   onDragEnd(columnIndex: number, e: { gutterNum: number; sizes: number[] }) {
     if (columnIndex === -1) {
       // Column dragged
