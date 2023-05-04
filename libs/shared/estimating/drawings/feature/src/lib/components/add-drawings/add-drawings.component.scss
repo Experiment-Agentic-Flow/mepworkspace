@@ -1,0 +1,42 @@
+@import 'trimbleThemes/theme.scss';
+
+#addDrawingsAndUploadContainer {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  #container {
+    flex: 1 1 auto;
+    overflow-y: auto;
+  }
+
+  #addDrawingsDescription {
+    font-size: 15px;
+  }
+
+  #tabsContainer {
+    display: flex;
+    gap: 16px;
+    border-bottom: 1px solid $col_neutral_gray_light;
+    cursor: default;
+
+    div {
+      font-size: 16px;
+      padding: 0px 24px 13px;
+    }
+
+    .active-tab {
+      border-bottom-style: solid;
+      border-bottom-color: $col_blue_light;
+      border-bottom-width: 3px;
+      color: $col_blue_light;
+    }
+  }
+
+  .add-drawings-modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: $spacing-02;
+    margin-top: $spacing-03;
+  }
+}
