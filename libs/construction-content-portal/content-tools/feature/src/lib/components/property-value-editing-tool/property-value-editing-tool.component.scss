@@ -1,0 +1,91 @@
+@import 'trimbleThemes/theme.scss';
+
+.row {
+  margin-left: 0px !important;
+  margin-right: 0px !important;
+}
+
+.property-value-tool{
+  height: 100%;
+  width: 100%;
+  background-color: #f1f1f6;
+  overflow: hidden;
+  &-value{
+    padding: 10px;
+    &-text {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 400;
+      font-size: 24px;
+      line-height: 36px;
+      color: $col_gray_13;
+    }
+  }
+  .left-content {
+    margin-left: 1%;
+    background-color: white;
+    height: calc(100vh - 96px) !important;
+    width: 32%;
+    padding: 10px;
+  }
+  .center-content {
+    width: 1%;
+  }
+  .right-content {
+    background-color: white;
+    height: calc(100vh - 96px) !important;
+    width: 63%;
+    .value {
+      padding: 10px;
+      display: flex;
+      &-name {
+        font-family: 'Open Sans';
+        font-style: normal;
+        font-weight: 600;
+        font-size: 18px;
+        line-height: 27px;
+      }
+      &-btn {
+        display: flex;
+        flex-direction: row-reverse;
+      }
+    }
+
+    .details-grid {
+      padding: 0px 25px;
+    }
+  }
+}
+
+:host ::ng-deep #propertyHeaderToolContentList{
+  .dx-list-group {
+    margin-top: -25px
+  }
+}
+
+:host ::ng-deep #propertyHeaderToolContentGrid{
+  .dx-row {
+    td{
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 21px;
+      color: $col_trimble_gray;
+    }
+  }
+}
+
+:host ::ng-deep .property-value-approved .colored-chip {
+  color: #006638 !important;
+  background-color: #e0eccf !important;
+  border-color: #e0eccf !important;
+  padding: 10px !important;
+}
+
+:host ::ng-deep .property-value-pendingapproval .colored-chip {
+  color: #E49325 !important;
+  background-color: #e0eccf !important;
+  border-color: #e0eccf !important;
+  padding: 10px !important;
+}
