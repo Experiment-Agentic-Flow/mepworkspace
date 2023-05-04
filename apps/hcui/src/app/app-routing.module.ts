@@ -62,7 +62,7 @@ import {
   InvalidLicenseComponent,
   MepCustomerComponent,
 } from '@hcworkspace/shared/platform/mep-license/feature';
-import { ProjectNameBreadcrumbResolver, ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
+import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { EstimateV2Guard, WbsNodesResolverService, estimateTakeoffRoutes, scopeName as estimateTakeoffScope } from '@hcworkspace/takeoff/estimate/feature';
 import { ApierrorComponent } from './apierror/apierror.component';
@@ -72,6 +72,7 @@ import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/bread
 import { DistributorsGuard } from './services/guards/distributors.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
+import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },

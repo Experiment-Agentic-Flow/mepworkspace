@@ -1,0 +1,19 @@
+{
+  "name": "hcui-shared-util-breadcrumbs",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/shared/util/breadcrumbs/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/hcui/shared/util/breadcrumbs/src/test.ts",
+        "tsConfig": "libs/hcui/shared/util/breadcrumbs/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/shared/util/breadcrumbs/karma.conf.js",
+        "polyfills": ["zone.js", "zone.js/testing"]
+      }
+    }
+  },
+  "tags": []
+}
