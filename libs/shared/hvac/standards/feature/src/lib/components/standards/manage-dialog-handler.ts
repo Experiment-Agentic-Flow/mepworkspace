@@ -14,7 +14,7 @@ export class ManageDialogHandler {
     private readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService,
     readonly isDialogVisible$: BehaviorSubject<boolean>,
-    readonly isSpinnerVisible$: BehaviorSubject<boolean> 
+    readonly isSpinnerVisible$: BehaviorSubject<boolean>
   ) {
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$))
@@ -130,18 +130,15 @@ export class ManageDialogHandler {
   }
 
   createStandard(standardName: string, metalId: string): void {
-    const metal = this.metalsDataSource.find(m => m.metalId == metalId);
-    const createStandardRequest : CreateStandardRequest = { name: standardName, metalId: metal.metalId, metalName: metal.name };
+    const createStandardRequest : CreateStandardRequest = { name: standardName };
     this.hvacStandardsFacade.createStandard(createStandardRequest);
   }
 
   editStandard(standardName: string): void {
     const standard = this.standardsDataSource.find(s => s.standardId == this.selectedStandardItem.standardId);
-    const standardReplaceRequest : UpdateStandardRequest = { 
-      name: standardName, 
-      metalId: standard.metalId,
-      metalName: standard.metalName, 
-      pressureClasses: standard.pressureClasses
+    const standardReplaceRequest : UpdateStandardRequest = {
+      ...standard,
+      name: standardName
     };
     this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, standardReplaceRequest);
   }

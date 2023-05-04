@@ -38,6 +38,7 @@ export const hvacStandardsReducer = createReducer(
       ...state,
       standards: [...state.standards, action.standard],
       selectedStandardId: action.standard.standardId,
+      selectedPressureClassId: null
   })),
   on(hvacStandardsActions.editMetalSuccess, (state, action) => ({
     ...state,
@@ -67,6 +68,10 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     dimensions: action.dimensions,
   })),
+  on(hvacStandardsActions.editDimensionSuccess, (state, action) => ({
+    ...state,
+    dimensions: [...state.dimensions.filter((dimension) => dimension.dimensionId !== action.payload.dimensionId), action.payload],
+  })),
   on(hvacStandardsActions.loadPressureClassSuccess, (state, action) => ({
     ...state,
     pressureClasses: [...state.pressureClasses.filter((pressureClass) => pressureClass.pressureClassId !== action.pressureClass.pressureClassId), action.pressureClass],
@@ -82,6 +87,7 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.setSelectedStandard, (state, action) => ({
     ...state,
     selectedStandardId: action.standardId,
+    selectedPressureClassId: null
   })),
   on(hvacStandardsActions.setSelectedPressureClass, (state, action) => ({
     ...state,

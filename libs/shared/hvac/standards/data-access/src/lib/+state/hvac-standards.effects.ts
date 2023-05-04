@@ -45,7 +45,7 @@ export class HvacStandardsEffects {
           map((newStandardId) => {
             const newStandard = {
               ...action.createStandardRequest,
-              standardId: newStandardId,              
+              standardId: newStandardId,
             } as Standard;
             return hvacStandardsActions.createStandardSuccess({standard: newStandard});
           }),
@@ -216,7 +216,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadDimensions),
       switchMap((action) => {
-        return this.hvacShopDataService.getDimensionsByPressureClassId(action.pressureClassId).pipe(
+        return this.hvacShopDataService.getDimensions(action.pressureClassId, action.shape).pipe(
           map((dimensions) => {
             return hvacStandardsActions.loadDimensionsSuccess({ dimensions });
           }),
@@ -227,6 +227,24 @@ export class HvacStandardsEffects {
           })
         );
       })
+    )
+  );
+
+  editDimension$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.editDimension),
+      switchMap((action) =>
+        this.hvacShopDataService.editDimension(action.payload.dimensionId, action.payload.request).pipe(
+          map((dimension) => {
+            return hvacStandardsActions.editDimensionSuccess({ payload: dimension });
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.dimensions.editDimensionError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.editDimensionFailure());
+          })
+        )
+      )
     )
   );
 

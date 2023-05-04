@@ -1,4 +1,4 @@
-import { Gauge, Metal, UpdateMetalRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, UpdateDimensionRequest, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createShop = createAction(
@@ -116,17 +116,6 @@ export const deleteStandardSuccess = createAction(
 export const deleteStandardFailure = createAction(
   '[HvacStandards] Delete Standard Failure'
 );
-export const loadDimensions = createAction(
-  '[HvacStandards] Load Pressure Classes',
-  props<{ pressureClassId: string }>()
-);
-export const loadDimensionsSuccess = createAction(
-  '[HvacStandards] Load Pressure Classes Success',
-  props<{ dimensions: Dimension[] }>()
-);
-export const loadDimensionsFailure = createAction(
-  '[HvacStandards] Load Pressure Classes Failure'
-);
 export const loadPressureClass = createAction(
   '[HvacStandards] Load Pressure Class',
   props<{ pressureClassId: string }>()
@@ -141,4 +130,26 @@ export const loadPressureClassFailure = createAction(
 export const setSelectedPressureClass = createAction(
   '[HvacStandards] Set Selected Pressure Class',
   props<({pressureClassId: string })>()
+);
+export const loadDimensions = createAction(
+  '[HvacStandards] Load Dimensions',
+  props<{ pressureClassId: string, shape: Shape }>()
+);
+export const loadDimensionsSuccess = createAction(
+  '[HvacStandards] Load Dimensions Success',
+  props<{ dimensions: Dimension[] }>()
+);
+export const loadDimensionsFailure = createAction(
+  '[HvacStandards] Load Dimensions Failure'
+);
+export const editDimension = createAction(
+  '[HvacStandards] Edit Dimension',
+  props<{ payload: {dimensionId: string, request: UpdateDimensionRequest} }>()
+);
+export const editDimensionSuccess = createAction(
+  '[HvacStandards] Edit Dimension Success',
+  props<{ payload: Dimension }>()
+);
+export const editDimensionFailure = createAction(
+  '[HvacStandards] Edit Dimension Failure'
 );

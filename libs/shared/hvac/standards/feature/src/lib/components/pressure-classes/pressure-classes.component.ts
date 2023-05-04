@@ -5,7 +5,7 @@ import { StateService } from '../../application-services/state.service';
 import { skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { PressureClassesGridConfig } from './configuration/pressure-classes-grid-config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Dimension } from '@hcworkspace/shared/hvac/standards/model';
+import { Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { PressureClassesGridColumnDefinition } from './configuration/pressure-classes-grid-column-definition';
 
 @Component({
@@ -39,24 +39,20 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
         if (selectedPressureClassId) {
           // Show the spinner only if a pressureClass is selected
           this.isSpinnerVisible = true;
-          this.hvacStandardsFacade.loadDimensions(selectedPressureClassId);
+          this.hvacStandardsFacade.loadDimensions(selectedPressureClassId, Shape.Rectangular);
         }
     });
 
     this.hvacStandardsFacade.dimensions$
-      .pipe(takeUntil(this.unsubscribe$), skip(1))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((dimensions) => {
         if (dimensions) {
-          this.isSpinnerVisible = false;
-
           this.gridOptions.columns.find(c => c.name == 'gauge').lookup.dataSource = this.gauges;
 
           this.dimensions = dimensions.map(d => {
             d.gauge = this.gauges.find(g => g == d.gauge) ?? this.gauges[0];
             return d;
           });
-
-          console.log('sub');
 
           this.gridOptions.dataSource = this.dimensions;
         }
@@ -80,6 +76,7 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.onSaved = (event) => this.onSaved(event);
     this.gridOptions.onFocusedCellChanged = (event) => this.onFocusedCellChanged(event);
+    this.gridOptions.onContentReady = (event) => this.onContentReady(event);
   }
 
   onFocusedCellChanged(event) {
@@ -87,17 +84,23 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
   }
 
   onSaved(event) {
-    if(!event.changes[0].data.gauges) {
-      return;
+    if(event.changes[0].data.gauges) {
+      const dimension = this.dimensions.find(d => d.dimensionId == event.changes[0].data.dimensionId);
+      dimension.gauge = event.changes[0].data.gauges;
+
+      // this is used to re-select the focused cell after dropdown edit
+      setTimeout(() => {
+        this.dimensionsGrid.dxGrid.instance.getCellElement(this.focusedCell.row, this.focusedCell.column).focus();
+      });
     }
 
-    const dimension = this.dimensions.find(d => d.dimensionId == event.changes[0].data.dimensionId);
-    dimension.gauge = event.changes[0].data.gauges;
+    this.hvacStandardsFacade.dimensions$
+  }
 
-    // this is used to re-select the focused cell after dropdown edit
-    setTimeout(() => {
-      this.dimensionsGrid.dxGrid.instance.getCellElement(this.focusedCell.row, this.focusedCell.column).focus();
-    });
+  onContentReady(event) {
+    if(this.gridOptions.dataSource) {
+      this.isSpinnerVisible = false;
+    }
   }
 
   ngOnDestroy(): void {

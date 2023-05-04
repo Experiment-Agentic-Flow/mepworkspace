@@ -4,7 +4,7 @@
 
   <as-split direction="horizontal" unit="pixel" gutterSize="0">
     <as-split-area size="284" id="standardsTreeArea">
-      <create-popover-menu 
+      <create-popover-menu
         *ngIf="isAddTreeItemPopoverVisible"
         (onOutsideClick)="isAddTreeItemPopoverVisible=false"
         (onAddStandardClick)="openAddStandardDialog()"
@@ -31,7 +31,7 @@
     </as-split-area>
 
     <as-split-area size="*">
-      <div class="details-container" *ngIf="selectedStandardItem; else noSelectedStandard">
+      <div class="details-container" *ngIf="selectedStandardItem || selectedPressureClassItem; else noSelectedStandard">
 
         <div *ngIf="isPressureClassSelected$ | async; else standardSelected">
           <mep-hvac-standards-pressure-classes id="pressureClasses" ></mep-hvac-standards-pressure-classes>
@@ -39,7 +39,7 @@
         <ng-template #standardSelected>
           <hvac-standards-standard-properties></hvac-standards-standard-properties>
         </ng-template>
-        
+
       </div>
 
       <ng-template #noSelectedStandard>
