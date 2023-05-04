@@ -255,6 +255,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       replaceDrawingOverlay() {},
       drawingOverlays$: EMPTY,
       isDrawingsLoaded$: EMPTY,
+      autoRenameDrawingEnabled$:EMPTY,
       deleteDrawingOverlay() {},
       downloadDrawingOverlay() {},
       getDrawingOverlays() {},
@@ -5334,6 +5335,18 @@ describe('MainGraphicalTakeoffComponent', () => {
         annotationsFacade.showRenameCurrentDrawingForm$ = of(value);
         component.startSubscriptions();
         expect(component.showRenameCurrentDrawingForm).toEqual(value);
+      });
+    });
+  });
+
+  describe('isAutoRenameDrawingEnabled', () => {
+    [true, false].forEach((value) => {
+      it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
+        stateService.autoRenameDrawingEnabled$ = of(value);
+        component.startSubscriptions();
+        let result : boolean;
+        component.isAutoRenameDrawingEnabled$.subscribe((value)=>result = value);
+        expect(result).toEqual(value);
       });
     });
   });
