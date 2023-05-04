@@ -1,10 +1,8 @@
 import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { Row, Workbook, Worksheet } from 'exceljs';
-import { RowTemplate } from '../../models/row-template.model';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { TranslocoService } from '@ngneat/transloco';
-import { FinalPricingSheetTemplate } from '../../models/estimate-export-sheet.model';
+import { FinalPricingSheetTemplate } from '../../../../models/estimate-export-sheet.model';
 import { getCurrencySymbol } from '@angular/common';
 
 export class MaterialSection {
@@ -14,7 +12,8 @@ export class MaterialSection {
     private translocoLocaleService: TranslocoLocaleService,
   ) { }
   
-  getData(finalPricingState: FinalPricingPayloadModel, estimate: Estimate) {    
+  getData(closeoutState: CloseoutState, estimate: Estimate) {   
+    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;   
     const data: FinalPricingSheetTemplate = {
       material: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.material'),
