@@ -99,7 +99,7 @@ describe('UserConfig', () => {
       [
         {
           accessToken: 'testToken',
-          resultBoundObjectName: 'testBoundObject', 
+          resultBoundObjectName: 'testBoundObject',
           trimbleID: 'testTrimbleID',
           openModeDescription: 'forsystems',
           consent: 'true',
@@ -225,15 +225,15 @@ describe('UserConfig', () => {
         expect(UserConfig.Shape).toBe(shape);
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.IsDisciplineGiven).toBe(isDisciplineGiven);
-        expect(UserConfig.IsShapeGiven).toBe(isShapeGiven);  
+        expect(UserConfig.IsShapeGiven).toBe(isShapeGiven);
         expect(UserConfig.FeatureFlags).toEqual(featureFlags);
         expect(UserConfig.CommonProperties).toEqual(commonProperties);
-        expect(resultObjectName).toBe(resultObject);    
-        expect(UserConfig.StringEmpty).toEqual(''); 
-        expect(UserConfig.IsEditMode).toEqual(isEditMode); 
+        expect(resultObjectName).toBe(resultObject);
+        expect(UserConfig.StringEmpty).toEqual('');
+        expect(UserConfig.IsEditMode).toEqual(isEditMode);
         expect(UserConfig.Consent).toEqual(consent);
-        expect(UserConfig.Content).toEqual(content);  
-        expect(UserConfig.PreselectedDiscipline).toEqual(preselectedDiscipline);    
+        expect(UserConfig.Content).toEqual(content);
+        expect(UserConfig.PreselectedDiscipline).toEqual(preselectedDiscipline);
       }
     );
 
