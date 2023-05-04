@@ -10,8 +10,7 @@
       "options": {
         "main": "libs/hcui/shared/util/breadcrumbs/src/test.ts",
         "tsConfig": "libs/hcui/shared/util/breadcrumbs/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/shared/util/breadcrumbs/karma.conf.js",
-        "polyfills": ["zone.js", "zone.js/testing"]
+        "karmaConfig": "libs/hcui/shared/util/breadcrumbs/karma.conf.js"
       }
     }
   },
