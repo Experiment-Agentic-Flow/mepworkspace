@@ -38,6 +38,7 @@ export abstract class StateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedSearchId$: Observable<string>;
   abstract selectedSubJob$: Observable<SubJob>;
+  abstract autoRenameDrawingEnabled$: Observable<boolean>;
   abstract setDrawingsListFilterText(filteredText: string);
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract setSelectedSearchId(searchId: string);
