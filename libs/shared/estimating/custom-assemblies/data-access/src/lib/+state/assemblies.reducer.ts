@@ -22,8 +22,7 @@ export interface AssembliesState {
   topazItems: TopazItem[];
   isSpinnerVisible: boolean;
   isEditingAssemblyItem: boolean;
-  isAssemblyItemsGridUpdated: boolean;
-  isSaveAssemblyClicked: boolean;
+  isAssemblySavingStarted: boolean;
   isCreatorInitialized: boolean;
   isRootFoldersLoaded: boolean;
   expandedFoldersKeys: string[];
@@ -47,8 +46,7 @@ export const initialState: AssembliesState = {
   topazItems: [],
   isSpinnerVisible: false,
   isEditingAssemblyItem: false,
-  isAssemblyItemsGridUpdated: false,
-  isSaveAssemblyClicked: false,
+  isAssemblySavingStarted: false,
   isCreatorInitialized: false,
   isRootFoldersLoaded: false,
   expandedFoldersKeys: [],
@@ -360,8 +358,10 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.updateAssemblyItems, (state, action) => {
     let isEditingAssemblyItems;
 
-    //isEditingAssemblyItems has to stay true when save assembly was not yet clicked and the grid can be still edited
-    if(!state.isSaveAssemblyClicked && state.isEditingAssemblyItem){
+    // when the user did not yet attempted to save the assembly by clicking Save assembly button and the user edited an item,
+    // we need to let isEditingAssemblyItems true in case the user wants to edit multiple items
+    //because setting it on false would mean we can save the assembly and we want this to happen only when the user clicks Save button
+    if (!state.isAssemblySavingStarted && state.isEditingAssemblyItem) {
       isEditingAssemblyItems = true;
     } else {
       isEditingAssemblyItems = false;
@@ -383,8 +383,7 @@ const assembliesReducer = createReducer(
       selectedAssembly: action.assembly,
       assemblies: currentAssemblies,
       isSpinnerVisible: false,
-      isAssemblyItemsGridUpdated: false,
-      isSaveAssemblyClicked: false,
+      isAssemblySavingStarted: false,
     };
   }),
   on(AssembliesActions.saveAssembly, (state, action) => ({
@@ -508,13 +507,9 @@ const assembliesReducer = createReducer(
     ...state,
     isEditingAssemblyItem: action.isEditingAssemblyItem,
   })),
-  on(AssembliesActions.setIsAssemblyItemsGridUpdated, (state, action) => ({
+  on(AssembliesActions.setIsAssemblySavingStarted, (state, action) => ({
     ...state,
-    isAssemblyItemsGridUpdated: action.isAssemblyItemsGridUpdated,
-  })),
-  on(AssembliesActions.setIsSaveAssemblyClicked, (state, action) => ({
-    ...state,
-    isSaveAssemblyClicked: action.isSaveAssemblyClicked,
+    isAssemblySavingStarted: action.isAssemblySavingStarted,
   })),
   on(AssembliesActions.saveSplitterConfiguration, (state, action) => {
     const splitterConfigurations: SplitterConfig[] = state.splitterConfigurations.map((item) =>

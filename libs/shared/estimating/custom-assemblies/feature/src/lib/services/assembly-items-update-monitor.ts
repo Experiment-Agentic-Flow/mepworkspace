@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
-export enum UPDATE_STATUS{
+export enum UPDATE_STATUS {
   none = 'none',
-  updating = 'updating',
-  updateSuccess = 'updateSuccess',
-  updateFailure = 'updateFailure'
+  updateNeeded = 'updateNeeded',
+  updateCompleted = 'updateCompleted',
+  updateFailure = 'updateFailure',
 }
 
 @Injectable({ providedIn: 'root' })
