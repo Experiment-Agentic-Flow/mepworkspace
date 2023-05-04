@@ -3,12 +3,11 @@ import { SummaryBreadcrumbResolver } from "./summary-breadcrumb.resolver";
 import { TestBed } from "@angular/core/testing";
 import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { provideMockStore } from '@ngrx/store/testing';
-import { ProjectNameBreadcrumbResolver } from "@hcworkspace/shared/platform/projects/feature";
 import { MockService } from "ng-mocks";
-import { EstimateNameBreadcrumbResolver } from "@hcworkspace/shared/estimating/estimates/data-access";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { BreadcrumbData } from "@hcworkspace/hcui/shared/ui";
 import { ActivatedRouteSnapshot } from "@angular/router";
+import { EstimateNameBreadcrumbResolver, ProjectNameBreadcrumbResolver } from "@hcworkspace/hcui/shared/util/breadcrumbs";
 
 describe('SummaryBreadcrumbResolver', () => {
     let subject: SummaryBreadcrumbResolver;
