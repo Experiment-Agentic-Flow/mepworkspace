@@ -197,10 +197,14 @@ export const saveSplitterConfiguration = createAction(
 );
 
 export const setIsEditingAssemblyItem = createAction(
-  '[Item Manager] Set IsEditingAssemblyItem',
+  '[Assemblies] Set IsEditingAssemblyItem',
   props<{ isEditingAssemblyItem: boolean }>()
 );
 export const setIsAssemblyItemsGridUpdated = createAction(
-  '[Item Manager] Set IsAssemblyItemsGridUpdated',
+  '[Assemblies] Set IsAssemblyItemsGridUpdated',
   props<{ isAssemblyItemsGridUpdated: boolean }>()
+);
+export const setIsSaveAssemblyClicked = createAction(
+  '[Assemblies] Set IsSaveAssemblyClicked',
+  props<{ isSaveAssemblyClicked: boolean }>()
 );

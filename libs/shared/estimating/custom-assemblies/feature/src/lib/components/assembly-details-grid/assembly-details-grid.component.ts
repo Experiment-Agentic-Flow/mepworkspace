@@ -8,7 +8,7 @@ import { map, takeUntil } from 'rxjs/operators';
 
 import { AssemblyItemView } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItemsUpdateMonitor } from '../../services/assembly-items-update-monitor';
+import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 import { featureScopeName } from '../../transloco.scope';
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
@@ -82,15 +82,15 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isAssemblyItemsGridUpdated) => {
         if (isAssemblyItemsGridUpdated) {
-          this.assemblyItemsUpdateMonitor.saveAssemblyItemsGridData.next(false);
+          this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateSuccess);
         }
       });
 
-    this.assemblyItemsUpdateMonitor.saveAssemblyItemsGridData
+    this.assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((saveAssemblyItemsGridData) => {
-        if (saveAssemblyItemsGridData) {
-          this.saveAssemblyItemGridData()
+      .subscribe((updateStatusAssemblyItemsGrid) => {
+        if (updateStatusAssemblyItemsGrid === UPDATE_STATUS.updating) {
+          this.saveAssemblyItemGridData();
         }
       });
 
@@ -101,7 +101,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     };
   }
 
-   setupGridOptions(): void {
+  setupGridOptions(): void {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.editing.mode = 'cell';
@@ -168,13 +168,19 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  private saveAssemblyItemGridData(){
+  private saveAssemblyItemGridData() {
     const dataGrid = this.mepGrid.dxGrid.instance;
-          dataGrid.saveEditData().then(async () => {
-            if (!dataGrid.hasEditData()) {
-              this.assembliesFacade.setIsAssemblyItemsGridUpdated(true);
-            }
-          });
+    if (dataGrid.hasEditData()) {
+      dataGrid.saveEditData().then(async () => {
+        if (!dataGrid.hasEditData()) {
+          this.assembliesFacade.setIsAssemblyItemsGridUpdated(true);
+        } else {
+          this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateFailure);
+        }
+      });
+    } else {
+      this.assembliesFacade.setIsEditingAssemblyItem(false);
+    }
   }
 
   onRowValidating = (e) => {
@@ -186,6 +192,8 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   onRowUpdated = (event) => {
+    //set the update status for the assembly items data grid on initial value
+    this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.none);
     //The data is already in the grid when we update the row quantity so we do not need to update the Data Source
     //The data is Updated for Creator in the 'onRowUpdated' method
     this.gridDataSourceUpdateRequired = false;

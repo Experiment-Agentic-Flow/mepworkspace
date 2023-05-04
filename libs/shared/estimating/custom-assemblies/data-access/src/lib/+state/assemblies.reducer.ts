@@ -23,6 +23,7 @@ export interface AssembliesState {
   isSpinnerVisible: boolean;
   isEditingAssemblyItem: boolean;
   isAssemblyItemsGridUpdated: boolean;
+  isSaveAssemblyClicked: boolean;
   isCreatorInitialized: boolean;
   isRootFoldersLoaded: boolean;
   expandedFoldersKeys: string[];
@@ -47,6 +48,7 @@ export const initialState: AssembliesState = {
   isSpinnerVisible: false,
   isEditingAssemblyItem: false,
   isAssemblyItemsGridUpdated: false,
+  isSaveAssemblyClicked: false,
   isCreatorInitialized: false,
   isRootFoldersLoaded: false,
   expandedFoldersKeys: [],
@@ -356,10 +358,18 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.updateAssemblyItems, (state, action) => {
+    let isEditingAssemblyItems;
+
+    //isEditingAssemblyItems has to stay true when save assembly was not yet clicked and the grid can be still edited
+    if(!state.isSaveAssemblyClicked && state.isEditingAssemblyItem){
+      isEditingAssemblyItems = true;
+    } else {
+      isEditingAssemblyItems = false;
+    }
     return {
       ...state,
       assemblyItems: action.assemblyItems,
-      isEditingAssemblyItem: false,
+      isEditingAssemblyItem: isEditingAssemblyItems,
     };
   }),
   on(AssembliesActions.saveAssemblySuccess, (state, action) => {
@@ -374,6 +384,7 @@ const assembliesReducer = createReducer(
       assemblies: currentAssemblies,
       isSpinnerVisible: false,
       isAssemblyItemsGridUpdated: false,
+      isSaveAssemblyClicked: false,
     };
   }),
   on(AssembliesActions.saveAssembly, (state, action) => ({
@@ -500,6 +511,10 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.setIsAssemblyItemsGridUpdated, (state, action) => ({
     ...state,
     isAssemblyItemsGridUpdated: action.isAssemblyItemsGridUpdated,
+  })),
+  on(AssembliesActions.setIsSaveAssemblyClicked, (state, action) => ({
+    ...state,
+    isSaveAssemblyClicked: action.isSaveAssemblyClicked,
   })),
   on(AssembliesActions.saveSplitterConfiguration, (state, action) => {
     const splitterConfigurations: SplitterConfig[] = state.splitterConfigurations.map((item) =>
