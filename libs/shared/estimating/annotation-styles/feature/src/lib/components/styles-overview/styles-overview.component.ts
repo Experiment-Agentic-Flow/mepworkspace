@@ -1,14 +1,13 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { StateService } from '../../application-services/state.service';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 import { scopeName } from '../../transloco.scope';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 
@@ -45,13 +44,11 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     private stylesGridConfig: StylesOverviewGridConfig,
     private translocoService: TranslocoService,
     private dialogService: MepDialogService,
-    private fabricExtensionsService: FabricExtensionsService,
     private stateService: StateService
   ) {
     this.stylesFacade.clearSelectedStyle();
     this.stylesFacade.toggleCreateStyleDialog(false);
     this.configureGridOptions();
-    this.fabricExtensionsService.initialize();
   }
 
   ngOnInit(): void {
