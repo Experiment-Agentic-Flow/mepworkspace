@@ -123,11 +123,11 @@ export class OrderDetailsComponent implements OnInit {
 
     this.sendOrderEvent.emit(true);
 
-    let isOrderDetailFormValid = this.contactEmailsControl.valid;
+    let isOrderDetailFormValid = this.order.isDigital ? true : this.contactEmailsControl.valid;
     let areDeliveryDetailsValid = this.isBillingValid && this.isDeliveryValid && this.requiredByDateControl.valid;
 
     if(!isOrderDetailFormValid || !areDeliveryDetailsValid) {
-      this.changeTab(areDeliveryDetailsValid, areDeliveryDetailsValid);
+      this.changeTab(areDeliveryDetailsValid, isOrderDetailFormValid);
     }
   }
 
@@ -226,7 +226,7 @@ export class OrderDetailsComponent implements OnInit {
     this.isSyncSubmitted = true;
 
     this.validateERPFields();
-    this.syncOrderEvent.emit();
+    this.syncOrderEvent.emit(true);
 
     let isOrderDetailFormValid = this.erpJobCodeControl.valid && this.glCodeControl.valid && this.vendorCodeControl.valid;
     let isDeliveryEmpty = this.addressIsEmpty(this.order.delivery);
@@ -268,6 +268,7 @@ export class OrderDetailsComponent implements OnInit {
     this.isSyncSubmitted = false;
     this.isOrderDraft = this.order.status.value === OrderStatusEnum.Draft;
     this.syncOrderValidationChnaged.emit(false);
+    this.syncOrderEvent.emit(false);
     this.validateERPFields();
     this.validate();
   }

@@ -16,6 +16,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
 
   @Input() isOrderReadonly: boolean;
   @Input() isOrderDraft: boolean;
+  @Input() isDigital: boolean;
 
   @Input() sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
@@ -32,6 +33,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
   countries: string[];
   isEmailToSupplierCheck = false;
   isSyncSubmitted = false;
+  isSendSubmitted = false;
   isFormInvalid = false;
 
   private unsubscribe$ = new Subject();
@@ -88,13 +90,13 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
 
   submitSendOrderEvent() {
     this.sendOrderEvent.subscribe((event) => {
-      this.isFormInvalid = event;
+      this.isSendSubmitted = event;
     });
   }
 
   submitSyncOrderEvent() {
-    this.syncOrderEvent.subscribe((_) => {
-      this.isSyncSubmitted = true;
+    this.syncOrderEvent.subscribe((event) => {
+      this.isSyncSubmitted = event;
       this.addValidationRules();
     });
   }
@@ -125,11 +127,11 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
   }
 
   setupRequiredField() {
-    return this.isEmailToSupplierCheck || this.isSyncSubmitted;
+    return this.isEmailToSupplierCheck || this.isSyncSubmitted || this.isDigital;
   }
 
   displayErrorMessage() {
-    return (this.isEmailToSupplierCheck && this.isFormInvalid) || !(this.addressIsEmpty(this.civicAddress));
+    return this.isSendSubmitted && (this.isEmailToSupplierCheck || this.isDigital) || !(this.addressIsEmpty(this.civicAddress));
   }
 
   addValidationRules() {

@@ -284,6 +284,18 @@ describe('OrderCivicAddress', () => {
       expect(result).toEqual(true);
     });
 
+    it('the setupRequiredField function should return true when order is digital', () => {
+      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+      const component = fixture.componentInstance;
+
+      component.isDigital = true;
+      fixture.detectChanges();
+
+      const result = component.setupRequiredField();
+
+      expect(result).toEqual(true);
+    });
+
     it('the setupRequiredField function should return true when isEmailToSupplier checkbox is check', () => {
       const fixture = TestBed.createComponent(OrderCivicAddressComponent);
       const component = fixture.componentInstance;
@@ -343,7 +355,7 @@ describe('OrderCivicAddress', () => {
   });
 
   describe('SendOrder Event', () => {
-    it('should set isFormInvalid to true when sendOrderEvent is true', () => {
+    it('should set isSendSubmitted to true when sendOrderEvent is true', () => {
       type EventEmitterSubscription = (value: boolean) => void;
       spyOn(component.sendOrderEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(true);
@@ -360,10 +372,10 @@ describe('OrderCivicAddress', () => {
         expect(value).toEqual(true);
       });
 
-      expect(component.isFormInvalid).toBe(true);
+      expect(component.isSendSubmitted).toBe(true);
     });
 
-    it('should set isFormInvalid to false when sendOrderEvent is false', () => {
+    it('should set isSendSubmitted to false when sendOrderEvent is false', () => {
       type EventEmitterSubscription = (value: boolean) => void;
       spyOn(component.sendOrderEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(false);
@@ -380,7 +392,7 @@ describe('OrderCivicAddress', () => {
         expect(value).toEqual(false);
       });
 
-      expect(component.isFormInvalid).toBe(false);
+      expect(component.isSendSubmitted).toBe(false);
     });
   });
 
@@ -449,11 +461,23 @@ describe('OrderCivicAddress', () => {
   });
 
   describe('displayErrorMessage', () => {
-    it('the displayErrorMessage function should return true when isFormInvalid and isEmailToSupplierCheck are true', () => {
+    it('the displayErrorMessage function should return true when isSendSubmitted and isEmailToSupplierCheck are true', () => {
       const fixture = TestBed.createComponent(OrderCivicAddressComponent);
       const component = fixture.componentInstance;
 
-      component.isFormInvalid = component.isEmailToSupplierCheck = true;
+      component.isSendSubmitted = component.isEmailToSupplierCheck = true;
+      fixture.detectChanges();
+
+      const result = component.displayErrorMessage();
+
+      expect(result).toEqual(true);
+    });
+
+    it('the displayErrorMessage function should return true when isSendSubmitted and isDigital are true', () => {
+      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+      const component = fixture.componentInstance;
+
+      component.isSendSubmitted = component.isDigital = true;
       fixture.detectChanges();
 
       const result = component.displayErrorMessage();

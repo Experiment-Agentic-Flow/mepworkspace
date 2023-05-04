@@ -261,6 +261,7 @@
 
                   <mep-sxui-order-civic-address
                     #billing
+                    [isDigital]="order.isDigital"
                     [isOrderDraft]="isOrderDraft"
                     [isOrderReadonly]="isOrderReadonly"
                     [loadCivicAddressEvent]="loadBillingAddressEvent"
@@ -297,6 +298,7 @@
 
                   <mep-sxui-order-civic-address
                     #delivery
+                    [isDigital]="order.isDigital"
                     [isOrderDraft]="isOrderDraft"
                     [isOrderReadonly]="isOrderReadonly"
                     [loadCivicAddressEvent]="loadDeliveryAddressEvent"
