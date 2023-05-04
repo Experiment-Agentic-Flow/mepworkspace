@@ -25,6 +25,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
   @Input() syncOrderEvent: EventEmitter<any> = new EventEmitter<any>();
   @Input() loadCivicAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
 
+  civicAddress: CivicAddress;
   civicAddressForm: FormGroup;
   tooltipText: string;
   states: string[];
@@ -39,20 +40,20 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
     return this.civicAddressForm?.get('country');
   }
 
-  get addressLine1Control() {
-    return this.civicAddressForm?.get('addressLine1');
+  get address1Control() {
+    return this.civicAddressForm?.get('address1');
   }
 
-  get addressLine2Control() {
-    return this.civicAddressForm?.get('addressLine2');
+  get address2Control() {
+    return this.civicAddressForm?.get('address2');
   }
 
   get cityControl() {
     return this.civicAddressForm?.get('city');
   }
 
-  get stateControl() {
-    return this.civicAddressForm?.get('state');
+  get stateProvinceControl() {
+    return this.civicAddressForm?.get('stateProvince');
   }
 
   get postalCodeControl() {
@@ -106,7 +107,8 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
 
   loadCiviAddressEvent() {
     this.loadCivicAddressEvent.subscribe((civicAddress) => {
-      this.loadInformations(civicAddress);
+      this.civicAddress = civicAddress;
+      this.loadInformations();
     });
   }
 
@@ -132,20 +134,20 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
 
   addValidationRules() {
     this.countryControl.updateValueAndValidity();
-    this.addressLine1Control.updateValueAndValidity();
-    this.addressLine2Control.updateValueAndValidity();
+    this.address1Control.updateValueAndValidity();
+    this.address2Control.updateValueAndValidity();
     this.cityControl.updateValueAndValidity();
-    this.stateControl.updateValueAndValidity();
+    this.stateProvinceControl.updateValueAndValidity();
     this.postalCodeControl.updateValueAndValidity();
   }
 
   private setupOrderDeliveryForm() {
     this.civicAddressForm = this.formBuilder.group({
       country: [null, [Validators.required, Validators.maxLength(128)]],
-      addressLine1: [null, [Validators.required, Validators.maxLength(55)]],
-      addressLine2: [null, [Validators.maxLength(55)]],
+      address1: [null, [Validators.required, Validators.maxLength(55)]],
+      address2: [null, [Validators.maxLength(55)]],
       city: [null, [Validators.required, Validators.minLength(2), Validators.maxLength(30)]],
-      state: [null, [Validators.required]],
+      stateProvince: [null, [Validators.required]],
       postalCode: [null, [Validators.required, Validators.minLength(5), Validators.maxLength(15)]],
     });
 
@@ -158,30 +160,30 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
 
   private formValueChanges() {
     this.civicAddressForm?.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      let selectedState = ProvincesOfCA.find(x => x.name === this.stateControl.value) ??
-        StatesOfUS.find(x => x.name === this.stateControl.value);
+      let selectedState = ProvincesOfCA.find(x => x.name === this.stateProvinceControl.value) ??
+        StatesOfUS.find(x => x.name === this.stateProvinceControl.value);
 
-      let civicAddress = {
+      this.civicAddress = {
         country: this.countryControl.value,
-        address1: this.addressLine1Control.value,
-        address2: this.addressLine2Control.value,
+        address1: this.address1Control.value,
+        address2: this.address2Control.value,
         city: this.cityControl.value,
         stateProvince: selectedState?.abbreviation ?? null,
         postalCode: this.postalCodeControl.value
       } as CivicAddress;
 
-      this.civicAddressChanged.emit({updatedCivicAddress: civicAddress });
+      this.civicAddressChanged.emit({updatedCivicAddress: this.civicAddress });
     });
   }
 
-  private loadInformations(civicAddress: CivicAddress) {
+  private loadInformations() {
     this.civicAddressForm?.patchValue({
-      country: civicAddress.country,
-      addressLine1: civicAddress.address1,
-      addressLine2: civicAddress.address2,
-      city: civicAddress.city,
-      state: this.getNameOfState(civicAddress.stateProvince),
-      postalCode: civicAddress.postalCode
+      country: this.civicAddress.country,
+      address1: this.civicAddress.address1,
+      address2: this.civicAddress.address2,
+      city: this.civicAddress.city,
+      stateProvince: this.getNameOfState(this.civicAddress.stateProvince),
+      postalCode: this.civicAddress.postalCode
     },{ emitEvent: false });
 
     if(this.countries) {

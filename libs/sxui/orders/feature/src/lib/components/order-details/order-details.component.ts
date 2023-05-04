@@ -250,7 +250,7 @@ export class OrderDetailsComponent implements OnInit {
 
   onCivicAddressChanged(event: any, child: OrderCivicAddressComponent) {
     if(this.sameAddressIsCheck) {
-      this.order.billing = this.order.delivery = this.billingComponent.civicAddressForm.value;
+      this.order.billing = this.order.delivery = this.billingComponent.civicAddress;
     } else {
       if(child === this.billingComponent) {
         this.order.billing = event.updatedCivicAddress;
