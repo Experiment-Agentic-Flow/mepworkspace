@@ -32,7 +32,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
   countries: string[];
   isEmailToSupplierCheck = false;
   isSyncSubmitted = false;
-  isFormValid = false;
+  isFormInvalid = false;
 
   private unsubscribe$ = new Subject();
 
@@ -88,7 +88,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
 
   submitSendOrderEvent() {
     this.sendOrderEvent.subscribe((event) => {
-      this.isFormValid = event;
+      this.isFormInvalid = event;
     });
   }
 
@@ -101,7 +101,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
 
   submitSaveCivicAddressEvent() {
     this.saveCivicAddressEvent.subscribe((event) => {
-      this.isFormValid = !(event);
+      this.isFormInvalid = !(event);
     });
   }
 
@@ -129,7 +129,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
   }
 
   displayErrorMessage() {
-    return (this.isEmailToSupplierCheck && this.isFormValid) || !(this.addressIsEmpty(this.civicAddress));
+    return (this.isEmailToSupplierCheck && this.isFormInvalid) || !(this.addressIsEmpty(this.civicAddress));
   }
 
   addValidationRules() {
