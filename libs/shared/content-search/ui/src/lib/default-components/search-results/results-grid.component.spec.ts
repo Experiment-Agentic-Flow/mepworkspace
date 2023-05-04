@@ -340,7 +340,7 @@ describe('ResultsGridComponent', () => {
   });
 
   describe('Select Rows', () => {
-    it('should select grid row when items are selected', () => {
+    it('should select grid row when items are selected and multi select is disabled', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
@@ -350,9 +350,26 @@ describe('ResultsGridComponent', () => {
       } as any;
       spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
 
+      component.enableMultiSelect = false;
       component.selectedItems = [{ id: '1' }];
 
       expect(component.resultsGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['1'], false);
+    });
+
+    it('should NOT select grid row when items are selected and multi select is enabled', () => {
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: (keys, preserve) => {},
+          },
+        },
+      } as any;
+      spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
+
+      component.enableMultiSelect = true;
+      component.selectedItems = [{ id: '1' }];
+
+      expect(component.resultsGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
     });
 
     it('should clear row selection when no items are selected', () => {
