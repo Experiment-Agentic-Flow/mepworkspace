@@ -17,44 +17,44 @@ export class HvacShopDataService {
   ) {
     console.log('HvacShopDataService', 'constructor'); //TODO logging
     this.standards = [
-      { standardId: "Aluminum SMACNA Low Pressure", name: "Aluminum SMACNA Low Pressure (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "Bulk CS Welded", name: "Bulk CS Welded (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "Galvanized SMACNA Low Pressure", name: "Galvanized SMACNA Low Pressure (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "Galvanized SMACNA Medium Pressure", name: "Galvanized SMACNA Medium Pressure (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "Stainless Steel SMACNA Low Pressure", name: "Stainless Steel SMACNA Low Pressure (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs15", name: "tswwwwwwwwwwwwwwwwwwweeeeeeeeeeeeeeeeeeeeeeeewwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs16", name: "zs16 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs17", name: "zs17 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs18", name: "zs18 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs19", name: "zs19 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs20", name: "zs20 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs21", name: "zs21 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs22", name: "zs22 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs23", name: "zs23 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs24", name: "zs24 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs25", name: "zs25 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs26", name: "zs26 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs27", name: "zs27 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs28", name: "zs28 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs29", name: "zs29 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs30", name: "zs30 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs31", name: "zs31 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs32", name: "zs32 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs33", name: "zs33 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs34", name: "zs34 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs35", name: "zs35 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs36", name: "zs36 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs37", name: "zs37 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs38", name: "zs38 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs39", name: "zs39 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs40", name: "zs40 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs41", name: "zs41 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs42", name: "zs42 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs43", name: "zs43 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs44", name: "zs44 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-      { standardId: "zs45", name: "zs45 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: []},
-      { standardId: "zs46", name: "zs46 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
-    ] as Standard[];
+      { standardId: "Aluminum SMACNA Low Pressure", name: "Aluminum SMACNA Low Pressure (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "Bulk CS Welded", name: "Bulk CS Welded (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "Galvanized SMACNA Low Pressure", name: "Galvanized SMACNA Low Pressure (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "Galvanized SMACNA Medium Pressure", name: "Galvanized SMACNA Medium Pressure (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "Stainless Steel SMACNA Low Pressure", name: "Stainless Steel SMACNA Low Pressure (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs15", name: "tswwwwwwwwwwwwwwwwwwweeeeeeeeeeeeeeeeeeeeeeeewwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs16", name: "zs16 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs17", name: "zs17 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs18", name: "zs18 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs19", name: "zs19 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs20", name: "zs20 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs21", name: "zs21 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs22", name: "zs22 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs23", name: "zs23 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs24", name: "zs24 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs25", name: "zs25 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs26", name: "zs26 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs27", name: "zs27 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs28", name: "zs28 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs29", name: "zs29 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs30", name: "zs30 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs31", name: "zs31 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs32", name: "zs32 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs33", name: "zs33 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs34", name: "zs34 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs35", name: "zs35 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs36", name: "zs36 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs37", name: "zs37 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs38", name: "zs38 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs39", name: "zs39 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs40", name: "zs40 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs41", name: "zs41 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs42", name: "zs42 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs43", name: "zs43 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs44", name: "zs44 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs45", name: "zs45 (Mock)", pressureClasses: []},
+      { standardId: "zs46", name: "zs46 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+    ];
 
     this.metals = [
       { "metalId": "Aluminum", "name": "Aluminum (Mock)"},
@@ -248,10 +248,10 @@ export class HvacShopDataService {
     //return this.httpClient.put<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`, request);
 
     let standard = this.standards.find(s => s.standardId === standardId);
-    standard.name = request.name;
-    standard.metalId = request.metalId;
-    standard.metalName = request.metalName;
-    standard.pressureClasses = request.pressureClasses;
+    standard = {
+      ...standard,
+      ...request
+    };
 
     return of(cloneDeep(standard)).pipe(
       delay(1500),

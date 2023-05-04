@@ -6,7 +6,6 @@ import { TranslocoService } from '@ngneat/transloco';
 
 export class ManageDialogHandler {
   standardsDataSource: Standard[];
-  metalsDataSource: Metal[]; // This item can be removed and we can use the facade observable directly if the metal name will not be a field in the standard type
   selectedStandardItem: Standard = undefined;
   readonly unsubscribe$ = new Subject();
 
@@ -20,12 +19,6 @@ export class ManageDialogHandler {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((standards) => {
         this.standardsDataSource = standards;
-      });
-
-    this.hvacStandardsFacade.metals$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((metals) => {
-        this.metalsDataSource = metals;
       });
   }
 
@@ -69,13 +62,6 @@ export class ManageDialogHandler {
         duplicateNameErrorMessage: this.translocoService.translate(
           'hvacStandards.standards.editStandardDialog.duplicateNameMessage'
         ),
-      },
-      selectField: {
-        label: this.translocoService.translate('hvacStandards.standards.editStandardDialog.material'),
-        bindLabel: 'name',
-        bindValue: 'metalId',
-        selectedValue: '',
-        options: this.metalsDataSource,
       }
     };
   }
@@ -89,16 +75,6 @@ export class ManageDialogHandler {
       return false;
     };
 
-    if (!data.selectField) {
-      // If the dropdown is not enabled, return here
-      return true;
-    }
-
-    if (!data.selectField.selectedValue) {
-      // If there is no value selected in the dropdown
-      return false;
-    }
-
     return true;
   }
 
@@ -110,7 +86,7 @@ export class ManageDialogHandler {
   addDialogCallback(data: any): void {
     this.isSpinnerVisible$.next(true);
 
-    this.createStandard(data.inputField.input.trim(), data.selectField.selectedValue);
+    this.createStandard(data.inputField.input.trim());
     this.dialogHide(data);
   }
 
@@ -129,18 +105,15 @@ export class ManageDialogHandler {
     }
   }
 
-  createStandard(standardName: string, metalId: string): void {
-    const metal = this.metalsDataSource.find(m => m.metalId == metalId);
-    const createStandardRequest : CreateStandardRequest = { name: standardName, metalId: metal.metalId, metalName: metal.name };
+  createStandard(standardName: string): void {
+    const createStandardRequest : CreateStandardRequest = { name: standardName };
     this.hvacStandardsFacade.createStandard(createStandardRequest);
   }
 
   editStandard(standardName: string): void {
     const standard = this.standardsDataSource.find(s => s.standardId == this.selectedStandardItem.standardId);
     const standardReplaceRequest : UpdateStandardRequest = { 
-      name: standardName, 
-      metalId: standard.metalId,
-      metalName: standard.metalName, 
+      name: standardName,
       pressureClasses: standard.pressureClasses
     };
     this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, standardReplaceRequest);
