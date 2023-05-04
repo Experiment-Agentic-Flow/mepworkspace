@@ -13,6 +13,7 @@ describe('UserConfig', () => {
     userConfig = TestBed.configureTestingModule({
       providers: [UserConfig],
     }).get(UserConfig);
+    UserConfig.resetParametersToDefault();
   });
 
   afterEach(() => {
@@ -98,7 +99,7 @@ describe('UserConfig', () => {
       [
         {
           accessToken: 'testToken',
-          resultBoundObjectName: 'testBoundObject',
+          resultBoundObjectName: 'testBoundObject',   
           trimbleID: 'testTrimbleID',
           openModeDescription: 'forsystems',
           consent: 'true',
@@ -107,7 +108,7 @@ describe('UserConfig', () => {
         },
         'testToken',
         'testBoundObject',
-       undefined,
+        '',
         'forsystems',
         undefined,
         undefined,
@@ -203,36 +204,36 @@ describe('UserConfig', () => {
         isShapeGiven,
         isEditMode,
         consent,
-        content,
+        content,     
         preselectedDiscipline
       ) => {
         const params = new URL('http://test.com/');
         window[inputObjectName] = inputObject;
         params.searchParams.set('input_object_name', inputObjectName);
 
-        const resultObjectName = UserConfig.setBoundObject(params);
+        const resultObjectName = UserConfig.setBoundObject(params);  
 
         expect(UserConfig.InputObjectName).toEqual(inputObjectName);
 
-        expect(UserConfig.AccessToken).toBe(accessToken);
+        expect(UserConfig.AccessToken).toBe(accessToken); 
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.TrimbleIdForEdit).toBe(trimbleId);
-        expect(UserConfig.OpenMode).toBe(openMode);
+        expect(UserConfig.OpenMode).toBe(openMode); 
         expect(UserConfig.PreselectedComponentGroup).toBe(preselectedComponentGroup);
         expect(UserConfig.PreselectedProductType).toBe(preselectedProductType);
-        expect(UserConfig.Discipline).toBe(discipline);
-        expect(UserConfig.Shape).toBe(shape);
-        expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
+        expect(UserConfig.Discipline).toBe(discipline); 
+        expect(UserConfig.Shape).toBe(shape);    
+        expect(UserConfig.ResultBoundObjectName).toBe(resultObject);    
         expect(UserConfig.IsDisciplineGiven).toBe(isDisciplineGiven);
-        expect(UserConfig.IsShapeGiven).toBe(isShapeGiven);
-        expect(UserConfig.FeatureFlags).toEqual(featureFlags);
+        expect(UserConfig.IsShapeGiven).toBe(isShapeGiven);    
+        expect(UserConfig.FeatureFlags).toEqual(featureFlags);  
         expect(UserConfig.CommonProperties).toEqual(commonProperties);
-        expect(resultObjectName).toBe(resultObject);
-        expect(UserConfig.StringEmpty).toEqual('');
-        expect(UserConfig.IsEditMode).toEqual(isEditMode);
+        expect(resultObjectName).toBe(resultObject);      
+        expect(UserConfig.StringEmpty).toEqual('');     
+        expect(UserConfig.IsEditMode).toEqual(isEditMode);  
         expect(UserConfig.Consent).toEqual(consent);
-        expect(UserConfig.Content).toEqual(content);
-        expect(UserConfig.PreselectedDiscipline).toEqual(preselectedDiscipline);
+        expect(UserConfig.Content).toEqual(content);      
+        expect(UserConfig.PreselectedDiscipline).toEqual(preselectedDiscipline);      
       }
     );
 
