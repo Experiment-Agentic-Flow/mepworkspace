@@ -59,6 +59,8 @@ export class OrderDetailsComponent implements OnInit {
   saveBillingAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
   saveDeliveryAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
   syncOrderEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+  loadBillingAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
+  loadDeliveryAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
 
   get isEmailToSupplierControl() {
     return this.orderForm?.get('isEmailToSupplier');
@@ -163,9 +165,10 @@ export class OrderDetailsComponent implements OnInit {
         this.order = cloneDeep(order);
         this.checkOrderRequiredByDate(this.order);
 
-        this.isBillingEpmty = this.addressIsEmpty(this.order.billing);
-        this.isDeliveryEmpty = this.addressIsEmpty(this.order.delivery);
+        this.loadBillingAddressEvent.emit(order.billing);
+        this.loadDeliveryAddressEvent.emit(order.delivery);
 
+        this.addressesAreEmpty();
         this.addressesAreValid();
         this.addressesAreEqual();
 
@@ -337,8 +340,13 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   addressesAreValid() {
-    this.isBillingValid = this.addressIsValid(this.billingComponent.civicAddressForm);
-    this.isDeliveryValid = this.addressIsValid(this.deliveryComponent.civicAddressForm);
+    this.isBillingValid = this.addressIsValid(this.billingComponent?.civicAddressForm);
+    this.isDeliveryValid = this.addressIsValid(this.deliveryComponent?.civicAddressForm);
+  }
+
+  addressesAreEmpty() {
+    this.isBillingEpmty = this.addressIsEmpty(this.order.billing);
+    this.isDeliveryEmpty = this.addressIsEmpty(this.order.delivery);
   }
 
   ngOnDestroy() {

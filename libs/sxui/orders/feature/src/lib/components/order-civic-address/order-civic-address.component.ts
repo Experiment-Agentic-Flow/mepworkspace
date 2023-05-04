@@ -10,20 +10,20 @@ import { takeUntil } from "rxjs/operators";
   templateUrl: './order-civic-address.component.html',
   styleUrls: ['./order-civic-address.component.scss']
 })
-export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy {
+export class OrderCivicAddressComponent implements OnInit, OnDestroy {
 
   @Output() civicAddressChanged = new EventEmitter();
 
-  @Input() civicAddress: CivicAddress;
   @Input() isOrderReadonly: boolean;
   @Input() isOrderDraft: boolean;
 
-  @Input() sameAddressEvent: EventEmitter<boolean>;
+  @Input() sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
-  @Input() emailToSupplierCheck: EventEmitter<any>
-  @Input() sendOrderEvent: EventEmitter<any>;
-  @Input() saveCivicAddressEvent: EventEmitter<any>;
-  @Input() syncOrderEvent: EventEmitter<any>;
+  @Input() emailToSupplierCheck: EventEmitter<any> = new EventEmitter<any>();
+  @Input() sendOrderEvent: EventEmitter<any> = new EventEmitter<any>();
+  @Input() saveCivicAddressEvent: EventEmitter<any> = new EventEmitter<any>();
+  @Input() syncOrderEvent: EventEmitter<any> = new EventEmitter<any>();
+  @Input() loadCivicAddressEvent: EventEmitter<CivicAddress> = new EventEmitter<CivicAddress>();
 
   civicAddressForm: FormGroup;
   tooltipText: string;
@@ -66,14 +66,13 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
     this.setupOrderDeliveryForm();
     this.setupFormStatus();
 
+    this.loadCiviAddressEvent();
     this.submitSendOrderEvent();
     this.emailToSupplierEvent();
     this.submitSyncOrderEvent();
     this.submitSaveCivicAddressEvent();
-  }
 
-  ngOnChanges() {
-    this.loadInformations();
+    this.formValueChanges();
   }
 
   ngOnDestroy(): void {
@@ -81,27 +80,33 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   emailToSupplierEvent() {
-    this.emailToSupplierCheck?.subscribe((event) => {
+    this.emailToSupplierCheck.subscribe((event) => {
       this.isEmailToSupplierCheck = event;
     });
   }
 
   submitSendOrderEvent() {
-    this.sendOrderEvent?.subscribe((event) => {
+    this.sendOrderEvent.subscribe((event) => {
       this.isFormValid = event;
     });
   }
 
   submitSyncOrderEvent() {
-    this.syncOrderEvent?.subscribe((_) => {
+    this.syncOrderEvent.subscribe((_) => {
       this.isSyncSubmitted = true;
       this.addValidationRules();
     });
   }
 
   submitSaveCivicAddressEvent() {
-    this.saveCivicAddressEvent?.subscribe((event) => {
+    this.saveCivicAddressEvent.subscribe((event) => {
       this.isFormValid = !(event);
+    });
+  }
+
+  loadCiviAddressEvent() {
+    this.loadCivicAddressEvent.subscribe((civicAddress) => {
+      this.loadInformations(civicAddress);
     });
   }
 
@@ -112,11 +117,9 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
   }
 
   setupFormStatus() {
-    if(this.sameAddressEvent) {
-      this.sameAddressEvent.subscribe((event) => {
-        event === true ? this.civicAddressForm.disable() : this.civicAddressForm.enable();
-      });
-    }
+    this.sameAddressEvent.subscribe((event) => {
+      event === true ? this.civicAddressForm.disable() : this.civicAddressForm.enable();
+    });
   }
 
   setupRequiredField() {
@@ -151,12 +154,14 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
     this.countryControl.valueChanges.subscribe(val => {
       this.states = val === this.countries[0] ? ProvincesOfCA.map(x => x.name) : StatesOfUS.map(x => x.name);
     });
+  }
 
-    this.civicAddressForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+  private formValueChanges() {
+    this.civicAddressForm?.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       let selectedState = ProvincesOfCA.find(x => x.name === this.stateControl.value) ??
         StatesOfUS.find(x => x.name === this.stateControl.value);
 
-      this.civicAddress = {
+      let civicAddress = {
         country: this.countryControl.value,
         address1: this.addressLine1Control.value,
         address2: this.addressLine2Control.value,
@@ -165,18 +170,18 @@ export class OrderCivicAddressComponent implements OnInit, OnChanges, OnDestroy 
         postalCode: this.postalCodeControl.value
       } as CivicAddress;
 
-      this.civicAddressChanged.emit({updatedCivicAddress: this.civicAddress });
+      this.civicAddressChanged.emit({updatedCivicAddress: civicAddress });
     });
   }
 
-  private loadInformations() {
+  private loadInformations(civicAddress: CivicAddress) {
     this.civicAddressForm?.patchValue({
-      country: this.civicAddress.country,
-      addressLine1: this.civicAddress.address1,
-      addressLine2: this.civicAddress.address2,
-      city: this.civicAddress.city,
-      state: this.getNameOfState(this.civicAddress.stateProvince),
-      postalCode: this.civicAddress.postalCode
+      country: civicAddress.country,
+      addressLine1: civicAddress.address1,
+      addressLine2: civicAddress.address2,
+      city: civicAddress.city,
+      state: this.getNameOfState(civicAddress.stateProvince),
+      postalCode: civicAddress.postalCode
     },{ emitEvent: false });
 
     if(this.countries) {
