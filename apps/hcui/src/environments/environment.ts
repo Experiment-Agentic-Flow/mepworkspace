@@ -67,7 +67,7 @@ export const environment: IEnvironment = {
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
-    useLicenseV4: LicenseV4Using.Off,
+    useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
   },
   logRocketKey: 'nrtgow/estimationmeplocal',
