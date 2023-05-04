@@ -21,12 +21,17 @@ import {
 } from '@hcworkspace/shared/application/navigation/feature';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { navigationConfig } from './module-configs/navigation.config';
+import { featureFlagsConfig } from './module-configs/feature-flags.config';
+import { loggerConfig } from './module-configs/logger.config';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoRootModule } from './transloco-root.module';
 import { CommonModule } from '@angular/common';
 import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { gainsightConfig } from './module-configs/gainsight.config';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 
 @NgModule({
   declarations: [
@@ -47,13 +52,15 @@ import { gainsightConfig } from './module-configs/gainsight.config';
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([MepAuthenticateEffects]),
+    EffectsModule.forRoot([LoginOrchestrationEffects,MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
+    SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     TranslocoRootModule,
     SharedGainsightDataAccessModule,
+    SharedLegacyLoggerModule.forRoot(loggerConfig),
   ],
   providers: [
     {
