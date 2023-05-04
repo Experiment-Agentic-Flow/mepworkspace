@@ -10,7 +10,7 @@ export class CustomItemsTakeoffEffects {
 
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffAction.customItemSelected),
+      ofType(CustomItemsTakeoffAction.contentSelected),
       map((action) =>
         SharedTakeoffActions.takeoffContentLoading({ catalog: action.content.catalog, itemId: action.content.itemId })
       )
@@ -19,7 +19,7 @@ export class CustomItemsTakeoffEffects {
 
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffAction.customItemSelected),
+      ofType(CustomItemsTakeoffAction.contentSelected),
       map((action) =>
         SharedTakeoffActions.takeoffDetailsLoaded({
           details: {

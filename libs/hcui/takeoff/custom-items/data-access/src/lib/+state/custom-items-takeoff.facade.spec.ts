@@ -22,18 +22,16 @@ describe('CustomItemsTakeoffFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('customItemSelected', () => {
-    it('should dispatch the customItemSelected action', () => {
+  describe('takeoffContentSelected', () => {
+    it('should dispatch the contentSelected action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      const estimateLineItem = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
+      const content = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
       const subject = TestBed.inject(CustomItemsTakeoffFacade);
-      subject.customItemSelected(estimateLineItem);
+      subject.takeoffContentSelected(content);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        CustomItemsTakeoffAction.customItemSelected({ content: estimateLineItem })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.contentSelected({ content }));
     });
   });
 });

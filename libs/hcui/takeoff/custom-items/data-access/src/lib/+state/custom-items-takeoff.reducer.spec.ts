@@ -22,9 +22,9 @@ describe('CustomItemsTakeoffReducer', () => {
     });
   });
 
-  describe('customItemSelected', () => {
-    it('should set the catalog the selectedCustomItem being taken off', () => {
-      const estimateLineItem = {
+  describe('contentSelected', () => {
+    it('should set the catalog from the current content being taken off', () => {
+      const content = {
         catalog: Catalog.Custom,
         itemId: 'itemId',
         catalogNumber: 'cat-no',
@@ -33,12 +33,9 @@ describe('CustomItemsTakeoffReducer', () => {
         manufacturer: 'Trimble',
       } as EstimateLineItem;
 
-      const result = customItemsTakeoffReducer(
-        state,
-        CustomItemsTakeoffAction.customItemSelected({ content: estimateLineItem })
-      );
+      const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.contentSelected({ content }));
 
-      expect(result.selectedCustomItem).toEqual(estimateLineItem);
+      expect(result.contentCatalog).toEqual('Custom');
     });
   });
 });
