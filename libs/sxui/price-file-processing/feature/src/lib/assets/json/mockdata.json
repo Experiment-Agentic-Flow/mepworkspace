@@ -44,5 +44,25 @@
             "processedPercentage": 100,
             "status": "Completed"
         }
+    ],
+    "branchesListMockData": [
+        {
+            "id": 1,
+            "name": "Branch Name"
+        },
+        {
+            "id": 2,
+            "name": "TSC"
+        }
+    ],
+    "priceColumnsListMockData": [
+        {
+            "id": 1,
+            "name": "Test YE"
+        },
+        {
+            "id": 2,
+            "name": "Price 2"
+        }
     ]
 }
