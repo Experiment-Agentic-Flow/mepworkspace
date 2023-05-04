@@ -129,7 +129,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
   }
 
   displayErrorMessage() {
-    return this.isEmailToSupplierCheck || this.isFormValid;
+    return (this.isEmailToSupplierCheck && this.isFormValid) || !(this.addressIsEmpty(this.civicAddress));
   }
 
   addValidationRules() {
@@ -196,5 +196,15 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
                  StatesOfUS.find(x => x.abbreviation === abbreviation)?.name;
 
     return result ?? null;
+  }
+
+  private addressIsEmpty(civicAddress: CivicAddress): boolean {
+    if(civicAddress) {
+      return this.allPropertiesAreNullOrEmpty(civicAddress);
+    }
+  }
+
+  private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
+    return Object.values(obj).every((val) => val === '' || val === null || val === undefined);
   }
 }

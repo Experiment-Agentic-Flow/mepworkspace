@@ -46,9 +46,7 @@ export class OrderDetailsComponent implements OnInit {
   sameAddressIsCheck: boolean;
   selectedProject: ProcurementProjectResponse;
   isChecked: boolean;
-  isBillingEpmty: boolean;
   isBillingValid: boolean;
-  isDeliveryEmpty: boolean;
   isDeliveryValid: boolean;
 
   private unsubscribe$ = new Subject();
@@ -126,10 +124,10 @@ export class OrderDetailsComponent implements OnInit {
     this.sendOrderEvent.emit(true);
 
     let isOrderDetailFormValid = this.contactEmailsControl.valid;
-    let areOrderDeliveryFormsValid = this.isBillingValid && this.isDeliveryValid;
+    let areCivicAddressFormsValid = this.isBillingValid && this.isDeliveryValid;
 
-    if(!isOrderDetailFormValid || !areOrderDeliveryFormsValid) {
-      this.changeTab(areOrderDeliveryFormsValid, isOrderDetailFormValid);
+    if(!isOrderDetailFormValid || !areCivicAddressFormsValid) {
+      this.changeTab(areCivicAddressFormsValid, isOrderDetailFormValid);
     }
   }
 
@@ -168,7 +166,6 @@ export class OrderDetailsComponent implements OnInit {
         this.loadBillingAddressEvent.emit(order.billing);
         this.loadDeliveryAddressEvent.emit(order.delivery);
 
-        this.addressesAreEmpty();
         this.addressesAreValid();
         this.addressesAreEqual();
 
@@ -213,8 +210,11 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   saveOrder() {
-    this.isBillingValid = this.isBillingEpmty ? true : this.addressIsValid(this.billingComponent.civicAddressForm);
-    this.isDeliveryValid = this.isDeliveryEmpty ? true : this.addressIsValid(this.deliveryComponent.civicAddressForm);
+    let isBillingEpmty = this.addressIsEmpty(this.order.billing);
+    let isDeliveryEmpty = this.addressIsEmpty(this.order.delivery);
+
+    this.isBillingValid = isBillingEpmty ? true : this.addressIsValid(this.billingComponent.civicAddressForm);
+    this.isDeliveryValid = isDeliveryEmpty ? true : this.addressIsValid(this.deliveryComponent.civicAddressForm);
 
     this.saveBillingAddressEvent.emit(this.isBillingValid);
     this.saveDeliveryAddressEvent.emit(this.isDeliveryValid);
@@ -229,18 +229,19 @@ export class OrderDetailsComponent implements OnInit {
     this.syncOrderEvent.emit();
 
     let isOrderDetailFormValid = this.erpJobCodeControl.valid && this.glCodeControl.valid && this.vendorCodeControl.valid;
+    let isDeliveryEmpty = this.addressIsEmpty(this.order.delivery);
 
-    if(this.isDeliveryEmpty) {
+    if(isDeliveryEmpty) {
       this.isDeliveryValid = true;
     }
 
-    let areOrderDeliveryFormsValid = this.isBillingValid && this.isDeliveryValid;
+    let areCivicAddressFormsValid = this.isBillingValid && this.isDeliveryValid;
 
-    if(!isOrderDetailFormValid || !areOrderDeliveryFormsValid) {
-      this.changeTab(areOrderDeliveryFormsValid, isOrderDetailFormValid);
+    if(!isOrderDetailFormValid || !areCivicAddressFormsValid) {
+      this.changeTab(areCivicAddressFormsValid, isOrderDetailFormValid);
     }
 
-    this.syncOrderValidationChnaged.emit(isOrderDetailFormValid && areOrderDeliveryFormsValid);
+    this.syncOrderValidationChnaged.emit(isOrderDetailFormValid && areCivicAddressFormsValid);
     this.enableERPValidation = false;
   }
 
@@ -336,17 +337,15 @@ export class OrderDetailsComponent implements OnInit {
  }
 
   addressesAreEqual() {
-    this.isChecked = this.isBillingEpmty && this.isDeliveryEmpty ? false : isEqual(this.order.billing, this.order.delivery);
+    let isBillingEpmty = this.addressIsEmpty(this.order.billing);
+    let isDeliveryEmpty = this.addressIsEmpty(this.order.delivery);
+
+    this.isChecked = isBillingEpmty && isDeliveryEmpty ? false : isEqual(this.order.billing, this.order.delivery);
   }
 
   addressesAreValid() {
     this.isBillingValid = this.addressIsValid(this.billingComponent?.civicAddressForm);
     this.isDeliveryValid = this.addressIsValid(this.deliveryComponent?.civicAddressForm);
-  }
-
-  addressesAreEmpty() {
-    this.isBillingEpmty = this.addressIsEmpty(this.order.billing);
-    this.isDeliveryEmpty = this.addressIsEmpty(this.order.delivery);
   }
 
   ngOnDestroy() {
