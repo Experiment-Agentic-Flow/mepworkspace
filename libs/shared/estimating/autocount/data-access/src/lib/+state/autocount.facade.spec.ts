@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import {
   Count,
+  MatchSelection,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
+  SearchPatchOption,
   SearchResult,
   SearchTemplate,
-  MatchSelection,
+  SubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -214,6 +216,38 @@ describe('AutocountFacade', () => {
       autocountFacade.rerunSearch(repeatSearchSource, fileUrl, options);
 
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.rerunSearch(repeatSearchSource, fileUrl, options));
+    });
+  });
+
+  describe('patchSearch()', () => {
+    it('should dispatch patch search action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const searchId = 'searchId';
+      const searchPatchOptions: SearchPatchOption[] = [
+        {
+          op: 'replace',
+          path: '/prop-name',
+          value: 'something',
+        },
+      ];
+
+      autocountFacade.patchSearch(searchId, searchPatchOptions);
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.patchSearch(searchId, searchPatchOptions));
+    });
+  });
+
+  describe('patchSearch()', () => {
+    it('should dispatch update sub-Search action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      const subSearchModel: SubSearchModel = {
+        layerId: 'layerId',
+        searchId: 'searchId',
+        styleId: 'styleId',
+        subSearchId: 'sub-SearchId',
+      };
+
+      autocountFacade.updateSubSearch(subSearchModel);
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.updateSubSearch({ subSearchModel }));
     });
   });
 });
