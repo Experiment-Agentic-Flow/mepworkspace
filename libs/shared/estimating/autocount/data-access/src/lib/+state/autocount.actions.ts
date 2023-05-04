@@ -1,12 +1,13 @@
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   Count,
-  RepeatSearchTarget,
+  MatchSelection,
   RepeatSearchOptions,
   RepeatSearchSource,
+  RepeatSearchTarget,
+  SearchPatchOption,
   SearchResult,
   SearchTemplate,
-  MatchSelection,
+  SubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -137,3 +138,31 @@ export const updateCountsSuccess = createAction(
 );
 
 export const updateCountsFailure = createAction('[Autocount] Update Counts Failure', props<{ error: any }>());
+
+export const patchSearch = createAction(
+  '[Autocount] Patch Search',
+  (searchId: string, searchPatchOptions: SearchPatchOption[]) => ({
+    searchId,
+    searchPatchOptions,
+  })
+);
+export const patchSearchSuccess = createAction(
+  '[Autocount] Patch Search Success',
+  (searchId: string, searchPatchOptions: SearchPatchOption[]) => ({
+    searchId,
+    searchPatchOptions,
+  })
+);
+export const patchSearchFailure = createAction('[Autocount] Patch Search Failure', (error: any) => ({
+  error,
+}));
+
+export const updateSubSearch = createAction(
+  '[AutoCount] Update SubSearch',
+  (payload: { subSearchModel: SubSearchModel }) => payload
+);
+export const updateSubSearchSuccess = createAction(
+  '[AutoCount] Update SubSearch Success',
+  (payload: { subSearchModel: SubSearchModel }) => payload
+);
+export const updateSubSearchFailure = createAction('[AutoCount] Update SubSearch Failure', props<{ error: any }>());

@@ -5,8 +5,10 @@ import {
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
+  SearchPatchOption,
   SearchResult,
-  SearchTemplate
+  SearchTemplate,
+  SubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { throwError } from 'rxjs';
 import { AutocountConfig } from '../config/autocount.config';
@@ -84,5 +86,25 @@ export class AutocountService {
     };
 
     return this.httpClient.post(`${this.config.autocountURI}/pattern/repeat`, requestData);
+  }
+
+  patchSearch(searchId: string, searchPatchOptions: SearchPatchOption[]) {
+    const patchRequest = {
+      searchPatch: searchPatchOptions,
+    };
+
+    return this.httpClient.patch(`${this.config.autocountURI}/pattern/${searchId}`, patchRequest);
+  }
+
+  updateSubSearch(subSearchModel: SubSearchModel) {
+    const requestData = {
+      layerId: subSearchModel.layerId,
+      styleId: subSearchModel.styleId,
+    };
+
+    return this.httpClient.post(
+      `${this.config.autocountURI}/pattern/${subSearchModel.searchId}/sub/${subSearchModel.subSearchId}`,
+      requestData
+    );
   }
 }
