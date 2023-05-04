@@ -131,7 +131,9 @@ namespace MEP.automation.drawingUpload.Helper
     {
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _drawingsPage.ClickSetMultipleDrawingScaleButton();
+      _waitHelper.PowerNap();
       _drawingsPage.MoveToFlyoutScaleByIndex(index);
+      _waitHelper.PowerNap();
       _drawingsPage.ClickFlyoutScaleByIndex(index);
     }
 
