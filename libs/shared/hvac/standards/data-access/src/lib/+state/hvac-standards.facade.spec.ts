@@ -243,8 +243,8 @@ describe('HvacStandardsFacade', () => {
   it('should return the standards', () => {
     const mockStore = TestBed.inject(Store);
     const standards: Standard[] = [
-      { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1', pressureClasses: [{name: 'pressureClass1'}] },
-      { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2', pressureClasses: [{name: 'pressureClass2'}] },
+      { standardId: 'standardId1', name: 'Standard 1', pressureClasses: [{name: 'pressureClass1'}] },
+      { standardId: 'standardId2', name: 'Standard 2', pressureClasses: [{name: 'pressureClass2'}] },
     ];
 
     spyOn(mockStore, 'select').and.callFake((selector) => {
