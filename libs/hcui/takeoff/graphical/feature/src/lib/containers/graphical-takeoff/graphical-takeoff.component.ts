@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
@@ -42,6 +42,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
   @ViewChild(SplitComponent) splitComponent: SplitComponent;
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
+
+  @Output() isLinkingStarted = new EventEmitter<boolean>();
 
   activeBottomPanel: TakeoffBottomPanelType;
   activeDrawing: any = {}; //Needed here
@@ -540,6 +542,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCancelCurrentTakeoff() {
     this.stateService.clearSelectedLineItem();
     this.onTakeoffCancelled();
+  }
+
+  onLinkingStarted(isStarted)
+  {
+    this.isLinkingStarted.emit(isStarted);
   }
 
   onTakeoffPanelComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
