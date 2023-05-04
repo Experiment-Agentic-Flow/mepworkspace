@@ -3,7 +3,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Workbook } from 'exceljs';
-import { from, Observable } from 'rxjs';
+import { from, Observable, Subject } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Bom } from '../models/bom.model';
 import { saveAs } from 'file-saver';
@@ -16,22 +16,32 @@ import { StateService } from '../aplication-services/state.service';
 import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pricing-worksheet';
 import { BomWorksheet } from './excel-worksheets/bom/bom-worksheet';
 import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
+import { takeUntil } from 'rxjs/operators';
+import {OldEstimateExportService } from './old-estimate-export.service';
 
 type fileSaverType = { saveAs: Function };
 
 @Injectable()
 export class EstimateExportService {
 
+  private readonly unsubscribe$ = new Subject();
+  fileSaver: fileSaverType = { saveAs };
+  selectedDrawings: any[];
+  improveFinalPricing = false
+
   constructor(
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
     private summaryCalculationsService: SummaryCalculationsService,
-    private stateService: StateService
-  ) { }
+    private stateService: StateService,
+    private oldEstimateExportService: OldEstimateExportService
+  ) {
+    this.stateService.featureImproveFinalPricing$.pipe(takeUntil(this.unsubscribe$))
+    .subscribe(featureImproveFinalPricing => this.improveFinalPricing = featureImproveFinalPricing);
+   }
 
-  fileSaver: fileSaverType = { saveAs };
-  selectedDrawings: any[];
+ 
   getExcelTemplate(): Observable<Blob> {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplate.xlsx', { responseType: 'blob' });
   }
@@ -43,19 +53,24 @@ export class EstimateExportService {
     allDrawings: Drawing[],
     bomList: Bom[]
   ): Observable<ArrayBuffer> {
-    const workbook: Workbook = new Workbook();
-    const arrayBuffer = new Response(resource).arrayBuffer();
-    return from(
-      arrayBuffer
-        .then((data) => workbook.xlsx.load(data))
-        .then(() => {
-          new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, closeoutState, estimate);
-          new DrawingsWorksheet(this.translocoService).export(workbook, allDrawings, estimate);
-          new BomWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, bomList, estimate);
-          
-          return workbook.xlsx.writeBuffer();
-        })
-    );
+    if (!this.improveFinalPricing){
+      return this.oldEstimateExportService.exportEstimate(resource, closeoutState, estimate, allDrawings, bomList);
+    }
+    else{
+      const workbook: Workbook = new Workbook();
+      const arrayBuffer = new Response(resource).arrayBuffer();
+      return from(
+        arrayBuffer
+          .then((data) => workbook.xlsx.load(data))
+          .then(() => {
+            new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, closeoutState, estimate);
+            new DrawingsWorksheet(this.translocoService).export(workbook, allDrawings, estimate);
+            new BomWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, bomList, estimate);
+            
+            return workbook.xlsx.writeBuffer();
+          })
+      );
+    }
   }
 
   private itemRollUp = (items: PricedItem[]) => {
@@ -134,4 +149,9 @@ export class EstimateExportService {
     const fileName = this.translocoService.translate('estimateExport.finalPricing.estimateExport');
     this.fileSaver.saveAs(blob, fileName);
   }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+
 }
