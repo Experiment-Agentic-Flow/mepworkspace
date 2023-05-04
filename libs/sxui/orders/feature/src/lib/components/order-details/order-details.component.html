@@ -263,7 +263,7 @@
                     #billing
                     [isOrderDraft]="isOrderDraft"
                     [isOrderReadonly]="isOrderReadonly"
-                    [civicAddress]="order.billing"
+                    [loadCivicAddressEvent]="loadBillingAddressEvent"
                     [emailToSupplierCheck]="emailToSupplierCheck"
                     [syncOrderEvent]="syncOrderEvent"
                     [sendOrderEvent]="sendOrderEvent"
@@ -299,7 +299,7 @@
                     #delivery
                     [isOrderDraft]="isOrderDraft"
                     [isOrderReadonly]="isOrderReadonly"
-                    [civicAddress]="order.delivery"
+                    [loadCivicAddressEvent]="loadDeliveryAddressEvent"
                     [emailToSupplierCheck]="emailToSupplierCheck"
                     [sameAddressEvent]="sameAddressEvent"
                     [sendOrderEvent]="sendOrderEvent"
