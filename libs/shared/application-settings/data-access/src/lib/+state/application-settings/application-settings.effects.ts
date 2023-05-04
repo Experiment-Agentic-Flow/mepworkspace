@@ -22,7 +22,7 @@ export class ApplicationSettingsEffects {
       switchMap(() =>
         this.applicationSettingsService.getApplicationSettings().pipe(
           map((settings) => {
-            if (settings.region && Boolean(settings.selectedIndustries.length > 0)) {
+            if (settings.region && settings.selectedIndustries.length > 0) {
               return ApplicationActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
             } else {
               return ApplicationActions.selectRegionForApplicationSettings();
