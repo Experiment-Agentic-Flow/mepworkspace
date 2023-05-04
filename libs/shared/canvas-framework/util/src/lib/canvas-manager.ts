@@ -707,11 +707,13 @@ export class CanvasManager {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
 
-      ActiveCanvas.applyTransform(
-        revisedImage,
-        revisedImageConfig.transformMatrix,
-        Math.abs(originalImage.angle).toFixed(0) === '0'
-      );
+      if (revisedImageConfig.transformMatrix) {
+        ActiveCanvas.applyTransform(
+          revisedImage,
+          revisedImageConfig.transformMatrix,
+          Math.abs(originalImage.angle ?? 0).toFixed(0) === '0'
+        );
+      }
 
       // By default fabric filters only process images up to 2048px (and will crop larger images)
       // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
