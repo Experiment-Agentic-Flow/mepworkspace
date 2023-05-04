@@ -1,35 +1,26 @@
 import { Subscription, EMPTY, of } from 'rxjs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ComponentFixture, waitForAsync, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { OrderDeliveryDetailsComponent } from './order-civic-address.component';
+import { ComponentFixture, waitForAsync, TestBed } from '@angular/core/testing';
 import { EventEmitter } from '@angular/core';
 import { Countries, ProvincesOfCA, StatesOfUS } from '@hcworkspace/shared/legacy/utils-common';
-import { CivicAddress, ErpSync, OrderResponse, OrderStatusEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
+import { CivicAddress, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { OrderCivicAddressComponent } from './order-civic-address.component';
 
-describe('OrderDeliveryDetails', () => {
-  let component: OrderDeliveryDetailsComponent;
-  let fixture: ComponentFixture<OrderDeliveryDetailsComponent>
+describe('OrderCivicAddress', () => {
+  let component: OrderCivicAddressComponent;
+  let fixture: ComponentFixture<OrderCivicAddressComponent>
   let countriesMock = Countries;
 
-  const mockData = {
-    country: countriesMock[1].name,
-    addressLine1: 'addressLine1-test',
-    addressLine2: 'addressLine2-test',
-    city: 'city-test',
-    state: 'state-test',
-    postalCode: 'postalCode-test'
-  };
-
   const mockInvalidAddress = {
-    address1: '',
-    address2: '',
-    stateProvince:'',
-    city: '',
-    postalCode: '',
-    country: ''
-  }
+    address1: "",
+    address2: "address-2",
+    stateProvince: "state",
+    city: "",
+    postalCode: "postalCode",
+    country: ""
+  } as CivicAddress;
 
   const mockAddress = {
     address1: "address-1",
@@ -40,44 +31,13 @@ describe('OrderDeliveryDetails', () => {
     country: "country"
   } as CivicAddress;
 
-  const mockErp = {
-    status: { value: ProgressStatusEnum.Completed },
-    vendorCode: "vendorCode",
-    glCode: "glCode",
-    erpJobCode: "erpJobCode",
-    syncDateTime: new Date('2023-03-20T06:29:18.247Z')
-  } as ErpSync;
-
-  const mockOrder = {
-    accountNumber: 'account-no-1',
-    billing: mockAddress,
-    bomName: 'bom-name-1',
-    contactEmails: ['contact-email-1'],
-    erpSync: mockErp,
-    id: 'id-1',
-    internalNotes: 'internal-notes-1',
-    isDigital: true,
-    isEmailToSupplier: false,
-    projectName: 'project-name-1',
-    projectId: 'project-id-1',
-    number: 'purchase-order-no-1',
-    requiredByDate: new Date(),
-    delivery: mockAddress,
-    status: { value: OrderStatusEnum.Ordered },
-    supplierId: 'supplier-id',
-    supplierName: 'supplier-name-1',
-    totalCost: 1000,
-    totalQuantity: 10,
-    lastModified: new Date()
-  } as OrderResponse;
-
   const ordersFacadeStub = MockService(OrdersFacade, {
     order$: EMPTY
   });
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [OrderDeliveryDetailsComponent],
+      declarations: [OrderCivicAddressComponent],
       imports: [
         FormsModule,
         ReactiveFormsModule
@@ -87,12 +47,10 @@ describe('OrderDeliveryDetails', () => {
       ]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    fixture = TestBed.createComponent(OrderCivicAddressComponent);
     component = fixture.componentInstance;
 
     component.sameAddressEvent = new EventEmitter<boolean>();
-    component.isEmailToSupplierEvent = new EventEmitter<boolean>();
-    component.saveOrderEvent = new EventEmitter<boolean>();
 
     fixture.detectChanges();
   }));
@@ -104,96 +62,96 @@ describe('OrderDeliveryDetails', () => {
   [
     {
       country: null,
-      addressLine1: null,
-      addressLine2: null,
+      address1: null,
+      address2: null,
       city: null,
-      state: null,
+      stateProvince: null,
       postalCode: null
     },
     {
       country: 'cpuntry-test',
-      addressLine1: null,
-      addressLine2: null,
+      address1: null,
+      address2: null,
       city: null,
-      state: null,
+      stateProvince: null,
       postalCode: null
     },
     {
       country: null,
-      addressLine1: 'addressLine1-test',
-      addressLine2: null,
+      address1: 'address1-test',
+      address2: null,
       city: null,
-      state: null,
+      stateProvince: null,
       postalCode: null
     },
     {
       country: null,
-      addressLine1: null,
-      addressLine2: 'addressLine2-test',
+      address1: null,
+      address2: 'address2-test',
       city: null,
-      state: null,
+      stateProvince: null,
       postalCode: null
     },
     {
       country: null,
-      addressLine1: null,
-      addressLine2: null,
+      address1: null,
+      address2: null,
       city: 'city-test',
-      state: null,
+      stateProvince: null,
       postalCode: null
     },
     {
       country: null,
-      addressLine1: null,
-      addressLine2: null,
+      address1: null,
+      address2: null,
       city: null,
-      state: 'state-test',
+      stateProvince: 'stateProvince-test',
       postalCode: null
     },
     {
       country: null,
-      addressLine1: null,
-      addressLine2: null,
+      address1: null,
+      address2: null,
       city: null,
-      state: null,
+      stateProvince: null,
       postalCode: 'postalCode-test'
     },
     {
       country: 'country-test',
-      addressLine1: 'addressLine1-test',
-      addressLine2: 'addressLine2-test',
+      address1: 'address1-test',
+      address2: 'address2-test',
       city: 'city-test',
-      state: 'state-test',
+      stateProvince: 'stateProvince-test',
       postalCode: 'postalCode-test'
     },
     {
       country: countriesMock[0].name,
-      addressLine1: 'addressLine1-test',
-      addressLine2: 'addressLine2-test',
+      address1: 'address1-test',
+      address2: 'address2-test',
       city: 'city-test',
-      state: 'state-test',
+      stateProvince: 'stateProvince-test',
       postalCode: 'postalCode-test'
     },
     {
       country: countriesMock[1].name,
-      addressLine1: 'addressLine1-test',
-      addressLine2: 'addressLine2-test',
+      address1: 'address1-test',
+      address2: 'address2-test',
       city: 'city-test',
-      state: 'state-test',
+      stateProvince: 'stateProvince-test',
       postalCode: 'postalCode-test'
     },
   ].forEach((data) =>
     it('orderDeliveryForm should be populated with correct data', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
       const component = fixture.componentInstance;
-      component.order = mockOrder;
+      component.civicAddress = mockAddress;
       fixture.detectChanges();
 
       component.countryControl.setValue(data.country);
-      component.addressLine1Control.setValue(data.addressLine1);
-      component.addressLine2Control.setValue(data.addressLine2);
+      component.address1Control.setValue(data.address1);
+      component.address2Control.setValue(data.address2);
       component.cityControl.setValue(data.city);
-      component.stateControl.setValue(data.state);
+      component.stateProvinceControl.setValue(data.stateProvince);
       component.postalCodeControl.setValue(data.postalCode);
 
       if(component.countryControl.value === "Canada") {
@@ -205,10 +163,10 @@ describe('OrderDeliveryDetails', () => {
       }
 
       expect(component.countryControl.value).toEqual(data.country);
-      expect(component.addressLine1Control.value).toEqual(data.addressLine1);
-      expect(component.addressLine2Control.value).toEqual(data.addressLine2);
+      expect(component.address1Control.value).toEqual(data.address1);
+      expect(component.address2Control.value).toEqual(data.address2);
       expect(component.cityControl.value).toEqual(data.city);
-      expect(component.stateControl.value).toEqual(data.state);
+      expect(component.stateProvinceControl.value).toEqual(data.stateProvince);
       expect(component.postalCodeControl.value).toEqual(data.postalCode);
     })
   );
@@ -221,7 +179,7 @@ describe('OrderDeliveryDetails', () => {
     });
 
     let result: boolean;
-    component.order = mockOrder;
+    component.civicAddress = mockAddress;
     component.sameAddressEvent.subscribe(value => { result = value });
 
     component.setupFormStatus();
@@ -240,7 +198,7 @@ describe('OrderDeliveryDetails', () => {
     });
 
     let result: boolean;
-    component.order = mockOrder;
+    component.civicAddress = mockAddress;
     component.sameAddressEvent.subscribe(value => { result = value });
 
     component.setupFormStatus();
@@ -253,7 +211,7 @@ describe('OrderDeliveryDetails', () => {
 
   it('should set the tooltipText to empty when no one state was selected', () => {
     const event = ({ selectedItem: "" });
-    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    const fixture = TestBed.createComponent(OrderCivicAddressComponent);
     const component = fixture.componentInstance;
 
     fixture.detectChanges();
@@ -264,7 +222,7 @@ describe('OrderDeliveryDetails', () => {
 
   it('should set the tooltipText to name of item selected by user from dropdown', () => {
     const event = ({ selectedItem: "test" });
-    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    const fixture = TestBed.createComponent(OrderCivicAddressComponent);
     const component = fixture.componentInstance;
 
     fixture.detectChanges();
@@ -273,20 +231,19 @@ describe('OrderDeliveryDetails', () => {
     expect(component.tooltipText).toEqual("test");
   });
 
-  it('should update the billing information from orderDelivaery form', () => {
-    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+  it('the civicAddress form should be populated with information', () => {
+    const fixture = TestBed.createComponent(OrderCivicAddressComponent);
     const component = fixture.componentInstance;
-    component.isShippingForm = false;
-    component.order = mockOrder;
+    component.civicAddress = mockAddress;
 
     component.ngOnInit();
-    spyOn(component.orderDeliveryForm, 'patchValue');
+    spyOn(component.civicAddressForm, 'patchValue');
 
-    expect(component.orderDeliveryForm.patchValue).not.toHaveBeenCalledWith(
+    expect(component.civicAddressForm.patchValue).not.toHaveBeenCalledWith(
       {
         country: mockAddress.country,
-        addressLine1: mockAddress.address1,
-        addressLine2: mockAddress.address2,
+        address1: mockAddress.address1,
+        address2: mockAddress.address2,
         city: mockAddress.city,
         state: mockAddress.stateProvince,
         postalCode: mockAddress.postalCode
@@ -295,124 +252,28 @@ describe('OrderDeliveryDetails', () => {
     );
   });
 
-  it('should update the delivery information from orderDelivaery form', () => {
-    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+  it('should called the addValidationRules function when submitSyncRequest was called', () => {
+    const fixture = TestBed.createComponent(OrderCivicAddressComponent);
     const component = fixture.componentInstance;
-    component.isShippingForm = true;
-    component.order = mockOrder;
+    component.civicAddress = mockAddress;
 
-    component.ngOnInit();
-    spyOn(component.orderDeliveryForm, 'patchValue');
-
-    expect(component.orderDeliveryForm.patchValue).not.toHaveBeenCalledWith(
-      {
-        country: mockAddress.country,
-        addressLine1: mockAddress.address1,
-        addressLine2: mockAddress.address2,
-        city: mockAddress.city,
-        state: mockAddress.stateProvince,
-        postalCode: mockAddress.postalCode
-      },
-      jasmine.anything()
-    );
-  });
-
-  it('should load order from state', () => {
-    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-    const component = fixture.componentInstance;
-    const ordersFacade = TestBed.inject(OrdersFacade);
-
-    ordersFacade.order$ = of(mockOrder);
-    fixture.detectChanges();
-
-    expect(component.order).toEqual(mockOrder);
-  });
-
-  it('should set isDraft to true when status of order is Draft', () => {
-    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-    const component = fixture.componentInstance;
-    const ordersFacade = TestBed.inject(OrdersFacade);
-
-    mockOrder.status.value = OrderStatusEnum.Draft;
-    ordersFacade.order$ = of(mockOrder);
-    fixture.detectChanges();
-
-    expect(component.isDraft).toEqual(true);
-  });
-
-  [ OrderStatusEnum.ChangesPending,
-    OrderStatusEnum.Declined,
-    OrderStatusEnum.Ordered,
-    OrderStatusEnum.Resubmitted,
-    OrderStatusEnum.Submitted
-  ].forEach((status) => {
-    it(`should set isDraft to false when status of order is ${status}`, () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-      const component = fixture.componentInstance;
-      const ordersFacade = TestBed.inject(OrdersFacade);
-
-      mockOrder.status.value = status;
-      ordersFacade.order$ = of(mockOrder);
-      fixture.detectChanges();
-
-      expect(component.isDraft).toEqual(false);
-    });
-  });
-
-  [ OrderStatusEnum.Resubmitted,
-    OrderStatusEnum.Submitted
-  ].forEach((status) => {
-    it(`should set isOrderReadonly to true when order is digital status of order is ${status}`, () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-      const component = fixture.componentInstance;
-      const ordersFacade = TestBed.inject(OrdersFacade);
-
-      mockOrder.status.value = status;
-      mockOrder.isDigital = true;
-
-      ordersFacade.order$ = of(mockOrder);
-      fixture.detectChanges();
-
-      expect(component.isOrderReadonly).toEqual(true);
-    });
-  });
-
-  [ OrderStatusEnum.ChangesPending,
-    OrderStatusEnum.Declined,
-    OrderStatusEnum.Draft,
-    OrderStatusEnum.Ordered
-  ].forEach((status) => {
-    it(`should set isOrderReadonly to false when order is not digital status of order is ${status}`, () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-      const component = fixture.componentInstance;
-      const ordersFacade = TestBed.inject(OrdersFacade);
-
-      mockOrder.status.value = status;
-      mockOrder.isDigital = true;
-
-      ordersFacade.order$ = of(mockOrder);
-      fixture.detectChanges();
-
-      expect(component.isOrderReadonly).toEqual(false);
-    });
-  });
-
-  it('should called the validateERPFields function when submitSyncRequest was called', () => {
-    const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-    const component = fixture.componentInstance;
-    component.order = mockOrder;
+    type EventEmitterSubscription = (value: boolean) => void;
+      spyOn(component.syncOrderEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+        cb(true);
+        return { unsubscribe: () => {} } as Subscription;
+      });
 
     fixture.detectChanges();
-    const result = spyOn(component, 'validateERPFields').and.callThrough();
+    const result = spyOn(component, 'addValidationRules').and.callThrough();
 
-    component.submitSyncRequest();
+    component.submitSyncOrderEvent();
 
     expect(result).toHaveBeenCalled();
   });
 
   describe('SetupRequiredField', () => {
     it('the setupRequiredField function should return true when syncOrder is enabled', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
       const component = fixture.componentInstance;
 
       component.isSyncSubmitted = true;
@@ -423,26 +284,11 @@ describe('OrderDeliveryDetails', () => {
       expect(result).toEqual(true);
     });
 
-    it('the setupRequiredField function should return true when order is digital', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-      const component = fixture.componentInstance;
-
-      mockOrder.isDigital = true;
-      component.order = mockOrder;
-      fixture.detectChanges();
-
-      const result = component.setupRequiredField();
-
-      expect(result).toEqual(true);
-    });
-
     it('the setupRequiredField function should return true when isEmailToSupplier checkbox is check', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
       const component = fixture.componentInstance;
 
-      mockOrder.isDigital = false;
-
-      component.order = mockOrder;
+      component.civicAddress = mockAddress;
       component.isEmailToSupplierCheck = true;
 
       fixture.detectChanges();
@@ -453,44 +299,42 @@ describe('OrderDeliveryDetails', () => {
     });
   });
 
-  describe('IsEmailToSupplier Event', () => {
-    it('should set isEmailToSupplierCheck to true when isEmailToSupplierEvent is true', () => {
+  describe('EmailToSupplier Event', () => {
+    it('should set emailToSupplierCheck to true when emailToSupplierEvent is true', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.isEmailToSupplierEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      spyOn(component.emailToSupplierCheck, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(true);
         return { unsubscribe: () => {} } as Subscription;
       });
 
       let result: boolean;
-      component.order = mockOrder;
 
-      component.isEmailToSupplierEvent.subscribe(value => { result = value });
-      component.isEmailToSupplier();
+      component.emailToSupplierCheck.subscribe(value => { result = value });
+      component.emailToSupplierEvent();
 
       expect(result).toBe(true);
-      component.isEmailToSupplierEvent.subscribe(value => {
+      component.emailToSupplierCheck.subscribe(value => {
         expect(value).toEqual(true);
       });
 
       expect(component.isEmailToSupplierCheck).toBe(true);
-      expect(component.addressLine2Control.validator).toBeTruthy();
+      expect(component.address2Control.validator).toBeTruthy();
     });
 
-    it('should set isEmailToSupplierCheck to false when isEmailToSupplierEvent is false', () => {
+    it('should set emailToSupplierCheck to false when emailToSupplierEvent is false', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.isEmailToSupplierEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      spyOn(component.emailToSupplierCheck, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(false);
         return { unsubscribe: () => {} } as Subscription;
       });
 
       let result: boolean;
-      component.order = mockOrder;
 
-      component.isEmailToSupplierEvent.subscribe(value => { result = value });
-      component.isEmailToSupplier();
+      component.emailToSupplierCheck.subscribe(value => { result = value });
+      component.emailToSupplierEvent();
 
       expect(result).toBe(false);
-      component.isEmailToSupplierEvent.subscribe(value => {
+      component.emailToSupplierCheck.subscribe(value => {
         expect(value).toEqual(false);
       });
 
@@ -498,140 +342,118 @@ describe('OrderDeliveryDetails', () => {
     });
   });
 
-  describe('SaveOrderEvent', () => {
-    it('should set isBillingValid and isShippingValid to true when saveOrder is emmit and are valid', () => {
+  describe('SendOrder Event', () => {
+    it('should set isFormInvalid to true when sendOrderEvent is true', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.saveOrderEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      spyOn(component.sendOrderEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(true);
         return { unsubscribe: () => {} } as Subscription;
       });
 
       let result: boolean;
-      component.order = mockOrder;
 
-      component.saveOrderEvent.subscribe(value => { result = value });
-
-      sessionStorage.setItem('isBillingFormEmpty', JSON.stringify(true));
-      sessionStorage.setItem('isShippingFormEmpty', JSON.stringify(true));
-
-      component.saveOrder();
+      component.sendOrderEvent.subscribe(value => { result = value });
+      component.submitSendOrderEvent();
 
       expect(result).toBe(true);
-      component.saveOrderEvent.subscribe(value => {
+      component.sendOrderEvent.subscribe(value => {
         expect(value).toEqual(true);
       });
 
-      expect(component.isBillingValid).toBe(true);
-      expect(component.isShippingValid).toBe(true);
-
-      sessionStorage.clear();
+      expect(component.isFormInvalid).toBe(true);
     });
 
-    it('should set isBillingValid and isShippingValid to false when saveOrder is emmit and are not valid', () => {
+    it('should set isFormInvalid to false when sendOrderEvent is false', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.saveOrderEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      spyOn(component.sendOrderEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+        cb(false);
+        return { unsubscribe: () => {} } as Subscription;
+      });
+
+      let result: boolean;
+
+      component.sendOrderEvent.subscribe(value => { result = value });
+      component.submitSendOrderEvent();
+
+      expect(result).toBe(false);
+      component.sendOrderEvent.subscribe(value => {
+        expect(value).toEqual(false);
+      });
+
+      expect(component.isFormInvalid).toBe(false);
+    });
+  });
+
+  describe('SaveCivicAddress Event', () => {
+    it('should set isFormInvalid to false when saveCivicAddressEvent is true', () => {
+      type EventEmitterSubscription = (value: boolean) => void;
+      spyOn(component.saveCivicAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
         cb(true);
         return { unsubscribe: () => {} } as Subscription;
       });
 
       let result: boolean;
-      mockOrder.billing = mockInvalidAddress;
-      mockOrder.delivery = mockInvalidAddress;
-      component.order = mockOrder;
 
-      component.saveOrderEvent.subscribe(value => { result = value });
-
-      sessionStorage.setItem('isBillingFormEmpty', JSON.stringify(false));
-      sessionStorage.setItem('isShippingFormEmpty', JSON.stringify(false));
-
-      component.saveOrder();
+      component.saveCivicAddressEvent.subscribe(value => { result = value });
+      component.submitSaveCivicAddressEvent();
 
       expect(result).toBe(true);
-      component.saveOrderEvent.subscribe(value => {
+      component.saveCivicAddressEvent.subscribe(value => {
         expect(value).toEqual(true);
       });
 
-      expect(component.isBillingValid).toBe(false);
-      expect(component.isShippingValid).toBe(false);
+      expect(component.isFormInvalid).toBe(false);
+    });
 
-      sessionStorage.clear();
+    it('should set isFormInvalid to true when saveCivicAddressEvent is false', () => {
+      type EventEmitterSubscription = (value: boolean) => void;
+      spyOn(component.saveCivicAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+        cb(false);
+        return { unsubscribe: () => {} } as Subscription;
+      });
+
+      let result: boolean;
+
+      component.saveCivicAddressEvent.subscribe(value => { result = value });
+      component.submitSaveCivicAddressEvent();
+
+      expect(result).toBe(false);
+      component.saveCivicAddressEvent.subscribe(value => {
+        expect(value).toEqual(false);
+      });
+
+      expect(component.isFormInvalid).toBe(true);
     });
   });
 
-  describe('SetupOrderDeliveryForm', () => {
-    it('should set isShippingFormValid and isBillingFormValid to true when form is shipping and VALID', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-      const component = fixture.componentInstance;
+  describe('LoadCiviAddress Event', () => {
+    it('should set civicAddress with the submitted address by event', () => {
+      type EventEmitterSubscription = (value: CivicAddress) => void;
+      spyOn(component.loadCivicAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+        cb(mockAddress);
+        return { unsubscribe: () => {} } as Subscription;
+      });
 
-      component.isEmailToSupplierCheck = true;
-      component.isShippingForm = true;
+      let result: CivicAddress;
 
-      component.order = mockOrder;
-      fixture.detectChanges();
+      component.loadCivicAddressEvent.subscribe(value => { result = value });
+      component.loadCiviAddressEvent();
 
-      component.countryControl.setValue(mockData.country);
-      component.addressLine1Control.setValue(mockData.addressLine1);
-      component.addressLine2Control.setValue(mockData.addressLine2);
-      component.cityControl.setValue(mockData.city);
-      component.stateControl.setValue(mockData.state);
-      component.postalCodeControl.setValue(mockData.postalCode);
+      expect(result).toBe(mockAddress);
+      component.loadCivicAddressEvent.subscribe(value => {
+        expect(value).toEqual(mockAddress);
+      });
 
-      component['validateShippingForm']();
-      component['validateBillingForm']();
-
-      expect(JSON.parse(sessionStorage.getItem('isShippingFormValid'))).toEqual(true);
-      expect(JSON.parse(sessionStorage.getItem('isBillingFormValid'))).toEqual(true);
-
-      sessionStorage.clear();
-    });
-
-    it('should set isShippingFormValid and isBillingFormValid to false when form is INVALID', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-      const component = fixture.componentInstance;
-
-      component.isEmailToSupplierCheck = true;
-      component.isShippingForm = true;
-
-      component.order = mockOrder;
-      fixture.detectChanges();
-
-      component.countryControl.setValue('');
-      component.addressLine1Control.setValue('');
-      component.addressLine2Control.setValue('');
-      component.cityControl.setValue('');
-      component.stateControl.setValue('');
-      component.postalCodeControl.setValue('');
-
-      component['validateShippingForm']();
-      component['validateBillingForm']();
-
-      expect(JSON.parse(sessionStorage.getItem('isShippingFormValid'))).toEqual(false);
-      expect(JSON.parse(sessionStorage.getItem('isBillingFormValid'))).toEqual(false);
-
-      sessionStorage.clear();
-    });
-  });
-
-  describe('ngOnChnages', () => {
-    it('should call setupFormStatus, isEmailToSupplier, and saveOrder functions on ngOnChanges', () => {
-      spyOn(component, 'setupFormStatus');
-      spyOn(component, 'isEmailToSupplier');
-      spyOn(component, 'saveOrder');
-
-      component.ngOnChanges();
-
-      expect(component.setupFormStatus).toHaveBeenCalled();
-      expect(component.isEmailToSupplier).toHaveBeenCalled();
-      expect(component.saveOrder).toHaveBeenCalled();
+      expect(component.civicAddress).toBe(mockAddress);
     });
   });
 
   describe('displayErrorMessage', () => {
-    it('the displayErrorMessage function should return true when isSendSubmitted is enabled', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    it('the displayErrorMessage function should return true when isFormInvalid and isEmailToSupplierCheck are true', () => {
+      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
       const component = fixture.componentInstance;
 
-      component.isSendSubmitted = true;
+      component.isFormInvalid = component.isEmailToSupplierCheck = true;
       fixture.detectChanges();
 
       const result = component.displayErrorMessage();
@@ -639,25 +461,12 @@ describe('OrderDeliveryDetails', () => {
       expect(result).toEqual(true);
     });
 
-    it('the displayErrorMessage function should return true when isShippingValid is false', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+    it('the displayErrorMessage function should return true when form is invalid', () => {
+      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
       const component = fixture.componentInstance;
 
-      component.isShippingForm = true;
-      component.isShippingValid = false;
       fixture.detectChanges();
-
-      const result = component.displayErrorMessage();
-
-      expect(result).toEqual(true);
-    });
-
-    it('the displayErrorMessage function should return true when isBillingValid is false', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
-      const component = fixture.componentInstance;
-
-      component.isShippingForm = component.isBillingValid = false;
-      fixture.detectChanges();
+      component['addressIsEmpty'](mockInvalidAddress);
 
       const result = component.displayErrorMessage();
 
@@ -667,15 +476,13 @@ describe('OrderDeliveryDetails', () => {
 
   describe('loadInformations', () => {
     it('should populate the states property with the Canada states', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
 
       mockAddress.country = Countries[0].name;
-      mockOrder.billing = mockAddress;
-      mockOrder.delivery = mockAddress;
-      component.order = mockOrder;
+      component.civicAddress = mockAddress;
 
       component['loadInformations']();
 
@@ -683,15 +490,13 @@ describe('OrderDeliveryDetails', () => {
     });
 
     it('should populate the states property with the USA states', () => {
-      const fixture = TestBed.createComponent(OrderDeliveryDetailsComponent);
+      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
 
       mockAddress.country = Countries[1].name;
-      mockOrder.billing = mockAddress;
-      mockOrder.delivery = mockAddress;
-      component.order = mockOrder;
+      component.civicAddress = mockAddress;
 
       component['loadInformations']();
 
