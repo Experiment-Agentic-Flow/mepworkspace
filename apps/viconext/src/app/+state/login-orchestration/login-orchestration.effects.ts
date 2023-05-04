@@ -2,28 +2,30 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, tap } from 'rxjs/operators';
-import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
+import { tap } from 'rxjs/operators';
+import { HttpClient } from '@angular/common/http';
+import { environment } from "../../../environments/environment";
 
 @Injectable()
 export class LoginOrchestrationEffects {
 
-
-  constructor(private actions$: Actions, private readonly router: Router, private featureFlagsService: MepFeatureService,) { }
-
-
+  constructor(private actions$: Actions, private readonly router: Router,private httpClient: HttpClient) { }
+    
   setToken$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SetToken),
       tap(() => {
-        this.featureFlagsService.requestFeatureFlags().subscribe(data => {
-          console.log("data", data);
-        });
-      }
-      )
+        this.getFeatureFlagsAndRedirectTO();      
+      })
     ),
     { dispatch: false }
   );
 
-
+  private getFeatureFlagsAndRedirectTO() {
+    this.httpClient.get<string[]>(environment.featureFlagURI + '/v3/flags/listavailable').subscribe(data => {
+      if(data && !data.includes(environment.VicoNext_Access)){
+        this.router.navigate(['/logout']);
+      } 
+    });
+  }
 }
