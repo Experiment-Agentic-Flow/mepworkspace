@@ -23,11 +23,20 @@
   position: relative;
 }
 
-#renameDrawingContainer {
+.rename-drawing-container {
   position: absolute;
   height: inherit;
   width: inherit;
   left: 50%;
+  z-index: 1050;
+  padding-top: 4px;
+}
+
+.rename-drawing-menu-container {
+  position: absolute;
+  height: inherit;
+  width: inherit;
+  left: 69%;
   z-index: 1050;
   padding-top: 4px;
 }
