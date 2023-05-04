@@ -55,21 +55,15 @@
         >
         <dxo-scrolling mode="infinite"></dxo-scrolling>
         <dxo-editing
-          mode="cell"
+          mode="row"
           [allowUpdating]="true"
-        >
+          [useIcons]="true"
+          >
         </dxo-editing>
 
-        <dxi-column [width]="120" caption="{{t('id')}}" dataField="id" [allowEditing]="false"></dxi-column>
-        <dxi-column caption="{{t('values')}}" dataField="value" cellTemplate="valueTemplate"></dxi-column>
+        <dxi-column [width]="50" caption="{{t('id')}}" dataField="id" [allowEditing]="false"></dxi-column>
+        <dxi-column caption="{{t('values')}}" dataField="value"></dxi-column>
         <dxi-column caption="{{t('status')}}" dataField="status" cellTemplate="statusTemplate" [allowEditing]="false"></dxi-column>
-
-        <div *dxTemplate="let cell of 'valueTemplate'">
-          <div class="header-value row">
-            <div class="col-xl-6">{{cell.data.value}}</div>
-            <div class="col-xl-6 edit-icon"><i class="modus-icons" aria-hidden="true">pencil</i></div>
-          </div>
-        </div>
 
         <div *dxTemplate="let cell of 'statusTemplate'">
           <mep-chip
@@ -94,6 +88,7 @@
     [showTitle]="true"
     [title]="t('addNewHeader')"
     [visible]="newHeaderPopupFlag"
+    (onHiding)="onAddNewPropertyHeaderValueDialogClose()"
   >
     <dx-scroll-view class="scroll-view">
       <div class="add-new-header">
@@ -101,11 +96,14 @@
           <div class="dx-field">
             <div class="dx-field-label">{{t('propertyHeader')}}<span class="mandatory-field">*</span></div>
             <div class="dx-field-value">
-              <dx-text-box 
-                id="propertyHeaderText" 
-                (change)="newPropertyChangeEvent($event)"
-                placeholder="{{t('enter')}}"
+              <dxi-item>
+                <dx-text-box 
+                  id="propertyHeaderText" 
+                  (change)="newPropertyChangeEvent($event)"
+                  [(value)]="newPropertyHeaderValue"
+                  placeholder="{{t('enter')}}"
                 ></dx-text-box>
+              </dxi-item>
             </div>
           </div>
         </div>
