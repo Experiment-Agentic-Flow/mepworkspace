@@ -101,7 +101,9 @@ describe('ApplicationSettingsEffects', () => {
         industry: DiscriminatorIndustry.Mechanical,
       };
 
-      const serviceSpy = spyOn(applicationSettingsService, 'getApplicationSettings').and.returnValue(of(applicationSettings));
+      const serviceSpy = spyOn(applicationSettingsService, 'getApplicationSettings').and.returnValue(
+        of(applicationSettings)
+      );
 
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
@@ -118,10 +120,9 @@ describe('ApplicationSettingsEffects', () => {
     });
 
     [
-      { region: 'UK', selectedIndustries: null },
-      { region: 'UK', selectedIndustries: undefined },
       { region: 'UK', selectedIndustries: [] },
-      { region: null, selectedIndustries: null },      
+      { region: null, selectedIndustries: [] },
+      { region: undefined, selectedIndustries: [] },
       { region: null, selectedIndustries: [DiscriminatorIndustry.Mechanical] },
       { region: undefined, selectedIndustries: [DiscriminatorIndustry.Mechanical] },
     ].forEach((testCase) => {
@@ -149,7 +150,6 @@ describe('ApplicationSettingsEffects', () => {
 
         expect(serviceSpy).toHaveBeenCalledTimes(1);
         expect(resultData).toEqual(ApplicationSettingsActions.selectRegionForApplicationSettings());
-        
       });
     });
 
