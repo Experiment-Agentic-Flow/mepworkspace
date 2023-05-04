@@ -88,7 +88,6 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'itemManagerFeature.favorites.addToListButton'
     );
-    this.contentSearchOptions.searchResults.enableMultiSelect = true;
 
     this.stateService.favoriteItemsContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
@@ -104,16 +103,11 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
 
   onContentSearchReady(options: ContentSearchOptions) {
     options.api.events.searchItemsAdded$.subscribe((item) => {
-      item.data.forEach((i) => {
-        this.favoritesService.addFavoriteListItemFromContentSearch(
-          this.selectedFavorite.id,
-          {
-            providerKey: item.providerKey,
-            data: [i],
-          },
-          this.selectedFavorite.items.length
-        );
-      });
+      this.favoritesService.addFavoriteListItemFromContentSearch(
+        this.selectedFavorite.id,
+        item,
+        this.selectedFavorite.items.length
+      );
     });
   }
 
