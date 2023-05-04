@@ -3,7 +3,7 @@ import { PointStyleRenderer } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
 import { PointStyleViewerComponent } from './point-style-viewer.component';
 
-fdescribe('PointStyleViewerComponent', () => {
+describe('PointStyleViewerComponent', () => {
   let component: PointStyleViewerComponent;
   let fixture: ComponentFixture<PointStyleViewerComponent>;
   let canvasElement: HTMLCanvasElement;
