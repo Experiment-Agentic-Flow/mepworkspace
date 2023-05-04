@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
   CustomItemDataSourceBuilderService,
   CustomItemsTakeoffFacade,
@@ -16,7 +17,7 @@ describe('CustomItemsTakeoffComponent', () => {
   let component: CustomItemsTakeoffComponent;
   let fixture: ComponentFixture<CustomItemsTakeoffComponent>;
 
-  beforeEach(async () => {
+  beforeEach(waitForAsync(() => {
     const stateServiceStub = MockService(StateService, {
       selectedEstimateId$: EMPTY,
       currencySymbol$: EMPTY,
@@ -41,7 +42,7 @@ describe('CustomItemsTakeoffComponent', () => {
     fixture = TestBed.createComponent(CustomItemsTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -70,14 +71,15 @@ describe('CustomItemsTakeoffComponent', () => {
     });
   });
 
-  describe('onCustomItemSelected', () => {
-    it('should call customItemSelected from customItemsTakeoffFacade with selected item catalog and item Id', () => {
+  describe('onTakeoffContentSelected', () => {
+    it('should call takeoffContentSelected from customItemsTakeoffFacade with selected estimate line item', () => {
       const facade = TestBed.inject(CustomItemsTakeoffFacade);
-      const customItemSelectedSpy = spyOn(facade, 'customItemSelected');
+      const customItemSelectedSpy = spyOn(facade, 'takeoffContentSelected');
 
-      component.onCustomItemSelected((<any>{ catalog: 'catalog', itemId: 'itemId' }) as EstimateLineItem);
+      const estimateLineItem = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
+      component.onTakeoffContentSelected(estimateLineItem);
 
-      expect(customItemSelectedSpy).toHaveBeenCalledWith('catalog', 'itemId');
+      expect(customItemSelectedSpy).toHaveBeenCalledWith(estimateLineItem);
     });
   });
 });
