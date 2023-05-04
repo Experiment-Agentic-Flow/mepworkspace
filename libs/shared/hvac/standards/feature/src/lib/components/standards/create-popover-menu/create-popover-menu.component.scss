@@ -5,13 +5,13 @@
   position: absolute;
   float: right;
   margin-top: 36px;
-  right: 8px;
+  right: $spacing-02; // 8px
   text-align: left;
   z-index: 2000;
   background-color: $col_white;
   color: $col_trimble_gray;
   width: 136px;
-  box-shadow: 0px 0px 4px rgba(54, 53, 69, 0.4); //TODO - copied from User menu, how to handle?
+  box-shadow: $box-shadow;
 }
 
 #popOverMenu {
@@ -24,7 +24,7 @@
     display: inline-block;
     width: 100%;
     white-space: nowrap;
-    padding: 0 16px;
+    padding: 0 $spacing-03; // 0 16px
     font-size: $font-size-12;
     height: 32px;
     line-height: 32px;

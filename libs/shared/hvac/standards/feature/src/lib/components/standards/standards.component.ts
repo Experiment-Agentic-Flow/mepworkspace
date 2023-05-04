@@ -146,7 +146,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
   openEditStandardDialog(): void {
     this.dialogParameters = this.manageDialogHandler.createEditStandardDialog(this.selectedStandardItem);
-    this.isDialogVisible$.next(true); // TODO - maybe move this inside the method? concurrency issues?
+    this.isDialogVisible$.next(true);
     this.dialog.instance.show();
   }
 
