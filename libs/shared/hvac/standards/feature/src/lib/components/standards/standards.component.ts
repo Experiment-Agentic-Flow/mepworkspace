@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Metal, PressureClass, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
@@ -10,8 +10,8 @@ import {
   defaultAddToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { of, Subject, BehaviorSubject } from 'rxjs';
-import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { of, Subject, BehaviorSubject, Observable } from 'rxjs';
+import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
@@ -35,6 +35,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   toolbarItems = [];
   isSpinnerVisible$ = new BehaviorSubject(false);
   selectedStandardItem : Standard = undefined;
+  selectedPressureClassItem : PressureClass = undefined;
   treeView: dxTreeView;
   expandedStandards = [];
   isEditDisabled$ = new BehaviorSubject(true);
@@ -59,15 +60,24 @@ export class StandardsComponent implements OnInit, OnDestroy {
       this.hvacStandardsFacade.loadStandards(shopId);
     });
 
+    this.hvacStandardsFacade.selectedPressureClassId$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedPressureClassId) => {
+          this.isSpinnerVisible$.next(false);
+          this.isEditDisabled$.next(true); // temporary until editing/deleting is implemented
+          this.isPressureClassSelected$.next(!!selectedPressureClassId);
+      });
+
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
       .subscribe(([standards, selectedStandardId]) => {
-        if (standards) {      
+        if (standards) {
           this.isSpinnerVisible$.next(false);
 
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedStandardId) {
             this.selectedStandardItem = standards.find((m) => m.standardId == selectedStandardId);
+            this.isPressureClassSelected$.next(false);
             // stops the refresh of TreeView from flashing
             this.mepTree.treeView.instance.beginUpdate();
             // TreeView doesn't show the existing selected record without this timeout
@@ -192,7 +202,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
-      console.log('event.itemData', event.itemData);
       // if it doesn't have a pressureClassId, it's a standard
       if(!event.itemData.pressureClassId) {
         if (this.selectedStandardItem?.standardId === event.itemData.standardId) {
@@ -201,22 +210,20 @@ export class StandardsComponent implements OnInit, OnDestroy {
         }
         this.mepTree.treeView.instance.expandItem(event.itemData.standardId);
         this.selectedStandardItem = event.itemData;
-        this.hvacStandardsFacade.setSelectedMaterial(this.selectedStandardItem.metalId);
         this.hvacStandardsFacade.setSelectedStandard(this.selectedStandardItem.standardId);
         this.hvacStandardsFacade.setSelectedPressureClass(undefined);
-        this.isPressureClassSelected$.next(false);
+        this.isEditDisabled$.next(false);
       }
       // if it has a pressureClassId, it's a pressure class
       else if(event.itemData.pressureClassId) {
-        if (this.selectedStandardItem?.pressureClassId === event.itemData.pressureClassId) {
+        if (this.selectedPressureClassItem?.pressureClassId === event.itemData.pressureClassId) {
           // Same item selected, nothing to do
           return;
         }
-        this.selectedStandardItem = event.itemData;
-        this.hvacStandardsFacade.setSelectedPressureClass(this.selectedStandardItem.pressureClassId);
-        this.isPressureClassSelected$.next(true);
+        this.selectedPressureClassItem = event.itemData;
+        this.hvacStandardsFacade.loadPressureClass(this.selectedPressureClassItem.pressureClassId);
+        this.hvacStandardsFacade.setSelectedPressureClass(this.selectedPressureClassItem.pressureClassId);
       }
-      this.isEditDisabled$.next(false);
     });
   }
 
@@ -234,7 +241,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     // removes the expanded/selected state so it does not persist after navigation
     this.standardsDataSource?.forEach((s: any) => {
       delete s.expanded;
-      delete s.selected
+      delete s.selected;
     });
     this.expandedStandards = [];
     this.hvacStandardsFacade.setSelectedStandard(undefined);

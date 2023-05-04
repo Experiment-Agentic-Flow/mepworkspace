@@ -65,12 +65,16 @@ export class PressureClassesGridColumnDefinition {
       showDataBeforeSearch: true,
       searchTimeout: 0,
       placeholder: '',
-      onFocusIn: (event) => this.onFocusIn(event),
+      // onFocusIn: (event) => this.onFocusIn(event),
     };
   }
 
-  private onFocusIn(event) {
-    console.log('onFocusIn', event);
-    event.component.open();
-  }
+  // private onFocusIn(event) {
+  //   setTimeout(() => {
+  //     console.log('onFocusIn', event);
+  //     if(!event.component.option('open')) {
+  //       event.component.open();
+  //     }
+  //   }, 100)
+  // }
 }
