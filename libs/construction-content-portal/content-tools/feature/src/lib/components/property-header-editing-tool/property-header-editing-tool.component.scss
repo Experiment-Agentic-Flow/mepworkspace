@@ -55,20 +55,6 @@
       padding: 0px 25px;
     }
   }
-
-  .header-value {
-    .edit-icon {
-      display: flex;
-      flex-direction: row-reverse;
-      .modus-icons {
-        margin-top: 12px;
-      }
-    }
-  }
-  .mandatory-field {
-    color: $col_red;
-    margin: 0 3px;
-  }
   .dx-field-label {
     width: 100%;
   }
@@ -133,4 +119,9 @@
   background-color: #e0eccf !important;
   border-color: #e0eccf !important;
   padding: 10px !important;
+}
+
+.mandatory-field {
+  color: $col_red;
+  margin-left: 3px;
 }
