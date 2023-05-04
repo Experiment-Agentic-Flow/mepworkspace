@@ -71,13 +71,13 @@ describe('CustomItemsTakeoffComponent', () => {
     });
   });
 
-  describe('onCustomItemSelected', () => {
-    it('should call customItemSelected from customItemsTakeoffFacade with selected item catalog and item Id', () => {
+  describe('onTakeoffContentSelected', () => {
+    it('should call takeoffContentSelected from customItemsTakeoffFacade with selected estimate line item', () => {
       const facade = TestBed.inject(CustomItemsTakeoffFacade);
-      const customItemSelectedSpy = spyOn(facade, 'customItemSelected');
+      const customItemSelectedSpy = spyOn(facade, 'takeoffContentSelected');
 
       const estimateLineItem = { catalog: Catalog.Custom, itemId: 'itemId' } as EstimateLineItem;
-      component.onCustomItemSelected(estimateLineItem);
+      component.onTakeoffContentSelected(estimateLineItem);
 
       expect(customItemSelectedSpy).toHaveBeenCalledWith(estimateLineItem);
     });

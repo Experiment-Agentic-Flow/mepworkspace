@@ -30,13 +30,13 @@ describe('CustomItemsTakeoffEffects', () => {
   });
 
   describe('contentLoading$', () => {
-    it('should dispatch a contentLoading action when content has been selected for takeoff', () => {
+    it('should dispatch a SharedTakeoffActions.takeoffContentLoading action when content has been selected for takeoff', () => {
       const content = {
         catalog: Catalog.Custom,
         itemId: 'itemId',
       } as EstimateLineItem;
 
-      actions$.next(CustomItemsTakeoffAction.customItemSelected({ content }));
+      actions$.next(CustomItemsTakeoffAction.contentSelected({ content }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
       const emits = [];
       effect.contentLoading$.subscribe((action) => emits.push(action));
@@ -49,7 +49,7 @@ describe('CustomItemsTakeoffEffects', () => {
 
   describe('loadContent$', () => {
     it('should dispatch a SharedTakeoffActions.takeoffDetailsLoaded action with mapped content details form action EstimateLineItem object', () => {
-      const estimateLineItem = {
+      const content = {
         catalog: Catalog.Custom,
         itemId: 'itemId',
         catalogNumber: 'cat-no',
@@ -58,7 +58,7 @@ describe('CustomItemsTakeoffEffects', () => {
         manufacturer: 'Trimble',
       } as EstimateLineItem;
 
-      actions$.next(CustomItemsTakeoffAction.customItemSelected({ content: estimateLineItem }));
+      actions$.next(CustomItemsTakeoffAction.contentSelected({ content }));
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
 
       const emits = [];
@@ -68,9 +68,9 @@ describe('CustomItemsTakeoffEffects', () => {
         SharedTakeoffAction.takeoffDetailsLoaded({
           details: {
             catalog: 'Custom',
-            itemId: 'itemId',
             catalogNumber: 'cat-no',
             description: 'assembly',
+            itemId: 'itemId',
             measureType: ItemMeasureType.Count,
             manufacturer: 'Trimble',
           },

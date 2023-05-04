@@ -1,7 +1,7 @@
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props } from '@ngrx/store';
 
-export const customItemSelected = createAction(
-  '[Custom Items Takeoff] Custom Item Selected',
+export const contentSelected = createAction(
+  '[Custom Items Takeoff] Content Selected',
   props<{ content: EstimateLineItem }>()
 );
