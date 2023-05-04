@@ -1,8 +1,6 @@
 <div class="property-header-tool" *transloco="let t; read: translationBaseSelector">
   <div class="row property-header-tool-header">
-    <div class="col-xl-12 property-header-tool-header-text">
-      Property Header Editing Tool
-    </div>
+    <div class="col-xl-12 property-header-tool-header-text">{{t('propertyHeaderEditingTool')}}</div>
   </div>
 
   <div class="row">
@@ -14,7 +12,7 @@
         [grouped]="true"
         [searchEnabled]="true"
         selectionMode="single"
-        [selectedItemKeys]="[currentManufacturer.id]"
+        [selectedItemKeys]="[currentPropertyHeader.id]"
         (onSelectionChanged)="listSelectionChanged($event)"
       >
         <div *dxTemplate="let item of 'item'">
@@ -28,14 +26,15 @@
     <div class="center-content"></div>
     <div class="right-content">
       <div class="header row">
-        <div class="header-name col-xl-6">{{ currentManufacturer.propertyHeader }} Details</div>
+        <div class="header-name col-xl-6">{{ currentPropertyHeader.propertyHeader }} {{t('details')}}</div>
         <div class="header-btn col-xl-6">
           <dx-button
             id="addNewHeaderBtn"
             class="add-new-btn"
-            text="Add New Header"
+            text="{{t('addNewHeader')}}"
             stylingMode="contained"
             type="default"
+            (click)="onAddNewHeader()"
           >
         </dx-button>
         </div>
@@ -44,7 +43,7 @@
       <div class="details-grid">
         <dx-data-grid
           id="propertyHeaderToolContentGrid"
-          [dataSource]="currentManufacturer.productDetails"
+          [dataSource]="currentPropertyHeader.productDetails"
           [remoteOperations]="false"
           [allowColumnReordering]="false"
           [rowAlternationEnabled]="false"
@@ -52,6 +51,7 @@
           [showRowLines]="true"
           [showColumnLines]="true"
           [hoverStateEnabled]="true"
+          (onSaved)="onEditCellValue($event)"
         >
         <dxo-scrolling mode="infinite"></dxo-scrolling>
         <dxo-editing
@@ -60,22 +60,84 @@
         >
         </dxo-editing>
 
-        <dxi-column [width]="120" caption="ID" dataField="id" [allowEditing]="false"></dxi-column>
-        <dxi-column [minWidth]="230" caption="Values" dataField="value"></dxi-column>
-        <dxi-column caption="Status" dataField="status" cellTemplate="statusTemplate" [allowEditing]="false"></dxi-column>
+        <dxi-column [width]="120" caption="{{t('id')}}" dataField="id" [allowEditing]="false"></dxi-column>
+        <dxi-column caption="{{t('values')}}" dataField="value" cellTemplate="valueTemplate"></dxi-column>
+        <dxi-column caption="{{t('status')}}" dataField="status" cellTemplate="statusTemplate" [allowEditing]="false"></dxi-column>
+
+        <div *dxTemplate="let cell of 'valueTemplate'">
+          <div class="header-value row">
+            <div class="col-xl-6">{{cell.data.value}}</div>
+            <div class="col-xl-6 edit-icon"><i class="modus-icons" aria-hidden="true">pencil</i></div>
+          </div>
+        </div>
 
         <div *dxTemplate="let cell of 'statusTemplate'">
           <mep-chip
-            id="relationshipStatusValue"
+            id="propertyHeaderStatusValue"
             text="{{ cell.data.status }}"
             [ngClass]="getStatusColorClass(cell.data.status)"
             [showClearButton]="false"
         ></mep-chip>
         </div>
-
       </dx-data-grid>
       </div>
-
     </div>
   </div>
+
+  <dx-popup
+    id="addNewHeaderPopup"
+    [position]="'top'"
+    [width]="360"
+    [height]="'auto'"
+    [maxHeight]="600"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('addNewHeader')"
+    [visible]="newHeaderPopupFlag"
+  >
+    <dx-scroll-view class="scroll-view">
+      <div class="add-new-header">
+        <div>
+          <div class="dx-field">
+            <div class="dx-field-label">{{t('propertyHeader')}}<span class="mandatory-field">*</span></div>
+            <div class="dx-field-value">
+              <dx-text-box 
+                id="propertyHeaderText" 
+                (change)="newPropertyChangeEvent($event)"
+                placeholder="{{t('enter')}}"
+                ></dx-text-box>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="add-new-header-footer">
+            <div>
+              <dx-button
+                id="propertyCancelBtn"
+                class="cancel-btn"
+                stylingMode="outlined"
+                type="default"
+                text="{{t('cancel')}}"
+                (click)="onAddNewPropertyHeaderValueDialogClose()"
+              >
+              </dx-button>
+            </div>
+            <div>
+              <dx-button
+                id="propertySubmitBtn"
+                class="submit-btn"
+                stylingMode="contained"
+                type="default"
+                text="{{t('submit')}}"
+                [disabled]="!newPropertyHeaderValue"
+                (click)="onSubmitNewPropertyHeaderValue()"
+              >
+              </dx-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dx-scroll-view>
+  </dx-popup>
+  
 </div>
