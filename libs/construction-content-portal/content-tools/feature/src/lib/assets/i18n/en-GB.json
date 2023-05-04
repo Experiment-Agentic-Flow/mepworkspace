@@ -10,5 +10,14 @@
   "confirmation": "Confirmation",
   "exitScreenConfirmMessage": "You have selected to exit the screen, Please note, Your inputs will not be saved. Do you wish to exit without saving? Please Confirm!",
   "no": "No",
-  "yes": "Yes"
+  "yes": "Yes",
+  "addNewHeader": "Add New Header",
+  "cancel": "Cancel",
+  "propertyHeaderEditingTool": "Property Header Editing Tool",
+  "id": "ID",
+  "values": "Values",
+  "status": "Status",
+  "details": "Details",
+  "propertyHeader": "Property Header",
+  "enter": "Enter..."
 }
