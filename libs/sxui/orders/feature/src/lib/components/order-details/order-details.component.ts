@@ -124,10 +124,10 @@ export class OrderDetailsComponent implements OnInit {
     this.sendOrderEvent.emit(true);
 
     let isOrderDetailFormValid = this.contactEmailsControl.valid;
-    let areCivicAddressFormsValid = this.isBillingValid && this.isDeliveryValid;
+    let areDeliveryDetailsValid = this.isBillingValid && this.isDeliveryValid && this.requiredByDateControl.valid;
 
-    if(!isOrderDetailFormValid || !areCivicAddressFormsValid) {
-      this.changeTab(areCivicAddressFormsValid, isOrderDetailFormValid);
+    if(!isOrderDetailFormValid || !areDeliveryDetailsValid) {
+      this.changeTab(areDeliveryDetailsValid, areDeliveryDetailsValid);
     }
   }
 
@@ -235,13 +235,13 @@ export class OrderDetailsComponent implements OnInit {
       this.isDeliveryValid = true;
     }
 
-    let areCivicAddressFormsValid = this.isBillingValid && this.isDeliveryValid;
+    let areDeliveryDetailsValid = this.isBillingValid && this.isDeliveryValid && this.requiredByDateControl.valid;
 
-    if(!isOrderDetailFormValid || !areCivicAddressFormsValid) {
-      this.changeTab(areCivicAddressFormsValid, isOrderDetailFormValid);
+    if(!isOrderDetailFormValid || !areDeliveryDetailsValid) {
+      this.changeTab(areDeliveryDetailsValid, isOrderDetailFormValid);
     }
 
-    this.syncOrderValidationChnaged.emit(isOrderDetailFormValid && areCivicAddressFormsValid);
+    this.syncOrderValidationChnaged.emit(isOrderDetailFormValid && areDeliveryDetailsValid);
     this.enableERPValidation = false;
   }
 
@@ -447,7 +447,7 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   private addressIsValid(civicAddressForm: FormGroup): boolean {
-    return civicAddressForm.status === "DISABLED" || civicAddressForm.status !== "INVALID";
+    return civicAddressForm?.status === "DISABLED" || civicAddressForm?.status !== "INVALID";
   }
 
   private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {

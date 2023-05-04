@@ -16,7 +16,8 @@ import {
   UpdateOrderRequest,
   UpdateOrderLinesRequest,
   UpdateOrderLineView,
-  BatchResponse
+  BatchResponse,
+  ProgressStatusEnum
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 
@@ -72,7 +73,11 @@ export class OrderService {
       shipping: this.allPropertiesAreNull(orderResponse.delivery) ? null : orderResponse.delivery,
       billing: this.allPropertiesAreNull(orderResponse.billing) ? null : orderResponse.billing,
       internalNotes: orderResponse.internalNotes,
-      erpSync: orderResponse.erpSync
+      erpSync: {
+        erpJobCode: orderResponse.erpSync.erpJobCode,
+        glCode: orderResponse.erpSync.glCode,
+        vendorCode: orderResponse.erpSync.vendorCode
+      }
     } as UpdateOrderRequest;
 
     const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/${orderResponse.id}`;
