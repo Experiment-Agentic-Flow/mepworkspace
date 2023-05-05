@@ -151,5 +151,6 @@ export const editDimensionSuccess = createAction(
   props<{ payload: Dimension }>()
 );
 export const editDimensionFailure = createAction(
-  '[HvacStandards] Edit Dimension Failure'
+  '[HvacStandards] Edit Dimension Failure',
+  props<{ payload: any }>()
 );

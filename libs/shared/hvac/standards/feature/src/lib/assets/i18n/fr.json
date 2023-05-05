@@ -43,6 +43,10 @@
       "gauge": "Gauge"
     }
   },
+  "dimensions": {
+    "loadDimensionsError": "Failed to load dimensions.",
+    "editDimensionError": "Failed to edit dimensions."
+  },
   "underConstruction" : {
     "title": "Site Under Construction",
     "text": "This application is currently under construction. Thank you for your patience!"

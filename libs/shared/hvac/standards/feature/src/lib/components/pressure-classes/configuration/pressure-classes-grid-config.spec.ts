@@ -17,9 +17,9 @@ describe('PressureClassesGridConfig', () => {
 
   describe('getGridOptions', () => {
     it('should provide the right columns to the grid', () => {
-      const dataFields = ['gaugeNumber', 'weight', 'cost'];
+      const dataFields = ['gauges', 'dimension'];
       const config = TestBed.inject(PressureClassesGridConfig);
-  
+
       expect(config.getGridOptions().columns.length).toEqual(dataFields.length);
       dataFields.forEach((dataField, index) => {
         expect(config.getGridOptions().columns[index].dataField).toEqual(dataField);

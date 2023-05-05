@@ -4,6 +4,6 @@ export interface Dimension {
   dimensionId: string;
   dimension: string;
   gauge: string;
-  shape: Shape;
+  shape: Shape | string;
   pressureClassId?: string;
 }
