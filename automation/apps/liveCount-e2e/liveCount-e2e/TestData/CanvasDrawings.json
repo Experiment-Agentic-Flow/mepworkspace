@@ -3,6 +3,7 @@
     // Drawings
     "singlePageDrawing": "SinglePage",
     "fourPageDrawing": "4Page",
-    "autoCountDrawings": "AutoCountDrawings"
+    "autoCountDrawingPage1": "AutoCountDrawingPage1",
+    "autoCountDrawingPage2": "AutoCountDrawingPage2"
   }
 ]
