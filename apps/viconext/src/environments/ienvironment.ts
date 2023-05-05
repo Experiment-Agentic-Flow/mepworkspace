@@ -29,6 +29,6 @@ export class IEnvironmentTest implements IEnvironment {
   logoutUrl = null;
   type = null;
   aptrinsicKey=null;
-  featureFlagURI: null;
-  VicoNext_Access: null;
+  featureFlagURI = null;
+  VicoNext_Access = null;
 }
