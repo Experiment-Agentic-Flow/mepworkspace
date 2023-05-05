@@ -6,10 +6,10 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BreadcrumbRoutingResolver } from './breadcrumb-routing.resolver';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { EstimateNameBreadcrumbResolver, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
-import { ProjectNameBreadcrumbResolver } from '@hcworkspace/shared/platform/projects/feature';
 import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { EstimateNameBreadcrumbResolver, ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 describe('BreadcrumbRoutingResolver', () => {
   let subject: BreadcrumbRoutingResolver;
