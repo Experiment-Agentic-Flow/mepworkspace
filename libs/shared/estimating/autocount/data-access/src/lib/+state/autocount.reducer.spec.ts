@@ -3,7 +3,7 @@ import {
   MatchSelection,
   SearchPatchOption,
   SearchResult,
-  SubSearchModel,
+  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   deletePatternSearch,
@@ -869,7 +869,7 @@ describe('Autocount Reducer', () => {
     });
 
     it('should update LayerId and StyleId on sub-search if it exist in state', () => {
-      const subSearchModel: SubSearchModel = {
+      const subSearchModel: UpdateSubSearchModel = {
         layerId: 'new-layerId',
         searchId: 'searchId1',
         styleId: 'new-styleId',

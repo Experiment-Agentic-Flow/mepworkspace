@@ -8,7 +8,7 @@ import {
   SearchPatchOption,
   SearchResult,
   SearchTemplate,
-  SubSearchModel,
+  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -239,7 +239,7 @@ describe('AutocountFacade', () => {
   describe('patchSearch()', () => {
     it('should dispatch update sub-Search action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
-      const subSearchModel: SubSearchModel = {
+      const subSearchModel: UpdateSubSearchModel = {
         layerId: 'layerId',
         searchId: 'searchId',
         styleId: 'styleId',

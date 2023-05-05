@@ -7,7 +7,7 @@ import {
   RepeatSearchTarget,
   SearchPatchOption,
   SearchTemplate,
-  SubSearchModel,
+  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Store } from '@ngrx/store';
 import * as AutocountActions from './autocount.actions';
@@ -79,7 +79,7 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.patchSearch(searchId, searchPatchOptions));
   }
 
-  updateSubSearch(subSearchModel: SubSearchModel) {
+  updateSubSearch(subSearchModel: UpdateSubSearchModel) {
     this.store.dispatch(AutocountActions.updateSubSearch({ subSearchModel }));
   }
 }
