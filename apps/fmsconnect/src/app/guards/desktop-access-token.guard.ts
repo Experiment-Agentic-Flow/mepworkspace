@@ -17,22 +17,26 @@ export class DesktopAccessTokenGuard implements CanActivate {
   constructor(private readonly mepAuthenticateFacade: MepAuthenticateFacade, private fmsconnectFacade: FmsconnectFacade) {}
 
   canActivate(route: ActivatedRouteSnapshot): boolean {
-    const { accesstoken: accessToken } = route.queryParams;
+    const { accesstoken: accesstoken } = route.queryParams;
 
-    if (!accessToken) {
+    if (!accesstoken) {
       return true;
     }
-
+    const tokenConfig: TokenConfig = {
+      accessToken: accesstoken,
+      refreshToken: '',
+    }
+    this.fmsconnectFacade.setTokenConfig(tokenConfig);
     this.mepAuthenticateFacade.sessionToken$.subscribe((token) => {
-      token.accessToken = accessToken;
+      token.accessToken = accesstoken;
       this.mepAuthenticateFacade.setToken(token);
       const tokenConfig: TokenConfig = {
-        accessToken: accessToken,
+        accessToken: accesstoken,
         refreshToken: '',
       }
       this.fmsconnectFacade.setTokenConfig(tokenConfig);
-      // required to cause a fresh navigation using the new token
-      this.window.location = this.window.location;
+      // // required to cause a fresh navigation using the new token
+      // this.window.location = this.window.location;
     });
 
     return true;

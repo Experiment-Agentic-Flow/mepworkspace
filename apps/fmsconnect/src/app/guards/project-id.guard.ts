@@ -24,8 +24,8 @@ export class ProjectIdGuard implements CanActivate {
     }
 
     const explorerConfig: ExplorerConfig = {
-      projectid: projectid,
-      folderid: '',
+      projectId: projectid,
+      folderId: '',
     }
 
     this.fmsconnectFacade.setExplorerConfig(explorerConfig);

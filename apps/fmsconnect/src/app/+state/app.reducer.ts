@@ -6,7 +6,7 @@ import {
   MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { PROJECTS_FEATURE_KEY } from '@hcworkspace/spdui/projects/data-access';
+import { FMSCONNECT_FEATURE_KEY } from '@hcworkspace/fmsconnect/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -34,7 +34,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
   return (state: State<AppState>, action: any) => {
     const keys = [
       MEP_AUTHENTICATE_FEATURE_KEY,
-      PROJECTS_FEATURE_KEY
+      FMSCONNECT_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
