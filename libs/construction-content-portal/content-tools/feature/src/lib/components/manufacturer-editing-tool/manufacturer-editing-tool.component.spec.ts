@@ -44,15 +44,10 @@ describe('ManufacturerEditingToolComponent', () => {
   });
 
   it('should save manufacturer details', () => {
-    spyOn(component, 'saveManufacturerValues').and.callThrough();
-    component.saveManufacturerValues();
-    expect(component.saveManufacturerValues).toHaveBeenCalled();
-  });
-
-  it('should cancel manufacturer details', () => {
-    spyOn(component, 'cancelManufacturerValues').and.callThrough();
-    component.cancelManufacturerValues();
-    expect(component.cancelManufacturerValues).toHaveBeenCalled();
+    spyOn(component, 'saveAndCancelManufacturerValues').and.callThrough();
+    component.saveAndCancelManufacturerValues();
+    expect(component.saveAndCancelManufacturerValues).toHaveBeenCalled();
+    expect(component.isEditMode).toBeFalsy();
   });
 
   it('should change the list selection', () => {

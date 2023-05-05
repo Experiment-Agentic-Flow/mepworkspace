@@ -1,4 +1,4 @@
-export interface CountryListModel {
+export interface CountryModel {
     id: number,
     name: string
 }

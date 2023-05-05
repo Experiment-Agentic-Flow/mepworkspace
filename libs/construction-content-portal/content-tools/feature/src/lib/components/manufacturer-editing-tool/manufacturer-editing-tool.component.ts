@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import {
   ManufacturerEditingToolModel,
-  CountryListModel,
+  CountryModel,
   ParentManufacturerModel,
 } from '@hcworkspace/construction-content-portal/content-tools/model';
 import ArrayStore from 'devextreme/data/array_store';
@@ -23,7 +23,7 @@ export class ManufacturerEditingToolComponent implements OnInit {
   dataSource: DataSource;
   currentManufacturer: ManufacturerEditingToolModel;
   isEditMode: boolean = false;
-  countriesList: CountryListModel[] = countriesList;
+  countriesList: CountryModel[] = countriesList;
   parentManufacturer: ParentManufacturerModel[] = parentManufacturerList;
   public dialogFns: DialogFnsType = { alert, custom };
 
@@ -70,11 +70,7 @@ export class ManufacturerEditingToolComponent implements OnInit {
     this.isEditMode = true;
   }
 
-  saveManufacturerValues(): void {
-    this.isEditMode = false;
-  }
-
-  cancelManufacturerValues(): void {
+  saveAndCancelManufacturerValues(): void {
     this.isEditMode = false;
   }
 
