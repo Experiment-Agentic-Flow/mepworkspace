@@ -12,7 +12,9 @@ import { FinalMarkupSection} from './sections/final-markup-section';
 import { EquipmentSection} from './sections/equipment-section';
 import { ExpensesSection} from './sections/expenses-section';
 import { SubContractorsSection} from './sections/sub-contractors-section';
+import { Injectable } from '@angular/core';
 
+@Injectable()
 export class FinalPricingWorksheet {
 
   constructor(
@@ -21,8 +23,8 @@ export class FinalPricingWorksheet {
   ) { }
   
   export(workbook: Workbook, closeoutState: CloseoutState, estimate: Estimate): Worksheet {
-    const worksheet: Worksheet = workbook.getWorksheet('Final Pricing');
-    worksheet.name = this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet');
+    const worksheet: Worksheet = workbook.getWorksheet(this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet'));
+    
     //get estimate and final pricing information for estimate export
     const finalPricingData = this.getFinalPricingData(closeoutState, estimate);
 

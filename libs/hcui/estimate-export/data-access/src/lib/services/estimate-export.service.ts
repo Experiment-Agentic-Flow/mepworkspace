@@ -27,7 +27,7 @@ export class EstimateExportService {
   private readonly unsubscribe$ = new Subject();
   fileSaver: fileSaverType = { saveAs };
   selectedDrawings: any[];
-  improveFinalPricing = false
+  private improveFinalPricing = false;
 
   constructor(
     private httpClient: HttpClient,
