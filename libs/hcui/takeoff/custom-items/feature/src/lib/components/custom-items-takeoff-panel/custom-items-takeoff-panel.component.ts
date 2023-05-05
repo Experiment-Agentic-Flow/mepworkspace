@@ -1,4 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-custom-items-takeoff-panel',
@@ -6,7 +11,19 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./custom-items-takeoff-panel.component.scss'],
 })
 export class CustomItemsTakeoffPanelComponent implements OnInit {
-  constructor() {}
+  @Input() customItemsTakeoffForm: FormGroup;
+  isCountDisabled$: Observable<boolean>;
+  isLengthDisabled$: Observable<boolean>;
 
-  ngOnInit() {}
+  constructor(private customItemsTakeoffFacade: CustomItemsTakeoffFacade) {}
+
+  ngOnInit() {
+    this.isCountDisabled$ = this.customItemsTakeoffFacade.measureType$.pipe(
+      map((measureType) => measureType === ItemMeasureType.Length)
+    );
+
+    this.isLengthDisabled$ = this.customItemsTakeoffFacade.measureType$.pipe(
+      map((measureType) => measureType === ItemMeasureType.Count)
+    );
+  }
 }
