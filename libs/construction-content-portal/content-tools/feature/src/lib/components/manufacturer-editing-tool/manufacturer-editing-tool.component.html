@@ -38,11 +38,11 @@
       <div class="right-content">
         <div class="row manufacturer-editing-tool-header">
           <div class="col-xl-8 manufacturer-editing-tool-header-text">
-            {{ currentManufacturer.manufacturerName ? currentManufacturer.manufacturerName : t('addManufacturer') }}
+            {{ (currentManufacturer?.manufacturerName) ? currentManufacturer.manufacturerName : t('addManufacturer') }}
           </div>
           <div class="col-xl-4 manufacturer-editing-tool-header-buttons">
             <dx-button
-              id="manufacturerEditingSaveBtn"
+              id="manufacturerEditBtn"
               class="edit-btn"
               text="{{ t('edit') }}"
               stylingMode="contained"
@@ -52,22 +52,22 @@
             >
             </dx-button>
             <dx-button
-              id="manufacturerEditingSaveBtn"
+              id="manufacturerSaveBtn"
               class="save-btn"
               text="{{ t('save') }}"
               stylingMode="contained"
               type="default"
-              (onClick)="saveManufacturerValues()"
+              (onClick)="saveAndCancelManufacturerValues()"
               *ngIf="isEditMode"
             >
             </dx-button>
             <dx-button
-              id="manufacturerEditingSaveBtn"
+              id="manufacturerCancelBtn"
               class="cancel-btn"
               text="{{ t('cancel') }}"
               stylingMode="contained"
               type="default"
-              (onClick)="cancelManufacturerValues()"
+              (onClick)="saveAndCancelManufacturerValues()"
               *ngIf="isEditMode"
             >
             </dx-button>
