@@ -14,6 +14,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
 
   @Output() civicAddressChanged = new EventEmitter();
 
+  @Input() id: string;
   @Input() isOrderReadonly: boolean;
   @Input() isOrderDraft: boolean;
   @Input() isDigital: boolean;
@@ -31,6 +32,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
   tooltipText: string;
   states: string[];
   countries: string[];
+  capitalizeId: string;
   isEmailToSupplierCheck = false;
   isSyncSubmitted = false;
   isSendSubmitted = false;
@@ -68,6 +70,8 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupOrderDeliveryForm();
     this.setupFormStatus();
+
+    this.capitalizeFirstLetter();
 
     this.loadCiviAddressEvent();
     this.submitSendOrderEvent();
@@ -131,7 +135,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
   }
 
   displayErrorMessage() {
-    return this.isSendSubmitted && (this.isEmailToSupplierCheck || this.isDigital) || !(this.addressIsEmpty(this.civicAddress));
+    return this.isSendSubmitted && (this.isEmailToSupplierCheck || this.isDigital) || !(this.addressIsEmpty(this.civicAddress)) && !this.isSyncSubmitted;
   }
 
   addValidationRules() {
@@ -208,5 +212,11 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
 
   private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
     return Object.values(obj).every((val) => val === '' || val === null || val === undefined);
+  }
+
+  private capitalizeFirstLetter() {
+    if(this.id) {
+      this.capitalizeId = this.id.charAt(0).toUpperCase() + this.id.slice(1);
+    }
   }
 }

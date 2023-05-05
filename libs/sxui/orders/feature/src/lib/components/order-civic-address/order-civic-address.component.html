@@ -10,8 +10,8 @@
 
         <dx-select-box
           [disabled]="isOrderReadonly"
-          [elementAttr]="{id: isShippingForm ? 'dropDownShippingCountry' : 'dropDownBillingCountry'}"
-          [inputAttr]="{id: isShippingForm ? 'inputShippingCountry' : 'inputBillingCountry'}"
+          [elementAttr]="{id: 'dropDown'+ capitalizeId + 'Country'}"
+          [inputAttr]="{id: 'input' + capitalizeId + 'Country'}"
           [placeholder]="t('countryPlaceholder')"
           [dataSource] = "countries"
           [searchEnabled]="true"
@@ -57,7 +57,7 @@
 
         <input
           #address1
-          id="{{ isShippingForm ? 'shippingAddress1' : 'billingAddress1' }}"
+          id="{{id}}Address1"
           class="theme-input input-with-clear border-radius-2"
           name="address1"
           formControlName="address1"
@@ -101,7 +101,7 @@
 
         <input
           #address2
-          id="{{ isShippingForm ? 'shippingAddress2' : 'billingAddress2' }}"
+          id="{{id}}Address2"
           class="theme-input input-with-clear border-radius-2"
           name="address2"
           formControlName="address2"
@@ -129,7 +129,7 @@
 
                 <input
                   #city
-                  id="{{ isShippingForm ? 'shippingCity' : 'billingCity' }}"
+                  id="{{id}}City"
                   class="theme-input input-with-clear border-radius-2"
                   name="city"
                   formControlName="city"
@@ -176,8 +176,8 @@
 
                 <dx-select-box
                   [disabled]="isOrderReadonly"
-                  [elementAttr]="{id: isShippingForm ? 'dropDownShippingState' : 'dropDownBillingState'}"
-                  [inputAttr]="{id: isShippingForm ? 'inputShippingState' : 'inputBillingState'}"
+                  [elementAttr]="{id: 'dropDown' + capitalizeId + 'State'}"
+                  [inputAttr]="{id: 'input' + capitalizeId + 'State'}"
                   [placeholder]="t('statePlaceholder')"
                   [dataSource] = "states"
                   [title] = "tooltipText"
@@ -219,7 +219,7 @@
 
               <input
                 #postalCode
-                id="{{ isShippingForm ? 'shippingPostalCode' : 'billingPostalCode' }}"
+                id="{{id}}PostalCode"
                 class="theme-input input-with-clear border-radius-2 truncate"
                 name="postalCode"
                 formControlName="postalCode"

@@ -261,6 +261,7 @@
 
                   <mep-sxui-order-civic-address
                     #billing
+                    id="billing"
                     [isDigital]="order.isDigital"
                     [isOrderDraft]="isOrderDraft"
                     [isOrderReadonly]="isOrderReadonly"
@@ -297,7 +298,8 @@
                   </mat-expansion-panel-header>
 
                   <mep-sxui-order-civic-address
-                    #delivery
+                    #shipping
+                    id="shipping"
                     [isDigital]="order.isDigital"
                     [isOrderDraft]="isOrderDraft"
                     [isOrderReadonly]="isOrderReadonly"
@@ -306,7 +308,7 @@
                     [sameAddressEvent]="sameAddressEvent"
                     [sendOrderEvent]="sendOrderEvent"
                     [saveCivicAddressEvent]="saveDeliveryAddressEvent"
-                    (civicAddressChanged)="onCivicAddressChanged($event, delivery)">
+                    (civicAddressChanged)="onCivicAddressChanged($event, shipping)">
                   </mep-sxui-order-civic-address>
 
                 </mat-expansion-panel>
