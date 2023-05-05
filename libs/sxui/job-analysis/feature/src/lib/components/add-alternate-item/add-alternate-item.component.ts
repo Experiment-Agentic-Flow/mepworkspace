@@ -3,7 +3,8 @@ import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
 import { TranslocoService } from '@ngneat/transloco';
-
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { AltItemsSearchConfigFactory } from '../../search-config/alt-items-search-config.factory';
 @Component({
   selector: 'mep-add-alternate-item',
   templateUrl: './add-alternate-item.component.html',
@@ -13,10 +14,18 @@ export class AddAlternateItemComponent implements OnInit {
 
   breadcrumbList: Breadcrumb[];
   jobRequestDetailsData: PriceRequestDetails;
+  contentSearchOptions = new ContentSearchOptions();
 
-  constructor(private router: Router, private translocoService: TranslocoService) { }
+  constructor(private router: Router, private translocoService: TranslocoService, private searchConfigFactory: AltItemsSearchConfigFactory) { }
 
   ngOnInit(): void {
+    this.contentSearchOptions.actions.addSearchItem.text = 'Add';
+    // this.contentSearchOptions.searchResults.enableMultiSelect = true;
+    this.searchConfigFactory.getSearchConfig().subscribe((searchConfig) => {
+      this.contentSearchOptions.providers = [searchConfig];
+    })
+
+
     this.jobRequestDetailsData = this.router.getCurrentNavigation()?.extras?.state?.data;
     if (!this.jobRequestDetailsData) {
       this.jobRequestDetailsData = JSON.parse(localStorage.getItem('jobRequestDetails'));
@@ -44,4 +53,11 @@ export class AddAlternateItemComponent implements OnInit {
       }
     ]
   }
+
+  onContentSearchReady(options: ContentSearchOptions) {
+    // options.api.events.searchItemsAdded$.subscribe((item) => {
+    //   console.log(item);
+    // });
+  }
+
 }
