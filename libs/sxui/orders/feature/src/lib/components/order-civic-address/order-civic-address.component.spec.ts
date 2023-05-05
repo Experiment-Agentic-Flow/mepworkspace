@@ -539,7 +539,7 @@ describe('OrderCivicAddress', () => {
       component.id = 'test';
       component['capitalizeFirstLetter']();
 
-      expect(component.capitalizeId).toBe('Test');
+      expect(component.capitalizedId).toBe('Test');
     });
   });
 });

@@ -32,7 +32,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
   tooltipText: string;
   states: string[];
   countries: string[];
-  capitalizeId: string;
+  capitalizedId: string;
   isEmailToSupplierCheck = false;
   isSyncSubmitted = false;
   isSendSubmitted = false;
@@ -216,7 +216,7 @@ export class OrderCivicAddressComponent implements OnInit, OnDestroy {
 
   private capitalizeFirstLetter() {
     if(this.id) {
-      this.capitalizeId = this.id.charAt(0).toUpperCase() + this.id.slice(1);
+      this.capitalizedId = this.id.charAt(0).toUpperCase() + this.id.slice(1);
     }
   }
 }
