@@ -5,8 +5,10 @@ import {
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
+  SearchPatchOption,
   SearchResult,
   SearchTemplate,
+  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { cold } from 'jasmine-marbles';
 import { AutocountConfig } from '../config/autocount.config';
@@ -225,6 +227,62 @@ describe('AutocountService', () => {
 
       expect(req.request.method).toBe('POST');
       expect(req.request.url).toEqual(`autocount-uri/pattern/repeat`);
+      req.flush({ data: true });
+    });
+  });
+
+  describe('patchSearch()', () => {
+    it('should update main search by patching', (done) => {
+      const searchId = 'searchId';
+      const searchPatchOptions: SearchPatchOption[] = [
+        {
+          op: 'replace',
+          path: '/prop-name',
+          value: 'something',
+        },
+      ];
+      autocountService.patchSearch(searchId, searchPatchOptions).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`${autocountConfig.autocountURI}/pattern/${searchId}`);
+
+      expect(req.request.method).toBe('PATCH');
+      expect(req.request.body.searchPatch).toEqual(searchPatchOptions);
+      expect(req.request.url).toEqual(`${autocountConfig.autocountURI}/pattern/${searchId}`);
+      req.flush({ data: true });
+    });
+  });
+
+  describe('updateSubSearch()', () => {
+    it('should update a sub-search', (done) => {
+      const searchId = 'searchId';
+      const subSearchId = 'sub-searchId';
+      const subSearchModel: UpdateSubSearchModel = {
+        layerId: 'layerId',
+        searchId,
+        styleId: 'styleId',
+        subSearchId,
+      };
+
+      autocountService.updateSubSearch(subSearchModel).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(
+        `${autocountConfig.autocountURI}/pattern/${searchId}/sub/${subSearchId}`
+      );
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        layerId: subSearchModel.layerId,
+        styleId: subSearchModel.styleId,
+      });
+      expect(req.request.url).toEqual(`${autocountConfig.autocountURI}/pattern/${searchId}/sub/${subSearchId}`);
       req.flush({ data: true });
     });
   });
