@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -11,7 +11,8 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './rename-drawing.component.html',
   styleUrls: ['./rename-drawing.component.scss'],
 })
-export class RenameDrawingComponent implements OnInit, OnDestroy {
+export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit {
+  @ViewChild('drawingName') drawingName: ElementRef;
   readonly unsubscribe$ = new Subject();
   renameDrawingForm: FormGroup;
   submitted = false;
@@ -33,6 +34,10 @@ export class RenameDrawingComponent implements OnInit, OnDestroy {
       this.selectedDrawing = drawing;
       this.renameDrawingForm.patchValue({ drawingName: this.selectedDrawing?.name });
     });
+  }
+
+  ngAfterViewInit(): void {
+    this.onShown();
   }
 
   ngOnDestroy() {
@@ -64,5 +69,9 @@ export class RenameDrawingComponent implements OnInit, OnDestroy {
         this.stateService.renameDrawing(this.selectedDrawing.id, newDrawingName, this.selectedDrawing.name);
         this.annotationsFacade.toggleRenameCurrentDrawingForm(false);
       });
+  }
+  
+  onShown() {
+    this.drawingName.nativeElement.select();
   }
 }
