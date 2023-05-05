@@ -16,7 +16,6 @@ describe('ExportProcessor', () => {
   let legendProcessor: LegendProcessor;
   let mockPdf: jsPDF;
   let exportProcessor: ExportProcessor;
-  let activeCanvas: ActiveCanvas;
 
   beforeEach(() => {
     annotationObjectLoader = MockService(AnnotationObjectLoader);
@@ -435,7 +434,7 @@ describe('ExportProcessor', () => {
     it('should create a canvas with a background and overlay image', async () => {
       // ARRANGE
       const backgroundImage = {
-        left: 0,
+        left: 100,
         top: 0,
         calcACoords: jasmine.createSpy('backgroundImage.calcACoords ').and.returnValue({
           bl: { x: -40, y: 400 },
@@ -470,33 +469,45 @@ describe('ExportProcessor', () => {
         }),
         setBackgroundImage: jasmine
           .createSpy('canvas.setBackgroundImage')
-          .and.callFake(function (imageUrl, callback, options) {
-            if (imageUrl === 'initial-drawing-path' && options.crossOrigin === 'anonymous') {
-              this.backgroundImage = backgroundImage;
-            }
-            callback();
+          .and.callFake(function (image, callback, options) {
+            this.backgroundImage = backgroundImage;
+            callback(backgroundImage);
           }),
         setOverlayImage: jasmine
           .createSpy('canvas.setOverlayImage')
-          .and.callFake(function (imageUrl, callback, options) {
-            if (imageUrl === 'revised-drawing-path' && options.crossOrigin === 'anonymous') {
-              this.overlayImage = overlayImage;
-            }
-            callback();
+          .and.callFake(function (image, callback, options) {
+           
+            this.overlayImage = overlayImage;
+            
+            callback(overlayImage);
           }),
         requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
         toSVG: jasmine.createSpy('canvas.toSVG'),
       } as any as fabric.Canvas;
+     
       (fabric.Canvas as any as jasmine.Spy).and.callFake(function (el, options) {
         Object.assign(canvas, options);
         return canvas;
       });
 
-      const fabricImage = { name: 'test-fabric-image' } as fabric.Image;
-      (fabric.Image as any as jasmine.Spy).and.callFake(function (el, options) {
-        return fabricImage;
-      });
+      spyOn(ActiveCanvas,'setCanvasTextureSize').and.returnValue();
 
+      spyOn(fabric.Image as any, 'fromURL').and.callFake(
+        (imageUrl, callback, options) => {
+              let image = null;
+              if (imageUrl === 'initial-drawing-path') {
+                image = backgroundImage;
+              }
+      
+              if (imageUrl === 'revised-drawing-path') {
+                image = overlayImage
+              }
+
+              callback(image);
+              return;
+          });
+
+    
       const mockOverlay = <DrawingOverlay>{
         id: 'overlay-id',
         name:'overlay-name',
@@ -511,16 +522,16 @@ describe('ExportProcessor', () => {
 
       spyOn(ActiveCanvas, 'applyImageOptions');
       spyOn(ActiveCanvas, 'applyColorToImage');
-      spyOn(ActiveCanvas, 'removeWhiteFromImage');
+      spyOn(ActiveCanvas, 'removeWhiteFromImage');     
 
       // ACT
       const result = await exportProcessor.createCanvasForOverlayExport(mockOverlay);
 
       // ASSERT
-      expect(result).toBe(canvas);
+      expect(result).toBe(canvas);   
 
       expect(canvas.setWidth).toHaveBeenCalledWith(640);
-      expect(canvas.setHeight).toHaveBeenCalledWith(480);
+      expect(canvas.setHeight).toHaveBeenCalledWith(840);
 
       expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingMatrix, 0);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingColor);
@@ -528,6 +539,7 @@ describe('ExportProcessor', () => {
 
       expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingMatrix, 0);
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingColor);
+      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
     });
   });
 });

@@ -5,12 +5,12 @@
   margin-right: 0px !important;
 }
 
-.manufacturer-editing-tool{
+.manufacturer-editing-tool {
   height: 100%;
   width: 100%;
   background-color: #f1f1f6;
   overflow: hidden;
-  &-header{
+  &-header {
     padding: 10px;
     &-text {
       font-family: 'Open Sans';
@@ -20,10 +20,10 @@
       line-height: 36px;
       color: $col_gray_13;
     }
-    &-buttons{
+    &-buttons {
       display: flex;
       justify-content: end;
-      .submit-btn{
+      .submit-btn {
         margin-left: 10px;
       }
       dx-button {
@@ -44,6 +44,19 @@
   .right-content {
     background-color: white;
     height: calc(100vh - 96px) !important;
-    width: 63%;;
+    width: 63%;
   }
+  .manufacture-editing-form-container {
+    padding: 30px;
+  }
+  .save-btn {
+    margin-right: 10px;
+  }
+}
+
+::ng-deep .dx-texteditor.dx-state-readonly {
+  border: none !important;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 22px;
 }
