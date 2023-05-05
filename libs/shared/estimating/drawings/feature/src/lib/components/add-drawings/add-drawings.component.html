@@ -1,0 +1,35 @@
+<div id="addDrawingsAndUploadContainer" *transloco="let t; read: 'drawingsFeature'">
+  <div id="tabsContainer">
+    <div
+      id="addDrawingsTab"
+      [ngClass]="{ 'active-tab': activeTabId === addFromFileTabId }"
+      (click)="activeTabId = addFromFileTabId"
+    >
+      {{ t('newDrawingList.addFromFile') }}
+    </div>
+    <div
+      id="uploadDrawingsTab"
+      [ngClass]="{ 'active-tab': activeTabId === uploadTabId }"
+      (click)="activeTabId = uploadTabId"
+    >
+      {{ t('newDrawingList.upload') }}
+    </div>
+  </div>
+  <div id="container">
+    <div id="addDrawingsContainer" *ngIf="activeTabId === addFromFileTabId">
+      <div id="addDrawingsDescription">
+        {{ t('newDrawingList.addDrawingsTo') }} <b>{{ selectedEstimateName }}</b
+        >{{ t('newDrawingList.canSelectMoreFiles') }}
+      </div>
+    </div>
+    <div id="uploadContainer" *ngIf="activeTabId === uploadTabId">Content for upload drawings tab</div>
+  </div>
+  <div class="add-drawings-modal-buttons">
+    <button class="theme-button-outline" (click)="cancelAddDrawingsModal()">
+      {{ t('newDrawingList.cancel') }}
+    </button>
+    <button class="theme-button-primary btn-primary">
+      {{ t('newDrawingList.addDrawings') }}
+    </button>
+  </div>
+</div>

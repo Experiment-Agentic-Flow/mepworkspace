@@ -7,6 +7,7 @@ import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeName, featureScopeLoader } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import {
   DxButtonModule,
   DxSwitchModule,
@@ -21,9 +22,9 @@ import {
   DxDateBoxModule,
   DxTextAreaModule,
   DxDataGridModule,
+  DxFormModule,
   DxPopupModule
 } from 'devextreme-angular';
-import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { PropertyHeaderEditingToolComponent } from './components/property-header-editing-tool/property-header-editing-tool.component';
 import { PropertyValueEditingToolComponent } from './components/property-value-editing-tool/property-value-editing-tool.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
@@ -41,6 +42,7 @@ export const contentToolsFeatureRoutes: Route[] = [
   {
     path: 'manufacturerEditingTool',
     component: ManufacturerEditingToolComponent,
+    canDeactivate: [CanDeactivateGuard],
     data:{
       menuType: "Home",
       menuItemIds: ['menuManufacturerEditing']
@@ -85,7 +87,8 @@ export const contentToolsFeatureRoutes: Route[] = [
     DxTooltipModule,
     DxTemplateModule,
     SharedUserInterfaceMepChipsModule,
-    DxPopupModule
+    DxPopupModule,
+    DxFormModule
   ],
   declarations: [
     ContentLifecycleToolGridComponent,

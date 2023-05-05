@@ -1,5 +1,10 @@
 @import 'trimbleThemes/theme.scss';
 
+#propertyHeaderToolContentGrid{
+  max-height: calc(100vh - 150px) !important;
+  min-width: 100%;
+}
+
 .row {
   margin-left: 0px !important;
   margin-right: 0px !important;

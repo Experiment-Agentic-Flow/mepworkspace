@@ -1,0 +1,168 @@
+<div *transloco="let t; read: translationBaseSelector">
+  <dx-popup
+    id="priceFileUploadPopUp"
+    [width]="625"
+    [height]="'auto'"
+    [wrapperAttr]="{ class: 'upload-popup-wrapper' }"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    title="{{ t('uploadPriceFile') }}"
+    [visible]="isPriceFileUploadPopupVisible$ | async"
+    (onHiding)="onUploadDialogClose()"
+    contentTemplate="popup-content"
+  >
+    <div *dxTemplate="let data of 'popup-content'">
+      <div class="fx-layout-row">
+        <div class="fx-flex-50">
+          <div class="price-file-upload-details-wrapper margin-right-10">
+            <label id="priceFileUploadBranchTitle" class="price-file-upload-label"
+              >{{ t('companyBranch') }}<span class="dx-field-item-required-mark">&nbsp;*</span></label
+            >
+            <div class="price-file-upload-value">
+              <dx-select-box
+                id="priceFileUploadBranchDropdownBtn"
+                [dataSource]="branchesList"
+                displayExpr="name"
+                valueExpr="name"
+                placeholder="{{ t('select') }}"
+                [(ngModel)]="selectedCompanyBranch"
+              ></dx-select-box>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ng-container *ngIf="selectedCompanyBranch">
+        <div class="fx-layout-row">
+          <div
+            id="priceFileUploadDragDrop"
+            class="container dropContainer"
+            (emitFiles)="fileDropOrUpload($event, true)"
+            mepDragDrop
+            [files]="uploadedFile"
+          >
+            <div class="dropzone" [ngClass]="disableUploadDiv()" *ngIf="!isProgressBar" id="priceFileUploadDropzone">
+              <div><i class="modus-icons">cloud_upload</i></div>
+              {{ t('drag') }}
+              <input
+                id="priceFileUploadInput"
+                type="file"
+                (change)="fileDropOrUpload($event, false)"
+                (click)="clearEvent($event)"
+              />
+              <label id="priceFileUploadBrowse">{{ t('browse') }}</label>
+              {{ t('toUpload') }}
+            </div>
+
+            <div class="dropzone" *ngIf="isProgressBar">
+              <div id="priceFileUploadFileName" class="file-name">{{ fileName }}</div>
+              <dx-progress-bar
+                id="priceFileUploadProgressBar"
+                [min]="intialValue"
+                [max]="maxValue"
+                [class.complete]="progressValue === maxValue"
+                [value]="progressValue"
+                width="100%"
+              >
+              </dx-progress-bar>
+            </div>
+          </div>
+        </div>
+        <div class="fx-layout-row">
+          <div *ngIf="uploadedFile.length > 0" class="file-info-wrapper">
+            <div class="file-info" *ngFor="let file of uploadedFile; let i = index">
+              <div class="d-flex">
+                <div class="d-flex file-info-name">
+                  <div id="priceFileUploadedFileName" class="file-info-name1">
+                    <img id="priceFileUploadSuccessTickImg" src="/assets/images/success-tick.svg" />
+                    {{ file.name }}
+                  </div>
+                </div>
+                <div id="priceFileUploadFileRemove" class="file-info-icon" (click)="onRemoveFile()">
+                  <i class="fa fa-times" aria-hidden="true"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ng-container *ngIf="uploadedFile.length > 0">
+          <div class="fx-layout-row">
+            <div class="fx-flex-30">
+              <div id="priceFileUploadMultiplePriceColumnTitle" class="multiple-price-column-label">
+                {{ t('multiplePriceColumn') }}
+                <a id="priceFileUploadMultiplePriceColumnTooltip"
+                  ><img id="priceFileUploadMultiplePriceColumnTooltipImg" src="/assets/images/notification-warning.svg"
+                /></a>
+                <dx-tooltip
+                  target="#priceFileUploadMultiplePriceColumnTooltip"
+                  showEvent="dxhoverstart"
+                  hideEvent="dxhoverend"
+                  position="bottom"
+                  [wrapperAttr]="{ class: 'price-upload-tooltip-wrapper' }"
+                >
+                  <div *dxTemplate="let data of 'content'">
+                    <p id="priceFileUploadMultiplePriceColumnTooltipContent">{{ t('multiplePriceColumnTooltip') }}</p>
+                  </div>
+                </dx-tooltip>
+              </div>
+            </div>
+            <div class="fx-flex-20">
+              <div class="multiple-price-column-toggle">
+                <mep-toggle-button
+                  id="priceFileUploadMultiplePriceColumnToggle"
+                  data-test-toggle="multiplePriceColumnToggle"
+                  [value]="isMultiplePriceColumnEnabled"
+                  (valueChanged)="multiplePriceColumnToggled($event)"
+                >
+                </mep-toggle-button>
+              </div>
+            </div>
+          </div>
+          <div class="fx-layout-row">
+            <div class="fx-flex-50">
+              <div class="margin-right-10">
+                <label id="priceFileUploadPriceColumnTitle" class="price-file-upload-label"
+                  >{{ t('priceColumn') }}<span class="dx-field-item-required-mark">&nbsp;*</span></label
+                >
+                <div class="price-file-upload-value">
+                  <dx-select-box
+                    id="priceFileUploadPriceColumnDropdownBtn"
+                    [dataSource]="priceColumnsList"
+                    displayExpr="name"
+                    valueExpr="name"
+                    placeholder="{{ t('select') }}"
+                    [(ngModel)]="selectedPriceColumn"
+                    [disabled]="isMultiplePriceColumnEnabled"
+                  ></dx-select-box>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="fx-layout-row">
+            <div id="priceFileUploadNoteLabel" class="price-upload-note-label">
+              {{ t('uploadfile') }} <b>{{ fileName }} </b>{{ t('forCompanyBranch') }} <b>{{ selectedCompanyBranch }}</b> {{ t('andMultiplePriceColumns') }}.
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+    </div>
+    <dxi-toolbar-item toolbar="bottom" location="before" text="{{ t('fileUploadNote') }}" cssClass="toolbar-hint-text">
+    </dxi-toolbar-item>
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button id="priceFileUploadCancelBtn" class="theme-button-outline" (click)="onUploadDialogClose()">
+        {{ t('cancel') }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button
+        id="priceFileUploadBtn"
+        [disabled]="getUploadDisableStatus()"
+        class="theme-button-primary"
+        (click)="onUpload()"
+      >
+        {{ t('upload') }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
+</div>

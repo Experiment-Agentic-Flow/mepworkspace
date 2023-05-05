@@ -1,23 +1,16 @@
 <div class="manufacturer-editing-tool" *transloco="let t; read: translationBaseSelector">
   <div class="row manufacturer-editing-tool-header">
     <div class="col-xl-8 manufacturer-editing-tool-header-text">
-      {{ t('contentLifeycleTool') }}
+      {{ t('manufacturerEditingTool') }}
     </div>
     <div class="col-xl-4 manufacturer-editing-tool-header-buttons">
       <dx-button
-        id="manufacturerEditingSaveBtn"
-        class="save-btn"
-        text="{{ t('save') }}"
+        id="manufacturerEditingAddBtn"
+        class="add-btn"
+        text="{{ t('addManufacturer') }}"
         stylingMode="contained"
         type="default"
-      >
-      </dx-button>
-      <dx-button
-        id="manufacturerEditingToolContentSubmitBtn"
-        class="submit-btn"
-        text="{{ t('submit') }}"
-        stylingMode="contained"
-        type="default"
+        (onClick)="addManufacturer()"
       >
       </dx-button>
     </div>
@@ -28,7 +21,6 @@
         <dx-list
           class="list"
           [dataSource]="dataSource"
-          [grouped]="true"
           [searchEnabled]="true"
           selectionMode="single"
           [selectedItemKeys]="[currentManufacturer.id]"
@@ -44,10 +36,73 @@
       </div>
       <div class="center-content"></div>
       <div class="right-content">
-        <div class="header">
-          <div class="name-container">
-            <div class="name">{{ currentManufacturer.manufacturerName }}</div>
+        <div class="row manufacturer-editing-tool-header">
+          <div class="col-xl-8 manufacturer-editing-tool-header-text">
+            {{ (currentManufacturer?.manufacturerName) ? currentManufacturer.manufacturerName : t('addManufacturer') }}
           </div>
+          <div class="col-xl-4 manufacturer-editing-tool-header-buttons">
+            <dx-button
+              id="manufacturerEditBtn"
+              class="edit-btn"
+              text="{{ t('edit') }}"
+              stylingMode="contained"
+              type="default"
+              (onClick)="activeEditMode()"
+              *ngIf="!isEditMode"
+            >
+            </dx-button>
+            <dx-button
+              id="manufacturerSaveBtn"
+              class="save-btn"
+              text="{{ t('save') }}"
+              stylingMode="contained"
+              type="default"
+              (onClick)="saveAndCancelManufacturerValues()"
+              *ngIf="isEditMode"
+            >
+            </dx-button>
+            <dx-button
+              id="manufacturerCancelBtn"
+              class="cancel-btn"
+              text="{{ t('cancel') }}"
+              stylingMode="contained"
+              type="default"
+              (onClick)="saveAndCancelManufacturerValues()"
+              *ngIf="isEditMode"
+            >
+            </dx-button>
+          </div>
+        </div>
+        <div class="manufacture-editing-form-container">
+          <dx-form
+            id="form"
+            [formData]="currentManufacturer"
+            [colCount]="2"
+            labelLocation="top"
+            [readOnly]="!isEditMode"
+            [showColonAfterLabel]="!isEditMode"
+          >
+            <dxi-item [label]="{ text: t('id') }" dataField="id"></dxi-item>
+            <dxi-item [label]="{ text: t('manufacturerName') }" dataField="manufacturerName"></dxi-item>
+            <dxi-item [label]="{ text: t('url') }" dataField="url"></dxi-item>
+            <dxi-item [label]="{ text: t('uccs') }" dataField="uccs"></dxi-item>
+            <dxi-item [label]="{ text: t('address') }" dataField="address"></dxi-item>
+            <dxi-item [label]="{ text: t('city') }" dataField="city"></dxi-item>
+            <dxi-item [label]="{ text: t('stateName') }" dataField="stateName"></dxi-item>
+            <dxi-item
+              [label]="{ text: t('country') }"
+              dataField="country"
+              editorType="dxSelectBox"
+              [editorOptions]="{ dataSource: countriesList, displayExpr: 'name', valueExpr: 'name' }"
+            ></dxi-item>
+            <dxi-item [label]="{ text: t('postalCode') }" dataField="postalCode"></dxi-item>
+            <dxi-item
+              [label]="{ text: t('parentManufacturer') }"
+              dataField="parentManufacturer"
+              editorType="dxSelectBox"
+              [editorOptions]="{ dataSource: parentManufacturer, displayExpr: 'name', valueExpr: 'name' }"
+            ></dxi-item>
+          </dx-form>
         </div>
       </div>
     </div>
