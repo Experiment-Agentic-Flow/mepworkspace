@@ -5,20 +5,12 @@
   margin-right: 0px !important;
 }
 
-<<<<<<< HEAD
 .manufacturer-editing-tool {
-=======
-.manufacturer-editing-tool{
->>>>>>> fca9545353 (Completed the Initial Implementation)
   height: 100%;
   width: 100%;
   background-color: #f1f1f6;
   overflow: hidden;
-<<<<<<< HEAD
   &-header {
-=======
-  &-header{
->>>>>>> fca9545353 (Completed the Initial Implementation)
     padding: 10px;
     &-text {
       font-family: 'Open Sans';
@@ -28,17 +20,10 @@
       line-height: 36px;
       color: $col_gray_13;
     }
-<<<<<<< HEAD
     &-buttons {
       display: flex;
       justify-content: end;
       .submit-btn {
-=======
-    &-buttons{
-      display: flex;
-      justify-content: end;
-      .submit-btn{
->>>>>>> fca9545353 (Completed the Initial Implementation)
         margin-left: 10px;
       }
       dx-button {
@@ -59,7 +44,6 @@
   .right-content {
     background-color: white;
     height: calc(100vh - 96px) !important;
-<<<<<<< HEAD
     width: 63%;
   }
   .manufacture-editing-form-container {
@@ -76,8 +60,3 @@
   font-size: 14px;
   line-height: 22px;
 }
-=======
-    width: 63%;;
-  }
-}
->>>>>>> fca9545353 (Completed the Initial Implementation)
