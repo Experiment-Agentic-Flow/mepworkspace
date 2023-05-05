@@ -5,7 +5,6 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
-import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
 import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -24,7 +23,6 @@ export class ModusTabsComponentStub {
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
   let fixture: ComponentFixture<StylesOverviewComponent>;
-  let fabricExtensionsService: FabricExtensionsService;
 
   const JOB_STYLES_MOCK = [
     {
@@ -105,8 +103,6 @@ describe('StylesOverviewComponent', () => {
   });
 
   beforeEach(async () => {
-    fabricExtensionsService = MockService(FabricExtensionsService);
-
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -116,7 +112,6 @@ describe('StylesOverviewComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        { provide: FabricExtensionsService, useFactory: () => fabricExtensionsService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: StateService, useFactory: () => stateServiceStub },

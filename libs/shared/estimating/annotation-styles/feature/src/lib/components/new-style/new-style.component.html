@@ -1,4 +1,3 @@
-<!--suppress ALL -->
 <div *ngIf="shouldShowWarning" class="warning-text-container">
   <div *transloco="let t; read: 'stylesFeature.style'" class="warning-text-content">
     {{ t('editCompanyStyleWarning') }}
@@ -57,51 +56,49 @@
         <div class="form-group col-md-6 point-styles">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('pointStyle') }}</label>
           <dx-select-box
+            id="createStylePointsSelect"
             [dataSource]="allPointStyles"
             formControlName="pointStyle"
             fieldTemplate="field"
             [dropDownOptions]="{ maxHeight: 200 }"
           >
-            <div *dxTemplate="let data of 'field'" class="row point-style-field-container">
-              <mep-point-style-viewer
-                *ngIf="data"
-                class="col-1"
-                [circleStyle]="data.pointStyle"
-                [symbolPointId]="data.symbolPointId"
-                [fill]="'#000'"
-                [strokeColor]="'#000'"
-                [vertexStroke]="'#000'"
-                [strokeWidth]="3"
-                [radius]="7"
-                [linePattern]="linePattern"
-                [height]="25"
-                [width]="25"
-              >
-              </mep-point-style-viewer>
-              <div class="col">
+            <div *dxTemplate="let data of 'field'" class="point-style-field-container">
+              <div class="point-style-container">
+                <mep-point-style-viewer
+                  *ngIf="data"
+                  [circleStyle]="data.pointStyle"
+                  [symbolPointId]="data.symbolPointId"
+                  [fill]="'#000'"
+                  [strokeColor]="'#000'"
+                  [strokeWidth]="3"
+                  [radius]="7"
+                  [height]="19"
+                  [width]="19"
+                >
+                </mep-point-style-viewer>
                 <dx-text-box
-                  class="point-style-value"
+                  class="point-style-field-label"
                   placeholder="{{ t('selectPointStyle') }}"
                   [value]="data && data.label"
                   [readOnly]="true"
+                  [disabled]="true"
                 ></dx-text-box>
               </div>
             </div>
             <div *dxTemplate="let data of 'item'">
-              <div class="point-styles-container">
+              <div class="point-style-container">
                 <mep-point-style-viewer
                   [circleStyle]="data.pointStyle"
                   [symbolPointId]="data.symbolPointId"
                   [fill]="'#000'"
                   [strokeColor]="'#000'"
-                  [vertexStroke]="'#000'"
                   [strokeWidth]="3"
                   [radius]="7"
-                  [linePattern]="linePattern"
-                  [height]="25"
-                  [width]="25"
-                ></mep-point-style-viewer>
-                <span class="point-style-label"> {{ data.label }} </span>
+                  [height]="19"
+                  [width]="19"
+                >
+                </mep-point-style-viewer>
+                <div class="point-style-item-label">{{ data.label }}</div>
               </div>
             </div>
           </dx-select-box>
@@ -282,10 +279,8 @@
           [symbolPointId]="symbolPointId"
           [fill]="fill"
           [strokeColor]="vertexStroke"
-          [vertexStroke]="vertexStroke"
           [strokeWidth]="strokeWidth"
           [radius]="radius"
-          [linePattern]="linePattern"
         ></mep-point-style-viewer>
       </div>
     </div>
