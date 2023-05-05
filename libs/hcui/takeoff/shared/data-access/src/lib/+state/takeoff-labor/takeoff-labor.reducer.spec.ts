@@ -59,6 +59,10 @@ describe('TakeoffLaborReducer', () => {
       const result = takeoffLaborReducer(state, SharedTakeoffAction.takeoffLaborLoaded({ labor: 1, laborQuantity: 100}));
 
       expect(result).toEqual({ labor: 1, laborQuantity: 100, laborTotal: 0 });
+
+      const result2 = takeoffLaborReducer(state, SharedTakeoffAction.takeoffLaborLoaded({ labor: undefined, laborQuantity: undefined}));
+
+      expect(result2).toEqual({ labor: 0, laborQuantity: 1, laborTotal: 0 });
     });
   });
 

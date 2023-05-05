@@ -113,7 +113,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
     }
 
     [Then(@"the LnC assembly that converts to Custom LnC assembly is displayed in the audit trail")]
-    public void ThenTheLnCAssemblyThatConvertsToCustomLnCAssemblyIsDisplayedInTheAuditTrail()
+    [Then(@"the audit trail is displayed with the Custom LnC assembly")]
+    public void ThenTheAuditTrailIsDisplayedWithTheCustomLnCAssembly()
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 

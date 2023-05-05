@@ -29,6 +29,11 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.UploadDrawing(drawingFileName, fileExtension);
     }
 
+    public void UploadAnyDrawings(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)
+    {
+      _drawingsPage.UploadDrawings(drawings);
+    }
+
     public void WaitForAllDrawingsToBeUploaded(string drawing)
     {
       DateTime date = DateTime.Now;
@@ -42,7 +47,7 @@ namespace MEP.automation.drawingUpload.Helper
           break;
 
         case "AutoCountDrawings":
-          _drawingsPage.WaitForUploadedDateTextToBePresent(1, uploadedDate);
+          _drawingsPage.WaitForUploadedDateTextToBePresent(0, uploadedDate);
           break;
 
         case "4Page":

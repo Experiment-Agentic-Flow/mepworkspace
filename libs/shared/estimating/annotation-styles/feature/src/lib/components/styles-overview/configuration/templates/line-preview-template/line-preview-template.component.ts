@@ -11,7 +11,7 @@ import { Component } from '@angular/core';
       <div *ngIf="cell.value" class="preview-container">
         <svg-icon
           src="assets/estimation/images/line-preview.svg"
-          viewBox="0 0 96 96"
+          viewBox="0 0 24 24"
           [svgStyle]="{ 'height.px': 48, 'width.px': 48, fill: cell.value, stroke: cell.value }"
         ></svg-icon>
       </div>

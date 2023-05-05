@@ -332,33 +332,9 @@ describe('AlertSetupComponent', () => {
     expect(component.searchSelection).toEqual(true);
   });
 
-  it('should sort commodities to catalogs if an existing search alert is being edited', () => {
-    component.alert.commodities = [
-      {
-        name: 'commodity1',
-        catalogKeys: [
-          'key1',
-          'key2'
-        ]
-      },
-      {
-        name: 'commodity2',
-        catalogKeys: [
-          'key3',
-          'key4'
-        ]
-      }
-    ];
-    component.alertForm.patchValue({
-      monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
-    });
-    const sortSpy = spyOn(component, 'commoditiesToCatalogs');
-    component.proceedToNextStep(2);
-    expect(sortSpy).toHaveBeenCalled();
-  });
 
   it('should select all catalogs if an existing search alert with all commodities selected is being edited', () => {
-    component.alert.commodities = [];
+    component.alert.catalogKeys = [];
     component.alertForm.patchValue({
       monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
     });
@@ -380,23 +356,31 @@ describe('AlertSetupComponent', () => {
     expect(component.selectedStates.length).toEqual(6);
   });
 
-  it('should return all the catalog numbers for the commodiities in a preexisting alert', () => {
-    component.alert.commodities = [
+  it('should return all the catalog numbers for the commodities in a preexisting alert', () => {
+    component.hideCatalogs = [
       {
-        name: 'commodity1',
-        catalogKeys: [
-          'key1',
-          'key2'
-        ]
+        catalogKey: 'key1',
+        commodity: 'com1'
       },
       {
-        name: 'commodity2',
-        catalogKeys: [
+        catalogKey: 'key2',
+        commodity: 'com2'
+      },
+      {
+        catalogKey: 'key3',
+        commodity: 'No Commodity'
+      },
+      {
+        catalogKey: 'key4',
+        commodity: 'com1'
+      }];
+    component.alert.catalogKeys = [
+          'key1',
+          'key2',
           'key3',
           'key4'
-        ]
-      }
     ];
+
     const catalogs = component.commoditiesToCatalogs();
     expect(catalogs.length).toEqual(4);
   });
@@ -461,7 +445,7 @@ describe('AlertSetupComponent', () => {
     ];
 
     const commodities = component.sortCommodities();
-    expect(commodities.length).toEqual(3);
+    expect(commodities.length).toEqual(6);
   });
 
   it('should return an empty array from sortCommodities if all catalog numbers are selected', () => {
@@ -481,11 +465,11 @@ describe('AlertSetupComponent', () => {
 
     component.catalogNumberSelect = [
       {
-        catalogCode: 'key1',
+        catalogKey: 'key1',
         commodity: 'com1'
       },
       {
-        catalogCode: 'key2',
+        catalogKey: 'key2',
         commodity: 'com2'
       }
     ];
@@ -531,7 +515,7 @@ describe('AlertSetupComponent', () => {
 
   it('should return true from searchCommodities if the search term is in a commodity name', () => {
     const item = {
-      catalogCode: 'abcde',
+      catalogKey: 'abcde',
       commodity: 'efghi'
     };
     expect(component.searchFn('ef', item)).toEqual(true);
@@ -539,7 +523,7 @@ describe('AlertSetupComponent', () => {
 
   it('should return true from searchCommodities if the search term is in a catalog key', () => {
     const item = {
-      catalogCode: 'abcde',
+      catalogKey: 'abcde',
       commodity: 'efghi'
     };
     expect(component.searchFn('ab', item)).toEqual(true);
@@ -616,11 +600,11 @@ describe('AlertSetupComponent', () => {
   it('should fill the catalogNumbers selection after selectAllCatalogs is called', () => {
     component.catalogNumberSelect = [
       {
-        catalogCode: 'key1',
+        catalogKey: 'key1',
         commodity: 'com1'
       },
       {
-        catalogCode: 'key2',
+        catalogKey: 'key2',
         commodity: 'com2'
       }
     ];
@@ -632,15 +616,15 @@ describe('AlertSetupComponent', () => {
   it('should filter catalogNumberBuffer to matching values in searchCommodities', () => {
     component.catalogNumberSelect = [
       {
-        catalogCode: 'abc',
+        catalogKey: 'abc',
         commodity: 'com1'
       },
       {
-        catalogCode: 'def',
+        catalogKey: 'def',
         commodity: 'com2'
       },
       {
-        catalogCode: 'aef',
+        catalogKey: 'aef',
         commodity: 'com2'
       }
     ];
@@ -652,15 +636,15 @@ describe('AlertSetupComponent', () => {
   it('should not filter catalogNumberBuffer in searchCommodities when the search term is empty', () => {
     component.catalogNumberSelect = [
       {
-        catalogCode: 'abc',
+        catalogKey: 'abc',
         commodity: 'com1'
       },
       {
-        catalogCode: 'def',
+        catalogKey: 'def',
         commodity: 'com2'
       },
       {
-        catalogCode: 'aef',
+        catalogKey: 'aef',
         commodity: 'com2'
       }
     ];
@@ -678,15 +662,15 @@ describe('AlertSetupComponent', () => {
   it('should not change catalogNumberBuffer in loadMore if a search is in progress', () => {
     component.catalogNumberSelect = [
       {
-        catalogCode: 'abc',
+        catalogKey: 'abc',
         commodity: 'com1'
       },
       {
-        catalogCode: 'def',
+        catalogKey: 'def',
         commodity: 'com2'
       },
       {
-        catalogCode: 'aef',
+        catalogKey: 'aef',
         commodity: null
       }
     ];
@@ -707,7 +691,7 @@ describe('AlertSetupComponent', () => {
         commodityName = 'com3';
       }
       component.catalogNumberSelect = component.catalogNumberSelect.concat([{
-        catalogCode: 'abc' + i.toString,
+        catalogKey: 'abc' + i.toString,
         commodity: commodityName
       }]);
     }
@@ -723,7 +707,7 @@ describe('AlertSetupComponent', () => {
   it('should not add more values to catalogNumberBuffer onScroll if end is not nearing fetchMore', () => {
     for(let i = 0; i < 100; i++){
       component.catalogNumberSelect = component.catalogNumberSelect.concat([{
-        catalogCode: 'abc' + i.toString,
+        catalogKey: 'abc' + i.toString,
         commodity: 'com'
       }]);
     }
@@ -739,7 +723,7 @@ describe('AlertSetupComponent', () => {
   it('should add more values to catalogNumberBuffer onScroll if its size is equal to that of catalogNumberSelect', () => {
     for(let i = 0; i < 100; i++){
       component.catalogNumberSelect = component.catalogNumberSelect.concat([{
-        catalogCode: 'abc' + i.toString,
+        catalogKey: 'abc' + i.toString,
         commodity: 'com'
       }]);
     }
@@ -755,11 +739,11 @@ describe('AlertSetupComponent', () => {
   it('should return all from catalogsSelected if all catalogs are selected', () => {
     component.catalogNumberSelect = [
       {
-        catalogCode: 'key1',
+        catalogKey: 'key1',
         commodity: 'com1'
       },
       {
-        catalogCode: 'key2',
+        catalogKey: 'key2',
         commodity: 'com2'
       }
     ];
@@ -770,11 +754,11 @@ describe('AlertSetupComponent', () => {
   it('should return the number of catalogs selected from catalogsSelected if not all catalogs are selected', () => {
     component.catalogNumberSelect = [
       {
-        catalogCode: 'key1',
+        catalogKey: 'key1',
         commodity: 'com1'
       },
       {
-        catalogCode: 'key2',
+        catalogKey: 'key2',
         commodity: 'com2'
       }
     ];
@@ -928,7 +912,7 @@ describe('AlertSetupComponent', () => {
     component.catalogNumberSelect = [];
     for (let index = 0; index < 100001; index++) {
       component.catalogNumberSelect.push({
-        catalogCode: index.toString(),
+        catalogKey: index.toString(),
         commodity: (index % 1000).toString()
       });
     }

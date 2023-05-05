@@ -13,6 +13,7 @@ describe('UserConfig', () => {
     userConfig = TestBed.configureTestingModule({
       providers: [UserConfig],
     }).get(UserConfig);
+    UserConfig.resetParametersToDefault();
   });
 
   afterEach(() => {
@@ -107,7 +108,7 @@ describe('UserConfig', () => {
         },
         'testToken',
         'testBoundObject',
-       undefined,
+        '',
         'forsystems',
         undefined,
         undefined,
