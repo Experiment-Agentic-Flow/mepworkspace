@@ -10,8 +10,8 @@
 
         <dx-select-box
           [disabled]="isOrderReadonly"
-          [elementAttr]="{id: 'dropDown'+ capitalizeId + 'Country'}"
-          [inputAttr]="{id: 'input' + capitalizeId + 'Country'}"
+          [elementAttr]="{id: 'dropDown'+ capitalizedId + 'Country'}"
+          [inputAttr]="{id: 'input' + capitalizedId + 'Country'}"
           [placeholder]="t('countryPlaceholder')"
           [dataSource] = "countries"
           [searchEnabled]="true"
@@ -176,8 +176,8 @@
 
                 <dx-select-box
                   [disabled]="isOrderReadonly"
-                  [elementAttr]="{id: 'dropDown' + capitalizeId + 'State'}"
-                  [inputAttr]="{id: 'input' + capitalizeId + 'State'}"
+                  [elementAttr]="{id: 'dropDown' + capitalizedId + 'State'}"
+                  [inputAttr]="{id: 'input' + capitalizedId + 'State'}"
                   [placeholder]="t('statePlaceholder')"
                   [dataSource] = "states"
                   [title] = "tooltipText"
