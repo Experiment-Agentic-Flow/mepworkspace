@@ -54,24 +54,18 @@
           [hoverStateEnabled]="true"
           (onSaved)="onEditCellValue($event)"
         >
-        <dxo-scrolling mode="infinite"></dxo-scrolling>
+        <dxo-scrolling mode="virtual"></dxo-scrolling>
         <dxo-editing
-          mode="cell"
+          mode="row"
           [allowUpdating]="true"
+          [useIcons]="true"
         >
         </dxo-editing>
 
-        <dxi-column [width]="80" [alignment]="'left'" caption="{{t('id')}}" dataField="id" [allowEditing]="false"></dxi-column>
-        <dxi-column [minWidth]="320" caption={{currentPropertyValue.detailsHeader}} dataField="value"></dxi-column>
-        <dxi-column [width]="80" caption="{{t('edit')}}"  cellTemplate="editTemplate" [allowEditing]="false"></dxi-column>
-        <dxi-column [width]="180" caption="{{t('status')}}" dataField="status" cellTemplate="statusTemplate" [allowEditing]="false"></dxi-column>
+        <dxi-column [width]="60" [alignment]="'left'" caption="{{t('id')}}" dataField="id" [allowEditing]="false"></dxi-column>
+        <dxi-column caption={{currentPropertyValue.detailsHeader}} dataField="value"></dxi-column>
+        <dxi-column caption="{{t('status')}}" dataField="status" cellTemplate="statusTemplate" [allowEditing]="false"></dxi-column>
         
-        <div *dxTemplate="let cell of 'editTemplate'">
-          <div class="value-value row">
-            <div class="edit-icon"><i class="modus-icons" aria-hidden="true">pencil</i></div>
-          </div>
-        </div>
-
         <div *dxTemplate="let cell of 'statusTemplate'">
           <mep-chip
             id="relationshipStatusValue"
@@ -97,18 +91,20 @@
   [title]="t('addNewValue')"
   [visible]="newValuePopupFlag"
 >
-  <dx-scroll-view class="scroll-view">
+ <dx-scroll-view class="scroll-view">
     <div class="add-new-value">
       <div>
         <div class="dx-field">
           <div class="dx-field-label">{{t('propertyValue')}}<span class="mandatory-field">*</span></div>
           <div class="dx-field-value">
+            <dxi-item>
             <dx-text-box 
               id="propertyValueText" 
               (change)="newPropertyChangeEvent($event)"
               [(value)]="newPropertyValue"
               placeholder="{{t('enter')}}"
               ></dx-text-box>
+            </dxi-item>
           </div>
         </div>
       </div>
@@ -116,6 +112,7 @@
         <div class="dx-field">
           <div class="dx-field-label descriptionDiv">{{t('description')}} <span>{{newPropertyDescription.length}}/{{maxLength}}</span></div>
           <div class="dx-field-value">
+            <dxi-item>
             <dx-text-area
               id="propertyValueDescription" 
               [maxLength]="maxLength"
@@ -124,6 +121,7 @@
               (change)="newPropertyDescriptionChangeEvent($event)"
               placeholder="{{t('enterDescription')}}"
               ></dx-text-area>
+            </dxi-item>
           </div>
         </div>
       </div>
