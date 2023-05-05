@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import propertyValueDataSource from '../../assets/json/property-value-editing-tool.json';
+import { PropertyValueEditingTool, ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
 
 @Component({
   selector: 'mep-property-value-editing-tool',
@@ -11,8 +12,11 @@ import propertyValueDataSource from '../../assets/json/property-value-editing-to
 export class PropertyValueEditingToolComponent implements OnInit {
   readonly translationBaseSelector = 'contentTools';
   public dataSource: DataSource;
-  currentManufacturer;
-
+  public currentPropertyValue: PropertyValueEditingTool;
+  public newValuePopupFlag: boolean = false;
+  public newPropertyValue: string;
+  public newPropertyDescription: string;
+  public maxLength: number = 100;
   constructor() { }
 
   ngOnInit(): void {
@@ -25,16 +29,46 @@ export class PropertyValueEditingToolComponent implements OnInit {
       group: 'city',
       searchExpr: ['propertyValue'],
     });
-    this.currentManufacturer = data[0];
+    this.currentPropertyValue = data[0];
+    this.newPropertyDescription = "";
   }
 
-  listSelectionChanged = (e) => {
-    this.currentManufacturer = e.addedItems[0];
+  public newPropertyChangeEvent(e){
+    this.newPropertyValue = e.target.value;
+  }
+  public newPropertyDescriptionChangeEvent(e){
+    this.newPropertyDescription = e.target.value;
+  }
+  public listSelectionChanged = (e) => {
+    this.currentPropertyValue = e.addedItems[0];
   };
-
   public getStatusColorClass = (status: string) => {
-    console.log('property-value-' + status.replace(/\s/g, "").toLocaleLowerCase())
     return 'property-value-' + status.replace(/\s/g, "").toLocaleLowerCase();
   }
+  public onEditCellValue(data) {
+    data.changes[0].key.status = ApprovalStatusEnum.PendingApproval;
+  }
+
+  public onAddNewValue(){
+    this.newValuePopupFlag = true;
+    this.newPropertyValue = "";
+    this.newPropertyDescription = "";
+  }
+
+  public onSubmitNewPropertyValue() {
+    let newValueValue = {
+      id: this.currentPropertyValue.productDetails.length+1, 
+      value: this.newPropertyValue,
+      description: this.newPropertyDescription,
+      status: ApprovalStatusEnum.PendingApproval
+    }
+    this.currentPropertyValue.productDetails.push(newValueValue);
+    this.newValuePopupFlag = false;
+  }
+
+  public onAddNewPropertyValueDialogClose(){
+    this.newValuePopupFlag = false;
+  }
+
 
 }

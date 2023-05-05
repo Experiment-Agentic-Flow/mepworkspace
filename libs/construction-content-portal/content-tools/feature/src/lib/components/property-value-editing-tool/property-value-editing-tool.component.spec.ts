@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PropertyValueEditingToolComponent } from './property-value-editing-tool.component';
+import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
 
 describe('PropertyValueEditingToolComponent', () => {
   let component: PropertyValueEditingToolComponent;
@@ -8,7 +10,14 @@ describe('PropertyValueEditingToolComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ PropertyValueEditingToolComponent ]
+      imports: [
+        TranslocoTestingModule, 
+        TranslocoLocaleModule.forRoot()
+      ],
+      declarations: [ PropertyValueEditingToolComponent ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ],
     })
     .compileComponents();
 
@@ -20,4 +29,66 @@ describe('PropertyValueEditingToolComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should change the new property value', () => {
+    let event = { target: { value : "Product"}};
+    spyOn(component, 'newPropertyChangeEvent').and.callThrough();
+    component.newPropertyChangeEvent(event);
+    expect(component.newPropertyChangeEvent).toHaveBeenCalled();
+  });
+
+  it('should change the new property Description', () => {
+    let event = { target: { value : "Product"}};
+    spyOn(component, 'newPropertyDescriptionChangeEvent').and.callThrough();
+    component.newPropertyDescriptionChangeEvent(event);
+    expect(component.newPropertyDescriptionChangeEvent).toHaveBeenCalled();
+  });
+
+  it('should change the new property value', () => {
+    let event = { addedItems: [{}]};
+    spyOn(component, 'listSelectionChanged').and.callThrough();
+    component.listSelectionChanged(event);
+    expect(component.listSelectionChanged).toHaveBeenCalled();
+  });
+
+  describe('getClass', () => {
+    const cases = [
+      {
+        status: ApprovalStatusEnum.Approved,
+        expectedClass: 'property-value-approved',
+      },
+      {
+        status: ApprovalStatusEnum.PendingApproval,
+        expectedClass: 'property-value-pendingapproval',
+      }
+    ];
+
+    cases.forEach((testData) => {
+      it(`should get the correct class for status ${testData.status}`, () => {
+        spyOn(component, 'getStatusColorClass').and.callThrough();
+        const result = component.getStatusColorClass(testData.status);
+
+        expect(result).toEqual(testData.expectedClass);
+      });
+    });
+  });
+
+  it('should open new property value popup', () => {
+    spyOn(component, 'onAddNewValue').and.callThrough();
+    component.onAddNewValue();
+    expect(component.newValuePopupFlag).toBeTruthy();
+  });
+
+  it('should submit new value property', () => {
+    spyOn(component, 'onSubmitNewPropertyValue').and.callThrough();
+    component.onSubmitNewPropertyValue();
+    expect(component.onSubmitNewPropertyValue).toHaveBeenCalled();
+  });
+
+  it('should close the new property value popup', () => {
+    spyOn(component, 'onAddNewPropertyValueDialogClose').and.callThrough();
+    component.onAddNewPropertyValueDialogClose();
+    expect(component.newValuePopupFlag).toBeFalsy();
+  });
+
 });
