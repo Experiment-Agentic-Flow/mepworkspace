@@ -43,7 +43,7 @@ export class MenuDefinition {
         {
           id: 'menuManufacturerEditing',
           text: this.translocoService.translate('leftNavigation.manufacturerEditing'),
-          link: '/',
+          link: '/contentTools/manufacturerEditingTool',
           icon: '',
           items: [],
         },
@@ -57,7 +57,7 @@ export class MenuDefinition {
         {
           id: 'menuPropertyHeader',
           text: this.translocoService.translate('leftNavigation.propertyHeader'),
-          link: '',
+          link: '/contentTools/propertyHeaderEditingTool',
           icon: '',
           items: [],
         },
