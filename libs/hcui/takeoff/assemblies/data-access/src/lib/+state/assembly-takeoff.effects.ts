@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { act, Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
@@ -48,14 +48,15 @@ export class AssemblyTakeoffEffects {
   assemblyDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.contentDetailsLoaded),
-      map((action) => 
-        AssemblyTakeoffAction.assemblyDetailsLoaded({
+      map((action) => {
+        console.dir(action.content.children);
+        return AssemblyTakeoffAction.assemblyDetailsLoaded({
           details: {
             assemblyType: action.content.assemblyType,
             assemblyItems: action.content.children,
           },
-        })
-      )
+        });
+})
     )
   );
 }
