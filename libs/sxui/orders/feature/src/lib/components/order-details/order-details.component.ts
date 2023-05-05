@@ -27,7 +27,7 @@ import { OrderCivicAddressComponent } from '../order-civic-address/order-civic-a
 export class OrderDetailsComponent implements OnInit {
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
   @ViewChild('billing') billingComponent: OrderCivicAddressComponent;
-  @ViewChild('delivery') deliveryComponent: OrderCivicAddressComponent;
+  @ViewChild('shipping') shippingComponent: OrderCivicAddressComponent;
 
   @Output() detailsChanged = new EventEmitter();
   @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
@@ -115,7 +115,6 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   submit() {
-    this.isSyncSubmitted = false;
     this.isSendSubmitted = true;
 
     this.addressesAreValid();
@@ -214,7 +213,7 @@ export class OrderDetailsComponent implements OnInit {
     let isDeliveryEmpty = this.addressIsEmpty(this.order.delivery);
 
     this.isBillingValid = isBillingEpmty ? true : this.addressIsValid(this.billingComponent.civicAddressForm);
-    this.isDeliveryValid = isDeliveryEmpty ? true : this.addressIsValid(this.deliveryComponent.civicAddressForm);
+    this.isDeliveryValid = isDeliveryEmpty ? true : this.addressIsValid(this.shippingComponent.civicAddressForm);
 
     this.saveBillingAddressEvent.emit(this.isBillingValid);
     this.saveDeliveryAddressEvent.emit(this.isDeliveryValid);
@@ -222,7 +221,6 @@ export class OrderDetailsComponent implements OnInit {
 
   submitSyncRequest() {
     this.enableERPValidation = true;
-    this.isSendSubmitted = false;
     this.isSyncSubmitted = true;
 
     this.validateERPFields();
@@ -346,7 +344,7 @@ export class OrderDetailsComponent implements OnInit {
 
   addressesAreValid() {
     this.isBillingValid = this.addressIsValid(this.billingComponent?.civicAddressForm);
-    this.isDeliveryValid = this.addressIsValid(this.deliveryComponent?.civicAddressForm);
+    this.isDeliveryValid = this.addressIsValid(this.shippingComponent?.civicAddressForm);
   }
 
   ngOnDestroy() {

@@ -489,6 +489,7 @@ describe('OrderCivicAddress', () => {
       const fixture = TestBed.createComponent(OrderCivicAddressComponent);
       const component = fixture.componentInstance;
 
+      component.isSyncSubmitted = false;
       fixture.detectChanges();
       component['addressIsEmpty'](mockInvalidAddress);
 
@@ -525,6 +526,20 @@ describe('OrderCivicAddress', () => {
       component['loadInformations']();
 
       expect(component.states).toEqual(StatesOfUS.map( x=> x.name));
+    });
+  });
+
+  describe('capitalizeFirstLetter', () => {
+    it('should convert first letter of string from lower to upper case', () => {
+      const fixture = TestBed.createComponent(OrderCivicAddressComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+
+      component.id = 'test';
+      component['capitalizeFirstLetter']();
+
+      expect(component.capitalizeId).toBe('Test');
     });
   });
 });
