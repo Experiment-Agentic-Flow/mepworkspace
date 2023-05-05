@@ -31,7 +31,7 @@ export class AssemblyItemsGridDefinition {
     allowResizing: false,
     allowSorting: false,
     allowReordering: false,
-    dataField: 'sizeString',
+    dataField: 'size',
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyDetails.size'),
     width: '12%',
   });

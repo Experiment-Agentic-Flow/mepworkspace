@@ -7,18 +7,10 @@ import { Subject } from 'rxjs';
   templateUrl: './assembly-takeoff-panel.component.html',
   styleUrls: ['./assembly-takeoff-panel.component.scss'],
 })
-export class AssemblyTakeoffPanelComponent implements OnDestroy, OnInit {
+export class AssemblyTakeoffPanelComponent implements OnDestroy {
   isDestroyed$ = new Subject<void>();
-  assemblyItemsHeading = '';
 
-  constructor(private translocoService: TranslocoService) {}
-
-  ngOnInit() {
-    this.assemblyItemsHeading = this.translocoService.translateObject(
-      `assembliesTakeoffFeature.assemblyDetails.header`
-    );
-    //this.assemblyItemsHeading = 'Details';
-  }
+  constructor(private translocoService: TranslocoService) { }
 
   ngOnDestroy() {
     this.isDestroyed$.next();

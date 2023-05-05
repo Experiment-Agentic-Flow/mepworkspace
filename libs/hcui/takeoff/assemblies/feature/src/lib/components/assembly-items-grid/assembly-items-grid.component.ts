@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
 import { AssemblyCalculationService } from '@hcworkspace/takeoff/estimate/data-access';
@@ -7,6 +7,8 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { map, tap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-assembly-items',
@@ -14,11 +16,12 @@ import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-inte
   styleUrls: ['./assembly-items-grid.component.scss'],
 })
 export class AssemblyItemsGridComponent implements OnInit {
-  
+
   gridOptions: MEPGridOptions;
+  assemblyItems: EstimateLineItem[];
 
   constructor(
-    //private assemblyTakeoffFacade: AssemblyTakeoffFacade,
+    private assemblyItemsFacade: AssemblyItemsFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService //private dialogService: MepDialogService,
   ) {
@@ -29,22 +32,23 @@ export class AssemblyItemsGridComponent implements OnInit {
   }
 
   ngOnInit() {
-    // this.isAnnotationStarted$.next(this.isDrawingItems);
-    // this.setupGridOptions();
-    // this.loadAssemblyItemsGrid();
-
-    // if (this.userId) {
-    //   this.assemblyDetailsStorageKey = 'assembly-details-accordion-' + this.userId;
-    // }
-    // this.assemblyDetailsHeading = this.translocoService.translate('assembliesTakeoffFeature.assemblyDetails.header');
+    this.assemblyItemsFacade.assemblyItems$.pipe(
+      map(result => {
+      this.assemblyItems = result;
+      }),
+      tap(() => this.loadAssemblyItemsGrid())
+    ).subscribe();
     this.setupGridOptions();
+    this.loadAssemblyItemsGrid();
   }
 
   loadAssemblyItemsGrid() {
-    // this.gridOptions.dataSource = new DataSource(<any>{
-    //   store: new ArrayStore(<any>{ data: this.assemblyItems, key: 'id' }),
-    //   key: 'id',
-    // });
+    console.dir(this.assemblyItems);
+
+    this.gridOptions.dataSource = new DataSource(<any>{
+      store: new ArrayStore(<any>{ data: this.assemblyItems, key: 'itemId' }),
+      key: 'id',
+    });
   }
 
   private getGridColumns() {
@@ -66,6 +70,7 @@ export class AssemblyItemsGridComponent implements OnInit {
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
+    this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
 
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.totalQuantity.dataField;
@@ -95,4 +100,9 @@ export class AssemblyItemsGridComponent implements OnInit {
       },
     ];
   }
+
+  onToolbarPreparing = (event) => {
+    event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
+  };
+
 }
