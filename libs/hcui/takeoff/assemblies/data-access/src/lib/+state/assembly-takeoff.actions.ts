@@ -8,4 +8,4 @@ export const contentSelected = createAction('[Assembly Takeoff] Content Selected
 
 export const contentDetailsLoaded = createAction('[Assembly Takeoff] Content Details Loaded', props<{ content: ContentItem }>());
 
-export const assemblyDetailsLoaded = createAction('[Assembly Takeoff] Assembly Details Loaded', props<{ details: { assemblyType: AssemblyType, assemblyItems: any[] } }>());
+export const assemblyDetailsLoaded = createAction('[Assembly Takeoff] Assembly Details Loaded', props<{ details: { assemblyType: AssemblyType, assemblyItems: ContentItem[] } }>());

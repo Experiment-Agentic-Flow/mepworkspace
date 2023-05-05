@@ -9,6 +9,7 @@ import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/sh
 import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { map, tap } from 'rxjs/operators';
+import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-assembly-items',
@@ -18,12 +19,13 @@ import { map, tap } from 'rxjs/operators';
 export class AssemblyItemsGridComponent implements OnInit {
 
   gridOptions: MEPGridOptions;
-  assemblyItems: EstimateLineItem[];
+  assemblyItems: ContentItem[];
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
-    private translocoService: TranslocoService //private dialogService: MepDialogService,
+    private translocoService: TranslocoService,
+    private assemblyCalculationService: AssemblyCalculationService
   ) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
@@ -75,7 +77,7 @@ export class AssemblyItemsGridComponent implements OnInit {
     this.gridOptions.columns.find((column) => {
       return column.dataField === this.columnDefinitions.totalQuantity.dataField;
     }).calculateCellValue = (data) => {
-      //return this.assemblyCalculationService.calculateTotal(data, this.lengthQuantity, this.countQuantity);
+      return this.assemblyCalculationService.calculateTotal(data, 0, 0);
     };
 
     this.gridOptions.toolbarOptions.visible = true;

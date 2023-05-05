@@ -1,5 +1,4 @@
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyType, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { createReducer, on } from '@ngrx/store';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 
@@ -8,7 +7,7 @@ export const ASSEMBLY_TAKEOFF_FEATURE_KEY = 'assemblyTakeoff';
 export interface AssemblyTakeoffState {
   contentCatalog: string;
   assemblyType: AssemblyType | undefined;
-  assemblyItems: EstimateLineItem[] | undefined;
+  assemblyItems: ContentItem[] | undefined;
 }
 
 export const initialState: AssemblyTakeoffState = {
