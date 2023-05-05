@@ -1,5 +1,9 @@
 @import 'trimbleThemes/theme.scss';
 
+#propertyValueToolContentGrid{
+  max-height: calc(80vh - 40px) !important;
+  min-width: 100%;
+}
 .row {
   margin-left: 0px !important;
   margin-right: 0px !important;
@@ -64,10 +68,6 @@
         margin-top: 12px;
       }
     }
-  }
-  .mandatory-field {
-    color: $col_red;
-    margin: 0 3px;
   }
  
   .dx-field-label {
@@ -142,4 +142,9 @@
     float: right;
     margin-right: -15px;
   }
+}
+
+.mandatory-field {
+  color: $col_red;
+  margin-left: 3px;
 }
