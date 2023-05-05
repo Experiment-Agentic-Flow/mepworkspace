@@ -16,8 +16,7 @@ import {
   UpdateOrderRequest,
   UpdateOrderLinesRequest,
   UpdateOrderLineView,
-  BatchResponse,
-  ProgressStatusEnum
+  BatchResponse
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 
