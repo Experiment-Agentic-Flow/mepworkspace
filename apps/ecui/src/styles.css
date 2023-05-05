@@ -137,10 +137,6 @@ mep-point-style-viewer[class*="col-1"] {
   margin-left: 15px;
 }
 
-.point-style-value {
-  padding-left: 15px !important;
-}
-
 div.dx-texteditor-input-container > input[type="text"] {
   border: 0;
 }
