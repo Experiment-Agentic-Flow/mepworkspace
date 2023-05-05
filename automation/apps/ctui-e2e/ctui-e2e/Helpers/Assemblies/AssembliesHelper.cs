@@ -102,6 +102,7 @@ namespace ctui_e2e.Helpers.Assemblies
         _waitHelper.PowerNap("large");
       }
     }
+
     public void DeleteFolder()
     {
       _assembliesPage.ClickDeleteButton();
@@ -158,6 +159,7 @@ namespace ctui_e2e.Helpers.Assemblies
     {
       _assembliesPage.DoubleClickAssemblyDescription();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
