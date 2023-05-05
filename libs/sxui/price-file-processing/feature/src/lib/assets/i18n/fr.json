@@ -32,6 +32,7 @@
     "uploadCanceled": "Upload Canceled",
     "uploadfile": "Upload file",
     "forCompanyBranch": "for company branch",
-    "andMultiplePriceColumns": "and multiple price columns"
+    "andMultiplePriceColumns": "and multiple price columns",
+    "selectFile": "Select File"
   }
 }

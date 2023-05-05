@@ -34,6 +34,11 @@
       </div>
       <ng-container *ngIf="selectedCompanyBranch">
         <div class="fx-layout-row">
+          <label id="priceFileUploadSelectFileTitle" class="price-file-upload-label"
+            >{{ t('selectFile') }}<span class="dx-field-item-required-mark">&nbsp;*</span></label
+          >
+        </div>
+        <div class="fx-layout-row">
           <div
             id="priceFileUploadDragDrop"
             class="container dropContainer"
