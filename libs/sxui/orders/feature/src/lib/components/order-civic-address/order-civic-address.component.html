@@ -1,17 +1,17 @@
 <div *transloco="let t; read: 'orders'">
-  <form [formGroup]="orderDeliveryForm" id="orderDeliveryForm" name="orderDeliveryForm">
+  <form [formGroup]="civicAddressForm" id="civicAddressForm" name="civicAddressForm">
     <div class="delivery-details-container">
       <div class="form-group fx-flex-50">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="!orderDeliveryForm.get('country').value && setupRequiredField()">
+          [class.theme-input-required-asterisk]="!civicAddressForm.get('country').value && setupRequiredField()">
             {{t('country')}}
         </label>
 
         <dx-select-box
           [disabled]="isOrderReadonly"
-          [elementAttr]="{id: isShippingForm ? 'dropDownShippingCountry' : 'dropDownBillingCountry'}"
-          [inputAttr]="{id: isShippingForm ? 'inputShippingCountry' : 'inputBillingCountry'}"
+          [elementAttr]="{id: 'dropDown'+ capitalizedId + 'Country'}"
+          [inputAttr]="{id: 'input' + capitalizedId + 'Country'}"
           [placeholder]="t('countryPlaceholder')"
           [dataSource] = "countries"
           [searchEnabled]="true"
@@ -24,7 +24,7 @@
         </dx-select-box>
 
         <label
-          *ngIf="orderDeliveryForm.get('country').errors?.required && isSyncSubmitted"
+          *ngIf="civicAddressForm.get('country').errors?.required && isSyncSubmitted"
           class="theme-input-error-message"
           data-test-error="country"
           >
@@ -32,7 +32,7 @@
         </label>
 
         <label
-          *ngIf="orderDeliveryForm.get('country').errors?.required && displayErrorMessage()"
+          *ngIf="civicAddressForm.get('country').errors?.required && displayErrorMessage()"
           class="theme-input-error-message"
           data-test-error="country"
           >
@@ -40,7 +40,7 @@
         </label>
 
         <label
-          *ngIf="orderDeliveryForm.get('country').errors?.maxlength"
+          *ngIf="civicAddressForm.get('country').errors?.maxlength"
           class="theme-input-error-message"
           data-test-error="country"
           >
@@ -51,43 +51,43 @@
       <div class="form-group">
         <label
           class="theme-input-label"
-          [class.theme-input-required-asterisk]="!orderDeliveryForm.get('addressLine1').value && setupRequiredField()">
+          [class.theme-input-required-asterisk]="!civicAddressForm.get('address1').value && setupRequiredField()">
             {{ t('addressLine1') }}
         </label>
 
         <input
-          #addressLine1
-          id="{{ isShippingForm ? 'shippingAddress1' : 'billingAddress1' }}"
+          #address1
+          id="{{id}}Address1"
           class="theme-input input-with-clear border-radius-2"
-          name="addressLine1"
-          formControlName="addressLine1"
+          name="address1"
+          formControlName="address1"
           [attr.disabled]="isOrderReadonly ? true : undefined"
           [placeholder]="t('adr1Placeholder')"/>
 
-          <dx-tooltip *ngIf="isSyncSubmitted" [target]="addressLine1" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <dx-tooltip *ngIf="isSyncSubmitted" [target]="address1" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
             {{ t('orderItems.requiredWarning') }}
           </dx-tooltip>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine1').errors?.required && isSyncSubmitted"
+            *ngIf="civicAddressForm.get('address1').errors?.required && isSyncSubmitted"
             class="theme-input-error-message"
-            data-test-error="addressLine1"
+            data-test-error="address1"
             >
               {{ t('orderItems.requiredWarning') }}
           </label>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine1').errors?.required && displayErrorMessage()"
+            *ngIf="civicAddressForm.get('address1').errors?.required && displayErrorMessage()"
             class="theme-input-error-message"
-            data-test-error="addressLine1"
+            data-test-error="address1"
             >
-              {{ t('addressLine1Warning') }}
+              {{ t('address1Warning') }}
           </label>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine1').errors?.maxlength"
+            *ngIf="civicAddressForm.get('address1').errors?.maxlength"
             class="theme-input-error-message"
-            data-test-error="addressLine1"
+            data-test-error="address1"
           >
             {{ t('orderItems.address1LenghtWarning') }}
           </label>
@@ -100,18 +100,18 @@
         </label>
 
         <input
-          #addressLine2
-          id="{{ isShippingForm ? 'shippingAddress2' : 'billingAddress2' }}"
+          #address2
+          id="{{id}}Address2"
           class="theme-input input-with-clear border-radius-2"
-          name="addressLine2"
-          formControlName="addressLine2"
+          name="address2"
+          formControlName="address2"
           [attr.disabled]="isOrderReadonly ? true : undefined"
           [placeholder]="t('adr2Placeholder')"/>
 
           <label
-            *ngIf="orderDeliveryForm.get('addressLine2').errors?.maxlength"
+            *ngIf="civicAddressForm.get('address2').errors?.maxlength"
             class="theme-input-error-message"
-            data-test-error="addressLine2"
+            data-test-error="address2"
           >
             {{ t('orderItems.address2LenghtWarning') }}
           </label>
@@ -123,13 +123,13 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('city').value && setupRequiredField()">
+                [class.theme-input-required-asterisk]="!civicAddressForm.get('city').value && setupRequiredField()">
                   {{ t('city') }}
                 </label>
 
                 <input
                   #city
-                  id="{{ isShippingForm ? 'shippingCity' : 'billingCity' }}"
+                  id="{{id}}City"
                   class="theme-input input-with-clear border-radius-2"
                   name="city"
                   formControlName="city"
@@ -141,7 +141,7 @@
                 </dx-tooltip>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('city').errors?.required && isSyncSubmitted"
+                  *ngIf="civicAddressForm.get('city').errors?.required && isSyncSubmitted"
                   class="theme-input-error-message"
                   data-test-error="city"
                   >
@@ -149,7 +149,7 @@
                 </label>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('city').errors?.required && displayErrorMessage()"
+                  *ngIf="civicAddressForm.get('city').errors?.required && displayErrorMessage()"
                   class="theme-input-error-message"
                   data-test-error="city"
                   >
@@ -157,7 +157,7 @@
                 </label>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('city').errors?.minlength || orderDeliveryForm.get('city').errors?.maxlength"
+                  *ngIf="civicAddressForm.get('city').errors?.minlength || civicAddressForm.get('city').errors?.maxlength"
                   class="theme-input-error-message"
                   data-test-error="city"
                 >
@@ -170,20 +170,20 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('state').value && setupRequiredField()">
+                [class.theme-input-required-asterisk]="!civicAddressForm.get('stateProvince').value && setupRequiredField()">
                   {{ t('stateProvince') }}
                 </label>
 
                 <dx-select-box
                   [disabled]="isOrderReadonly"
-                  [elementAttr]="{id: isShippingForm ? 'dropDownShippingState' : 'dropDownBillingState'}"
-                  [inputAttr]="{id: isShippingForm ? 'inputShippingState' : 'inputBillingState'}"
+                  [elementAttr]="{id: 'dropDown' + capitalizedId + 'State'}"
+                  [inputAttr]="{id: 'input' + capitalizedId + 'State'}"
                   [placeholder]="t('statePlaceholder')"
                   [dataSource] = "states"
                   [title] = "tooltipText"
                   [searchEnabled]="true"
                   (onSelectionChanged)="updateTextOfTooltip($event)"
-                  formControlName="state"
+                  formControlName="stateProvince"
                   ngDefaultControl>
                   <dxo-drop-down-options [maxHeight]="300">
                   </dxo-drop-down-options>
@@ -194,19 +194,19 @@
                 </dx-select-box>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('state').errors?.required && isSyncSubmitted"
+                  *ngIf="civicAddressForm.get('stateProvince').errors?.required && isSyncSubmitted"
                   class="theme-input-error-message"
-                  data-test-error="state"
+                  data-test-error="stateProvince"
                   >
                     {{ t('orderItems.requiredWarning') }}
                 </label>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('state').errors?.required && displayErrorMessage()"
+                  *ngIf="civicAddressForm.get('stateProvince').errors?.required && displayErrorMessage()"
                   class="theme-input-error-message"
-                  data-test-error="state"
+                  data-test-error="stateProvince"
                   >
-                    {{ t('stateWarning') }}
+                    {{ t('stateProvinceWarning') }}
                 </label>
             </div>
           </div>
@@ -215,13 +215,13 @@
             <div class="form-group">
               <label
                 class="theme-input-label"
-                [class.theme-input-required-asterisk]="!orderDeliveryForm.get('postalCode').value && setupRequiredField()">
+                [class.theme-input-required-asterisk]="!civicAddressForm.get('postalCode').value && setupRequiredField()">
                   {{ t('postalCode') }}
               </label>
 
               <input
                 #postalCode
-                id="{{ isShippingForm ? 'shippingPostalCode' : 'billingPostalCode' }}"
+                id="{{id}}PostalCode"
                 class="theme-input input-with-clear border-radius-2 truncate"
                 name="postalCode"
                 formControlName="postalCode"
@@ -233,7 +233,7 @@
                 </dx-tooltip>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('postalCode').errors?.required && isSyncSubmitted"
+                  *ngIf="civicAddressForm.get('postalCode').errors?.required && isSyncSubmitted"
                   class="theme-input-error-message"
                   data-test-error="shipping-address"
                   >
@@ -241,7 +241,7 @@
                 </label>
 
                 <label
-                  *ngIf="orderDeliveryForm.get('postalCode').errors?.required && displayErrorMessage()"
+                  *ngIf="civicAddressForm.get('postalCode').errors?.required && displayErrorMessage()"
                   class="theme-input-error-message"
                   data-test-error="shipping-address"
                   >
@@ -249,7 +249,7 @@
                 </label>
 
                 <label
-                  *ngIf=" orderDeliveryForm.get('postalCode').errors?.minlength || orderDeliveryForm.get('postalCode').errors?.maxlength"
+                  *ngIf=" civicAddressForm.get('postalCode').errors?.minlength || civicAddressForm.get('postalCode').errors?.maxlength"
                   class="theme-input-error-message"
                   data-test-error="postalCode"
                 >
