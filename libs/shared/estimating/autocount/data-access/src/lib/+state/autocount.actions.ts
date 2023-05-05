@@ -7,7 +7,7 @@ import {
   SearchPatchOption,
   SearchResult,
   SearchTemplate,
-  SubSearchModel,
+  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -159,10 +159,10 @@ export const patchSearchFailure = createAction('[Autocount] Patch Search Failure
 
 export const updateSubSearch = createAction(
   '[AutoCount] Update SubSearch',
-  (payload: { subSearchModel: SubSearchModel }) => payload
+  (payload: { subSearchModel: UpdateSubSearchModel }) => payload
 );
 export const updateSubSearchSuccess = createAction(
   '[AutoCount] Update SubSearch Success',
-  (payload: { subSearchModel: SubSearchModel }) => payload
+  (payload: { subSearchModel: UpdateSubSearchModel }) => payload
 );
 export const updateSubSearchFailure = createAction('[AutoCount] Update SubSearch Failure', props<{ error: any }>());

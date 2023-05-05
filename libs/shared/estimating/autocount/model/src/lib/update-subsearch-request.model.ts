@@ -1,4 +1,4 @@
-export interface SubSearchModel{
+export interface UpdateSubSearchModel{
     searchId: string,
     subSearchId: string,
     layerId: string,

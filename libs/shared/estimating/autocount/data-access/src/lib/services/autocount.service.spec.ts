@@ -8,7 +8,7 @@ import {
   SearchPatchOption,
   SearchResult,
   SearchTemplate,
-  SubSearchModel,
+  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { cold } from 'jasmine-marbles';
 import { AutocountConfig } from '../config/autocount.config';
@@ -260,7 +260,7 @@ describe('AutocountService', () => {
     it('should update a sub-search', (done) => {
       const searchId = 'searchId';
       const subSearchId = 'sub-searchId';
-      const subSearchModel: SubSearchModel = {
+      const subSearchModel: UpdateSubSearchModel = {
         layerId: 'layerId',
         searchId,
         styleId: 'styleId',
@@ -282,9 +282,7 @@ describe('AutocountService', () => {
         layerId: subSearchModel.layerId,
         styleId: subSearchModel.styleId,
       });
-      expect(req.request.url).toEqual(
-        `${autocountConfig.autocountURI}/pattern/${searchId}/sub/${subSearchId}`
-      );
+      expect(req.request.url).toEqual(`${autocountConfig.autocountURI}/pattern/${searchId}/sub/${subSearchId}`);
       req.flush({ data: true });
     });
   });

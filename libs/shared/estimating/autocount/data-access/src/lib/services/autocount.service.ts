@@ -8,7 +8,7 @@ import {
   SearchPatchOption,
   SearchResult,
   SearchTemplate,
-  SubSearchModel,
+  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { throwError } from 'rxjs';
 import { AutocountConfig } from '../config/autocount.config';
@@ -96,7 +96,7 @@ export class AutocountService {
     return this.httpClient.patch(`${this.config.autocountURI}/pattern/${searchId}`, patchRequest);
   }
 
-  updateSubSearch(subSearchModel: SubSearchModel) {
+  updateSubSearch(subSearchModel: UpdateSubSearchModel) {
     const requestData = {
       layerId: subSearchModel.layerId,
       styleId: subSearchModel.styleId,

@@ -7,7 +7,7 @@ import {
   SearchPatchOption,
   SearchResult,
   SearchTemplate,
-  SubSearchModel,
+  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
@@ -586,7 +586,7 @@ describe('AutocountEffects', () => {
         return of(true);
       });
 
-      const subSearchModel: SubSearchModel = {
+      const subSearchModel: UpdateSubSearchModel = {
         layerId: 'layerId',
         searchId: 'searchId',
         styleId: 'styleId',
@@ -609,7 +609,7 @@ describe('AutocountEffects', () => {
     it('should dispatch updateSubSearchFailure on error', () => {
       (autocountService.updateSubSearch as jasmine.Spy).and.returnValue(cold('#', {}, { error: 'error' }));
 
-      const subSearchModel: SubSearchModel = {
+      const subSearchModel: UpdateSubSearchModel = {
         layerId: 'layerId',
         searchId: 'searchId',
         styleId: 'styleId',
