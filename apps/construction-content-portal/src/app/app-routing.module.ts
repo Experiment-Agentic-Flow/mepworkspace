@@ -67,7 +67,7 @@ const routes: Routes = [
     loadChildren: () => import('@hcworkspace/construction-content-portal/content-tools/feature').then((m) => m.ConstructionContentPortalContentToolsFeatureModule),
     data: {
       menuType: menuType.home,
-      menuItemIds: ['menuContentLifecycle'],
+      menuItemIds: ['menuContentTools'],
     },
   },
   {
