@@ -9,7 +9,7 @@ import { environment } from "../../../environments/environment";
 @Injectable()
 export class LoginOrchestrationEffects {
 
-  constructor(private actions$: Actions, private readonly router: Router,private httpClient: HttpClient,  private mepAuthenticateFacade: MepAuthenticateFacade) { }
+  constructor(private actions$: Actions, private httpClient: HttpClient,  private mepAuthenticateFacade: MepAuthenticateFacade) { }
     
   setToken$ = createEffect(() =>
     this.actions$.pipe(
@@ -24,6 +24,7 @@ export class LoginOrchestrationEffects {
   private getFeatureFlagsAndRedirectTO() {
     this.httpClient.get<string[]>(environment.featureFlagURI + '/v3/flags/listavailable').subscribe(data => {
       if((data === undefined || !(data.includes(environment.VicoNext_Access)))){
+        alert("Access Denied");
         this.mepAuthenticateFacade.logout();
       } 
     });
