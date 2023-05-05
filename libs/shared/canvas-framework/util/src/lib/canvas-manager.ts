@@ -676,7 +676,7 @@ export class CanvasManager {
       return undefined as fabric.Image;
     });
 
-    if (originalImageConfig.transformMatrix) {
+    if (originalImageConfig.transformMatrix && revisedImageConfig.transformMatrix) {
       //The matrix on teh original drawing will move the image x and y amount from the centre.
       //We need to allow for this by adding adding the difference from teh centre to the returned matrix
       revisedImageConfig.transformMatrix.tx =
