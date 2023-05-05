@@ -44,6 +44,7 @@ export class SummaryBreadcrumbResolver implements Resolve<BreadcrumbData[]>
                         })
                     ))
                 })
+                //zip is used to wait until all observables from forEach have emitted a value, then emit all as an array
                 return zip(...translatedKeys).pipe(
                     map((translatedKeys: { key: string, translatedKey: string }[]) => {
                         breadcrumbInformation.forEach(breadcrumbInfo => {
