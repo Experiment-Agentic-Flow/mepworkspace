@@ -16,4 +16,8 @@ export class AssemblyTakeoffFacade {
   takeoffContentSelected(catalog: string, itemId: string) {
     this.store.dispatch(AssemblyTakeoffAction.contentSelected({ catalog, itemId }));
   }
+
+  takeoffCommitted() {
+    this.store.dispatch(AssemblyTakeoffAction.takeoffCommitted());
+  }
 }

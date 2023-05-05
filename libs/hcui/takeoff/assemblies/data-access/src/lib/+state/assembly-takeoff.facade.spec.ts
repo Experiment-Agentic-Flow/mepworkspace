@@ -54,4 +54,18 @@ describe('AssemblyTakeoffFacade', () => {
       expect(actualAssemblyType).toEqual(expectedAssemblyType);
     });
   });
+
+  describe('takeoffCommitted', () => {
+    it('should dispatch the takeoff committed action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblyTakeoffFacade);
+      subject.takeoffCommitted();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyTakeoffAction.takeoffCommitted()
+      );
+    });
+  });
 });
