@@ -13,7 +13,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
   [Binding]
   public class RepeatPrimaryAutoCountFeatureSteps
   {
-    CanvasDrawings canvasDrawings = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
+    CanvasDrawings canvasDrawingPage1 = JsonConvert.DeserializeObject<List<CanvasDrawings>>(File.ReadAllText(@"TestData/CanvasDrawings.json"))[0];
 
     private CanvasDrawingDropdownHelper _canvasDrawingDropdownHelper;
     private CanvasToasterPage _canvasToasterPage;
@@ -40,7 +40,10 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
     [Given(@"the estimator uploads a multi page auto count drawing and sets ""([^""]*)"" scale")]
     public void GivenTheEstimatorUploadsAMultiPageAutoCountDrawingAndSetsScale(string unitOfMeasure)
     {
-      _drawingsHelper.UploadAnyDrawing(canvasDrawings.autoCountDrawings, FileExtension.Pdf);
+      _drawingsHelper.UploadAnyDrawings(new List<(string fileName, FileExtension fileExtension)> {
+        (canvasDrawingPage1.autoCountDrawingPage1, FileExtension.Png),
+        (canvasDrawingPage1.autoCountDrawingPage2, FileExtension.Png),
+      });
       _drawingsHelper.WaitForAllDrawingsToBeUploaded("AutoCountDrawings");
 
       switch (unitOfMeasure)
@@ -65,7 +68,5 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(1);
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
     }
-
-
   }
 }

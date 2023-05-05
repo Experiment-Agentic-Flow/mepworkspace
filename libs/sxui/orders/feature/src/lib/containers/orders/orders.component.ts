@@ -309,9 +309,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
             this.orderDetailsComponent.submit();
           }
           this.orderDetailsComponent.saveOrder();
-          let areFormsValid = JSON.parse(sessionStorage.getItem('isShippingFormValid')) && JSON.parse(sessionStorage.getItem('isBillingFormValid'));
 
-          if(areFormsValid) {
+          if(this.orderDetailsComponent.isBillingValid && this.orderDetailsComponent.isDeliveryValid) {
             this.saveOrder$.next();
           }
         },
