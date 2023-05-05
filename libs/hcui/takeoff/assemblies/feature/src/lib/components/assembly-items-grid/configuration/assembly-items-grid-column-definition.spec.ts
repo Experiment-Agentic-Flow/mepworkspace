@@ -41,7 +41,7 @@ describe('AssemblyItemsGridDefinition', () => {
           allowResizing: false,
           allowSorting: false,
           allowReordering: false,
-          dataField: 'sizeString',
+          dataField: 'size',
           width: '12%',
         },
       },

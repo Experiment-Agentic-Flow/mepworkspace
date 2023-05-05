@@ -37,9 +37,8 @@ describe('AssemblyTakeoffReducer', () => {
     it('should set the assembly type', () => {
       const result = assemblyTakeoffReducer(
         state,
-        AssemblyTakeoffAction.assemblyDetailsLoaded({ details: { assemblyType: AssemblyType.LengthAndCount } })
+        AssemblyTakeoffAction.assemblyDetailsLoaded({ details: { assemblyType: AssemblyType.LengthAndCount, assemblyItems: <any>[] } })
       );
-
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
     });
   });

@@ -82,17 +82,6 @@ export class AssemblyItemsGridComponent implements OnInit {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
-        // tooltipText$: this.selectedRows
-        //   .asObservable()
-        //   .pipe(
-        //     map((rows) =>
-        //       rows?.length > 0
-        //         ? this.assemblyItems.length > this.minimumAssemblyItemsRequied
-        //           ? this.translocoService.translate('assemblyTakeoffFeature.assemblyDetails.deleteAssemblyItem')
-        //           : this.translocoService.translate('assemblyTakeoffFeature.assemblyDetails.listCannotBeEmpty')
-        //         : this.translocoService.translate('assembliesTakeoffFeature.assemblyDetails.selectRowToDelete')
-        //     )
-        //   ),
       },
       {
         ...defaultAddToolbarItem,
