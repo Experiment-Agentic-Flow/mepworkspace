@@ -1,18 +1,25 @@
 {
   "name": "hcui-shared-util-breadcrumbs",
-  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/shared/util/breadcrumbs/src",
   "prefix": "hcworkspace",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/hcui/shared/util/breadcrumbs/**/*.ts", "libs/hcui/shared/util/breadcrumbs/**/*.html"]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/hcui/shared/util/breadcrumbs/src/test.ts",
         "tsConfig": "libs/hcui/shared/util/breadcrumbs/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/shared/util/breadcrumbs/karma.conf.js"
-      }
+        "karmaConfig": "libs/hcui/shared/util/breadcrumbs/karma.conf.js",
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-shared-util-breadcrumbs"]
     }
   },
+  "generators": {},
   "tags": []
 }

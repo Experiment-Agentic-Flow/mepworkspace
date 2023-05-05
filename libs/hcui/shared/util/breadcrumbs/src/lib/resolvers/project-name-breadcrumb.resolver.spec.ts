@@ -52,7 +52,7 @@ describe('ProjectNameBreadcrumbResolver', () => {
 
     const transloco = TestBed.inject(TranslocoService);
     spyOn(transloco, 'translate')
-      .withArgs('projectsText', Object({}), 'projects/en')
+      .withArgs('projectsText', Object({}), 'breadcrumbs/en')
       .and.returnValue('Projects');
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
@@ -67,8 +67,9 @@ describe('ProjectNameBreadcrumbResolver', () => {
     ];
 
     let result: any;
-    subject.resolve().subscribe((r) => (result = r));
-
-    expect(result).toEqual(expectedBreadcrumbsData);
+    subject.resolve().subscribe((r) => {
+      result = r;
+      expect(result).toEqual(expectedBreadcrumbsData);
+    });
   });
 });
