@@ -331,29 +331,6 @@ describe('OrderDetailsComponent', () => {
     expect(component.selectedProject.procurement.erpJobCode).toEqual('erpJobCode');
   });
 
-  it('should set isBillingValid/isDeliveryValid to true when billing/shipping address are valid', () => {
-    let order: OrderResponse = {
-      billing: mockBillingAddress,
-      delivery: mockDeliveryAddress,
-    } as OrderResponse;
-
-    let orderSubject$ = new BehaviorSubject(order);
-    let fixture = TestBed.createComponent(OrderDetailsComponent);
-    let component = fixture.componentInstance;
-
-    const ordersFacade = TestBed.inject(OrdersFacade);
-    ordersFacade.order$ = orderSubject$.asObservable();
-
-    fixture.detectChanges();
-    spyOn(component.saveBillingAddressEvent, 'emit').and.callThrough();
-    spyOn(component.saveDeliveryAddressEvent, 'emit').and.callThrough();
-
-    component.saveOrder();
-
-    expect(component.isBillingValid).toEqual(true);
-    expect(component.isDeliveryValid).toEqual(true);
-  });
-
   it('should show status as label for digital orders', () => {
     const orderSubject = new Subject<OrderResponse>();
     const ordersFacade = TestBed.inject(OrdersFacade);
@@ -764,6 +741,28 @@ describe('OrderDetailsComponent', () => {
       spyOn(component.saveDeliveryAddressEvent, 'emit').and.callThrough();
       component.saveOrder();
 
+      expect(component.isDeliveryValid).toEqual(true);
+    });
+
+    it('should set isBillingValid/isDeliveryValid to true when billing/shipping address are valid', () => {
+      let order: OrderResponse = {
+        billing: mockBillingAddress,
+        delivery: mockDeliveryAddress,
+      } as OrderResponse;
+
+      let fixture = TestBed.createComponent(OrderDetailsComponent);
+      let component = fixture.componentInstance;
+
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      ordersFacade.order$ = of(order);
+
+      fixture.detectChanges();
+      spyOn(component.saveBillingAddressEvent, 'emit').and.callThrough();
+      spyOn(component.saveDeliveryAddressEvent, 'emit').and.callThrough();
+
+      component.saveOrder();
+
+      expect(component.isBillingValid).toEqual(true);
       expect(component.isDeliveryValid).toEqual(true);
     });
 
