@@ -57,7 +57,7 @@ export class MenuDefinition {
         {
           id: 'menuPropertyHeader',
           text: this.translocoService.translate('leftNavigation.propertyHeader'),
-          link: '',
+          link: '/contentTools/propertyHeaderEditingTool',
           icon: '',
           items: [],
         },

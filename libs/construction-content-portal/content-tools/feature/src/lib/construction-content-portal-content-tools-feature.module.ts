@@ -9,10 +9,10 @@ import { featureScopeName, featureScopeLoader } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import {
-  DxButtonModule, 
-  DxSwitchModule, 
-  DxTreeListModule, 
-  DxListModule, 
+  DxButtonModule,
+  DxSwitchModule,
+  DxTreeListModule,
+  DxListModule,
   DxTileViewModule,
   DxTooltipModule,
   DxTemplateModule,
@@ -23,7 +23,10 @@ import {
   DxTextAreaModule,
   DxDataGridModule,
   DxFormModule,
+  DxPopupModule
 } from 'devextreme-angular';
+import { PropertyHeaderEditingToolComponent } from './components/property-header-editing-tool/property-header-editing-tool.component';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 export const contentToolsFeatureRoutes: Route[] = [
   {
@@ -43,6 +46,14 @@ export const contentToolsFeatureRoutes: Route[] = [
       menuType: "Home",
       menuItemIds: ['menuManufacturerEditing']
     }
+  },
+  {
+    path: 'propertyHeaderEditingTool',
+    component: PropertyHeaderEditingToolComponent,
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuPropertyHeader']
+    }
   }
 ];
 
@@ -53,7 +64,7 @@ export const contentToolsFeatureRoutes: Route[] = [
     DxTreeListModule,
     DxSwitchModule,
     DxButtonModule,
-    DxListModule, 
+    DxListModule,
     DxTileViewModule,
     SharedUserInterfaceToggleButtonModule,
     TranslocoModule,
@@ -66,9 +77,15 @@ export const contentToolsFeatureRoutes: Route[] = [
     DxDataGridModule,
     DxTooltipModule,
     DxTemplateModule,
+    SharedUserInterfaceMepChipsModule,
+    DxPopupModule,
     DxFormModule
   ],
-  declarations: [ContentLifecycleToolGridComponent,ManufacturerEditingToolComponent],
+  declarations: [
+    ContentLifecycleToolGridComponent,
+    ManufacturerEditingToolComponent,
+    PropertyHeaderEditingToolComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

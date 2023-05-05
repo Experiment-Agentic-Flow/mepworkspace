@@ -25,5 +25,12 @@
   "stateName": "State",
   "country": "Country",
   "postalCode": "Postal Code",
-  "parentManufacturer": "Parent Manufacturer"
+  "parentManufacturer": "Parent Manufacturer",
+  "addNewHeader": "Add New Header",
+  "propertyHeaderEditingTool": "Property Header Editing Tool",
+  "values": "Values",
+  "status": "Status",
+  "details": "Details",
+  "propertyHeader": "Property Header",
+  "enter": "Enter..."
 }
