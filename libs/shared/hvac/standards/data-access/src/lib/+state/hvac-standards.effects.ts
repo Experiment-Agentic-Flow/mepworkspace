@@ -221,8 +221,8 @@ export class HvacStandardsEffects {
             return hvacStandardsActions.loadDimensionsSuccess({ dimensions });
           }),
           catchError((error) => {
-            const innerError = this.createErrorMessage('hvacStandards.standards.loadStandardError', error);
-            this.showErrorNotification(innerError);
+            const innerError = this.createErrorMessage('hvacStandards.dimensions.loadDimensionsError', error);
+            this.showApiError(innerError);
             return of(hvacStandardsActions.loadDimensionsFailure());
           })
         );
@@ -241,7 +241,7 @@ export class HvacStandardsEffects {
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacStandards.dimensions.editDimensionError', error);
             this.showErrorNotification(innerError);
-            return of(hvacStandardsActions.editDimensionFailure());
+            return of(hvacStandardsActions.editDimensionFailure({ payload: innerError }));
           })
         )
       )

@@ -5,7 +5,7 @@ import { HvacStandardsFacade } from '../..';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
 import { of, EMPTY } from 'rxjs';
-import { CreateStandardRequest, Gauge, Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateStandardRequest, Dimension, Gauge, Metal, PressureClass, Shape, Standard, UpdateDimensionRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandardsFacade', () => {
   const gauges: Gauge[] = [
@@ -106,6 +106,17 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedMaterial({ materialId }));
   });
 
+  it('should dispatch an action to set the selected pressureClass', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const pressureClassId = 'pressureClassId';
+
+    subject.setSelectedPressureClass(pressureClassId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.setSelectedPressureClass({ pressureClassId }));
+  });
+
   it('should dispatch an action to set the selected standard', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
@@ -126,6 +137,29 @@ describe('HvacStandardsFacade', () => {
     subject.loadMetals(shopId);
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadMetals({ shopId }));
+  });
+
+  it('should dispatch an action to load the dimension', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const pressureClassId = 'pressureClassId';
+    const shape = Shape.Rectangular;
+
+    subject.loadDimensions(pressureClassId, shape);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadDimensions({ pressureClassId, shape }));
+  });
+
+  it('should dispatch an action to load the pressureClass', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const pressureClassId = 'pressureClassId';
+
+    subject.loadPressureClass(pressureClassId);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadPressureClass({ pressureClassId }));
   });
 
   it('should dispatch an action to load the standards', () => {
@@ -165,7 +199,7 @@ describe('HvacStandardsFacade', () => {
 
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.createStandard({ createStandardRequest }));
   });
-  
+
 
   it('should dispatch an action to delete the standard', () => {
     const mockStore = TestBed.inject(Store);
@@ -190,12 +224,24 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editMetal({ payload: { metalId, request } }));
   });
 
+  it('should dispatch an action to edit the dimensions', () => {
+    const mockStore = TestBed.inject(Store);
+    mockStore.dispatch = jasmine.createSpy('dispatch');
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+    const dimensionId = 'dimensionId';
+    const request : UpdateDimensionRequest = { dimension: 'New dimension', gauge: '18' };
+
+    subject.editDimension(dimensionId, request);
+
+    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editDimension({ payload: { dimensionId, request } }));
+  });
+
   it('should dispatch an action to edit the standards', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const standardId = 'standardId';
-    const request = { name: 'Standard name', metalId: 'MetalId1', metalName: 'Metal 1', pressureClasses: [{name: 'pressureClass1'}] };
+    const request : UpdateStandardRequest = { name: 'Standard name', pressureClasses: [{name: 'pressureClass1', pressureClassId: 'pressureClassId'}] };
 
     subject.editStandard(standardId, request);
 
@@ -223,6 +269,27 @@ describe('HvacStandardsFacade', () => {
     expect(emits[0]).toEqual(metals);
   });
 
+  it('should return the dimensions', () => {
+    const mockStore = TestBed.inject(Store);
+    const dimensions: Dimension[] = [
+      { dimensionId: 'dimensionId1', dimension: 'Dimension 1', gauge: '16', shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+      { dimensionId: 'dimensionId2', dimension: 'Dimension 2', gauge: '16', shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+    ];
+
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === hvacStandardsQuery.getDimensions) {
+        return of(dimensions);
+      }
+      return EMPTY;
+    });
+
+    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
+
+    const emits = [];
+    subject.dimensions$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual(dimensions);
+  });
+
   it('should return the gauges', () => {
     const mockStore = TestBed.inject(Store);
 
@@ -243,8 +310,8 @@ describe('HvacStandardsFacade', () => {
   it('should return the standards', () => {
     const mockStore = TestBed.inject(Store);
     const standards: Standard[] = [
-      { standardId: 'standardId1', name: 'Standard 1', pressureClasses: [{name: 'pressureClass1'}] },
-      { standardId: 'standardId2', name: 'Standard 2', pressureClasses: [{name: 'pressureClass2'}] },
+      { standardId: 'standardId1', name: 'Standard 1', pressureClasses: [{name: 'pressureClass 1', pressureClassId: 'pressureClassId1'}] },
+      { standardId: 'standardId2', name: 'Standard 2', pressureClasses: [{name: 'pressureClass 2', pressureClassId: 'pressureClassId2'}] },
     ];
 
     spyOn(mockStore, 'select').and.callFake((selector) => {

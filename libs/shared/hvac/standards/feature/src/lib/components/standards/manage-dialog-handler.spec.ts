@@ -43,9 +43,9 @@ describe('ManageDialogHandler', () => {
   });
 
   describe('constructor', () => {
-    it('should initialize the data source arrays with the values obtained from the hvacfacade', () => { 
+    it('should initialize the data source arrays with the values obtained from the hvacfacade', () => {
       manageDialogHandler = new ManageDialogHandler(hvacFacade, translocoServiceStub, isDialogVisible$, isSpinnerVisible$ );
-  
+
       expect(manageDialogHandler).toBeTruthy();
       expect(manageDialogHandler.standardsDataSource.length).toBe(2);
     });
@@ -190,7 +190,7 @@ describe('ManageDialogHandler', () => {
     it('should call createStandard on the facade with the standardId and a CreateStandardRequest', () => {
       const standardId = 'standardId';
       const standardName = 'standardName';
-      const pressureClasses = [{name: 'pressureClass'}];
+      const pressureClasses = [{name: 'pressureClass', pressureClassId: 'pressureClassId'}];
       const request = { name: standardName }; // The pressure classes are not available when a standard is created
 
       manageDialogHandler.standardsDataSource = [{standardId, name: standardName, pressureClasses: pressureClasses}];
@@ -205,7 +205,7 @@ describe('ManageDialogHandler', () => {
     it('should call editStandard on the facade with the standardId and a standardReplaceRequest', () => {
       const standardId = 'standardId';
       const standardName = 'standardName';
-      const pressureClasses = [{name: 'pressureClass'}];
+      const pressureClasses = [{name: 'pressureClass', pressureClassId: 'pressureClassId'}];
       const request = { name: standardName, pressureClasses: pressureClasses };
       manageDialogHandler.selectedStandardItem = { standardId: standardId } as Standard;
       manageDialogHandler.standardsDataSource = [{standardId, name: standardName, pressureClasses: pressureClasses}];

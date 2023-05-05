@@ -20,7 +20,7 @@ export class HvacShopDataService {
     @Inject(HvacStandardsConfig) private readonly config: HvacStandardsConfig,
     private readonly httpClient: HttpClient
   ) {
-    console.log('HvacShopDataService', 'constructor'); //TODO logging
+    this.debugLogger('constructor');
     this.standards = mockData.standards as Standard[];
     this.metals = mockData.metals as Metal[];
     this.gauges = mockData.gauges as Gauge[];
@@ -28,23 +28,27 @@ export class HvacShopDataService {
     this.dimensions = this.createMockDimensions() as Dimension[];
   }
 
-  private createMockDimensions(): Dimension[] {
+  createMockDimensions(): Dimension[] {
     const dims = [8, 12, 14, 18, 20, 24, 28, 30, 35, 42, 48, 54, 60, 72, 84, 96, 108, 120];
-    const dimensions = [];
+    const dimensions : Dimension[] = [];
     this.pressureClasses.forEach(pc => {
       dims.forEach(d => {
         Object.values(Shape).forEach(s => {
           dimensions.push({
-            dimensionId: uuidv4(),
+            dimensionId: this.getUuid(),
             pressureClassId: pc.pressureClassId,
-            dimension: d,
-            gauge: 16,
-            shape: s
+            dimension: d.toString(),
+            gauge: '16',
+            shape: s as Shape
           });
         });
       });
     });
     return dimensions;
+  }
+
+  getUuid() {
+    return uuidv4();
   }
 
   getMockMetals(): Metal[] {
@@ -101,7 +105,7 @@ export class HvacShopDataService {
   createStandard(createRequest: CreateStandardRequest): Observable<string> {
     //return this.httpClient.post<CreateStandardRequest>(`${this.config.hvacShopDataURI}/standards/`);
 
-    let newStandard = {
+    const newStandard = {
       ...createRequest,
       standardId: `New Standard ${Math.floor((Math.random() * 1000) + 1)}`,
     } as Standard;
@@ -121,7 +125,7 @@ export class HvacShopDataService {
     this.debugLogger('editMetal start', arguments);
     //return this.httpClient.put<Metal>(`${this.config.hvacShopDataURI}/metals/${metalId}`, request);
 
-    let metal = this.metals.find(m => m.metalId === metalId);
+    const metal = this.metals.find(m => m.metalId === metalId);
     metal.name = request.name;
 
     return of(cloneDeep(metal)).pipe(
@@ -137,7 +141,9 @@ export class HvacShopDataService {
     this.debugLogger('editStandard start', arguments);
     //return this.httpClient.put<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`, request);
 
-    const standard = {...this.standards.find(s => s.standardId === standardId), ...request};
+    const standard = this.standards.find(s => s.standardId === standardId);
+    standard.name = request.name;
+    standard.pressureClasses = request.pressureClasses;
 
     return of(cloneDeep(standard)).pipe(
       delay(1500),
@@ -240,6 +246,7 @@ export class HvacShopDataService {
 
   getDimensions(pressureClassId: string, shape: Shape): Observable<Dimension[]> {
     this.debugLogger('getDimensions start', arguments);
+    // TODO - should we use a request object to do it this way?
     //return this.httpClient.get<Dimension[]>(`${this.config.hvacShopDataURI}/dimensions/${pressureClassId}`);
 
     const availableDimensions : Dimension[] = this.getMockDimensions(pressureClassId, shape);
@@ -272,7 +279,9 @@ export class HvacShopDataService {
     this.debugLogger('editDimension start', arguments);
     //return this.httpClient.put<Dimension>(`${this.config.hvacShopDataURI}/dimensions/${dimensionId}`, request);
 
-    const dimension = {...this.dimensions.find(s => s.dimensionId === dimensionId), ...request};
+    const dimension = this.dimensions.find(s => s.dimensionId === dimensionId);
+    dimension.dimension = request.dimension;
+    dimension.gauge = request.gauge;
 
     return of(cloneDeep(dimension)).pipe(
       delay(1500),
@@ -284,7 +293,7 @@ export class HvacShopDataService {
   }
 
   // adding this so that it can be deleted and all logging will fail, making cleanup easier
-  private debugLogger(action: string, params): void {
+  private debugLogger(action: string, params?): void {
      // TODO remove logging
      if(!params) {
       console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action}`);
