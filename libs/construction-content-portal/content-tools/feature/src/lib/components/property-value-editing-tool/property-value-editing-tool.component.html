@@ -1,7 +1,6 @@
 <div class="property-value-tool" *transloco="let t; read: translationBaseSelector">
   <div class="row property-value-tool-value">
-    <div class="col-xl-12 property-value-tool-value-text">
-      Property Value Editing Tool
+    <div class="col-xl-12 property-value-tool-value-text">{{t('propertyValueEditingTool')}}
     </div>
   </div>
 
@@ -14,7 +13,7 @@
         [grouped]="true"
         [searchEnabled]="true"
         selectionMode="single"
-        [selectedItemKeys]="[currentManufacturer.id]"
+        [selectedItemKeys]="[currentPropertyValue.id]"
         (onSelectionChanged)="listSelectionChanged($event)"
       >
         <div *dxTemplate="let item of 'item'">
@@ -28,14 +27,15 @@
     <div class="center-content"></div>
     <div class="right-content">
       <div class="value row">
-        <div class="value-name col-xl-6">{{ currentManufacturer.propertyValue }} Details</div>
+        <div class="value-name col-xl-6">{{ currentPropertyValue.propertyValue }} {{t('details')}}</div>
         <div class="value-btn col-xl-6">
           <dx-button
             id="addNewValueBtn"
             class="add-new-btn"
-            text="Add New Value"
+            text="{{t('addNewValue')}}"
             stylingMode="contained"
             type="default"
+            (click)="onAddNewValue()"
           >
         </dx-button>
         </div>
@@ -44,7 +44,7 @@
       <div class="details-grid">
         <dx-data-grid
           id="propertyValueToolContentGrid"
-          [dataSource]="currentManufacturer.productDetails"
+          [dataSource]="currentPropertyValue.productDetails"
           [remoteOperations]="false"
           [allowColumnReordering]="false"
           [rowAlternationEnabled]="false"
@@ -52,6 +52,7 @@
           [showRowLines]="true"
           [showColumnLines]="true"
           [hoverStateEnabled]="true"
+          (onSaved)="onEditCellValue($event)"
         >
         <dxo-scrolling mode="infinite"></dxo-scrolling>
         <dxo-editing
@@ -60,9 +61,16 @@
         >
         </dxo-editing>
 
-        <dxi-column [alignment]="'left'" [width]="80" caption="Id" dataField="id" [allowEditing]="false"></dxi-column>
-        <dxi-column [minWidth]="320" caption={{currentManufacturer.detailsHeader}} dataField="value"></dxi-column>
-        <dxi-column [width]="180"caption="Status" dataField="status" cellTemplate="statusTemplate" [allowEditing]="false"></dxi-column>
+        <dxi-column [width]="80" [alignment]="'left'" caption="{{t('id')}}" dataField="id" [allowEditing]="false"></dxi-column>
+        <dxi-column [minWidth]="320" caption={{currentPropertyValue.detailsHeader}} dataField="value"></dxi-column>
+        <dxi-column [width]="80" caption="{{t('edit')}}"  cellTemplate="editTemplate" [allowEditing]="false"></dxi-column>
+        <dxi-column [width]="180" caption="{{t('status')}}" dataField="status" cellTemplate="statusTemplate" [allowEditing]="false"></dxi-column>
+        
+        <div *dxTemplate="let cell of 'editTemplate'">
+          <div class="value-value row">
+            <div class="edit-icon"><i class="modus-icons" aria-hidden="true">pencil</i></div>
+          </div>
+        </div>
 
         <div *dxTemplate="let cell of 'statusTemplate'">
           <mep-chip
@@ -72,10 +80,82 @@
             [showClearButton]="false"
         ></mep-chip>
         </div>
-
       </dx-data-grid>
       </div>
 
     </div>
   </div>
+
+  <dx-popup
+  id="addNewValuePopup"
+  [position]="'top'"
+  [width]="360"
+  [height]="'auto'"
+  [maxHeight]="600"
+  [dragEnabled]="false"
+  [showTitle]="true"
+  [title]="t('addNewValue')"
+  [visible]="newValuePopupFlag"
+>
+  <dx-scroll-view class="scroll-view">
+    <div class="add-new-value">
+      <div>
+        <div class="dx-field">
+          <div class="dx-field-label">{{t('propertyValue')}}<span class="mandatory-field">*</span></div>
+          <div class="dx-field-value">
+            <dx-text-box 
+              id="propertyValueText" 
+              (change)="newPropertyChangeEvent($event)"
+              [(value)]="newPropertyValue"
+              placeholder="{{t('enter')}}"
+              ></dx-text-box>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="dx-field">
+          <div class="dx-field-label descriptionDiv">{{t('description')}} <span>{{newPropertyDescription.length}}/{{maxLength}}</span></div>
+          <div class="dx-field-value">
+            <dx-text-area
+              id="propertyValueDescription" 
+              [maxLength]="maxLength"
+              [(value)]="newPropertyDescription"
+              valueChangeEvent="keyup"
+              (change)="newPropertyDescriptionChangeEvent($event)"
+              placeholder="{{t('enterDescription')}}"
+              ></dx-text-area>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="add-new-value-footer">
+          <div>
+            <dx-button
+              id="propertyCancelBtn"
+              class="cancel-btn"
+              stylingMode="outlined"
+              type="default"
+              text="{{t('cancel')}}"
+              (click)="onAddNewPropertyValueDialogClose()"
+            >
+            </dx-button>
+          </div>
+          <div>
+            <dx-button
+              id="propertySubmitBtn"
+              class="submit-btn"
+              stylingMode="contained"
+              type="default"
+              text="{{t('submit')}}"
+              [disabled]="!newPropertyValue"
+              (click)="onSubmitNewPropertyValue()"
+            >
+            </dx-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dx-scroll-view>
+</dx-popup>
+
 </div>
