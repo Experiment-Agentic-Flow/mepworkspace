@@ -7,7 +7,7 @@
   max-width: 308px;
 
   & .dx-popup-content {
-    padding: 16px;
+    padding: $spacing-03; // 16px
   }
 
   & .dx-toolbar-before {
@@ -26,7 +26,7 @@
 
   & .dx-popup-title {
     border-bottom: 0px;
-    padding-left: 16px;
+    padding-left: $spacing-03; // 16px
 
     & .dx-closebutton.dx-button-normal.dx-state-hover {
       background-color: $col_white;
@@ -54,13 +54,13 @@
     margin-top: -15px;
     width: 308px;
     display: flex;
-    margin-bottom: 16px;
+    margin-bottom: $spacing-03; // 16px
     & .form-group {
       margin: 0;
       width: 100%;
 
       & .select-subgroup {
-        margin-top: 8px;
+        margin-top: $spacing-02; // 8px
       }
     }
   }
@@ -71,7 +71,7 @@
   }
 
   & .dialog-button {
-    margin-left: 8px;
+    margin-left: $spacing-02; // 8px
     height: 32px;
     padding-top: 5px;
   }

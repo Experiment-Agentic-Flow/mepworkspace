@@ -35,6 +35,7 @@ export class GeneralPropertiesComponent implements OnInit, OnDestroy {
         .subscribe((standards) => {
         if (standards) {
           this.isSpinnerVisible = false;
+
           if (standards?.length > 0 && this.standards !== standards) {
             this.standards = standards;
           }

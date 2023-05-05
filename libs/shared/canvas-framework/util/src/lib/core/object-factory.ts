@@ -57,7 +57,6 @@ export class ObjectFactory {
       baseStrokeDashArray: ActiveTool.properties.linePattern.strokeDashArray,
       hidden: false,
       industry: ActiveCanvas.industry,
-      layer: ActiveCanvas.layer,
       layerId: ActiveTool.properties.layerId,
       styleId: ActiveTool.properties.styleId,
       version: ActiveCanvas.annotationVersion,

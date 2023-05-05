@@ -1,4 +1,4 @@
-import { Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { waitForAsync } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
@@ -23,10 +23,6 @@ describe('ManageDialogHandler', () => {
   const isSpinnerVisible$ = new BehaviorSubject(true);
   let manageDialogHandler : ManageDialogHandler;
 
-  const defaultMetals = [
-    { metalId: 'Metal 1', name: 'Metal 1' },
-    { metalId: 'Metal 2', name: 'Metal 2' },
-  ];
   const defaultStandards = [
     { standardId: 'Standard 1', name: 'Standard 1' },
     { standardId: 'Standard 2', name: 'Standard 2' },
@@ -38,7 +34,6 @@ describe('ManageDialogHandler', () => {
     hvacFacade.selectedShopId$ = new Observable<string>();
     hvacFacade.selectedStandardId$ = new Observable<string>();
     hvacFacade.standards$ = of(defaultStandards as Standard[]);
-    hvacFacade.metals$ = of(defaultMetals as Metal[]);
 
     manageDialogHandler = new ManageDialogHandler(hvacFacade, translocoServiceStub, isDialogVisible$, isSpinnerVisible$ );
   }));
@@ -53,7 +48,6 @@ describe('ManageDialogHandler', () => {
   
       expect(manageDialogHandler).toBeTruthy();
       expect(manageDialogHandler.standardsDataSource.length).toBe(2);
-      expect(manageDialogHandler.metalsDataSource.length).toBe(2);
     });
   });
 
@@ -102,13 +96,6 @@ describe('ManageDialogHandler', () => {
           label: 'hvacStandards.standards.editStandardDialog.standardName',
           maxLength: 128,
           duplicateNameErrorMessage: 'hvacStandards.standards.editStandardDialog.duplicateNameMessage',
-        },
-        selectField: {
-          label: 'hvacStandards.standards.editStandardDialog.material',
-          bindLabel: 'name',
-          bindValue: 'metalId',
-          selectedValue: '',
-          options: defaultMetals,
         }
       };
 
@@ -122,11 +109,6 @@ describe('ManageDialogHandler', () => {
       expect(actualParameters.inputField.label).toBe(expectedParameters.inputField.label);
       expect(actualParameters.inputField.maxLength).toBe(expectedParameters.inputField.maxLength);
       expect(actualParameters.inputField.duplicateNameErrorMessage).toBe(expectedParameters.inputField.duplicateNameErrorMessage);
-      expect(actualParameters.selectField.label).toBe(expectedParameters.selectField.label);
-      expect(actualParameters.selectField.bindLabel).toBe(expectedParameters.selectField.bindLabel);
-      expect(actualParameters.selectField.bindValue).toBe(expectedParameters.selectField.bindValue);
-      expect(actualParameters.selectField.options).toBe(expectedParameters.selectField.options);
-
       const expectedList = cold('(b|)', { b: defaultStandards });
       expect(actualParameters.inputField.list$).toBeObservable(expectedList);
     });
@@ -139,11 +121,6 @@ describe('ManageDialogHandler', () => {
       { data: { inputField: { input: '  string  ' } }, result: true },
       { data: { inputField: { input: '    ' } }, result: false },
       { data: { inputField: { input: '' } }, result: false },
-      { data: { inputField: { input: '' }, selectField: null }, result: false },
-      { data: { inputField: { input: '' }, selectField: { selectedValue: null } }, result: false },
-      { data: { inputField: { input: 'Standard' }, selectField: { selectedValue: null } }, result: false },
-      { data: { inputField: { input: '' }, selectField: { selectedValue: 'dummyMetalId' } }, result: false },
-      { data: { inputField: { input: 'Standard' }, selectField: { selectedValue: 'dummyMetalId' } }, result: true },
     ].forEach((testCase) => {
       it(`should be called with "${testCase.data}" and return ${testCase.result}`, () => {
         expect(manageDialogHandler.isSubmitButtonEnabled(testCase.data)).toEqual(testCase.result);
@@ -155,11 +132,11 @@ describe('ManageDialogHandler', () => {
     it('should call createStandard with the input string and call dialogHide and start the spinner', () => {
       const createSpy = spyOn(manageDialogHandler, 'createStandard');
       const hideSpy = spyOn(manageDialogHandler, 'dialogHide');
-      const data = { inputField: { input : ' standardName  ' }, selectField: { selectedValue: 'dummyMetalId'} };
+      const data = { inputField: { input : ' standardName  ' } };
 
       manageDialogHandler.addDialogCallback(data);
 
-      expect(createSpy).toHaveBeenCalledWith('standardName', 'dummyMetalId');
+      expect(createSpy).toHaveBeenCalledWith('standardName');
       expect(hideSpy).toHaveBeenCalledTimes(1);
       expect(manageDialogHandler.isSpinnerVisible$.value).toBe(true);
     });
@@ -213,15 +190,12 @@ describe('ManageDialogHandler', () => {
     it('should call createStandard on the facade with the standardId and a CreateStandardRequest', () => {
       const standardId = 'standardId';
       const standardName = 'standardName';
-      const metalId = 'metalId';
-      const metalName = 'metalName';
       const pressureClasses = [{name: 'pressureClass'}];
-      const request = { name: standardName, metalId: metalId, metalName: metalName }; // The pressure classes are not available when a standard is created
+      const request = { name: standardName }; // The pressure classes are not available when a standard is created
 
-      manageDialogHandler.metalsDataSource = [{ metalId: metalId, name: metalName }] as Metal[];
-      manageDialogHandler.standardsDataSource = [{standardId, name: standardName, metalId, metalName, pressureClasses: pressureClasses}];
+      manageDialogHandler.standardsDataSource = [{standardId, name: standardName, pressureClasses: pressureClasses}];
 
-      manageDialogHandler.createStandard(standardName, metalId);
+      manageDialogHandler.createStandard(standardName);
 
       expect(hvacFacade.createStandard).toHaveBeenCalledWith(request);
     });
@@ -231,12 +205,10 @@ describe('ManageDialogHandler', () => {
     it('should call editStandard on the facade with the standardId and a standardReplaceRequest', () => {
       const standardId = 'standardId';
       const standardName = 'standardName';
-      const metalId = 'metalId';
-      const metalName = 'metalName';
       const pressureClasses = [{name: 'pressureClass'}];
-      const request = { name: standardName, metalId: metalId, metalName: metalName, pressureClasses: pressureClasses };
+      const request = { name: standardName, pressureClasses: pressureClasses };
       manageDialogHandler.selectedStandardItem = { standardId: standardId } as Standard;
-      manageDialogHandler.standardsDataSource = [{standardId, name: standardName, metalId, metalName, pressureClasses: pressureClasses}];
+      manageDialogHandler.standardsDataSource = [{standardId, name: standardName, pressureClasses: pressureClasses}];
 
       manageDialogHandler.editStandard(standardName);
 

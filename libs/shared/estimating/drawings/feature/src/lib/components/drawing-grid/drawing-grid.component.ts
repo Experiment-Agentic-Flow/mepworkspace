@@ -51,6 +51,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   isDialogVisible = false;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
   enableOrganizeDrawings: boolean;
+  isAddDrawingsModalVisible = false;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -548,16 +549,32 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
 
   private getDrawingUploadToolbarItem(): MEPToolbarItem {
     return this.enableOrganizeDrawings
-    // id and on click properties need to be reset when 'Add Drawing' button behavior is added
-      ? {
+      ? // id and on click properties need to be reset when 'Add Drawing' button behavior is added
+        {
           ...defaultCreateToolbarItem,
-          id: this.uploadButtonId,
+          id: 'add-drawings-button',
           text: this.translocoService.translate('drawingsFeature.newDrawingList.addDrawings'),
+          itemClicked: () => this.toggleAddDrawingModal(),
         }
       : {
           ...defaultCreateToolbarItem,
           id: this.uploadButtonId,
           text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing'),
         };
+  }
+
+  toggleAddDrawingModal() {
+    this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
+  }
+
+  onContentReady(event) {
+    const contentElement = event.component.content();
+    if (event.element.id === 'addDrawingsModalId') {
+      contentElement.style.padding = '16px 16px 0';
+
+      contentElement.onmousewheel = function (e) {
+        e.stopPropagation();
+      };
+    }
   }
 }
