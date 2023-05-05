@@ -5,10 +5,10 @@ export class AltItem {
   resManufacturerCatalogCode!: string;
   description!: string;
   price!: string;
-  uom!: string;
-  parentRequestManufacturer!: string;
-  parentResponseManufacturer!: string;
-  parentMatchStatus!: string;
-  parentResponseStatus!: string;
-  alternateSource!:string;
+  uom?: string;
+  parentRequestManufacturer?: string;
+  parentResponseManufacturer?: string;
+  parentMatchStatus?: string;
+  parentResponseStatus?: string;
+  alternateSource?:string;
 }
