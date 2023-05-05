@@ -1,7 +1,6 @@
 import { Component, ElementRef, HostBinding, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
-import { CommodityViewModel } from 'apps/analytics-portal/src/app/models/commodity-view-model';
 import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
 import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-alert-view-model';
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/responses/response-model';
@@ -148,8 +147,7 @@ export class AlertsComponent implements OnInit, OnDestroy {
             count: alert.count,
             monitor: AlertMonitor[alert.monitor],
             ads: alert.ads,
-            companies: alert.searchFilters.companies,
-            commodities: alert.searchFilters.commodities,
+            catalogKeys: alert.searchFilters.catalogKeys,
             regionalFilters: alert.searchFilters.regionalFilters,
             name: alert.name,
             dataStartDate: alert.dataStartDate,
