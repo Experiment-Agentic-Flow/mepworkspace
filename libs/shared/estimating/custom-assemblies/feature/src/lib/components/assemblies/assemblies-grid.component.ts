@@ -45,7 +45,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private gridConfig: AssembliesGridConfig,
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
-    private assembliesFacade: AssembliesFacade,
+    private assembliesFacade: AssembliesFacade
   ) {
     this.setToolbarItems();
   }
@@ -152,7 +152,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         ),
         itemClicked: (action: MEPToolbarItem) => {
           this.assembliesFacade.duplicateAssembly(this.selectedAssemblyId);
-        },        
+        },
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
       },
       {
