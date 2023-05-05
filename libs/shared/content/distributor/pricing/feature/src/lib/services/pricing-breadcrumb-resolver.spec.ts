@@ -44,7 +44,7 @@ describe('EstimateNameBreadcrumbResolver', () => {
 
     const expectedBreadcrumbsData: BreadcrumbData = {
       name: 'Pricing Results',
-      path: 'summary/pricing/pricing-results',
+      path: 'pricing/pricing-results',
     };
 
     const route: ActivatedRouteSnapshot = <any>{

@@ -22,7 +22,7 @@ export class PricingBreadcrumbResolver implements Resolve<BreadcrumbData[]>
             .pipe(map((translatedValue) => {
                 let pricingBreadCrumb: BreadcrumbData = {
                     name: translatedValue,
-                    path: 'pricing-results',
+                    path: 'pricing/pricing-results',
                 };
                 return [pricingBreadCrumb]
             }),
