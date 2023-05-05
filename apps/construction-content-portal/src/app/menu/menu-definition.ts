@@ -43,7 +43,7 @@ export class MenuDefinition {
         {
           id: 'menuManufacturerEditing',
           text: this.translocoService.translate('leftNavigation.manufacturerEditing'),
-          link: '/',
+          link: '/contentTools/manufacturerEditingTool',
           icon: '',
           items: [],
         },
