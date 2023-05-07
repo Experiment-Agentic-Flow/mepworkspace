@@ -1,0 +1,27 @@
+[
+  {
+    "id": "1",
+    "itemDescription": "Item 1",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "2",
+    "itemDescription": "Item 2",
+    "itemType": "Manual"
+  },
+  {
+    "id": "3",
+    "itemDescription": "Item 3",
+    "itemType": "Cable Tray"
+  },
+  {
+    "id": "4",
+    "itemDescription": "Item 4",
+    "itemType": "Door"
+  },
+  {
+    "id": "5",
+    "itemDescription": "Item 5",
+    "itemType": "Pipe and Conduit"
+  }
+]
