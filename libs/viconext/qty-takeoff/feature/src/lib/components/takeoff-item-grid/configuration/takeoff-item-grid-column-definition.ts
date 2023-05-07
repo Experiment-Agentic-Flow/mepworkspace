@@ -1,0 +1,53 @@
+import { Injectable } from '@angular/core';
+import { createAsyncRule, createColumnOptions, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
+import mockTakeoffItems from '../../../assets/mock-data/takeoff-items.json';
+
+@Injectable({ providedIn: 'root' })
+export class TakeoffItemGridColumnDefinition {
+  constructor(private translocoService: TranslocoService) {}
+
+  itemDescription = createColumnOptions({
+    dataField: 'itemDescription',
+    caption: this.translocoService.translate('qtyTakeoffFeature.columnHeaders.itemDescription'),
+    allowEditing: true,
+    allowSorting: false,
+    cssClass: 'item-description-class',
+    minWidth: 200,
+    width: '30%',
+    validationRules: [
+      createRequiredRule({
+        type: 'required',
+        message: this.translocoService.translate('qtyTakeoffFeature.validations.itemDescription.isRequired'),
+      }),
+      createAsyncRule({
+        type: 'async',
+        message: this.translocoService.translate('qtyTakeoffFeature.validations.itemDescription.mustBeUnique'),
+        validationCallback: this.validateItemDescriptionUnique.bind(this),
+        reevaluate: true,
+      }),
+    ],
+  });
+
+  itemType = createColumnOptions({
+    dataField: 'itemType',
+    caption: this.translocoService.translate('qtyTakeoffFeature.columnHeaders.itemType'),
+    allowSorting: false,
+    cssClass: 'item-type-class',
+    minWidth: 200,
+    width: '30%',
+    customCellTemplate: {
+      templateName: 'itemTypeLookupTemplate',
+      component: ItemTypeCellTemplateComponent,
+    },
+  });
+
+  private validateItemDescriptionUnique(event) {
+    let takeoffItems: { id: string; itemDescription: string; itemType: string }[] = mockTakeoffItems;
+    let duplicateItemFound = takeoffItems.find(
+      (mockItem) => mockItem.itemDescription.toLocaleLowerCase() === event.value.toLocaleLowerCase() && mockItem.id !== event.data.id
+    );
+    return Promise.resolve(!duplicateItemFound);
+  }
+}

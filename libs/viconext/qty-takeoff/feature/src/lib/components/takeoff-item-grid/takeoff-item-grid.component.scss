@@ -1,0 +1,28 @@
+@import 'trimbleThemes/core/colors-legacy.scss';
+
+.takeoff-item-grid-container {
+  height: 100%;
+}
+
+:host ::ng-deep .dx-datagrid .dx-datagrid-content {
+  tr.dx-data-row:hover td {
+    background-color: $col_blue_palest !important;
+
+    & div.dx-template-wrapper {
+      background-color: $col_blue_palest !important;
+    }
+  }
+
+  tr.dx-data-row td.item-type-class {
+    padding: 0 !important;
+  }
+
+  tr.dx-data-row td.item-description-class {
+    padding: 0 !important;
+    background-color: transparent !important;
+
+    & div.dx-template-wrapper {
+      padding-left: 10px;
+    }
+  }
+}
