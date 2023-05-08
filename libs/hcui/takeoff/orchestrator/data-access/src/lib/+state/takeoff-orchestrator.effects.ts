@@ -101,7 +101,7 @@ export class TakeoffOrchestratorEffects {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.successLink')
             );
-            return TakeoffOrchestratorActions.linkLineItemsAnnotationSuccess({
+            return TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
               linkInformation: { success: linkResultInformation },
             })
           })

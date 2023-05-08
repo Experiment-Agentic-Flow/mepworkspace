@@ -694,7 +694,7 @@ export function annotationsReducer(
     case linkAnnotationSuccess.type: {
       state = {
         ...state,
-        annotationGroups: [...state.annotationGroups, action.payload]
+        annotationGroups: [...state.annotationGroups, action.linkedGroup]
       };
       break;
     }

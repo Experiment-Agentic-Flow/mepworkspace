@@ -156,7 +156,7 @@ describe('Service: TakeoffOrchestrator', () => {
       length: 0
     };
 
-    subject.linkLineItemsAnnotation(item);
+    subject.linkLineItemAnnotation(item);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       TakeoffOrchestratorActions.linkLineItemsAnnotation({ linkItem: item })
