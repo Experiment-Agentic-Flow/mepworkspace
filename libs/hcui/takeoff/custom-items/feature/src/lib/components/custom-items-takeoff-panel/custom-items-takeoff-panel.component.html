@@ -7,9 +7,7 @@
       <mep-item-catalog-number [catalogNumber]="takeoffDetail.catalogNumber"></mep-item-catalog-number>
     </div>
     <div class="theme-form-group">
-      <div class="theme-info-text" data-test-info-text="itemSize">
-        {{ contentSize || '--' }}
-      </div>
+      <mep-item-size formControlName="size" [sizeString]="contentSize"></mep-item-size>
     </div>
   </div>
 </mep-takeoff-panel>
