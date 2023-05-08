@@ -26,6 +26,7 @@ import {
   DxPopupModule
 } from 'devextreme-angular';
 import { PropertyHeaderEditingToolComponent } from './components/property-header-editing-tool/property-header-editing-tool.component';
+import { PropertyValueEditingToolComponent } from './components/property-value-editing-tool/property-value-editing-tool.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 export const contentToolsFeatureRoutes: Route[] = [
@@ -53,6 +54,14 @@ export const contentToolsFeatureRoutes: Route[] = [
     data:{
       menuType: "Home",
       menuItemIds: ['menuPropertyHeader']
+    }
+  },
+  {
+    path: 'propertyValueEditingTool',
+    component: PropertyValueEditingToolComponent,
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuPropertyValueEditing']
     }
   }
 ];
@@ -84,7 +93,8 @@ export const contentToolsFeatureRoutes: Route[] = [
   declarations: [
     ContentLifecycleToolGridComponent,
     ManufacturerEditingToolComponent,
-    PropertyHeaderEditingToolComponent
+    PropertyHeaderEditingToolComponent,
+    PropertyValueEditingToolComponent
   ],
   providers: [
     {
