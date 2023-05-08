@@ -131,7 +131,7 @@ describe('EstimateTakeoffStateService', () => {
     get isLinkedSuccessfully$() {
       return EMPTY;
     },
-    linkLineItemsAnnotation() {},
+    linkLineItemAnnotation() {},
   };
 
   const projectsFacadeStub = <any>{
@@ -992,9 +992,9 @@ describe('EstimateTakeoffStateService', () => {
     });
   });
 
-  it('should call linkLineItemsAnnotation on the TakeoffOrchestratorFacade', () => {
+  it('should call linkLineItemAnnotation on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOn(takeoffOrchestratorFacade, 'linkLineItemsAnnotation');
+    spyOn(takeoffOrchestratorFacade, 'linkLineItemAnnotation');
     const linkInformation = {
       estimateLineItemId: 'eliId1',
       estimateId: 'estId1',

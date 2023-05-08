@@ -103,6 +103,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   layers: LayerNode[];
   styleLevel: StyleLevel;
 
+  isSpinnerVisible: boolean;
   drawingChanged = false;
   isActiveTakeoff: boolean;
   drawingAndScale$: Observable<Drawing[]>;
@@ -205,7 +206,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() drawingViewToolbarPosition = 'center';
-  @Input() getSnackBarDetails$: BehaviorSubject<any>;
+  @Input() getlinkSnackBarDetails$: BehaviorSubject<any>;
 
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
@@ -216,6 +217,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   public annotationUsers: AnnotationUser[] = [];
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
+  selectedAnnotationGroup: AnnotationGroup = null;
+  length: 0;
+  count: 0;
 
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
@@ -328,14 +332,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.defaultUserSettings = this.getDefaultUserSettings();
 
-    this.getSnackBarDetails$
-      ?.pipe(
-        takeUntil(this.unsubscribe),
-      )
-      .subscribe((snackBarDetails) => {
-        this.lineItemId = snackBarDetails.lineItemId;
-        this.snackbarService.toggleAnnotationLink(snackBarDetails.isOpen);
-      });
+    this.getlinkSnackBarDetails$?.pipe(takeUntil(this.unsubscribe)).subscribe((snackBarDetails) => {
+      this.lineItemId = snackBarDetails.lineItemId;
+      this.snackbarService.toggleAnnotationLink(snackBarDetails.isOpen);
+    });
+
+    this.stateService.selectedAnnotationGroup$.subscribe((selectedAnnotationGroup) => {
+      this.selectedAnnotationGroup = selectedAnnotationGroup;
+    });
+
+    this.stateService.selectedAnnotationQuantity$.subscribe((quantity) => {
+      this.length = quantity.countedLength;
+      this.count = quantity.countedCount;
+    });
   }
 
   getScalesData() {
@@ -1511,6 +1520,25 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onAnnotationLinkBtnClicked() {
+    // let count = 0;
+    // let length = 0;
+    // if(this.selected.value[0].isAssembly) {
+    //   count = this.selectedRows.value[0].assemblyCount;
+    //   length = this.selectedRows.value[0].assemblyLength;
+    // } else {
+    //   count = this.selectedRows.value[0].quantity;
+    // }
+
+    // this.stateService.linkLineItemAnnotation({
+    //   estimateLineItemId: this.selectedRows.value[0].id,
+    //   annotationGroupId: this.selectedRows.value[0].annotationGroupId,
+    //   estimateId: this.selectedRows.value[0].estimateId,
+    //   count: count,
+    //   length: length
+    // });
+    this.onToggleSpinner(true);
+    console.log(this.selectedAnnotationGroup);
+    console.log(this.length, this.count);
   }
 
   onAnnotationLinkActivated(): void {
@@ -1846,5 +1874,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onShown() {
     this.isAutoCountSearchPopupShown = true;
+  }
+
+  onToggleSpinner(value: boolean) {
+    this.isSpinnerVisible = value;
   }
 }

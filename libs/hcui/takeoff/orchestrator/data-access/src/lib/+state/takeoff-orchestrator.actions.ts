@@ -61,8 +61,8 @@ export const deleteTakeoffSuccess = createAction(
 export const deleteTakeoffFailed = createAction('[TakeoffOrchestrator] Delete Takeoff Failed');
 export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');
 
-export const linkLineItemsAnnotation = createAction(
-  '[TakeoffOrchestrator] Link Line Items Annotation',
+export const linkLineItemAnnotation = createAction(
+  '[TakeoffOrchestrator] Link LineItem Annotation',
   props<{ linkItem: { 
     annotationGroupId: string, 
     count: number,
@@ -72,12 +72,12 @@ export const linkLineItemsAnnotation = createAction(
 );
 
 export const linkLineItemAnnotationSuccess = createAction(
-  '[TakeoffOrchestrator] Link Line Items Annotation Success',
+  '[TakeoffOrchestrator] Link LineItem Annotation Success',
   props<{ linkInformation: { success: boolean }; }>()
 );
 
-export const linkAnnotationFailed = createAction('[TakeoffOrchestrator] Link Annotation Failed');
-export const linkAnnotationCompleted = createAction('[TakeoffOrchestrator] Link Annotation Completed');
+export const linkLineItemAnnotationFailed = createAction('[TakeoffOrchestrator] Link LineItem Annotation Failed');
+export const linkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Link LineItem Annotation Completed');
 
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,

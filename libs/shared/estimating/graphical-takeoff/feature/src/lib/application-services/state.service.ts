@@ -1,4 +1,5 @@
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
@@ -46,4 +47,6 @@ export abstract class StateService {
   abstract updateCounts(drawingUrl: string, counts: Count[]);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
+  abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
+  abstract selectedAnnotationQuantity$: Observable<any>;
 }

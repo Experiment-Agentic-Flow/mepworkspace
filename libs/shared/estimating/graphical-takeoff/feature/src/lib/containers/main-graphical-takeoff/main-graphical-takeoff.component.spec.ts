@@ -1067,7 +1067,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should call toggleAnnotationLink with false when isLinkSnackBarVisible input is false on ngOnInit', () => {
-      component.getSnackBarDetails$ = new BehaviorSubject(false);
+      component.getlinkSnackBarDetails$ = new BehaviorSubject(false);
       component.ngOnInit();
       fixture.detectChanges();
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
@@ -5378,7 +5378,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onAnnotationLinkBtnClicked', () => {
     it('should call and add expected when implement link', () => {
       component.onAnnotationLinkBtnClicked();
-      component.getSnackBarDetails$ = new BehaviorSubject(false);
+      component.getlinkSnackBarDetails$ = new BehaviorSubject(false);
 
       //TODO add expected when implement link
     });

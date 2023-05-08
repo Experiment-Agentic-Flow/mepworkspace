@@ -523,7 +523,7 @@ export class OrchestrationEffects {
       withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
       filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(() => {
-        return TakeoffOrchestratorActions.linkAnnotationCompleted();
+        return TakeoffOrchestratorActions.linkLineItemAnnotationCompleted();
       })
     )
   );

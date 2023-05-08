@@ -2243,7 +2243,7 @@ describe('GraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       const results = [];
-      component.snackBarDetails$.subscribe((result) => {
+      component.linkSnackBarDetails$.subscribe((result) => {
         results.push(result);
       });
 

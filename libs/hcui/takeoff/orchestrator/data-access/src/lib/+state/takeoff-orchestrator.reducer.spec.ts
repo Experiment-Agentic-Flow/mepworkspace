@@ -80,7 +80,7 @@ describe('TakeoffOrchestrator Reducer', () => {
   });
 
   it('should set linkInformation with undefined when linkAnnotationCompleted()', () => {
-    const action = TakeoffOrchestratorActions.linkAnnotationCompleted();
+    const action = TakeoffOrchestratorActions.linkLineItemAnnotationCompleted();
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 

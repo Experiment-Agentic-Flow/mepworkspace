@@ -217,14 +217,14 @@ export class TakeoffOrchestratorEffects {
 
   linkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.linkLineItemsAnnotation),
+      ofType(TakeoffOrchestratorActions.linkLineItemAnnotation),
       switchMap((action) =>
-        this.takeoffOrchestratorService.linkLineItemsAnnotation(action.linkItem).pipe(
+        this.takeoffOrchestratorService.linkLineItemAnnotation(action.linkItem).pipe(
           switchMap(() => {
             return EMPTY;
           }),
           catchError(() => {
-            return of(TakeoffOrchestratorActions.linkAnnotationFailed());
+            return of(TakeoffOrchestratorActions.linkLineItemAnnotationFailed());
           })
         )
       )
