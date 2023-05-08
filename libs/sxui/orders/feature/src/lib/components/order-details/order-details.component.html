@@ -260,13 +260,19 @@
                     </mat-panel-title>
                   </mat-expansion-panel-header>
 
-                  <mep-sxui-order-delivery-details
-                    [isSyncSubmitted]="isSyncSubmitted"
-                    [isSendSubmitted]="isSendSubmitted"
-                    [isEmailToSupplierEvent]="isEmailToSupplierEvent"
-                    [saveOrderEvent]="saveOrderEvent"
-                    (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
-                  </mep-sxui-order-delivery-details>
+                  <mep-sxui-order-civic-address
+                    #billing
+                    id="billing"
+                    [isDigital]="order.isDigital"
+                    [isOrderDraft]="isOrderDraft"
+                    [isOrderReadonly]="isOrderReadonly"
+                    [loadCivicAddressEvent]="loadBillingAddressEvent"
+                    [emailToSupplierCheck]="emailToSupplierCheck"
+                    [syncOrderEvent]="syncOrderEvent"
+                    [sendOrderEvent]="sendOrderEvent"
+                    [saveCivicAddressEvent]="saveBillingAddressEvent"
+                    (civicAddressChanged)="onCivicAddressChanged($event, billing)">
+                  </mep-sxui-order-civic-address>
                 </mat-expansion-panel>
               </div>
 
@@ -292,14 +298,19 @@
                     </mat-panel-title>
                   </mat-expansion-panel-header>
 
-                  <mep-sxui-order-delivery-details
-                    [isShippingForm]="true"
-                    [isSendSubmitted]="isSendSubmitted"
+                  <mep-sxui-order-civic-address
+                    #shipping
+                    id="shipping"
+                    [isDigital]="order.isDigital"
+                    [isOrderDraft]="isOrderDraft"
+                    [isOrderReadonly]="isOrderReadonly"
+                    [loadCivicAddressEvent]="loadDeliveryAddressEvent"
+                    [emailToSupplierCheck]="emailToSupplierCheck"
                     [sameAddressEvent]="sameAddressEvent"
-                    [isEmailToSupplierEvent]="isEmailToSupplierEvent"
-                    [saveOrderEvent]="saveOrderEvent"
-                    (deliveryDetailsChanged)="onOrderDeliveryDetailsChanged($event)">
-                  </mep-sxui-order-delivery-details>
+                    [sendOrderEvent]="sendOrderEvent"
+                    [saveCivicAddressEvent]="saveDeliveryAddressEvent"
+                    (civicAddressChanged)="onCivicAddressChanged($event, shipping)">
+                  </mep-sxui-order-civic-address>
 
                 </mat-expansion-panel>
               </div>

@@ -1,13 +1,8 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.Header;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.AutoCount;
-using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -39,50 +34,36 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     #endregion
 
     #region Private Variables
-    private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private CanvasSnackbarPage _canvasSnackbarPage;
     private CanvasToasterPage _canvasToasterPage;
-    private HeaderPage _headerPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAutoCountHelper _graphicalTakeoffAutoCountHelper;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private WaitHelper _waitHelper;
-    private SettingsStyleHelper _settingsStyleHelper;
+
     #endregion
 
     #region Constructor
     public PrimaryAutoCountFeatureSteps
       (
-      CanvasLayerHelper canvasLayerHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
       CanvasSnackbarPage canvasSnackbarPage,
       CanvasToasterPage canvasToasterPage,
-      HeaderPage headerPage,
       GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
       GraphicalTakeoffAutoCountHelper graphicalTakeoffAutoCountHelper,
-      GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage,
-      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-      WaitHelper waitHelper,
-      SettingsStyleHelper settingsStyleHelper
+      GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage
       )
     {
-      _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _canvasSnackbarPage = canvasSnackbarPage;
       _canvasToasterPage = canvasToasterPage;
-      _headerPage = headerPage;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _graphicalTakeoffAutoCountHelper = graphicalTakeoffAutoCountHelper;
       _graphicalTakeoffAutoCountPage = graphicalTakeoffAutoCountPage;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _waitHelper = waitHelper;
-      _settingsStyleHelper = settingsStyleHelper;
     }
     #endregion
 
