@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { HvacStandardsPartialState } from './hvac-standards.reducer';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
-import { Gauge, UpdateMetalRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateStandardRequest, Gauge, UpdateMetalRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable({ providedIn: 'root' })
 export class HvacStandardsFacade {
@@ -15,6 +15,10 @@ export class HvacStandardsFacade {
   selectedMaterialId$ = this.store.select(hvacStandardsQuery.getSelectedMaterialId);
   selectedShopId$ = this.store.select(hvacStandardsQuery.getSelectedShopId);
   selectedStandardId$ = this.store.select(hvacStandardsQuery.getSelectedStandardId);
+
+  createStandard(request: CreateStandardRequest) {    
+    this.store.dispatch(hvacStandardsActions.createStandard({ createStandardRequest: request }));
+  }
 
   editMetal(metalId: string, request: UpdateMetalRequest) {
     this.store.dispatch(hvacStandardsActions.editMetal({ payload: { metalId, request } }));
