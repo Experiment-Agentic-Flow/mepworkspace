@@ -53,13 +53,12 @@ import {
   updateAnnotationScale,
   updateAnnotationScaleFailure,
   updateAnnotationScaleSuccess,
-  updateAnnotationStyles,
   updateAnnotationStylesSuccess,
   updateCurrentAdderOrElevationValue,
   updateCurrentAnnotationGroup,
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
-  unlinkAnnotationSuccess
+  unlinkAnnotationSuccess,
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -156,7 +155,7 @@ export function annotationsReducer(
         estimateLineItemId: action.payload.estimateLineItemId,
         measureType: action.payload.measureType,
         description: action.payload.description,
-        user: {...action.payload.user}
+        user: { ...action.payload.user },
       };
       state = { ...state, currentAnnotation: newAnnotationGroup };
       break;
@@ -577,7 +576,7 @@ export function annotationsReducer(
     }
     case updateAnnotationStylesSuccess.type: {
       const { updatedAnnotationGroupIds, stylesMap } = action;
-      state.annotationGroups.map((group) => {
+      const annotationGroupsToUpdate = state.annotationGroups.map((group) => {
         if (updatedAnnotationGroupIds.includes(group.id)) {
           const annotationsToUpdate = group.annotations.map((annotation) => {
             return { ...annotation, styleId: stylesMap[annotation.styleId] };
@@ -586,6 +585,8 @@ export function annotationsReducer(
         }
         return group;
       });
+
+      state = { ...state, annotationGroups: annotationGroupsToUpdate };
 
       break;
     }
