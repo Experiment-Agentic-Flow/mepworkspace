@@ -3,11 +3,11 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { CustomItemsTakeoffPartialState } from './custom-items-takeoff.reducer';
-import { customItemsTakeoffQuery } from './custom-items-takeoff.selectors';
+import * as CustomItemsTakeoffSelectors from './custom-items-takeoff.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class CustomItemsTakeoffFacade {
-  contentSize$ = this.store.select(customItemsTakeoffQuery.getContentSize);
+  contentSize$ = this.store.select(CustomItemsTakeoffSelectors.getContentSize);
 
   constructor(private store: Store<CustomItemsTakeoffPartialState>) {}
 

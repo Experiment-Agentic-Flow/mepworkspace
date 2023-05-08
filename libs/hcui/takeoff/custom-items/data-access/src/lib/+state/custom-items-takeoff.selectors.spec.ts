@@ -1,21 +1,35 @@
+import cloneDeep from 'lodash/cloneDeep';
+import { CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY, CustomItemsTakeoffPartialState, CustomItemsTakeoffState, initialState } from './custom-items-takeoff.reducer';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { CustomItemsTakeoffPartialState, initialState } from './custom-items-takeoff.reducer';
-import { customItemsTakeoffQuery } from './custom-items-takeoff.selectors';
+import * as  CustomItemsTakeoffSelectors from './custom-items-takeoff.selectors';
 
 describe('CustomItemsTakeoff Selectors', () => {
-  let storeState: CustomItemsTakeoffPartialState;
+  let featureState:  CustomItemsTakeoffState
+  let storeState: CustomItemsTakeoffPartialState
 
   beforeEach(() => {
-    storeState = { customItemsTakeoff: { ...initialState } };
+    featureState = cloneDeep(initialState);
+    storeState = { [CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY]: featureState };
   });
 
-  describe('contentSize', () => {
+  describe('CustomItemsTakeoff Selectors', () => {
+    it('should select the feature state', () => {
+      const result = CustomItemsTakeoffSelectors.getCustomItemsTakeoffState(storeState);
+
+      expect(result).toEqual(featureState);
+
+    });
+  });
+
+ describe('contentSize', () => {
     it('should return the content size', () => {
       storeState.customItemsTakeoff.contentSize = '1x2x5';
 
-      const result = customItemsTakeoffQuery.getContentSize(storeState);
+      const result = CustomItemsTakeoffSelectors.getContentSize(storeState);
 
-      expect(result).toEqual(ItemMeasureType.Count);
+      expect(result).toEqual('1x2x5');
     });
   });
+
 });
+
