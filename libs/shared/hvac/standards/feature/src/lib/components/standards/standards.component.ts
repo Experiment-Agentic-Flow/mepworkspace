@@ -60,19 +60,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
       this.hvacStandardsFacade.loadStandards(shopId);
     });
 
-    this.hvacStandardsFacade.selectedPressureClassId$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((selectedPressureClassId) => {
-        if(selectedPressureClassId) {
-          this.isSpinnerVisible$.next(false);
-          this.isEditDisabled$.next(true); // temporary until editing/deleting is implemented
-          this.isPressureClassSelected$.next(true);
-        }
-        else {
-          this.isPressureClassSelected$.next(false);
-        }
-      });
-
     this.hvacStandardsFacade.standards$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.selectedStandardId$))
       .subscribe(([standards, selectedStandardId]) => {
@@ -81,7 +68,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
           this.standardsDataSource = standards.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedStandardId) {
-            this.selectedStandardItem = standards.find((m) => m.standardId === selectedStandardId);
+            this.selectedStandardItem = standards.find((standard) => standard.standardId === selectedStandardId);
             this.isPressureClassSelected$.next(false);
             // stops the refresh of TreeView from flashing
             this.mepTree.treeView.instance.beginUpdate();
@@ -89,7 +76,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
             setTimeout(() => {
               this.mepTree.treeView.instance.unselectAll();
               this.mepTree.treeView.instance.selectItem(selectedStandardId);
-              if (this.expandedStandards.find(s => s === selectedStandardId)) {
+              if (this.expandedStandards.find(expandedStandardId => expandedStandardId === selectedStandardId)) {
                 this.mepTree.treeView.instance.expandItem(selectedStandardId);
               }
               // allows the TreeView to repaint after updates
@@ -98,6 +85,19 @@ export class StandardsComponent implements OnInit, OnDestroy {
               this.isEditDisabled$.next(false);
             });
           }
+        }
+      });
+
+    this.hvacStandardsFacade.selectedPressureClassId$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedPressureClassId) => {
+        if (selectedPressureClassId) {
+          this.isSpinnerVisible$.next(false);
+          this.isEditDisabled$.next(true); // temporary until editing/deleting is implemented
+          this.isPressureClassSelected$.next(true);
+        }
+        else {
+          this.isPressureClassSelected$.next(false);
         }
       });
 
