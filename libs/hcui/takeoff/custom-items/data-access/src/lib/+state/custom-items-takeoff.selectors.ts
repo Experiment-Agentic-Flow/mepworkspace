@@ -5,11 +5,7 @@ export const getCustomItemsTakeoffState = createFeatureSelector<CustomItemsTakeo
   CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY
 );
 
-const getContentSize = createSelector(
+export const getContentSize = createSelector(
   getCustomItemsTakeoffState,
   (state: CustomItemsTakeoffState) => state.contentSize
 );
-
-export const customItemsTakeoffQuery = {
-  getContentSize,
-};

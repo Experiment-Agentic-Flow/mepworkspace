@@ -23,7 +23,7 @@ describe('CustomItemsTakeoffReducer', () => {
   });
 
   describe('contentSelected', () => {
-    it('should set the catalog from the current content being taken off', () => {
+    it('should set the catalog and sizeString from the current content being taken off', () => {
       const content = {
         catalog: Catalog.Custom,
         itemId: 'itemId',
@@ -31,11 +31,13 @@ describe('CustomItemsTakeoffReducer', () => {
         itemDescription: 'assembly',
         measureType: ItemMeasureType.Count,
         manufacturer: 'Trimble',
+        sizeString: '1x2x3',
       } as EstimateLineItem;
 
       const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.contentSelected({ content }));
 
       expect(result.contentCatalog).toEqual('Custom');
+      expect(result.contentSize).toEqual('1x2x3');
     });
   });
 });

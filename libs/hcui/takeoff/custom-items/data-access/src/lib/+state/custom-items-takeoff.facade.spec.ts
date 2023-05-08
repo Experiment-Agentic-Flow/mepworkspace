@@ -1,16 +1,28 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { of } from 'rxjs';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { CustomItemsTakeoffFacade } from './custom-items-takeoff.facade';
+import { CustomItemsTakeoffPartialState, CustomItemsTakeoffState } from './custom-items-takeoff.reducer';
+import * as CustomItemsTakeoffSelectors from './custom-items-takeoff.selectors';
 
 describe('CustomItemsTakeoffFacade', () => {
+  const initialState: CustomItemsTakeoffState = {
+    contentCatalog: undefined,
+    contentSize: undefined,
+  };
+  let store: MockStore<CustomItemsTakeoffPartialState>;
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
-      providers: [CustomItemsTakeoffFacade, provideMockStore({})],
+      providers: [CustomItemsTakeoffFacade, provideMockStore({ initialState })],
     });
+
+    store = TestBed.inject(Store) as MockStore<CustomItemsTakeoffPartialState>;
   });
 
   afterEach(() => {
@@ -33,5 +45,19 @@ describe('CustomItemsTakeoffFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.contentSelected({ content }));
     });
+  });
+
+  it('contentSize$ should return contentSize value', () => {
+    const expected = '1x2x3';
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === CustomItemsTakeoffSelectors.getContentSize) {
+        return of(expected);
+      }
+    });
+    const subject = TestBed.inject(CustomItemsTakeoffFacade);
+
+    const emits = [];
+    subject.contentSize$.subscribe((contentSize) => emits.push(contentSize));
+    expect(emits[0]).toEqual(expected);
   });
 });
