@@ -52,18 +52,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
 
-    [Then(@"the audit trail is displayed with the Custom LnC assembly")]
-    public void ThenTheAuditTrailIsDisplayedWithTheCustomLnCAssembly()
-    {
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly_3, 0);
-
-      _projectHelper.DeleteAllProjects();
-
-      _itemLibraryHelper.DeleteAllItemLists();
-    }
-
     [Then(@"the Custom Count only assembly is displayed in the audit trail")]
     public void ThenTheCustomCountOnlyAssemblyIsDisplayedInTheAuditTrail()
     {
