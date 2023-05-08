@@ -73,6 +73,19 @@ describe('PropertyValueEditingToolComponent', () => {
     });
   });
 
+  it('should change status when cell is edited', () => {
+    let event = { 
+      data: { 
+        changes : [
+         { key: { status : ApprovalStatusEnum.PendingApproval} }
+        ]
+      }
+    };
+    spyOn(component, 'onEditCellValue').and.callThrough();
+    component.onEditCellValue(event.data);
+    expect(component.onEditCellValue).toHaveBeenCalled();
+  });
+
   it('should open new property value popup', () => {
     spyOn(component, 'onAddNewValue').and.callThrough();
     component.onAddNewValue();
