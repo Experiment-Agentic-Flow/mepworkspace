@@ -12,3 +12,12 @@
     }
   }
 }
+
+.alt-item-search-wrapper {
+  height: calc(100% - 50px) !important;
+}
+
+::ng-deep #testAltItemsSearch #action-panel-view {
+  padding-bottom: 10px !important;
+  padding-right: 10px !important;
+}
