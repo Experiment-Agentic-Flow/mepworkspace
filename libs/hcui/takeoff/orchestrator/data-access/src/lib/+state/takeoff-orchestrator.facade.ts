@@ -42,7 +42,7 @@ export class TakeoffOrchestratorFacade {
     const signalRHub = ngrxSignalr.findHub(hub);
     signalRHub.off('CreateLineItemsAnnotationCompleted');
     signalRHub.off('CreateLineItemsAnnotationError');
-    signalRHub.off('UnlinkAnnotationCompleted');
+    signalRHub.off('UnlinkLineItemAnnotationCompleted');
     signalRHub.off('DeleteTakeoffCompleted');
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
@@ -53,8 +53,8 @@ export class TakeoffOrchestratorFacade {
     );
   }
 
-  unlinkLineItemsAnnotation(unlinkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
-    this.store.dispatch(TakeoffOrchestratorActions.unlinkLineItemsAnnotation({ unlinkItem }));
+  unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string, annotationGroupId: string }) {
+    this.store.dispatch(TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem }));
   }
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {

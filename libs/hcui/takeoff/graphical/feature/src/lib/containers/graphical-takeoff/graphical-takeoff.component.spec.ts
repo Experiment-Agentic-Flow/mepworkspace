@@ -21,7 +21,7 @@ import {
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
-import { StateService } from '@hcworkspace/takeoff/graphical/feature';
+import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -67,7 +67,7 @@ describe('GraphicalTakeoffComponent', () => {
       isAutoFittingsToggled$: of(false),
       selectedLineItem$: of(),
       userId$: of('12343'),
-      username$: of ('test user'),
+      userName$: of ('test user'),
       hvacIndustryEnabled$: of(false),
       featureDevBreadcrumbs$: of(false),
       featureDevRefactorTakeoff$: of(false),
@@ -210,7 +210,7 @@ describe('GraphicalTakeoffComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.featureDevRefactorTakeoff$ = of(true);
         stateService.userId$ = of("user123");
-        stateService.username$ = of("Test user");
+        stateService.userName$ = of("Test user");
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
@@ -222,7 +222,7 @@ describe('GraphicalTakeoffComponent', () => {
           id: 'Draw1',
           isDigitalDrawing: true,
         };
-      
+
         fixture.detectChanges();
 
         takeoffSubject.next(<any>{
@@ -2098,7 +2098,7 @@ describe('GraphicalTakeoffComponent', () => {
     const userId = 'userId1';
     const username = "user test"
     stateService.userId$ = of(userId);
-    stateService.username$ = of(username);
+    stateService.userName$ = of(username);
 
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const component = fixture.componentInstance;
@@ -2229,6 +2229,25 @@ describe('GraphicalTakeoffComponent', () => {
       component.ngOnDestroy();
 
       expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  [true, false].forEach((isOpen) => {
+    it('should set new value for isLinkSnackBarOpen when onLinkChange is called', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onLinkChange(isOpen);
+
+      fixture.detectChanges();
+
+      const results = [];
+      component.isLinkSnackBarOpen$.subscribe((result) => {
+        results.push(result);
+      });
+
+      expect(results[0]).toBe(isOpen);
     });
   });
 });

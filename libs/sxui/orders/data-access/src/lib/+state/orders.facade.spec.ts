@@ -207,8 +207,8 @@ describe('OrdersFacade', () => {
             catalogNumber: 'catlog-number-1',
             componentId: 'component-id-1',
             currency: 'USD',
-            description: 'description-1',
-            manufacturer: 'manufacturer-1',
+            componentName: 'component-name-1',
+            manufacturerName: 'manufacturer-name-1',
             quantity: 10,
             size: 'size-1',
             supplierId: 'supplier-id-1',
@@ -628,6 +628,19 @@ describe('OrdersFacade', () => {
       subject.orderDetailsChanged(mockOrder1);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.orderDetailsChanged({ order: mockOrder1 }));
+    });
+  });
+
+  describe('orderLinesDetailsChanged', () => {
+    it('should dispatch an action to order lines details changed', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(OrdersFacade);
+
+      subject.orderLinesDetailsChanged([mockOrderLine]);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(OrdersActions.orderLinesDetailsChanged({ orderLines: [mockOrderLine] }));
     });
   });
 

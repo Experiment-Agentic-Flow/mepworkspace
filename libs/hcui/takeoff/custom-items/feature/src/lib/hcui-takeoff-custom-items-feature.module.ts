@@ -1,0 +1,48 @@
+import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { Route, RouterModule } from '@angular/router';
+import { HcuiTakeoffCustomItemsDataAccessModule } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { HcuiTakeoffSharedFeatureModule } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
+import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
+import { CustomItemsTakeoffPanelComponent } from './components/custom-items-takeoff-panel/custom-items-takeoff-panel.component';
+import { CustomItemsTakeoffComponent } from './components/custom-items-takeoff/custom-items-takeoff.component';
+import { featureScopeLoader, scopeName } from './transloco.scope';
+
+export const takeoffCustomItemsFeatureRoutes: Route[] = [
+  {
+    path: 'takeoff',
+    component: CustomItemsTakeoffComponent,
+  },
+];
+
+@NgModule({
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    DxDataGridModule,
+    SharedUserInterfaceMepGridModule,
+    HcuiTakeoffSharedFeatureModule,
+    HcuiTakeoffCustomItemsDataAccessModule,
+    TranslocoLocaleModule.forRoot(),
+    RouterModule.forChild(takeoffCustomItemsFeatureRoutes),
+  ],
+  declarations: [CustomItemsTakeoffComponent, CustomItemGridComponent, CustomItemsTakeoffPanelComponent],
+  providers: [
+    CustomItemGridConfigFactory,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: featureScopeLoader,
+      },
+      multi: true,
+    },
+  ],
+  exports: [CustomItemsTakeoffComponent, CustomItemGridComponent],
+})
+export class HcuiTakeoffCustomItemsFeatureModule {}

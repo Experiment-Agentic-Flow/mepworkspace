@@ -7,11 +7,22 @@ import { JobManagementSummaryGridComponent } from './job-management-summary-grid
 import { MockService } from 'ng-mocks';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import jobsList from './../../assets/json/job-summary-dashboard.json';
 
 describe('JobManagementSummaryGridComponent', () => {
   let component: JobManagementSummaryGridComponent;
   let fixture: ComponentFixture<JobManagementSummaryGridComponent>;
-
+  const mockJobData = [{
+    id: 1,
+    Head_ID: -1,
+    name: 'Signify',
+    parentName: 'Signify',
+    mfrName: 'Signify',
+    status: 'Header mapping approved',
+    priority: 'High',
+    assignee: 'John Doe',
+    lastUpdated: '01/01/2023',
+  }];
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
@@ -20,7 +31,7 @@ describe('JobManagementSummaryGridComponent', () => {
       handleAddNewPropertyDialog: () => {},
       handleAddNewPropertyValueDialog: () => {},
     });
-
+    
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [JobManagementSummaryGridComponent],
@@ -138,7 +149,30 @@ describe('JobManagementSummaryGridComponent', () => {
         priority: 'High',
         assignee: 'John Doe',
         lastUpdated: '01/01/2023',
+      }, 
+      {
+        id: 7,
+        Head_ID: 2,
+        name: 'Eaton',
+        parentName: 'Signify',
+        mfrName: 'Signify',
+        status: 'Price Value Mapping',
+        priority: 'High',
+        assignee: 'John Doe',
+        lastUpdated: '01/01/2023',
       },
+      {
+        id: 8,
+        Head_ID: -1,
+        name: "3M UK Plc _ Review",
+        parentName: "3M UK Plc",
+        mfrName: "3M UK Plc",
+        status: "Job Review Publish Pending",
+        priority: "High",
+        assignee: "John Duggan",
+        lastUpdated: "05/26/2010",
+        priceEffectiveDate: ""
+      }
     ];
     cases.forEach((data) => {
       it('should on Job Name Click', () => {
@@ -158,7 +192,9 @@ describe('JobManagementSummaryGridComponent', () => {
       'Job Configuration Re-Work Required',
       'Attribute Value Mapping',
       'Core Value Mapping',
-      'Specification Value Mapping'
+      'Specification Value Mapping',
+      'Price Value Mapping',
+      'Job Review Publish Pending'
     ];
     cases.forEach((data) => {
       it('should return true/false based on status', () => {
@@ -179,6 +215,66 @@ describe('JobManagementSummaryGridComponent', () => {
     spyOn(component, 'onConfigExistsDialogClose').and.callThrough();
     component.onConfigExistsDialogClose();
     expect(component.isConfigExistsFlag).toBeFalsy();
+  });
+
+  it('should expand/collapse the tree list', () => {
+    component.expanded = false;
+    spyOn(component, 'expandCollapse').and.callThrough();
+    component.expandCollapse();
+    expect(component.expanded).toBeTruthy();
+  });
+
+  it('should clear the filter for tree list', () => {
+    component.treeList = { instance: { clearFilter() { } } } as any;
+    const selectItemSpy = spyOn(component.treeList.instance, 'clearFilter');
+    spyOn(component, 'clearFilters').and.callThrough();
+    component.clearFilters();
+    expect(component.clearFilters).toHaveBeenCalled();
+    expect(selectItemSpy).toHaveBeenCalled();
+  });
+
+  describe('expand/collapse button behaviour', ()=> {
+   const cases = [
+      {
+        data: {component: { getCombinedFilter () {}}} as any,
+        expected: false
+      },
+      {
+        data: {component: { getCombinedFilter () { return 'abc'}}} as any,
+        expected: true
+      }
+    ]
+    cases.forEach(e=>{
+      it('should enable/disable expand button based on applied filter', () => {
+        spyOn(component, 'onContentReady').and.callThrough();
+        component.onContentReady(e.data);
+        expect(component.disableExpandBtn).toBe(e.expected);
+      });
+    })
+  })
+
+  it('should populate filter dropdown with correct values', () => {
+    const expectedValues =  component.jobHeaderInterval;
+    const actualValues = [];
+    const options = ['Job Name', 'Property Groups'];
+    for (let i = 0; i < options.length; i++) {
+      actualValues.push(options[i]);
+    }
+    expect(actualValues).toEqual(expectedValues);
+  });
+
+  it('should get job names from the given array', () => {
+    let data = mockJobData;
+    spyOn(component, 'getJobNames').and.callThrough();
+    component.getJobNames(data);
+    expect(component.getJobNames).toHaveBeenCalled();
+  });
+
+  it('should get property groups from the given array', () => {
+    let data = mockJobData;
+    spyOn(component, 'getPropertyGroups').and.callThrough();
+    component.getPropertyGroups(data);
+    expect(component.getPropertyGroups).toHaveBeenCalled();
   });
   
 });

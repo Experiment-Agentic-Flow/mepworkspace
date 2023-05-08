@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root',
@@ -54,6 +54,16 @@ export class MenuDefinition {
       text: this.translocoService.translate('leftNavigation.projects'),
       link: '/projects',
       icon: 'icon-project.svg',
+      items: [],
+    };
+  }
+
+  attachments(): Menu {
+    return {
+      id: 'menuDocumentManager',
+      text: this.translocoService.translate('leftNavigation.attachments'),
+      link: '/attachments',
+      icon: 'icon-document-manager.svg',
       items: [],
     };
   }

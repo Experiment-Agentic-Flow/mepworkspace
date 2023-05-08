@@ -93,25 +93,35 @@ namespace hcui_e2e.Helpers.CustomItemHelper
       _takeoffCustomItemSliderPage.EnterQuantity(quantity);
       _takeoffCustomItemSliderPage.ClickCommitButton();
       _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(itemDescription);
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public void UpdateCustomItem(string regionIndustry, CustomItemsData editCustomItemData)
     {
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.EnterDataInCatalogNumberTextbox(editCustomItemData.catalogueNumber);
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();;
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.EnterDataInItemDescriptionTextbox(editCustomItemData.itemDescription);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.EnterDataInItemTypeTextbox(editCustomItemData.itemType);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.EnterDataInManufacturerTextbox(editCustomItemData.manufacturer);
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();;
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.EnterDataInPriceTextbox(editCustomItemData.price);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.EnterDataInLaborTextbox(editCustomItemData.labor);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.EnterDataInPriceUnitTextbox(editCustomItemData.priceUnit);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _customItemPage.EnterDataInLaborUnitTextbox(editCustomItemData.laborUnit);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }
   }

@@ -15,6 +15,7 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   @Input() manualAlignStep: ManualAlignStep;
   @Input() isNextBtnDisabled: boolean;
   @Input() saveOverlaysEnabled = false;
+  @Input() copyAllAnnotationsEnabled: boolean;
 
   @Output() cancelDrawingCompareMode = new EventEmitter<void>();
 

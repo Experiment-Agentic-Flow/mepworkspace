@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 :host ::ng-deep .ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-placeholder {
   position: static;
@@ -98,7 +98,7 @@ i.drawing-select-toggle {
 .drawing-select-filter {
   position: relative;
 
-  & div.t-input-icon {
+  & div.theme-input-icon {
     top: 7px;
     left: 8px;
     color: $col_gray_5;
