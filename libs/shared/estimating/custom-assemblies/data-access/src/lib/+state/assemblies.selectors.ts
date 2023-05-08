@@ -26,7 +26,7 @@ const getIsCreatorInitialized = createSelector(getAssembliesState, (state) => st
 const getExpandedFoldersKeys = createSelector(getAssembliesState, (state) => state.expandedFoldersKeys);
 const getAllAssemblies = createSelector(getAssembliesState, (state) => state.assemblies);
 const getAssembliesLoadedStatus = createSelector(getAssembliesState, (state) => state.assembliesLoaded);
-const getIsAssemblySavingStarted = createSelector(getAssembliesState, (state) => state.isAssemblySavingStarted);
+const getIsSavingAssembly = createSelector(getAssembliesState, (state) => state.isSavingAssembly);
 
 const getSplitterConfigurations = createSelector(getAssembliesState, (state) => state.splitterConfigurations);
 const getSplitterConfigurationForAssemblies = createSelector(getSplitterConfigurations, (state) =>
@@ -56,5 +56,5 @@ export const assembliesQuery = {
   getSplitterConfigurationForAssemblies,
   getSplitterConfigurationForAssemblyBuilder,
   getIsEditingAssemblyItem,
-  getIsAssemblySavingStarted
+  getIsSavingAssembly
 };

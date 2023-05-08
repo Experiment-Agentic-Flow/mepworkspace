@@ -167,13 +167,13 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
     //if assembly item value has been changed
     if (dataGrid.hasEditData()) {
       dataGrid.saveEditData().then(async () => {
-        //the changed value is successfully saved, the update of the grid is completed
-        if (!dataGrid.hasEditData()) {
-          this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateCompleted);
-        } else {
+        if (dataGrid.hasEditData()) {
           //the changed value is invalid, editing has to be stopped until valid data is entered, the update of the grid failed
           this.assembliesFacade.setIsEditingAssemblyItem(false);
           this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateFailure);
+        } else {
+          //the changed value is successfully saved, the update of the grid is completed
+          this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateCompleted);
         }
       });
     } else {

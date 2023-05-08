@@ -1,10 +1,10 @@
 import {
-  Assembly,
-  AssemblyFolder,
-  AssemblyItem,
-  MeasureType,
-  SplitterConfig,
-  TopazItem,
+    Assembly,
+    AssemblyFolder,
+    AssemblyItem,
+    MeasureType,
+    SplitterConfig,
+    TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -201,7 +201,7 @@ export const setIsEditingAssemblyItem = createAction(
   props<{ isEditingAssemblyItem: boolean }>()
 );
 
-export const setIsAssemblySavingStarted = createAction(
-  '[Assemblies] Set IsAssemblySavingStarted',
-  props<{ isAssemblySavingStarted: boolean }>()
+export const setIsSavingAssembly = createAction(
+  '[Assemblies] Set IsSavingAssembly',
+  props<{ isSavingAssembly: boolean }>()
 );
