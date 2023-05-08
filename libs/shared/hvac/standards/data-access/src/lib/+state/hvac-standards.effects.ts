@@ -5,8 +5,9 @@ import { HvacShopDataService } from '../services/hvac-shop-data.service';
 import { map, switchMap, catchError, filter } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { TranslocoService } from '@ngneat/transloco';
+import { Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable()
 export class HvacStandardsEffects {
@@ -15,7 +16,7 @@ export class HvacStandardsEffects {
     private translocoService: TranslocoService,
     private router: Router,
     private hvacShopDataService: HvacShopDataService,
-    private toastService: ToastService
+    private toastService: MepToastService
   ) { }
 
   createShop$ = createEffect(() =>
@@ -30,6 +31,28 @@ export class HvacStandardsEffects {
             const innerError = this.createErrorMessage('hvacStandards.shops.createShopError', error);
             this.showApiError(innerError);
             return of(hvacStandardsActions.shopSelectedFailure(innerError));
+          })
+        )
+      )
+    )
+  );
+
+  createStandard$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(hvacStandardsActions.createStandard),
+      switchMap((action) =>
+        this.hvacShopDataService.createStandard(action.createStandardRequest).pipe(
+          map((newStandardId) => {
+            const newStandard = {
+              ...action.createStandardRequest,
+              standardId: newStandardId,              
+            } as Standard;
+            return hvacStandardsActions.createStandardSuccess({standard: newStandard});
+          }),
+          catchError((error) => {
+            const innerError = this.createErrorMessage('hvacStandards.standards.createStandardError', error);
+            this.showErrorNotification(innerError);
+            return of(hvacStandardsActions.createStandardFailure({ payload: innerError }));
           })
         )
       )
