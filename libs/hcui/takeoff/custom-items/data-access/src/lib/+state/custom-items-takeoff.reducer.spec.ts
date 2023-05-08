@@ -23,19 +23,23 @@ describe('CustomItemsTakeoffReducer', () => {
   });
 
   describe('contentSelected', () => {
-    it('should set the catalog from the current content being taken off', () => {
-      const content = {
-        catalog: Catalog.Custom,
-        itemId: 'itemId',
-        catalogNumber: 'cat-no',
-        itemDescription: 'assembly',
-        measureType: ItemMeasureType.Count,
-        manufacturer: 'Trimble',
-      } as EstimateLineItem;
+    [ItemMeasureType.Count, ItemMeasureType.Length].forEach( itemMeasurementType => {
+      it('should set the catalog from the current content being taken off', () => {
+        const content = {
+          catalog: Catalog.Custom,
+          itemId: 'itemId',
+          catalogNumber: 'cat-no',
+          itemDescription: 'assembly',
+          measureType: itemMeasurementType,
+          manufacturer: 'Trimble',
+        } as EstimateLineItem;
+  
+        const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.contentSelected({ content }));
+  
+        expect(result.contentCatalog).toEqual(Catalog.Custom);
+        expect(result.measureType).toEqual(itemMeasurementType);
+      });      
+    })
 
-      const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.contentSelected({ content }));
-
-      expect(result.contentCatalog).toEqual('Custom');
-    });
   });
 });
