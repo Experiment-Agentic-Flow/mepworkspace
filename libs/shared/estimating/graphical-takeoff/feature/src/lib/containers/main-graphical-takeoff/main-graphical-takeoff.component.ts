@@ -218,8 +218,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
   selectedAnnotationGroup: AnnotationGroup = null;
-  length: 0;
-  count: 0;
+  length= 0;
+  count= 0;
 
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
@@ -332,9 +332,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.defaultUserSettings = this.getDefaultUserSettings();
 
-    this.getlinkSnackBarDetails$?.pipe(takeUntil(this.unsubscribe)).subscribe((snackBarDetails) => {
-      this.lineItemId = snackBarDetails.lineItemId;
-      this.snackbarService.toggleAnnotationLink(snackBarDetails.isOpen);
+    this.getlinkSnackBarDetails$?.pipe(takeUntil(this.unsubscribe)).subscribe((linkSnackBarDetails) => {
+      this.lineItemId = linkSnackBarDetails.lineItemId;
+      this.snackbarService.toggleAnnotationLink(linkSnackBarDetails.isOpen);
     });
 
     this.stateService.selectedAnnotationGroup$.subscribe((selectedAnnotationGroup) => {
@@ -1539,6 +1539,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.onToggleSpinner(true);
     console.log(this.selectedAnnotationGroup);
     console.log(this.length, this.count);
+    
+    this.stateService.linkLineItemAnnotation({
+      estimateLineItemId: this.lineItemId,
+      annotationGroupId: this.selectedAnnotationGroup.id,
+      estimateId: this.selectedAnnotationGroup.estimateId,
+      count: this.count,
+      length: this.length
+    });
   }
 
   onAnnotationLinkActivated(): void {
