@@ -1,5 +1,15 @@
-<mep-takeoff-panel
-  id="customItemTakeoffPanel"
-  [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
->
+<mep-takeoff-panel id="customItemTakeoffPanel" [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco">
+  <div *mepFormTemplate="let form of 'details'">
+    <div class="theme-form-group">
+      <mep-item-description [description]="takeoffDetail.description"></mep-item-description>
+    </div>
+    <div class="theme-form-group">
+      <mep-item-catalog-number [catalogNumber]="takeoffDetail.catalogNumber"></mep-item-catalog-number>
+    </div>
+    <div class="theme-form-group">
+      <div class="theme-info-text" data-test-info-text="itemSize">
+        {{ contentSize || '--' }}
+      </div>
+    </div>
+  </div>
 </mep-takeoff-panel>

@@ -12,6 +12,7 @@ import { CustomItemGridComponent } from './components/custom-item-grid/custom-it
 import { CustomItemsTakeoffPanelComponent } from './components/custom-items-takeoff-panel/custom-items-takeoff-panel.component';
 import { CustomItemsTakeoffComponent } from './components/custom-items-takeoff/custom-items-takeoff.component';
 import { featureScopeLoader, scopeName } from './transloco.scope';
+import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 
 export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
@@ -28,10 +29,15 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
     SharedUserInterfaceMepGridModule,
     HcuiTakeoffSharedFeatureModule,
     HcuiTakeoffCustomItemsDataAccessModule,
+    SharedEstimatingUserInterfaceContentModule,
     TranslocoLocaleModule.forRoot(),
     RouterModule.forChild(takeoffCustomItemsFeatureRoutes),
   ],
-  declarations: [CustomItemsTakeoffComponent, CustomItemGridComponent, CustomItemsTakeoffPanelComponent],
+  declarations: [
+    CustomItemsTakeoffComponent,
+    CustomItemGridComponent,
+    CustomItemsTakeoffPanelComponent,
+  ],
   providers: [
     CustomItemGridConfigFactory,
     {
