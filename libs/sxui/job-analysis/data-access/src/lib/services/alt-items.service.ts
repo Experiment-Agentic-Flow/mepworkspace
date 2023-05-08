@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import { AltItem } from '@hcworkspace/sxui/job-analysis/model';
 import { Observable, of } from 'rxjs';
+import { Guid } from 'guid-typescript';
 
 @Injectable({
   providedIn: 'root',
@@ -48,4 +49,53 @@ export class AltItemsService {
     max = Math.floor(max);
     return Math.floor(Math.random() * (max - min) + min); // The maximum is exclusive and the minimum is inclusive
   };
+
+  getDrillDownFilterData() {
+    const drillDownArray = [
+      {
+        filterKey: 'accessories',
+        filterHeading: 'Accessories',
+        id: Guid.create().toString(),
+        hasChildren: true,
+        children: [
+          {
+            filterKey: 'child-filter-id-a1',
+            filterHeading: 'child-heading-a1',
+            id: Guid.create().toString(),
+            hasChildren: false,
+          },
+          {
+            filterKey: 'child-filter-id-a2',
+            filterHeading: 'child-heading-a2',
+            id: Guid.create().toString(),
+            hasChildren: false,
+          },
+        ],
+      },
+
+      {
+        filterKey: 'boxedAndCabinets',
+        filterHeading: 'Boxes & Cabinets',
+        id: Guid.create().toString(),
+        hasChildren: true,
+        children: [
+          {
+            filterKey: 'floorBoxes',
+            filterHeading: 'Floor Boxes',
+            hasChildren: true,
+            id: Guid.create().toString(),
+            children: [
+              {
+                filterKey: 'gangableFloorBoxes',
+                filterHeading: 'Gangable Floor Boxes',
+                hasChildren: false,
+                id: Guid.create().toString(),
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    return of(drillDownArray);
+  }
 }
