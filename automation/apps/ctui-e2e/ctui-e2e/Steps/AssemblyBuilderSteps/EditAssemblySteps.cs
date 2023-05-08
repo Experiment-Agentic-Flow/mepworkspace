@@ -6,7 +6,6 @@ using Newtonsoft.Json;
 using System.IO;
 using TechTalk.SpecFlow;
 
-
 namespace ctui_e2e.Steps.AssemblyBuilderSteps
 {
   [Binding]
@@ -16,8 +15,8 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssembliesHelper _assembliesHelper;
     private AssemblyBuilderData _assemblyBuilderDataNames;
-    AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
-    
+    private AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
+
     public EditAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper, AssemblyBuilderData assemblyBuilderDataNames)
     {
       _webDriverManager = webDriverManager;
@@ -42,6 +41,12 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     public void GivenTheEstimatorOpensTheAssembly()
     {
       _assembliesHelper.OpenAssembly();
+    }
+
+    [Given(@"the estimator opens the assembly clicking the edit button")]
+    public void GivenTheEstimatorOpensTheAssemblyClickingTheEditButton()
+    {
+      _assembliesHelper.OpenAssemblyClickingEditButton();
     }
 
     [When(@"the estimator changes the quantity of the existing item")]
