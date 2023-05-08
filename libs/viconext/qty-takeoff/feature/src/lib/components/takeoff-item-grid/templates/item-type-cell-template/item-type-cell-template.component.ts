@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
@@ -13,7 +13,6 @@ export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
 
   constructor() {
     super();
-
   }
 
   getLookupDataSource = (rowData) => {
