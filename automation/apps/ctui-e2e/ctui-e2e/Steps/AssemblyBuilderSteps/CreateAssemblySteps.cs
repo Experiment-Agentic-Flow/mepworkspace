@@ -1,3 +1,4 @@
+using ctui_e2e.Helpers;
 using ctui_e2e.Helpers.Assemblies;
 using ctui_e2e.Helpers.AssemblyBuilder;
 using ctui_e2e.TestData.AssemblyBuilder;
@@ -15,15 +16,16 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssembliesHelper _assembliesHelper;
     private AssemblyBuilderData _assemblyBuilderDataNames;
-    AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
+    private AssertHelper _assertHelper;
+    private AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
 
-    public CreateAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper, AssemblyBuilderData assemblyBuilderDataNames)
+    public CreateAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper, AssemblyBuilderData assemblyBuilderDataNames, AssertHelper assertHelper)
     {
       _webDriverManager = webDriverManager;
       _assemblyBuilderHelper = assemblyBuilderHelper;
       _assembliesHelper = assembliesHelper;
       _assemblyBuilderDataNames = assemblyBuilderDataNames;
-      
+      _assertHelper = assertHelper;
     }
 
     [Given(@"the estimator clicks on create assembly button")]
@@ -59,8 +61,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Then(@"the assembly is saved successfully")]
     public void ThenTheAssemblyIsSavedSuccessfully()
     {
-      _assembliesHelper.AssemblyIsPresent(_assemblyBuilderDataNames.assemblyName);
-      _assembliesHelper.DeleteAllFolders();
+      _assertHelper.AssertHelper_AssembliesGrid(_assemblyBuilderDataNames.assemblyName);
     }
   }
 }
