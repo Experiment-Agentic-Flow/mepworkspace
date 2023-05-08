@@ -34,7 +34,7 @@ export class AssembliesFacade {
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
   isEditingAssemblyItem$ = this.store.select(assembliesQuery.getIsEditingAssemblyItem);
-  isAssemblySavingStarted$ = this.store.select(assembliesQuery.getIsAssemblySavingStarted);
+  isSavingAssembly$ = this.store.select(assembliesQuery.getIsSavingAssembly);
 
   splitterConfigurationForAssemblies$ = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
@@ -165,7 +165,7 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem }));
   }
 
-  setIsAssemblySavingStarted(isAssemblySavingStarted: boolean) {
-    this.store.dispatch(AssembliesActions.setIsAssemblySavingStarted({ isAssemblySavingStarted }));
+  setIsSavingAssembly(isSavingAssembly: boolean) {
+    this.store.dispatch(AssembliesActions.setIsSavingAssembly({ isSavingAssembly }));
   }
 }

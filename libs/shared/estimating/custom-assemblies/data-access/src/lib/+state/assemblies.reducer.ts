@@ -22,7 +22,7 @@ export interface AssembliesState {
   topazItems: TopazItem[];
   isSpinnerVisible: boolean;
   isEditingAssemblyItem: boolean;
-  isAssemblySavingStarted: boolean;
+  isSavingAssembly: boolean;
   isCreatorInitialized: boolean;
   isRootFoldersLoaded: boolean;
   expandedFoldersKeys: string[];
@@ -46,7 +46,7 @@ export const initialState: AssembliesState = {
   topazItems: [],
   isSpinnerVisible: false,
   isEditingAssemblyItem: false,
-  isAssemblySavingStarted: false,
+  isSavingAssembly: false,
   isCreatorInitialized: false,
   isRootFoldersLoaded: false,
   expandedFoldersKeys: [],
@@ -356,14 +356,9 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.updateAssemblyItems, (state, action) => {
-    let isEditingAssemblyItems;
-
     //the edit of one or multiple assembly items is finalized only when save assembly button is clicked
-    if (!state.isAssemblySavingStarted && state.isEditingAssemblyItem) {
-      isEditingAssemblyItems = true;
-    } else {
-      isEditingAssemblyItems = false;
-    }
+    const isEditingAssemblyItems = !state.isSavingAssembly && state.isEditingAssemblyItem;
+
     return {
       ...state,
       assemblyItems: action.assemblyItems,
@@ -381,7 +376,7 @@ const assembliesReducer = createReducer(
       selectedAssembly: action.assembly,
       assemblies: currentAssemblies,
       isSpinnerVisible: false,
-      isAssemblySavingStarted: false,
+      isSavingAssembly: false,
     };
   }),
   on(AssembliesActions.saveAssembly, (state, action) => ({
@@ -505,9 +500,9 @@ const assembliesReducer = createReducer(
     ...state,
     isEditingAssemblyItem: action.isEditingAssemblyItem,
   })),
-  on(AssembliesActions.setIsAssemblySavingStarted, (state, action) => ({
+  on(AssembliesActions.setIsSavingAssembly, (state, action) => ({
     ...state,
-    isAssemblySavingStarted: action.isAssemblySavingStarted,
+    isSavingAssembly: action.isSavingAssembly,
   })),
   on(AssembliesActions.saveSplitterConfiguration, (state, action) => {
     const splitterConfigurations: SplitterConfig[] = state.splitterConfigurations.map((item) =>

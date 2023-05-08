@@ -43,8 +43,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   };
   config: SplitterConfig;
   assembliesHiddenIndustryFolder: string;
-  isEditingAssemblyItem = false;
-  isAssemblySavingStarted = false;
+  private isEditingAssemblyItem = false;
+  private isSavingAssembly = false;
+  
   constructor(
     private assetManager: AssetManagerService,
     private assembliesFacade: AssembliesFacade,
@@ -169,10 +170,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       this.config = cloneDeep(config);
     });
 
-    this.assembliesFacade.isAssemblySavingStarted$
+    this.assembliesFacade.isSavingAssembly$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isAssemblySavingStarted) => {
-        this.isAssemblySavingStarted = isAssemblySavingStarted;
+      .subscribe((isSavingAssembly) => {
+        this.isSavingAssembly = isSavingAssembly;
       });
 
     combineLatest([
@@ -239,9 +240,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   onSaveAssembly() {
-    this.assembliesFacade.setIsAssemblySavingStarted(true);
+    this.assembliesFacade.setIsSavingAssembly(true);
 
-    if (this.isAssemblySavingStarted) {
+    if (this.isSavingAssembly) {
       if (this.isEditingAssemblyItem) {
         //if one or more assembly items have been edited, ensure the assembly item data grid is updated before saving assembly
         this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateNeeded);
