@@ -22,7 +22,9 @@ This library uses and manages the hvac-standards state object through the data-a
 
 **StandardsComponent** - Responsible for the standards UI; consists primarily of the standards tree view on the left and standard / pressure class settings on the right.
 
-**EditDialogComponent** - Used for editing the material and standard name.
+**ManageDialogComponent** - Used for editing the material name, standard name, pressure class name, adding a new standard, adding a new pressure class.
+
+**CreatePopoverMenuComponent** - Used for creating a new standard or pressure class. Activated from the Standard tree view toolbar.
 
 **UnderConstructionComponent** - Shown to any user that does not have the `CSUI_ShowSiteUnderConstruction` feature flag.
 
@@ -40,9 +42,15 @@ Standards:
 
 ![Current state of shared-hvac-standards-feature stadards](src/lib/assets/images/standards.png)
 
-Edit dialog:
+Manage dialog:
 
-![Current state of shared-hvac-standards-feature edit dialog](src/lib/assets/images/edit-dialog.png)
+![Current state of shared-hvac-standards-feature manage dialog - edit mode](src/lib/assets/images/manage-dialog-edit.png)
+
+![Current state of shared-hvac-standards-feature manage dialog - add mode](src/lib/assets/images/manage-dialog-add.png)
+
+Create popover menu:
+
+![Current state of shared-hvac-standards-feature create popover menu](src/lib/assets/images/create-popover-menu.png)
 
 Under construction:
 
