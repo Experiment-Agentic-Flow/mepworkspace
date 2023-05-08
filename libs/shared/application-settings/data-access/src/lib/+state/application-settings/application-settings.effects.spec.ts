@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import {
   ApplicationSettings,
   DiscriminatorIndustry,
+  Region,
   RegionalSettings,
 } from '@hcworkspace/shared/application-settings/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
@@ -87,52 +88,54 @@ describe('ApplicationSettingsEffects', () => {
   });
 
   describe('loadApplicationSettings$', () => {
-    it('should return loadApplicationSettingsSuccess action with the payload result from the service when region is not null and selectedIndustries are set', () => {
+    it('should call getApplicationSettings and return loadApplicationSettingsSuccess when region and selected industries are configured', () => {
       actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
 
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const applicationSettings: ApplicationSettings = (<any>{
+      const applicationSettings: ApplicationSettings = {
         region: 'UK',
-        tenant: '',
+        tenant: '123',
         regionSettings: '',
         isEditMode: false,
         selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
-      }) as ApplicationSettings;
-
-      const applicationSettingsWithIndustry: ApplicationSettings = {
-        region: 'UK',
         industry: DiscriminatorIndustry.Mechanical,
-        tenant: '',
-        regionSettings: '',
-        isEditMode: false,
-        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
-      } as ApplicationSettings;
-      spyOn(applicationSettingsService, 'getApplicationSettings').and.returnValue(of(applicationSettings));
+      };
+
+      const serviceSpy = spyOn(applicationSettingsService, 'getApplicationSettings').and.returnValue(
+        of(applicationSettings)
+      );
 
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const resultData: any = [];
       subject.loadApplicationSettings$.subscribe((result) => resultData.push(result));
 
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(resultData.length).toEqual(1);
       expect(resultData[0]).toEqual(
         ApplicationSettingsActions.loadApplicationSettingsSuccess({
-          applicationSettings: applicationSettingsWithIndustry,
+          applicationSettings: applicationSettings,
         })
       );
     });
 
-    [null, []].forEach((selectedIndustriesTestData) => {
-      it('should return SelectRegionForApplicationSettings action when the result from service has no region or selectedIndustries is null or with no data', () => {
+    [
+      { region: 'UK', selectedIndustries: [] },
+      { region: null, selectedIndustries: [] },
+      { region: undefined, selectedIndustries: [] },
+      { region: null, selectedIndustries: [DiscriminatorIndustry.Mechanical] },
+      { region: undefined, selectedIndustries: [DiscriminatorIndustry.Mechanical] },
+    ].forEach((testCase) => {
+      it(`should call getApplicationSettings and return selectRegionForApplicationSettings action when region or selected industries are NOT configured`, (done) => {
         actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
         const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
         const toReturnData: ApplicationSettings = {
-          region: null,
+          region: testCase.region as Region,
           industry: DiscriminatorIndustry.Mechanical,
           tenant: '',
           regionSettings: '',
           isEditMode: false,
-          selectedIndustries: selectedIndustriesTestData,
+          selectedIndustries: testCase.selectedIndustries,
         };
         const serviceSpy = spyOn(applicationSettingsService, 'getApplicationSettings').and.returnValue(
           of(toReturnData)
@@ -140,10 +143,13 @@ describe('ApplicationSettingsEffects', () => {
 
         const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
         let resultData: any = null;
-        subject.loadApplicationSettings$.subscribe((setting) => (resultData = setting));
+        subject.loadApplicationSettings$.subscribe((setting) => {
+          resultData = setting;
+          done();
+        });
 
-        expect(resultData).toEqual(ApplicationSettingsActions.selectRegionForApplicationSettings());
         expect(serviceSpy).toHaveBeenCalledTimes(1);
+        expect(resultData).toEqual(ApplicationSettingsActions.selectRegionForApplicationSettings());
       });
     });
 
