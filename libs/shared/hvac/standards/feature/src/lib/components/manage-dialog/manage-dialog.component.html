@@ -1,0 +1,58 @@
+<div id="dialogContainer" *transloco="let t;">
+  <form id="dialogForm" >
+    <div id="dialogBody">
+      <div class="form-group">
+        <label id="dialogSubTitle" class="dialog-label theme-input-label theme-input-required-asterisk" [ngClass]="{'error': itemName.errors?.duplicateName}" for="dialogInput">
+          {{ data.inputField.label }}
+        </label>
+        <input
+          #itemName="ngModel"
+          id="dialogInput"
+          maxlength="{{data.inputField.maxLength}}"
+          type="text"
+          class="theme-input input-container"
+          name="dataInput"
+          value="{{ data.inputField.input }}"
+          [(ngModel)]="data.inputField.input"
+          [mepUniqueItemName]="data.inputField.input"
+          [sourceListToCompare]="data.inputField.list$"
+          [ngClass]="{'error': itemName.errors?.duplicateName}"
+        />
+        <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">{{data.inputField.duplicateNameErrorMessage}}</div>
+        
+        <div class="select-subgroup" *ngIf="data.selectField">
+          <label id="dialogSelectFieldLabel" class="dialog-label theme-input-label theme-input-required-asterisk" for="dialogSelect">
+            {{ data.selectField.label }}
+          </label>
+
+          <!--The appendTo attribute is needed to solve the issue of the dropdown appearing below the popup. See-->
+          <!--https://github.com/ng-select/ng-select/issues/589 and https://stackoverflow.com/questions/61011313/ng-select-dropdown-is-hidden-by-the-dialog-->
+          <ng-select
+            [clearable]="false"
+            [searchable]="false"
+            bindLabel="data.selectField.bindLabel"
+            bindValue="data.selectField.bindValue"
+            name="dialogSelect"
+            id="dialogSelect"
+            [(ngModel)]="data.selectField.selectedValue"
+            appendTo="body"
+          >
+            <ng-option [value]="option[data.selectField.bindValue]" *ngFor="let option of data.selectField.options">
+              <span id="{{ option[data.selectField.bindValue] }}">
+                {{ option[data.selectField.bindLabel] }}
+              </span>
+            </ng-option>
+          </ng-select>
+        </div>
+      </div>
+    </div>
+    <div id="dialogFooter">
+      <button id="dialogCancel" type="button" class="btn btn-secondary dialog-button" (click)="data.secondaryCallback(data)">
+        {{ data.cancel }}
+      </button>
+      <button id="dialogSubmit" type="submit" class="btn btn-primary dialog-button" (click)="data.primaryCallback(data)" [disabled]="!data.submitButtonIsEnabled(data) || itemName.errors">
+        {{ data.submit }}
+      </button>
+    </div>
+  </form>
+</div>
