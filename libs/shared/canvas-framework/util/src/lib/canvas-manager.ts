@@ -711,7 +711,7 @@ export class CanvasManager {
         ActiveCanvas.applyTransform(
           revisedImage,
           revisedImageConfig.transformMatrix,
-          Math.abs(originalImage.angle ?? 0).toFixed(0) === '0'
+          Math.abs(originalImage.angle).toFixed(0) === '0'
         );
       }
 
