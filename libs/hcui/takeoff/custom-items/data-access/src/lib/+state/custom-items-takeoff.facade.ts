@@ -1,9 +1,9 @@
-import { Injectable } from '@angular/core';
+import { CustomItemsTakeoffPartialState } from './custom-items-takeoff.reducer';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
-import { CustomItemsTakeoffPartialState } from './custom-items-takeoff.reducer';
 
 @Injectable({ providedIn: 'root' })
 export class CustomItemsTakeoffFacade {

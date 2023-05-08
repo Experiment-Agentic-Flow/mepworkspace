@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
-import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 
 export const CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY = 'customItemsTakeoff';
 

@@ -1,9 +1,9 @@
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Action } from '@ngrx/store';
-import cloneDeep from 'lodash/cloneDeep';
-import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CustomItemsTakeoffState, customItemsTakeoffReducer, initialState } from './custom-items-takeoff.reducer';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
+import cloneDeep from 'lodash/cloneDeep';
 
 describe('CustomItemsTakeoffReducer', () => {
   let state: CustomItemsTakeoffState;
@@ -23,7 +23,7 @@ describe('CustomItemsTakeoffReducer', () => {
   });
 
   describe('contentSelected', () => {
-    [ItemMeasureType.Count, ItemMeasureType.Length].forEach( itemMeasurementType => {
+    [ItemMeasureType.Count, ItemMeasureType.Length].forEach((itemMeasurementType) => {
       it('should set the catalog from the current content being taken off', () => {
         const content = {
           catalog: Catalog.Custom,
@@ -33,13 +33,12 @@ describe('CustomItemsTakeoffReducer', () => {
           measureType: itemMeasurementType,
           manufacturer: 'Trimble',
         } as EstimateLineItem;
-  
+
         const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.contentSelected({ content }));
-  
+
         expect(result.contentCatalog).toEqual(Catalog.Custom);
         expect(result.measureType).toEqual(itemMeasurementType);
-      });      
-    })
-
+      });
+    });
   });
 });
