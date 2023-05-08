@@ -3,6 +3,7 @@ import {
   ContentSearchAdapter,
   PagedSearchParams,
   PagedSearchResults,
+  ResultFilterCategory,
   SearchFilterCategory,
 } from '@hcworkspace/shared/content-search/data-access';
 import { Observable, of } from 'rxjs';
@@ -14,7 +15,7 @@ export class AltItemsAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
   filterCategoriesSupported = true;
   keywordSearchSupported = true;
-  resultsFilteringSupported = false;
+  resultsFilteringSupported = true;
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
     const result = this.altItemsService.search(pagedSearchParams.pageNumber, pagedSearchParams.pageSize).pipe(
@@ -33,5 +34,12 @@ export class AltItemsAdapter implements ContentSearchAdapter {
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
     return this.altItemsService.getDrillDownFilterData();
+  }
+
+  loadResultFilters(
+    searchText: string,
+    categoryFilters?: SearchFilterCategory[]
+  ): Observable<Array<ResultFilterCategory>> {
+    return this.altItemsService.getResultFilterData();
   }
 }
