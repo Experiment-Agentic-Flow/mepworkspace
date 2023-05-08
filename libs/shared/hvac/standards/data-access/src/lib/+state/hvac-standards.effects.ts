@@ -47,7 +47,7 @@ export class HvacStandardsEffects {
               ...action.createStandardRequest,
               standardId: newStandardId,
             } as Standard;
-            return hvacStandardsActions.createStandardSuccess({standard: newStandard});
+            return hvacStandardsActions.createStandardSuccess({ standard: newStandard });
           }),
           catchError((error) => {
             const innerError = this.createErrorMessage('hvacStandards.standards.createStandardError', error);

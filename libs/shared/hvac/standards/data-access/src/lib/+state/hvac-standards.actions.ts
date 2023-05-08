@@ -19,7 +19,7 @@ export const createStandardFailure = createAction(
 );
 export const editMetal = createAction(
   '[HvacStandards] Edit Metal',
-  props<{ payload: {metalId: string, request: UpdateMetalRequest} }>()
+  props<{ payload: { metalId: string, request: UpdateMetalRequest } }>()
 );
 export const editMetalSuccess = createAction(
   '[HvacStandards] Edit Metal Success',
@@ -31,7 +31,7 @@ export const editMetalFailure = createAction(
 );
 export const editStandard = createAction(
   '[HvacStandards] Edit Standard',
-  props<{ payload: {standardId: string, request: UpdateStandardRequest} }>()
+  props<{ payload: { standardId: string, request: UpdateStandardRequest } }>()
 );
 export const editStandardSuccess = createAction(
   '[HvacStandards] Edit Standard Success',
@@ -65,15 +65,15 @@ export const loadMetalsFailure = createAction(
 );
 export const setGauges = createAction(
   '[HvacStandards] Set Gauges',
-  props<({gauges: Gauge[] })>()
+  props<({ gauges: Gauge[] })>()
 );
 export const setSelectedMaterial = createAction(
   '[HvacStandards] Set Selected Material',
-  props<({materialId: string })>()
+  props<({ materialId: string })>()
 );
 export const setSelectedStandard = createAction(
   '[HvacStandards] Set Selected Standard',
-  props<({standardId: string })>()
+  props<({ standardId: string })>()
 );
 export const shopSelectedSuccess = createAction(
   '[HvacStandards] Shop Selected Success',
@@ -129,7 +129,7 @@ export const loadPressureClassFailure = createAction(
 );
 export const setSelectedPressureClass = createAction(
   '[HvacStandards] Set Selected Pressure Class',
-  props<({pressureClassId: string })>()
+  props<({ pressureClassId: string })>()
 );
 export const loadDimensions = createAction(
   '[HvacStandards] Load Dimensions',
@@ -144,7 +144,7 @@ export const loadDimensionsFailure = createAction(
 );
 export const editDimension = createAction(
   '[HvacStandards] Edit Dimension',
-  props<{ payload: {dimensionId: string, request: UpdateDimensionRequest} }>()
+  props<{ payload: { dimensionId: string, request: UpdateDimensionRequest } }>()
 );
 export const editDimensionSuccess = createAction(
   '[HvacStandards] Edit Dimension Success',

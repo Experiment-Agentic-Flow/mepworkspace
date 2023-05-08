@@ -30,16 +30,16 @@ export class HvacShopDataService {
 
   createMockDimensions(): Dimension[] {
     const dims = [8, 12, 14, 18, 20, 24, 28, 30, 35, 42, 48, 54, 60, 72, 84, 96, 108, 120];
-    const dimensions : Dimension[] = [];
-    this.pressureClasses.forEach(pc => {
-      dims.forEach(d => {
-        Object.values(Shape).forEach(s => {
+    const dimensions: Dimension[] = [];
+    this.pressureClasses.forEach(pressureClass => {
+      dims.forEach(dimension => {
+        Object.values(Shape).forEach(shape => {
           dimensions.push({
             dimensionId: this.getUuid(),
-            pressureClassId: pc.pressureClassId,
-            dimension: d.toString(),
+            pressureClassId: pressureClass.pressureClassId,
+            dimension: dimension.toString(),
             gauge: '16',
-            shape: s as Shape
+            shape: shape as Shape
           });
         });
       });
@@ -69,7 +69,7 @@ export class HvacShopDataService {
 
   // extracted logic for mocking purposes
   getMockGauges(metalId: string): Gauge[] {
-    return this.gauges.filter(gauge => gauge.metalId == metalId);
+    return this.gauges.filter(gauge => gauge.metalId === metalId);
   }
 
   getMockStandards(): Standard[] {
@@ -77,15 +77,15 @@ export class HvacShopDataService {
   }
 
   getMockStandard(standardId: string): Standard {
-    return this.getMockStandards().find(s => s.standardId == standardId);
+    return this.getMockStandards().find(standard => standard.standardId === standardId);
   }
 
   getMockDimensions(pressureClassId, shape): Dimension[] {
-    return this.dimensions.filter(dimension => dimension.pressureClassId == pressureClassId && dimension.shape == shape);
+    return this.dimensions.filter(dimension => dimension.pressureClassId === pressureClassId && dimension.shape === shape);
   }
 
   getMockPressureClass(pressureClassId): PressureClass {
-    return this.pressureClasses.find(pressureClass => pressureClass.pressureClassId == pressureClassId);
+    return this.pressureClasses.find(pressureClass => pressureClass.pressureClassId === pressureClassId);
   }
 
   createShop(shopCreateRequest: CreateShopRequest): Observable<string> {
@@ -95,8 +95,8 @@ export class HvacShopDataService {
 
     return of(shopId).pipe(
       delay(1500),
-      concatMap( item => {
-        this.debugLogger('Shop created with id: ', shopId);
+      concatMap(item => {
+        this.debugLogger('Shop created with id:', shopId);
         return of(item);
       })
     );
@@ -114,7 +114,7 @@ export class HvacShopDataService {
 
     return of(newStandard.standardId).pipe(
       delay(1500),
-      concatMap( standard => {
+      concatMap(standard => {
         this.debugLogger('Standard added:', newStandard);
         return of(standard);
       })
@@ -125,12 +125,12 @@ export class HvacShopDataService {
     this.debugLogger('editMetal start', arguments);
     //return this.httpClient.put<Metal>(`${this.config.hvacShopDataURI}/metals/${metalId}`, request);
 
-    const metal = this.metals.find(m => m.metalId === metalId);
+    const metal = this.metals.find(metal => metal.metalId === metalId);
     metal.name = request.name;
 
     return of(cloneDeep(metal)).pipe(
       delay(1500),
-      concatMap( metal => {
+      concatMap(metal => {
         this.debugLogger('Metal edited:', metal);
         return of(metal);
       })
@@ -141,13 +141,13 @@ export class HvacShopDataService {
     this.debugLogger('editStandard start', arguments);
     //return this.httpClient.put<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`, request);
 
-    const standard = this.standards.find(s => s.standardId === standardId);
+    const standard = this.standards.find(standard => standard.standardId === standardId);
     standard.name = request.name;
     standard.pressureClasses = request.pressureClasses;
 
     return of(cloneDeep(standard)).pipe(
       delay(1500),
-      concatMap( standard => {
+      concatMap(standard => {
         this.debugLogger('Standard edited:', standard);
         return of(standard);
       })
@@ -162,7 +162,7 @@ export class HvacShopDataService {
 
     return of(mockMetals).pipe(
       delay(1500),
-      concatMap( metals => {
+      concatMap(metals => {
         this.debugLogger('Metals loaded:', mockMetals);
         return of(metals);
       })
@@ -173,11 +173,11 @@ export class HvacShopDataService {
     this.debugLogger('getShops start', arguments);
     //return this.httpClient.get<Shop[]>(this.config.hvacShopDataURI + '/shops'); //TODO enable when the service is running
 
-    const availableShops : Shop[] = this.getMockShops();
+    const availableShops: Shop[] = this.getMockShops();
 
     return of(availableShops).pipe(
       delay(1500),
-      concatMap( item => {
+      concatMap(item => {
         this.debugLogger('Shops retrieved:', availableShops);
         return of(item);
       })
@@ -192,7 +192,7 @@ export class HvacShopDataService {
 
     return of(mockStandards).pipe(
       delay(1500),
-      concatMap( standards => {
+      concatMap(standards => {
         this.debugLogger('Standards loaded:', mockStandards);
         return of(standards);
       })
@@ -207,7 +207,7 @@ export class HvacShopDataService {
 
     return of(mockStandard).pipe(
       delay(1500),
-      concatMap( standard => {
+      concatMap(standard => {
         this.debugLogger('Standard loaded:', mockStandard);
         return of(standard);
       })
@@ -218,11 +218,11 @@ export class HvacShopDataService {
     this.debugLogger('deleteStandard start', arguments);
     //return this.httpClient.delete<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`);
 
-    this.standards = this.standards.filter(s => s.standardId !== standardId);
+    this.standards = this.standards.filter(standard => standard.standardId !== standardId);
 
     return of(standardId).pipe(
       delay(1500),
-      concatMap( standard => {
+      concatMap(standard => {
         this.debugLogger('Standard deleted:', standard);
         return of(standard);
       })
@@ -233,11 +233,11 @@ export class HvacShopDataService {
     this.debugLogger('getGauges start', arguments);
     //return this.httpClient.get<Gauge[]>(`${this.config.hvacShopDataURI}/gauges/${metalId}`);
 
-    const availableGauges : Gauge[] = this.getMockGauges(metalId);
+    const availableGauges: Gauge[] = this.getMockGauges(metalId);
 
     return of(availableGauges).pipe(
       delay(1500),
-      concatMap( item => {
+      concatMap(item => {
         this.debugLogger('Gauges retrieved:', availableGauges);
         return of(item);
       })
@@ -249,11 +249,11 @@ export class HvacShopDataService {
     // TODO - should we use a request object to do it this way?
     //return this.httpClient.get<Dimension[]>(`${this.config.hvacShopDataURI}/dimensions/${pressureClassId}`);
 
-    const availableDimensions : Dimension[] = this.getMockDimensions(pressureClassId, shape);
+    const availableDimensions: Dimension[] = this.getMockDimensions(pressureClassId, shape);
 
     return of(availableDimensions).pipe(
       delay(1500),
-      concatMap( item => {
+      concatMap(item => {
         this.debugLogger('Dimensions retrieved:', availableDimensions);
         return of(item);
       })
@@ -264,11 +264,11 @@ export class HvacShopDataService {
     this.debugLogger('getPressureClass start', arguments);
     //return this.httpClient.get<PressureClass>(`${this.config.hvacShopDataURI}/pressureClasses/${pressureClassId}`);
 
-    const availablePressureClass : PressureClass = this.getMockPressureClass(pressureClassId);
+    const availablePressureClass: PressureClass = this.getMockPressureClass(pressureClassId);
 
     return of(availablePressureClass).pipe(
       delay(1500),
-      concatMap( item => {
+      concatMap(item => {
         this.debugLogger('Pressure Class retrieved:', availablePressureClass);
         return of(item);
       })
@@ -279,13 +279,13 @@ export class HvacShopDataService {
     this.debugLogger('editDimension start', arguments);
     //return this.httpClient.put<Dimension>(`${this.config.hvacShopDataURI}/dimensions/${dimensionId}`, request);
 
-    const dimension = this.dimensions.find(s => s.dimensionId === dimensionId);
+    const dimension = this.dimensions.find(standard => standard.dimensionId === dimensionId);
     dimension.dimension = request.dimension;
     dimension.gauge = request.gauge;
 
     return of(cloneDeep(dimension)).pipe(
       delay(1500),
-      concatMap( dimension => {
+      concatMap(dimension => {
         this.debugLogger('Dimension edited:', dimension);
         return of(dimension);
       })
@@ -294,15 +294,18 @@ export class HvacShopDataService {
 
   // adding this so that it can be deleted and all logging will fail, making cleanup easier
   private debugLogger(action: string, params?): void {
-     // TODO remove logging
-     if(!params) {
+    // TODO remove logging
+    if (!params || params.length === 0) {
       console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action}`);
-     }
-     else if(typeof params[Symbol.iterator] === 'function' && params.length > 1) {
-      console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action} with parameters `, {...params});
-     }
-     else {
+    }
+    else if (typeof params !== 'object' && typeof params !== 'function') {
       console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action} with parameter `, params);
-     }
+    }
+    else if (typeof params[Symbol.iterator] === 'function' && params.length > 1) {
+      console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action} with parameters `, { ...params });
+    }
+    else {
+      console.log(new Date().toLocaleTimeString(), `HvacShopDataService: ${action} with parameter `, params);
+    }
   }
 }

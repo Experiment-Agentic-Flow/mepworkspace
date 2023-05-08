@@ -1,5 +1,5 @@
 <div class="pressure-classes" *transloco="let t; read: 'hvacStandards'"
-  [mepSpinner]="isSpinnerVisible"
+  [mepSpinner]="isSpinnerVisible$ | async"
   mepSpinnerSize="medium"
 >
   <div id="pressureClassesDescription">
