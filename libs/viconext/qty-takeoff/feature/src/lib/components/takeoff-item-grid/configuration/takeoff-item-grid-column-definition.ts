@@ -46,7 +46,9 @@ export class TakeoffItemGridColumnDefinition {
   private validateItemDescriptionUnique(event) {
     let takeoffItems: { id: string; itemDescription: string; itemType: string }[] = mockTakeoffItems;
     let duplicateItemFound = takeoffItems.find(
-      (mockItem) => mockItem.itemDescription.toLocaleLowerCase() === event.value.toLocaleLowerCase() && mockItem.id !== event.data.id
+      (mockItem) =>
+        mockItem.itemDescription.toLocaleLowerCase() === event.value.toLocaleLowerCase() &&
+        mockItem.id !== event.data.id
     );
     return Promise.resolve(!duplicateItemFound);
   }

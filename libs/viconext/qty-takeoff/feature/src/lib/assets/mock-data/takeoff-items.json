@@ -2,26 +2,1501 @@
   {
     "id": "1",
     "itemDescription": "Item 1",
-    "itemType": "Beam Rectangular"
+    "itemType": "Equipment"
   },
   {
     "id": "2",
     "itemDescription": "Item 2",
-    "itemType": "Manual"
+    "itemType": "Room"
   },
   {
     "id": "3",
     "itemDescription": "Item 3",
-    "itemType": "Cable Tray"
+    "itemType": "Duct Rectangular"
   },
   {
     "id": "4",
     "itemDescription": "Item 4",
-    "itemType": "Door"
+    "itemType": "Cable Tray Fitting"
   },
   {
     "id": "5",
     "itemDescription": "Item 5",
+    "itemType": "Opening"
+  },
+  {
+    "id": "6",
+    "itemDescription": "Item 6",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "7",
+    "itemDescription": "Item 7",
     "itemType": "Pipe and Conduit"
+  },
+  {
+    "id": "8",
+    "itemDescription": "Item 8",
+    "itemType": "Curtain Wall Frame"
+  },
+  {
+    "id": "9",
+    "itemDescription": "Item 9",
+    "itemType": "Roof"
+  },
+  {
+    "id": "10",
+    "itemDescription": "Item 10",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "11",
+    "itemDescription": "Item 11",
+    "itemType": "Room"
+  },
+  {
+    "id": "12",
+    "itemDescription": "Item 12",
+    "itemType": "Duct Round"
+  },
+  {
+    "id": "13",
+    "itemDescription": "Item 13",
+    "itemType": "Duct Fitting"
+  },
+  {
+    "id": "14",
+    "itemDescription": "Item 14",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "15",
+    "itemDescription": "Item 15",
+    "itemType": "Rebar"
+  },
+  {
+    "id": "16",
+    "itemDescription": "Item 16",
+    "itemType": "Room"
+  },
+  {
+    "id": "17",
+    "itemDescription": "Item 17",
+    "itemType": "Stair"
+  },
+  {
+    "id": "18",
+    "itemDescription": "Item 18",
+    "itemType": "Curtain Wall"
+  },
+  {
+    "id": "19",
+    "itemDescription": "Item 19",
+    "itemType": "Cable Tray Fitting"
+  },
+  {
+    "id": "20",
+    "itemDescription": "Item 20",
+    "itemType": "Rebar"
+  },
+  {
+    "id": "21",
+    "itemDescription": "Item 21",
+    "itemType": "Beam Profiled"
+  },
+  {
+    "id": "22",
+    "itemDescription": "Item 22",
+    "itemType": "Duct Rectangular"
+  },
+  {
+    "id": "23",
+    "itemDescription": "Item 23",
+    "itemType": "Slab"
+  },
+  {
+    "id": "24",
+    "itemDescription": "Item 24",
+    "itemType": "Door"
+  },
+  {
+    "id": "25",
+    "itemDescription": "Item 25",
+    "itemType": "Door"
+  },
+  {
+    "id": "26",
+    "itemDescription": "Item 26",
+    "itemType": "Object"
+  },
+  {
+    "id": "27",
+    "itemDescription": "Item 27",
+    "itemType": "Stair"
+  },
+  {
+    "id": "28",
+    "itemDescription": "Item 28",
+    "itemType": "Door"
+  },
+  {
+    "id": "29",
+    "itemDescription": "Item 29",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "30",
+    "itemDescription": "Item 30",
+    "itemType": "Roof"
+  },
+  {
+    "id": "31",
+    "itemDescription": "Item 31",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "32",
+    "itemDescription": "Item 32",
+    "itemType": "Slab"
+  },
+  {
+    "id": "33",
+    "itemDescription": "Item 33",
+    "itemType": "Curtain Wall"
+  },
+  {
+    "id": "34",
+    "itemDescription": "Item 34",
+    "itemType": "Curtain Wall"
+  },
+  {
+    "id": "35",
+    "itemDescription": "Item 35",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "36",
+    "itemDescription": "Item 36",
+    "itemType": "Duct Fitting"
+  },
+  {
+    "id": "37",
+    "itemDescription": "Item 37",
+    "itemType": "Opening"
+  },
+  {
+    "id": "38",
+    "itemDescription": "Item 38",
+    "itemType": "Window"
+  },
+  {
+    "id": "39",
+    "itemDescription": "Item 39",
+    "itemType": "Railing"
+  },
+  {
+    "id": "40",
+    "itemDescription": "Item 40",
+    "itemType": "Rebar"
+  },
+  {
+    "id": "41",
+    "itemDescription": "Item 41",
+    "itemType": "Opening"
+  },
+  {
+    "id": "42",
+    "itemDescription": "Item 42",
+    "itemType": "Pipe Fitting"
+  },
+  {
+    "id": "43",
+    "itemDescription": "Item 43",
+    "itemType": "Column Profiled"
+  },
+  {
+    "id": "44",
+    "itemDescription": "Item 44",
+    "itemType": "Opening"
+  },
+  {
+    "id": "45",
+    "itemDescription": "Item 45",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "46",
+    "itemDescription": "Item 46",
+    "itemType": "Pipe and Conduit"
+  },
+  {
+    "id": "47",
+    "itemDescription": "Item 47",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "48",
+    "itemDescription": "Item 48",
+    "itemType": "Curtain Wall"
+  },
+  {
+    "id": "49",
+    "itemDescription": "Item 49",
+    "itemType": "Duct Round"
+  },
+  {
+    "id": "50",
+    "itemDescription": "Item 50",
+    "itemType": "Beam Profiled"
+  },
+  {
+    "id": "51",
+    "itemDescription": "Item 51",
+    "itemType": "Window"
+  },
+  {
+    "id": "52",
+    "itemDescription": "Item 52",
+    "itemType": "Curtain Wall Frame"
+  },
+  {
+    "id": "53",
+    "itemDescription": "Item 53",
+    "itemType": "Slab"
+  },
+  {
+    "id": "54",
+    "itemDescription": "Item 54",
+    "itemType": "Opening"
+  },
+  {
+    "id": "55",
+    "itemDescription": "Item 55",
+    "itemType": "Curtain Wall Frame"
+  },
+  {
+    "id": "56",
+    "itemDescription": "Item 56",
+    "itemType": "Stair"
+  },
+  {
+    "id": "57",
+    "itemDescription": "Item 57",
+    "itemType": "Pipe Fitting"
+  },
+  {
+    "id": "58",
+    "itemDescription": "Item 58",
+    "itemType": "Room"
+  },
+  {
+    "id": "59",
+    "itemDescription": "Item 59",
+    "itemType": "Duct Round"
+  },
+  {
+    "id": "60",
+    "itemDescription": "Item 60",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "61",
+    "itemDescription": "Item 61",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "62",
+    "itemDescription": "Item 62",
+    "itemType": "Beam Profiled"
+  },
+  {
+    "id": "63",
+    "itemDescription": "Item 63",
+    "itemType": "Light Fixture"
+  },
+  {
+    "id": "64",
+    "itemDescription": "Item 64",
+    "itemType": "Object"
+  },
+  {
+    "id": "65",
+    "itemDescription": "Item 65",
+    "itemType": "Object"
+  },
+  {
+    "id": "66",
+    "itemDescription": "Item 66",
+    "itemType": "Railing"
+  },
+  {
+    "id": "67",
+    "itemDescription": "Item 67",
+    "itemType": "Object"
+  },
+  {
+    "id": "68",
+    "itemDescription": "Item 68",
+    "itemType": "Equipment"
+  },
+  {
+    "id": "69",
+    "itemDescription": "Item 69",
+    "itemType": "Manual"
+  },
+  {
+    "id": "70",
+    "itemDescription": "Item 70",
+    "itemType": "Duct Rectangular"
+  },
+  {
+    "id": "71",
+    "itemDescription": "Item 71",
+    "itemType": "Opening"
+  },
+  {
+    "id": "72",
+    "itemDescription": "Item 72",
+    "itemType": "Opening"
+  },
+  {
+    "id": "73",
+    "itemDescription": "Item 73",
+    "itemType": "Surface"
+  },
+  {
+    "id": "74",
+    "itemDescription": "Item 74",
+    "itemType": "Curtain Wall Frame"
+  },
+  {
+    "id": "75",
+    "itemDescription": "Item 75",
+    "itemType": "Roof"
+  },
+  {
+    "id": "76",
+    "itemDescription": "Item 76",
+    "itemType": "Slab"
+  },
+  {
+    "id": "77",
+    "itemDescription": "Item 77",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "78",
+    "itemDescription": "Item 78",
+    "itemType": "Cable Tray Fitting"
+  },
+  {
+    "id": "79",
+    "itemDescription": "Item 79",
+    "itemType": "Room"
+  },
+  {
+    "id": "80",
+    "itemDescription": "Item 80",
+    "itemType": "Manual"
+  },
+  {
+    "id": "81",
+    "itemDescription": "Item 81",
+    "itemType": "Object"
+  },
+  {
+    "id": "82",
+    "itemDescription": "Item 82",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "83",
+    "itemDescription": "Item 83",
+    "itemType": "Cable Tray"
+  },
+  {
+    "id": "84",
+    "itemDescription": "Item 84",
+    "itemType": "Window"
+  },
+  {
+    "id": "85",
+    "itemDescription": "Item 85",
+    "itemType": "Curtain Wall Frame"
+  },
+  {
+    "id": "86",
+    "itemDescription": "Item 86",
+    "itemType": "Window"
+  },
+  {
+    "id": "87",
+    "itemDescription": "Item 87",
+    "itemType": "Pipe and Conduit"
+  },
+  {
+    "id": "88",
+    "itemDescription": "Item 88",
+    "itemType": "Wall"
+  },
+  {
+    "id": "89",
+    "itemDescription": "Item 89",
+    "itemType": "Wall"
+  },
+  {
+    "id": "90",
+    "itemDescription": "Item 90",
+    "itemType": "Cable Tray"
+  },
+  {
+    "id": "91",
+    "itemDescription": "Item 91",
+    "itemType": "Railing"
+  },
+  {
+    "id": "92",
+    "itemDescription": "Item 92",
+    "itemType": "Roof"
+  },
+  {
+    "id": "93",
+    "itemDescription": "Item 93",
+    "itemType": "Window"
+  },
+  {
+    "id": "94",
+    "itemDescription": "Item 94",
+    "itemType": "Roof"
+  },
+  {
+    "id": "95",
+    "itemDescription": "Item 95",
+    "itemType": "Door"
+  },
+  {
+    "id": "96",
+    "itemDescription": "Item 96",
+    "itemType": "Opening"
+  },
+  {
+    "id": "97",
+    "itemDescription": "Item 97",
+    "itemType": "Equipment"
+  },
+  {
+    "id": "98",
+    "itemDescription": "Item 98",
+    "itemType": "Opening"
+  },
+  {
+    "id": "99",
+    "itemDescription": "Item 99",
+    "itemType": "Equipment"
+  },
+  {
+    "id": "100",
+    "itemDescription": "Item 100",
+    "itemType": "Room"
+  },
+  {
+    "id": "101",
+    "itemDescription": "Item 101",
+    "itemType": "Curtain Wall Frame"
+  },
+  {
+    "id": "102",
+    "itemDescription": "Item 102",
+    "itemType": "Beam Profiled"
+  },
+  {
+    "id": "103",
+    "itemDescription": "Item 103",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "104",
+    "itemDescription": "Item 104",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "105",
+    "itemDescription": "Item 105",
+    "itemType": "Cable Tray Fitting"
+  },
+  {
+    "id": "106",
+    "itemDescription": "Item 106",
+    "itemType": "Roof"
+  },
+  {
+    "id": "107",
+    "itemDescription": "Item 107",
+    "itemType": "Column Profiled"
+  },
+  {
+    "id": "108",
+    "itemDescription": "Item 108",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "109",
+    "itemDescription": "Item 109",
+    "itemType": "Duct Fitting"
+  },
+  {
+    "id": "110",
+    "itemDescription": "Item 110",
+    "itemType": "Stair"
+  },
+  {
+    "id": "111",
+    "itemDescription": "Item 111",
+    "itemType": "Beam Profiled"
+  },
+  {
+    "id": "112",
+    "itemDescription": "Item 112",
+    "itemType": "Railing"
+  },
+  {
+    "id": "113",
+    "itemDescription": "Item 113",
+    "itemType": "Equipment"
+  },
+  {
+    "id": "114",
+    "itemDescription": "Item 114",
+    "itemType": "Duct Rectangular"
+  },
+  {
+    "id": "115",
+    "itemDescription": "Item 115",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "116",
+    "itemDescription": "Item 116",
+    "itemType": "Slab"
+  },
+  {
+    "id": "117",
+    "itemDescription": "Item 117",
+    "itemType": "Light Fixture"
+  },
+  {
+    "id": "118",
+    "itemDescription": "Item 118",
+    "itemType": "Object"
+  },
+  {
+    "id": "119",
+    "itemDescription": "Item 119",
+    "itemType": "Duct Fitting"
+  },
+  {
+    "id": "120",
+    "itemDescription": "Item 120",
+    "itemType": "Curtain Wall Frame"
+  },
+  {
+    "id": "121",
+    "itemDescription": "Item 121",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "122",
+    "itemDescription": "Item 122",
+    "itemType": "Slab"
+  },
+  {
+    "id": "123",
+    "itemDescription": "Item 123",
+    "itemType": "Wall"
+  },
+  {
+    "id": "124",
+    "itemDescription": "Item 124",
+    "itemType": "Column Profiled"
+  },
+  {
+    "id": "125",
+    "itemDescription": "Item 125",
+    "itemType": "Opening"
+  },
+  {
+    "id": "126",
+    "itemDescription": "Item 126",
+    "itemType": "Opening"
+  },
+  {
+    "id": "127",
+    "itemDescription": "Item 127",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "128",
+    "itemDescription": "Item 128",
+    "itemType": "Opening"
+  },
+  {
+    "id": "129",
+    "itemDescription": "Item 129",
+    "itemType": "Opening"
+  },
+  {
+    "id": "130",
+    "itemDescription": "Item 130",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "131",
+    "itemDescription": "Item 131",
+    "itemType": "Opening"
+  },
+  {
+    "id": "132",
+    "itemDescription": "Item 132",
+    "itemType": "Rebar"
+  },
+  {
+    "id": "133",
+    "itemDescription": "Item 133",
+    "itemType": "Curtain Wall"
+  },
+  {
+    "id": "134",
+    "itemDescription": "Item 134",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "135",
+    "itemDescription": "Item 135",
+    "itemType": "Window"
+  },
+  {
+    "id": "136",
+    "itemDescription": "Item 136",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "137",
+    "itemDescription": "Item 137",
+    "itemType": "Equipment"
+  },
+  {
+    "id": "138",
+    "itemDescription": "Item 138",
+    "itemType": "Surface"
+  },
+  {
+    "id": "139",
+    "itemDescription": "Item 139",
+    "itemType": "Duct Round"
+  },
+  {
+    "id": "140",
+    "itemDescription": "Item 140",
+    "itemType": "Light Fixture"
+  },
+  {
+    "id": "141",
+    "itemDescription": "Item 141",
+    "itemType": "Beam Profiled"
+  },
+  {
+    "id": "142",
+    "itemDescription": "Item 142",
+    "itemType": "Railing"
+  },
+  {
+    "id": "143",
+    "itemDescription": "Item 143",
+    "itemType": "Duct Round"
+  },
+  {
+    "id": "144",
+    "itemDescription": "Item 144",
+    "itemType": "Light Fixture"
+  },
+  {
+    "id": "145",
+    "itemDescription": "Item 145",
+    "itemType": "Equipment"
+  },
+  {
+    "id": "146",
+    "itemDescription": "Item 146",
+    "itemType": "Opening"
+  },
+  {
+    "id": "147",
+    "itemDescription": "Item 147",
+    "itemType": "Roof"
+  },
+  {
+    "id": "148",
+    "itemDescription": "Item 148",
+    "itemType": "Light Fixture"
+  },
+  {
+    "id": "149",
+    "itemDescription": "Item 149",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "150",
+    "itemDescription": "Item 150",
+    "itemType": "Opening"
+  },
+  {
+    "id": "151",
+    "itemDescription": "Item 151",
+    "itemType": "Railing"
+  },
+  {
+    "id": "152",
+    "itemDescription": "Item 152",
+    "itemType": "Stair"
+  },
+  {
+    "id": "153",
+    "itemDescription": "Item 153",
+    "itemType": "Duct Round"
+  },
+  {
+    "id": "154",
+    "itemDescription": "Item 154",
+    "itemType": "Door"
+  },
+  {
+    "id": "155",
+    "itemDescription": "Item 155",
+    "itemType": "Light Fixture"
+  },
+  {
+    "id": "156",
+    "itemDescription": "Item 156",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "157",
+    "itemDescription": "Item 157",
+    "itemType": "Column Profiled"
+  },
+  {
+    "id": "158",
+    "itemDescription": "Item 158",
+    "itemType": "Pipe Fitting"
+  },
+  {
+    "id": "159",
+    "itemDescription": "Item 159",
+    "itemType": "Pipe Fitting"
+  },
+  {
+    "id": "160",
+    "itemDescription": "Item 160",
+    "itemType": "Wall"
+  },
+  {
+    "id": "161",
+    "itemDescription": "Item 161",
+    "itemType": "Equipment"
+  },
+  {
+    "id": "162",
+    "itemDescription": "Item 162",
+    "itemType": "Cable Tray Fitting"
+  },
+  {
+    "id": "163",
+    "itemDescription": "Item 163",
+    "itemType": "Duct Fitting"
+  },
+  {
+    "id": "164",
+    "itemDescription": "Item 164",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "165",
+    "itemDescription": "Item 165",
+    "itemType": "Pipe Fitting"
+  },
+  {
+    "id": "166",
+    "itemDescription": "Item 166",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "167",
+    "itemDescription": "Item 167",
+    "itemType": "Door"
+  },
+  {
+    "id": "168",
+    "itemDescription": "Item 168",
+    "itemType": "Cable Tray"
+  },
+  {
+    "id": "169",
+    "itemDescription": "Item 169",
+    "itemType": "Duct Round"
+  },
+  {
+    "id": "170",
+    "itemDescription": "Item 170",
+    "itemType": "Curtain Wall Frame"
+  },
+  {
+    "id": "171",
+    "itemDescription": "Item 171",
+    "itemType": "Duct Round"
+  },
+  {
+    "id": "172",
+    "itemDescription": "Item 172",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "173",
+    "itemDescription": "Item 173",
+    "itemType": "Roof"
+  },
+  {
+    "id": "174",
+    "itemDescription": "Item 174",
+    "itemType": "Duct Rectangular"
+  },
+  {
+    "id": "175",
+    "itemDescription": "Item 175",
+    "itemType": "Light Fixture"
+  },
+  {
+    "id": "176",
+    "itemDescription": "Item 176",
+    "itemType": "Curtain Wall Frame"
+  },
+  {
+    "id": "177",
+    "itemDescription": "Item 177",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "178",
+    "itemDescription": "Item 178",
+    "itemType": "Opening"
+  },
+  {
+    "id": "179",
+    "itemDescription": "Item 179",
+    "itemType": "Stair"
+  },
+  {
+    "id": "180",
+    "itemDescription": "Item 180",
+    "itemType": "Room"
+  },
+  {
+    "id": "181",
+    "itemDescription": "Item 181",
+    "itemType": "Manual"
+  },
+  {
+    "id": "182",
+    "itemDescription": "Item 182",
+    "itemType": "Pipe Fitting"
+  },
+  {
+    "id": "183",
+    "itemDescription": "Item 183",
+    "itemType": "Duct Rectangular"
+  },
+  {
+    "id": "184",
+    "itemDescription": "Item 184",
+    "itemType": "Pipe Fitting"
+  },
+  {
+    "id": "185",
+    "itemDescription": "Item 185",
+    "itemType": "Room"
+  },
+  {
+    "id": "186",
+    "itemDescription": "Item 186",
+    "itemType": "Opening"
+  },
+  {
+    "id": "187",
+    "itemDescription": "Item 187",
+    "itemType": "Stair"
+  },
+  {
+    "id": "188",
+    "itemDescription": "Item 188",
+    "itemType": "Cable Tray Fitting"
+  },
+  {
+    "id": "189",
+    "itemDescription": "Item 189",
+    "itemType": "Room"
+  },
+  {
+    "id": "190",
+    "itemDescription": "Item 190",
+    "itemType": "Equipment"
+  },
+  {
+    "id": "191",
+    "itemDescription": "Item 191",
+    "itemType": "Railing"
+  },
+  {
+    "id": "192",
+    "itemDescription": "Item 192",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "193",
+    "itemDescription": "Item 193",
+    "itemType": "Column Profiled"
+  },
+  {
+    "id": "194",
+    "itemDescription": "Item 194",
+    "itemType": "Surface"
+  },
+  {
+    "id": "195",
+    "itemDescription": "Item 195",
+    "itemType": "Object"
+  },
+  {
+    "id": "196",
+    "itemDescription": "Item 196",
+    "itemType": "Cable Tray Fitting"
+  },
+  {
+    "id": "197",
+    "itemDescription": "Item 197",
+    "itemType": "Pipe and Conduit"
+  },
+  {
+    "id": "198",
+    "itemDescription": "Item 198",
+    "itemType": "Stair"
+  },
+  {
+    "id": "199",
+    "itemDescription": "Item 199",
+    "itemType": "Door"
+  },
+  {
+    "id": "200",
+    "itemDescription": "Item 200",
+    "itemType": "Window"
+  },
+  {
+    "id": "201",
+    "itemDescription": "Item 201",
+    "itemType": "Opening"
+  },
+  {
+    "id": "202",
+    "itemDescription": "Item 202",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "203",
+    "itemDescription": "Item 203",
+    "itemType": "Equipment"
+  },
+  {
+    "id": "204",
+    "itemDescription": "Item 204",
+    "itemType": "Pipe Fitting"
+  },
+  {
+    "id": "205",
+    "itemDescription": "Item 205",
+    "itemType": "Pipe Fitting"
+  },
+  {
+    "id": "206",
+    "itemDescription": "Item 206",
+    "itemType": "Window"
+  },
+  {
+    "id": "207",
+    "itemDescription": "Item 207",
+    "itemType": "Pipe Fitting"
+  },
+  {
+    "id": "208",
+    "itemDescription": "Item 208",
+    "itemType": "Column Profiled"
+  },
+  {
+    "id": "209",
+    "itemDescription": "Item 209",
+    "itemType": "Column Profiled"
+  },
+  {
+    "id": "210",
+    "itemDescription": "Item 210",
+    "itemType": "Column Profiled"
+  },
+  {
+    "id": "211",
+    "itemDescription": "Item 211",
+    "itemType": "Window"
+  },
+  {
+    "id": "212",
+    "itemDescription": "Item 212",
+    "itemType": "Object"
+  },
+  {
+    "id": "213",
+    "itemDescription": "Item 213",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "214",
+    "itemDescription": "Item 214",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "215",
+    "itemDescription": "Item 215",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "216",
+    "itemDescription": "Item 216",
+    "itemType": "Equipment"
+  },
+  {
+    "id": "217",
+    "itemDescription": "Item 217",
+    "itemType": "Room"
+  },
+  {
+    "id": "218",
+    "itemDescription": "Item 218",
+    "itemType": "Manual"
+  },
+  {
+    "id": "219",
+    "itemDescription": "Item 219",
+    "itemType": "Beam Profiled"
+  },
+  {
+    "id": "220",
+    "itemDescription": "Item 220",
+    "itemType": "Equipment"
+  },
+  {
+    "id": "221",
+    "itemDescription": "Item 221",
+    "itemType": "Window"
+  },
+  {
+    "id": "222",
+    "itemDescription": "Item 222",
+    "itemType": "Pipe Fitting"
+  },
+  {
+    "id": "223",
+    "itemDescription": "Item 223",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "224",
+    "itemDescription": "Item 224",
+    "itemType": "Opening"
+  },
+  {
+    "id": "225",
+    "itemDescription": "Item 225",
+    "itemType": "Railing"
+  },
+  {
+    "id": "226",
+    "itemDescription": "Item 226",
+    "itemType": "Cable Tray Fitting"
+  },
+  {
+    "id": "227",
+    "itemDescription": "Item 227",
+    "itemType": "Railing"
+  },
+  {
+    "id": "228",
+    "itemDescription": "Item 228",
+    "itemType": "Curtain Wall"
+  },
+  {
+    "id": "229",
+    "itemDescription": "Item 229",
+    "itemType": "Slab"
+  },
+  {
+    "id": "230",
+    "itemDescription": "Item 230",
+    "itemType": "Door"
+  },
+  {
+    "id": "231",
+    "itemDescription": "Item 231",
+    "itemType": "Duct Fitting"
+  },
+  {
+    "id": "232",
+    "itemDescription": "Item 232",
+    "itemType": "Curtain Wall"
+  },
+  {
+    "id": "233",
+    "itemDescription": "Item 233",
+    "itemType": "Duct Round"
+  },
+  {
+    "id": "234",
+    "itemDescription": "Item 234",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "235",
+    "itemDescription": "Item 235",
+    "itemType": "Surface"
+  },
+  {
+    "id": "236",
+    "itemDescription": "Item 236",
+    "itemType": "Surface"
+  },
+  {
+    "id": "237",
+    "itemDescription": "Item 237",
+    "itemType": "Pipe and Conduit"
+  },
+  {
+    "id": "238",
+    "itemDescription": "Item 238",
+    "itemType": "Duct Fitting"
+  },
+  {
+    "id": "239",
+    "itemDescription": "Item 239",
+    "itemType": "Duct Round"
+  },
+  {
+    "id": "240",
+    "itemDescription": "Item 240",
+    "itemType": "Railing"
+  },
+  {
+    "id": "241",
+    "itemDescription": "Item 241",
+    "itemType": "Light Fixture"
+  },
+  {
+    "id": "242",
+    "itemDescription": "Item 242",
+    "itemType": "Opening"
+  },
+  {
+    "id": "243",
+    "itemDescription": "Item 243",
+    "itemType": "Beam Profiled"
+  },
+  {
+    "id": "244",
+    "itemDescription": "Item 244",
+    "itemType": "Duct Round"
+  },
+  {
+    "id": "245",
+    "itemDescription": "Item 245",
+    "itemType": "Manual"
+  },
+  {
+    "id": "246",
+    "itemDescription": "Item 246",
+    "itemType": "Duct Fitting"
+  },
+  {
+    "id": "247",
+    "itemDescription": "Item 247",
+    "itemType": "Curtain Wall"
+  },
+  {
+    "id": "248",
+    "itemDescription": "Item 248",
+    "itemType": "Beam Profiled"
+  },
+  {
+    "id": "249",
+    "itemDescription": "Item 249",
+    "itemType": "Slab"
+  },
+  {
+    "id": "250",
+    "itemDescription": "Item 250",
+    "itemType": "Duct Round"
+  },
+  {
+    "id": "251",
+    "itemDescription": "Item 251",
+    "itemType": "Room"
+  },
+  {
+    "id": "252",
+    "itemDescription": "Item 252",
+    "itemType": "Slab"
+  },
+  {
+    "id": "253",
+    "itemDescription": "Item 253",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "254",
+    "itemDescription": "Item 254",
+    "itemType": "Duct Fitting"
+  },
+  {
+    "id": "255",
+    "itemDescription": "Item 255",
+    "itemType": "Roof"
+  },
+  {
+    "id": "256",
+    "itemDescription": "Item 256",
+    "itemType": "Rebar"
+  },
+  {
+    "id": "257",
+    "itemDescription": "Item 257",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "258",
+    "itemDescription": "Item 258",
+    "itemType": "Rebar"
+  },
+  {
+    "id": "259",
+    "itemDescription": "Item 259",
+    "itemType": "Stair"
+  },
+  {
+    "id": "260",
+    "itemDescription": "Item 260",
+    "itemType": "Wall"
+  },
+  {
+    "id": "261",
+    "itemDescription": "Item 261",
+    "itemType": "Stair"
+  },
+  {
+    "id": "262",
+    "itemDescription": "Item 262",
+    "itemType": "Equipment"
+  },
+  {
+    "id": "263",
+    "itemDescription": "Item 263",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "264",
+    "itemDescription": "Item 264",
+    "itemType": "Window"
+  },
+  {
+    "id": "265",
+    "itemDescription": "Item 265",
+    "itemType": "Cable Tray Fitting"
+  },
+  {
+    "id": "266",
+    "itemDescription": "Item 266",
+    "itemType": "Railing"
+  },
+  {
+    "id": "267",
+    "itemDescription": "Item 267",
+    "itemType": "Curtain Wall Frame"
+  },
+  {
+    "id": "268",
+    "itemDescription": "Item 268",
+    "itemType": "Wall"
+  },
+  {
+    "id": "269",
+    "itemDescription": "Item 269",
+    "itemType": "Duct Rectangular"
+  },
+  {
+    "id": "270",
+    "itemDescription": "Item 270",
+    "itemType": "Duct Rectangular"
+  },
+  {
+    "id": "271",
+    "itemDescription": "Item 271",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "272",
+    "itemDescription": "Item 272",
+    "itemType": "Slab"
+  },
+  {
+    "id": "273",
+    "itemDescription": "Item 273",
+    "itemType": "Cable Tray Fitting"
+  },
+  {
+    "id": "274",
+    "itemDescription": "Item 274",
+    "itemType": "Railing"
+  },
+  {
+    "id": "275",
+    "itemDescription": "Item 275",
+    "itemType": "Beam Profiled"
+  },
+  {
+    "id": "276",
+    "itemDescription": "Item 276",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "277",
+    "itemDescription": "Item 277",
+    "itemType": "Beam Rectangular"
+  },
+  {
+    "id": "278",
+    "itemDescription": "Item 278",
+    "itemType": "Manual"
+  },
+  {
+    "id": "279",
+    "itemDescription": "Item 279",
+    "itemType": "Cable Tray Fitting"
+  },
+  {
+    "id": "280",
+    "itemDescription": "Item 280",
+    "itemType": "Door"
+  },
+  {
+    "id": "281",
+    "itemDescription": "Item 281",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "282",
+    "itemDescription": "Item 282",
+    "itemType": "Window"
+  },
+  {
+    "id": "283",
+    "itemDescription": "Item 283",
+    "itemType": "Surface"
+  },
+  {
+    "id": "284",
+    "itemDescription": "Item 284",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "285",
+    "itemDescription": "Item 285",
+    "itemType": "Room"
+  },
+  {
+    "id": "286",
+    "itemDescription": "Item 286",
+    "itemType": "Cable Tray Fitting"
+  },
+  {
+    "id": "287",
+    "itemDescription": "Item 287",
+    "itemType": "Room"
+  },
+  {
+    "id": "288",
+    "itemDescription": "Item 288",
+    "itemType": "Pipe Fitting"
+  },
+  {
+    "id": "289",
+    "itemDescription": "Item 289",
+    "itemType": "Duct Rectangular"
+  },
+  {
+    "id": "290",
+    "itemDescription": "Item 290",
+    "itemType": "Rebar"
+  },
+  {
+    "id": "291",
+    "itemDescription": "Item 291",
+    "itemType": "Railing"
+  },
+  {
+    "id": "292",
+    "itemDescription": "Item 292",
+    "itemType": "Stair"
+  },
+  {
+    "id": "293",
+    "itemDescription": "Item 293",
+    "itemType": "Curtain Wall Panel"
+  },
+  {
+    "id": "294",
+    "itemDescription": "Item 294",
+    "itemType": "Curtain Wall"
+  },
+  {
+    "id": "295",
+    "itemDescription": "Item 295",
+    "itemType": "Column Rectangular"
+  },
+  {
+    "id": "296",
+    "itemDescription": "Item 296",
+    "itemType": "Curtain Wall"
+  },
+  {
+    "id": "297",
+    "itemDescription": "Item 297",
+    "itemType": "Opening"
+  },
+  {
+    "id": "298",
+    "itemDescription": "Item 298",
+    "itemType": "Duct Rectangular"
+  },
+  {
+    "id": "299",
+    "itemDescription": "Item 299",
+    "itemType": "Opening"
+  },
+  {
+    "id": "300",
+    "itemDescription": "Item 300",
+    "itemType": "Curtain Wall Panel"
   }
 ]

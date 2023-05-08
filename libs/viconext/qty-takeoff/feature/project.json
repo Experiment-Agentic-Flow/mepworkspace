@@ -16,11 +16,7 @@
       "options": {
         "main": "libs/viconext/qty-takeoff/feature/src/test.ts",
         "tsConfig": "libs/viconext/qty-takeoff/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/viconext/qty-takeoff/feature/karma.conf.js",
-        "styles": ["apps/hcui/src/styles.scss"],
-        "stylePreprocessorOptions": {
-          "includePaths": ["apps/hcui/src/styles"]
-        }
+        "karmaConfig": "libs/viconext/qty-takeoff/feature/karma.conf.js"
       },
       "outputs": ["{workspaceRoot}/testreports/viconext-qty-takeoff-feature"]
     }

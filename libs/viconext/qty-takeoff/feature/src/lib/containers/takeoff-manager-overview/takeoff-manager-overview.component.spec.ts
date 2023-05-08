@@ -1,22 +1,19 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 
 import { TakeoffManagerOverviewComponent } from './takeoff-manager-overview.component';
+import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/takeoff-item-grid.component';
+import { MockComponent } from 'ng-mocks';
 
 describe('TakeoffManagerOverviewComponent', () => {
-  let component: TakeoffManagerOverviewComponent;
-  let fixture: ComponentFixture<TakeoffManagerOverviewComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [TakeoffManagerOverviewComponent],
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      declarations: [TakeoffManagerOverviewComponent, MockComponent(TakeoffItemGridComponent)],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(TakeoffManagerOverviewComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+  }));
 
   it('should create', () => {
+    const fixture = TestBed.createComponent(TakeoffManagerOverviewComponent);
+    const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
 });
