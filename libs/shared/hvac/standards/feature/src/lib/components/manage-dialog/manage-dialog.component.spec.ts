@@ -1,13 +1,13 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 
-import { EditDialogComponent } from './edit-dialog.component';
+import { ManageDialogComponent } from './manage-dialog.component';
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { UniqueItemNameDirective } from '@hcworkspace/shared/legacy/ui';
 
-describe('EditDialogComponent', () => {
-  let component: EditDialogComponent;
-  let fixture: ComponentFixture<EditDialogComponent>;
+describe('ManageDialogComponent', () => {
+  let component: ManageDialogComponent;
+  let fixture: ComponentFixture<ManageDialogComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -15,7 +15,7 @@ describe('EditDialogComponent', () => {
         FormsModule
       ],
       declarations: [
-        EditDialogComponent,
+        ManageDialogComponent,
         UniqueItemNameDirective
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }]
@@ -24,7 +24,7 @@ describe('EditDialogComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(EditDialogComponent);
+    fixture = TestBed.createComponent(ManageDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
