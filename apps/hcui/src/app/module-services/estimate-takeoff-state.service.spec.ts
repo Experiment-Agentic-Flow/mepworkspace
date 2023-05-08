@@ -1004,8 +1004,8 @@ describe('EstimateTakeoffStateService', () => {
     };
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.linkLineItemsAnnotation(linkInformation);
+    service.linkLineItemAnnotation(linkInformation);
 
-    expect(takeoffOrchestratorFacade.linkLineItemsAnnotation).toHaveBeenCalledWith(linkInformation);
+    expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
   });
 });

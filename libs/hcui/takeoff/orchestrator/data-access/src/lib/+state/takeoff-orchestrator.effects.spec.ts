@@ -403,7 +403,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(ab|)', {
-          a: TakeoffOrchestratorActions.linkLineItemsAnnotationSuccess({
+          a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
             linkInformation: { success: linkResult },
           }),
           b: { type: 'fake-startSignalRHub', hub },

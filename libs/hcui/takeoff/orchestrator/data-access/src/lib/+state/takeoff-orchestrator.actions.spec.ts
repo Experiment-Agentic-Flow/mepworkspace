@@ -124,7 +124,7 @@ describe('TakeoffOrchestrator Actions', () => {
     });
   
     it('should return linkAnnotationSuccess action', () => {
-      expect(TakeoffOrchestratorActions.linkLineItemsAnnotationSuccess({ linkInformation: { success: true } }).type).toBe(
+      expect(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: { success: true } }).type).toBe(
         '[TakeoffOrchestrator] Link Line Items Annotation Success'
       );
     });

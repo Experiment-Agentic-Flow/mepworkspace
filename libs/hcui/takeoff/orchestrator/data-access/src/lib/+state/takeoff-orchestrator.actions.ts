@@ -71,7 +71,7 @@ export const linkLineItemsAnnotation = createAction(
     length: number } }>()
 );
 
-export const linkLineItemsAnnotationSuccess = createAction(
+export const linkLineItemAnnotationSuccess = createAction(
   '[TakeoffOrchestrator] Link Line Items Annotation Success',
   props<{ linkInformation: { success: boolean }; }>()
 );

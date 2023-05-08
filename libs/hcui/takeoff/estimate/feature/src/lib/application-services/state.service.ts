@@ -62,7 +62,7 @@ export abstract class StateService {
   abstract toggleAttachmentsSlider(isOpened: boolean);
   abstract saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup);
   abstract unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string, estimateId: string, annotationGroupId: string });
-  abstract linkLineItemsAnnotation(linkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string, count: number, length: number });
+  abstract linkLineItemAnnotation(linkItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string, count: number, length: number });
   abstract initializeGraphicalTakeoffStateForSaga();
   abstract startDeleteTakeoff(deleteItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string });
 }
