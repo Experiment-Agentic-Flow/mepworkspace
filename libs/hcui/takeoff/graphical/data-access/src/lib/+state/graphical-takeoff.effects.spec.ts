@@ -11,8 +11,8 @@ import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
-import { StateService } from '../application-services/state.service';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { StateService } from 'libs/hcui/takeoff/graphical/application-services/state.service';
 
 describe('GraphicalTakeoffEffects', () => {
   let actions$: Observable<any>;

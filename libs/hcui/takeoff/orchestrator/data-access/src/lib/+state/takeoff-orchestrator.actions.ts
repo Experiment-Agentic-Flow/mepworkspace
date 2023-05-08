@@ -7,11 +7,6 @@ export const generateLineItem = createAction(
   props<{ estimateLineItem: Partial<EstimateLineItem> }>()
 );
 
-export const lineItemGenerated = createAction(
-  '[TakeoffOrchestrator] LineItem Generated',
-  props<{ estimateLineItem: EstimateLineItem | undefined }>()
-);
-
 export const takeoffOrchestratorConnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Connected');
 
 export const takeoffOrchestratorDisconnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Disconnected');
@@ -35,18 +30,18 @@ export const saveTakeoff = createAction(
   props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>()
 );
 
-export const unlinkLineItemsAnnotation = createAction(
-  '[TakeoffOrchestrator] Unlink Line Items Annotation',
-  props<{ unlinkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string } }>()
+export const unlinkLineItemAnnotation = createAction(
+  '[TakeoffOrchestrator] Unlink Line Item Annotation',
+  props<{ unlinkItem: { estimateLineItemId: string; estimateId: string, annotationGroupId: string } }>()
 );
 
-export const unlinkLineItemsAnnotationSuccess = createAction(
-  '[TakeoffOrchestrator] Unlink Line Items Annotation Success',
-  props<{ unlinkInformation: { success: boolean }; }>()
+export const unlinkLineItemAnnotationSuccess = createAction(
+  '[TakeoffOrchestrator] Unlink Line Item Annotation Success',
+  props<{ unlinkInformation: { success: boolean; estimateLineItemId: string } }>()
 );
 
 export const unlinkAnnotationFailed = createAction('[TakeoffOrchestrator] Unlink Annotation Failed');
-export const unlinkAnnotationCompleted = createAction('[TakeoffOrchestrator] Unlink Annotation Completed');
+export const unlinkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Unlink Line Item Annotation Completed');
 
 export const startDeleteTakeoff = createAction(
   '[TakeoffOrchestrator] Start Delete Takeoff',
@@ -72,10 +67,10 @@ const takeoffOrchestratorActions = union({
   takeoffCreated,
   takeoffError,
   saveTakeoff,
-  unlinkLineItemsAnnotation,
-  unlinkLineItemsAnnotationSuccess,
+  unlinkLineItemAnnotation,
+  unlinkLineItemAnnotationSuccess,
   unlinkAnnotationFailed,
-  unlinkAnnotationCompleted,
+  unlinkLineItemAnnotationCompleted,
   startDeleteTakeoff,
   deleteTakeoff,
   deleteTakeoffSuccess,

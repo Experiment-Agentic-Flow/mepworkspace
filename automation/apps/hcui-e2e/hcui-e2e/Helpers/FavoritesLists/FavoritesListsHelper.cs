@@ -262,6 +262,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
           _favoritesListsPage.WaitForCancelButtonToBeInvisible();
           _favoritesListsPage.WaitForHeaderNameToBeVisible();
           _favoritesListsPage.WaitForFavoritesListsToBeVisible();
+          WaitForAllThreeSpinnersToBeInvisible();
           i--;
 
           count--;
@@ -355,9 +356,22 @@ namespace hcui_e2e.Helpers.FavoritesLists
     {
       CommonStepsToSelectItemsToAFavoritesList(searchItem);
       WaitForAllThreeSpinnersToBeInvisible();
-      _addItemsPage.EnterItemSearchText(searchItem.SearchKey);
+     _addItemsPage.EnterItemSearchText(searchItem.SearchKey);
+      _addItemsPage.ClickSearchButton();
+     _addItemsPage.WaitForItemDescriptionToBeVisible();
+      WaitForAllThreeSpinnersToBeInvisible();
+      _addItemsPage.ClickItemAt(searchItem.SearchKey);
+      WaitForAllThreeSpinnersToBeInvisible();
+      CommonStepsToAddItemToAFavoritesList();
+    }
+  public void AddItemToFavoritesFromTradeService(SearchItem searchItem)
+    {
+      CommonStepsToSelectItemsToAFavoritesList(searchItem);
+      WaitForAllThreeSpinnersToBeInvisible();
+      _addItemsPage.EnterItemSearchText(searchItem.CatalogNumber);
       _addItemsPage.ClickSearchButton();
       _addItemsPage.WaitForItemDescriptionToBeVisible();
+      _addItemsPage.WaitForCatalogNumberToBeVisible();
       WaitForAllThreeSpinnersToBeInvisible();
       _addItemsPage.ClickItemAt(searchItem.SearchKey);
       WaitForAllThreeSpinnersToBeInvisible();
@@ -402,8 +416,10 @@ namespace hcui_e2e.Helpers.FavoritesLists
       NavigateToFavoritesHelper();
       WaitForAllThreeSpinnersToBeInvisible();
       _favoritesListsPage.WaitForTitleNameToBeVisible(favoritesListName);
+      _favoritesListsPage.ClickTitleName(favoritesListName);
       _favoritesListsPage.DoubleClickTitleName(favoritesListName);
       WaitForAllThreeSpinnersToBeInvisible();
+      _waitHelper.PowerNap("large");
     }
 
     private void NavigateToFavoritesHelper()
@@ -425,9 +441,9 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
     public void WaitForAllThreeSpinnersToBeInvisible()
     {
-      _spinner.WaitForBigOrangerSpinnerToBeInvisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     private void CommonStepsToSelectItemsToAFavoritesList(SearchItem searchItem)
@@ -440,6 +456,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
       _addItemsPage.WaitForContentSourcesToBeVisible();
       _addItemsPage.ClickContentSourcesDropdownArrow();
       WaitForAllThreeSpinnersToBeInvisible();
+      _addItemsPage.WaitForContentSearchInputToBeClickable();
       _addItemsPage.SelectContentSource(searchItem.ItemSource);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }

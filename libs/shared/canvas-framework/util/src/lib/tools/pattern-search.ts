@@ -1,6 +1,4 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -21,14 +19,8 @@ export default class PatternSearchTool extends AnnotationTool {
   private rectangle: fabric.Rect;
   private mouseStartCoord: { x: number; y: number };
 
-  constructor(
-    private patternUtilities: PatternUtils,
-    private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
-  ) {
-    super();
+  constructor(private patternUtilities: PatternUtils, private workspaceUtil: WorkspaceUtil, utilities: Utilities) {
+    super(utilities);
   }
 
   isActive(): boolean {

@@ -36,7 +36,7 @@ describe('Active Canvas', () => {
   });
 
   describe('absolutePan', () => {
-    it('should absolte pan the background and other canvases', () => {
+    it('should absolute pan the background and other canvases', () => {
       spyOn(ActiveCanvas, 'requestRenderAll');
       (ActiveCanvas.backgroundCanvas.absolutePan as jasmine.Spy).and.callFake(function () {
         this.viewportTransform = [10, 0, 0, 0, 40, 50, 0];
@@ -754,6 +754,40 @@ describe('Active Canvas', () => {
         jasmine.anything(),
         options
       );
+    });
+
+    it('should reject on error', (done) => {
+      ActiveCanvas.backgroundCanvas = {
+        setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+          callback(null, true);
+        }) as any,
+      } as AnnotationCanvas;
+
+      ActiveCanvas.setBackgroundImageAsync('test-url').catch(() => {
+        done();
+      });
+    });
+
+    it('should return background canvas image on success', async () => {
+      const testImage = {
+        opacity: 1,
+        name: 'test',
+        top: 200,
+        left: 500,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      ActiveCanvas.backgroundCanvas = {
+        setBackgroundImage: jasmine.createSpy().and.callFake((_image, callback, _options) => {
+          ActiveCanvas.backgroundCanvas.backgroundImage = testImage;
+          callback();
+        }) as any,
+      } as AnnotationCanvas;
+
+      const result = await ActiveCanvas.setBackgroundImageAsync('test-url');
+
+      expect(result).toBe(testImage);
     });
   });
 

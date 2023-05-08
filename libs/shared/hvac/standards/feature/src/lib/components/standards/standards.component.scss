@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 
 .standards {
@@ -9,9 +9,11 @@
 
 ::ng-deep as-split > as-split-area.as-split-area#standardsTreeArea {
   overflow-y: hidden;
+  position: relative;
 }
 
 ::ng-deep mep-tree {
+  position: absolute;
   width: 284px;
   height: 100%;
   display: block;

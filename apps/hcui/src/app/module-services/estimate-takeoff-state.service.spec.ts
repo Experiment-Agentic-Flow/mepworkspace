@@ -63,7 +63,10 @@ describe('EstimateTakeoffStateService', () => {
     },
     get featureDeleteTakeoffSaga$() {
       return EMPTY;
-    }
+    },
+    get featureDevRefactorCustomTakeoff$() {
+      return EMPTY;
+    },
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -120,7 +123,7 @@ describe('EstimateTakeoffStateService', () => {
       return EMPTY;
     },
     saveTakeoff() {},
-    unlinkLineItemsAnnotation() {},
+    unlinkLineItemAnnotation() {},
     get isDeleteTakeoffSuccessfully$() {
       return EMPTY;
     },
@@ -905,17 +908,17 @@ describe('EstimateTakeoffStateService', () => {
 
   it('should call unlinkLineItemsAnnotation on the TakeoffOrchestratorFacade', () => {
     const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOn(takeoffOrchestratorFacade, 'unlinkLineItemsAnnotation');
+    spyOn(takeoffOrchestratorFacade, 'unlinkLineItemAnnotation');
     const unlinkInformation = {
+      annotationGroupId: 'annotationGroupId1',
       estimateLineItemId: 'eliId1',
       estimateId: 'estId1',
-      annotationGroupId: 'annotationGroupId1',
     };
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.unlinkLineItemsAnnotation(unlinkInformation);
+    service.unlinkLineItemAnnotation(unlinkInformation);
 
-    expect(takeoffOrchestratorFacade.unlinkLineItemsAnnotation).toHaveBeenCalledWith(unlinkInformation);
+    expect(takeoffOrchestratorFacade.unlinkLineItemAnnotation).toHaveBeenCalledWith(unlinkInformation);
   });
 
   [true, false].forEach((testcase) => {
@@ -957,5 +960,18 @@ describe('EstimateTakeoffStateService', () => {
     service.startDeleteTakeoff(deleteInformation);
 
     expect(takeoffOrchestratorFacade.startDeleteTakeoff).toHaveBeenCalledWith(deleteInformation);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureDevRefactorCustomTakeoff$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureDevRefactorCustomTakeoff$').and.returnValue(of(testcase));
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.featureDevRefactorCustomTakeoff$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
   });
 });

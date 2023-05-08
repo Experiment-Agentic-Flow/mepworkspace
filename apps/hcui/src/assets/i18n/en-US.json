@@ -666,6 +666,7 @@
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right",
       "autoCount": "Auto Count",
+      "automateTakeoff": "Automate Takeoff",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
       "searchResults": "Search Results",
@@ -759,29 +760,6 @@
       "totalLaborFactor": "Total Labor Factor",
       "totalLaborHours": "Total Labor Hours"
     }
-  },
-  "region": {
-    "UK": "United Kingdom",
-    "US": "United States",
-    "CA": "Canada",
-    "CH": "Switzerland",
-    "mechanical": "Mechanical",
-    "electrical": "Electrical",
-    "hvac": "HVAC",
-    "regionSelectBoxTitle": "Select Region",
-    "regionSelectBoxText": "Choose your country",
-    "industrySelectBoxTitle": "Select Industry",
-    "industriesSelectBoxTitle": "Select Industries",
-    "industrySelectBoxText": "Choose your industry",
-    "selectBoxTextReadOnly": "Region already selected as ",
-    "title": "Company Settings",
-    "continue": "Continue",
-    "validationMessage": "You need to select a region before starting!",
-    "cancel": "Cancel",
-    "save": "Save",
-    "industryResetSuccessfully": "Industry successfully reset",
-    "industriesResetSuccessfully": "Selected industries updated successfully",
-    "industryResetError": "An error occurred, please try again."
   },
   "eula": {
     "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
@@ -1388,7 +1366,7 @@
       "netPrice": "Net Price",
       "priceLaborUnit": "Price / Labor Unit",
       "priceUnit": "Price Unit",
-      "laborUnit": "Labour Unit",
+      "laborUnit": "Labor Unit",
       "labor": "Labor",
       "totalPrice": "Total Price",
       "totalLabor": "Total Labor",
@@ -1417,7 +1395,7 @@
     "myDistributors": "My Suppliers",
     "contacts": "Contacts",
     "sites": "Sites",
-    "attachments": "Attachments",
+    "attachments": "Document Manager",
     "projects": "Projects"
   },
   "linkedView": {

@@ -6,7 +6,7 @@
   "prefix": "mep",
   "targets": {
     "test": {
-      "output":["{workspaceRoot}/testreports/fmsconnect-feature"],
+      "outputs":["{workspaceRoot}/testreports/fmsconnect-feature"],
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/fmsconnect/feature/src/test.ts",

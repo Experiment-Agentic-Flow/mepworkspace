@@ -666,6 +666,7 @@
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen",
       "autoCount": "Automatische Zählung",
+      "automateTakeoff": "Automatisierte Stückliste",
       "activatePolarMode": "Polar-Modus aktivieren",
       "deactivatePolarMode": "Polar-Modus deaktivieren",
       "searchResults": "Suchergebnisse",
@@ -757,29 +758,6 @@
       "totalLaborFactor": "Gesamtarbeitsfaktor",
       "totalLaborHours": "Arbeitsstunden insgesamt"
     }
-  },
-  "region": {
-    "UK": "Vereinigtes Königreich",
-    "US": "Vereinigte Staaten",
-    "CA": "Kanada",
-    "CH": "Schweiz",
-    "mechanical": "Gebäudetechnik",
-    "electrical": "Elektro",
-    "hvac": "HLK",
-    "regionSelectBoxTitle": "Region auswählen",
-    "regionSelectBoxText": "Ihr Land wählen",
-    "industrySelectBoxTitle": "Branche wählen",
-    "industriesSelectBoxTitle": "Branchen wählen",
-    "industrySelectBoxText": "Ihre Branche wählen",
-    "selectBoxTextReadOnly": "Region bereits ausgewählt als ",
-    "title": "Unternehmenseinstellungen",
-    "continue": "Fortsetzen",
-    "validationMessage": "Sie müssen vor dem Start eine Region auswählen!",
-    "cancel": "Abbrechen",
-    "save": "Speichern",
-    "industryResetSuccessfully": "Branche erfolgreich zurückgesetzt",
-    "industriesResetSuccessfully": "Ausgewählte Branchen erfolgreich aktualisiert",
-    "industryResetError": "Es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut."
   },
   "eula": {
     "trialExpiredLn1": "Ihre 60 Tage-Testversion ist abgelaufen. Wenn Sie die Software kaufen wollen, sehen Sie sich bitte die Angebote in der Registerkarte an, die wir für Sie geöffnet haben.",
@@ -1415,7 +1393,7 @@
     "myDistributors": "Meine Lieferanten",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "attachments": "Anhänge",
+    "attachments": "Dokumentenmanager",
     "projects": "Projekte"
   },
   "linkedView": {

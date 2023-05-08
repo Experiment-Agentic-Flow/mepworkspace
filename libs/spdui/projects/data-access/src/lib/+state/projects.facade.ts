@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { SelectedProject } from '@hcworkspace/spdui/projects/model';
 import { ProjectsActions, ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { SelectedProject } from '@hcworkspace/spdui/projects/model';
 import { Store } from '@ngrx/store';
-import * as fromProjects from './projects.reducer';
 import * as DesktopProjectsAction from './projects.actions';
+import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
 
 @Injectable()
