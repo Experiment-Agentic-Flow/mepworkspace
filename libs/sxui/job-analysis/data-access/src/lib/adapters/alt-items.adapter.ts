@@ -1,13 +1,18 @@
 import { AltItemsService } from '../services/alt-items.service';
-import { ContentSearchAdapter, PagedSearchParams, PagedSearchResults } from '@hcworkspace/shared/content-search/data-access';
-import { Observable } from 'rxjs';
+import {
+  ContentSearchAdapter,
+  PagedSearchParams,
+  PagedSearchResults,
+  SearchFilterCategory,
+} from '@hcworkspace/shared/content-search/data-access';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 export class AltItemsAdapter implements ContentSearchAdapter {
   constructor(private altItemsService: AltItemsService) {}
 
   paginationMode: 'client' | 'server' = 'server';
-  filterCategoriesSupported = false;
+  filterCategoriesSupported = true;
   keywordSearchSupported = true;
   resultsFilteringSupported = false;
 
@@ -24,5 +29,9 @@ export class AltItemsAdapter implements ContentSearchAdapter {
     );
 
     return result;
+  }
+
+  loadFilterCategories(): Observable<SearchFilterCategory[]> {
+    return this.altItemsService.getDrillDownFilterData();
   }
 }
