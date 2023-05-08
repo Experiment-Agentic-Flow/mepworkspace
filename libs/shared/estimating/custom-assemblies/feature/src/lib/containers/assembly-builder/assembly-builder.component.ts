@@ -183,7 +183,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       .subscribe(([isEditingAssemblyItem, updateStatusAssemblyItemsGrid]) => {
         this.isEditingAssemblyItem = isEditingAssemblyItem;
 
-        //isEditingAssemblyItem is set on false in AssemblyDetailsGridComponent when there was a failure when updating assembly items grid because invalid data was entered
+        //isEditingAssemblyItem is set on false in AssemblyDetailsGridComponent when updating assembly items grid failed because of invalid data
         //OR in the reducer, after the the grid was successfully updated, the assembly items were updated in creator and the notification from creator had arrived
         if (!isEditingAssemblyItem) {
           //show toaster if failure
@@ -239,18 +239,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   onSaveAssembly() {
-    // isAssemblySavingStarted is needed in the reducer because we need to know when
-    // the user is on save assembly action in order t determine when to set isEditingAssemblyItem on false
     this.assembliesFacade.setIsAssemblySavingStarted(true);
 
     if (this.isAssemblySavingStarted) {
-      //isEditingAssemblyItem became true when the user has clicked on an assembly item in the assembly items grid
       if (this.isEditingAssemblyItem) {
-        //in case of edit, we have ensure that the assembly item data grid is updated before we save the assembly
-        //we change the status from 'none' to 'updateNeeded' and this will be further handled in AssemblyDetailsGridComponent
+        //if one or more assembly items have been edited, ensure the assembly item data grid is updated before saving assembly
         this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateNeeded);
       } else {
-        //in case the user has not edited any assembly item in the grid, we can save the assembly
         this.assembliesFacade.saveAssembly(this.assemblyName);
       }
     }

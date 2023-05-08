@@ -165,7 +165,6 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem }));
   }
 
-
   setIsAssemblySavingStarted(isAssemblySavingStarted: boolean) {
     this.store.dispatch(AssembliesActions.setIsAssemblySavingStarted({ isAssemblySavingStarted }));
   }

@@ -79,7 +79,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
         }
       });
 
-    //when update status changes in 'updateNeeded' in AssemblyBuilderComponent, the assembly items grid will be updated
+    //when saving assembly in AssemblyBuilderComponent, the assembly items grid will be first updated
     this.assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((updateStatusAssemblyItemsGrid) => {
@@ -164,21 +164,20 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
 
   private updateAssemblyItemGridData() {
     const dataGrid = this.mepGrid.dxGrid.instance;
-    //if the user has changed value in the assembly item
+    //if assembly item value has been changed
     if (dataGrid.hasEditData()) {
-      //try save that change
       dataGrid.saveEditData().then(async () => {
-        //the save is successful and the update of the grid is completed
+        //the changed value is successfully saved, the update of the grid is completed
         if (!dataGrid.hasEditData()) {
           this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateCompleted);
         } else {
-          //the user has entered invalid data in the assembly item and editing has to be stopped until valid data is entered
+          //the changed value is invalid, editing has to be stopped until valid data is entered, the update of the grid failed
           this.assembliesFacade.setIsEditingAssemblyItem(false);
           this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateFailure);
         }
       });
     } else {
-      //if the user only clicked on the assembly item but the value is not changed, update is completed
+      //assembly item was only clicked, its value has not been changed, update is completed
       this.assembliesFacade.setIsEditingAssemblyItem(false);
       this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.updateCompleted);
     }
@@ -193,7 +192,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   onRowUpdated = (event) => {
-    //set the update status for the assembly items data grid on initial value
+    //set the update status for the assembly items grid on initial value
     this.assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid(UPDATE_STATUS.none);
     //The data is already in the grid when we update the row quantity so we do not need to update the Data Source
     //The data is Updated for Creator in the 'onRowUpdated' method
@@ -208,7 +207,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   };
 
   onEditingStart = () => {
-    //setting isEditingAssemblyItem on true when the user clicks an assembly item in the grid
     this.assembliesFacade.setIsEditingAssemblyItem(true);
   };
 

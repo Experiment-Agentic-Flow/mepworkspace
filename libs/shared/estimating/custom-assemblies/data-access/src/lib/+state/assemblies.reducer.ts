@@ -358,9 +358,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.updateAssemblyItems, (state, action) => {
     let isEditingAssemblyItems;
 
-    // when the user did not yet attempted to save the assembly by clicking Save assembly button and the user edited an item,
-    // we need to let isEditingAssemblyItems true in case the user wants to edit multiple items
-    //because setting it on false would mean we can save the assembly and we want this to happen only when the user clicks Save button
+    //the edit of one or multiple assembly items is finalized only when save assembly button is clicked
     if (!state.isAssemblySavingStarted && state.isEditingAssemblyItem) {
       isEditingAssemblyItems = true;
     } else {
