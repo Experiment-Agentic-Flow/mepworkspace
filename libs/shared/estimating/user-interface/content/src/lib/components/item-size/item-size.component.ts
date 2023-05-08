@@ -27,6 +27,8 @@ import {
 })
 export class ItemSizeComponent implements ControlValueAccessor, Validator {
   @Input() sizes: string[] = [];
+  @Input() sizeString: string;
+  @Input() isEditable = false;
 
   onTouched: any;
   onChange: any;

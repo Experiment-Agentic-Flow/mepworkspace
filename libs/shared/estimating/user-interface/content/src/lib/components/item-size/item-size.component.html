@@ -5,7 +5,13 @@
     data-test-label="itemSize"
     >{{ t('size') }}</label
   >
-  <ng-container [ngSwitch]="sizes.length">
+
+   <!-- Readonly Text -->
+   <div class="theme-info-text" data-test-info-text="itemSize" *ngIf="!isEditable">
+    {{ sizeString || '--' }}
+  </div>
+
+  <ng-container *ngIf="isEditable [ngSwitch]="sizes.length">
     <div *ngSwitchCase="0" class="theme-info-text" data-test-info-text="itemSize">{{ '--' }}</div>
     <div *ngSwitchCase="1" class="theme-info-text" data-test-info-text="itemSize">{{ selectedSize }}</div>
 
