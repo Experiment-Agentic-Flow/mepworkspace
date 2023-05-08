@@ -106,14 +106,14 @@ export class ManageDialogHandler {
   }
 
   createStandard(standardName: string): void {
-    const createStandardRequest : CreateStandardRequest = { name: standardName };
+    const createStandardRequest: CreateStandardRequest = { name: standardName };
     this.hvacStandardsFacade.createStandard(createStandardRequest);
   }
 
   editStandard(standardName: string): void {
     const standard = this.standardsDataSource.find(s => s.standardId == this.selectedStandardItem.standardId);
-    const standardReplaceRequest : UpdateStandardRequest = {
-      ...standard,
+    const standardReplaceRequest: UpdateStandardRequest = {
+      pressureClasses: standard.pressureClasses,
       name: standardName
     };
     this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, standardReplaceRequest);
