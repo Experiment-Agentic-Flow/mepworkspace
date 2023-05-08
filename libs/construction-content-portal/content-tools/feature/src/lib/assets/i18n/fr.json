@@ -32,5 +32,11 @@
   "status": "Status",
   "details": "Details",
   "propertyHeader": "Property Header",
-  "enter": "Enter..."
+  "enter": "Enter...",
+  "propertyValueEditingTool": "Property Value Editing Tool",
+  "edit": "Edit",
+  "addNewValue": "Add New Value",
+  "propertyValue": "Property Value",
+  "description": "Description",
+  "enterDescription": "Enter Description..."
 }
