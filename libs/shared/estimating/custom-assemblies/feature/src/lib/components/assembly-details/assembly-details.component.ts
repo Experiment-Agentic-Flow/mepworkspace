@@ -1,6 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { AssemblyDetailsGridComponent } from '../assembly-details-grid/assembly-details-grid.component';
 
 @Component({
   selector: 'mep-assembly-details',
