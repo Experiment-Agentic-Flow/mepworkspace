@@ -29,31 +29,6 @@
         "status": "Approved"
       },
       {
-        "id": 1,
-        "value": "Product",
-        "status": "Approved"
-      },
-      {
-        "id": 2,
-        "value": "Long Description",
-        "status": "Approved"
-      },
-      {
-        "id": 3,
-        "value": "Short Description",
-        "status": "Approved"
-      },
-      {
-        "id": 4,
-        "value": "Connection Count",
-        "status": "Approved"
-      },
-      {
-        "id": 5,
-        "value": "Component Group",
-        "status": "Approved"
-      },
-      {
         "id": 6,
         "value": "Product",
         "status": "Approved"
