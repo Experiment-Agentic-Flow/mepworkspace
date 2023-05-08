@@ -482,16 +482,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onIndustryChanged(e) {
     this.setIsMechanicalNA(e.type);
-    
-    // if(this.isUkLicense) {
-    //   this.currentLaborUnit = LaborUnits.UKLabour;
-    // } else if(this.isCHLicense) {
-    //   this.currentLaborUnit = LaborUnits.CHLabour;
-    // } else if(this.isMechanicalNA) {
-    //   this.currentLaborUnit = LaborUnits.MCAALabor;
-    // } else {
-    //   this.currentLaborUnit = LaborUnits.TrimbleLabor;
-    // }
 
     if(this.isMechanicalNA) {
       this.currentLaborUnit = LaborUnits.MCAALabor;
