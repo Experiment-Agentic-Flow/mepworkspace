@@ -49,4 +49,5 @@ export abstract class StateService {
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
   abstract selectedAnnotationQuantity$: Observable<any>;
+  abstract linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string; count: number; length: number; });
 }
