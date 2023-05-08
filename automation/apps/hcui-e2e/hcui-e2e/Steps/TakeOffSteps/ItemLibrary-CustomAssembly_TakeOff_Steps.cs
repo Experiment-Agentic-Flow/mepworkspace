@@ -144,20 +144,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
+    [Then(@"the LnC assembly that converts to Custom LnC assembly is displayed in the audit trail")]
     [Then(@"the audit trail is displayed with the Custom LnC assembly")]
     public void ThenTheAuditTrailIsDisplayedWithTheCustomLnCAssembly()
-    {
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, customLnCAssembly_3, 0);
-
-      _projectHelper.DeleteAllProjects();
-
-      _itemLibraryHelper.DeleteAllItemLists();
-    }
-
-    [Then(@"the LnC assembly that converts to Custom LnC assembly is displayed in the audit trail")]
-    public void ThenTheLnCAssemblyThatConvertsToCustomLnCAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
