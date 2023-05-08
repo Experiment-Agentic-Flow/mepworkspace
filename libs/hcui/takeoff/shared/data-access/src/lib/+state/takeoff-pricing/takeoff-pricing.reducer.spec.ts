@@ -59,6 +59,10 @@ describe('TakeoffPricingReducer', () => {
       const result = takeoffPricingReducer(state, SharedTakeoffAction.takeoffPriceLoaded({ price: 1, priceQuantity: 100}));
 
       expect(result).toEqual({ price: 1, priceQuantity: 100, priceTotal: 0 });
+
+      const result2 = takeoffPricingReducer(state, SharedTakeoffAction.takeoffPriceLoaded({ price: undefined, priceQuantity: undefined}));
+
+      expect(result2).toEqual({ price: 0, priceQuantity: 1, priceTotal: 0 });
     });
   });
 
