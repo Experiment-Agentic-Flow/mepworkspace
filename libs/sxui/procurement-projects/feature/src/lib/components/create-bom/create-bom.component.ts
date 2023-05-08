@@ -38,12 +38,13 @@ export class CreateBomComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder, 
     private dialogRef: DialogRef, 
-    private service: CreateBomSignalRReceiverService
+    public signalRService: CreateBomSignalRReceiverService
     ) {
    }
 
   ngOnInit(): void {
     this.setupBomForm();
+    this.signalRService.createBomRequest.next('7e8d1ffe-3e72-4ccc-8fd0-11edf6a3d0ee');
   }
 
   setupBomForm(){

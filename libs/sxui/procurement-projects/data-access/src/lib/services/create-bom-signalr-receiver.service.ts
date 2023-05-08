@@ -10,21 +10,22 @@ export class CreateBomSignalRReceiverService {
   private hubConnection: HubConnection;
   private createBomSuccessfulSubject = new BehaviorSubject<string>(undefined);
   private createBomFailedSubject = new BehaviorSubject<string>(undefined);
+  public createBomRequest = new BehaviorSubject<string>(undefined);
 
   public createBomSuccessful$ = this.createBomSuccessfulSubject.asObservable();
   public createBomFailed$ = this.createBomFailedSubject.asObservable();
+  public createBomRequest$ = this.createBomRequest.asObservable();
 
   constructor(
-    private projectsFacade: SxuiProjectsFacade,
     private createBomSignalRService: CreateBomSignalrBuilderService
   ) {
-    this.projectsFacade.mySubscriptionId$
+    this.createBomRequest$
     .pipe(filter((mySubscriptionId) => !!mySubscriptionId))
     .subscribe((mySubscriptionId) => {
       this.createHubConnection(mySubscriptionId)
     });
 
-    this.projectsFacade.mySubscriptionId$
+    this.createBomRequest$
     .pipe(filter((mySubscriptionId) => !mySubscriptionId))
     .subscribe((mySubscriptionId) =>  {
       this.stopExistingHubConnection(mySubscriptionId)
@@ -36,13 +37,11 @@ private createHubConnection(mySubscriptionId: string) {
   this.hubConnection
     .start()
     .then(() => {
-      this.hubConnection.on('BomDefinitionCompleted', content => {
-        console.log('bom succesfully created!')
-        this.createBomSuccessfulSubject.next(content);
+      this.hubConnection.on('BomDefinitionCompleted', bomId => {
+        this.createBomSuccessfulSubject.next(bomId);
       });
-      this.hubConnection.on('BomDefinitionFailed', content => {
-        console.log('bom succesfully failed!');
-        this.createBomFailedSubject.next(content);
+      this.hubConnection.on('BomDefinitionFailed', reason => {
+        this.createBomFailedSubject.next(reason);
       });
     })
     .catch(() => {
