@@ -21,7 +21,7 @@
 <div *dxTemplate="let action of 'editAction'" id="editContainer" #editContainer>
   <button
     *ngIf="!(action.hideItem$ | async)"
-    id="editButton"
+    id="{{ action.id ? action.id : 'editButton' }}"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="theme-input-icon ticons ticons-edit action-icon"
@@ -35,7 +35,7 @@
 <div *dxTemplate="let action of 'addAction'" id="addContainer" #addContainer>
   <button
     *ngIf="!(action.hideItem$ | async)"
-    id="addButton"
+    id="{{ action.id ? action.id : 'addButton' }}"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     class="theme-input-icon ticons ticons-add action-icon icon-large"
