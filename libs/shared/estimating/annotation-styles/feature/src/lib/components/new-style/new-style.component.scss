@@ -101,26 +101,48 @@ input[type='number'] {
   padding-top: 18px;
   font-size: 1.1em;
 }
-.point-styles-container {
-  display: flex;
-  align-items: center;
-}
 :host ::ng-deep #pointPreviewContainer > mep-point-style-viewer > canvas {
   border: 1px solid $col_gray_2;
   margin: 5px;
 }
 
-.point-style-value {
-  margin: -3px 0 0 -5px;
-}
-
-.point-style-label {
-  margin-top: -3px;
-}
-
 .point-style-field-container {
-  margin-top: 3px;
-  margin-left: -10px;
+  padding-left: 10px;
+}
+
+.point-style-container {
+  display: flex;
+  align-content: center;
+  gap: 7px;
+
+  mep-point-style-viewer,
+  canvas,
+  .point-style-field-label,
+  .point-style-item-label {
+    display: flex;
+    align-items: center;
+  }
+
+  .point-style-item-label {
+    font-size: 14px;
+    white-space: normal;
+  }
+}
+
+::ng-deep #createStylePointsSelect {
+  .dx-list-item-content {
+    padding-left: 0;
+  }
+
+  dx-text-box {
+    opacity: 1 !important;
+
+    .dx-texteditor-input {
+      padding-left: 0;
+      font-size: 14px;
+      font-family: $primary-font;
+    }
+  }
 }
 
 :host ::ng-deep .dx-texteditor.dx-editor-outlined {

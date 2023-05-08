@@ -1,68 +1,112 @@
-import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChange } from '@angular/core';
-import { fabric} from 'fabric';
-import { ICircleOptions, StaticCanvas} from 'fabric/fabric-impl';
-import { Guid } from 'guid-typescript';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Input,
+  NgZone,
+  OnChanges,
+  ViewChild,
+} from '@angular/core';
+import { PointStyleRenderer, PointStyleToRender } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({
   selector: 'mep-point-style-viewer',
   templateUrl: './point-style-viewer.component.html',
   styleUrls: ['./point-style-viewer.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PointStyleViewerComponent implements OnInit, OnChanges {
+export class PointStyleViewerComponent implements OnChanges, AfterViewInit {
+  readonly DEFAULT_STROKE_WIDTH = 1;
+  readonly DEFAULT_COLOR = 'black';
+
   @Input() circleStyle: string;
   @Input() symbolPointId: string;
   @Input() fill: string;
   @Input() strokeColor: string;
-  @Input() vertexStroke: string;
   @Input() strokeWidth: number;
   @Input() radius: number;
-  @Input() linePattern: {name: string; strokeDashArray: number[]};
-  @Input() height = 50;
-  @Input() width = 50;
+  @Input() height = 44;
+  @Input() width = 44;
 
-  canvas: StaticCanvas;
-  canvasId = `point-style-viewer-${Guid.create()}`;
+  @ViewChild('canvas') canvasElementRef: ElementRef<HTMLCanvasElement>;
+  private ctx: CanvasRenderingContext2D;
+  private animationFrame: number;
 
-  constructor(){}
+  constructor(private ngZone: NgZone, private pointStyleRenderer: PointStyleRenderer) {}
 
-  get circleOptions() {
-  return  {
-    left: this.width / 2,
-    top: this.height / 2,
-    stroke: this.strokeColor,
-    baseStroke: this.strokeColor,
-    strokeWidth: this.strokeWidth,
-    vertexStroke: this.vertexStroke,
-    baseVertexStroke: this.vertexStroke,
-    radius:this.radius,
-    fill: this.fill,
-    baseFill: this.fill,
-    linePattern: this.linePattern,
-    circleStyle: this.circleStyle,
-    symbolPointId: this.symbolPointId,
-  } as ICircleOptions;
-}
+  ngAfterViewInit(): void {
+    this.ngZone.runOutsideAngular(() => {
+      this.ctx = this.canvasElementRef.nativeElement.getContext('2d');
+      this.ctx.translate(this.width / 2, this.height / 2);
 
-  ngOnInit(): void {
-    //This is required for the template binding to complete first, so the DOM id's are bound, then you can initialize fabric to do its job.
-    setTimeout(() =>{
-      this.canvas = new fabric.StaticCanvas(this.canvasId);
-      this.canvas.add(
-        new fabric.Circle(this.circleOptions),
-      );
+      this.initialize();
     });
   }
 
-  public ngOnChanges(changes: { [propKey: string]: SimpleChange }): void {
-    if(!this.canvas){
-      return;
+  ngOnChanges(): void {
+    this.ngZone.runOutsideAngular(() => {
+      if (this.ctx) {
+        this.initialize();
+      }
+    });
+  }
+
+  private initialize() {
+    cancelAnimationFrame(this.animationFrame);
+
+    this.animationFrame = requestAnimationFrame(() => {
+      // ensure strokeWidth to size ratio is retained and fit canvas width/height
+      const maxSize = Math.min(this.width, this.height) - 2; // 2px padding to account for canvas anti-aliasing
+      let size = maxSize;
+      let strokeWidth = this.buildStrokeWidth(size);
+      const fit = (size + strokeWidth) / maxSize;
+      size /= fit;
+      strokeWidth /= fit;
+
+      const renderCanvas = { ctx: this.ctx };
+
+      const renderStyle: PointStyleToRender = {
+        size,
+        circleStyle: this.circleStyle,
+        symbolPointId: this.symbolPointId,
+        fill: this.fill || this.DEFAULT_COLOR,
+        stroke: {
+          color: this.strokeColor || this.DEFAULT_COLOR,
+          width: strokeWidth,
+        },
+        cacheMissCallback: () => {
+          cancelAnimationFrame(this.animationFrame);
+          this.animationFrame = requestAnimationFrame(() => {
+            this.render(renderCanvas, renderStyle);
+          });
+        },
+      };
+
+      this.render(renderCanvas, renderStyle);
+    });
+  }
+
+  private render(renderCanvas: { ctx: CanvasRenderingContext2D }, renderStyle: PointStyleToRender) {
+    renderCanvas.ctx.clearRect(-this.width / 2, -this.height / 2, this.width, this.height);
+    this.pointStyleRenderer.render(renderCanvas, renderStyle);
+  }
+
+  /**
+   * If both stroke width and radius values are given, will return scaled
+   * stroke width to actual size; otherwise returns given or default.
+   */
+  private buildStrokeWidth(actualSize: number) {
+    const givenStrokeWidth = Math.floor(this.strokeWidth);
+    if (isNaN(givenStrokeWidth)) {
+      return this.DEFAULT_STROKE_WIDTH;
     }
 
-    const options = this.circleOptions;
-    this.canvas.clear();
-    this.canvas.add(
-        new fabric.Circle(options),
-    );
+    const givenSize = Math.floor(this.radius) * 2;
+    if (!givenSize) {
+      return givenStrokeWidth;
+    }
+
+    return givenStrokeWidth * (actualSize / givenSize);
   }
 }
