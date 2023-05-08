@@ -12,7 +12,7 @@
           [hasBottomPanel]="true"
           [drawingViewToolbarPosition]="drawingViewToolbarPosition"
           [takeoffIdToSelect]="selectedItemIdFromAuditTrail$"
-          [isLinkSnackBarVisible$]="isLinkSnackBarOpen$"
+          [getSnackBarDetails$]="snackBarDetails$"
           (scaleChanged)="onScaleChanged($event)"
           (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
           (canvasCallback)="onCanvasCallback($event)"
@@ -20,7 +20,6 @@
           (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
           (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
           (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
-          (isLinkingStarted)="onLinkingStarted($event)"
         >
         </mep-main-graphical-takeoff>
       </as-split-area>
@@ -66,7 +65,6 @@
               (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
               (takeoffCommitted)="onTakeoffCommitted($event)"
               (takeoffCancelled)="onTakeoffCancelled()"
-              (isLinkingStarted)="onLinkingStarted($event)"
             >
             </mep-takeoff-bottom-panel>
           </div>

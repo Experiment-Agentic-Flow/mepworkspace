@@ -205,7 +205,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() drawingViewToolbarPosition = 'center';
-  @Input() isLinkSnackBarVisible$: BehaviorSubject<boolean>;
+  @Input() getSnackBarDetails$: BehaviorSubject<any>;
 
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
@@ -256,6 +256,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
   isAutoCountSearchPopupShown: boolean;
+  lineItemId: string;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -327,12 +328,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.defaultUserSettings = this.getDefaultUserSettings();
 
-    this.isLinkSnackBarVisible$
+    this.getSnackBarDetails$
       ?.pipe(
         takeUntil(this.unsubscribe),
       )
-      .subscribe((isVisible) => {
-        this.snackbarService.toggleAnnotationLink(isVisible);
+      .subscribe((snackBarDetails) => {
+        this.lineItemId = snackBarDetails.lineItemId;
+        this.snackbarService.toggleAnnotationLink(snackBarDetails.isOpen);
       });
   }
 
@@ -1509,7 +1511,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onAnnotationLinkBtnClicked() {
-    this.isLinkingStarted.emit(true);
   }
 
   onAnnotationLinkActivated(): void {

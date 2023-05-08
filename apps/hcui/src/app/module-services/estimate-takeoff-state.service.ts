@@ -74,7 +74,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isUnlinkedSuccessfully$: Observable<boolean>;
   isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
-  featureDevRefactorCustomTakeoff$:  Observable<boolean>;
+  featureDevRefactorCustomTakeoff$: Observable<boolean>;
   isLinkedSuccessfully$: Observable<boolean>;
 
   constructor(

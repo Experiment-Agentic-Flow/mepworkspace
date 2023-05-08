@@ -42,9 +42,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffBottomPanelComponent) takeoffBottomPanel: TakeoffBottomPanelComponent;
   @ViewChild(SplitComponent) splitComponent: SplitComponent;
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
-
-  @Output() isLinkingStarted = new EventEmitter<boolean>();
-
+  
   activeBottomPanel: TakeoffBottomPanelType;
   activeDrawing: any = {}; //Needed here
   activeToolbarItem = undefined;
@@ -66,7 +64,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   annotationQuantity$ = this.stateService.currentLineItemQuantity$;
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
-  isLinkSnackBarOpen$ = new BehaviorSubject(false);
+  snackBarDetails$ = new BehaviorSubject({});
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
   drawingCompareConfig: DrawingCompareConfig;
@@ -513,8 +511,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onLinkChange(isOpen) {
-    this.isLinkSnackBarOpen$.next(isOpen);
+  onLinkChange(snackBarDetails) {
+    this.snackBarDetails$.next(snackBarDetails);
   }
 
   onTakeoffPanelOpenChange(isOpen) {
@@ -542,11 +540,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCancelCurrentTakeoff() {
     this.stateService.clearSelectedLineItem();
     this.onTakeoffCancelled();
-  }
-
-  onLinkingStarted(isStarted)
-  {
-    this.isLinkingStarted.emit(isStarted);
   }
 
   onTakeoffPanelComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {

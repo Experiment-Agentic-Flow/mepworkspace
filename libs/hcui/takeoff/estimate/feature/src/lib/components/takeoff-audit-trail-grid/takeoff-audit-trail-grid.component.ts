@@ -80,7 +80,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
-  @Output() linkAnnotationClicked = new EventEmitter<boolean>();
+  @Output() linkAnnotationClicked = new EventEmitter<any>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -460,23 +460,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   linkAnnotation() {
-    this.linkAnnotationClicked.emit(true);
-    // let count = 0;
-    // let length = 0;
-    // if(this.selectedRows.value[0].isAssembly) {
-    //   count = this.selectedRows.value[0].assemblyCount;
-    //   length = this.selectedRows.value[0].assemblyLength;
-    // } else {
-    //   count = this.selectedRows.value[0].quantity;
-    // }
-
-    // this.stateService.linkLineItemsAnnotation({
-    //   estimateLineItemId: this.selectedRows.value[0].id,
-    //   annotationGroupId: this.selectedRows.value[0].annotationGroupId,
-    //   estimateId: this.selectedRows.value[0].estimateId,
-    //   count: count,
-    //   length: length
-    // });
+    var snackBarDetails = {
+      isOpen: true,
+      lineItemId: this.selectedRows.value[0].id
+    }
+    this.linkAnnotationClicked.emit(snackBarDetails);
   }
 
   openAttachmentsPanel() {
