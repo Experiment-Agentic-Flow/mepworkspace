@@ -237,13 +237,14 @@ export class TakeoffCalculatorState {
 
                     for (let index = 0; index < memberResults.length; ++index) {
                         const memberResult = memberResults[index];
-
+                        
                         result = results[index + 1];
                         if (result?.errors?.length) {
                             //if (errorMessage) {
                                 const memberName = memberResult.name;
                                 //let memberName = this.takeoffCalculatorEstimateItem.childItems[index].description
-                                    this._memberErrorMessages.push({id: memberResult.id, label: memberName, message: result.errors.map(e => e.message).join("\r\n\r\n")})
+                                this._memberErrorMessages = [];
+                                this._memberErrorMessages.push({id: memberResult.id, label: memberName, message: result.errors.map(e => e.message).join("\r\n\r\n")})
                             //}
                         }
 
