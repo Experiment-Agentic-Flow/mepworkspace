@@ -119,7 +119,7 @@ describe('TakeoffOrchestratorService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
 
-      subject.linkLineItemsAnnotation(item).subscribe();
+      subject.linkLineItemAnnotation(item).subscribe();
 
       const requestResult = httpTestingController.expectOne(config.takeoffOrchestratorURI + '/link');
       expect(requestResult.request.method).toEqual('POST');

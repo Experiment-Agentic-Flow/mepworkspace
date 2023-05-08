@@ -646,7 +646,7 @@ describe('TakeoffOrchestratorEffects', () => {
     });
   });
 
-  describe('linkLineItemsAnnotation$', () => {
+  describe('linkLineItemAnnotation$', () => {
     it('should trigger the saga orchestration workflow by performing a request using linkAnnotation() method', () => {
       const item = {
         annotationGroupId: 'annotationGroupId1',
@@ -656,11 +656,11 @@ describe('TakeoffOrchestratorEffects', () => {
         length: 0
       };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.linkLineItemsAnnotation({ linkItem: item }),
+        a: TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = spyOn(takeoffOrchestratorService, 'linkLineItemsAnnotation').and.returnValue(of(<any>{}));
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'linkLineItemAnnotation').and.returnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
@@ -678,18 +678,18 @@ describe('TakeoffOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.linkLineItemsAnnotation({ linkItem: item }),
+        a: TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const errorMessage = <any>{ message: 'Server error' };
-      const serviceSpy = spyOn(takeoffOrchestratorService, 'linkLineItemsAnnotation').and.returnValue(throwError(errorMessage));
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'linkLineItemAnnotation').and.returnValue(throwError(errorMessage));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.linkAnnotation$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.linkAnnotationFailed(),
+          a: TakeoffOrchestratorActions.linkLineItemAnnotationFailed(),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);

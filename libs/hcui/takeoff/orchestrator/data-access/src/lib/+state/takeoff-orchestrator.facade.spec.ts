@@ -159,7 +159,7 @@ describe('Service: TakeoffOrchestrator', () => {
     subject.linkLineItemAnnotation(item);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.linkLineItemsAnnotation({ linkItem: item })
+      TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem: item })
     );
   });
 

@@ -32,7 +32,7 @@ export class TakeoffOrchestratorService {
     return this.httpClient.post<any>(`${this.takeoffOrchestratorConfig.takeoffOrchestratorURI}/unlink`, request);
   }
 
-  linkLineItemsAnnotation(linkItem: { 
+  linkLineItemAnnotation(linkItem: { 
     estimateLineItemId: string, 
     annotationGroupId: string, 
     estimateId: string,

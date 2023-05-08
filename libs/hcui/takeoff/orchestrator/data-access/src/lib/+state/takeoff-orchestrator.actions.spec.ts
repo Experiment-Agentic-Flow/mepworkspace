@@ -111,7 +111,7 @@ describe('TakeoffOrchestrator Actions', () => {
   describe('LinkAnnotation actions', () => {
     it('should return linkAnnotation action', () => {
       expect(
-        TakeoffOrchestratorActions.linkLineItemsAnnotation({
+        TakeoffOrchestratorActions.linkLineItemAnnotation({
           linkItem: {
             annotationGroupId: 'annoationGroupId',
             count: 3,
@@ -130,13 +130,13 @@ describe('TakeoffOrchestrator Actions', () => {
     });
   
     it('should return linkAnnotationFailed action', () => {
-      expect(TakeoffOrchestratorActions.linkAnnotationFailed().type).toBe(
+      expect(TakeoffOrchestratorActions.linkLineItemAnnotationFailed().type).toBe(
         '[TakeoffOrchestrator] Link Annotation Failed'
       );
     });
   
     it('should return linkAnnotationCompleted action', () => {
-      expect(TakeoffOrchestratorActions.linkAnnotationCompleted().type).toBe(
+      expect(TakeoffOrchestratorActions.linkLineItemAnnotationCompleted().type).toBe(
         '[TakeoffOrchestrator] Link Annotation Completed'
       );
     });
