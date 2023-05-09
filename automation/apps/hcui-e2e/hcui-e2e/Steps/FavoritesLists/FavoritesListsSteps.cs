@@ -105,7 +105,6 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
     }
 
-
     [When(@"the estimator adds the item to the favourites list from a length based Trade service item")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromALengthBasedTradeServiceItem()
     {

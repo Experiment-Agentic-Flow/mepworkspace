@@ -36,7 +36,7 @@ export class GeneralPropertiesComponent implements OnInit, OnDestroy {
         .subscribe(([standards, metals]) => {
         if (metals && standards) {
           this.isSpinnerVisible = false;
-          this.selectedMetal = standards.find(s => s.standardId == this.selectedStandardId).metalId;
+          this.selectedMetal = metals[0].metalId;
 
           if (standards?.length > 0 && this.standards !== standards) {
             this.standards = standards;
@@ -50,8 +50,7 @@ export class GeneralPropertiesComponent implements OnInit, OnDestroy {
 
   onMetalChanged(metalId) {
     const standard = this.standards.find(s => s.standardId == this.selectedStandardId);
-    const metalName = this.metals.find(m => m.metalId == metalId).name;
-    const updateStandardRequest: UpdateStandardRequest = { name: standard.name, metalId: metalId, metalName: metalName, pressureClasses: standard.pressureClasses };
+    const updateStandardRequest: UpdateStandardRequest = { name: standard.name, pressureClasses: standard.pressureClasses };
     this.hvacStandardsFacade.editStandard(this.selectedStandardId, updateStandardRequest);
   }
 
