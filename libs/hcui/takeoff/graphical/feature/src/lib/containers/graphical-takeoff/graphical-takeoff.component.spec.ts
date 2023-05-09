@@ -222,7 +222,7 @@ describe('GraphicalTakeoffComponent', () => {
           id: 'Draw1',
           isDigitalDrawing: true,
         };
-      
+
         fixture.detectChanges();
 
         takeoffSubject.next(<any>{
@@ -2229,6 +2229,25 @@ describe('GraphicalTakeoffComponent', () => {
       component.ngOnDestroy();
 
       expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  [true, false].forEach((isOpen) => {
+    it('should set new value for isLinkSnackBarOpen when onLinkChange is called', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onLinkChange(isOpen);
+
+      fixture.detectChanges();
+
+      const results = [];
+      component.isLinkSnackBarOpen$.subscribe((result) => {
+        results.push(result);
+      });
+
+      expect(results[0]).toBe(isOpen);
     });
   });
 });

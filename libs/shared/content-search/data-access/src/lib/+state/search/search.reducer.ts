@@ -9,7 +9,7 @@ export interface SearchState {
   searchTerm: string;
   pageSize: number;
   searchResults: { id: string }[];
-  selectedSearchResultsKeys: string[];
+  selectedSearchResultsKeys: { id: string }[];
   totalResultsCount: number;
   pageNumber: number;
 }
@@ -47,7 +47,6 @@ const reducer = createReducer<SearchState>(
     return {
       ...state,
       searchResults: [...action.results],
-      selectedSearchResultsKeys: [],
       isSearching: false,
     };
   }),
@@ -70,7 +69,6 @@ const reducer = createReducer<SearchState>(
       isSearching: false,
       pageNumber: action.pageNumber,
       searchResults: [...action.results],
-      selectedSearchResultsKeys: [],
       totalResultsCount: action.totalCount,
     };
   }),

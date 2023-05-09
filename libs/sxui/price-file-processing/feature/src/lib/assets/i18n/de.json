@@ -1,5 +1,38 @@
 ﻿{
-    "priceFileProcessingListGrid": {
-
-    }
+  "priceFileProcessingListGrid": {
+    "upload": "Upload",
+    "priceFileProcessing": "Price File Processing",
+    "showHideColumns": "Show or hide columns",
+    "priceFile": "Price File",
+    "processedOn": "Processed On",
+    "distributorBranch": "Branch Name",
+    "fileName": "File Name",
+    "source": "Source",
+    "totalItems": "Total Items",
+    "processedItems": "Processed Items",
+    "status": "Status",
+    "action": "Action",
+    "apply": "Apply",
+    "itemsNotProcessed": "Items not Processed.",
+    "suspiciousPriceChange": "Suspicious Price Change.",
+    "download": "Download",
+    "fileDownloadedSuccessfully": "File downloaded successfully",
+    "uploadPriceFile": "Upload Price File",
+    "cancel": "Cancel",
+    "companyBranch": "Company Branch",
+    "select": "Select",
+    "drag": "Drag file here or",
+    "browse": "Browse",
+    "toUpload": "to upload.",
+    "fileUploadNote": "*File will be scheduled for processing. Processing will start within next 24 hours.",
+    "priceColumn": "Price Column",
+    "multiplePriceColumn": "Multiple Price Column",
+    "multiplePriceColumnTooltip": "*When choosing this option, one or several price column headers must be present in the file,in the form price_PriceColumn",
+    "uploadSuccessful": "Upload Successful",
+    "uploadCanceled": "Upload Canceled",
+    "uploadfile": "Upload file",
+    "forCompanyBranch": "for company branch",
+    "andMultiplePriceColumns": "and multiple price columns",
+    "selectFile": "Select File"
+  }
 }

@@ -6,6 +6,7 @@ using OpenQA.Selenium.Interactions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Xunit.Sdk;
 
 namespace MEP.automation.drawingUpload.Helper
 {
@@ -29,6 +30,11 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.UploadDrawing(drawingFileName, fileExtension);
     }
 
+    public void UploadAnyDrawings(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)
+    {
+      _drawingsPage.UploadDrawings(drawings);
+    }
+
     public void WaitForAllDrawingsToBeUploaded(string drawing)
     {
       DateTime date = DateTime.Now;
@@ -42,7 +48,7 @@ namespace MEP.automation.drawingUpload.Helper
           break;
 
         case "AutoCountDrawings":
-          _drawingsPage.WaitForUploadedDateTextToBePresent(1, uploadedDate);
+          _drawingsPage.WaitForUploadedDateTextToBePresent(0, uploadedDate);
           break;
 
         case "4Page":
@@ -129,8 +135,11 @@ namespace MEP.automation.drawingUpload.Helper
     public void SetSingleScaleMultipleDrawings(int index)
     {
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
+      _waitHelper.PowerNap();
       _drawingsPage.ClickSetMultipleDrawingScaleButton();
+      _waitHelper.PowerNap();
       _drawingsPage.MoveToFlyoutScaleByIndex(index);
+      _waitHelper.PowerNap();
       _drawingsPage.ClickFlyoutScaleByIndex(index);
     }
 

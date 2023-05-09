@@ -3,7 +3,7 @@
  * */
 export class ContentSearchEventKeys {
   static actions = {
-   addSearchItem: 'addSearchItem',
+   addSearchItems: 'addSearchItems',
    createNewItem: 'createNewItem',
    selectedItem: 'selectedItem'
   }

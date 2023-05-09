@@ -53,12 +53,21 @@ const routes: Routes = [
     },
   },
   {
-    path: 'schemaManagement',
+    path: 'contentTools/schemaManagement',
     canActivate: [MepAuthenticateGuard],
     loadChildren: () => import('@hcworkspace/construction-content-portal/schema-management/feature').then((m) => m.ConstructionContentPortalSchemaManagementFeatureModule),
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuSchemaManagement'],
+    },
+  },
+  {
+    path: 'contentTools',
+    canActivate: [MepAuthenticateGuard],
+    loadChildren: () => import('@hcworkspace/construction-content-portal/content-tools/feature').then((m) => m.ConstructionContentPortalContentToolsFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuContentTools'],
     },
   },
   {
