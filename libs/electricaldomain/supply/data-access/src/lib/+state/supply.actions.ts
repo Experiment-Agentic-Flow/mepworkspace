@@ -39,4 +39,4 @@ export const set3PhaseVoltage = createAction('[Set 3 phase voltage]', props<{pro
 export const set1PhaseVoltage = createAction('[Set 1 phase voltage]', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
 
 export const setSystemEarthing = createAction('[Set system earthing]', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
-export const setProtectiveEquipotentialBonding = createAction('[Set protective equipotential bonding]', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
+export const setProtectiveEquipotentialBonding = createAction('[Set protective equipotential bonding]', props<{projectId: string, supplyId: string, isBonding: boolean}>());

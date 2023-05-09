@@ -81,6 +81,6 @@ export class SupplySystemComponent implements OnInit {
     console.log("this.supply!.ttEarthingSettings!.protectiveEquipotentialBonding: " + this.supply!.ttEarthingSettings!.protectiveEquipotentialBonding);
 
     console.log("Called the \"setProtectiveEquipotentialBonding\" action");
-    this.store.dispatch(setProtectiveEquipotentialBonding({projectId: this.projectId, supplyId: this.supplyId, viewSupply: this.supply!}));
+    this.store.dispatch(setProtectiveEquipotentialBonding({projectId: this.projectId, supplyId: this.supplyId, isBonding: true}));
   }
 }

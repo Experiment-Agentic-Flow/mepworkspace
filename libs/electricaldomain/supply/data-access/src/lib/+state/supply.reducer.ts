@@ -116,13 +116,13 @@ on(SupplyActions.setSystemEarthing,(state, {viewSupply}) =>({...state,
     }
   })),
 
-on(SupplyActions.setProtectiveEquipotentialBonding,(state, {viewSupply}) =>({...state, 
+on(SupplyActions.setProtectiveEquipotentialBonding,(state, {isBonding}) =>({...state, 
   supplyEntity: 
     {...state.supplyEntity, 
       currentState: 
       {...state.supplyEntity?.currentState,
         ttEarthingSettings:
-        {...state.supplyEntity?.currentState?.ttEarthingSettings!, protectiveEquipotentialBonding: viewSupply.ttEarthingSettings?.protectiveEquipotentialBonding!
+        {...state.supplyEntity?.currentState?.ttEarthingSettings!, protectiveEquipotentialBonding: isBonding
         }
       }
     }
