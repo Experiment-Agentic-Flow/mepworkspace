@@ -1,4 +1,4 @@
-import { AssemblyType, ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { createReducer, on } from '@ngrx/store';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 
@@ -8,12 +8,16 @@ export interface AssemblyTakeoffState {
   contentCatalog: string;
   assemblyType: AssemblyType | undefined;
   assemblyItems: ContentItem[] | undefined;
+  assemblyCount: number;
+  assemblyLength: number;
 }
 
 export const initialState: AssemblyTakeoffState = {
   contentCatalog: undefined,
   assemblyType: undefined,
   assemblyItems: undefined,
+  assemblyCount: 0,
+  assemblyLength: 0,
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -30,5 +34,15 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     assemblyType: action.details.assemblyType,
     assemblyItems: action.details.assemblyItems,
+  })),
+  on(AssemblyTakeoffAction.assemblyCountChanged, (state, action) => ({
+    ...state,
+    assemblyCount: action.count,
+    assemblyItems: state.assemblyItems.map((item) => item.measureType === ItemMeasureType.Count ? {...item, totalQuantity: (item.quantity * action.count) } : item)
+  })),
+  on(AssemblyTakeoffAction.assemblyLengthChanged, (state, action) => ({
+    ...state,
+    assemblyLength: action.length,
+    assemblyItems: state.assemblyItems.map((item) => item.measureType === ItemMeasureType.Length ? {...item, totalQuantity: (item.quantity * action.length) / item.assemblyItemFrequency } : item)
   }))
 );

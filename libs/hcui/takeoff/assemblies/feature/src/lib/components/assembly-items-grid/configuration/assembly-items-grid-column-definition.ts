@@ -64,7 +64,7 @@ export class AssemblyItemsGridDefinition {
     allowSorting: false,
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyDetails.howMany'),
-    dataField: 'assemblyItemQuantity',
+    dataField: 'quantity',
     customCellTemplate: {
       templateName: 'assemblyquantitycelltemplate',
       component: AssemblyQuantityCellTemplateComponent,
@@ -112,7 +112,7 @@ export class AssemblyItemsGridDefinition {
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyDetails.quantity'),
     cellTemplate: 'precisionOneCell',
-    dataField: 'quantity',
+    dataField: 'totalQuantity',
     width: '12%',
   });
 
