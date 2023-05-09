@@ -11,7 +11,7 @@ import { Observable } from 'rxjs';
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {
-  constructor(protected store: Store<fromProjects.ProjectsPartialState>, protected actions$: Actions) {
+  constructor(protected store: Store<fromProjects.ProjectsPartialState>) {
     super(store);
   }
   myDistributors$ = this.store.select(projectsQuery.getMyDistributors);
