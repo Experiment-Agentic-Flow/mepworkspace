@@ -7,3 +7,8 @@ export const getAssemblyType = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.assemblyType
 );
+
+export const getAssemblyItems = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.assemblyItems
+);
