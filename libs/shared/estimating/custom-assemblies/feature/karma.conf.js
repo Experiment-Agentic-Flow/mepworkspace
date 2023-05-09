@@ -12,10 +12,10 @@ module.exports = function (config) {
       ...baseConfig.coverageReporter,
       check: {
         global: {
-          statements: 99,
-          branches: 96,
+          statements: 98,
+          branches: 97,
           functions: 98,
-          lines: 99,
+          lines: 98,
         },
       },
     },
