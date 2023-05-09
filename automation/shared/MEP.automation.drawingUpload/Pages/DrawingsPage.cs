@@ -6,6 +6,7 @@ using System.Linq;
 using MEP.automation.core.Values;
 using System.IO;
 using System.Reflection;
+using System.Diagnostics;
 
 namespace MEP.automation.drawingUpload.Pages
 {
@@ -87,9 +88,26 @@ namespace MEP.automation.drawingUpload.Pages
 
       UploadDrawingInputField.SendKeys(drawingPath);
     }
+
+
+    public void UploadDrawings(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)
+    {
+      WaitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+
+      var paths = drawings.Select(drawing =>
+      {
+        var currentPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        var s = Path.DirectorySeparatorChar;
+        var drawingPath = $"{currentPath}{s}DrawingFiles{s}{drawing.fileName}.{drawing.fileExtension.ToString().ToLower()}";
+        return drawingPath;
+      });
+      var finalPath = string.Join(" \n ", paths);
+
+      UploadDrawingInputField.SendKeys(finalPath);
+    }
+
     public void WaitForAllDrawingToBeVisible(int index) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("[data-test-row=\"" + index + "\"]"));
-    public void WaitForUploadedDateTextToBePresent(int pages, string text) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[data-test-row=\"" + pages + "\"][title='" + text + "']"));   
- 
+    public void WaitForUploadedDateTextToBePresent(int pages, string text) => WaitHelper.WaitUntilElementIsVisible(By.CssSelector("div[data-test-row=\"" + pages + "\"][title='" + text + "']"));
     #endregion
   }
 }

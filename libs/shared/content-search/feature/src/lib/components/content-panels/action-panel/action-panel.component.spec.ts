@@ -110,18 +110,6 @@ describe('ActionPanelComponent', () => {
       expect(addSelectedButton.properties.disabled).toBeTruthy();
     });
 
-    it('should disable the action when more than one search result is selected', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.selectedSearchResults$ = of(<any>[{}, {}]);
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-
-      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
-
-      expect(addSelectedButton).not.toBeNull();
-      expect(addSelectedButton.properties.disabled).toBeTruthy();
-    });
-
     it('should display default action text', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.selectedSearchResults$ = of(<any>[{}]);

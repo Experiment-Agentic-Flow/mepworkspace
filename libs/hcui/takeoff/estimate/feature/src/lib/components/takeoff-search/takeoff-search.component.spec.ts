@@ -108,7 +108,7 @@ describe('TakeoffSearchComponent', () => {
       const searchOptions = <any>{
         api: {
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
         },
       };
@@ -116,7 +116,7 @@ describe('TakeoffSearchComponent', () => {
       fixture.componentInstance.onContentSearchReady(searchOptions);
 
       // Act
-      addItemSubject.next({ data: {} });
+      addItemSubject.next({ data: [{}] });
       fixture.detectChanges();
 
       const takeoffAddItemComponent = fixture.debugElement
@@ -133,7 +133,7 @@ describe('TakeoffSearchComponent', () => {
       const searchOptions = <any>{
         api: {
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
         },
       };
@@ -144,7 +144,7 @@ describe('TakeoffSearchComponent', () => {
       contentSearchComponent.searchReady.emit(searchOptions);
       spyOn(component.takeoffPanelOpenChange, 'emit');
 
-      addItemSubject.next({ data: {} });
+      addItemSubject.next({ data: [{}] });
 
       expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
     });
@@ -158,7 +158,7 @@ describe('TakeoffSearchComponent', () => {
       const searchOptions = <any>{
         api: {
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
         },
       };
@@ -166,7 +166,7 @@ describe('TakeoffSearchComponent', () => {
       fixture.componentInstance.onContentSearchReady(searchOptions);
 
       // Act
-      addItemSubject.next({ data: { id: 'item-id' }, providerKey: Catalog.Custom  });
+      addItemSubject.next({ data: [{ id: 'item-id' }], providerKey: Catalog.Custom  });
       fixture.detectChanges();
 
       expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('item-id', Catalog.Custom );
@@ -350,7 +350,7 @@ describe('TakeoffSearchComponent', () => {
       const searchOptions = <any>{
         api: {
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
         },
       };
@@ -358,7 +358,7 @@ describe('TakeoffSearchComponent', () => {
       fixture.componentInstance.onContentSearchReady(searchOptions);
 
       // Act
-      addItemSubject.next({ data: {} });
+      addItemSubject.next({ data: [{}] });
       fixture.detectChanges();
 
       const takeoffAddAssemblyComponent = fixture.debugElement

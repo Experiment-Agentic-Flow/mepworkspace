@@ -255,6 +255,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       replaceDrawingOverlay() {},
       drawingOverlays$: EMPTY,
       isDrawingsLoaded$: EMPTY,
+      autoRenameDrawingEnabled$:EMPTY,
       deleteDrawingOverlay() {},
       downloadDrawingOverlay() {},
       getDrawingOverlays() {},
@@ -1063,6 +1064,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.ngOnInit();
 
       expect(component.isMetric).toBeFalsy();
+    });
+
+    it('should call toggleAnnotationLink with false when isLinkSnackBarVisible input is false on ngOnInit', () => {
+      component.isLinkSnackBarVisible$ = new BehaviorSubject(false);
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
     });
   });
 
@@ -5331,6 +5339,18 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('isAutoRenameDrawingEnabled', () => {
+    [true, false].forEach((value) => {
+      it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
+        stateService.autoRenameDrawingEnabled$ = of(value);
+        component.startSubscriptions();
+        let result : boolean;
+        component.isAutoRenameDrawingEnabled$.subscribe((value)=>result = value);
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
   describe('onShown', () => {
     it('should set isAutoCountSearchPopupShown to true', () => {
       const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
@@ -5352,6 +5372,31 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(component.currentDrawingOverlay).toBeNull();
       expect(overlaysService.closeOverlayClicked).toHaveBeenCalled();
+    });
+  });
+
+  describe('onAnnotationLinkBtnClicked', () => {
+    it('should call and add expected when implement link', () => {
+      component.onAnnotationLinkBtnClicked();
+      component.isLinkSnackBarVisible$ = new BehaviorSubject(false);
+
+      //TODO add expected when implement link
+    });
+  });
+
+  describe('onAnnotationLinkActivated', () => {
+    it('should call toggleAnnotationLink with true', () => {
+      component.onAnnotationLinkActivated();
+
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(true);
+    });
+  });
+
+  describe('onAnnotationLinkCancelled', () => {
+    it('should call toggleAnnotationLink with false', () => {
+      component.onAnnotationLinkCancelled();
+
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
     });
   });
 });

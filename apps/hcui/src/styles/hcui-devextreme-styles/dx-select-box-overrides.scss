@@ -22,7 +22,7 @@ dx-select-box.dx-selectbox.dx-textbox.dx-texteditor .dx-dropdowneditor-input-wra
   color: $col_trimble_gray;
 }
 
-.dx-texteditor.dx-state-hover:not(.point-style-value).dx-editor-outlined {
+.dx-texteditor.dx-state-hover.dx-editor-outlined {
   border: 1px solid $col_gray_2;
   box-shadow: 0 1px 0 $col_gray_2;
 }

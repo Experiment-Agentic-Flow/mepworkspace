@@ -3,6 +3,7 @@ Feature: HomePageTiles
 
 
 @Ignore
+@HomePage
 Scenario: Check text on Home page tiles for specified User roles
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
@@ -16,6 +17,7 @@ Scenario: Check text on Home page tiles for specified User roles
 
 
 @Ignore
+@HomePage
 Scenario: Check button operation - Reports
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
@@ -29,6 +31,7 @@ Scenario: Check button operation - Reports
 
 
 @Ignore
+@HomePage
 Scenario: Check button operation - Help
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
@@ -42,6 +45,7 @@ Scenario: Check button operation - Help
 
 
 @Ignore
+@HomePage
 Scenario: Check button operation - Contacts
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
@@ -54,6 +58,7 @@ Scenario: Check button operation - Contacts
 
 
 @Ignore
+@HomePage
 Scenario: Check button operation - My Profile
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
@@ -67,6 +72,7 @@ Scenario: Check button operation - My Profile
 
 
 @Ignore
+@HomePage
 Scenario: Check button operation - Subscriptions
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
@@ -80,6 +86,7 @@ Scenario: Check button operation - Subscriptions
 
 
 @Ignore
+@HomePage
 Scenario: Check button operation - About Info
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
@@ -93,6 +100,7 @@ Scenario: Check button operation - About Info
 
 
 @Ignore
+@HomePage
 Scenario: Check button operation - Licensing Portal
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page
@@ -106,6 +114,7 @@ Scenario: Check button operation - Licensing Portal
 
 
 @Ignore
+@HomePage
 Scenario: Check button operation - Terms of Service
 	Given the user '<UserRole>' has logged in
 	And User opens the Home page

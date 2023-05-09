@@ -26,7 +26,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
   private selectedRow = new BehaviorSubject<AssemblyItemView>(undefined);
   private assemblyItemViews: AssemblyItemView[] = [];
-  //Initialy the Data source needs to be updated to receive the items from Creator NPM
+  //Initially the Data source needs to be updated to receive the items from Creator NPM
   private gridDataSourceUpdateRequired = true;
 
   constructor(

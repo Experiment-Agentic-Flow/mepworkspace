@@ -30,7 +30,8 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     //Annotation Properties Data - Metric
     Metric annotationPropertiesMetricDefaultLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Metric.json"))[0];
     Metric annotationPropertiesMetricCustomLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Metric.json"))[1];
-    
+
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
@@ -43,6 +44,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
 
     public BasicDrawArrowAnnotationFeatureSteps
      (
+      CanvasAnnotationHelper canvasAnnotationHelper,
      CanvasLayerHelper canvasLayerHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
@@ -54,6 +56,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
      WaitHelper waitHelper
      )
     {
+      _canvasAnnotationHelper = canvasAnnotationHelper; 
      _canvasLayerHelper = canvasLayerHelper;
      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
@@ -78,6 +81,13 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
       };
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Arrow", "Click", xyCoords);
+    }
+
+    [When(@"the estimator selects the arrow annotation")]
+    public void WhenTheEstimatorSelectsTheArrowAnnotation()
+    {
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
     [Then(@"the estimator validates the arrow annotation drawn on default layer and style via the Annotation Properties Side Panel for (.*)")]
@@ -134,7 +144,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     [Then(@"the estimator validates the arrow annotation drawn on custom layer and style via the Annotation Properties Side Panel for (.*)")]
     public void ThenTheEstimatorValidatesTheArrowAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
     {
-     switch (unitOfMeasure)
+      switch (unitOfMeasure)
      {
        case "Imperial (feet, inches)":
          Assert.Equal(annotationPropertiesImperialCustomLayerStyle.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());

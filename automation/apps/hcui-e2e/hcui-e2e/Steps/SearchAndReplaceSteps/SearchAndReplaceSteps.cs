@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Pages.AuditTrail;
@@ -17,25 +18,28 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
   [Binding]
   public class SearchAndReplaceSteps
   {
-    private string _scenarioRegionIndustry;
-    private ScenarioContext _scenarioContext;
-    private AuditTrailPage _auditTrailPage;
-    private CustomItemHelper _customItemHelper;
+    private AssertHelper _assertHelper;
     private AuditTrailHelper _auditTrailHelper;
-    private SearchAndReplacePage _searchAndReplacePage;
-    private ProjectHelper _projectHelper;
+    private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
-    List<CustomItemsData> customItemsList = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
-    public SearchAndReplaceSteps(ScenarioContext scenarioContext,AuditTrailPage auditTrailPage,CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper, SearchAndReplacePage searchAndReplacePage, ProjectHelper projectHelper,ContentSearchPage contentSearchPage)
+    private CustomItemHelper _customItemHelper;
+    private List<CustomItemsData> customItemsList = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
+    private ProjectHelper _projectHelper;
+    private ScenarioContext _scenarioContext;
+    private SearchAndReplacePage _searchAndReplacePage;
+    private string _scenarioRegionIndustry;
+
+    public SearchAndReplaceSteps(AssertHelper assertHelper, ScenarioContext scenarioContext, AuditTrailPage auditTrailPage, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper, SearchAndReplacePage searchAndReplacePage, ProjectHelper projectHelper, ContentSearchPage contentSearchPage)
     {
+      _assertHelper = assertHelper;
+      _auditTrailHelper = auditTrailHelper;
+      _auditTrailPage = auditTrailPage;
+      _contentSearchPage = contentSearchPage;
+      _customItemHelper = customItemHelper;
+      _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      _auditTrailPage = auditTrailPage;
-      _customItemHelper = customItemHelper;
-      _auditTrailHelper = auditTrailHelper;
       _searchAndReplacePage = searchAndReplacePage;
-      _projectHelper = projectHelper;
-      _contentSearchPage = contentSearchPage;
     }
 
     [Given(@"the estimator creates few custom items")]
@@ -46,10 +50,14 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, customItemsList[1]);
     }
 
-    [When(@"the estimator selects an item to replace and click on replace icon")]
-    public void WhenTheEstimatorSelectsAnItemToReplaceAndClickOnReplaceIcon()
+    [Then(@"New item should replace the original item in audit trail")]
+    public void ThenNewItemShouldReplaceTheOriginalItemInAuditTrail()
     {
-      _auditTrailHelper.SelectAnItemToReplace(0);
+      _auditTrailPage.ClickCustomItemsLink();
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customItemsList[6], 0);
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"the estimator navigates to custom item tab in search and replace panel")]
@@ -66,14 +74,10 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _searchAndReplacePage.ClickReplaceItemButton();
     }
 
-    [Then(@"New item should replace the original item in audit trail")]
-    public void ThenNewItemShouldReplaceTheOriginalItemInAuditTrail()
+    [When(@"the estimator selects an item to replace and click on replace icon")]
+    public void WhenTheEstimatorSelectsAnItemToReplaceAndClickOnReplaceIcon()
     {
-      _auditTrailPage.ClickCustomItemsLink();
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, customItemsList[6], 0);
-      _projectHelper.DeleteAllProjects();
+      _auditTrailHelper.SelectAnItemToReplace(0);
     }
   }
 }
