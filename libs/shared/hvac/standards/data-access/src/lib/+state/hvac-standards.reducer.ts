@@ -12,7 +12,6 @@ export interface HvacStandardsState {
   gauges: Gauge[];
   metals: Metal[];
   standards: Standard[];
-  pressureClasses: PressureClass[];
   dimensions: Dimension[];
   selectedMaterialId: string;
   selectedShopId: string;
@@ -24,7 +23,6 @@ export const initialState: HvacStandardsState = {
   gauges: null,
   metals: null,
   standards: null,
-  pressureClasses: null,
   dimensions: null,
   selectedMaterialId: null,
   selectedShopId: null,
@@ -72,10 +70,6 @@ export const hvacStandardsReducer = createReducer(
     ...state,
     dimensions: [...state.dimensions.filter((dimension) => dimension.dimensionId !== action.payload.dimensionId), action.payload],
   })),
-  on(hvacStandardsActions.loadPressureClassSuccess, (state, action) => ({
-    ...state,
-    pressureClasses: [...state.pressureClasses.filter((pressureClass) => pressureClass.pressureClassId !== action.pressureClass.pressureClassId), action.pressureClass],
-  })),
   on(hvacStandardsActions.setGauges, (state, action) => ({
     ...state,
     gauges: action.gauges,
@@ -92,6 +86,7 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.setSelectedPressureClass, (state, action) => ({
     ...state,
     selectedPressureClassId: action.pressureClassId,
+    selectedStandardId: null
   })),
   on(hvacStandardsActions.deleteStandardSuccess, (state, action) => ({
     ...state,

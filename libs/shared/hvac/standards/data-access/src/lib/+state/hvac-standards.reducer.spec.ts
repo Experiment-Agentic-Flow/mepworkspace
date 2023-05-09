@@ -28,11 +28,6 @@ describe('HvacStandards Reducer', () => {
     { dimensionId: 'dimensionId2', dimension: '12', gauge: '16', shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' }
   ];
 
-  const defaultPressureClasses: PressureClass[] = [
-    { pressureClassId: 'pressureClassId1', name: 'pressureClass 1', standardId: 'standardId1' },
-    { pressureClassId: 'pressureClassId2', name: 'pressureClass 2', standardId: 'standardId2' }
-  ];
-
   it('should set selectedShopId on shopSelectedSuccess', () => {
     const previousState: HvacStandardsState = <any>{};
 
@@ -126,19 +121,6 @@ describe('HvacStandards Reducer', () => {
 
     expect(result.gauges[0].gaugeNumber).toEqual('gaugeNumber1');
     expect(result.gauges).toEqual(gauges);
-  });
-
-  it('should set pressure class on loadPressureClassSuccess', () => {
-    const previousState: HvacStandardsState = <any>{
-      pressureClasses: defaultPressureClasses
-    };
-
-    const pressureClass = defaultPressureClasses.find(pc => pc.pressureClassId == 'pressureClassId1');
-    pressureClass.name = 'New pressureClass';
-    const action = hvacStandardsActions.loadPressureClassSuccess({ pressureClass });
-    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
-
-    expect(result.pressureClasses.find(pc => pc.pressureClassId == 'pressureClassId1').name).toEqual('New pressureClass');
   });
 
   it('should set dimensions on loadDimensionsSuccess', () => {

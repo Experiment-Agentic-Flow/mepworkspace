@@ -362,23 +362,6 @@ describe('StandardsComponent', () => {
 
           expect(hvacFacade.setSelectedStandard).toHaveBeenCalledWith('standardId');
         });
-
-        it('should call setSelectedPressureClass on the facade to undefined', () => {
-          const event = { itemData: { standardId: 'standardId' }, component: componentStub };
-
-          component.onItemClick(event);
-
-          expect(hvacFacade.setSelectedPressureClass).toHaveBeenCalledWith(undefined);
-        });
-
-        it('should set selectedPressureClassItem on the component to null', () => {
-          const event = { itemData: { standardId: 'standardId' }, component: componentStub };
-          component.selectedPressureClassItem = 'test' as any;
-
-          component.onItemClick(event);
-
-          expect(component.selectedPressureClassItem).toBeNull();
-        });
       });
 
       describe('pressureClass', () => {
@@ -419,22 +402,6 @@ describe('StandardsComponent', () => {
           component.onItemClick(event);
 
           expect(component.selectedPressureClassItem).toBe(event.itemData as PressureClass);
-        });
-
-        it(`should call setSelectedStandard on the facade with the selected pressureClassId's parent standard's id`, () => {
-          const event = { itemData: { pressureClassId: 'pressureClassId' }, node: { parent: { key: 'standardId' } }, component: componentStub };
-
-          component.onItemClick(event);
-
-          expect(hvacFacade.setSelectedStandard).toHaveBeenCalledWith('standardId');
-        });
-
-        it('should call loadPressureClass on the facade with the selected pressureClassId', () => {
-          const event = { itemData: { pressureClassId: 'pressureClassId' }, node: { parent: { key: 'standardId' } }, component: componentStub };
-
-          component.onItemClick(event);
-
-          expect(hvacFacade.loadPressureClass).toHaveBeenCalledWith('pressureClassId');
         });
 
         it('should call setSelectedPressureClass on the facade with the selected pressureClassId', () => {

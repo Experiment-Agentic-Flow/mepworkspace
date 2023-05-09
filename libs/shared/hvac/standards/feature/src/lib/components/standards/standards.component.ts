@@ -70,6 +70,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
           if (selectedStandardId) {
             this.selectedStandardItem = standards.find((standard) => standard.standardId === selectedStandardId);
             this.isPressureClassSelected$.next(false);
+            this.selectedPressureClassItem = null;
             // stops the refresh of TreeView from flashing
             this.mepTree.treeView.instance.beginUpdate();
             // TreeView doesn't show the existing selected record without this timeout
@@ -190,7 +191,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
     });
     // if it doesn't have a pressureClassId, it's a standard
     if (!event.itemData.pressureClassId) {
-      if (this.selectedStandardItem?.standardId === event.itemData.standardId && !this.selectedPressureClassItem) {
+      if (this.selectedStandardItem?.standardId === event.itemData.standardId) {
         // Same item selected, nothing to do
         return;
       }
@@ -198,8 +199,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
       this.selectedStandardItem = event.itemData;
       this.hvacStandardsFacade.loadStandard(event.itemData.standardId);
       this.hvacStandardsFacade.setSelectedStandard(event.itemData.standardId);
-      this.hvacStandardsFacade.setSelectedPressureClass(undefined);
-      this.selectedPressureClassItem = null;
     }
     // if it has a pressureClassId, it's a pressure class
     else if (event.itemData.pressureClassId) {
@@ -208,8 +207,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
         return;
       }
       this.selectedPressureClassItem = event.itemData;
-      this.hvacStandardsFacade.setSelectedStandard(event.node.parent.key);
-      this.hvacStandardsFacade.loadPressureClass(event.itemData.pressureClassId);
       this.hvacStandardsFacade.setSelectedPressureClass(event.itemData.pressureClassId);
     }
   }

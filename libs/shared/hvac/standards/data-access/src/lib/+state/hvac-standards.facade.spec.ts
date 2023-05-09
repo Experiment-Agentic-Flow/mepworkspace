@@ -151,17 +151,6 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadDimensions({ pressureClassId, shape }));
   });
 
-  it('should dispatch an action to load the pressureClass', () => {
-    const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jasmine.createSpy('dispatch');
-    const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
-    const pressureClassId = 'pressureClassId';
-
-    subject.loadPressureClass(pressureClassId);
-
-    expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadPressureClass({ pressureClassId }));
-  });
-
   it('should dispatch an action to load the standards', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');

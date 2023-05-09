@@ -116,17 +116,6 @@ export const deleteStandardSuccess = createAction(
 export const deleteStandardFailure = createAction(
   '[HvacStandards] Delete Standard Failure'
 );
-export const loadPressureClass = createAction(
-  '[HvacStandards] Load Pressure Class',
-  props<{ pressureClassId: string }>()
-);
-export const loadPressureClassSuccess = createAction(
-  '[HvacStandards] Load Pressure Class Success',
-  props<{ pressureClass: PressureClass }>()
-);
-export const loadPressureClassFailure = createAction(
-  '[HvacStandards] Load Pressure Class Failure'
-);
 export const setSelectedPressureClass = createAction(
   '[HvacStandards] Set Selected Pressure Class',
   props<({ pressureClassId: string })>()

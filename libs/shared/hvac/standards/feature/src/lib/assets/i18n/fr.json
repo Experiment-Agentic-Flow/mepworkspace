@@ -40,7 +40,10 @@
     "pressureClass": {
       "description": "If dimension (dim) value is not shown in the table, then the next greater dimension value is applied.",
       "dimension": "Dimension",
-      "gauge": "Gauge"
+      "gauge": "Gauge",
+      "validation": {
+        "dimension": "Please enter a value between 0 and 1000."
+      }
     }
   },
   "dimensions": {
