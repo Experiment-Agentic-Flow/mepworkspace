@@ -15,8 +15,6 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class CreateBomComponent implements OnInit {
 
-  private readonly unsubscribe$ = new Subject<void>();
-
   textVisible = true;
   isDropZoneActive = true;
   createBomForm: FormGroup;
