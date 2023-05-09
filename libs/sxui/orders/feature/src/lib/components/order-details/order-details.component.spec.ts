@@ -1157,6 +1157,32 @@ describe('OrderDetailsComponent', () => {
   });
 
   describe('Non Digital order >', () => {
+    [
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Submitted } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Declined } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Draft } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Ordered } } as OrderResponse },
+    ].forEach((testData) => {
+      it(`should be visible the deletOrder button if the order has ${testData.order.status} status and is not digital`, () => {
+        let orderSubject$ = new BehaviorSubject(testData.order);
+
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        const fixture = TestBed.createComponent(OrderDetailsComponent);
+        const component = fixture.componentInstance;
+
+        ordersFacade.order$ = orderSubject$.asObservable();
+        component['setupToolbar']();
+
+        let emit: boolean;
+        const deleteButton = component.ordersToolbarItems.find((x) => x.id === 'deleteOrder');
+        deleteButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+        expect(emit).toBeFalsy();
+      });
+    });
+
     it('statuses shall be available', () => {
       const orderSubject = new Subject<OrderResponse>();
       const ordersFacade = TestBed.inject(OrdersFacade);
@@ -1556,6 +1582,29 @@ describe('OrderDetailsComponent', () => {
   });
 
   describe('Digital order >', () => {
+    [
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Submitted } } as OrderResponse },
+    ].forEach((testData) => {
+      it(`should not be visible the deleteOrder button if the order has ${testData.order.status} status and is digital`, () => {
+        let orderSubject$ = new BehaviorSubject(testData.order);
+
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        const fixture = TestBed.createComponent(OrderDetailsComponent);
+        const component = fixture.componentInstance;
+
+        ordersFacade.order$ = orderSubject$.asObservable();
+        component['setupToolbar']();
+
+        let emit: boolean;
+        const deleteButton = component.ordersToolbarItems.find((x) => x.id === 'deleteOrder');
+        deleteButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+        expect(emit).toBeTruthy();
+      });
+    });
+
     it('statuses shall be available', () => {
       const orderSubject = new Subject<OrderResponse>();
       const ordersFacade = TestBed.inject(OrdersFacade);
