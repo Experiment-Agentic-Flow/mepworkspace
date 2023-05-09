@@ -54,4 +54,32 @@ describe('AssemblyTakeoffFacade', () => {
       expect(actualAssemblyType).toEqual(expectedAssemblyType);
     });
   });
+
+  describe('countChanged', () => {
+    it('should dispatch the assemblyCountChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblyTakeoffFacade);
+      subject.countChanged(42);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyTakeoffAction.assemblyCountChanged({ count: 42 })
+      );
+    });
+  });
+
+  describe('lengthChanged', () => {
+    it('should dispatch the assemblyLengthChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblyTakeoffFacade);
+      subject.lengthChanged(111);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyTakeoffAction.assemblyLengthChanged({ length: 111 })
+      );
+    });
+  });
 });
