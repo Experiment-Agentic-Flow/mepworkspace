@@ -26,6 +26,7 @@ describe('ResultsPanelComponent', () => {
       componentBusy: new EventEmitter(),
       rowDblClicked: new EventEmitter(),
       enableColumnFilter: false,
+      enableMultiSelect: false,
       showBeginYourSearchImage: true,
     };
 
@@ -293,10 +294,10 @@ describe('ResultsPanelComponent', () => {
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      expect(resultsComponentMock.selectedItems).toEqual(['1']);
+      expect(resultsComponentMock.selectedItems).toEqual([{ id: '1' }]);
     });
 
-    it('should emit an event with the selected search result item', () => {
+    it('should emit an event with the selected search result item when multi select is disabled', () => {
       const providerKey = 'key';
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
@@ -322,6 +323,32 @@ describe('ResultsPanelComponent', () => {
         actionKey: 'selectedItem',
         args: { data: selectedSearchItem, providerKey: providerKey },
       });
+    });
+
+    it('should not emit an event with the selected search result item when multi select is enabled', () => {
+      const providerKey = 'key';
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { paginationMode: 'client' },
+        key: providerKey,
+      });
+
+      const selectedSearchItem = { id: '1' };
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = of([selectedSearchItem]);
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.componentInstance.options.enableMultiSelect = true;
+      const component = fixture.componentInstance;
+      component.itemSelected.emit = jasmine.createSpy('emit');
+
+      fixture.detectChanges();
+
+      expect(component.itemSelected.emit).not.toHaveBeenCalled();
     });
 
     it('should not show begin your search image when the search triggered', () => {
@@ -430,9 +457,9 @@ describe('ResultsPanelComponent', () => {
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      resultsComponentMock.selectedItemsChanged.emit(['key-1', 'key-2']);
+      resultsComponentMock.selectedItemsChanged.emit([{ id: 'key-1' }, { id: 'key-2' }]);
 
-      expect(searchFacade.updateSelectedSearchResults).toHaveBeenCalledWith(['key-1', 'key-2']);
+      expect(searchFacade.updateSelectedSearchResults).toHaveBeenCalledWith([{ id: 'key-1' }, { id: 'key-2' }]);
     });
 
     it('should emit that an item has been double clicked', () => {
@@ -592,7 +619,7 @@ describe('ResultsPanelComponent', () => {
       });
       selectedSearchResultsSubject.next([{ id: '1' }, { id: '2' }]);
 
-      expect(resultsComponentMock.selectedItems).toEqual(['1']);
+      expect(resultsComponentMock.selectedItems).toEqual([{ id: '1' }]);
     });
   });
 });

@@ -44,7 +44,7 @@ describe('search selectors', () => {
         { id: 'search-result-2' },
         { id: 'search-result-3' },
       ];
-      contentSearchState.search.selectedSearchResultsKeys = ['search-result-2', 'search-result-3'];
+      contentSearchState.search.selectedSearchResultsKeys = [{ id: 'search-result-2' }, { id: 'search-result-3' }];
 
       const result = SearchQuery.getSelectedSearchResults(contentSearchState);
       expect(result).toEqual([{ id: 'search-result-2' }, { id: 'search-result-3' }]);
@@ -56,7 +56,7 @@ describe('search selectors', () => {
         { id: 'search-result-2' },
         { id: 'search-result-3' },
       ];
-      contentSearchState.search.selectedSearchResultsKeys = [];
+      contentSearchState.search.selectedSearchResultsKeys = null;
       const result = SearchQuery.getSelectedSearchResults(contentSearchState);
       expect(result).toEqual([]);
     });

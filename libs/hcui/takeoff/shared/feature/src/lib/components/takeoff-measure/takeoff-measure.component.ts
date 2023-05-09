@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil, tap } from 'rxjs/operators';
@@ -19,6 +19,8 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   @Input() isLengthDisabled = false;
   @Input() minCountValue = 0;
   @Input() minLengthValue = 0;
+  @Output() lengthChanged = new EventEmitter();
+  @Output() countChanged = new EventEmitter();
 
   @ViewChild('countInput') countInput: DxNumberBoxComponent;
   @ViewChild('lengthInput') lengthInput: DxNumberBoxComponent;
@@ -171,10 +173,12 @@ export class TakeoffMeasureComponent implements OnInit, OnDestroy {
   private updateStateOnFormEdits() {
     this.measureForm.controls.count.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((count) => {
       this.takeoffMeasureFacade.countUpdated(count);
+      this.countChanged.emit(count);
     });
 
     this.measureForm.controls.length.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((length) => {
       this.takeoffMeasureFacade.lengthUpdated(length);
+      this.lengthChanged.emit(length);
     });
 
     this.measureForm.controls.measureType.valueChanges

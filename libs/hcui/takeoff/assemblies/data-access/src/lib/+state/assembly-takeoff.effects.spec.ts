@@ -156,6 +156,7 @@ describe('AssemblyTakeoffEffects', () => {
         AssemblyTakeoffAction.assemblyDetailsLoaded({
           details: {
             assemblyType: AssemblyType.LengthAndCount,
+            assemblyItems: undefined,
           },
         })
       );

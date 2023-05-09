@@ -390,9 +390,9 @@ describe('ContentSearchComponent', () => {
         .injector.get(ActionPanelComponent);
       searchActionPanelComponent.addItem.emit();
 
-      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
+      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
         providerKey: 'provider-key',
-        data: {},
+        data: [{}],
       });
     });
 
@@ -415,9 +415,9 @@ describe('ContentSearchComponent', () => {
 
       component.onRowDblClicked({});
 
-      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
+      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
         providerKey: 'provider-key',
-        data: {},
+        data: [{}],
       });
     });
   });
@@ -461,9 +461,9 @@ describe('ContentSearchComponent', () => {
 
     component.onRowDblClicked({});
 
-    expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
+    expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
       providerKey: 'provider-key',
-      data: {},
+      data: [{}],
     });
   });
 

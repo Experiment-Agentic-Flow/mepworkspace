@@ -12,6 +12,8 @@ export interface IEnvironment {
   readonly logoutUrl: string;
   readonly type: string;
   readonly aptrinsicKey: string;
+  featureFlagURI: string;
+  VicoNext_Access: string;
 }
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
@@ -27,4 +29,6 @@ export class IEnvironmentTest implements IEnvironment {
   logoutUrl = null;
   type = null;
   aptrinsicKey=null;
+  featureFlagURI = null;
+  VicoNext_Access = null;
 }
