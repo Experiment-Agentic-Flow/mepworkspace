@@ -397,6 +397,14 @@ export class OrderDetailsComponent implements OnInit {
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteOrder',
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map(
+            (order) =>
+              (order.isDigital && (order.status.value === OrderStatusEnum.Resubmitted ||
+              order.status.value === OrderStatusEnum.ChangesPending ||  order.status.value === OrderStatusEnum.Submitted))
+          )
+        ),
         tooltipText: this.translocoService.translate('orders.deleteOrderTooltip'),
         itemClicked: () => {
           this.onDelete()

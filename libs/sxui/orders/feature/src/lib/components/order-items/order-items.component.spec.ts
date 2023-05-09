@@ -534,6 +534,55 @@ describe('OrderItemsComponent', () => {
   describe('Delete button', () => {
     let deleteButton: MEPToolbarItem;
 
+    [
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Submitted } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Declined } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Draft } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Ordered } } as OrderResponse },
+    ].forEach((testData) => {
+      it(`should be visible the deleteItem button if the order has ${testData.order.status} status and is not digital`, () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of(testData.order);
+
+        fixture = TestBed.createComponent(OrderItemsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        let emit: boolean;
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const deleteButton = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'deleteItem');
+
+        deleteButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+        expect(emit).toBeFalsy();
+      });
+    });
+
+    [
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Submitted } } as OrderResponse },
+    ].forEach((testData) => {
+      it(`should not be visible the deleteItem button if the order has ${testData.order.status} status and is digital`, () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of(testData.order);
+
+        fixture = TestBed.createComponent(OrderItemsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        let emit: boolean;
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const deleteButton = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'deleteItem');
+
+        deleteButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+        expect(emit).toBeTruthy();
+      });
+    });
+
     beforeEach(() => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       deleteButton = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'deleteItem');
