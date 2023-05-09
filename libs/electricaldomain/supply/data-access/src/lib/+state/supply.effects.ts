@@ -1,10 +1,12 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { fetch } from '@nrwl/angular';
 import { of } from 'rxjs';
-import { catchError, map, mapTo, switchMap } from 'rxjs/operators';
+import { catchError, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import * as SupplyActions from './supply.actions';
+import * as SupplySelectors from './supply.selectors';
 import {ApplyResponse, SupplyEntity} from './supply.models';
 import * as SupplyFeature from './supply.reducer';
 import { SupplyService } from './supply.services';
@@ -112,8 +114,9 @@ callSupplyActionsUpdateSupplyOptions$ = createEffect(() =>
 
 this.actions$.pipe(
   ofType(SupplyActions.update3PhaseVoltageSuccess, SupplyActions.update1PhaseVoltageSuccess, SupplyActions.setSystemEarthing, SupplyActions.setProtectiveEquipotentialBonding),
+  withLatestFrom(this.store.select(SupplySelectors.getSupplyState)),
   switchMap(
-    action => [SupplyActions.updateSupplyOptions({ projectId: action.projectId, supplyId: action.supplyId, viewSupply: action.viewSupply })]
+    ([action, currentState]) => [SupplyActions.updateSupplyOptions({ projectId: currentState.projectId!, supplyId: currentState.supplyId!, viewSupply: currentState.currentState! })]
   )
 )
 );
@@ -145,5 +148,5 @@ this.actions$.pipe(
 )
 );
 
-  constructor(private readonly actions$: Actions, private readonly supplyService: SupplyService) {}
+  constructor(private readonly actions$: Actions, private readonly supplyService: SupplyService, private store: Store<any>) {}
 }
