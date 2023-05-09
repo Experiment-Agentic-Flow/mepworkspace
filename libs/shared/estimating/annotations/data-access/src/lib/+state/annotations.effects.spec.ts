@@ -2738,6 +2738,24 @@ describe('AnnotationEffects', () => {
     }));
   });
 
+  describe('reloadAnnotationsAfterStyleMigration$', () => {
+    const drawingId = 'drawing-id';
+
+    it('should dispatch loadDrawingAnnotations', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of({ id: drawingId } as any);
+
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationStylesSuccess({ } as any) });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.reloadAnnotationsAfterStyleMigration$).toBeObservable(
+        hot('a', {
+          a: AnnotationsActions.loadDrawingAnnotations(drawingId)
+        })
+      );
+    });
+  });
+
   describe('getMeasurementReportData$', () => {
     let anchorElement: HTMLAnchorElement;
 

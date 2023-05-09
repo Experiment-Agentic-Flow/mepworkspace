@@ -574,22 +574,6 @@ export function annotationsReducer(
       };
       break;
     }
-    case updateAnnotationStylesSuccess.type: {
-      const { updatedAnnotationGroupIds, stylesMap } = action;
-      const annotationGroupsToUpdate = state.annotationGroups.map((group) => {
-        if (updatedAnnotationGroupIds.includes(group.id)) {
-          const annotationsToUpdate = group.annotations.map((annotation) => {
-            return { ...annotation, styleId: stylesMap[annotation.styleId] };
-          });
-          return { ...group, annotations: annotationsToUpdate };
-        }
-        return group;
-      });
-
-      state = { ...state, annotationGroups: annotationGroupsToUpdate };
-
-      break;
-    }
     case manuallyAlignDrawingsSuccess.type: {
       const [a, b, tx, c, d, ty] = action.matrix;
       const matrix = {
