@@ -4,7 +4,7 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 @Component({
   selector: 'mep-takeoff-container',
   templateUrl: './takeoff-container.component.html',
-  styleUrls: ['./takeoff-container.component.css']
+  styleUrls: ['./takeoff-container.component.scss']
 })
 export class TakeoffContainerComponent implements OnInit {
 
