@@ -510,8 +510,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onLinkChange(snackBarDetails) {
-    this.linkSnackBarDetails$.next(snackBarDetails);
+  onLinkChange(linkSnackBarDetails) {
+    this.linkSnackBarDetails$.next(linkSnackBarDetails);
   }
 
   onTakeoffPanelOpenChange(isOpen) {
