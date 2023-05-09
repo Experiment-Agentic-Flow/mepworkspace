@@ -275,7 +275,7 @@ describe('CompareDrawingsComponent', () => {
         expect(component.currentMatrix).toEqual(returnedMatrix);
       });
 
-      it('should set the current matrix to null if the matrix in state is a blank object', () => {
+      it('should set the current matrix to default (no transformation) if the matrix in state is a blank object', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, 'loadDrawingsForCompare');
