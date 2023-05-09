@@ -17,9 +17,18 @@ export class CustomItemsTakeoffEffects {
     )
   );
 
+  createCustomItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CustomItemsTakeoffAction.createCustomItem),
+      map((action) =>
+        SharedTakeoffActions.takeoffContentLoading({ catalog: action.content.catalog, itemId: action.content.itemId })
+      )
+    )
+  );
+
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffAction.contentSelected),
+      ofType(CustomItemsTakeoffAction.contentSelected, CustomItemsTakeoffAction.createCustomItem),
       map((action) =>
         SharedTakeoffActions.takeoffDetailsLoaded({
           details: {

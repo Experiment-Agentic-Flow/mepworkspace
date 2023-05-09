@@ -34,4 +34,17 @@ describe('CustomItemsTakeoffFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.contentSelected({ content }));
     });
   });
+
+  describe('createCustomItem', () => {
+    it('should dispatch the createCustomItem action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const content = { catalog: Catalog.Custom, itemId: '' } as EstimateLineItem;
+      const subject = TestBed.inject(CustomItemsTakeoffFacade);
+      subject.createCustomItem(content);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(CustomItemsTakeoffAction.createCustomItem({ content }));
+    });
+  });
 });
