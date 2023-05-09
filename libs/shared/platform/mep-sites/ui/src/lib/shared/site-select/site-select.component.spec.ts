@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Site } from '@hcworkspace/shared/platform/mep-sites/model';
-import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
+import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
@@ -81,7 +81,7 @@ describe('SiteSelectComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NgSelectModule, NgOptionHighlightModule, TranslocoTestingModule, ReactiveFormsModule, FormsModule],
+      imports: [NgSelectModule, SharedUserInterfaceDirectivesModule, TranslocoTestingModule, ReactiveFormsModule, FormsModule],
       declarations: [SiteSelectComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
