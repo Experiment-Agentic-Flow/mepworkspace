@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Injectable({

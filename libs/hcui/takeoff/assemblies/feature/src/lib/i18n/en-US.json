@@ -1,9 +1,8 @@
 {
   "takeoffPanel": {
-    "takeoffAssembly": "Takeoff Assembly",
-    "assemblyItemsHeader": "Details"
+    "takeoffAssembly": "Takeoff Assembly"
   },
-  "assemblyDetails": {
+  "assemblyItems": {
     "header": "Details",
     "noItems": "No assembly items found",
     "deleteAssemblyItem": "Delete Assembly Item",

@@ -1,5 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { Component, OnDestroy } from '@angular/core';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -10,7 +9,7 @@ import { Subject } from 'rxjs';
 export class AssemblyTakeoffPanelComponent implements OnDestroy {
   isDestroyed$ = new Subject<void>();
 
-  constructor(private translocoService: TranslocoService) { }
+  constructor() {}
 
   ngOnDestroy() {
     this.isDestroyed$.next();

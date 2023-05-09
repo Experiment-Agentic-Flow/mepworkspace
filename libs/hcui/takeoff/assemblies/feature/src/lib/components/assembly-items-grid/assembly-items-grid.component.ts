@@ -45,8 +45,6 @@ export class AssemblyItemsGridComponent implements OnInit {
   }
 
   loadAssemblyItemsGrid() {
-    console.dir(this.assemblyItems);
-
     this.gridOptions.dataSource = new DataSource(<any>{
       store: new ArrayStore(<any>{ data: this.assemblyItems, key: 'itemId' }),
       key: 'id',
@@ -68,26 +66,20 @@ export class AssemblyItemsGridComponent implements OnInit {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.noDataText = this.translocoService.translate('assembliesTakeoffFeature.assemblyDetails.noItems');
+    this.gridOptions.noDataText = this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.noItems');
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
-
-    // this.gridOptions.columns.find((column) => {
-    //   return column.dataField === this.columnDefinitions.totalQuantity.dataField;
-    // }).calculateCellValue = (data) => {
-    //   return data.totalQuantity ?? 0
-    // };
-
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
+        tooltipText: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.deleteAssemblyItem'),
       },
       {
         ...defaultAddToolbarItem,
-        tooltipText: this.translocoService.translate('assembliesTakeoffFeature.assemblyDetails.addAssemblyItem'),
+        tooltipText: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.addAssemblyItem'),
       },
     ];
   }
