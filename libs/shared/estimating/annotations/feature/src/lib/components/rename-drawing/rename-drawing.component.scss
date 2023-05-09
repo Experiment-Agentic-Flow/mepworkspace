@@ -10,14 +10,14 @@
   #rename-drawing-form {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 20px;
 
     #title-label {
-      font-weight: 600;
+      font-weight: $font-weight-bold;
       line-height: 15px;
-      font-size: 10px;
+      font-size: $font-size-regular;
       color: $col_trimble_gray;
-      margin: 0px;
+      margin: 8px;
     }
 
     .invalid-input {
@@ -31,6 +31,7 @@
     #buttons-section {
       display: flex;
       justify-content: flex-end;
+      margin-top: 10px;
 
       button {
         margin-left: 12px !important;
