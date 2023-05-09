@@ -18,7 +18,8 @@ export interface SearchResult {
   width: number;
   matches: Match[];
   rotations: number[];
-  styleId: string;
+  layerId?: string;
+  styleId?: string;
   subSearches: SearchResult[];
   totalCounted: number;
 }

@@ -117,7 +117,9 @@
     "nameRequired": "Name is required",
     "duplicateDrawingName": "Please enter a unique drawing name",
     "cancel": "Cancel",
-    "commit": "Commit"
+    "commit": "Commit",
+    "manualRenameDrawing": "Manual Rename",
+    "autoRenameDrawing": "Auto Rename"
   },
   "workspaceProperties": {
     "createWorkspace": "Create Workspace",

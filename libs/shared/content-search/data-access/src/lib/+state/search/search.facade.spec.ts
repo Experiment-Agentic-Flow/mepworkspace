@@ -174,9 +174,11 @@ describe('SearchFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = <SearchFacade>TestBed.inject(SearchFacade);
 
-      subject.updateSelectedSearchResults(['key-1', 'key-2']);
+      subject.updateSelectedSearchResults([{ id: 'key-1' }, { id: 'key-2' }]);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(SearchActions.searchResultsSelected(['key-1', 'key-2']));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        SearchActions.searchResultsSelected([{ id: 'key-1' }, { id: 'key-2' }])
+      );
     });
   });
 

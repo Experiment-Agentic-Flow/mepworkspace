@@ -1986,8 +1986,7 @@ export class CanvasManager {
     options.groupType = 'searchResults';
     options.ordinal = 0;
     options.version = ActiveCanvas.annotationVersion;
-    options.layer = results.layer;
-    options.layerId = results.layer?.id;
+    options.layerId = results.layerId;
     const resultsToSave = [];
 
     for (const obj in matches) {

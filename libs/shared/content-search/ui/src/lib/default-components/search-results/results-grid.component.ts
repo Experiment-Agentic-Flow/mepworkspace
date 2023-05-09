@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
@@ -7,8 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
-import { EventInfo } from 'devextreme/events';
-import dxDataGrid from 'devextreme/ui/data_grid';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -23,28 +22,31 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
   @Input() showBeginYourSearchImage = true;
+  @Input() enableMultiSelect = false;
 
-  private _selectedItems: string[];
-  get selectedItems(): string[] {
+  private _selectedItems: Array<{ id: string }>;
+  get selectedItems(): Array<{ id: string }> {
     return this._selectedItems;
   }
-  @Input() set selectedItems(items: string[]) {
+  @Input() set selectedItems(items: Array<{ id: string }>) {
     this._selectedItems = items;
     this.selectRows();
   }
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
-  @Output() selectedItemsChanged: EventEmitter<string[]> = new EventEmitter();
+  @Output() selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   @Output() componentBusy: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
 
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
   private isPageLoading = false;
+  gridOptions: MEPGridOptions;
 
   constructor(private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
+    this.gridOptions = cloneDeep(this.config.gridOptions);
     this.gridDataSource = new DataSource(
       new CustomStore({
         key: 'id',
@@ -88,28 +90,37 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       })
     );
 
-    this.config.gridOptions.noDataText = this.translocoService.translateObject(
+    this.gridOptions.noDataText = this.translocoService.translateObject(
       'contentSearch.defaultComponents.searchResults.noResultsText'
     );
-    this.config.gridOptions.showColumnLines = false;
-    this.config.gridOptions.wordWrapEnabled = false;
-    this.config.gridOptions.headerFilter = {
+    this.gridOptions.showColumnLines = false;
+    this.gridOptions.wordWrapEnabled = false;
+    this.gridOptions.headerFilter = {
       allowSearch: true,
-      visible: this.enableColumnFilter
+      visible: this.enableColumnFilter,
     };
-    this.config.gridOptions.stateStoring = { enabled: false };
-    this.config.gridOptions.editing.allowUpdating = false;
-    this.config.gridOptions.dataSource = this.gridDataSource;
-    this.config.gridOptions.loadPanel = { enabled: false };
-    this.config.gridOptions.remoteOperations = this.paginationMode === 'server' ? { paging: true } : false;
-    this.config.gridOptions.paging.pageSize = this.pageSize;
-    this.config.gridOptions.paging.enabled = true;
-    this.config.gridOptions.pager = { visible: 'auto', showInfo: false, showNavigationButtons: false };
-    this.config.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.config.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
-    this.config.gridOptions.onContentReady = (e) => this.gridContentReady(e);
-    this.config.gridOptions.onRowDblClick = () => this.onRowDblClicked();
-    this.config.gridOptions.onSelectionChanged = (e) => this.selectedRowChanged(e);
+    this.gridOptions.stateStoring = { enabled: false };
+    this.gridOptions.editing.allowUpdating = false;
+    this.gridOptions.dataSource = this.gridDataSource;
+    this.gridOptions.loadPanel = { enabled: false };
+    this.gridOptions.remoteOperations = this.paginationMode === 'server' ? { paging: true } : false;
+    this.gridOptions.paging.pageSize = this.pageSize;
+    this.gridOptions.paging.enabled = true;
+    this.gridOptions.pager = { visible: 'auto', showInfo: false, showNavigationButtons: false };
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
+    this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
+    this.gridOptions.onRowDblClick = () => this.onRowDblClicked();
+    this.gridOptions.onSelectionChanged = (e) => this.selectedRowChanged(e);
+    this.gridOptions.onOptionChanged = (e) => this.onOptionChanged(e);
+
+    if (this.enableMultiSelect) {
+      this.gridOptions.selection = createSelectionOptions({
+        mode: 'multiple',
+        showCheckBoxesMode: 'always',
+        selectAllMode: 'page',
+      });
+    }
   }
 
   onRowDblClicked() {
@@ -145,16 +156,23 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     // Publish the latest page data, the datasource load function is awaiting it.
     this.results$.next({ data: [...results], pageNumber, totalCount });
 
-    // When data is recieved due to actions from outside of the component i.e. not from having changed page,
+    // When data is received due to actions from outside of the component i.e. not from having changed page,
     // we need to notify the grid to load the data into the store.
     if (!this.isPageLoading) {
       this.gridDataSource.reload();
     }
   }
 
-  selectedRowChanged(e: { selectedRowKeys: string[] }) {
-    this._selectedItems = e.selectedRowKeys;
-    this.selectedItemsChanged.emit(e.selectedRowKeys);
+  selectedRowChanged(e: { selectedRowsData: any[] }) {
+    this._selectedItems = e.selectedRowsData;
+    this.selectedItemsChanged.emit(e.selectedRowsData);
+  }
+
+  // Clear the current selected item if multi select is disabled and the current page was changed
+  onOptionChanged(e: any) {
+    if (!this.enableMultiSelect && e.fullName === 'paging.pageIndex') {
+      this.resultsGrid.dxGrid.instance.clearSelection();
+    }
   }
 
   gridContentReady(_) {
@@ -164,7 +182,19 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private selectRows() {
     if (this.resultsGrid) {
       if (this.selectedItems?.length > 0) {
-        this.resultsGrid.dxGrid.instance.selectRows(this.selectedItems, false);
+        /*Server side pagination getting records for particular page only.
+        For multiselect preserving previous page selection and if user select row on current page.
+        Its triggering this method so its also try to select previous selected items as well.
+        But previous selected items wont available on current page items.
+        selectRows method can't find those previous selected items.
+        Because of that custom store load function is triggering.
+        Functionality inside load function redirecting page to 0th index.
+        To solve issue restricting select rows for multi select only.
+        NOTE: Not selecting any items outside of this component so selecting rows not needed here.*/
+        if (!this.enableMultiSelect) {
+          const selectedItemKeys = this.selectedItems.map((selectedItem) => selectedItem.id);
+          this.resultsGrid.dxGrid.instance.selectRows(selectedItemKeys, false);
+        }
       } else {
         this.resultsGrid.dxGrid.instance.clearSelection();
       }

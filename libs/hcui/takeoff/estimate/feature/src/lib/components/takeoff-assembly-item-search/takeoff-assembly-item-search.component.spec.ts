@@ -334,7 +334,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         const options = new ContentSearchOptions();
         options.api = <any>{
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
           clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
         };
@@ -356,7 +356,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         spyOn(translocoService, 'translate')
           .withArgs('estimateTakeoffFeature.addItem.assemblyAddItemSuccess')
           .and.returnValue('Successfully added item to the assembly');
-        addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
+        addItemSubject.next({ providerKey: 'estimatelineprovider', data: [{ id: '1' }] });
         fixture.detectChanges();
 
         const expectedCreationConfig: EstimateLineItemCreationConfig = {
@@ -412,7 +412,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         const options = new ContentSearchOptions();
         options.api = <any>{
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
           clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
         };
@@ -434,7 +434,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         spyOn(translocoService, 'translate')
           .withArgs('estimateTakeoffFeature.addItem.assemblyAddItemSuccess')
           .and.returnValue('Successfully added item to the assembly');
-        addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
+        addItemSubject.next({ providerKey: 'estimatelineprovider', data: [{ id: '1' }] });
         fixture.detectChanges();
 
         const expectedCreationConfig: EstimateLineItemCreationConfig = {
@@ -467,7 +467,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       const options = new ContentSearchOptions();
       options.api = <any>{
         events: {
-          searchItemAdded$: addItemSubject.asObservable(),
+          searchItemsAdded$: addItemSubject.asObservable(),
         },
       };
       const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
@@ -486,7 +486,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         .query(By.directive(ContentSearchComponent))
         .injector.get(ContentSearchComponent);
       contentSearchComponent.searchReady.emit(options);
-      addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
+      addItemSubject.next({ providerKey: 'estimatelineprovider', data: [{ id: '1' }] });
       fixture.detectChanges();
 
       expect(getContentItemDetailsSpy).toHaveBeenCalled();
@@ -512,7 +512,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       const options = new ContentSearchOptions();
       options.api = <any>{
         events: {
-          searchItemAdded$: addItemSubject.asObservable(),
+          searchItemsAdded$: addItemSubject.asObservable(),
         },
         clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
       };
@@ -531,7 +531,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         .injector.get(ContentSearchComponent);
       contentSearchComponent.searchReady.emit(options);
 
-      addItemSubject.next({ providerKey: 'favorites', data: { id: '1', sourceId: '1', source: 'Assemblies' } });
+      addItemSubject.next({ providerKey: 'favorites', data: [{ id: '1', sourceId: '1', source: 'Assemblies' }] });
       fixture.detectChanges();
 
       expect(getContentItemDetailsSpy).toHaveBeenCalled();
@@ -728,7 +728,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       const options = new ContentSearchOptions();
       options.api = <any>{
         events: {
-          searchItemAdded$: addItemSubject.asObservable(),
+          searchItemsAdded$: addItemSubject.asObservable(),
         },
         clearSelectedResults: jasmine.createSpy('clearSelectedResults'),
       };
@@ -751,7 +751,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       spyOn(translocoService, 'translate')
         .withArgs('estimateTakeoffFeature.addItem.assemblyAddItemSuccess')
         .and.returnValue('Successfully added item to the assembly');
-      addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
+      addItemSubject.next({ providerKey: 'estimatelineprovider', data: [{ id: '1' }] });
 
       fixture.detectChanges();
 
@@ -786,7 +786,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
       const options = new ContentSearchOptions();
       options.api = <any>{
         events: {
-          searchItemAdded$: addItemSubject.asObservable(),
+          searchItemsAdded$: addItemSubject.asObservable(),
         },
       };
       const fixture = TestBed.createComponent(TakeoffAssemblyItemSearchComponent);
@@ -807,7 +807,7 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         .injector.get(ContentSearchComponent);
       contentSearchComponent.searchReady.emit(options);
 
-      addItemSubject.next({ providerKey: 'estimatelineprovider', data: { id: '1' } });
+      addItemSubject.next({ providerKey: 'estimatelineprovider', data: [{ id: '1' }] });
       fixture.detectChanges();
 
       expect(addSpy).toHaveBeenCalled();
