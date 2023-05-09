@@ -472,11 +472,10 @@ describe('OrdersComponent', () => {
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as OrderResponse);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
 
-        sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
-        sessionStorage.setItem('isBillingFormValid', JSON.stringify(true));
-
         initComponent();
 
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
@@ -488,8 +487,6 @@ describe('OrdersComponent', () => {
         // Assert
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
-
-        sessionStorage.clear();
       });
     });
 
@@ -536,11 +533,10 @@ describe('OrdersComponent', () => {
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as any);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
 
-        sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
-        sessionStorage.setItem('isBillingFormValid', JSON.stringify(true));
-
         initComponent();
 
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: false });
         component.onOrderLineEditingChanged(false);
 
@@ -550,8 +546,6 @@ describe('OrdersComponent', () => {
 
         // Assert
         expect(ordersFacade.saveOrder).toHaveBeenCalled();
-
-        sessionStorage.clear();
       });
 
       it('should display a warning dialog when there are zero quantity items AND status is NOT Draft', () => {
@@ -562,11 +556,10 @@ describe('OrdersComponent', () => {
         const dialogService = TestBed.inject(MepDialogService);
         spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
 
-        sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
-        sessionStorage.setItem('isBillingFormValid', JSON.stringify(true));
-
         initComponent();
 
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: true });
 
         // Act
@@ -584,8 +577,6 @@ describe('OrdersComponent', () => {
           dialogMinHeight: defaultDialogOptions.dialogMinHeight,
           dialogWidth: defaultDialogOptions.dialogWidth,
         } as MEPDialogOptions);
-
-        sessionStorage.clear();
       });
 
       it('should NOT display the dialog when there are zero quantity items AND status is Draft', () => {
@@ -615,9 +606,6 @@ describe('OrdersComponent', () => {
         ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
         ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
-
-        sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
-        sessionStorage.setItem('isBillingFormValid', JSON.stringify(true));
       });
 
       afterEach(() => {
@@ -627,6 +615,9 @@ describe('OrdersComponent', () => {
       it('should stop the busy spinner', () => {
         initComponent();
         component.isBusy = true;
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+
         fixture.detectChanges();
 
         component.onOrderDetailsValidationChanged({ isValid: true });
@@ -651,6 +642,9 @@ describe('OrdersComponent', () => {
         mockTranslateObject('orders.saveOrderSuccess', 'Save Order Success');
 
         initComponent();
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
@@ -666,6 +660,10 @@ describe('OrdersComponent', () => {
 
       it('should set isOrderSaved to true when order was successfully saved', () => {
         initComponent();
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+
         fixture.detectChanges();
 
         component.onOrderDetailsValidationChanged({ isValid: true });
@@ -689,9 +687,6 @@ describe('OrdersComponent', () => {
         ordersFacade.isSaveOrderFailure$ = saveFailureSubject.asObservable();
         ordersFacade.order$ = of({ status: OrderStatusEnum.Draft } as any);
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
-
-        sessionStorage.setItem('isShippingFormValid', JSON.stringify(true));
-        sessionStorage.setItem('isBillingFormValid', JSON.stringify(true));
       });
 
       afterEach(() => {
@@ -700,6 +695,9 @@ describe('OrdersComponent', () => {
 
       it('should stop the busy spinner', () => {
         initComponent();
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
         component.isBusy = true;
         fixture.detectChanges();
 
@@ -725,6 +723,9 @@ describe('OrdersComponent', () => {
         mockTranslateObject('orders.saveOrderFailure', 'Save Order Failure');
 
         initComponent();
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
@@ -839,7 +840,7 @@ describe('OrdersComponent', () => {
           dialogFacade = TestBed.inject(MepDialogService);
         })
         it('should not display unsaved changes modal if no unsaved changes', () => {
-          
+
 
           var dialogSpy = spyOn(dialogFacade, 'customDialog');
 

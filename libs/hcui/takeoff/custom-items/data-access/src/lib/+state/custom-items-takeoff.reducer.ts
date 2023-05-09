@@ -17,8 +17,8 @@ export interface CustomItemsTakeoffPartialState {
 
 export const customItemsTakeoffReducer = createReducer(
   initialState,
-  on(CustomItemsTakeoffAction.customItemSelected, (state, action) => ({
+  on(CustomItemsTakeoffAction.contentSelected, (state, action) => ({
     ...state,
-    contentCatalog: action.catalog,
+    contentCatalog: action.content.catalog,
   }))
 );

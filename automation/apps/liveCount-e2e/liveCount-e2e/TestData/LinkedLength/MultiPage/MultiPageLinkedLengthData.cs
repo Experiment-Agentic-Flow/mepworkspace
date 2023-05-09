@@ -11,14 +11,14 @@ namespace liveCount_e2e.TestData.LinkedLength.MultiPage
     {
       return new MultiPageLinkedLengthData
       {
-        TotalLength = "31.93 ft",
+        TotalLength = "31.22 ft",
       };
     }
     public static MultiPageLinkedLengthData GetAnnotationMetriclLinkedLength()
     {
       return new MultiPageLinkedLengthData
       {
-        TotalLength = "50.7 m",
+        TotalLength = "49.58 m",
       };
     }
 

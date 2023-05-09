@@ -115,7 +115,9 @@
     "nameRequired": "Name ist erforderlich",
     "duplicateDrawingName": "Bitte geben Sie einen eindeutigen Namen für die Zeichnung ein",
     "cancel": "Abbrechen",
-    "commit": "Übernehmen"
+    "commit": "Übernehmen",
+    "manualRenameDrawing": "Manuelles Umbenennen",
+    "autoRenameDrawing": "Automatisches Umbenennen"
   },
   "workspaceProperties": {
     "createWorkspace": "Arbeitsbereich erstellen",
