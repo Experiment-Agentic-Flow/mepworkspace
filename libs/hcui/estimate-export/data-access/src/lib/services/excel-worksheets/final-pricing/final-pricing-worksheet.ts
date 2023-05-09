@@ -82,13 +82,13 @@ export class FinalPricingWorksheet {
   getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate): FinalPricingSheetTemplate {
 
     const estimateDetailsAndTotalsData = new EstimateDetailsAndTotalsSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
-    const finalMarkupSection = new FinalMarkupSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
+    const finalMarkupData = new FinalMarkupSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
     const materialData = new MaterialSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
     const labourData = new LabourSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
     const equipmentData = new EquipmentSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
     const expensesData = new ExpensesSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
     const subContractorsData = new SubContractorsSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
     
-    return {...estimateDetailsAndTotalsData,...finalMarkupSection, ...materialData, ...labourData,...equipmentData,...expensesData,...subContractorsData};
+    return {...estimateDetailsAndTotalsData,...finalMarkupData, ...materialData, ...labourData,...equipmentData,...expensesData,...subContractorsData};
   }
 }
