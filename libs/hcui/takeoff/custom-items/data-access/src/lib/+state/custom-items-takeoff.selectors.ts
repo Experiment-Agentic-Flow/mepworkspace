@@ -4,8 +4,3 @@ import { CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY, CustomItemsTakeoffState } from './cus
 export const getCustomItemsTakeoffState = createFeatureSelector<CustomItemsTakeoffState>(
   CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY
 );
-
-export const getMeasureType = createSelector(
-  getCustomItemsTakeoffState,
-  (state: CustomItemsTakeoffState) => state.measureType
-);
