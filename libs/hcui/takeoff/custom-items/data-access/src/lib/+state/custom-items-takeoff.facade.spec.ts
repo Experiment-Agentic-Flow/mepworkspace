@@ -14,6 +14,8 @@ describe('CustomItemsTakeoffFacade', () => {
     contentCatalog: undefined,
     contentSize: undefined,
     measureType: undefined,
+    isDisplayTakeoffCustomItemPanel: false,
+    isDisplayCreateCustomItemPanel: false,
   };
   let store: MockStore<CustomItemsTakeoffPartialState>;
 

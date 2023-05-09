@@ -8,6 +8,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
+import { CreateCustomItemPanelComponent } from './components/create-custom-item-panel/create-custom-item-panel.component';
 import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemsTakeoffPanelComponent } from './components/custom-items-takeoff-panel/custom-items-takeoff-panel.component';

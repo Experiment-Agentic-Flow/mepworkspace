@@ -10,6 +10,7 @@ import * as CustomItemsTakeoffSelectors from './custom-items-takeoff.selectors';
 export class CustomItemsTakeoffFacade {
   constructor(private store: Store<CustomItemsTakeoffPartialState>) {}
 
+  contentSize$ = this.store.select(CustomItemsTakeoffSelectors.getContentSize);
   measureType$ = this.store.select(CustomItemsTakeoffSelectors.getMeasureType);
 
   isDisplayTakeoffCustomItemPanel$: Observable<boolean> = this.store.select(
