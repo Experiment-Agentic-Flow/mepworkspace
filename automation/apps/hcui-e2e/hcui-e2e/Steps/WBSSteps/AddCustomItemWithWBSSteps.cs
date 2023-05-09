@@ -1,4 +1,4 @@
-using hcui_e2e.Helpers.AuditTrail;
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Helpers.WBS;
 using hcui_e2e.Pages.AuditTrail;
@@ -20,25 +20,24 @@ namespace hcui_e2e.Steps.WBSSteps
   [Binding]
   public class AddCustomItemWithWBSSteps
   {
-    private AuditTrailHelper _auditTrailHelper;
+    private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
     private CustomItemHelper _customItemHelper;
     private CustomItemPage _customItemPage;
-    private ProjectHelper _projectHelper;
-    private ScenarioContext _scenarioContext;
-    private WBSComboAndSliderPage _wbsComboAndSliderPage;
-    private WBSHelper _wbsHelper;
-    
     private CustomItemsData _customItemWithWbs = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[4];
     private CustomItemsData _customItemWithWbs1 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[5];
+    private ProjectHelper _projectHelper;
+    private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
+    private WBSComboAndSliderPage _wbsComboAndSliderPage;
+    private WBSHelper _wbsHelper;
 
-    public AddCustomItemWithWBSSteps(AuditTrailHelper auditTrailHelper, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
-      CustomItemHelper customItemHelper,  CustomItemPage customItemPage, ProjectHelper projectHelper,
+    public AddCustomItemWithWBSSteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
+      CustomItemHelper customItemHelper, CustomItemPage customItemPage, ProjectHelper projectHelper,
       ScenarioContext scenarioContext, WBSComboAndSliderPage wbsComboAndSliderPage, WBSHelper wbsHelper)
     {
-      _auditTrailHelper = auditTrailHelper;
+      _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
       _customItemHelper = customItemHelper;
@@ -50,27 +49,13 @@ namespace hcui_e2e.Steps.WBSSteps
 
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
     }
-  
-    [When(@"the estimator creates and commits a custom item with WBS1")]
-    public void WhenTheEstimatorCreatesAndCommitsACustomItemWithWBS1()
-    {
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItemWithWbs);
-    }
-
-    [When(@"the estimator creates and commits a custom item with WBS2")]
-    public void WhenTheEstimatorCreatesAndCommitsACustomItemWithWBS2()
-    {
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItemWithWbs1);
-    }
 
     [Then(@"Line item is created with WBS values associated to it")]
     public void ThenLineItemIsCreatedWithWBSValuesAssociatedToIt()
     {
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _customItemWithWbs, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _customItemWithWbs, 0);
       _auditTrailPage.ClickCustomItemsLink();
       _customItemPage.ClickCreateButton();
       _wbsHelper.deleteWBSTag(_customItemWithWbs.wbsTag);
@@ -84,6 +69,20 @@ namespace hcui_e2e.Steps.WBSSteps
       Assert.True(_wbsComboAndSliderPage.IsSelectedTagChipDisplayed(_customItemWithWbs1.wbsTag));
       _wbsHelper.deleteWBSTag(_customItemWithWbs1.wbsTag);
       _projectHelper.DeleteAllProjects();
+    }
+
+    [When(@"the estimator creates and commits a custom item with WBS1")]
+    public void WhenTheEstimatorCreatesAndCommitsACustomItemWithWBS1()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItemWithWbs);
+    }
+
+    [When(@"the estimator creates and commits a custom item with WBS2")]
+    public void WhenTheEstimatorCreatesAndCommitsACustomItemWithWBS2()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customItemWithWbs1);
     }
   }
 }
