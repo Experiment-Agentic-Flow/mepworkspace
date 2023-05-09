@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import { ProjectNameBreadcrumbResolver } from './project-name-breadcrumb.resolver';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { ProjectsFacade } from '../../../../data-access/src/lib/+state/projects.facade';
-import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
+import { TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { ProjectNameBreadcrumbResolver } from './project-name-breadcrumb.resolver';
+import { BreadcrumbsStateService } from '../application-services/state.service';
 
 describe('ProjectNameBreadcrumbResolver', () => {
   let subject: ProjectNameBreadcrumbResolver;
@@ -21,9 +21,9 @@ describe('ProjectNameBreadcrumbResolver', () => {
       providers: [
         ProjectNameBreadcrumbResolver,
         {
-          provide: ProjectsFacade,
+          provide: BreadcrumbsStateService,
           useFactory: () =>
-            MockService(ProjectsFacade, <any>{
+            MockService(BreadcrumbsStateService, <any>{
               selectedProject$: EMPTY,
             }),
         },
@@ -47,12 +47,12 @@ describe('ProjectNameBreadcrumbResolver', () => {
       name: 'My project',
       id: 'id',
     };
-    const projectsFacade = TestBed.inject(ProjectsFacade);
-    projectsFacade.selectedProject$ = of(project);
+    const stateService = TestBed.inject(BreadcrumbsStateService);
+    stateService.selectedProject$ = of(project);
 
     const transloco = TestBed.inject(TranslocoService);
     spyOn(transloco, 'translate')
-      .withArgs('projectsText', Object({}), 'projects/en')
+      .withArgs('projectsText', Object({}), 'breadcrumbs/en')
       .and.returnValue('Projects');
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
@@ -66,9 +66,10 @@ describe('ProjectNameBreadcrumbResolver', () => {
       },
     ];
 
-    let result;
-    subject.resolve().subscribe((r) => (result = r));
-
-    expect(result).toEqual(expectedBreadcrumbsData);
+    let result: any;
+    subject.resolve().subscribe((r) => {
+      result = r;
+      expect(result).toEqual(expectedBreadcrumbsData);
+    });
   });
 });
