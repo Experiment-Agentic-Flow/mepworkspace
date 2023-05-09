@@ -3,6 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { featureScopeName } from '../../../transloco.scope';
 import { DimensionCellTemplateComponent } from '../templates/dimension-cell-template.component';
+import { createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable()
 export class PressureClassesGridColumnDefinition {
@@ -21,7 +22,7 @@ export class PressureClassesGridColumnDefinition {
       calculateCellValue: (rowData) => rowData.gauge,
       showEditorAlways: true,
       lookup: { allowClearing: false },
-      editorOptions: this.getLookupOptions(),
+      editorOptions: this.getLookupEditorOptions(),
     })
   }
 
@@ -33,7 +34,14 @@ export class PressureClassesGridColumnDefinition {
       caption: this.getDimensionCaption(),
       dataField: 'dimension',
       name: 'dimension',
-      editorOptions: this.getDefaultEditorOptions(),
+      editorOptions: this.getDimensionEditorOptions(),
+      validationRules: [
+        createRangeRule({
+          max: 1000,
+          min: 0,
+          message: this.translocoService.translate(`${featureScopeName}.standards.pressureClass.validation.dimension`),
+        }),
+      ],
       customCellTemplate: {
         templateName: 'dimensionTemplate',
         component: DimensionCellTemplateComponent
@@ -41,12 +49,12 @@ export class PressureClassesGridColumnDefinition {
     })
   }
 
-  private getGaugeCaption() {
+  private getGaugeCaption(): string {
     const caption = this.translocoService.translate(`${featureScopeName}.standards.pressureClass.gauge`);
     return caption;
   }
 
-  private getDimensionCaption() {
+  private getDimensionCaption(): string {
     const caption = this.translocoService.translate(`${featureScopeName}.standards.pressureClass.dimension`);
     return caption;
   }
@@ -58,7 +66,21 @@ export class PressureClassesGridColumnDefinition {
     };
   }
 
-  private getLookupOptions() {
+  private getDimensionEditorOptions() {
+    return {
+      ...this.getDefaultEditorOptions(),
+      mode: 'number',
+      showSpinButtons: false,
+      inputAttr: {
+        class: 'right-align',
+        max: 1000,
+        min: 0
+      },
+      //onChange: this.limitValue,
+    };
+  }
+
+  private getLookupEditorOptions() {
     return {
       ...this.getDefaultEditorOptions(),
       showDataBeforeSearch: true,
@@ -66,4 +88,15 @@ export class PressureClassesGridColumnDefinition {
       placeholder: '',
     };
   }
+
+  // public limitValue(event): void {
+  //   let value = event.event.target.value as number;
+  //   if (value > 1000) {
+  //     value = 1000;
+  //   }
+  //   else if (value < 0) {
+  //     value = 0;
+  //   }
+  //   event.event.target.value = value.toString();
+  // };
 }

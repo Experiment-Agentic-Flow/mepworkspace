@@ -18,6 +18,7 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   gridOptions: MEPGridOptions;
   isSpinnerVisible$ = new BehaviorSubject(false);
+  selectedPressureClassId: string;
   dimensions: Dimension[];
   focusedCell: { row: number, column: number };
   gauges = Array(41).fill(0).map((_, i) => (i).toString()); // used to get gauges for 0..40
@@ -37,6 +38,7 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
         if (selectedPressureClassId) {
           // Show the spinner only if a pressureClass is selected
           this.isSpinnerVisible$.next(true);
+          this.selectedPressureClassId = selectedPressureClassId;
           this.hvacStandardsFacade.loadDimensions(selectedPressureClassId, Shape.Rectangular);
         }
       });
@@ -97,7 +99,9 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
 
   onContentReady(event): void {
     if (this.gridOptions.dataSource) {
-      this.isSpinnerVisible$.next(false);
+      if(this.gridOptions.dataSource[0].pressureClassId === this.selectedPressureClassId) {
+        this.isSpinnerVisible$.next(false);
+      }
     }
   }
 

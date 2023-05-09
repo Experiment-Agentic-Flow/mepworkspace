@@ -152,9 +152,11 @@ describe('PressureClassesComponent', () => {
   });
 
   describe('onContentReady', () => {
-    it('should set the spinner visibility to false if the dataSource is truthy', () => {
+    it('should set the spinner visibility to false if the dataSource is truthy and the data therein correlates to the selectedPressureClassId', () => {
       component.isSpinnerVisible$.next(true);
-      component.gridOptions.dataSource = true as any;
+      const pressureClassId = 'pressureClassId';
+      component.selectedPressureClassId = pressureClassId;
+      component.gridOptions.dataSource = [{pressureClassId}] as any;
       const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
 
       component.onContentReady(null);
@@ -170,6 +172,18 @@ describe('PressureClassesComponent', () => {
       component.onContentReady(null);
 
       expect(spinnerSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not set the spinner visibility to false if the dataSource is truthy and the data therein does not correlate to the selectedPressureClassId', () => {
+      component.isSpinnerVisible$.next(true);
+      const pressureClassId = 'pressureClassId';
+      component.selectedPressureClassId = 'invalidId';
+      component.gridOptions.dataSource = [{pressureClassId}] as any;
+      const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
+
+      component.onContentReady(null);
+
+      expect(spinnerSpy).not.toHaveBeenCalledWith(false);
     });
   });
 

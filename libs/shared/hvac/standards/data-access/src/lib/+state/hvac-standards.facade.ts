@@ -67,10 +67,6 @@ export class HvacStandardsFacade {
     this.store.dispatch(hvacStandardsActions.editDimension({ payload: { dimensionId, request } }));
   }
 
-  loadPressureClass(pressureClassId: string) {
-    this.store.dispatch(hvacStandardsActions.loadPressureClass({ pressureClassId }));
-  }
-
   setSelectedPressureClass(pressureClassId: string) {
     this.store.dispatch(hvacStandardsActions.setSelectedPressureClass({ pressureClassId }));
   }
