@@ -173,4 +173,32 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
     expect(takeoffSubject.observers.length).toEqual(0);
   });
+
+  describe('countChanged', () => {
+    it('should emit count changed to assemblyTakeoffFacade', () => {
+      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+      spyOn(assemblyTakeoffFacade, 'countChanged');
+  
+      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+      const component = fixture.componentInstance;
+
+      component.countChanged(4);
+  
+      expect(assemblyTakeoffFacade.countChanged).toHaveBeenCalledWith(4);
+    });
+  });
+
+  describe('lengthChanged', () => {
+    it('should emit length changed to assemblyTakeoffFacade', () => {
+      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+      spyOn(assemblyTakeoffFacade, 'lengthChanged');
+  
+      const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
+      const component = fixture.componentInstance;
+
+      component.lengthChanged(7);
+  
+      expect(assemblyTakeoffFacade.lengthChanged).toHaveBeenCalledWith(7);
+    });
+  });
 });
