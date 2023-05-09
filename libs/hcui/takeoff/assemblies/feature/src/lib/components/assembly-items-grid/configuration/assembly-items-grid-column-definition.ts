@@ -1,0 +1,143 @@
+import { Injectable } from '@angular/core';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyItemFrequencyCellTemplateComponent,
+  AssemblyQuantityCellTemplateComponent,
+} from '@hcworkspace/takeoff/shared/ui';
+import { createColumnOptions, createRangeRule, createCustomRule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AssemblyItemsGridDefinition {
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
+
+  itemDescription = createColumnOptions({
+    alignment: 'left',
+    allowEditing: false,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    dataField: 'itemDescription',
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.description'),
+    width: '34%',
+  });
+
+  sizeString = createColumnOptions({
+    alignment: 'left',
+    allowEditing: false,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    dataField: 'size',
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.size'),
+    width: '12%',
+  });
+
+  base = createColumnOptions({
+    alignment: 'left',
+    allowEditing: true,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.base'),
+    dataField: 'measureType',
+    calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
+    width: '12%',
+    lookup: {
+      dataSource: () => {
+        return {
+          store: this.getBaseValues(),
+        };
+      },
+      valueExpr: 'baseKey',
+      displayExpr: 'baseTranslation',
+    },
+  });
+
+  howMany = createColumnOptions({
+    alignment: 'right',
+    allowEditing: true,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.howMany'),
+    dataField: 'quantity',
+    customCellTemplate: {
+      templateName: 'assemblyquantitycelltemplate',
+      component: AssemblyQuantityCellTemplateComponent,
+    },
+    width: '15%',
+    editorOptions: { format: '#0.00', step: 0 },
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+      }),
+    ],
+    customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
+  });
+
+  howOften = createColumnOptions({
+    alignment: 'right',
+    allowEditing: true,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.howOften'),
+    dataField: 'assemblyItemFrequency',
+    customCellTemplate: {
+      templateName: 'assemblyitemfrequencycelltemplate',
+      component: AssemblyItemFrequencyCellTemplateComponent,
+    },
+    width: '15%',
+    editorOptions: { format: '#0.00', step: 0 },
+    validationRules: [
+      createRangeRule({
+        min: 0.01,
+        message: this.translocoService.translate(
+          'assembliesTakeoffFeature.assemblyItems.assemblyItemFrequencyValidationRangeMessage'
+        ),
+      }),
+    ],
+    customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
+  });
+
+  totalQuantity = createColumnOptions({
+    alignment: 'right',
+    allowEditing: false,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.quantity'),
+    cellTemplate: 'precisionOneCell',
+    dataField: 'totalQuantity',
+    width: '12%',
+  });
+
+  localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
+    this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
+      minimumFractionDigits,
+      maximumFractionDigits,
+    });
+
+  baseCalculateDisplayValue(lineItem) {
+    return lineItem.measureType.toLowerCase() === ItemMeasureType.Count
+      ? this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count')
+      : this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
+  }
+
+  getBaseValues = () => {
+    return [
+      {
+        baseKey: ItemMeasureType.Count,
+        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count'),
+      },
+      {
+        baseKey: ItemMeasureType.Length,
+        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length'),
+      },
+    ];
+  };
+}
