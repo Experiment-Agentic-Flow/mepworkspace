@@ -103,6 +103,23 @@ describe('ResultsGridComponent', () => {
       expect(grid.gridOptions.loadPanel.enabled).toBeFalsy();
     });
 
+    it('should set the mode to multiple select if multi select is enabled', () => {
+      const fixture = TestBed.createComponent(ResultsGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{}],
+        }),
+      };
+      component.enableMultiSelect = true;
+      fixture.detectChanges();
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(grid.gridOptions.selection.mode).toEqual('multiple');
+      expect(grid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
+      expect(grid.gridOptions.selection.selectAllMode).toEqual('page');
+    });
+
     describe('Header Filter', () => {
       it('should show header filter if enableColumnFilter is true', () => {
         const fixture = TestBed.createComponent(ResultsGridComponent);
@@ -285,9 +302,9 @@ describe('ResultsGridComponent', () => {
       const spy = spyOn(component.selectedItemsChanged, 'emit');
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
-      grid.gridOptions.onSelectionChanged({ selectedRowKeys: ['1'] } as any);
+      grid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
-      expect(spy).toHaveBeenCalledWith(['1']);
+      expect(spy).toHaveBeenCalledWith([{ id: '1' }]);
     });
   });
 
@@ -303,8 +320,27 @@ describe('ResultsGridComponent', () => {
     });
   });
 
+  describe('onOptionChanged', () => {
+    it('should clear the current selected item if multi select is disabled and the current page was changed', () => {
+      component.enableMultiSelect = false;
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            clearSelection: () => {},
+          },
+        },
+      } as any;
+      const spy = spyOn(component.resultsGrid.dxGrid.instance, 'clearSelection');
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      grid.gridOptions.onOptionChanged({ fullName: 'paging.pageIndex' } as any);
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
   describe('Select Rows', () => {
-    it('should select grid row when items are selected', () => {
+    it('should select grid row when items are selected and multi select is disabled', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
@@ -314,9 +350,26 @@ describe('ResultsGridComponent', () => {
       } as any;
       spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
 
-      component.selectedItems = ['1'];
+      component.enableMultiSelect = false;
+      component.selectedItems = [{ id: '1' }];
 
       expect(component.resultsGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['1'], false);
+    });
+
+    it('should NOT select grid row when items are selected and multi select is enabled', () => {
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: (keys, preserve) => {},
+          },
+        },
+      } as any;
+      spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
+
+      component.enableMultiSelect = true;
+      component.selectedItems = [{ id: '1' }];
+
+      expect(component.resultsGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
     });
 
     it('should clear row selection when no items are selected', () => {

@@ -20,6 +20,7 @@
         "assets": [
           "apps/livecount/src/favicon.ico",
           "apps/livecount/src/assets",
+          "apps/livecount/src/index",
           {
             "glob": "**/*",
             "input": "assets/estimation",
@@ -139,7 +140,7 @@
               "with": "apps/livecount/src/environments/environment.prod-eu.ts"
             }
           ],
-          "index": "apps/livecount/src/index/prod/index.html",
+          "index": "apps/livecount/src/index/prod-eu/index.html",
           "optimization": true,
           "outputHashing": "all",
           "sourceMap": false,

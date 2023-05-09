@@ -369,7 +369,8 @@ import { TakeoffCustomItemsStateService } from './module-services/takeoff-custom
 import {
   StateService as TakeoffCustomItemsStateServiceInterface,
 } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-
+import { HcuiSharedUtilBreadcrumbsModule, BreadcrumbsStateService as BreadcrumbsStateServiceInterface } from '@hcworkspace/hcui/shared/util/breadcrumbs';
+import { BreadcrumbsApiStateService } from './module-services/hcui-shared-util-breadcrumbs-state.service';
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
@@ -531,7 +532,7 @@ import {
     },
     { provide: TakeoffCustomItemsDataAccessStateServiceInterface, useExisting: TakeoffCustomItemsDataAccessStateService },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
-
+    { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
   ],
   imports:[
     HcuiContentProviderLuckinsFeatureModule,
@@ -642,6 +643,7 @@ import {
     CtuiContentProvidersFeatureModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
     HcuiTakeoffCustomItemsDataAccessModule.forRoot(customItemsConfig),
+    HcuiSharedUtilBreadcrumbsModule
   ],
   bootstrap: [AppComponent],
 })
