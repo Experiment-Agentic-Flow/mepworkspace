@@ -30,10 +30,6 @@ export class BomService {
     return this.httpClient.get<BomModel[]>(`${this.config.contentProcurementManagerURI}/bom/${projectId}`);
   }
 
-  createBom(bom: CreateBomRequest) {
-    return of('a');
-  }
-
   getBomsCount(projectId: string) {
     return this.httpClient.get<number>(`${this.config.contentProcurementManagerURI}/bom/count/${projectId}`);
   }

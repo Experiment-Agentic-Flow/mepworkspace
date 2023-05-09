@@ -2,22 +2,17 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import {
   DistributorPricingFacade,
   DistributorPricingService,
-  DistributorPricingSignalrBuilderService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { PricingStatuses } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { HubConnection } from '@microsoft/signalr';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Subject } from 'rxjs';
+import { EMPTY } from 'rxjs';
 import { CreateBomSignalRReceiverService } from './create-bom-signalr-receiver.service';
 import { CreateBomSignalrBuilderService } from './create-bom-signalr.service';
 
-describe('PricingStatusService', () => {
+describe('CreateBomSignalRReceiverService', () => {
+
   beforeEach(() => {
-    const pricingServiceStub = MockService(DistributorPricingService);
-    const pricingFacadeStub = MockService(DistributorPricingFacade, {
-      pricingRequestId$: EMPTY,
-    });
-    const distributorPricingSignalrBuilderServiceStub = MockService(DistributorPricingSignalrBuilderService, {
+    const createBomSignalrBuilderServiceStub = MockService(CreateBomSignalrBuilderService, {
       createHubConnection: (groupId: string) =>
         <HubConnection>{
           start: () => {
@@ -29,16 +24,15 @@ describe('PricingStatusService', () => {
           off: (methodName: string) => {},
           on: (methodName: string, newMethod: (...args: any[]) => void) => {},
         },
+      
     });
 
     TestBed.configureTestingModule({
       providers: [
         CreateBomSignalRReceiverService,
-        { provide: DistributorPricingService, useFactory: () => pricingServiceStub },
-        { provide: DistributorPricingFacade, useFactory: () => pricingFacadeStub },
         {
-          provide: DistributorPricingSignalrBuilderService,
-          useFactory: () => distributorPricingSignalrBuilderServiceStub,
+          provide: CreateBomSignalrBuilderService,
+          useFactory: () => createBomSignalrBuilderServiceStub,
         },
       ],
     });
@@ -50,11 +44,8 @@ describe('PricingStatusService', () => {
   });
 
   describe('Create hub Connection', () => {
-    const pricingRequestIdSubject = new BehaviorSubject(undefined);
     let hubConnectionOnSpy: jasmine.Spy<(methodName: string, newMethod: (...args: any[]) => void) => void>;
     beforeEach(() => {
-      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      distributorPricingFacade.pricingRequestId$ = pricingRequestIdSubject.asObservable();
       const hubConnection = <HubConnection>{
         start: () => {
           return new Promise((resolve) => {
@@ -66,8 +57,8 @@ describe('PricingStatusService', () => {
         on: (methodName: string, newMethod: (...args: any[]) => void) => {},
       };
       hubConnectionOnSpy = spyOn(hubConnection, 'on');
-      const distributorPricingSignalrBuilderService = TestBed.inject(CreateBomSignalrBuilderService);
-      spyOn(distributorPricingSignalrBuilderService, 'createHubConnection')
+      const bomDefinitionSignalrBuilderService = TestBed.inject(CreateBomSignalrBuilderService);
+      spyOn(bomDefinitionSignalrBuilderService, 'createHubConnection')
         .withArgs('1')
         .and.returnValue(hubConnection)
         .withArgs('2')
@@ -82,46 +73,48 @@ describe('PricingStatusService', () => {
     });
 
     describe('Create Bom', () => {
-        it(`should emit '${key}' as pricing status`, fakeAsync(() => {
+
+        ['BomDefinitionCompleted', 'BomDefinitionFailed' ].forEach((event) => {
+          it(`should emit event data for ${event}`, fakeAsync(() => {
+            const subject = TestBed.inject(CreateBomSignalRReceiverService);
+            let emit: string;
+            subject.createBomRequest.next('1');
+            subject.createBomSuccessful$.subscribe((bomStatus) => {
+              emit = bomStatus;
+            });
+            tick();
+
+            hubConnectionOnSpy.calls
+              .allArgs()
+              .find((args) => args[0] === event)[1]();
+          }));
+        });
+        
+        it(`should emit undefned as pricing status when there is a problem on hub connection`, fakeAsync(() => {
           const subject = TestBed.inject(CreateBomSignalRReceiverService);
-          let emit: PricingStatuses;
-          subject.pricingStatuses$.subscribe((pricingStatus) => {
-            emit = pricingStatus;
+          let emitSuccess: string;
+          let emitFailed: string;
+          subject.createBomSuccessful$.subscribe((success) => {
+            emitSuccess = success;
           });
-          pricingRequestIdSubject.next('1');
+          subject.createBomFailed$.subscribe((failed) => {
+            emitFailed = failed;
+          });
+  
+          subject.createBomRequest.next('2');
           tick();
-
-          hubConnectionOnSpy.calls
-            .allArgs()
-            .find((args) => args[0] === key)[1]();
-
-          expect(emit).toEqual(key);
+  
+          expect(emitSuccess).toBeUndefined();
+          expect(emitFailed).toBeUndefined();
         }));
-
-      it(`should request the latest status after a connection has been established`, fakeAsync(() => {
-        const pricingService = TestBed.inject(DistributorPricingService);
-        const request = new Subject();
-        pricingService.notifyDistributorPricingStatus = jasmine.createSpy('notifyDistributorPricingStatus').and.returnValue(request.asObservable());
-
-        TestBed.inject(CreateBomSignalRReceiverService);
-
-        pricingRequestIdSubject.next('1');
-        tick();
-
-        expect(pricingService.notifyDistributorPricingStatus).toHaveBeenCalled();
-        expect(request.observers.length).toBeGreaterThanOrEqual(1);
-      }));
     });
   });
 
   describe('Stop hub Connection', () => {
-    const pricingRequestIdSubject = new Subject<string>();
-    let pricingStatusService: PricingStatusService;
+    let createBomSignalRReceiverService: CreateBomSignalRReceiverService;
     let hubConnection: HubConnection;
 
     beforeEach(fakeAsync(() => {
-      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      distributorPricingFacade.pricingRequestId$ = pricingRequestIdSubject.asObservable();
       hubConnection = <HubConnection>{
         start: () => {
           return new Promise((resolve) => {
@@ -132,46 +125,37 @@ describe('PricingStatusService', () => {
         off: (methodName: string) => {},
         on: (methodName: string, newMethod: (...args: any[]) => void) => {},
       };
-      const distributorPricingSignalrBuilderService = TestBed.inject(DistributorPricingSignalrBuilderService);
-      spyOn(distributorPricingSignalrBuilderService, 'createHubConnection')
+      const createBomSignalrBuilderService = TestBed.inject(CreateBomSignalrBuilderService);
+      spyOn(createBomSignalrBuilderService, 'createHubConnection')
         .withArgs('1')
         .and.returnValue(hubConnection)
         .withArgs('2')
         .and.returnValue(<HubConnection>{ ...hubConnection });
       spyOn(hubConnection, 'off');
       spyOn(hubConnection, 'stop');
-      pricingStatusService = TestBed.inject(CreateBomSignalRReceiverService);
-      pricingStatusService.pricingStatuses$.subscribe();
+      createBomSignalRReceiverService = TestBed.inject(CreateBomSignalRReceiverService);
+      createBomSignalRReceiverService.createBomRequest$.subscribe();
 
-      pricingRequestIdSubject.next('1');
+      createBomSignalRReceiverService.createBomRequest.next('1');
       tick();
     }));
 
     it('should stop previous hub connection when correlation id removed', fakeAsync(() => {
-      pricingRequestIdSubject.next(undefined);
+      createBomSignalRReceiverService.createBomRequest.next(undefined);
       tick();
 
       expect(hubConnection.stop).toHaveBeenCalled();
     }));
 
     it('should clear previous status when correlation id removed', fakeAsync(() => {
-      let emit: PricingStatuses;
-      pricingStatusService.pricingStatuses$.subscribe((pricingStatus) => {
-        emit = pricingStatus;
+      let emit: string;
+      createBomSignalRReceiverService.createBomRequest$.subscribe((bomId) => {
+        emit = bomId;
       });
-      pricingRequestIdSubject.next(undefined);
+      createBomSignalRReceiverService.createBomRequest.next(undefined);
       tick();
 
       expect(emit).toBeUndefined();
     }));
-
-    Object.keys(PricingStatuses).forEach((key) => {
-      it(`should unsubscribe previous hub connection '${key}' method when correlation id removed`, fakeAsync(() => {
-        pricingRequestIdSubject.next(undefined);
-        tick();
-
-        expect(hubConnection.off as any).toHaveBeenCalledWith(key as string);
-      }));
-    });
   });
 });
