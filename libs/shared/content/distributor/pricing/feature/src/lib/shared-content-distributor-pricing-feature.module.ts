@@ -18,6 +18,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedContentDistributorPricingStatusModule } from './shared-content-distributor-pricing-status.module';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MenuTypeResolverService } from './services/menu-type-resolver.service';
+import { PricingBreadcrumbResolver } from './services/pricing-breadcrumb-resolver';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -34,16 +35,14 @@ export const distributorsPricingFeatureRoutes: Route[] = [
         data: {
           breadcrumb: {
             label: (breadcrumb, activatedRouteSnapshot) => {
-              return [
-                {
-                  routeTranslationKey: 'priceResults',
-                },
-              ];
-            },
+              return activatedRouteSnapshot.data.breadcrumbData;
+           },
           },
+          routeTranslationKey: 'priceResults'
         },
         resolve: {
           menuType: MenuTypeResolverService,
+          breadcrumbData: PricingBreadcrumbResolver
         },
       },
     ],
