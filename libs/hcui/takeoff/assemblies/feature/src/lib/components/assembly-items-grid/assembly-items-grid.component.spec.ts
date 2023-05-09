@@ -65,7 +65,7 @@ describe('AssemblyItemsGridComponent', () => {
   it('should configure gridOptions', () => {
     const translocoService = TestBed.inject(TranslocoService);
     spyOn(translocoService, 'translate').and.callFake((key) => {
-      if (key === 'assembliesTakeoffFeature.assemblyDetails.noItems') {
+      if (key === 'assembliesTakeoffFeature.assemblyItems.noItems') {
         return 'No assembly items found.' as any;
       }
 
