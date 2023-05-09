@@ -36,6 +36,7 @@ namespace ctui_e2e
     public void ThenTheFolderIsPresentInTheFoldersStructure()
     {
       _assertHelper.AssertHelper_FolderPresent(_assembliesDataNames.folderName, 0);
+      _assembliesHelper.DeleteAllFolders();
     }
 
     [When(@"the estimator cancel adding a folder")]

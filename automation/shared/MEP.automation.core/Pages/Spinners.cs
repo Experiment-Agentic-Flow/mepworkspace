@@ -17,14 +17,18 @@ namespace MEP.automation.core.Pages
     private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byWhiteBlueSpinner = By.ClassName("dx-loadpanel-content-wrapper");
 
-    #endregion
+    #endregion By Elements
 
     #region Methods
 
     public void WaitForBigBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigBlueSpinner);
+
     public void WaitForBigBlueSpinnerToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byBigBlueSpinner);
+
     public void WaitForBigOrangerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner);
+
     public void WaitForContentSearchSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byContentSearchSpinner);
+
     public void WaitUntilContentSearchSpinnerToBeVisible()
     {
       try
@@ -33,12 +37,28 @@ namespace MEP.automation.core.Pages
       }
       catch (System.Exception)
       {
-        // do nothing because it does not matter it cannot find the white blue spinner
+        // do nothing because it does not matter it cannot find the content search spinner
         // only that it waits just in case it does appear
       }
     }
+
+    public void WaitForTinyBlueSpinnerToBeVisible()
+    {
+      try
+      {
+        WaitHelper.WaitUntilElementIsVisible(_byTinyBlueSpinner, Times.TEN_SECONDS);
+      }
+      catch (System.Exception)
+      {
+        // do nothing because it does not matter it cannot find the tiny blue spinner
+        // only that it waits just in case it does appear
+      }
+    }
+
     public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
+
     public void WaitForWhiteBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byWhiteBlueSpinner);
+
     public void WaitForWhiteBlueSpinnerToBeVisible()
     {
       try
@@ -49,10 +69,9 @@ namespace MEP.automation.core.Pages
       {
         // do nothing because it does not matter it cannot find the white blue spinner
         // only that it waits just in case it does appear
-      }      
+      }
     }
 
-    #endregion
-
+    #endregion Methods
   }
 }
