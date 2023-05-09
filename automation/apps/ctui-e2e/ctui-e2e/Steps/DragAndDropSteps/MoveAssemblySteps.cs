@@ -61,6 +61,7 @@ namespace ctui_e2e.Steps.DragAndDropSteps
     {
       _assembliesHelper.SelectFolder(1);
       _assertHelper.AssertHelper_AssembliesGrid(_assemblyBuilderDataNames.assemblyName);
+      _assembliesHelper.DeleteAllFolders();
     }
   }
 }

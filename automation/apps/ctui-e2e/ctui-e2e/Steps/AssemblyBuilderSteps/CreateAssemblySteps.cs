@@ -62,6 +62,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     public void ThenTheAssemblyIsSavedSuccessfully()
     {
       _assertHelper.AssertHelper_AssembliesGrid(_assemblyBuilderDataNames.assemblyName);
+      _assembliesHelper.DeleteAllFolders();
     }
   }
 }

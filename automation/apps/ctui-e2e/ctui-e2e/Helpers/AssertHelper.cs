@@ -23,33 +23,34 @@ namespace ctui_e2e.Helpers
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       Assert.Equal(assemblyName, _assembliesPage.ReturnTextForAssemblyName());
-      _assembliesHelper.DeleteAllFolders();
     }
 
     public void AssertHelper_FolderNotPresent(string folderName, int index)
     {
-      _assembliesHelper.FolderIsNotPresent(folderName, index);
+      _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
+      Assert.NotEqual(folderName, _assembliesPage.ReturnTextForFolderName(index));
       _assembliesHelper.SelectFolder(index);
       _assembliesHelper.DeleteAllFolders();
     }
 
     public void AssertHelper_FolderPresent(string folderName, int index)
     {
-      _assembliesHelper.FolderIsPresent(folderName, index);
-      _assembliesHelper.SelectFolder(index);
+      _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
+      Assert.Equal(folderName, _assembliesPage.ReturnTextForFolderName(index));
       _assembliesHelper.DeleteAllFolders();
     }
 
     public void AssertHelper_MovedFolderPresent(string folderName, int index)
     {
-      _assembliesHelper.FolderIsPresent(folderName, index);
+      _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
+      Assert.Equal(folderName, _assembliesPage.ReturnTextForFolderName(index));
       _assembliesHelper.CollapseFolder();
       _assembliesHelper.DeleteAllFolders();
     }
 
     public void AssertHelper_NoDataPresent(string noData)
     {
-      _assembliesHelper.NoDataInFolderStructure(noData);
+      Assert.Equal(noData, _assembliesPage.ReturnTextForNoDataMessage());
       _assembliesHelper.DeleteAllFolders();
     }
   }

@@ -1,12 +1,14 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Chrome;
 
 namespace ctui_e2e.Pages.AssemblyBuilder
 {
   public class AssemblyBuilderPage : BasePageModel
   {
+    public static IWebDriver webDriver = new ChromeDriver();
+
     public AssemblyBuilderPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
     }
@@ -67,6 +69,12 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     }
 
     public void InsertNewQty(string newQuantity) => ActionsHelper.SendKeys(_byQuantityInputSelected, newQuantity + Keys.Tab);
+
+    public int ReturnNumberOfItemsFromAssembly() => ActionsHelper.ReturnCount(_byAssemblyItem);
+
+    public string ReturnTextForQuanity() => ActionsHelper.ReturnText(_byQuantityInput);
+
+    public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyNameInput);
 
     public void SearchItem(string itemName)
     {
