@@ -15,9 +15,4 @@ export const getPageNumber = createSelector(searchState, (state) => state.pageNu
 
 export const getTotalResultsCount = createSelector(searchState, (state) => state.totalResultsCount);
 
-export const getSelectedSearchResults = createSelector(searchState, (state) => {
-  if (state.selectedSearchResultsKeys.length > 0) {
-    return state.searchResults.filter((filter) => state.selectedSearchResultsKeys.indexOf(filter.id) >= 0);
-  }
-  return [];
-});
+export const getSelectedSearchResults = createSelector(searchState, (state) => state.selectedSearchResultsKeys ?? []);

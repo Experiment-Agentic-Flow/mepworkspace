@@ -119,7 +119,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemAdded$
+    options.api.events.searchItemsAdded$
       .pipe(
         withLatestFrom(
           this.stateService.selectedEstimateId$,
@@ -131,7 +131,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
         const addedItemCasted = addedItem as any;
         const creationConfig: EstimateLineItemCreationConfig = {
           itemId:
-            addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data.sourceId : addedItem.data.id,
+            addedItem.providerKey === this.FAVORITES_PROVIDER_KEY ? addedItemCasted.data[0].sourceId : addedItem.data[0].id,
           estimateId: selectedEstimateId,
           contentProvider: this.getContentProvider(addedItem, contentProviders),
           drawingId: selectedDrawing?.id ?? selectedEstimateId,

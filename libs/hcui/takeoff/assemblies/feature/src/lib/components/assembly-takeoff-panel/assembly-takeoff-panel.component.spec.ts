@@ -1,14 +1,10 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-
-import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { MockComponent } from 'ng-mocks';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
 
 describe('AssemblyTakeoffPanelComponent', () => {
@@ -18,7 +14,6 @@ describe('AssemblyTakeoffPanelComponent', () => {
       declarations: [
         AssemblyTakeoffPanelComponent,
         MockComponent(TakeoffPanelComponent),
-        MockDirective(MEPFormTemplateDirective),
         MockComponent(TakeoffAutoFittingsToggleComponent),
       ],
       providers: [

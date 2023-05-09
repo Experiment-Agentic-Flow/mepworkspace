@@ -18,7 +18,7 @@
 
 
 export class CatalogViewModel {
-  public catalogCode: string;
+  public catalogKey: string;
   public commodity: string;
   public uniqueId?: string;
 }

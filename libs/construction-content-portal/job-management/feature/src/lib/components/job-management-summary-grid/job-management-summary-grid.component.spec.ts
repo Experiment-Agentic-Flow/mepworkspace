@@ -263,13 +263,6 @@ describe('JobManagementSummaryGridComponent', () => {
     expect(actualValues).toEqual(expectedValues);
   });
 
-  it('should flatten given nested array', () => {
-    let jobsArray = jobsList;
-    spyOn(component, 'flattenArray').and.callThrough();
-    component.flattenArray(jobsArray);
-    expect(component.flattenArray).toHaveBeenCalled();
-  });
-
   it('should get job names from the given array', () => {
     let data = mockJobData;
     spyOn(component, 'getJobNames').and.callThrough();

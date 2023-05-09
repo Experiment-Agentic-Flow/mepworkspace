@@ -32,8 +32,8 @@ export const takeoffLaborReducer = createReducer<TakeoffLaborState>(
   on(takeoffLaborLoaded, (state, action) => {
     return {
       ...state,
-      labor: action.labor,
-      laborQuantity: action.laborQuantity,
+      labor: action.labor || 0,
+      laborQuantity: action.laborQuantity || 1,
       laborTotal: 0,
     };
   }),
