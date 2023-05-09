@@ -2,16 +2,16 @@ import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
 import { take, map } from 'rxjs/operators';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { EstimatesFacade } from '../+state/estimates.facade';
+import { BreadcrumbsStateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateNameBreadcrumbResolver implements Resolve<BreadcrumbData[]> {
-  constructor(private estimatesFacade: EstimatesFacade) { }
+  constructor(private stateService: BreadcrumbsStateService) { }
 
   resolve() {
-    const result$ = this.estimatesFacade.selectedEstimate$.pipe(map((selectedEstimate) => {
+    const result$ = this.stateService.selectedEstimate$.pipe(map((selectedEstimate) => {
       let estimateBreadCrumb: BreadcrumbData = {
         name: selectedEstimate.name,
         path: 'estimate-takeoff/audit-trail',
