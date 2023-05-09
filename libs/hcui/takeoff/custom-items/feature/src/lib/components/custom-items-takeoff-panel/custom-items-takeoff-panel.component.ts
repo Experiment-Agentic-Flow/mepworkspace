@@ -13,7 +13,6 @@ import { Observable } from 'rxjs';
   styleUrls: ['./custom-items-takeoff-panel.component.scss'],
 })
 export class CustomItemsTakeoffPanelComponent implements OnInit, OnDestroy {
-  @Input() customItemsTakeoffForm: FormGroup;
   isCountDisabled$: Observable<boolean>;
   isLengthDisabled$: Observable<boolean>;
   isDestroyed$ = new Subject<void>();

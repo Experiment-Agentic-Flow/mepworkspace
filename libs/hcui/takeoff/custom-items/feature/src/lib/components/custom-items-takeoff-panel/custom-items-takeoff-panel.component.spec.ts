@@ -55,8 +55,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
 
   function initComponent() {
     fixture = TestBed.createComponent(CustomItemsTakeoffPanelComponent);
-    component = fixture.componentInstance;
-    component.customItemsTakeoffForm = new FormGroup([]);
+    component = fixture.componentInstance;    
     fixture.detectChanges();
   }
 
