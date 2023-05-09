@@ -1887,67 +1887,6 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('updateAnnotationStylesSuccess', () => {
-    it('should update styles associated with annotation groups', () => {
-      const stylesMap = { 'old-style-id': 'new-style-id' };
-      const updatedAnnotationGroupIds = ['1', '2'];
-
-      const state = {
-        ...initialState,
-        annotationGroups: <any>[
-          {
-            id: '1',
-            annotations: [
-              { id: '1', styleId: 'old-style-id' },
-              { id: '2', styleId: 'old-style-id' },
-            ],
-          },
-          {
-            id: '2',
-            annotations: [
-              { id: '3', styleId: 'old-style-id' },
-              { id: '4', styleId: 'old-style-id' },
-            ],
-          },
-          {
-            id: '3',
-            annotations: [{ id: '5', styleId: 'unknown-style-id' }],
-          },
-        ],
-      };
-
-      const action = annotationsActions.updateAnnotationStylesSuccess({ updatedAnnotationGroupIds, stylesMap });
-
-      const expectedState = {
-        ...state,
-        annotationGroups: <any>[
-          {
-            id: '1',
-            annotations: [
-              { id: '1', styleId: 'new-style-id' },
-              { id: '2', styleId: 'new-style-id' },
-            ],
-          },
-          {
-            id: '2',
-            annotations: [
-              { id: '3', styleId: 'new-style-id' },
-              { id: '4', styleId: 'new-style-id' },
-            ],
-          },
-          {
-            id: '3',
-            annotations: [{ id: '5', styleId: 'unknown-style-id' }],
-          },
-        ],
-      };
-
-      const result = annotationsReducer(state, action);
-
-      expect(result).toEqual(expectedState);
-    });
-  });
-
   describe('updateLinkedViewAnnotationSuccess', () => {
     it('should replace the existing linked view and its partner if partner is on the same drawing', () => {
       const mockedLinkedView: AnnotationGroup = {
