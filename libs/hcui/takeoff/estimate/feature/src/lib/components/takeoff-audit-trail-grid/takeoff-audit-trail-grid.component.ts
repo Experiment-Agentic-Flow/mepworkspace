@@ -462,11 +462,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   linkAnnotation() {
-    var snackBarDetails = {
+    var linkSnackBarDetails = {
       isOpen: true,
       lineItemId: this.selectedRows.value[0].id
     }
-    this.linkAnnotationClicked.emit(snackBarDetails);
+    this.linkAnnotationClicked.emit(linkSnackBarDetails);
   }
 
   openAttachmentsPanel() {
