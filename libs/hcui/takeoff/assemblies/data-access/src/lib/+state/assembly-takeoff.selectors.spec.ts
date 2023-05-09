@@ -29,4 +29,14 @@ describe('Assembly Takeoff Selectors', () => {
       expect(result).toEqual(AssemblyType.LengthAndCount);
     });
   });
+
+  describe('getAssemblyItems', () => {
+    it('should return the assembly items', () => {
+      const items = <any>[{ itemId: 1}, { itemId: 2}];
+      featureState.assemblyItems = items;
+      const result = AssemblyTakeoffSelectors.getAssemblyItems(storeState);
+
+      expect(result).toEqual(items);
+    });
+  });
 });
