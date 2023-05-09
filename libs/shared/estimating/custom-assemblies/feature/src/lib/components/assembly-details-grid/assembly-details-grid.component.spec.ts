@@ -16,11 +16,13 @@ import {
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { StateService } from '../../application-services/state.service';
+import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
   let fixture: ComponentFixture<AssemblyDetailsGridComponent>;
   let assembliesFacade: AssembliesFacade;
+  let assemblyItemsUpdateMonitor: AssemblyItemsUpdateMonitor;
 
   const mockGridOptions = {
     columns: [{ dataField: 'itemDescription' }, { dataField: 'size' }],
@@ -46,6 +48,10 @@ describe('AssemblyDetailsGridComponent', () => {
     assembliesFacade.assemblyItems$ = new Subject<AssemblyItem[]>();
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
     assembliesFacade.folders$ = of([]);
+   
+    assemblyItemsUpdateMonitor = MockService(AssemblyItemsUpdateMonitor);
+    spyOnAllFunctions(assemblyItemsUpdateMonitor);
+    assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -56,6 +62,7 @@ describe('AssemblyDetailsGridComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
+        { provide: AssemblyItemsUpdateMonitor, useValue: assemblyItemsUpdateMonitor },
       ],
     }).compileComponents();
   });
@@ -65,6 +72,12 @@ describe('AssemblyDetailsGridComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
+
+  function initComponent() {
+    fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -224,6 +237,27 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(component.gridOptions.dataSource).toEqual([]);
     });
 
+    describe('Update status Assembly Items Grid', () => {
+      it('should stop editing and put status on updateCompleted if no data in the grid has changed', () => {
+        assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
+        initComponent();
+
+        component.mepGrid.dxGrid = <any>{
+          instance: <any>{
+            saveEditData: () => {},
+            hasEditData: () => false,
+          },
+        };
+
+        component.ngOnInit();
+
+        expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenCalledOnceWith(false);
+        expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledOnceWith(
+          UPDATE_STATUS.updateCompleted
+        );
+      });
+    });
+
     describe('window.onresize', () => {
       it('should prepare no data text on window resize', fakeAsync(() => {
         const translocoService = TestBed.inject(TranslocoService);
@@ -275,8 +309,8 @@ describe('AssemblyDetailsGridComponent', () => {
         (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
 
         expect(component.gridOptions.dataSource).toEqual(expectedAssembly);
-      })
-    })
+      });
+    });
   });
 
   describe('onRowValidating', () => {
