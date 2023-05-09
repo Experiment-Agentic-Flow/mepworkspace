@@ -31,5 +31,6 @@
     "priceReceivingMessage": "Getting supplier pricing may take a few minutes",
     "updatingPricingHeader": "Updating Pricing",
     "updatingPricingMessage": "Updating item supplier and price from your selection"
-  }
+  },
+  "priceResults": "Pricing Results"
 }

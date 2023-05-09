@@ -78,4 +78,22 @@ describe('CustomItemsTakeoffEffects', () => {
       );
     });
   });
+
+  describe('createCustomItem$', () => {
+    it('should dispatch a SharedTakeoffActions.takeoffContentLoading action when create new custom item', () => {
+      const content = {
+        catalog: Catalog.Custom,
+        itemId: '',
+      } as EstimateLineItem;
+
+      actions$.next(CustomItemsTakeoffAction.createCustomItem({ content }));
+      const effect = TestBed.inject(CustomItemsTakeoffEffects);
+      const emits = [];
+      effect.createCustomItem$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        SharedTakeoffAction.takeoffContentLoading({ catalog: content.catalog, itemId: content.itemId })
+      );
+    });
+  });
 });
