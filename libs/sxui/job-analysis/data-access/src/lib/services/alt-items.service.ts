@@ -183,26 +183,4 @@ export class AltItemsService {
     ];
     return of(drillDownArray);
   }
-
-  getResultFilterData() {
-    const filterData = [
-      {
-        filterKey: 'manufacturerName',
-        filterTitle: 'Manufacturer',
-        filterItems: ['manufacturer1', 'manufacturer2'],
-      },
-      {
-        filterKey: 'productClass',
-        filterTitle: 'Item Type',
-        filterItems: ['item-type-1', 'item-type-2'],
-      },
-      {
-        filterKey: 'componentName',
-        filterTitle: 'Size',
-        filterItems: ['size-1', 'size-2'],
-      },
-    ];
-
-    return of(filterData);
-  }
 }
