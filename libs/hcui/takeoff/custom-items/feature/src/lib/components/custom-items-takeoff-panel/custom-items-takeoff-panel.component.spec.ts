@@ -1,3 +1,4 @@
+import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
@@ -25,6 +26,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   beforeEach(waitForAsync(() => {
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
     spyOnAllFunctions(customItemsTakeoffFacade);
+    customItemsTakeoffFacade.measureType$ = EMPTY;
     customItemsTakeoffFacade.contentSize$ = EMPTY;
 
     sharedTakeoffFacade = MockService(SharedTakeoffFacade);
@@ -35,7 +37,9 @@ describe('CustomItemsTakeoffPanelComponent', () => {
       imports: [TranslocoTestingModule],
       declarations: [
         CustomItemsTakeoffPanelComponent,
+
         MockComponent(TakeoffPanelComponent),
+        MockComponent(TakeoffMeasureComponent),
         MockComponent(ItemDescriptionComponent),
         MockComponent(ItemCatalogNumberComponent),
         MockComponent(ItemSizeComponent),
@@ -52,6 +56,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   function initComponent() {
     fixture = TestBed.createComponent(CustomItemsTakeoffPanelComponent);
     component = fixture.componentInstance;
+    component.customItemsTakeoffForm = new FormGroup([]);
     fixture.detectChanges();
   }
 
@@ -67,24 +72,54 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set contentSize with value from customItemsTakeoffFacade', () => {
-      customItemsTakeoffFacade.contentSize$ = of('1x2x3');
-      initComponent();
+    [
+      { measureType: ItemMeasureType.Length, isCountDisabled: true },
+      { measureType: ItemMeasureType.Count, isCountDisabled: false },
+    ].forEach((testCase) => {
+      it(`should set isCountDisabled on ${testCase.isCountDisabled} when measure type is ${testCase.measureType}`, (done) => {
+        customItemsTakeoffFacade.measureType$ = of(testCase.measureType);
+        initComponent();
 
-      expect(component.contentSize).toEqual('1x2x3');
+        component.isCountDisabled$.subscribe((result) => {
+          expect(result).toEqual(testCase.isCountDisabled);
+          done();
+        });
+      });
     });
 
-    it('should set takeoffDetail with values from sharedTakeoffFacade', () => {
-      const takeoffDetail: ActiveTakeoff = {
-        catalog: Catalog.Custom,
-        catalogNumber: 'catalogNumber',
-        description: 'itemDescription',
-        itemId: 'itemId',
-      } as ActiveTakeoff;
-      sharedTakeoffFacade.activeTakeoff$ = of(takeoffDetail);
-      initComponent();
+    [
+      { measureType: ItemMeasureType.Length, isLengthDisabled: false },
+      { measureType: ItemMeasureType.Count, isLengthDisabled: true },
+    ].forEach((testCase) => {
+      it(`should set isLengthDisabled on ${testCase.isLengthDisabled} when measure type is ${testCase.measureType}`, (done) => {
+        customItemsTakeoffFacade.measureType$ = of(testCase.measureType);
+        initComponent();
 
-      expect(component.takeoffDetail).toEqual(takeoffDetail);
+        component.isLengthDisabled$.subscribe((result) => {
+          expect(result).toEqual(testCase.isLengthDisabled);
+          done();
+        });
+      });
     });
+  });
+
+  it('should set contentSize with value from customItemsTakeoffFacade', () => {
+    customItemsTakeoffFacade.contentSize$ = of('1x2x3');
+    initComponent();
+
+    expect(component.contentSize).toEqual('1x2x3');
+  });
+
+  it('should set takeoffDetail with values from sharedTakeoffFacade', () => {
+    const takeoffDetail: ActiveTakeoff = {
+      catalog: Catalog.Custom,
+      catalogNumber: 'catalogNumber',
+      description: 'itemDescription',
+      itemId: 'itemId',
+    } as ActiveTakeoff;
+    sharedTakeoffFacade.activeTakeoff$ = of(takeoffDetail);
+    initComponent();
+
+    expect(component.takeoffDetail).toEqual(takeoffDetail);
   });
 });

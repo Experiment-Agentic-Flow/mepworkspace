@@ -9,3 +9,8 @@ export const getContentSize = createSelector(
   getCustomItemsTakeoffState,
   (state: CustomItemsTakeoffState) => state.contentSize
 );
+
+export const getMeasureType = createSelector(
+  getCustomItemsTakeoffState,
+  (state: CustomItemsTakeoffState) => state.measureType
+);
