@@ -11,12 +11,12 @@ export const updateSupplyOptions = createAction('[Update Supply Options] Initial
 export const updateSupplyOptionsSuccess = createAction('[Supply/GetSupplyOptionsWithCurrentState] Update Success', props<{supply: SupplyEntity}>());
 export const updateSupplyOptionsFailure = createAction('[Supply/GetSupplyOptionsWithCurrentState] Update Failure', props<{error: any}>());
 
-export const update1PhaseVoltage = createAction('[Update 1p voltage]', props<{voltage: number}>());
-export const update1PhaseVoltageSuccess = createAction('[Calculation/GetSinglePhaseNominalVoltage}] Upd Success', props<{voltage: number}>());
+export const update1PhaseVoltage = createAction('[Update 1p voltage]', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
+export const update1PhaseVoltageSuccess = createAction('[Calculation/GetSinglePhaseNominalVoltage}] Upd Success', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
 export const update1PhaseVoltageFailure = createAction('[Calculation/GetSinglePhaseNominalVoltage}] Upd Failure', props<{error: any}>());
 
-export const update3PhaseVoltage = createAction('[Update 3p voltage]', props<{voltage: number}>());
-export const update3PhaseVoltageSuccess = createAction('[Calculation/GetThreePhaseNominalVoltage}] Upd Success', props<{voltage: number}>());
+export const update3PhaseVoltage = createAction('[Update 3p voltage]', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
+export const update3PhaseVoltageSuccess = createAction('[Calculation/GetThreePhaseNominalVoltage}] Upd Success', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
 export const update3PhaseVoltageFailure = createAction('[Calculation/GetThreePhaseNominalVoltage}] Upd Failure', props<{error: any}>());
 
 export const updateTnFaultLevels = createAction('[Update Tn FaultLevels]', props<{phase: Phase}>());
@@ -30,3 +30,13 @@ export const updateTtFaultLevelsFailure = createAction('[Calculation/CalculateTt
 export const updateSupply = createAction('[Update Supply]', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
 export const updateSupplySuccess = createAction('[Supply/Apply] Update Success', props<{applyResponse: ApplyResponse}>());
 export const updateSupplyFailure = createAction('[Supply/Apply] Update Failure', props<{error: any}>());
+
+export const setPhase = createAction('[Set phase]', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
+
+export const setFrequency = createAction('[Set frequency]', props<{frequency: number}>());
+
+export const set3PhaseVoltage = createAction('[Set 3 phase voltage]', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
+export const set1PhaseVoltage = createAction('[Set 1 phase voltage]', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
+
+export const setSystemEarthing = createAction('[Set system earthing]', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
+export const setProtectiveEquipotentialBonding = createAction('[Set protective equipotential bonding]', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
