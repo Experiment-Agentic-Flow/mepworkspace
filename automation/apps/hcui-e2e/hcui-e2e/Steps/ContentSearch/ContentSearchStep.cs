@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomAssembly;
 using hcui_e2e.Helpers.CustomItemHelper;
@@ -17,6 +18,7 @@ namespace hcui_e2e.Steps.ContentSearch
   public sealed class ContenteSearchStep
   {
     private AuditTrailPage _auditTrailPage;
+    private CommonHelper _commonHelper;
     private ContentSearchHelper _contentSearchHelper;
     private ProjectHelper _projectHelper;
     private readonly ScenarioContext _scenarioContext;
@@ -25,28 +27,28 @@ namespace hcui_e2e.Steps.ContentSearch
     private string quantity = "  10  ";
     private CustomAssemblyHelper _customAssemblyHelper;
 
+    private Content naMechContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
+    private Content naElecContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
+    private Content ukContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[2];
+    private Content chContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[3];
+    private Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+    private Content naElecLengthBasedAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
+    private Content naElecLengthAndCountBasedAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
+    private Content naElecTradeServiceItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
+    private Content naElecCusAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[10];
+    private Content naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[11];
+    private Content Cus_naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[12];
+    private Content Cus_naElecLengthAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[13];
+    private Content naElecLnCAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[14];
+    private Content Cus_naElecLnCAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[15];
+    private Content naElecLnCAssemblies_ = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[16];
+    private Content Cus_naElecLnCAssemblies_ = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[17];
+    private Content Cus_naElecLnCAssemblies_2 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[18];
 
-    Content naMechContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
-    Content naElecContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
-    Content ukContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[2];
-    Content chContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[3];
-    Content naElecAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
-    Content naElecLengthBasedAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[7];
-    Content naElecLengthAndCountBasedAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
-    Content naElecTradeServiceItem = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
-    Content naElecCusAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[10];
-    Content naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[11];
-    Content Cus_naElecLnCAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[12];
-    Content Cus_naElecLengthAssembliesContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[13];
-    Content naElecLnCAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[14];
-    Content Cus_naElecLnCAssemblies = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[15];
-    Content naElecLnCAssemblies_ = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[16];
-    Content Cus_naElecLnCAssemblies_ = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[17];
-    Content Cus_naElecLnCAssemblies_2 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[18];
-
-    public ContenteSearchStep(AuditTrailPage auditTrailPage, CustomAssemblyHelper customAssemblyHelper, ContentSearchHelper contentSearchHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+    public ContenteSearchStep(AuditTrailPage auditTrailPage, CommonHelper commonHelper, CustomAssemblyHelper customAssemblyHelper, ContentSearchHelper contentSearchHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
       _auditTrailPage = auditTrailPage;
+      _commonHelper = commonHelper;
       _contentSearchHelper = contentSearchHelper;
       _customAssemblyHelper = customAssemblyHelper;
       _projectHelper = projectHelper;
@@ -65,21 +67,41 @@ namespace hcui_e2e.Steps.ContentSearch
         case "CAMech":
           _contentSearchHelper.SearchForContent(naMechContent.Source, naMechContent.CatalogNumber);
           break;
+
         case "USElec":
         case "CAElec":
           _contentSearchHelper.SearchForContent(naElecContent.Source, naElecContent.CatalogNumber);
           break;
+
         case "UKMech":
         case "UKElec":
           _contentSearchHelper.SearchForContent(ukContent.Source, ukContent.CatalogNumber);
           break;
+
         case "CHMech":
         case "CHElec":
           _contentSearchHelper.SearchForContent(chContent.Source, chContent.CatalogNumber);
           break;
+
         default:
           break;
       }
+    }
+
+    [When(@"the estimator creates and commits a count based trade service item")]
+    public void WhenTheEstimatorCreatesAndCommitsACountBasedTradeServiceItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      WhenTheEstimatorSearchesForContent();
+      WhenTheEstimatorTakesOffTheContent();
+    }
+
+    [When(@"the estimator creates and commits a length based trade service item")]
+    public void WhenTheEstimatorCreatesAndCommitsALengthBasedTradeServiceItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      WhenTheEstimatorSearchesForLengthBasedTradeServiceItem();
+      WhenTheEstimatorTakesOffTheLengthBasedTradeServiceItem();
     }
 
     [When(@"the estimator searches for assembly content")]
@@ -99,7 +121,6 @@ namespace hcui_e2e.Steps.ContentSearch
 
       _contentSearchHelper.TakeoffCustomAssembly(naElecLengthBasedAssemblies, quantity, true);
     }
-
 
     [When(@"the estimator choose to Take off a count based Custom Assembly")]
     public void WhenTheEstimatorChooseToTakeOffACountBasedCustomAssembly()
@@ -215,7 +236,6 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.SearchContent(naElecTradeServiceItem, _scenarioRegionIndustry);
     }
 
-
     [When(@"the estimator take off the item")]
     [When(@"the estimator takes off the content")]
     public void WhenTheEstimatorTakesOffTheContent()
@@ -247,7 +267,6 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.TakeoffContent(naElecTradeServiceItem, quantity, false);
     }
 
-
     [Then(@"the content is displayed in the audit trail")]
     public void ThenTheContentIsDisplayedInTheAuditTrail()
     {
@@ -261,18 +280,22 @@ namespace hcui_e2e.Steps.ContentSearch
         case "CAMech":
           AssertHelper(naMechContent);
           break;
+
         case "USElec":
         case "CAElec":
           AssertHelper(naElecContent);
           break;
+
         case "UKMech":
         case "UKElec":
           AssertHelper(ukContent);
           break;
+
         case "CHMech":
         case "CHElec":
           AssertHelper(chContent);
           break;
+
         default:
           break;
       }
@@ -349,7 +372,6 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.CancelTakeoffContent(naElecTradeServiceItem, quantity);
     }
 
-
     [Then(@"the content is not displayed in the audit trail")]
     public void ThenTheContentIsNotDisplayedInTheAuditTrail()
     {
@@ -412,7 +434,6 @@ namespace hcui_e2e.Steps.ContentSearch
       else
       {
         Assert.Equal(contentIndustry.Quantity, _auditTrailPage.ReturnTextForLength(index));
-
       }
 
       Assert.Equal(contentIndustry.Price, _auditTrailPage.ReturnTextForPrice(index));

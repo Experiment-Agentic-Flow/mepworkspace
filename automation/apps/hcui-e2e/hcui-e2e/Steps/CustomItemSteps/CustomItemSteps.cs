@@ -37,14 +37,12 @@ namespace hcui_e2e.Steps.TakeoffSteps
     private ContentSearchPage _contentSearchPage;
     private ProjectHelper _projectHelper;
     private CustomItemHelper _customItemHelper;
-    private AuditTrailHelper _auditTrailHelper;
     private Spinners _spinner;
 
     private CustomItemsData _customLengthItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
     private CustomItemsData _customCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
 
-    public CustomItemSteps(CommonHelper commonHelper, ScenarioContext scenarioContext, CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
-    public CustomItemSteps(AssertHelper assertHelper, ScenarioContext scenarioContext, CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
+    public CustomItemSteps(AssertHelper assertHelper, ScenarioContext scenarioContext, CommonHelper commonHelper, CustomItemPage customItemPage, CreateAndTakeoffItemSliderPage createAndTakeoffItemSliderPage,
       TakeoffOptionsPage takeoffOptionsPage, TakeoffPage takeoffPage, AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
       ProjectHelper projectHelper, CustomItemHelper customItemHelper, AuditTrailHelper auditTrailHelper, Spinners spinner)
     {
@@ -163,20 +161,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     public void WhenTheEstimatorCancelsTheCreationOfCustomItem()
     {
       _createAndTakeoffItemSliderPage.ClickCancelButton();
-    }
-
-    [When(@"the estimator creates and commits a count custom item")]
-    public void WhenTheEstimatorCreatesAndCommitsACountCustomItem()
-    {
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customCountItem);
-    }
-
-    [When(@"the estimator creates and commits a length custom item")]
-    public void WhenTheEstimatorCreatesAndCommitsALengthCustomItem()
-    {
-      _auditTrailPage.ClickCustomItemsLink();
-      _customItemHelper.CreateAndCommitCustomItem(_scenarioRegionIndustry, _customLengthItem);
     }
   }
 }
