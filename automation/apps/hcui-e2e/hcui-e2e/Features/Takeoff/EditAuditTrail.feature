@@ -39,3 +39,33 @@ Scenario: Estimator edits Count based Trade Service item
     Examples:
 		| regionIndustry |
 		| USElec         |
+
+Scenario: Estimator edits Count based Assembly item
+	Given the estimator for <regionIndustry> has logged in
+  When the estimator creates and commits a count based Assembly item
+  And the estimator edits the quantity of the count based Assembly item
+  Then the count based Assembly item after the edit is displayed in audit trail grid
+
+    Examples:
+		| regionIndustry |
+		| USElec         |
+
+Scenario: Estimator edits Length based Assembly item
+	Given the estimator for <regionIndustry> has logged in
+  When the estimator creates and commits a length based Assembly item
+  And the estimator edits the quantity of the length based Assembly item
+  Then the length based Assembly item after the edit is displayed in audit trail grid
+
+    Examples:
+		| regionIndustry |
+		| USElec         |
+
+Scenario: Estimator edits Count and Length based Assembly item
+	Given the estimator for <regionIndustry> has logged in
+  When the estimator creates and commits a count and length based Assembly item
+  And the estimator edits the quantity of the count and length based Assembly item
+  Then the count and length based Assembly item after the edit is displayed in audit trail grid
+
+    Examples:
+		| regionIndustry |
+		| USElec         |
