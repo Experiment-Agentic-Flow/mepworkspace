@@ -76,7 +76,6 @@ export class PressureClassesGridColumnDefinition {
         max: 1000,
         min: 0
       },
-      //onChange: this.limitValue,
     };
   }
 
@@ -88,15 +87,4 @@ export class PressureClassesGridColumnDefinition {
       placeholder: '',
     };
   }
-
-  // public limitValue(event): void {
-  //   let value = event.event.target.value as number;
-  //   if (value > 1000) {
-  //     value = 1000;
-  //   }
-  //   else if (value < 0) {
-  //     value = 0;
-  //   }
-  //   event.event.target.value = value.toString();
-  // };
 }
