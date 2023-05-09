@@ -50,7 +50,7 @@ describe('CustomItemsTakeoffFacade', () => {
 
   it('contentSize$ should return contentSize value', () => {
     const expected = '1x2x3';
-    spyOn(store, 'select').and.callFake((selector) => {
+    const getContentSizeSpy = spyOn(store, 'select').and.callFake((selector) => {
       if (selector === CustomItemsTakeoffSelectors.getContentSize) {
         return of(expected);
       }
@@ -59,6 +59,8 @@ describe('CustomItemsTakeoffFacade', () => {
 
     const emits = [];
     subject.contentSize$.subscribe((contentSize) => emits.push(contentSize));
+
     expect(emits[0]).toEqual(expected);
+    expect(getContentSizeSpy).toHaveBeenCalled();
   });
 });
