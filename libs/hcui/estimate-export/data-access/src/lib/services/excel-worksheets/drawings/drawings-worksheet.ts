@@ -3,7 +3,9 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Workbook, Worksheet } from 'exceljs';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsSheetTemplate } from '../../../models/estimate-export-sheet.model';
+import { Injectable } from '@angular/core';
 
+@Injectable()
 export class DrawingsWorksheet {
 
   constructor(
@@ -11,9 +13,9 @@ export class DrawingsWorksheet {
   ) { }
   
   export(workbook: Workbook, drawingList: Drawing[], estimate: Estimate): Worksheet {
-    const worksheet: Worksheet = workbook.getWorksheet('Drawings');
-    worksheet.name = this.translocoService.translate('estimateExport.drawings.drawingsSheet');
-    //get estimate and final pricing information for estimate export
+    const worksheet: Worksheet = workbook.getWorksheet(this.translocoService.translate('estimateExport.drawings.drawingsSheet'));
+
+    //get drawing information for estimate export
     const drawingsData = this.getDrawingData(drawingList);
 
     let nameColumnWidth = 10;

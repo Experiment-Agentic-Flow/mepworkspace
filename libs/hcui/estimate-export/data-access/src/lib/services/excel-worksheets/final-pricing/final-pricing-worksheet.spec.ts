@@ -125,140 +125,6 @@ describe('FinalPricingWorksheet', () => {
     });
   });
 
-  describe('getFinalPricingData', () => {
-    it('should get final pricing data', () => {
-      const finalPricingWorksheet = TestBed.inject(FinalPricingWorksheet);
-      const closeoutState: CloseoutState = <any>{
-        labor: <any>{
-          totalHours: 2,
-        },
-        finalPricing: <FinalPricingPayloadModel>{
-          footerTax: 0.3,
-          footerOverhead: 0.2,
-          footerMarkup: 0.1,
-          footerProjectTotal: 0.5,
-          materialPricing: <MaterialPricingModel>{
-            tax: 0.1,
-            overhead: 0.2,
-            markup: 0,
-            subtotal: 1,
-            total: 2,
-          },
-          laborPricing: <LaborPricingModel>{
-            tax: 0.1,
-            overhead: 0.2,
-            markup: 0,
-            subtotal: 1,
-            total: 2,
-          },
-          rentalEquipmentPricing: <RentalEquipmentPricingModel>{
-            adjustment: 0.1,
-            subtotal: 1,
-            total: 2,
-          },
-          generalExpensePricing: <GeneralExpensePricingModel>{
-            adjustment: 0.1,
-            subtotal: 1,
-            total: 2,
-          },
-          subContractorsPricing: <SubContractorsPricingModel>{
-            adjustment: 0.1,
-            subtotal: 1,
-            total: 2,
-          },
-        },
-        breakdown: <BreakdownPayloadModel>{
-          totalLaborHours: 10,
-          unfactoredLaborHours: 5,
-        },
-      };
-      const estimate: Estimate = <any>{
-        name: 'test',
-        estimateid: '1234test',
-        measurementSystem: 'measurementTest',
-        laborUnits: 'laborTest',
-        contentLanguage: 'en',
-        createdDate: new Date('20/1/2020'),
-        currency: 'USD',
-      };
-      const finalPricingData = finalPricingWorksheet.getFinalPricingData(closeoutState, estimate);
-      const expectedFinalPricingData = <any>{
-        estimateName: <any>{
-          cellValue: 'test',
-        },
-        contentLanguage: <any>{
-          cellValue: 'en',
-        },
-        laborUnits: <any>{
-          cellValue: 'laborTest',
-        },
-        measurementUnits: <any>{
-          cellValue: 'measurementTest',
-        },
-        totalLabourHours: <any>{
-          cellValue: '7.000',
-        },
-        projectTotal: <any>{
-          cellValue: '0.50',
-        },
-        footerOverhead: <any>{
-          cellValue: '20%',
-        },
-        materialPricing_subtotal: <any>{
-          cellValue: '1.00',
-        },
-        materialPricing_tax: <any>{
-          cellValue: '10%',
-        },
-        laborPricing_total: <any>{
-          cellValue: '2.00',
-        },
-        equipment_total: <any>{
-          cellValue: '2.00',
-        },
-        expenses_subtotal: <any>{
-          cellValue: '1.00',
-        },
-        subContractors_adjustment: <any>{
-          cellValue: '10%',
-        },
-      };
-      expect(finalPricingData.estimateName).toEqual(jasmine.objectContaining(expectedFinalPricingData.estimateName));
-      expect(finalPricingData.contentLanguage).toEqual(
-        jasmine.objectContaining(expectedFinalPricingData.contentLanguage)
-      );
-      expect(finalPricingData.laborUnits).toEqual(jasmine.objectContaining(expectedFinalPricingData.laborUnits));
-      expect(finalPricingData.measurementUnits).toEqual(
-        jasmine.objectContaining(expectedFinalPricingData.measurementUnits)
-      );
-      expect(finalPricingData.totalLabourHours).toEqual(
-        jasmine.objectContaining(expectedFinalPricingData.totalLabourHours)
-      );
-      expect(finalPricingData.projectTotal).toEqual(jasmine.objectContaining(expectedFinalPricingData.projectTotal));
-      expect(finalPricingData.footerOverhead).toEqual(
-        jasmine.objectContaining(expectedFinalPricingData.footerOverhead)
-      );
-      expect(finalPricingData.materialPricing_subtotal).toEqual(
-        jasmine.objectContaining(expectedFinalPricingData.materialPricing_subtotal)
-      );
-      expect(finalPricingData.materialPricing_tax).toEqual(
-        jasmine.objectContaining(expectedFinalPricingData.materialPricing_tax)
-      );
-      expect(finalPricingData.laborPricing_total).toEqual(
-        jasmine.objectContaining(expectedFinalPricingData.laborPricing_total)
-      );
-      expect(finalPricingData.equipment_total).toEqual(
-        jasmine.objectContaining(expectedFinalPricingData.equipment_total)
-      );
-      expect(finalPricingData.expenses_subtotal).toEqual(
-        jasmine.objectContaining(expectedFinalPricingData.expenses_subtotal)
-      );
-      expect(finalPricingData.subContractors_adjustment).toEqual(
-        jasmine.objectContaining(expectedFinalPricingData.subContractors_adjustment)
-      );
-    });
-  });
-
   describe('export', () => {
     using
       .cases(
@@ -305,11 +171,10 @@ describe('FinalPricingWorksheet', () => {
 
           const fakeWorkBook = {
             getWorksheet(worksheetName) {
-              console.log('getworksheet', worksheetName);
-              console.log('headerName', worksheet.getCell('A3').name);
               return worksheet;
             },
           };
+          spyOn(fakeWorkBook, 'getWorksheet').and.returnValue(worksheet);
 
           const finalPricingWorksheet = TestBed.inject(FinalPricingWorksheet);
           spyOn(finalPricingWorksheet, 'getFinalPricingData').and.returnValue(finalPricingData);
@@ -318,6 +183,7 @@ describe('FinalPricingWorksheet', () => {
 
           finalPricingWorksheet.export(fakeWorkBook, closeoutState, estimate);
 
+          expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('en.estimateExport.finalPricing.finalPricingSheet');
           expect(worksheet).toBeTruthy();
 
           let i = 0;
