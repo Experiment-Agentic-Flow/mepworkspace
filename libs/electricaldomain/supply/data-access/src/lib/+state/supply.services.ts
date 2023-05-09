@@ -15,28 +15,30 @@ export class SupplyService{
 constructor(private httpClient: HttpClient, @Inject(SupplyDataAccessConfig) private env: SupplyDataAccessConfig) {}
 
 getSupplyOptions(projectId: string, supplyId: string) : Observable<SupplyEntity>{
-    console.log('GetSupplyOptions URL:');
+    console.log('%cGetSupplyOptions URL:', 'background: black; color: Orange');
     console.log(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`);
     return this.httpClient.get<SupplyEntity>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`);
 }
 
 getSupplyOptionsWithCurrentState(projectId: string, supplyId: string, currentState: ViewSupply ) : Observable<SupplyEntity>{
-    console.log('GetSupplyOptionsWithCurrentState URL');
+    console.log('%cGetSupplyOptionsWithCurrentState URL:', 'background: black; color: Orange');
     console.log(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`);
     return this.httpClient.post<SupplyEntity>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`,
                                       currentState)
 }
 
 getSinglePhaseNominalVoltage(threePhaseVoltage: number): Observable<number>{
+    console.log('%cGetSinglePhaseNominalVoltage URL:', 'background: black; color: Orange');
     return this.httpClient.get<number>(`${this.env.supplyLogic_URI}/${CALC_ENDPOINT}/singlephasenominalvoltage/${threePhaseVoltage}`);
 }
 
 getThreePhaseNominalVoltage(singlePhaseVoltage: number): Observable<number>{
+    console.log('%cGetThreePhaseNominalVoltage URL:', 'background: black; color: Orange');
     return this.httpClient.get<number>(`${this.env.supplyLogic_URI}/${CALC_ENDPOINT}/threephasenominalvoltage/${singlePhaseVoltage}`);
 }
 
 updateSupply(projectId: string, supplyId: string, proposedState: ViewSupply) : Observable<ApplyResponse>{
-    console.log('UpdateSupply URL:');
+    console.log('%cUpdateSupply URL:', 'background: black; color: Orange');
     console.log(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/apply/${projectId}/${supplyId}`);
     return this.httpClient.post<ApplyResponse>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/apply/${projectId}/${supplyId}`,proposedState);
 }

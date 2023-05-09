@@ -1,8 +1,8 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { SupplyEntity, SupplyFacade, initializeSupply, updateSupply, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
+import { Component, OnInit } from '@angular/core';
+import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply, updateSupplyOptions, update3PhaseVoltage } from '@hcworkspace/electricaldomain/supply/data-access';
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { accessTokenConstant, NumberOptions, Phase, SelectionOption, SelectionOptions, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { accessTokenConstant, NumberOptions, Phase, SelectionOptions, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -27,7 +27,6 @@ export class SupplyComponent implements OnInit {
     localStorage.setItem(accessTokenConstant, accessToken );
 
     // Proprieties used for Validation
-    this.isValid = true;
     this.isValidPhase = true;
     this.isValidFrequency = true;
     this.isValid3pVoltage = true;
@@ -52,7 +51,6 @@ export class SupplyComponent implements OnInit {
   nominalSinglePhaseVoltageOptions: NumberOptions | undefined;
 
   // Proprieties used for Validation
-  isValid: boolean;
   isValidPhase: boolean;
   isValidFrequency: boolean;
   isValid3pVoltage: boolean;
@@ -73,9 +71,11 @@ export class SupplyComponent implements OnInit {
 
   initializeSupply(prjId: string, supId: string): void {
     this.store.dispatch(initializeSupply({projectId: prjId, supplyId: supId}));
-    this.supplyFacade.fetchedSupply$.pipe().subscribe((supply => { 
-      if(supply !== null && supply !== undefined)
-      this.supply = supply;
+    this.supplyFacade.fetchedSupply$.pipe().subscribe((supply => {
+      console.log('%cIn onFetchedSupply$.pipe()', 'background: black; color: LightGreen');
+      if(supply !== null && supply !== undefined){
+        this.supply = supply;
+      }
     }));
     this.supplyFacade.fetchedPhaseOptions$.pipe().subscribe(phaseOptions => {this.phaseOptions = phaseOptions});
     this.supplyFacade.fetchedFrequencyOptions$.pipe().subscribe(frqOpts => {this.frequencyOptions = frqOpts});

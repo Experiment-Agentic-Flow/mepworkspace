@@ -48,29 +48,85 @@ on(SupplyActions.updateSupplySuccess,(state, {applyResponse}) =>({...state,
 on(SupplyActions.updateSupplyFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
 
 on(SupplyActions.update1PhaseVoltage, (state) => ({...state, loaded: false, error: null}) ),
-on(SupplyActions.update1PhaseVoltageSuccess,(state, {voltage}) =>({...state, 
+on(SupplyActions.update1PhaseVoltageSuccess,(state, {viewSupply}) =>({...state, 
   loaded: true, 
   supplyEntity: 
     {...state.supplyEntity, 
       currentState : 
-      {...state.supplyEntity?.currentState, nominalSinglePhaseVoltage: voltage
+      {...state.supplyEntity?.currentState, nominalSinglePhaseVoltage: viewSupply.nominalSinglePhaseVoltage
       }
     }
   })),
 on(SupplyActions.update1PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
 on(SupplyActions.update3PhaseVoltage, (state) => ({...state, loaded: false, error: null}) ),
-on(SupplyActions.update3PhaseVoltageSuccess,(state, {voltage}) =>({...state, 
+on(SupplyActions.update3PhaseVoltageSuccess,(state, {viewSupply}) =>({...state, 
   loaded: true, 
   supplyEntity: 
     {...state.supplyEntity, 
       currentState : 
-        {...state.supplyEntity?.currentState, nominalThreePhaseVoltage: voltage
+        {...state.supplyEntity?.currentState, nominalThreePhaseVoltage: viewSupply.nominalThreePhaseVoltage
         }
     }
   })),
 on(SupplyActions.update3PhaseVoltageFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
+on(SupplyActions.setPhase,(state, {viewSupply}) =>({...state, 
+  supplyEntity: 
+    {...state.supplyEntity, 
+      currentState: 
+      {...state.supplyEntity?.currentState, phase: viewSupply.phase
+      }
+    }
+  })),
+
+on(SupplyActions.setFrequency,(state, {frequency}) =>({...state, 
+  supplyEntity: 
+    {...state.supplyEntity, 
+      currentState: 
+      {...state.supplyEntity?.currentState, frequency: frequency
+      }
+    }
+  })),
+
+on(SupplyActions.set3PhaseVoltage,(state, {viewSupply}) =>({...state, 
+  supplyEntity: 
+    {...state.supplyEntity, 
+      currentState: 
+      {...state.supplyEntity?.currentState, nominalThreePhaseVoltage: viewSupply.nominalThreePhaseVoltage
+      }
+    }
+  })),
+  
+on(SupplyActions.set1PhaseVoltage,(state, {viewSupply}) =>({...state, 
+  supplyEntity: 
+    {...state.supplyEntity, 
+      currentState: 
+      {...state.supplyEntity?.currentState, nominalSinglePhaseVoltage: viewSupply.nominalSinglePhaseVoltage
+      }
+    }
+  })),  
+
+on(SupplyActions.setSystemEarthing,(state, {viewSupply}) =>({...state, 
+  supplyEntity: 
+    {...state.supplyEntity, 
+      currentState: 
+      {...state.supplyEntity?.currentState, systemEarthing: viewSupply.systemEarthing
+      }
+    }
+  })),
+
+on(SupplyActions.setProtectiveEquipotentialBonding,(state, {viewSupply}) =>({...state, 
+  supplyEntity: 
+    {...state.supplyEntity, 
+      currentState: 
+      {...state.supplyEntity?.currentState,
+        ttEarthingSettings:
+        {...state.supplyEntity?.currentState?.ttEarthingSettings!, protectiveEquipotentialBonding: viewSupply.ttEarthingSettings?.protectiveEquipotentialBonding!
+        }
+      }
+    }
+  })),
 );
 
 export function supplyReducer(state: SupplyState | undefined, action: Action) {

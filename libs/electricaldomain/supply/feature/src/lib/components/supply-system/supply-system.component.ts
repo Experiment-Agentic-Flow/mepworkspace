@@ -1,5 +1,8 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { SelectionOptions, SystemEarthing, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Store } from '@ngrx/store';
+import { SelectionOptions, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { SupplyEntity, ViewSupply, setSystemEarthing, setProtectiveEquipotentialBonding } from '@hcworkspace/electricaldomain/supply/data-access';
+import { ActivatedRoute } from '@angular/router';
 import { MatRadioChange } from '@angular/material/radio';
 
 @Component({
@@ -8,18 +11,21 @@ import { MatRadioChange } from '@angular/material/radio';
   styleUrls: ['./supply-system.component.scss', '../supply/supply.component.scss'],
 })
 export class SupplySystemComponent implements OnInit {
-  constructor() {
+  constructor(private readonly store: Store<SupplyEntity>, route: ActivatedRoute) {
+    this.supplyId = route.snapshot.paramMap.get('supplyId') ?? '';
+    this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
+
     this.isValidSystemEarthing = true;
   }
 
-  @Input() systemEarthing: SystemEarthing | undefined
-  @Output() changeSystemEarthing = new EventEmitter();
+  @Input() supply: ViewSupply | undefined;
 
   @Input() systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
 
-  @Input() ttEarthingSettings: TtEarthingSettings | undefined;
-
   @Output() isValid = new EventEmitter();
+
+  readonly supplyId: string;
+  readonly projectId: string;
 
   isValidSystemEarthing : boolean;
 
@@ -31,17 +37,17 @@ export class SupplySystemComponent implements OnInit {
   }
 
   isSystemEarthingPresentInSystemEarthingOptions(): boolean {
-    return this.systemEarthingOptions?.availableOptions.some(systemEarthingOption => systemEarthingOption.value === this.systemEarthing)!;
+    return this.systemEarthingOptions?.availableOptions.some(systemEarthingOption => systemEarthingOption.value === this.supply!.systemEarthing)!;
   }
 
   onUpdateSystemEarthing(event: MatRadioChange ): void {
     console.log("Entered the onUpdateSystemEarthing");
     console.log("event.value: " + event.value);
 
-    this.systemEarthing = event.value;
+    this.supply!.systemEarthing = event.value;
 
-    // Update the System Earthing output
-    this.changeSystemEarthing.emit(this.systemEarthing);
+    console.log("Called the \"setSystemEarthing\" action");
+    this.store.dispatch(setSystemEarthing({projectId: this.projectId, supplyId: this.supplyId, viewSupply: this.supply!}));
 
     this.isValidSystemEarthing = this.isSystemEarthingPresentInSystemEarthingOptions();
 
@@ -56,7 +62,7 @@ export class SupplySystemComponent implements OnInit {
   }
 
   systemEarthingValidationError(): string {
-    var systemEarthingValidationError = "The " + SystemEarthing[this.systemEarthing!] + " System Earthing is not present in the list of available System Earthing  Options (";
+    var systemEarthingValidationError = "The " + SystemEarthing[this.supply!.systemEarthing!] + " System Earthing is not present in the list of available System Earthing  Options (";
 
     this.systemEarthingOptions?.availableOptions.forEach((systemEarthingOption) => {
       systemEarthingValidationError += SystemEarthing[systemEarthingOption.value!] + ", "
@@ -67,5 +73,14 @@ export class SupplySystemComponent implements OnInit {
     systemEarthingValidationError += ")."
 
     return systemEarthingValidationError;
+  }
+
+  onUpdateProtectiveEquipotentialBonding(): void {
+    console.log("Entered the onUpdateProtectiveEquipotentialBonding");
+
+    console.log("this.supply!.ttEarthingSettings!.protectiveEquipotentialBonding: " + this.supply!.ttEarthingSettings!.protectiveEquipotentialBonding);
+
+    console.log("Called the \"setProtectiveEquipotentialBonding\" action");
+    this.store.dispatch(setProtectiveEquipotentialBonding({projectId: this.projectId, supplyId: this.supplyId, viewSupply: this.supply!}));
   }
 }
