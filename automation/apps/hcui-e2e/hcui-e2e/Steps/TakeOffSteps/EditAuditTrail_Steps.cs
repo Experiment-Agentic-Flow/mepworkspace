@@ -7,12 +7,14 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using hcui_e2e.Helpers.AssertHelper;
 
 namespace hcui_e2e.Steps.TakeOffSteps
 {
   [Binding]
   public class EditAuditTrail_Steps
   {
+    private AssertHelper _assertHelper;
     private AuditTrailHelper _auditTrailHelper;
     private CustomItemsData _editCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[0];
     private CustomItemsData _editLengthItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[1];
@@ -22,8 +24,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private string countQuantity = "  10  ";
     private string lengthQuantity = "12.55";
 
-    public EditAuditTrail_Steps(AuditTrailHelper auditTrailHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+    public EditAuditTrail_Steps(AssertHelper AssertHelper, AuditTrailHelper auditTrailHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
+      _assertHelper = AssertHelper;
       _auditTrailHelper = auditTrailHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
@@ -33,14 +36,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [Then(@"the count based custom item after the edit is displayed in audit trail grid")]
     public void ThenTheCountBasedCustomItemAfterTheEditIsDisplayedInAuditTrailGrid()
     {
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _editCountItem, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _editCountItem, 0);
       _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the length based custom item after the edit is displayed in audit trail grid")]
     public void ThenTheLengthBasedCustomItemAfterTheEditIsDisplayedInAuditTrailGrid()
     {
-      _auditTrailHelper.CheckItemInAuditTrailGrid(_scenarioRegionIndustry, _editLengthItem, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _editLengthItem, 0);
       _projectHelper.DeleteAllProjects();
     }
 
