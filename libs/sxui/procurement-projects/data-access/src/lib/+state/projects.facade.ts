@@ -6,7 +6,6 @@ import { MyDistributor } from 'libs/shared/content/distributor/management/model/
 import * as SxuiProjectsActions from './projects.actions';
 import * as fromProjects from './projects.reducer';
 import { projectsQuery } from './projects.selectors';
-import { Observable } from 'rxjs';
 
 @Injectable()
 export class SxuiProjectsFacade extends ProjectsFacade {
