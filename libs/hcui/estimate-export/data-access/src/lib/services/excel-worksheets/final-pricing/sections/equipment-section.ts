@@ -4,14 +4,16 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { TranslocoService } from '@ngneat/transloco';
 import { FinalPricingSheetTemplate } from '../../../../models/estimate-export-sheet.model';
 import { getCurrencySymbol } from '@angular/common';
+import { Injectable } from '@angular/core';
 
+@Injectable()
 export class EquipmentSection {
 
   constructor(
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
   ) { }
-  
+
   getData(closeoutState: CloseoutState, estimate: Estimate) {   
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing; 
 

@@ -5,8 +5,6 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EffectsModule } from '@ngrx/effects';
 import { OldEstimateExportService } from './services/old-estimate-export.service';
-import { FinalPricingWorksheet } from './services/excel-worksheets/final-pricing/final-pricing-worksheet';
-
 
 @NgModule({
   imports: [CommonModule,
@@ -15,7 +13,6 @@ import { FinalPricingWorksheet } from './services/excel-worksheets/final-pricing
     EstimateExportFacade,
     EstimateExportService,
     OldEstimateExportService,
-    FinalPricingWorksheet
   ]
 })
 export class HcuiEstimateExportDataAccessModule {}
