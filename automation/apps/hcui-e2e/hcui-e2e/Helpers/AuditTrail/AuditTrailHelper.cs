@@ -2,8 +2,6 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.TestData.CustomItems;
 using MEP.automation.core.Pages;
-using Xunit;
-using static hcui_e2e.Hooks.RegionHooks;
 
 namespace hcui_e2e.Helpers.AuditTrail
 {
@@ -29,7 +27,6 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _auditTrailPage.WaitForNoDataTextToBeVisible();
     }
-
     public void CheckItemInAuditTrailGrid(string regionIndustry, CustomItemsData customItemData, int lineItemRowindex)
     {
       Assert.Equal(customItemData.catalogueNumber, _auditTrailPage.ReturnTextForCatalogNumber(lineItemRowindex));
@@ -43,7 +40,7 @@ namespace hcui_e2e.Helpers.AuditTrail
       {
         Assert.Equal(customItemData.count, _auditTrailPage.ReturnTextForCount(lineItemRowindex));
       }
-      else if (customItemData.measure == "L")
+      else if(customItemData.measure == "L")
       {
         Assert.Equal(customItemData.length, _auditTrailPage.ReturnTextForLength(lineItemRowindex));
       }
@@ -67,7 +64,6 @@ namespace hcui_e2e.Helpers.AuditTrail
       Assert.Equal(customItemData.origin, _auditTrailPage.ReturnTextForOrigin(lineItemRowindex));
       Assert.Equal(customItemData.source, _auditTrailPage.ReturnTextForSource(lineItemRowindex));
     }
-
     public void SelectAnItemToReplace(int index)
     {
       _auditTrailPage.ClickOnLineItem(index);
