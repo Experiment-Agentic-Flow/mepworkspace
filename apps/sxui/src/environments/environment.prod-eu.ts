@@ -10,7 +10,7 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-HULTHRGJRD8X-2',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
-  bomDefinitionSignalrURI: '',
+  bomDefinitionSignalrURI: 'https://services.trimbleplatform.com/contentprocurementmanager/bomdefinitionsignalrhub',
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
