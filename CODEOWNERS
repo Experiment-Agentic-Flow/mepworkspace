@@ -60,6 +60,7 @@ libs/ctui/                                                          @@Beethoven
 libs/hangers/        		                                        @@Pulsar
 libs/data-models/                                                   @@EstimationGroup
 libs/ecui/                                                          @@Twine
+libs/sxui/                                                          @@Blaze
 
 libs/construction-content-portal/                                   @@Clams
 libs/electricaldomain/                                              @@Rocket
@@ -73,6 +74,7 @@ libs/hcui/drawings/	                                                @@Estimation
 libs/hcui/estimate-export/	                                        @@Quantum
 libs/hcui/takeoff/estimate/	                                        @@Quantum @@Beethoven
 libs/hcui/takeoff/hvac                                              @@Phoenix
+libs/hcui/takeoff/custom-items/	                                    @@Beethoven
 libs/hcui/estimates/	                                            @@Beethoven
 libs/hcui/takeoff/graphical/	                                    @@Phoenix
 libs/hcui/item-manager/	                                            @@Phoenix

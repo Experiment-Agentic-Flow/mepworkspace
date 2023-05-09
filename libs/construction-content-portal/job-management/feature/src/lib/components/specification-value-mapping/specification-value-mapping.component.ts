@@ -13,6 +13,7 @@ import { custom } from 'devextreme/ui/dialog';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import specificationValueMappingMock from '../../assets/json/specificationValueMappingMock.json';
 import mappedToMock from '../../assets/json/mappedToProperty.json';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 @Component({
   selector: 'mep-specification-value-mapping',
@@ -28,7 +29,6 @@ export class SpecificationValueMappingComponent implements OnInit {
   public filteredValue: string = "Filter";
   public breadcrumbList: Breadcrumb[] = [];
   public disabledCompleteFlag: boolean = true;
-  public isToastVisibleFlag = false;
   public mappedTo: MappedToModel[];
   public closeDropdown = null;
   public isUOMDialogVisible: boolean = false;
@@ -37,7 +37,11 @@ export class SpecificationValueMappingComponent implements OnInit {
   public dialogFns: DialogFnsType = { alert, custom };
   public newSpecification: SpecificationPropertyValueMappingGrid;
 
-  constructor(private router: Router, private translocoService: TranslocoService) { }
+  constructor(
+    private router: Router, 
+    private translocoService: TranslocoService,
+    private toastService: MepToastService
+    ) { }
 
   ngOnInit(): void {
     this.loadJobsData();
@@ -100,11 +104,6 @@ export class SpecificationValueMappingComponent implements OnInit {
     });
   }
 
-  // Using static toaster until API's are ready
-  public isToastVisible(eve: boolean) {
-    this.isToastVisibleFlag = eve;
-  }
-
   public resetNewUomValues() {
     this.uomDescription = "";
     this.uomValue = "";
@@ -133,9 +132,11 @@ export class SpecificationValueMappingComponent implements OnInit {
   public onSubmitNewPropertyValue(){
     this.newSpecification.specificationUOM = this.uomValue;
     this.newSpecification.mapStatus = MapStatusEnum.PendingApproval;
-    this.isToastVisibleFlag = true;
     this.updateMappedStatus();
     this.onAddNewUOMDialogClose();
+
+    const message: string = this.translocoService.translate('jobManagement.requestSubmitted');
+    this.toastService.success(message, 'newPropertyAddedToastSuccess');
   }
 
   private loadJobsData(): void {

@@ -204,6 +204,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() drawingViewToolbarPosition = 'center';
+  @Input() isLinkSnackBarVisible$: BehaviorSubject<boolean>;
+
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
@@ -223,6 +225,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isAnnotationPanelEnabled$: Observable<boolean>;
   isAnnotationPropertiesOpen$: Observable<boolean>;
+  isAutoRenameDrawingEnabled$: Observable<boolean>;
 
   isStylePopupVisible$: Observable<boolean> = this.stylesFacade.isPopupVisible$;
   isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
@@ -322,6 +325,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
+
+    this.isLinkSnackBarVisible$
+      ?.pipe(
+        takeUntil(this.unsubscribe),
+      )
+      .subscribe((isVisible) => {
+        this.snackbarService.toggleAnnotationLink(isVisible);
+      });
   }
 
   getScalesData() {
@@ -695,6 +706,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(([estimateId]) => {
         this.stylesFacade.loadJobStyles(estimateId);
       });
+
+    this.isAutoRenameDrawingEnabled$ = this.stateService.autoRenameDrawingEnabled$;
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -1492,6 +1505,17 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private resetActiveTool() {
     const command = this.toolsService.buildSimpleCommand(COMMAND.resetActiveTool, null);
     this.processCommand(command);
+  }
+
+  onAnnotationLinkBtnClicked() {
+  }
+
+  onAnnotationLinkActivated(): void {
+    this.snackbarService.toggleAnnotationLink(true);
+  }
+
+  onAnnotationLinkCancelled(): void {
+    this.snackbarService.toggleAnnotationLink(false);
   }
 
   onMergeModeActivated(): void {

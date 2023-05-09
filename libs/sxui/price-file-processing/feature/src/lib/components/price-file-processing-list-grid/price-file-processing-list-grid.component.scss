@@ -1,0 +1,301 @@
+@import 'trimbleThemes/theme.scss';
+:host ::ng-deep .price-file-processing-wrapper {
+  .header {
+    font-family: $sans-serif;
+    font-style: normal;
+    font-weight: $font-weight-regular;
+    font-size: 24px;
+    line-height: 36px;
+    letter-spacing: 0.005em;
+    color: $col_gray_13;
+  }
+
+  .header-row {
+    padding: 24px 32px;
+    background-color: #f1f1f6;
+  }
+
+  .list-count {
+    padding: 16px 24px;
+    background-color: $col-white;
+    font-family: $sans-serif;
+  }
+  .dx-button.download-btn .dx-icon {
+    float: right;
+    margin-right: 0px;
+  }
+  .warning-icon {
+    margin-left: 16px;
+    cursor: pointer;
+  }
+  .notification-icon {
+    cursor: pointer;
+  }
+}
+
+::ng-deep .custom-column-chooser-btn {
+  border-right: 1px solid $col_gray_11;
+}
+.fx-flex-80 {
+  @include fx-flex-width(80%);
+}
+
+.fx-flex-20 {
+  @include fx-flex-width(20%);
+}
+:host ::ng-deep #priceFileProcessingListGrid {
+  .dx-datagrid-text-content {
+    font-family: $sans-serif;
+    font-style: normal !important;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 20px !important;
+    color: $col_gray_14 !important;
+  }
+
+  .dx-datagrid-column-chooser-button {
+    background: $col-white;
+    border: none;
+
+    .dx-icon {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  .dx-datagrid .dx-header-filter {
+    color: #464b52;
+    margin-left: 6px;
+  }
+
+  .dx-datagrid .dx-header-filter.dx-header-filter-empty {
+    color: rgb(148 148 148 / 50%) !important;
+  }
+
+  .dx-template-wrapper {
+    .dx-header-filter-menu {
+      .dx-overlay-content {
+        padding-bottom: 16px;
+      }
+
+      .dx-popup-content {
+        padding: 20px 20px 16px 20px;
+      }
+
+      .dx-popup-bottom {
+        padding-top: 0px !important;
+      }
+    }
+  }
+
+  .dx-header-row td {
+    background-color: $col_gray_12;
+  }
+
+  .dx-datagrid-text-content {
+    background-color: $col_gray_12;
+    color: #464b52;
+  }
+
+  .dx-column-indicators {
+    margin-top: 12px;
+    margin-right: 8px;
+    color: #464b52;
+  }
+
+  .dx-datagrid-text-content {
+    font-family: $sans-serif;
+    font-style: normal !important;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 20px !important;
+    color: $col_gray_14 !important;
+  }
+
+  .dx-datagrid .dx-datagrid-headers {
+    border-bottom: none;
+    border-top: none;
+
+    tr:nth-child(1).dx-column-lines > td {
+      border-right: 1px solid $col_gray_11;
+    }
+
+    tr:nth-child(2).dx-column-lines {
+      border-top: 1px solid $col_gray_11;
+    }
+
+    tr:nth-child(2).dx-column-lines > td {
+      border-right: 1px solid $col_gray_11;
+    }
+
+    td {
+      font-family: $sans-serif !important;
+    }
+  }
+}
+
+.dx-datagrid-column-chooser-button {
+  background: $col-white;
+  border: none;
+
+  .dx-icon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.dx-datagrid .dx-header-filter {
+  color: #464b52;
+  margin-left: 6px;
+}
+
+.dx-datagrid .dx-header-filter.dx-header-filter-empty {
+  color: rgb(148 148 148 / 50%) !important;
+}
+
+.dx-template-wrapper {
+  .dx-header-filter-menu {
+    .dx-overlay-content {
+      padding-bottom: 16px;
+    }
+
+    .dx-popup-content {
+      padding: 20px 20px 16px 20px;
+    }
+
+    .dx-popup-bottom {
+      padding-top: 0px !important;
+    }
+  }
+}
+
+:host ::ng-deep .price-file-processing-warning .colored-chip {
+  color: #fbad26 !important;
+  background-color: #fff5e4 !important;
+  border-color: #fff5e4 !important;
+}
+
+.dx-datagrid-text-content {
+  background-color: $col_gray_12;
+  color: #464b52;
+}
+
+.dx-column-indicators {
+  margin-top: 12px;
+  margin-right: 8px;
+  color: #464b52;
+}
+
+.dx-datagrid-text-content {
+  font-family: $sans-serif;
+  font-style: normal !important;
+  font-size: $font-size-14;
+  font-weight: $font-weight-semi-bold;
+  line-height: 20px !important;
+  color: $col_gray_14 !important;
+}
+
+.dx-datagrid .dx-datagrid-headers {
+  border-bottom: none;
+  border-top: none;
+
+  tr:nth-child(1).dx-column-lines > td {
+    border-right: 1px solid $col_gray_11;
+  }
+
+  tr:nth-child(2).dx-column-lines {
+    border-top: 1px solid $col_gray_11;
+  }
+
+  tr:nth-child(2).dx-column-lines > td {
+    border-right: 1px solid $col_gray_11;
+  }
+
+  td {
+    font-family: $sans-serif !important;
+  }
+}
+::ng-deep .dx-header-filter-menu {
+  .dx-overlay-content {
+    padding-bottom: 16px;
+  }
+  .dx-popup-content {
+    padding: 20px 20px 16px 20px;
+  }
+  .dx-popup-bottom {
+    padding-top: 0px !important;
+  }
+}
+
+:host ::ng-deep .price-file-processing-completed .colored-chip {
+  color: #006638 !important;
+  background-color: #e0eccf !important;
+  border-color: #e0eccf !important;
+}
+
+:host ::ng-deep .price-file-processing-failed {
+  .colored-chip {
+    color: #ab1f26 !important;
+    background-color: #fbd4d7 !important;
+    border-color: #fbd4d7 !important;
+  }
+}
+:host ::ng-deep .price-file-processing-warning .colored-chip {
+  color: #fbad26 !important;
+  background-color: #fff5e4 !important;
+  border-color: #fff5e4 !important;
+}
+
+.float-right {
+  float: right;
+}
+
+.float-left {
+  float: left;
+}
+::ng-deep .notification-wrapper .dx-popover-arrow::after {
+  background-color: #585c65 !important;
+}
+
+::ng-deep .notification-wrapper .dx-popup-normal {
+  padding-bottom: 0px !important;
+  background-color: #585c65;
+  border-radius: 4px;
+  box-shadow: none !important;
+}
+::ng-deep .notification-wrapper .dx-overlay-content .dx-popup-content {
+  width: 155px !important;
+  height: 70px !important;
+  padding: 0px 8px !important;
+  .dx-overlay-content {
+    padding: 0px !important;
+  }
+  #notificationContentTitle {
+    text-align: left;
+    font-style: normal;
+    font-weight: $font-weight-regular;
+    font-size: $font-size-14;
+    line-height: 21px;
+    color: $col-white;
+  }
+  #notificationDownloadBtn {
+    width: 90px;
+    height: 24px;
+    background: #cbcdd6;
+    border-radius: 2px;
+    font-size: 12px;
+    float: right;
+    .dx-button-content {
+      color: #252a2e;
+      padding: 4px;
+    }
+  }
+}
+
+.fx-flex-50 {
+  @include fx-flex-width(50%);
+}
+
+.fx-flex-30 {
+  @include fx-flex-width(30%);
+}

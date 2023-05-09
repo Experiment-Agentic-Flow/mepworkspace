@@ -31,8 +31,8 @@ export const takeoffPricingReducer = createReducer<TakeoffPricingState>(
     return {
       ...state,
 
-      price: action.price,
-      priceQuantity: action.priceQuantity,
+      price: action.price || 0,
+      priceQuantity: action.priceQuantity || 1,
       priceTotal: 0,
     };
   }),
