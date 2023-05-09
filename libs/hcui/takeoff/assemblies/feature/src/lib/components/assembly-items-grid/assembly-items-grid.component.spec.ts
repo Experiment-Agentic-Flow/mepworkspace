@@ -85,4 +85,19 @@ describe('AssemblyItemsGridComponent', () => {
     expect(component.gridOptions.onToolbarPreparing).toBeDefined();
     expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
   });
+
+  describe('onToolbarPreparing', () => {
+    it('should set values on the calling event', () => {
+      fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      component = fixture.componentInstance;
+
+      const mockEvent = {
+        toolbarOptions: { elementAttr: null }
+      };
+
+      component.onToolbarPreparing(mockEvent);
+
+      expect(mockEvent.toolbarOptions.elementAttr).toEqual({ id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' })
+    });
+  });
 });

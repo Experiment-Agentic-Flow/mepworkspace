@@ -74,11 +74,11 @@ export class AssemblyItemsGridComponent implements OnInit {
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
 
-    this.gridOptions.columns.find((column) => {
-      return column.dataField === this.columnDefinitions.totalQuantity.dataField;
-    }).calculateCellValue = (data) => {
-      return this.assemblyCalculationService.calculateTotal(data, 0, 0);
-    };
+    // this.gridOptions.columns.find((column) => {
+    //   return column.dataField === this.columnDefinitions.totalQuantity.dataField;
+    // }).calculateCellValue = (data) => {
+    //   return data.totalQuantity ?? 0
+    // };
 
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
