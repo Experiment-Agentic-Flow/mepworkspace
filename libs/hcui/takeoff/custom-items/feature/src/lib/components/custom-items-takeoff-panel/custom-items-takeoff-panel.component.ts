@@ -10,8 +10,7 @@ import { Observable } from 'rxjs';
   templateUrl: './custom-items-takeoff-panel.component.html',
   styleUrls: ['./custom-items-takeoff-panel.component.scss'],
 })
-export class CustomItemsTakeoffPanelComponent implements OnInit {
-  @Input() customItemsTakeoffForm: FormGroup;
+export class CustomItemsTakeoffPanelComponent implements OnInit {  
   isCountDisabled$: Observable<boolean>;
   isLengthDisabled$: Observable<boolean>;
 
