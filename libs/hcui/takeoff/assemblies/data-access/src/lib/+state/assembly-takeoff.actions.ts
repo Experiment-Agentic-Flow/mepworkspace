@@ -1,5 +1,4 @@
 import { AssemblyType, ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props } from '@ngrx/store';
 
 export const takeoffCommitted = createAction('[Assembly Takeoff] Committed');

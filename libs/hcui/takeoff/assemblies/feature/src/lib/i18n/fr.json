@@ -1,9 +1,8 @@
 {
   "takeoffPanel": {
-    "takeoffAssembly": "Bibliothèque d'assemblages",
-    "assemblyItemsHeader": "Details"
+    "takeoffAssembly": "Bibliothèque d'assemblages"
   },
-  "assemblyDetails": {
+  "assemblyItems": {
     "header": "Détails",
     "noItems": "Aucun article d'assemblage trouvé",
     "deleteAssemblyItem": "Supprimer un article d'assemblage",
