@@ -6,9 +6,9 @@ export const getCustomItemsTakeoffState = createFeatureSelector<CustomItemsTakeo
   CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY
 );
 
-export const getIsDisplayTakeoffPanel = createSelector(
+export const getIsDisplayTakeoffCustomItemPanel  = createSelector(
   getCustomItemsTakeoffState,
-  (state: CustomItemsTakeoffState) => state.isDisplayTakeoffPanel
+  (state: CustomItemsTakeoffState) => state.isDisplayTakeoffCustomItemPanel
 );
 
 export const getIsDisplayCreateCustomItemPanel = createSelector(

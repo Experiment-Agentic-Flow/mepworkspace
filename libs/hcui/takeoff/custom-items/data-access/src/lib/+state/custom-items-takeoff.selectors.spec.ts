@@ -23,20 +23,20 @@ describe('CustomItemsTakeoff Selectors', () => {
       expect(result).toEqual(expected);
     });
 
-    it("getIsDisplayTakeoffPanel() should return the current 'isDisplayTakeoffPanel' state", () => {
-      state.customItemsTakeoff.isDisplayTakeoffPanel = false;
-      const result1 = CustomItemsTakeoffSelectors.getIsDisplayTakeoffPanel(state);
+    it("getIsDisplayTakeoffCustomItemPanel() should return the current 'isDisplayTakeoffCustomItemPanel' state", () => {
+      state.customItemsTakeoff.isDisplayTakeoffCustomItemPanel = false;
+      const result1 = CustomItemsTakeoffSelectors.getIsDisplayTakeoffCustomItemPanel(state);
       expect(result1).toEqual(false);
 
       const state2 = {
         customItemsTakeoff: {
           ...initialState,
-          isDisplayTakeoffPanel: true,
+          isDisplayTakeoffCustomItemPanel: true,
         },
       };
 
-      state2.customItemsTakeoff.isDisplayTakeoffPanel = true;
-      const result2 = CustomItemsTakeoffSelectors.getIsDisplayTakeoffPanel(state2);
+      state2.customItemsTakeoff.isDisplayTakeoffCustomItemPanel = true;
+      const result2 = CustomItemsTakeoffSelectors.getIsDisplayTakeoffCustomItemPanel(state2);
       expect(result2).toEqual(true);
     });
 
