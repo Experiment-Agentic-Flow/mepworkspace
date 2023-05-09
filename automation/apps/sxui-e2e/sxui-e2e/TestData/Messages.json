@@ -1,6 +1,7 @@
 [
   {
     "NoDataMessage": "No data",
-    "NoProjectMessage": "There are no Projects yet! Click \"Create Project\" to create your first Project."
+    "NoProjectMessage": "There are no Projects yet! Click \"Create Project\" to create your first Project.",
+    "InvalidQuantityMessage": "The quantity needs to be greater than 0"
   }
 ]
