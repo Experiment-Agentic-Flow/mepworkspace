@@ -126,7 +126,7 @@ describe('AssembliesTakeoffComponent', () => {
       const searchOptions = <any>{
         api: {
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
         },
       };
@@ -134,7 +134,7 @@ describe('AssembliesTakeoffComponent', () => {
       fixture.componentInstance.onContentSearchReady(searchOptions);
 
       // Act
-      addItemSubject.next({ data: {} });
+      addItemSubject.next({ data: [{}] });
       fixture.detectChanges();
 
       const takeoffAddAssemblyComponent = fixture.debugElement

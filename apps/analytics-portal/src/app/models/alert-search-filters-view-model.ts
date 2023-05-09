@@ -16,12 +16,10 @@
 * Trimble Inc.
 */
 
-import { CommodityViewModel } from 'apps/analytics-portal/src/app/models/commodity-view-model';
 import { RegionalViewModel } from './regional-view-model';
 
 
 export class AlertSearchFiltersViewModel {
-  public companies: any[];
-  public commodities: CommodityViewModel[];
+  public catalogKeys: string[];
   public regionalFilters: RegionalViewModel[];
 }
