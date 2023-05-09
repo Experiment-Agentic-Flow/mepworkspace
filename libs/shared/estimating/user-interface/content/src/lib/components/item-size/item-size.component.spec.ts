@@ -1,11 +1,11 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ItemSizeComponent } from './item-size.component';
-import { MockComponent } from 'ng-mocks';
-import { NgSelectComponent } from '@ng-select/ng-select';
 import { Component, Input } from '@angular/core';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, NG_VALIDATORS, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { NgSelectComponent } from '@ng-select/ng-select';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
+import { ItemSizeComponent } from './item-size.component';
 
 @Component({ selector: 'ng-option', template: '' })
 class NgOptionStubComponent {
@@ -39,6 +39,7 @@ describe('ItemSizeComponent', () => {
   describe('Size Heading', () => {
     it('should display a required asterisk when multiple sizes exist', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizes = ['size-a', 'size-b'];
       fixture.detectChanges();
 
@@ -50,6 +51,7 @@ describe('ItemSizeComponent', () => {
 
     it('should NOT display a required asterisk when there is only a single size', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizes = ['size-a'];
       fixture.detectChanges();
 
@@ -61,6 +63,9 @@ describe('ItemSizeComponent', () => {
 
     it('should NOT display a required asterisk when no size exists', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
+      fixture.detectChanges();
+
       const fieldHeading = fixture.debugElement.query(By.css(`[data-test-label='itemSize']`))
         .nativeElement as HTMLLabelElement;
 
@@ -69,6 +74,9 @@ describe('ItemSizeComponent', () => {
 
     it('should display a translated field heading for size', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
+      fixture.detectChanges();
+
       const fieldHeading = fixture.debugElement.query(By.css(`[data-test-label='itemSize']`))
         .nativeElement as HTMLLabelElement;
 
@@ -79,6 +87,7 @@ describe('ItemSizeComponent', () => {
   describe('Size Info Text', () => {
     it('should display when only a single size element exists', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizes = ['size-a'];
       fixture.componentInstance.selectedSize = 'size-a';
       fixture.detectChanges();
@@ -91,6 +100,7 @@ describe('ItemSizeComponent', () => {
 
     it('should NOT display when multiple size elements exists', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizes = ['size-a', 'size-b'];
       fixture.detectChanges();
 
@@ -101,6 +111,7 @@ describe('ItemSizeComponent', () => {
 
     it('should display "--" when no size exist', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizes = [];
       fixture.detectChanges();
 
@@ -114,6 +125,7 @@ describe('ItemSizeComponent', () => {
   describe('Size Selection', () => {
     it('should display when multiple sizes exists', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizes = ['size-a', 'size-b'];
       fixture.detectChanges();
 
@@ -123,6 +135,7 @@ describe('ItemSizeComponent', () => {
 
     it('should NOT display when only a single size exists', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizes = ['size-a'];
       fixture.detectChanges();
 
@@ -132,6 +145,7 @@ describe('ItemSizeComponent', () => {
 
     it('should display all of the available sizes', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizes = ['size-a', 'size-b'];
       fixture.detectChanges();
 
@@ -144,6 +158,7 @@ describe('ItemSizeComponent', () => {
 
     it('should display placeholder text', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizes = ['size-a', 'size-b'];
       fixture.detectChanges();
 
@@ -157,6 +172,7 @@ describe('ItemSizeComponent', () => {
     it('should fire the onChange event when the selected size is set', () => {
       const onChangeSpy = jasmine.createSpy('onChange');
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.selectedSize = 'size-a';
       fixture.componentInstance.registerOnChange(onChangeSpy);
       fixture.detectChanges();
@@ -170,6 +186,9 @@ describe('ItemSizeComponent', () => {
   describe('Control Value Accessor', () => {
     it('should register as supporting control value accessor', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
+      fixture.detectChanges();
+
       const accessors = fixture.debugElement.injector.get(NG_VALUE_ACCESSOR);
 
       expect(accessors).toContain(fixture.componentInstance);
@@ -177,6 +196,7 @@ describe('ItemSizeComponent', () => {
 
     it('should write incomming size value to the selectedSize', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.writeValue('size-a');
       fixture.detectChanges();
 
@@ -186,6 +206,7 @@ describe('ItemSizeComponent', () => {
     it('should fire the onTouch event when size selection is focused', () => {
       const onTouchSpy = jasmine.createSpy('onTouch');
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.registerOnTouched(onTouchSpy);
       fixture.detectChanges();
 
@@ -198,6 +219,9 @@ describe('ItemSizeComponent', () => {
   describe('Validation', () => {
     it('should register as supporting control validation', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
+      fixture.detectChanges();
+
       const validators = fixture.debugElement.injector.get(NG_VALIDATORS);
 
       expect(validators).toContain(fixture.componentInstance);
@@ -205,6 +229,7 @@ describe('ItemSizeComponent', () => {
 
     it('should pass required validation when no sizes exists', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.detectChanges();
 
       const validationResult = fixture.componentInstance.validate(null);
@@ -213,6 +238,7 @@ describe('ItemSizeComponent', () => {
 
     it('should pass required validation when only a single size exists', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizes = ['size-a'];
       fixture.detectChanges();
 
@@ -222,6 +248,7 @@ describe('ItemSizeComponent', () => {
 
     it('should pass required validation when multiple sizes exist and a size has been selected', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizes = ['size-a', 'size-b'];
       fixture.detectChanges();
 
@@ -233,11 +260,37 @@ describe('ItemSizeComponent', () => {
 
     it('should fail required validation when multiple sizes exist and no size has been selected', () => {
       const fixture = setupFixture();
+      fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizes = ['size-a', 'size-b'];
       fixture.detectChanges();
 
       const validationResult = fixture.componentInstance.validate(null);
       expect(validationResult).toEqual({ required: true });
+    });
+  });
+
+  describe('Not editable size control', () => {
+    it('should display the size value', () => {
+      const fixture = setupFixture();
+      fixture.componentInstance.isEditable = false;
+      fixture.componentInstance.sizeString = '1x2x5';
+      fixture.detectChanges();
+
+      const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemSize']`))
+        .nativeElement as HTMLDivElement;
+
+      expect(textElement.textContent.trim()).toEqual('1x2x5');
+    });
+
+    it(`should display '--' when no size is provided`, () => {
+      const fixture = setupFixture();
+      fixture.componentInstance.isEditable = false;
+      fixture.detectChanges();
+
+      const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemSize']`))
+        .nativeElement as HTMLDivElement;
+
+      expect(textElement.textContent.trim()).toEqual('--');
     });
   });
 });
