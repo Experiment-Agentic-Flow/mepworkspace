@@ -293,8 +293,8 @@ describe('CompareDrawingsComponent', () => {
 
         component.ngOnInit();
 
-        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, null);
-        expect(component.currentMatrix).toBeNull();
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, { a: 1, b: -0, c: -0, d: 1, tx: 0, ty: 0 });
+        expect(component.currentMatrix).toEqual({ a: 1, b: -0, c: -0, d: 1, tx: 0, ty: 0 });
       });
 
       it('should display a snackbar for automatic alignment success', () => {
