@@ -1,4 +1,3 @@
-import { DxToastModule } from 'devextreme-angular/ui/toast';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -134,7 +133,6 @@ export const jobManagementFeatureRoutes: Route[] = [
     DxDateBoxModule,
     DxTextAreaModule,
     DxRadioGroupModule,
-    DxToastModule,
     DxDataGridModule,
     DxAccordionModule,
     DxDropDownButtonModule,

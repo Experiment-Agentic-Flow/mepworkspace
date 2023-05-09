@@ -330,6 +330,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteItem',
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map(
+            (order) =>
+              (order.isDigital && (order.status.value === OrderStatusEnum.Resubmitted ||
+              order.status.value === OrderStatusEnum.ChangesPending ||  order.status.value === OrderStatusEnum.Submitted))
+          )
+        ),
         disableItem$: this.selectedRows$.asObservable().pipe(map((selectedRows) => !(selectedRows.length > 0))),
         tooltipText$: this.selectedRows$
           .asObservable()

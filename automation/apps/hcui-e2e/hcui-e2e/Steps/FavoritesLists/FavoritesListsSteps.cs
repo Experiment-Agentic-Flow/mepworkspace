@@ -95,6 +95,16 @@ namespace hcui_e2e.Steps.FavoritesListsSteps
       _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
     }
 
+    [When(@"the estimator adds the item to the favourites list from a count based item")]
+    public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromACountBasedItem()
+    {
+      SearchItem searchItem = JsonConvert.DeserializeObject<List<SearchItem>>(File.ReadAllText(@"TestData/customAssembly/FavSearchItem.json"))[2];
+      _favoritesListsHelper.DeleteAllFavoritesLists();
+      _favoritesListsHelper.CommonMethodToCreateFavoriteList(_scenarioRegionIndustry, _favoritesListName);
+      _favoritesListsHelper.AddItemToFavoritesFromTradeService(searchItem);
+      _favoritesListsHelper.WaitForAllThreeSpinnersToBeInvisible();
+    }
+
     [When(@"the estimator adds the item to the favourites list from a length based Trade service item")]
     public void WhenTheEstimatorAddsTheItemToTheFavouritesListFromALengthBasedTradeServiceItem()
     {
