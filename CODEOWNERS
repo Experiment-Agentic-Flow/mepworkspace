@@ -74,6 +74,7 @@ libs/hcui/drawings/	                                                @@Estimation
 libs/hcui/estimate-export/	                                        @@Quantum
 libs/hcui/takeoff/estimate/	                                        @@Quantum @@Beethoven
 libs/hcui/takeoff/hvac                                              @@Phoenix
+libs/hcui/takeoff/custom-items/	                                    @@Beethoven
 libs/hcui/estimates/	                                            @@Beethoven
 libs/hcui/takeoff/graphical/	                                    @@Phoenix
 libs/hcui/item-manager/	                                            @@Phoenix
