@@ -10,7 +10,6 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-HULTHRGJRD8X-2-2',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
-  bomDefinitionSignalrURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager/bomdefinitionsignalrhub',
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
