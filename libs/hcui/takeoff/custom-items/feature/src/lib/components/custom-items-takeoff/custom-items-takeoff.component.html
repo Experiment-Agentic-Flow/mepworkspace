@@ -8,7 +8,7 @@
     (createCustomItem)="onCreateCustomItem()"
   ></mep-custom-items-grid>
 
-  <div *ngIf="isDisplayTakeoffPanel$ | async">
+  <div *ngIf="isDisplayTakeoffCustomItemPanel$ | async">
     <mep-custom-items-takeoff-panel></mep-custom-items-takeoff-panel>
   </div>
   <div *ngIf="isDisplayCreateCustomItemPanel$ | async">

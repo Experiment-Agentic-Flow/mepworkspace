@@ -29,7 +29,7 @@ describe('CustomItemsTakeoffComponent', () => {
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
     spyOnAllFunctions(customItemsTakeoffFacade);
     customItemsTakeoffFacade.isDisplayCreateCustomItemPanel$ = of(false);
-    customItemsTakeoffFacade.isDisplayTakeoffPanel$ = of(false);
+    customItemsTakeoffFacade.isDisplayTakeoffCustomItemPanel$ = of(false);
 
     TestBed.configureTestingModule({
       declarations: [
@@ -109,8 +109,8 @@ describe('CustomItemsTakeoffComponent', () => {
     expect(createCustomItemPanel).not.toBeNull();
   });
 
-  it('should display CustomItemsTakeoffPanel when isDisplayTakeoffPanel is true', () => {
-    customItemsTakeoffFacade.isDisplayTakeoffPanel$ = of(true);
+  it('should display CustomItemsTakeoffPanel when isDisplayTakeoffCustomItemPanel is true', () => {
+    customItemsTakeoffFacade.isDisplayTakeoffCustomItemPanel$ = of(true);
     const fixture = TestBed.createComponent(CustomItemsTakeoffComponent);
     component = fixture.componentInstance;
 

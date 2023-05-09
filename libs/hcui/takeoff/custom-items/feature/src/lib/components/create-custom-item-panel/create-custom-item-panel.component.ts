@@ -7,7 +7,7 @@ import { Subject } from 'rxjs';
   styleUrls: ['./create-custom-item-panel.component.scss'],
 })
 export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
-  unsubscribe$ = new Subject();
+  private unsubscribe$ = new Subject();
 
   constructor() {}
 

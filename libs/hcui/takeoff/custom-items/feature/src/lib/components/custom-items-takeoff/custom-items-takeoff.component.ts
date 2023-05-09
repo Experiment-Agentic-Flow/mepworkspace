@@ -19,7 +19,7 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   shouldDeselectRow = new BehaviorSubject(false);
   @Input() gridStoreKey = 'custom-item-grid';
   isDisplayCreateCustomItemPanel$: Observable<boolean>;
-  isDisplayTakeoffPanel$: Observable<boolean>;
+  isDisplayTakeoffCustomItemPanel$: Observable<boolean>;
 
   constructor(
     private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
@@ -29,7 +29,7 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.itemsDataSource = this.customItemDataSourceBuilderService.getDataSourceConfiguration(this.itemsDataSource);
 
-    this.isDisplayTakeoffPanel$ = this.customItemsTakeoffFacade.isDisplayTakeoffPanel$;
+    this.isDisplayTakeoffCustomItemPanel$ = this.customItemsTakeoffFacade.isDisplayTakeoffCustomItemPanel$;
     this.isDisplayCreateCustomItemPanel$ = this.customItemsTakeoffFacade.isDisplayCreateCustomItemPanel$;
   }
 

@@ -24,7 +24,7 @@ describe('CustomItemsTakeoffReducer', () => {
   });
 
   describe('contentSelected', () => {
-    it('should set the catalog from the current content being taken off and isDisplayTakeoffPanel on true', () => {
+    it('should set the catalog from the current content being taken off and isDisplayTakeoffCustomItemPanel on true', () => {
       const content = {
         catalog: Catalog.Custom,
         itemId: 'itemId',
@@ -37,7 +37,7 @@ describe('CustomItemsTakeoffReducer', () => {
       const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.contentSelected({ content }));
 
       expect(result.contentCatalog).toEqual('Custom');
-      expect(result.isDisplayTakeoffPanel).toEqual(true);
+      expect(result.isDisplayTakeoffCustomItemPanel).toEqual(true);
     });
   });
 
@@ -55,19 +55,19 @@ describe('CustomItemsTakeoffReducer', () => {
   });
 
   describe('takeoffPanelCancelled', () => {
-    it('should reset isDisplayTakeoffPanel and isDisplayCreateCustomItemPanel to false', () => {
+    it('should reset isDisplayTakeoffCustomItemPanel and isDisplayCreateCustomItemPanel to false', () => {
       const result = customItemsTakeoffReducer(state, TakeoffPanelAction.takeoffPanelCancelled());
 
-      expect(result.isDisplayTakeoffPanel).toEqual(false);
+      expect(result.isDisplayTakeoffCustomItemPanel).toEqual(false);
       expect(result.isDisplayCreateCustomItemPanel).toEqual(false);
     });
   });
 
   describe('takeoffPanelClosed', () => {
-    it('should reset isDisplayTakeoffPanel and isDisplayCreateCustomItemPanel to false', () => {
+    it('should reset isDisplayTakeoffCustomItemPanel and isDisplayCreateCustomItemPanel to false', () => {
       const result = customItemsTakeoffReducer(state, TakeoffPanelAction.takeoffPanelClosed());
 
-      expect(result.isDisplayTakeoffPanel).toEqual(false);
+      expect(result.isDisplayTakeoffCustomItemPanel).toEqual(false);
       expect(result.isDisplayCreateCustomItemPanel).toEqual(false);
     });
   });

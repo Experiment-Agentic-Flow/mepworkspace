@@ -6,13 +6,13 @@ export const CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY = 'customItemsTakeoff';
 
 export interface CustomItemsTakeoffState {
   contentCatalog: string | undefined;
-  isDisplayTakeoffPanel: boolean;
+  isDisplayTakeoffCustomItemPanel: boolean;
   isDisplayCreateCustomItemPanel: boolean;
 }
 
 export const initialState: CustomItemsTakeoffState = {
   contentCatalog: undefined,
-  isDisplayTakeoffPanel: false,
+  isDisplayTakeoffCustomItemPanel: false,
   isDisplayCreateCustomItemPanel: false,
 };
 
@@ -25,7 +25,7 @@ export const customItemsTakeoffReducer = createReducer(
   on(CustomItemsTakeoffAction.contentSelected, (state, action) => ({
     ...state,
     contentCatalog: action.content.catalog,
-    isDisplayTakeoffPanel: true,
+    isDisplayTakeoffCustomItemPanel: true,
   })),
 
   on(CustomItemsTakeoffAction.createCustomItem, (state, action) => ({
@@ -33,10 +33,10 @@ export const customItemsTakeoffReducer = createReducer(
     contentCatalog: action.content.catalog,
     isDisplayCreateCustomItemPanel: true,
   })),
-  
+
   on(TakeoffPanelAction.takeoffPanelCancelled,TakeoffPanelAction.takeoffPanelClosed, (state) => ({
     ...state,
-    isDisplayTakeoffPanel: false,
+    isDisplayTakeoffCustomItemPanel: false,
     isDisplayCreateCustomItemPanel: false,
   }))
 );
