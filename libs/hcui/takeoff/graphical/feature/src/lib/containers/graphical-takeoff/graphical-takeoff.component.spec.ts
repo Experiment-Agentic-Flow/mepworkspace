@@ -2250,4 +2250,16 @@ describe('GraphicalTakeoffComponent', () => {
       expect(results[0]).toBe(isOpen);
     });
   });
+
+  it('should update linkSnackBarDetails$ onLinkChange', () => {
+    const linkSnackBarDetailsMock = <any>{
+      isOpen: true,
+      lineItemId: "1235678"
+    };
+    component.onLinkChange(linkSnackBarDetailsMock);
+
+    fixture.detectChanges();
+
+    expect(component.linkSnackBarDetails$.value).toEqual(linkSnackBarDetailsMock);
+  });
 });
