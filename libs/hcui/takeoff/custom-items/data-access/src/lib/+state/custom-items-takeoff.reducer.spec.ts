@@ -3,6 +3,7 @@ import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-mode
 import { CustomItemsTakeoffState, customItemsTakeoffReducer, initialState } from './custom-items-takeoff.reducer';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
+import * as TakeoffPanelAction from '@hcworkspace/hcui/takeoff/shared/data-access';
 import cloneDeep from 'lodash/cloneDeep';
 
 describe('CustomItemsTakeoffReducer', () => {
@@ -24,7 +25,7 @@ describe('CustomItemsTakeoffReducer', () => {
 
   describe('contentSelected', () => {
     [ItemMeasureType.Count, ItemMeasureType.Length].forEach((itemMeasurementType) => {
-      it('should set the catalog from the current content being taken off', () => {
+      it('should set the catalog from the current content being taken off and isDisplayTakeoffCustomItemPanel on true', () => {
         const content = {
           catalog: Catalog.Custom,
           itemId: 'itemId',
@@ -36,8 +37,39 @@ describe('CustomItemsTakeoffReducer', () => {
 
         const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.contentSelected({ content }));
 
-        expect(result.contentCatalog).toEqual(Catalog.Custom);
+        expect(result.contentCatalog).toEqual(Catalog.Custom);        
+        expect(result.isDisplayTakeoffCustomItemPanel).toEqual(true);
       });
+    });
+  });
+  describe('createCustomItem', () => {
+    it('should set the catalog  Custom  and isDisplayCreateCustomItemPanel on true', () => {
+      const content = {
+        catalog: Catalog.Custom,
+      } as EstimateLineItem;
+
+      const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.createCustomItem({ content }));
+
+      expect(result.contentCatalog).toEqual('Custom');
+      expect(result.isDisplayCreateCustomItemPanel).toEqual(true);
+    });
+  });
+
+  describe('takeoffPanelCancelled', () => {
+    it('should reset isDisplayTakeoffCustomItemPanel and isDisplayCreateCustomItemPanel to false', () => {
+      const result = customItemsTakeoffReducer(state, TakeoffPanelAction.takeoffPanelCancelled());
+
+      expect(result.isDisplayTakeoffCustomItemPanel).toEqual(false);
+      expect(result.isDisplayCreateCustomItemPanel).toEqual(false);
+    });
+  });
+
+  describe('takeoffPanelClosed', () => {
+    it('should reset isDisplayTakeoffCustomItemPanel and isDisplayCreateCustomItemPanel to false', () => {
+      const result = customItemsTakeoffReducer(state, TakeoffPanelAction.takeoffPanelClosed());
+
+      expect(result.isDisplayTakeoffCustomItemPanel).toEqual(false);
+      expect(result.isDisplayCreateCustomItemPanel).toEqual(false);
     });
   });
 });
