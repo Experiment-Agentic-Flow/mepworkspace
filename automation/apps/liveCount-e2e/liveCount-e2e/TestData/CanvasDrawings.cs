@@ -4,6 +4,7 @@ namespace liveCount_e2e.TestData
   {
     public string singlePageDrawing { get; set; }
     public string fourPageDrawing { get; set; }
-    public string autoCountDrawings { get; set; }
+    public string autoCountDrawingPage1 { get; set; }
+    public string autoCountDrawingPage2 { get; set; }
   }
 }

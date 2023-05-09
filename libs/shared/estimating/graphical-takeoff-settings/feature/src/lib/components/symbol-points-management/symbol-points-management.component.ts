@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { StateService } from '../../application-services/state.service';
-import { map } from 'rxjs/operators';
-import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
+import DataSource from 'devextreme/data/data_source';
+import { map } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 
 @Component({
   selector: 'mep-symbol-points-management',
@@ -13,9 +13,7 @@ import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/ut
 export class SymbolPointsManagementComponent implements OnInit {
   selectedSymbolPointIds$;
   dataSource$;
-  constructor(private stateService: StateService, fabricExtensionsService: FabricExtensionsService) {
-    fabricExtensionsService.initialize();
-  }
+  constructor(private stateService: StateService) {}
 
   ngOnInit() {
     this.selectedSymbolPointIds$ = this.stateService.selectedSymbolPointIds$;
@@ -28,7 +26,6 @@ export class SymbolPointsManagementComponent implements OnInit {
             key: 'id',
             data: sortedPoints,
           }),
-          sort: this.sortByName(points),
           paginate: true,
           pageSize: 100,
         });
@@ -36,7 +33,7 @@ export class SymbolPointsManagementComponent implements OnInit {
     );
   }
 
-  sortByName(points) {
+  sortByName(points: SymbolPoint[]) {
     const pointsList = [...points];
     return pointsList.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
   }
