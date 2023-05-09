@@ -692,9 +692,25 @@ export function annotationsReducer(
     }
 
     case linkAnnotationSuccess.type: {
+      //to be deleted after the implementation
+      if(!action.linkedGroup.estimateLineItemId){
+        return;
+      }
+
+      const annotationGroups = [...state.annotationGroups];
+      const linkedAnnotationGroup = annotationGroups.find(anotationGroup => anotationGroup.id === action.linkedGroup.id);
+
+      const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup);
+      linkedAnnotationGroupClone.estimateLineItemId = action.linkedGroup.estimateLineItemId;
+
+      const existingIndex = annotationGroups.findIndex(
+        (existingGroup) => existingGroup.id === linkedAnnotationGroupClone.id
+      );
+      annotationGroups[existingIndex] = linkedAnnotationGroupClone;
+
       state = {
         ...state,
-        annotationGroups: [...state.annotationGroups]
+        annotationGroups: annotationGroups
       };
       break;
     }
