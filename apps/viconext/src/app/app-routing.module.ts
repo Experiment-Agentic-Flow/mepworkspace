@@ -7,7 +7,7 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 
 const routes: Routes = [
-  { path: '', redirectTo: 'qty-takeoff', pathMatch: 'full' },
+  { path: 'qty-takeoff', redirectTo: '', pathMatch: 'full' },
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
