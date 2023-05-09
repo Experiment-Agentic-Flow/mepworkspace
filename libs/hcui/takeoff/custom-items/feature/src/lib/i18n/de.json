@@ -42,6 +42,7 @@
   },
   "customItem": {
     "takeoff": "Hinzufügen",
-    "createItem": "Artikel erstellen"
+    "createItem": "Artikel erstellen",
+    "customItemTitle": "Artikel erstellen und hinzufügen"
   }
 }

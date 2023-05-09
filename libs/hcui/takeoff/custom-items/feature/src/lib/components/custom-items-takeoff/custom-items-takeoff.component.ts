@@ -1,11 +1,12 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
   CustomItemDataSourceBuilderService,
   CustomItemsTakeoffFacade,
 } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-custom-items-takeoff',
@@ -17,6 +18,8 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
   shouldDeselectRow = new BehaviorSubject(false);
   @Input() gridStoreKey = 'custom-item-grid';
+  isDisplayCreateCustomItemPanel$: Observable<boolean>;
+  isDisplayTakeoffCustomItemPanel$: Observable<boolean>;
 
   constructor(
     private customItemDataSourceBuilderService: CustomItemDataSourceBuilderService,
@@ -25,10 +28,22 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.itemsDataSource = this.customItemDataSourceBuilderService.getDataSourceConfiguration(this.itemsDataSource);
+
+    this.isDisplayTakeoffCustomItemPanel$ = this.customItemsTakeoffFacade.isDisplayTakeoffCustomItemPanel$;
+    this.isDisplayCreateCustomItemPanel$ = this.customItemsTakeoffFacade.isDisplayCreateCustomItemPanel$;
   }
 
   onTakeoffContentSelected(item: EstimateLineItem) {
     this.customItemsTakeoffFacade.takeoffContentSelected(item);
+  }
+
+  onCreateCustomItem() {
+    const item = {
+      catalog: Catalog.Custom,
+      itemId: '',
+    } as EstimateLineItem;
+
+    this.customItemsTakeoffFacade.createCustomItem(item);
   }
 
   ngOnDestroy(): void {

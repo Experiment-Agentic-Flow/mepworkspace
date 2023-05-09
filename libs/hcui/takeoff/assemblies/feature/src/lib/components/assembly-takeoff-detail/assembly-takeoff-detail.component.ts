@@ -42,6 +42,14 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     this.takeoffForm.addControl('description', new FormControl('', []));
   }
 
+  countChanged(count) {
+    this.assemblyTakeoffFacade.countChanged(count);
+  }
+
+  lengthChanged(length) {    
+    this.assemblyTakeoffFacade.lengthChanged(length);
+  }
+
   ngOnDestroy() {
     this.isDestroyed$.next();
   }
