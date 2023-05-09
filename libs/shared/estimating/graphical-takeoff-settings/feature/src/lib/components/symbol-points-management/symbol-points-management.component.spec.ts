@@ -1,19 +1,13 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { SymbolPointsManagementComponent } from './symbol-points-management.component';
+import { DxListModule, DxSelectBoxModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DxSelectBoxModule, DxListModule } from 'devextreme-angular';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import ArrayStore from 'devextreme/data/array_store';
-import DataSource from 'devextreme/data/data_source';
-import { MockService } from 'ng-mocks';
-import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
+import { SymbolPointsManagementComponent } from './symbol-points-management.component';
 
 describe('SymbolPointsComponent', () => {
   let component: SymbolPointsManagementComponent;
   let fixture: ComponentFixture<SymbolPointsManagementComponent>;
-
-  let fabricExtensionsService: FabricExtensionsService;
 
   const stateServiceStub = {
     allSymbolPoints$: of(),
@@ -24,15 +18,10 @@ describe('SymbolPointsComponent', () => {
   };
 
   beforeEach(async () => {
-    fabricExtensionsService = MockService(FabricExtensionsService);
-
     await TestBed.configureTestingModule({
       imports: [DxSelectBoxModule, DxListModule],
       declarations: [SymbolPointsManagementComponent],
-      providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: FabricExtensionsService, useFactory: () => fabricExtensionsService },
-      ],
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   });
@@ -50,14 +39,6 @@ describe('SymbolPointsComponent', () => {
   it('should assign observables from the state service on ngOnInit()', fakeAsync(() => {
     const stateService = TestBed.inject(StateService);
     const mockSymbolPoints = [<any>{ id: '1' }];
-    const expectedDataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: mockSymbolPoints,
-      }),
-      paginate: true,
-      pageSize: 100,
-    });
     stateService.allSymbolPoints$ = of(mockSymbolPoints);
     stateService.selectedSymbolPointIds$ = of(['1', '2']);
     spyOn(stateService, 'loadSelectedSymbolPointIds');
