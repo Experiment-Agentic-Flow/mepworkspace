@@ -3,6 +3,8 @@ import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import { AltItem } from '@hcworkspace/sxui/job-analysis/model';
 import { Observable, of } from 'rxjs';
 import { Guid } from 'guid-typescript';
+import { ProductClassification } from '@hcworkspace/sxui/job-analysis/model';
+import { SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -51,74 +53,134 @@ export class AltItemsService {
   };
 
   getDrillDownFilterData() {
-    const drillDownArray = [
+    // using mock data as api is not integrated
+    const drillDownArray: SearchFilterCategory[] = [
       {
-        filterKey: 'accessories',
-        filterHeading: 'Accessories',
+        filterKey: ProductClassification.componentGroup,
+        filterHeading: 'Component Group',
+        filterValue: undefined,
         id: Guid.create().toString(),
         hasChildren: true,
         children: [
           {
-            filterKey: 'child-filter-id-a1',
-            filterHeading: 'child-heading-a1',
             id: Guid.create().toString(),
+            filterHeading: 'Grounding & Bonding',
+            filterKey: 'componentGroup',
+            filterValue: ['Grounding & Bonding'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Tray Systems',
+                filterKey: 'componentGroup',
+                filterValue: ['Tray Systems'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Wire & Cable',
+                filterKey: 'componentGroup',
+                filterValue: ['Wire & Cable'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Wiring Devices',
+                filterKey: 'componentGroup',
+                filterValue: ['Wiring Devices'],
+                hasChildren: false,
+              },
+            ],
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Hangers',
+            filterKey: 'componentGroup',
+            filterValue: ['Hangers'],
             hasChildren: false,
           },
           {
-            filterKey: 'child-filter-id-a2',
-            filterHeading: 'child-heading-a2',
             id: Guid.create().toString(),
+            filterHeading: 'Hardware',
+            filterKey: 'componentGroup',
+            filterValue: ['Hardware'],
+            hasChildren: false,
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Labor',
+            filterKey: 'componentGroup',
+            filterValue: ['Labor'],
+            hasChildren: false,
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Lighting',
+            filterKey: 'componentGroup',
+            filterValue: ['Lighting'],
+            hasChildren: false,
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Raceways & Ducts',
+            filterKey: 'componentGroup',
+            filterValue: ['Raceways & Ducts'],
+            hasChildren: false,
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Security',
+            filterKey: 'componentGroup',
+            filterValue: ['Security'],
             hasChildren: false,
           },
         ],
       },
-
       {
-        filterKey: 'boxedAndCabinets',
-        filterHeading: 'Boxes & Cabinets',
+        filterKey: ProductClassification.manufacturerName,
+        filterHeading: 'Manufacturer',
+        filterValue: undefined,
         id: Guid.create().toString(),
         hasChildren: true,
         children: [
           {
-            filterKey: 'floorBoxes',
-            filterHeading: 'Floor Boxes',
-            hasChildren: true,
             id: Guid.create().toString(),
-            children: [
-              {
-                filterKey: 'gangableFloorBoxes',
-                filterHeading: 'Gangable Floor Boxes',
-                hasChildren: false,
-                id: Guid.create().toString(),
-              },
-            ],
+            filterHeading: 'Boxes & Cabinets',
+            filterKey: 'componentGroup',
+            filterValue: ['Boxes & Cabinets'],
+            hasChildren: false,
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Conduit Systems',
+            filterKey: 'componentGroup',
+            filterValue: ['Conduit Systems'],
+            hasChildren: false,
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Consumables',
+            filterKey: 'componentGroup',
+            filterValue: ['Consumables'],
+            hasChildren: false,
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Electrical Equipment',
+            filterKey: 'componentGroup',
+            filterValue: ['Electrical Equipment'],
+            hasChildren: false,
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Fire Alarm',
+            filterKey: 'componentGroup',
+            filterValue: ['Fire Alarm'],
+            hasChildren: false,
           },
         ],
       },
     ];
     return of(drillDownArray);
   }
-
-  getResultFilterData() {
-    const filterData = [
-      {
-        filterKey: 'manufacturerName',
-        filterTitle: 'Manufacturer',
-        filterItems: ['manufacturer1', 'manufacturer2'],
-      },
-      {
-        filterKey: 'productClass',
-        filterTitle: 'Item Type',
-        filterItems: ['item-type-1', 'item-type-2'],
-      },
-      {
-        filterKey: 'componentName',
-        filterTitle: 'Size',
-        filterItems: ['size-1', 'size-2'],
-      },
-    ];
-
-    return of(filterData);
-  }
 }
-
