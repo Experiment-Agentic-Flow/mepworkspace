@@ -6,7 +6,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import { BomSheetTemplate } from '../../../models/estimate-export-sheet.model';
 import { Bom } from '../../../models/bom.model';
 import { getCurrencySymbol } from '@angular/common';
+import { Injectable } from '@angular/core';
 
+@Injectable()
 export class BomWorksheet {
 
   constructor(
@@ -15,9 +17,9 @@ export class BomWorksheet {
   ) { }
   
   export(workbook: Workbook, bomList: Bom[], estimate: Estimate): Worksheet {
-    const worksheet: Worksheet = workbook.getWorksheet('BOM');
-    worksheet.name = this.translocoService.translate('estimateExport.bom.bomSheet');
-    //get estimate and final pricing information for estimate export
+    const worksheet: Worksheet = workbook.getWorksheet(this.translocoService.translate('estimateExport.bom.bomSheet'));
+    
+    //get BOM information for estimate export
     const bomData = this.getBomData(bomList, estimate);
 
     const columnsToDelete = [];
