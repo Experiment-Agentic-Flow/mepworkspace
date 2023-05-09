@@ -15,7 +15,7 @@
     }
 
     .dx-datagrid-content {
-      tr.dx-data-row:hover:not(.dx-row-focused) td {
+      tr.dx-data-row td.item-description-class:hover:not(.dx-focused) {
         background-color: $col_blue_palest;
 
         & div.dx-template-wrapper {
@@ -23,9 +23,19 @@
         }
       }
 
-      tr.dx-data-row td.item-description-class.dx-focused {
-        background-color: transparent;
+      tr.dx-data-row:hover td {
+        background-color: $col_white;
+
+        & div.dx-template-wrapper {
+          background-color: $col_white;
+        }
       }
+
+      tr.dx-data-row td.item-description-class.dx-datagrid-invalid,
+      tr.dx-data-row td.item-description-class.dx-datagrid-invalid:hover {
+        background-color: $col_white;
+      }
+
       tr.dx-data-row td.item-description-class input.dx-texteditor-input {
         padding: 0;
         min-height: 28px;
