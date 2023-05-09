@@ -1,4 +1,4 @@
-import { BomModel, CreateBomRequest } from '@hcworkspace/sxui/procurement-projects/model';
+import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import {
   initialState as sharedProjectsInitialState,

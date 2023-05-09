@@ -19,7 +19,6 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   boms$ = this.store.select(projectsQuery.getBoms);
   bom$ = this.store.select(projectsQuery.getBom);
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
-  mySubscriptionId$ = new Observable<string>();
 
   loadProjectDistributors(distributors: MyDistributor[]) {
     this.store.dispatch(SxuiProjectsActions.loadProjectDistributors(distributors));
