@@ -92,7 +92,7 @@ describe('AssemblyItemsGridDefinition', () => {
             {
               type: 'range',
               min: 0.01,
-              message: 'en.assembliesTakeoffFeature.assemblyDetails.assemblyItemFrequencyValidationRangeMessage',
+              message: 'en.assembliesTakeoffFeature.assemblyItems.assemblyItemFrequencyValidationRangeMessage',
             },
           ],
         },
@@ -202,10 +202,10 @@ describe('AssemblyItemsGridDefinition', () => {
       ];
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = (text) => {
-        if (text === 'assembliesTakeoffFeature.assemblyDetails.count') {
+        if (text === 'assembliesTakeoffFeature.assemblyItems.count') {
           return <any>'Count';
         }
-        if (text === 'assembliesTakeoffFeature.assemblyDetails.length') {
+        if (text === 'assembliesTakeoffFeature.assemblyItems.length') {
           return <any>'Length';
         }
       };
