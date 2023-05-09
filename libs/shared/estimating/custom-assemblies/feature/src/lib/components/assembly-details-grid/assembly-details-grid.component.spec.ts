@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, discardPeriodicTasks, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -48,7 +48,7 @@ describe('AssemblyDetailsGridComponent', () => {
     assembliesFacade.assemblyItems$ = new Subject<AssemblyItem[]>();
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
     assembliesFacade.folders$ = of([]);
-   
+
     assemblyItemsUpdateMonitor = MockService(AssemblyItemsUpdateMonitor);
     spyOnAllFunctions(assemblyItemsUpdateMonitor);
     assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
@@ -68,9 +68,9 @@ describe('AssemblyDetailsGridComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    // fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+    // component = fixture.componentInstance;
+    // fixture.detectChanges();
   });
 
   function initComponent() {
@@ -80,15 +80,14 @@ describe('AssemblyDetailsGridComponent', () => {
   }
 
   it('should create', () => {
+    initComponent();
     expect(component).toBeTruthy();
   });
 
   describe('ngOnInit', () => {
     describe('Grid Configuration', () => {
       it('should set the editing mode to cell', () => {
-        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
@@ -96,9 +95,7 @@ describe('AssemblyDetailsGridComponent', () => {
       });
 
       it('should set wordWrapEnabled on true', () => {
-        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
@@ -106,9 +103,7 @@ describe('AssemblyDetailsGridComponent', () => {
       });
 
       it('should set scrolling options', () => {
-        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
@@ -117,9 +112,7 @@ describe('AssemblyDetailsGridComponent', () => {
       });
 
       it('should show row selector to select the row', () => {
-        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
@@ -127,6 +120,7 @@ describe('AssemblyDetailsGridComponent', () => {
       });
 
       it('should validate the row', () => {
+        initComponent();
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
         expect(mepGrid.gridOptions.onRowValidating).toBeDefined();
@@ -230,9 +224,7 @@ describe('AssemblyDetailsGridComponent', () => {
       ]);
       assembliesFacadeStub.topazItems$ = of([]);
 
-      const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       expect(component.gridOptions.dataSource).toEqual([]);
     });
@@ -248,7 +240,6 @@ describe('AssemblyDetailsGridComponent', () => {
             hasEditData: () => false,
           },
         };
-
         component.ngOnInit();
 
         expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenCalledOnceWith(false);
@@ -256,6 +247,54 @@ describe('AssemblyDetailsGridComponent', () => {
           UPDATE_STATUS.updateCompleted
         );
       });
+
+      it('should stop editing and put status on updateFailure if the entered data is invalid', fakeAsync(() => {
+        initComponent();
+        assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
+        assembliesFacade.isEditingAssemblyItem$ = of(true);
+
+        component.mepGrid.dxGrid = <any>{
+          instance: <any>{
+            saveEditData: () => Promise.resolve({}),
+            hasEditData: () => {},
+          },
+        };
+
+        const hasEditDataSpy = spyOn(component.mepGrid.dxGrid.instance, 'hasEditData').and.returnValue(true);
+
+        component.ngOnInit();
+        tick(50);
+
+        expect(hasEditDataSpy).toHaveBeenCalled();
+        expect(assembliesFacade.setIsEditingAssemblyItem).toHaveBeenCalledOnceWith(false);
+        expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledOnceWith(
+          UPDATE_STATUS.updateFailure
+        );
+      }));
+
+      it('should put status on updateCompleted if the entered data is valid and the update of the grid is successful', fakeAsync(() => {
+        initComponent();
+        assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateNeeded);
+        assembliesFacade.isEditingAssemblyItem$ = of(true);
+
+        component.mepGrid.dxGrid = <any>{
+          instance: <any>{
+            saveEditData: () => Promise.resolve({}),
+            hasEditData: () => {},
+          },
+        };
+
+        const hasEditDataSpy = spyOn(component.mepGrid.dxGrid.instance, 'hasEditData').and.returnValues(true, false);
+
+        component.ngOnInit();
+        tick(50);
+
+        expect(hasEditDataSpy).toHaveBeenCalled();
+
+        expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledOnceWith(
+          UPDATE_STATUS.updateCompleted
+        );
+      }));
     });
 
     describe('window.onresize', () => {
@@ -270,9 +309,7 @@ describe('AssemblyDetailsGridComponent', () => {
         noDataSpan.className = 'dx-datagrid-nodata';
         grid.append(noDataSpan);
 
-        const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+        initComponent();
 
         component.mepGrid.dxGrid = {
           instance: {
@@ -289,6 +326,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
     describe('gridDataSourceUpdateRequired', () => {
       it('should NOT update data source if update is not required', () => {
+        initComponent();
         const expectedAssembly = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
         component.gridOptions.dataSource = expectedAssembly;
         const event = {
@@ -315,6 +353,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
   describe('onRowValidating', () => {
     it('should emit a validateAssembly event if a row has changed', () => {
+      initComponent();
       const event = {
         isValid: false,
       };
@@ -328,6 +367,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
   describe('onSelectionChanged', () => {
     it('should provide translated tooltip of delete button when row is selected', () => {
+      initComponent();
       (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([
         { id: '11', topazId: '1' },
         { id: '11', topazId: '2' },
@@ -344,6 +384,7 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should provide translated tooltip of delete button when NO row is selected', () => {
+      initComponent();
       (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([{ id: '1' }, { id: '2' }] as AssemblyItem[]);
       (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
 
@@ -357,6 +398,7 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should provide empty tooltip of delete button when NO rows in grid', () => {
+      initComponent();
       (assembliesFacade.assemblyItems$ as Subject<AssemblyItem[]>).next([] as AssemblyItem[]);
       (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next([{ id: '1' }, { id: '2' }] as TopazItem[]);
 
@@ -374,6 +416,7 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should disabled delete button if NO row is selected', () => {
+      initComponent();
       component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
       let expected: boolean;
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => {
@@ -385,6 +428,7 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should be enabled if one row is selected', () => {
+      initComponent();
       component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
 
       let expected: boolean;
@@ -395,6 +439,7 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should call deleteSelectedAssembly() on the delete assembly button click', () => {
+      initComponent();
       component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemView[];
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
       component.gridOptions.toolbarOptions.items[0].itemClicked({} as any);
@@ -405,6 +450,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
   describe('onRowUpdated', () => {
     it('should call assembliesFacade.updateAssemblyItemIn3D when row is updated', () => {
+      initComponent();
       const event = {
         isValid: true,
         data: {
@@ -422,6 +468,7 @@ describe('AssemblyDetailsGridComponent', () => {
     });
 
     it('should update quantity.oldValue with quantity.value on row updated event', () => {
+      initComponent();
       const event = {
         isValid: true,
         data: {
@@ -438,6 +485,7 @@ describe('AssemblyDetailsGridComponent', () => {
   });
   describe('onKeyDown', () => {
     it('should emit a validateAssembly event on KeyDown when the key is Escape', () => {
+      initComponent();
       const event = {
         event: {
           key: 'Escape',
