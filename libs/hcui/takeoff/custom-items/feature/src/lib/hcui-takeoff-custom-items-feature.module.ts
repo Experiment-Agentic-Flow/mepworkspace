@@ -12,6 +12,7 @@ import { CustomItemGridComponent } from './components/custom-item-grid/custom-it
 import { CustomItemsTakeoffPanelComponent } from './components/custom-items-takeoff-panel/custom-items-takeoff-panel.component';
 import { CustomItemsTakeoffComponent } from './components/custom-items-takeoff/custom-items-takeoff.component';
 import { featureScopeLoader, scopeName } from './transloco.scope';
+import { CreateCustomItemPanelComponent } from './components/create-custom-item-panel/create-custom-item-panel.component';
 
 export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
@@ -31,7 +32,7 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
     TranslocoLocaleModule.forRoot(),
     RouterModule.forChild(takeoffCustomItemsFeatureRoutes),
   ],
-  declarations: [CustomItemsTakeoffComponent, CustomItemGridComponent, CustomItemsTakeoffPanelComponent],
+  declarations: [CustomItemsTakeoffComponent, CustomItemGridComponent, CustomItemsTakeoffPanelComponent, CreateCustomItemPanelComponent],
   providers: [
     CustomItemGridConfigFactory,
     {
