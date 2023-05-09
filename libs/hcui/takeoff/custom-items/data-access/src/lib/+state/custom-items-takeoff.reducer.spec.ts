@@ -4,6 +4,7 @@ import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { CustomItemsTakeoffState, customItemsTakeoffReducer, initialState } from './custom-items-takeoff.reducer';
+import * as TakeoffPanelAction from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 describe('CustomItemsTakeoffReducer', () => {
   let state: CustomItemsTakeoffState;
@@ -23,7 +24,7 @@ describe('CustomItemsTakeoffReducer', () => {
   });
 
   describe('contentSelected', () => {
-    it('should set the catalog from the current content being taken off', () => {
+    it('should set the catalog from the current content being taken off and isDisplayTakeoffPanel on true', () => {
       const content = {
         catalog: Catalog.Custom,
         itemId: 'itemId',
@@ -36,6 +37,38 @@ describe('CustomItemsTakeoffReducer', () => {
       const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.contentSelected({ content }));
 
       expect(result.contentCatalog).toEqual('Custom');
+      expect(result.isDisplayTakeoffPanel).toEqual(true);
+    });
+  });
+
+  describe('createCustomItem', () => {
+    it('should set the catalog  Custom  and isDisplayCreateCustomItemPanel on true', () => {
+      const content = {
+        catalog: Catalog.Custom,
+      } as EstimateLineItem;
+
+      const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.createCustomItem({ content }));
+
+      expect(result.contentCatalog).toEqual('Custom');
+      expect(result.isDisplayCreateCustomItemPanel).toEqual(true);
+    });
+  });
+
+  describe('takeoffPanelCancelled', () => {
+    it('should reset isDisplayTakeoffPanel and isDisplayCreateCustomItemPanel to false', () => {
+      const result = customItemsTakeoffReducer(state, TakeoffPanelAction.takeoffPanelCancelled());
+
+      expect(result.isDisplayTakeoffPanel).toEqual(false);
+      expect(result.isDisplayCreateCustomItemPanel).toEqual(false);
+    });
+  });
+
+  describe('takeoffPanelClosed', () => {
+    it('should reset isDisplayTakeoffPanel and isDisplayCreateCustomItemPanel to false', () => {
+      const result = customItemsTakeoffReducer(state, TakeoffPanelAction.takeoffPanelClosed());
+
+      expect(result.isDisplayTakeoffPanel).toEqual(false);
+      expect(result.isDisplayCreateCustomItemPanel).toEqual(false);
     });
   });
 });
