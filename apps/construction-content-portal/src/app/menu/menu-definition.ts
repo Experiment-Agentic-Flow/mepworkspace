@@ -50,7 +50,7 @@ export class MenuDefinition {
         {
           id: 'menuPropertyValueEditing',
           text: this.translocoService.translate('leftNavigation.propertyValueEditing'),
-          link: '',
+          link: '/contentTools/propertyValueEditingTool',
           icon: '',
           items: [],
         },
