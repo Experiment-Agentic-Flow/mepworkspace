@@ -49,7 +49,7 @@ describe('ProjectsFacade', () => {
         return EMPTY;
       });
 
-      const facade = new SxuiProjectsFacade(store );
+      const facade = new SxuiProjectsFacade(store);
       let myDistributors = [];
       facade.myDistributors$.subscribe((distributors) => (myDistributors = distributors));
 

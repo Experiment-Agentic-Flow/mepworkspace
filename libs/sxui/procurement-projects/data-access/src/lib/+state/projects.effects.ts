@@ -19,7 +19,7 @@ export class SxuiProjectsEffects extends ProjectsEffects {
     protected projectsService: ProjectsService,
     protected projectsFacade: SxuiProjectsFacade,
     private bomService: BomService,
-    private distributorIntegrationService: DistributorIntegrationService,
+    private distributorIntegrationService: DistributorIntegrationService
   ) {
     super(actions$, toastService, translocoService, projectsService, projectsFacade);
   }

@@ -7,4 +7,3 @@ export * from './lib/models/procurement-project-response';
 export * from './lib/models/bom-request-options';
 export * from './lib/models/price-origin.enum';
 export * from './lib/models/custom-grid-options-model';
-export * from './lib/models/create-bom-request';

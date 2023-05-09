@@ -38,7 +38,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BomOrderCalculationService } from './services/bom-order-calculation.service';
 import { BomSupplierGroupingTemplateComponent } from './components/bom-item-grid/templates/bom-supplier-grouping-template.component';
 import { CreateBomComponent } from './components/create-bom/create-bom.component';
-import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 
 export const projectRoutes: Route[] = [
   {
@@ -97,7 +96,6 @@ export const projectRoutes: Route[] = [
     SharedContentDistributorPricingStatusModule,
     FormsModule,
     ReactiveFormsModule,
-    SharedDrawingsFeatureModule,
   ],
   declarations: [
     ProjectsComponent,
