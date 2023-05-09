@@ -6,7 +6,7 @@ import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
+import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { By } from '@angular/platform-browser';
 
 describe('ContactSelectComponent', () => {
@@ -76,7 +76,7 @@ describe('ContactSelectComponent', () => {
     waitForAsync(() => {
       TestBed.configureTestingModule({
         declarations: [ContactSelectComponent],
-        imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+        imports: [NgSelectModule, SharedUserInterfaceDirectivesModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
         providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       }).compileComponents();
     })
