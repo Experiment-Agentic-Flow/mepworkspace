@@ -16,7 +16,7 @@ import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { ContentService, EType, Property } from '@hcworkspace/teklamep/shared/content-service';
 
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { first } from 'rxjs/operators';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'hcworkspace-properties-table',
@@ -76,6 +76,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
       this.properties = data.selectablePropertiesHeader;
       this.selectableProperties = data.selectablePropertiesContent;
+
       this.dataLists = data.components;
       this.resetDataAndTrimbleId();
       if (this.selectedProductLineName) {
@@ -110,17 +111,20 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   ngAfterViewInit(): void {
     this.editComponentStore
       .pipe(select(fromESState.getEditComponent))
-      .pipe(first((editComponent) => !!editComponent))
+      .pipe(filter((editComponent) => !!editComponent))
       .subscribe((editComponent) => {
         this.editElement = editComponent;
         this.editcomponentId = editComponent.componentId;
+        this.commonProperties = undefined;
       });
 
     this.editComponentStore
       .pipe(select(fromESState.getCommonProperties))
-      .pipe(first((commonProperties) => !!commonProperties))
+      .pipe(filter((commonProperties) => !!commonProperties))
       .subscribe((commonProperties) => {
         this.commonProperties = commonProperties;
+        this.editElement = undefined;
+        this.editcomponentId = undefined;
       });
 
     this.editComponentStore.pipe(select(fromESState.getInitialPreselectionState)).subscribe((preselectionState) => {

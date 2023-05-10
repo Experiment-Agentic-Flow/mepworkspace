@@ -21,8 +21,8 @@ import { of } from 'rxjs';
 import { NotificationsHandler } from '../+state/notifications/notifications.handler';
 import { environment } from '../../environments/environment';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
 
 describe('SharedAnnotationStateService', () => {
   const drawingsService = {
@@ -74,7 +74,6 @@ describe('SharedAnnotationStateService', () => {
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: NotificationsHandler, useValue: notificationsHandler },
         { provide: ScalesFacade, useValue: scalesFacade },
-        { provide: SharedDrawingsStateService, useValue: {} },
         {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
@@ -398,7 +397,7 @@ describe('SharedAnnotationStateService', () => {
       expect(facadeSpy).toHaveBeenCalledWith('_test_', counts);
     });
   });
-  
+
   describe('createLinkedView', () => {
     it('Should call viewsFacade.createLinkedView', () => {
       const viewsFacade = TestBed.inject(ViewsFacade) as ViewsFacade;
@@ -505,4 +504,33 @@ describe('SharedAnnotationStateService', () => {
       done();
     });
   });
+
+  describe('handleDebugMessage', () => {
+    it('Should throw an error is the message action isnt a known NOTIFICATION_COMMAND', () => {
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      const debugMessage = {
+        action: "test_action",
+        actionParams: null        
+      }
+
+      expect(function() {subject.handleDebugMessage(debugMessage);}).toThrow(new Error('test_action is not in NOTIFICATION_COMMANDS'));
+    });
+
+    it('Should handle the notification if a known notification type', () => {
+      const notificationHandler = TestBed.inject(NotificationsHandler);
+      const subject = TestBed.inject(SharedAnnotationStateService);
+      const debugMessage = {
+        action: NOTIFICATION_COMMANDS.changeRouterState,
+        actionParams: "test"        
+      }
+
+      subject.handleDebugMessage(debugMessage);
+
+      expect(notificationHandler.handle).toHaveBeenCalledWith(<any>{
+        action: NOTIFICATION_COMMANDS.changeRouterState,
+        actionParams: "test"
+      })
+    });
+  });
+
 });

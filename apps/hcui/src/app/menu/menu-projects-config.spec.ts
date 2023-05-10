@@ -1,19 +1,19 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { MenuDefinition } from './menu-definition';
-import { MenuProjectsConfig } from './menu-projects-config';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { using } from 'jasmine-test-cases';
 import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { StoreModule } from '@ngrx/store';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { StoreModule } from '@ngrx/store';
+import { using } from 'jasmine-test-cases';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
+import { MenuDefinition } from './menu-definition';
+import { MenuProjectsConfig } from './menu-projects-config';
 
 const config: ApplicationSettingsConfig = <any>{
   applicationSettingsURI: 'https://applicationsettingsTest',
@@ -29,7 +29,7 @@ describe('MenuProjectsConfig', () => {
         return <any>{ id: 'menuEstimates', link: '/estimates' };
       },
       attachments() {
-        return <any>{ id: 'menuAttachments' };
+        return <any>{ id: 'menuDocumentManager' };
       },
     };
 
@@ -85,7 +85,7 @@ describe('MenuProjectsConfig', () => {
 
     expect(emissions[0].menuTop.length).toEqual(4);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
-    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuBottom.length).toEqual(2);
   });
 
@@ -108,7 +108,7 @@ describe('MenuProjectsConfig', () => {
         });
 
         expect(emissions[0].menuTop.length).toEqual(4);
-        expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+        expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
         expect(emissions[0].menuBottom.length).toEqual(2);
       }
     );
@@ -131,7 +131,7 @@ describe('MenuProjectsConfig', () => {
       expect(emissions[0].menuTop.length).toEqual(4);
       expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
       expect(emissions[0].menuTop[1]).toBeUndefined();
-      expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+      expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
     });
   });
 
@@ -166,7 +166,7 @@ describe('MenuProjectsConfig', () => {
 
     expect(emissions[0].menuTop.length).toEqual(4);
     expect(emissions[0].menuTop[2].link).toEqual('/123456/estimates');
-    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuBottom.length).toEqual(2);
   });
 });

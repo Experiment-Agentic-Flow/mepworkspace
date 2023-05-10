@@ -36,9 +36,9 @@ export const environment: IEnvironment = {
     manualCountTool: false,
     lengthTool: false,
     autoCountTool: false,
+    automateTakeoffTool: false,
     areaTool: false,
     mergeSplit: false,
-    drawingCompare: false,
     multiPageRuns: false,
     debugTools: false,
     craftTableAssemblyTakeoff: false,
@@ -46,6 +46,7 @@ export const environment: IEnvironment = {
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Off,
+    organizeDrawings: false,
   },
   logRocketKey: 'nrtgow/truest',
   termsCommonTag: 'MEP-COMMON',
@@ -113,8 +114,8 @@ export const environment: IEnvironment = {
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffOrchestratorURI: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeofforchestrator',
   takeoffSagaHubConfig: {
-    hubName: 'CreateLineItemsAnnotation',
-    url: 'https://euservices.trimbleplatform.com/takeofforchestrators/createlineitemsannotation',
+    hubName: 'TakeoffHub',
+    url: 'https://euservices.trimbleplatform.com/takeofforchestrators/takeoffhub',
   },
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
@@ -127,9 +128,7 @@ export const environment: IEnvironment = {
   viewsURI: 'https://euservices.trimbleplatform.com/drawings/view',
   wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regionsIndustries: [
-      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    ],
+    regionsIndustries: [{ region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },],
   },
   contentProcurementManagerURI: 'https://euservices.trimbleplatform.com/contentprocurementmanager',
 

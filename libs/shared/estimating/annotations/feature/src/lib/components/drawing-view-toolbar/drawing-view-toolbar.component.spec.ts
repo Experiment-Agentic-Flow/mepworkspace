@@ -38,7 +38,7 @@ describe('DrawingViewToolbarComponent', () => {
     spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
-      imports: [FeatureToggleModule, TranslocoTestingModule, MockModule(AngularSvgIconModule)],
+      imports: [FeatureToggleModule, TranslocoTestingModule, MockModule(AngularSvgIconModule.forRoot())],
       declarations: [
         DrawingViewToolbarComponent,
         MockComponent(ToolbarComponent),

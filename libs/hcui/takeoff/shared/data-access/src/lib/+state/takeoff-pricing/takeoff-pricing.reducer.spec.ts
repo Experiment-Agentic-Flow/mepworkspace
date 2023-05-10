@@ -1,0 +1,76 @@
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import cloneDeep from 'lodash/cloneDeep';
+import * as SharedTakeoffAction from '../shared-takeoff.actions';
+import * as TakeoffMeasureAction from '../takeoff-measure/takeoff-measure.actions';
+import { TakeoffPricingState, initialPricingState, takeoffPricingReducer } from './takeoff-pricing.reducer';
+
+describe('TakeoffPricingReducer', () => {
+  let state: TakeoffPricingState;
+
+  beforeEach(() => {
+    state = cloneDeep(initialPricingState);
+  });
+
+  describe('unknown action', () => {
+    it('should return the previous state', () => {
+      const action = {} as any;
+
+      const result = takeoffPricingReducer(state, action);
+
+      expect(result).toBe(state);
+    });
+  });
+
+  describe('measureTypeSelected', () => {
+    it('should zero the pricing total', () => {
+      state.priceTotal = 100;
+      const result = takeoffPricingReducer(state, TakeoffMeasureAction.measureTypeSelected({ measureType: ItemMeasureType.Count }));
+
+      expect(result.priceTotal).toEqual(0);
+    });
+  });
+
+  describe('takeoffCountCleared', () => {
+    it('should zero the price total', () => {
+      const result = takeoffPricingReducer(state, TakeoffMeasureAction.takeoffCountCleared());
+
+      expect(result.priceTotal).toEqual(0);
+    });
+  });
+
+  describe('takeoffLengthCleared', () => {
+    it('should zero the price total', () => {
+      const result = takeoffPricingReducer(state, TakeoffMeasureAction.takeoffLengthCleared());
+
+      expect(result.priceTotal).toEqual(0);
+    });
+  });
+
+  describe('takeoffPricingCalculated', () => {
+    it('should set the calculated pricing total', () => {
+      const result = takeoffPricingReducer(state, SharedTakeoffAction.takeoffPriceCalculated({ priceTotal: 100 }));
+
+      expect(result.priceTotal).toEqual(100);
+    });
+  });
+
+  describe('takeoffPricingLoaded', () => {
+    it('should set loaded pricing details and initalize the total as 0', () => {
+      const result = takeoffPricingReducer(state, SharedTakeoffAction.takeoffPriceLoaded({ price: 1, priceQuantity: 100}));
+
+      expect(result).toEqual({ price: 1, priceQuantity: 100, priceTotal: 0 });
+
+      const result2 = takeoffPricingReducer(state, SharedTakeoffAction.takeoffPriceLoaded({ price: undefined, priceQuantity: undefined}));
+
+      expect(result2).toEqual({ price: 0, priceQuantity: 1, priceTotal: 0 });
+    });
+  });
+
+  describe('takeoffContentLoading', () => {
+    it('should reset the pricing state', () => {
+      const result = takeoffPricingReducer(state, SharedTakeoffAction.takeoffContentLoading({ catalog: '', itemId: ''}));
+
+      expect(result).toEqual(initialPricingState);
+    });
+  });
+});

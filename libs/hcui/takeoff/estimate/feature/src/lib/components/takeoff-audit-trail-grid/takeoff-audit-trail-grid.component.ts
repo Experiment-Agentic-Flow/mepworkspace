@@ -68,6 +68,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isLineItemAttachmentsEnabled: boolean;
   isLinkUnlinkAnnotationEnabled: boolean;
   isDeleteTakeoffSagaEnabled: boolean;
+  isSpinnerVisible: boolean;
   unsubscribe$ = new Subject();
 
   @Input() dataSource: DataSource;
@@ -79,6 +80,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
+  @Output() linkAnnotationClicked = new EventEmitter<boolean>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -175,6 +177,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledLinkButtonTooltip')
             )
           ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.linkAnnotation();
+        },
         visible: this.isLinkUnlinkAnnotationEnabled && this.hasGraphicalTakeoff === true,
         imageSrc: 'assets/estimation/images/link.svg',
       },
@@ -194,7 +199,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.unlinkAnnotation();
+          this.unlinkLineItemAnnotation();
         },
         visible: this.isLinkUnlinkAnnotationEnabled && this.hasGraphicalTakeoff === true,
         imageSrc: 'assets/estimation/images/link-off.svg',
@@ -216,7 +221,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.openAttachmentsPanel();
         },
         visible: this.isLineItemAttachmentsEnabled,
-        templateCssClass: 't-input-icon ticons ticons-attach_file action-icon',
+        templateCssClass: 'theme-input-icon ticons ticons-attach_file action-icon',
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -256,7 +261,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.duplicateSelectedRow();
         },
         visible: this.isDuplicateRowAuditTrail,
-        templateCssClass: 't-input-icon ticons ticons-content_copy action-icon',
+        templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
       },
       {
         ...defaultDeleteToolbarItem,
@@ -337,7 +342,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             featureLinkUnlinkAnnotation && isUnlinkedSuccessfully
         )
       )
-      .subscribe(() => this.refreshGrid());
+      .subscribe(() => {
+        this.onToggleSpinner(false);
+        this.refreshGrid();
+        const unlinkedLineItem: EstimateLineItem = {
+          ...this.selectedRows.value[0],
+          annotationGroupId: null,
+        };
+        this.selectedRows.next([unlinkedLineItem]);
+      });
 
     combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$, this.stateService.isDeleteTakeoffSuccessfully$])
       .pipe(
@@ -437,12 +450,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.replaceSelectedRowClicked.emit(this.selectedRows.value[0]);
   }
 
-  unlinkAnnotation() {
-    this.stateService.unlinkLineItemsAnnotation({
+  unlinkLineItemAnnotation() {
+    this.onToggleSpinner(true);
+    this.stateService.unlinkLineItemAnnotation({
       estimateLineItemId: this.selectedRows.value[0].id,
-      annotationGroupId: this.selectedRows.value[0].annotationGroupId,
       estimateId: this.selectedRows.value[0].estimateId,
+      annotationGroupId: this.selectedRows.value[0].annotationGroupId
     });
+  }
+
+  linkAnnotation() {
+    this.linkAnnotationClicked.emit(true);
   }
 
   openAttachmentsPanel() {
@@ -467,11 +485,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     if (e.dataField === 'quantity' && (isLengthColumn || isCountColumn)) {
       e.component.cancelEditData();
     }
-  }
-
-  ngOnDestroy() {
-    this.isAlive = false;
-    this.unsubscribe$.next();
   }
 
   loadWbsLookUpData = (cell) => {
@@ -586,5 +599,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           'success'
         );
       });
+  }
+
+  onToggleSpinner(value: boolean) {
+    this.isSpinnerVisible = value;
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
+    this.unsubscribe$.next();
   }
 }

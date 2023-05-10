@@ -807,7 +807,8 @@
     "deletedItem": "Deleted item",
     "rowNumberPrefix": "Row [[value]] - ",
     "to": "to",
-    "missingWBS": "Missing WBS"
+    "missingWBS": "Missing WBS",
+    "totalsPage": "Totals"
   },
   "changeHistoryChangeType": {
     "add": "Added",
@@ -861,13 +862,16 @@
     "addButton": "Add",
     "subtractButton": "Subtract",
     "replaceButton": "Replace",
-    "removeButton": "Remove",      
+    "removeButton": "Remove",
     "takeoff2DButton": "2D Takeoff",
     "clickToLink": "Click to link",
     "clickToUnlink": "Click to unlink",
     "showLink": "Show linked Annotation",
     "linked": "Linked",
-    "emptyStateInnerText": "Dimension variables associated with selected estimate items will be shown here."
+    "emptyStateNoItemTitle": "No Estimate Item is selected",
+    "emptyStateNoItemInnerText": "The Takeoff Calculator has nothing to display",
+    "emptyStateLoadingTitle": "The Takeoff Calculator is loading",
+    "emptyStateLoadingInnerText": "Variables associated with the selected estimate item will be shown here."
   },
   "insertColumns": {
     "title": "Select Fields to Insert",
@@ -912,7 +916,7 @@
     "passNumberTitleEdit": "Pass [[value]] (Edit)",
     "passNumberTitleUpdate": "Pass [[value]] (Update)",
     "passNumberTitle": "Pass [[value]]",
-    "numberOfPassesTitle": "Number of Passes: [[value]]", 
+    "numberOfPassesTitle": "Number of Passes: [[value]]",
     "numberOfOutofSyncPassesTitle": "Number of out-of-sync Passes: [[value]]",
     "currentPassTitle": "Current Pass: [[value]]",
     "addPassSnackbar": "Created a Pass that added [[value]]",
@@ -1832,6 +1836,9 @@
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
+    },
+    "styles": {
+      "companyStylesMigrationFailed": "Failed to setup Styles"
     }
   },
   "estimateTakeoff": {
@@ -2071,7 +2078,7 @@
     },
     "customRateSidePanelLabels": {
       "sumTo": "Sum to",
-      "allBaseRateColumns": "All Base rate columns",
+      "allBaseRateColumns": "All Base Rate columns",
       "type": "Type",
       "percentRate": "% Rate",
       "applyTo": "Apply to",
@@ -2117,5 +2124,21 @@
     "itemPickerMessage": "No Estimate Item chosen !",
     "cantLinkAnnotationTitle": "Cannot link an annotation",
     "cantLinkAnnotationDescription": "Invalid annotation choosen to link variable"
+  },
+
+  "httpStatus": {
+    "message": {
+      "errorFormulaService": "Error when communicating with Formula service"
+    },
+    "code": {
+      "400": "Bad Request",
+      "401": "Unauthorized",
+      "403": "Forbidden",
+      "404": "Not Found",
+      "408": "Request Timeout",
+      "500": "Internal Server Error",
+      "503": "Service Unavailable"
+    }
   }
+
 }

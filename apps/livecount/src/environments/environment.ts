@@ -104,12 +104,11 @@ export const environment: IEnvironment = {
     manualCountTool: true,
     lengthTool: true,
     autoCountTool: false,
+    automateTakeoffTool: false,
     areaTool: true,
     mergeSplit: true,
     createJobs: false,
-    drawingCompare: false,
     multiPageRuns: true,
-    fakeLinked: false,
     debugTools: false,
     subJobs: true,
     craftTableAssemblyTakeoff: false,
@@ -117,6 +116,7 @@ export const environment: IEnvironment = {
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
+    organizeDrawings: false,
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
@@ -127,4 +127,5 @@ export const environment: IEnvironment = {
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices', //'https://localhost:50010/termsofservices'
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
+  trimbleConnectEnvironment: 'stage',
 };

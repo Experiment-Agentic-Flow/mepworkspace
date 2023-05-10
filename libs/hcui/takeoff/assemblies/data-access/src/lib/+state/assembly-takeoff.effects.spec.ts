@@ -1,13 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Action } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { of, ReplaySubject } from 'rxjs';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import { AssemblyTakeoffEffects } from './assembly-takeoff.effects';
+import { AssemblyTakeoffPartialState, AssemblyTakeoffState } from './assembly-takeoff.reducer';
+import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -125,7 +128,7 @@ describe('AssemblyTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(
         SharedTakeoffAction.takeoffDetailsLoaded({
-          takeoff: {
+          details: {
             catalog: 'test-catalog',
             itemId: 'item-id',
             catalogNumber: 'cat-no',
@@ -135,6 +138,46 @@ describe('AssemblyTakeoffEffects', () => {
           } as any,
         })
       );
+    });
+  });
+
+  describe('assemblyDetails$', () => {
+    it('should map content details loaded action into assembly details loaded action', () => {
+      const contentDetails = {
+        assemblyType: AssemblyType.LengthAndCount,
+      };
+      actions$.next(AssemblyTakeoffAction.contentDetailsLoaded({ content: contentDetails as any }));
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.assemblyDetails$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        AssemblyTakeoffAction.assemblyDetailsLoaded({
+          details: {
+            assemblyType: AssemblyType.LengthAndCount,
+            assemblyItems: undefined,
+          },
+        })
+      );
+    });
+  });
+
+  describe('generateLineItem$', () => {
+    it('should dispatch the takeoff orchestrator generateLineItem action', () => {
+      const store = TestBed.inject(Store) as MockStore<AssemblyTakeoffPartialState>;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === AssemblyTakeoffQuery.getAssemblyTakeoffState) {
+          return of({} as AssemblyTakeoffState);
+        }
+      });
+      actions$.next(AssemblyTakeoffAction.takeoffCommitted);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.generateLineItem$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
     });
   });
 });

@@ -28,17 +28,31 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuJobManagement');
   });
 
-  it(`should provide the Schema Management menu item`, () => {
+  it(`should provide the Content Tools menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
       return <any>'caption';
     };
 
     const definitions = TestBed.inject(MenuDefinition);
-    const data = definitions.schemaManagement();
-    expect(data.link).toEqual('/schemaManagement');
-    expect(data.icon).toEqual('Group.svg');
-    expect(data.items.length).toEqual(0);
-    expect(data.id).toEqual('menuSchemaManagement');
+    const data = definitions.contentTools();
+    expect(data.link).toEqual('');
+    expect(data.icon).toEqual('settings.svg');
+    expect(data.items.length).toEqual(6);
+    expect(data.id).toEqual('menuContentTools');
+  });
+
+  it(`should provide the Content Enhancement Requests menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.contentEnhancementRequest();
+    expect(data.link).toEqual('');
+    expect(data.icon).toEqual('requests.svg');
+    expect(data.items.length).toEqual(7);
+    expect(data.id).toEqual('menuContentEnhancementRequests');
   });
 });

@@ -52,7 +52,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Split
     public void ThenTheEstimatorSplitsTheRunOnInteriorPoint()
     {
       int[] xyCoords = {
-        xy200CanvasCoordinates.xCoord,
+        xy250CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
       };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
@@ -141,8 +141,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Split
     public void ThenTheEstimatorSplitsTheRunOnSegment()
     {
       int[] xyCoords = {
-        xy300CanvasCoordinates.xCoord,
-        xy300CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord,
+        xy85CanvasCoordinates.yCoord,
       };
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);

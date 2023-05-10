@@ -44,6 +44,12 @@
     "continue": "Oui, supprimer",
     "cancel": "Annuler"
   },
+  "sendConfirmation": {
+    "title": "Send Order",
+    "message": "Do you want to save changes and send order?",
+    "continue": "Yes",
+    "cancel": "Cancel"
+  },
   "saveOrderSuccess": "La commande a bien été enregistrée",
   "saveOrderFailure": "Erreur lors de l’enregistrement de la commande",
   "orderStatuses": {
@@ -107,8 +113,11 @@
       "cancel": "No, do not sync"
     },
     "syncCompleted": "Sync to ERP Completed",
+    "erpSyncedCompleted": "ERP Sync Completed",
+    "erpSyncedFailed": "ERP Sync Failed",
+    "erpSyncedSubmitted": "ERP Sync Submitted",
     "syncFailed": "Purchase Order {{orderNumber}} sync failed",
-    "dateTimeFormat": "dd/MM/yyyy @ h:mma z",
+    "dateTimeFormat": "dd/MM/yyyy @ h:mma",
     "syncedOn": "Synced on",
     "priceOfItemWarning": "The price of item is 0. Please remove this item.",
     "priceOfItemsWarning": "The price of items is 0. Please remove these items.",
@@ -133,6 +142,7 @@
     "totalOrderAmount": "Coût total de la commande",
     "totalOfItems": "Quantité totale de la commande",
     "status": "Statut",
+    "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "dd/MM/yyyy",
     "noData": "Pas de données"
   },
@@ -146,10 +156,10 @@
   "requiredByDateWarning": "Une date limite d'utilisation doit être saisie",
   "shippingAddressWarning": "Une adresse de livraison doit être saisie",
   "countryWarning": "A country must be entered",
-  "addressLine1Warning": "An address line 1 must be entered",
-  "addressLine2Warning": "An address line 2 must be entered",
+  "address1Warning": "An address line 1 must be entered",
+  "address2Warning": "An address line 2 must be entered",
   "cityWarning": "A city must be entered",
-  "stateWarning": "A state must be entered",
+  "stateProvinceWarning": "A state must be entered",
   "postalCodeWarning": "A postal code must be entered",
   "billingAddressWarning": "Une adresse de facturation doit être saisie",
   "search": "Rechercher",

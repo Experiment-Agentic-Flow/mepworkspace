@@ -21,6 +21,7 @@
       "downloadEDI":"Download EDI",
       "fileDownloadedSuccessfully":"File downloaded successfully",
       "back": "Back",
+      "approve": "Approve",
       "respond": "Respond",
       "decline": "Decline",
       "respondWithChanges": "Respond With Changes",
@@ -56,6 +57,14 @@
       "tax": "Tax:",
       "orderTotal": "Order Total:",
       "enterContractorNotes":"Enter Notes",
-      "enterPaymentTerms":"Enter Payment Terms"
+      "enterPaymentTerms":"Enter Payment Terms",
+      "approvedSuccessfully":"Approved Successfully",
+      "respondedSuccessfully":"Responded Successfully",
+      "declinedSuccessfully":"Declined Successfully",
+      "respondedwithChangesSuccessfully":"Responded with Changes Successfully",
+      "confirmation":"Confirmation",
+      "confirmAllPricesPopupMessage":"Are you sure you want to confirm all prices?",
+      "yesConfirm": "Yes, Confirm",
+      "cancel": "Cancel"
   }
 }

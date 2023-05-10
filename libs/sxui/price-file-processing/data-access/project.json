@@ -1,0 +1,32 @@
+{
+  "name": "sxui-price-file-processing-data-access",
+  "projectType": "library",
+  "sourceRoot": "libs/sxui/price-file-processing/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/sxui/price-file-processing/data-access/**/*.ts",
+          "libs/sxui/price-file-processing/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/sxui/price-file-processing/data-access/src/test.ts",
+        "tsConfig": "libs/sxui/price-file-processing/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/sxui/price-file-processing/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/sxui-price-file-processing-data-access"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:sxui", "type:data-access"]
+}

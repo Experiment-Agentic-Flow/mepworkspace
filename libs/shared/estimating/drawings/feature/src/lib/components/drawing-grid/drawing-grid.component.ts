@@ -7,6 +7,7 @@ import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
+  MEPToolbarItem,
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultDeleteToolbarItem,
@@ -14,7 +15,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -49,6 +50,8 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
+  enableOrganizeDrawings: boolean;
+  isAddDrawingsModalVisible = false;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -59,6 +62,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     private dialogService: MepDialogService,
     private router: Router
   ) {
+    this.stateService.enableOrganizeDrawings$.subscribe((enableState) => {
+      this.enableOrganizeDrawings = enableState;
+    });
     this.configureGridOptions();
     this.stateService.userId$
       .pipe(
@@ -222,11 +228,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         tooltipText: this.translocoService.translate('deleteButton'),
         itemClicked: (_) => this.deleteDrawings(),
       },
-      {
-        ...defaultCreateToolbarItem,
-        id: this.uploadButtonId,
-        text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing'),
-      },
+      this.getDrawingUploadToolbarItem(),
     ];
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
@@ -237,6 +239,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onContentReady = ({ component }) => this.setSortingOrderInState(component);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
   }
+
   setSortingOrderInState(component) {
     const state = component.state();
     const col = state.columns.find((c) => c.sortOrder);
@@ -542,5 +545,36 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     const selectedDigitalDrawingIds = selectedDigitalDrawings.map((drawing) => drawing.id);
 
     this.drawingsFacade.downloadDrawings(selectedDigitalDrawingIds, this.selectedEstimateName);
+  }
+
+  private getDrawingUploadToolbarItem(): MEPToolbarItem {
+    return this.enableOrganizeDrawings
+      ? // id and on click properties need to be reset when 'Add Drawing' button behavior is added
+        {
+          ...defaultCreateToolbarItem,
+          id: 'add-drawings-button',
+          text: this.translocoService.translate('drawingsFeature.newDrawingList.addDrawings'),
+          itemClicked: () => this.toggleAddDrawingModal(),
+        }
+      : {
+          ...defaultCreateToolbarItem,
+          id: this.uploadButtonId,
+          text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing'),
+        };
+  }
+
+  toggleAddDrawingModal() {
+    this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
+  }
+
+  onContentReady(event) {
+    const contentElement = event.component.content();
+    if (event.element.id === 'addDrawingsModalId') {
+      contentElement.style.padding = '16px 16px 0';
+
+      contentElement.onmousewheel = function (e) {
+        e.stopPropagation();
+      };
+    }
   }
 }

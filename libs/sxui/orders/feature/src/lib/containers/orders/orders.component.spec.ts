@@ -471,9 +471,12 @@ describe('OrdersComponent', () => {
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as OrderResponse);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+
         initComponent();
 
-        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+        component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
         // Act
@@ -495,7 +498,7 @@ describe('OrdersComponent', () => {
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
         initComponent();
 
-        component.onOrderDetailsValidationChanged({ isFormValid: false });
+        component.onOrderDetailsValidationChanged({ isValid: false });
         component.onOrderLineEditingChanged(true);
 
         // Act
@@ -513,7 +516,7 @@ describe('OrdersComponent', () => {
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
         initComponent();
 
-        component.onOrderDetailsValidationChanged({ isFormValid: false });
+        component.onOrderDetailsValidationChanged({ isValid: false });
         component.onOrderLineEditingChanged(false);
 
         // Act
@@ -529,9 +532,12 @@ describe('OrdersComponent', () => {
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as any);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+
         initComponent();
 
-        component.onOrderDetailsValidationChanged({ isFormValid: false });
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+        component.onOrderDetailsValidationChanged({ isValid: false });
         component.onOrderLineEditingChanged(false);
 
         // Act
@@ -552,7 +558,9 @@ describe('OrdersComponent', () => {
 
         initComponent();
 
-        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+        component.onOrderDetailsValidationChanged({ isValid: true });
 
         // Act
         const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
@@ -600,12 +608,19 @@ describe('OrdersComponent', () => {
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
       });
 
+      afterEach(() => {
+        sessionStorage.clear();
+      });
+
       it('should stop the busy spinner', () => {
         initComponent();
         component.isBusy = true;
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+
         fixture.detectChanges();
 
-        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
         const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
@@ -627,7 +642,10 @@ describe('OrdersComponent', () => {
         mockTranslateObject('orders.saveOrderSuccess', 'Save Order Success');
 
         initComponent();
-        component.onOrderDetailsValidationChanged({ isFormValid: true });
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+        component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
         const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
@@ -642,9 +660,13 @@ describe('OrdersComponent', () => {
 
       it('should set isOrderSaved to true when order was successfully saved', () => {
         initComponent();
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+
         fixture.detectChanges();
 
-        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
         const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
@@ -667,12 +689,19 @@ describe('OrdersComponent', () => {
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
       });
 
+      afterEach(() => {
+        sessionStorage.clear();
+      });
+
       it('should stop the busy spinner', () => {
         initComponent();
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
         component.isBusy = true;
         fixture.detectChanges();
 
-        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
         const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
@@ -694,7 +723,10 @@ describe('OrdersComponent', () => {
         mockTranslateObject('orders.saveOrderFailure', 'Save Order Failure');
 
         initComponent();
-        component.onOrderDetailsValidationChanged({ isFormValid: true });
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+        component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
         const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveOrderButton');
@@ -781,7 +813,7 @@ describe('OrdersComponent', () => {
         initComponent();
 
         orderLinesSubject.next(validOrderLines);
-        component.isOrderDetailsInvalid$.next(false);
+        component.isInvalid$.next(false);
         component.isOrderEmailToSupplier$.next(true);
 
         component.onOrderLineEditingChanged(false);
@@ -792,6 +824,68 @@ describe('OrdersComponent', () => {
 
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
+      });
+
+      describe('Confirm Unsaved Changes', () =>{
+        var orderLinesSubject;
+        var dialogFacade;
+        var validOrderLines;
+
+        beforeEach(() => {
+          orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
+          validOrderLines = <any>[{ quantity: 10 }];
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+          ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
+          dialogFacade = TestBed.inject(MepDialogService);
+        })
+        it('should not display unsaved changes modal if no unsaved changes', () => {
+
+
+          var dialogSpy = spyOn(dialogFacade, 'customDialog');
+
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
+          component.hasUnsavedChanges$.next(false);
+
+          component.sendOrderFromDetailsPage();
+          fixture.detectChanges();
+
+          expect(dialogSpy).not.toHaveBeenCalled();
+        });
+
+        it('should display unsaved changes modal if unsaved changes and send order on true', () => {
+
+          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(true)});
+
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
+          component.hasUnsavedChanges$.next(true);
+
+          component.sendOrderFromDetailsPage();
+          fixture.detectChanges();
+
+          expect(dialogSpy).toHaveBeenCalled();
+          expect(component.isBusy).toBeTrue();
+        });
+
+        it('should display unsaved changes modal if unsaved changes and not send order on false', () => {
+
+          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(false)});
+
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
+          component.hasUnsavedChanges$.next(true);
+
+          component.sendOrderFromDetailsPage();
+          fixture.detectChanges();
+
+          expect(dialogSpy).toHaveBeenCalled();
+          expect(component.isBusy).toBeFalse();
+        });
       });
 
       describe('Non-Digital', () => {
@@ -810,7 +904,7 @@ describe('OrdersComponent', () => {
           initComponent();
 
           orderLinesSubject.next(validOrderLines);
-          component.isOrderDetailsInvalid$.next(false);
+          component.isInvalid$.next(false);
 
           // Act
           component.isOrderEmailToSupplier$.next(false);
@@ -841,7 +935,7 @@ describe('OrdersComponent', () => {
           initComponent();
 
           orderLinesSubject.next(validOrderLines);
-          component.isOrderDetailsInvalid$.next(false);
+          component.isInvalid$.next(false);
 
           // Act
           component.isOrderEmailToSupplier$.next(true);
@@ -962,7 +1056,7 @@ describe('OrdersComponent', () => {
           initComponent();
 
           orderLinesSubject.next(validOrderLines);
-          component.isOrderDetailsInvalid$.next(false);
+          component.isInvalid$.next(false);
           const sendOrderButton = component.ordersToolbarItems.find((x) => x.id === 'sendOrderButton');
 
           let actualDisabled;
@@ -1031,7 +1125,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             orderLinesSubject.next(validOrderLines);
-            component.isOrderDetailsInvalid$.next(false);
+            component.isInvalid$.next(false);
             component.isChangePendingOrder = true;
             component.isConfirmOrderEnabled$ = of(true);
             const result = component.calculateConfirmOrderButtonStatus(true, true);
@@ -1060,7 +1154,7 @@ describe('OrdersComponent', () => {
             initComponent();
 
             orderLinesSubject.next(validOrderLines);
-            component.isOrderDetailsInvalid$.next(false);
+            component.isInvalid$.next(false);
             component.isChangePendingOrder = true;
             component.isConfirmOrderEnabled$ = of(false);
 
@@ -1209,7 +1303,7 @@ describe('OrdersComponent', () => {
       describe('Click', () => {
         it('should validate the order details before sending', () => {
           initComponent();
-          component.isOrderDetailsInvalid$ = new BehaviorSubject<boolean>(false);
+          component.isInvalid$ = new BehaviorSubject<boolean>(false);
           spyOn(component.orderDetailsComponent, 'submit');
 
           // Act
@@ -1226,7 +1320,7 @@ describe('OrdersComponent', () => {
           spyOn(ordersFacade, 'sendOrder');
           initComponent();
 
-          component.onOrderDetailsValidationChanged({ isFormValid: true });
+          component.onOrderDetailsValidationChanged({ isValid: true });
           component.onOrderLineEditingChanged(false);
 
           spyOn(component.orderDetailsComponent, 'submit');
@@ -1244,7 +1338,7 @@ describe('OrdersComponent', () => {
           spyOn(ordersFacade, 'sendOrder');
           initComponent();
 
-          component.onOrderDetailsValidationChanged({ isFormValid: false });
+          component.onOrderDetailsValidationChanged({ isValid: false });
           component.onOrderLineEditingChanged(false);
 
           // Act
@@ -1260,7 +1354,7 @@ describe('OrdersComponent', () => {
           spyOn(ordersFacade, 'sendOrder');
           initComponent();
 
-          component.onOrderDetailsValidationChanged({ isFormValid: true });
+          component.onOrderDetailsValidationChanged({ isValid: true });
           component.onOrderLineEditingChanged(true);
 
           // Act
@@ -1279,7 +1373,7 @@ describe('OrdersComponent', () => {
           spyOn(dialogService, 'customDialog');
           initComponent();
 
-          component.onOrderDetailsValidationChanged({ isFormValid: true });
+          component.onOrderDetailsValidationChanged({ isValid: true });
           component.onOrderLineEditingChanged(false);
 
           // Act
@@ -1306,7 +1400,7 @@ describe('OrdersComponent', () => {
         component.isBusy = true;
         fixture.detectChanges();
 
-        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
         const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
@@ -1328,7 +1422,7 @@ describe('OrdersComponent', () => {
         mockTranslateObject('orders.sendOrderSuccess', 'Send Order Success');
 
         initComponent();
-        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
         const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
@@ -1348,7 +1442,7 @@ describe('OrdersComponent', () => {
         mockTranslateObject('orders.confirmOrderSuccess', 'Order successfully confirmed');
 
         initComponent();
-        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
         component.isChangePendingOrder = true;
 
@@ -1381,7 +1475,7 @@ describe('OrdersComponent', () => {
         spyOn(orderTemplateService, 'generateTemplate');
         initComponent();
         fixture.detectChanges();
-        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
         const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
         sendOrderToolbarItem.itemClicked({});
@@ -1408,7 +1502,7 @@ describe('OrdersComponent', () => {
         component.isBusy = true;
         fixture.detectChanges();
 
-        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
         const sendOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');
@@ -1430,7 +1524,7 @@ describe('OrdersComponent', () => {
         mockTranslateObject('orders.sendOrderFailure', 'Send Order Failure');
 
         initComponent();
-        component.onOrderDetailsValidationChanged({ isFormValid: true });
+        component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
         const saveOrderToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'sendOrderButton');

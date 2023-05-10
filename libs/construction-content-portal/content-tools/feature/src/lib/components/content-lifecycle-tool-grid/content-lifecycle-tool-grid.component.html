@@ -1,0 +1,78 @@
+<div class="content-lifecycle-tool" *transloco="let t; read: translationBaseSelector">
+  <div class="row content-lifecycle-tool-header">
+    <div class="col-xl-8 content-lifecycle-tool-header-text">
+      {{t('contentLifeycleTool')}}
+    </div>
+    <div class="col-xl-4 content-lifecycle-tool-header-buttons">
+      <dx-button
+        id="contentLifeCycleSaveBtn"
+        class="save-btn"
+        text="{{t('save')}}"
+        stylingMode="contained"
+        type="default"
+        >
+      </dx-button>
+      <dx-button
+        id="contentLifeCycleSubmitBtn"
+        class="submit-btn"
+        text="{{t('submit')}}"
+        stylingMode="contained"
+        type="default"
+      >
+    </dx-button>
+    </div>
+  </div>
+
+  <dx-tree-list
+    id="contentLifeCycleGrid"
+    [dataSource]="contentLifecycleDataSource"
+    itemsExpr="childItems"
+    dataStructure="tree"
+    [showRowLines]="true"
+    [showBorders]="true"
+    [hoverStateEnabled]="true"
+    [wordWrapEnabled]="true"
+    [columnMinWidth]="180"
+  >
+
+  <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
+  <dxo-scrolling mode="infinite"></dxo-scrolling>
+
+    <dxi-column [minWidth]="340" caption="{{t('manufacturerProductComponent')}}" dataField="name" cellTemplate="manufacturerCellTemplate"></dxi-column>
+    <dxi-column caption="{{t('softDelete')}}" dataField="softDelete" cellTemplate="softDeleteCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
+    <dxi-column caption="{{t('discontinued')}}" dataField="discontinued" cellTemplate="discontinuedCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
+    <dxi-column caption="{{t('disabled')}}" dataField="disabled" cellTemplate="disabledCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
+
+    <div *dxTemplate="let cell of 'manufacturerCellTemplate'">
+      <div class="mfrDetails">
+        <div class="mfrDetails-text">{{cell.data.name}}</div>
+        <div *ngIf="cell.data.changeStatus" class="mfrDetails-icon"><i class="modus-icons">alert</i></div>
+      </div>
+    </div>
+
+    <div *dxTemplate="let cell of 'softDeleteCellTemplate'">
+      <mep-toggle-button
+        (valueChanged)="onToggleSoftDelete($event, cell)"
+        [value]="cell.data.softDelete"
+      >
+      </mep-toggle-button>
+    </div>
+
+    <div *dxTemplate="let cell of 'discontinuedCellTemplate'">
+      <mep-toggle-button
+        (valueChanged)="onToggleDiscontinued($event, cell)"
+        [value]="cell.data.discontinued"
+      >
+      </mep-toggle-button>
+    </div>
+
+    <div *dxTemplate="let cell of 'disabledCellTemplate'">
+      <mep-toggle-button
+        (valueChanged)="onToggleDisabled($event, cell)"
+        [value]="cell.data.disabled"
+      >
+      </mep-toggle-button>
+    </div>
+
+  </dx-tree-list>
+</div>
