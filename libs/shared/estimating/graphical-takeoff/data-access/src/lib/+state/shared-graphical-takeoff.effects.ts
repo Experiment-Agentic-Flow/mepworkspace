@@ -1,19 +1,25 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   DrawingsFacade,
-  DrawingsAction,
   SetDrawingHasAnnotations,
   GetDrawingsWithAnnotations,
   SetDrawingHasNoAnnotations,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
+import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { fetch } from '@nrwl/angular';
-import { Subject } from 'rxjs';
-import { filter, skip, take, takeUntil } from 'rxjs/operators';
+import { of, Subject, zip } from 'rxjs';
+import { catchError, filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
@@ -36,11 +42,82 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     )
   );
 
+  migrateCompanyStyles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActions.loadJobStylesSuccess),
+      filter((action) => action.payload.length == 0),
+      map(() => {
+        return SharedGraphicalTakeoffActions.migrateCompanyStyles();
+      })
+    )
+  );
+
+  copyCompanyStylesToJob$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SharedGraphicalTakeoffActions.migrateCompanyStyles),
+      withLatestFrom(this.estimatesFacade.selectedEstimate$),
+      map(([_, selectedEstimate]) => {
+        return StylesActions.copyCompanyStylesToJob({
+          jobId: selectedEstimate.id,
+          industry: <any>selectedEstimate.industry,
+        });
+      })
+    )
+  );
+
+  updateLayerStyles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActions.copyCompanyStylesToJobSuccess),
+      filter((action) => !!action.stylesMap),
+      map((action) => {
+        return LayersActions.bulkUpdateLayerNodesStyles({ stylesMap: action.stylesMap });
+      })
+    )
+  );
+
+  updateAnnotationStyles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActions.copyCompanyStylesToJobSuccess),
+      withLatestFrom(this.estimatesFacade.selectedEstimateId$),
+      map(([action, jobId]) => {
+        return AnnotationsActions.updateAnnotationStyles({ jobId: jobId, stylesMap: action.stylesMap });
+      })
+    )
+  );
+
+  migrateCompanyStylesSuccess$ = createEffect(() =>
+    zip(
+      this.actions$.pipe(ofType(LayersActions.bulkUpdateLayerNodesStylesSuccess)),
+      this.actions$.pipe(ofType(AnnotationsActions.updateAnnotationStylesSuccess))
+    ).pipe(switchMap(() => of(SharedGraphicalTakeoffActions.migrateCompanyStylesSuccess())))
+  );
+
+  migrateCompanyStylesFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        StylesActions.copyCompanyStylesToJobFailure,
+        LayersActions.bulkUpdateLayerNodesStylesFailure,
+        AnnotationsActions.updateAnnotationStylesFailure
+      ),
+      map((_) => {
+        const migrateCompanyStylesFailedMessage = this.translocoService.translate(
+          'graphicalTakeoff.styles.companyStylesMigrationFailed'
+        );
+        this.toastService.error(migrateCompanyStylesFailedMessage);
+
+        return SharedGraphicalTakeoffActions.migrateCompanyStylesFailure();
+      })
+    )
+  );
+
   constructor(
     private readonly actions$: Actions,
     private store: Store<any>,
     private readonly annotationsFacade: AnnotationsFacade,
-    private readonly drawingsFacade: DrawingsFacade
+    private readonly drawingsFacade: DrawingsFacade,
+    private readonly estimatesFacade: EstimatesFacade,
+    private readonly toastService: MepToastService,
+    private readonly translocoService: TranslocoService
   ) {}
 
   ngrxOnInitEffects(): Action {

@@ -24,15 +24,17 @@ export class MenuDefinition {
       id: 'menuContentTools',
       text: this.translocoService.translate('leftNavigation.contentTools'),
       link: '',
-      icon: 'Group.svg',
+      icon: 'settings.svg',
       items: [
-        {
-          id: 'menuSchemaManagement',
-          text: this.translocoService.translate('leftNavigation.schemaManagement'),
-          link: '/contentTools/schemaManagement',
-          icon: '',
-          items: [],
-        },
+        // CONHI-30830 - Disable for now
+
+        // {
+        //   id: 'menuSchemaManagement',
+        //   text: this.translocoService.translate('leftNavigation.schemaManagement'),
+        //   link: '/contentTools/schemaManagement',
+        //   icon: '',
+        //   items: [],
+        // },
         {
           id: 'menuContentLifecycle',
           text: this.translocoService.translate('leftNavigation.contentLifecycle'),
@@ -42,15 +44,8 @@ export class MenuDefinition {
         },
         {
           id: 'menuManufacturerEditing',
-          text: this.translocoService.translate('leftNavigation.manufacturerEditing'),
+          text: this.translocoService.translate('leftNavigation.manufacturer'),
           link: '/contentTools/manufacturerEditingTool',
-          icon: '',
-          items: [],
-        },
-        {
-          id: 'menuPropertyValueEditing',
-          text: this.translocoService.translate('leftNavigation.propertyValueEditing'),
-          link: '/contentTools/propertyValueEditingTool',
           icon: '',
           items: [],
         },
@@ -62,28 +57,88 @@ export class MenuDefinition {
           items: [],
         },
         {
+          id: 'menuPropertyValueEditing',
+          text: this.translocoService.translate('leftNavigation.propertyValue'),
+          link: '/contentTools/propertyValueEditingTool',
+          icon: '',
+          items: [],
+        },
+        {
           id: 'menuSearchEditComponent',
-          text: this.translocoService.translate('leftNavigation.searchEditComponent'),
+          text: this.translocoService.translate('leftNavigation.editComponent'),
           link: '',
           icon: '',
           items: [],
         },
         {
           id: 'menuSearchEditClassificationComponent',
-          text: this.translocoService.translate('leftNavigation.searchEditClassificationComponent'),
+          text: this.translocoService.translate('leftNavigation.editClassification'),
+          link: '',
+          icon: '',
+          items: [],
+        }
+      ],
+    };
+  }
+
+  contentEnhancementRequest(): Menu {
+    return {
+      id: 'menuContentEnhancementRequests',
+      text: this.translocoService.translate('leftNavigation.contentEnhancementRequests'),
+      link: '',
+      icon: 'requests.svg',
+      items: [
+        {
+          id: 'menuChangeSummary',
+          text: this.translocoService.translate('leftNavigation.changeSummary'),
           link: '',
           icon: '',
           items: [],
         },
         {
-          id: 'menuContentEnhancementDashboard',
-          text: this.translocoService.translate('leftNavigation.contentEnhancementDashboard'),
+          id: 'menuContentLifecycleRequest',
+          text: this.translocoService.translate('leftNavigation.contentLifecycle'),
+          link: '/contentEnhancementRequests/contentLifeCycleRequest',
+          icon: '',
+          items: [],
+        },
+        {
+          id: 'menuManufacturerRequest',
+          text: this.translocoService.translate('leftNavigation.manufacturer'),
           link: '',
           icon: '',
           items: [],
         },
-      ],
-    };
+        {
+          id: 'menuPropertyHeaderRequest',
+          text: this.translocoService.translate('leftNavigation.propertyHeader'),
+          link: '',
+          icon: '',
+          items: [],
+        },
+        {
+          id: 'menuPropertyValueRequest',
+          text: this.translocoService.translate('leftNavigation.propertyValue'),
+          link: '',
+          icon: '',
+          items: [],
+        },
+        {
+          id: 'menuEditComponentRequest',
+          text: this.translocoService.translate('leftNavigation.editComponent'),
+          link: '',
+          icon: '',
+          items: [],
+        },
+        {
+          id: 'menuEditClassificationRequest',
+          text: this.translocoService.translate('leftNavigation.editClassification'),
+          link: '',
+          icon: '',
+          items: [],
+        },
+      ]
+    }
   }
 
 }

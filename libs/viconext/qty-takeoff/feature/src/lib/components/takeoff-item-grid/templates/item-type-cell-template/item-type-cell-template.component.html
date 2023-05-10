@@ -1,0 +1,15 @@
+<div
+  id="itemTypeLookup"
+  *dxTemplate="let cell of 'itemTypeLookupTemplate'"
+  [attr.data-test-group-header]="cell.column.datafield"
+  [attr.data-test-group-value]="cell.key"
+>
+  <dx-select-box
+    [dataSource]="getLookupDataSource(cell)"
+    displayExpr="name"
+    valueExpr="name"
+    [value]="cell.value"
+    [dropDownOptions]="{ maxHeight: 180 }"
+  >
+  </dx-select-box>
+</div>

@@ -30,6 +30,7 @@ import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcwork
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
+import { ViconextQtyTakeoffFeatureModule } from '@hcworkspace/viconext/qty-takeoff/feature';
 
 @NgModule({
   declarations: [
@@ -53,6 +54,7 @@ import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
     EffectsModule.forRoot([LoginOrchestrationEffects,MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
+    ViconextQtyTakeoffFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     TranslocoRootModule,
