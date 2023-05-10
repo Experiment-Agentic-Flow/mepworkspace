@@ -4,6 +4,8 @@ import { SUPPLY_FEATURE_KEY, SupplyState} from './supply.reducer';
 // Lookup the 'Supply' feature state managed by NgRx
 export const getSupplyState = createFeatureSelector<SupplyState>(SUPPLY_FEATURE_KEY);
 
+export const fetchedProjectId = createSelector(getSupplyState, (state: SupplyState) => state.projectId);
+export const fetchedSupplyId= createSelector(getSupplyState, (state: SupplyState) => state.supplyId);
 export const fetchedSupply = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState);
 export const fetchedPhaseOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phase);
 export const fetchedFrequencyOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.frequency);

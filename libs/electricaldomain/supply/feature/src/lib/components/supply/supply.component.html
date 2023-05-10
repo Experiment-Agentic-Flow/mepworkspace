@@ -17,7 +17,7 @@
     <section id="connection-section">
       <h3>Connection</h3>
       <mep-supply-phase
-        [supply]="supply"
+        [phase]="supply.phase"
         [phaseOptions]="phaseOptions"
         (isValid)="isValidPhase=$event">
       </mep-supply-phase>
@@ -30,7 +30,8 @@
     </section>
     <section id="voltage-section">
       <mep-supply-voltage
-        [supply]="supply" 
+        [nominalThreePhaseVoltage]="supply.nominalThreePhaseVoltage"
+        [nominalSinglePhaseVoltage]="supply.nominalSinglePhaseVoltage"
         [optionsNominalThreePhaseVoltage]="nominalThreePhaseVoltageOptions"
         [optionsNominalSinglePhaseVoltage]="nominalSinglePhaseVoltageOptions"
         (changeIsValid3pVoltage)="isValid3pVoltage=$event"
@@ -40,8 +41,9 @@
     <section id="fault-conditions-section">
       <h3>Fault Conditions</h3>
       <mep-supply-system
-        [supply]="supply"
+        [systemEarthing]="supply.systemEarthing"
         [systemEarthingOptions]="systemEarthingOptions"
+        [ttEarthingSettings]="supply.ttEarthingSettings"
         (isValid)="isValidSystemEarthing=$event">>
       </mep-supply-system>
       

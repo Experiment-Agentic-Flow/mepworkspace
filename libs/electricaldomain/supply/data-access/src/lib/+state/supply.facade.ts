@@ -11,6 +11,8 @@ export class SupplyFacade {
    * Combine pieces of state using createSelector,
    * and expose them as observables through the facade.
    */
+  fetchedProjectId$ = this.store.pipe(select(SupplySelectors.fetchedProjectId));
+  fetchedSupplyId$ = this.store.pipe(select(SupplySelectors.fetchedSupplyId));
   fetchedSupply$ = this.store.pipe(select(SupplySelectors.fetchedSupply));
   fetchedPhaseOptions$ = this.store.pipe(select(SupplySelectors.fetchedPhaseOptions));
   fetchedFrequencyOptions$ = this.store.pipe(select(SupplySelectors.fetchedFrequencyOptions));
