@@ -38,8 +38,8 @@
   "propertyValue": "Property Value",
   "description": "Description",
   "enterDescription": "Enter Description...",
-  "parentManufacturerRequired": "Manufacturer name is required",
+  "manufacturerNameRequired": "Manufacturer name is required",
   "manufacturerUrlRequired": "URL is required",
-  "manufacturerNameRequired": "Parent manufacturer is required"
+  "parentManufacturerRequired": "Parent manufacturer name is required"
 }
 
