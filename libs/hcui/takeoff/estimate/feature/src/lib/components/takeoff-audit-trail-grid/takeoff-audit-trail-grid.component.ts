@@ -338,18 +338,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully, isLinkedSuccessfully$]) =>
-            featureLinkUnlinkAnnotation && (isUnlinkedSuccessfully || isLinkedSuccessfully$)
+          ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully, isLinkedSuccessfully]) =>
+            featureLinkUnlinkAnnotation && (isUnlinkedSuccessfully || isLinkedSuccessfully)
         )
       )
-      .subscribe(() => {
+      .subscribe(([, isUnlinkedSuccessfully]) => {
         this.onToggleSpinner(false);
         this.refreshGrid();
-        const unlinkedLineItem: EstimateLineItem = {
-          ...this.selectedRows.value[0],
-          annotationGroupId: null,
-        };
-        this.selectedRows.next([unlinkedLineItem]);
+        if(isUnlinkedSuccessfully) {
+          const unlinkedLineItem: EstimateLineItem = {
+            ...this.selectedRows.value[0],
+            annotationGroupId: null,
+          };
+          this.selectedRows.next([unlinkedLineItem]);
+        }
       });
 
     combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$, this.stateService.isDeleteTakeoffSuccessfully$])
@@ -460,11 +462,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   linkAnnotation() {
-    var snackBarDetails = {
+    var linkSnackBarDetails = {
       isOpen: true,
       lineItemId: this.selectedRows.value[0].id
     }
-    this.linkAnnotationClicked.emit(snackBarDetails);
+    this.linkAnnotationClicked.emit(linkSnackBarDetails);
   }
 
   openAttachmentsPanel() {

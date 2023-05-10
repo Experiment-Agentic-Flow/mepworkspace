@@ -103,8 +103,8 @@ describe('TakeoffOrchestratorService', () => {
     });
   });
 
-  describe('linkAnnotation', () => {
-    it('should link the annotation', () => {
+  describe('linkLineItemAnnotation', () => {
+    it('should link the line item and annotation', () => {
       const item = {
         estimateLineItemId: 'estimateLineItemId1',
         annotationGroupId: 'annotationGroupId1',

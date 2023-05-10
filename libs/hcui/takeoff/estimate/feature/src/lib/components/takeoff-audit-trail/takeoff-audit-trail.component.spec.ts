@@ -458,4 +458,20 @@ describe('TakeoffAuditTrailComponent', () => {
       });
     });
   });
+
+  describe('onAnnotationLinkClicked', () => {
+    it('should emit onLinkAnnotationClicked event with the linkSnackBarDetails', () => {
+      const linkSnackBarDetailsMock = <any>{
+        isOpen: true,
+        lineItemId: "1235678"
+      };
+
+      const linkAnnotationClickSpy = spyOn(component.onLinkAnnotationClicked, 'emit');
+      component.onAnnotationLinkClicked(linkSnackBarDetailsMock);
+
+      fixture.detectChanges();
+
+      expect(linkAnnotationClickSpy).toHaveBeenCalledWith(linkSnackBarDetailsMock);
+    });
+  });
 });

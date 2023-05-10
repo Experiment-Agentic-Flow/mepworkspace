@@ -191,8 +191,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Output() isLinkingStarted: EventEmitter<boolean> = new EventEmitter<boolean>();
-
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
@@ -218,9 +216,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
   selectedAnnotationGroup: AnnotationGroup = null;
-  length= 0;
-  count= 0;
-
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
@@ -282,7 +277,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
     public snackbarService: DrawingCanvasSnackbarService,
-    private savedOverlaysService: SavedOverlaysService
+    private savedOverlaysService: SavedOverlaysService,
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -341,10 +336,16 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.selectedAnnotationGroup = selectedAnnotationGroup;
     });
 
-    this.stateService.selectedAnnotationQuantity$.subscribe((quantity) => {
-      this.length = quantity.countedLength;
-      this.count = quantity.countedCount;
-    });
+    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isLinkedSuccessfully$])
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter(
+          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully]) =>
+            featureLinkUnlinkAnnotation && isLinkedSuccessfully)
+      )
+      .subscribe(() => {
+        this.onToggleSpinner(false);
+      });
   }
 
   getScalesData() {
@@ -1520,32 +1521,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onAnnotationLinkBtnClicked() {
-    // let count = 0;
-    // let length = 0;
-    // if(this.selected.value[0].isAssembly) {
-    //   count = this.selectedRows.value[0].assemblyCount;
-    //   length = this.selectedRows.value[0].assemblyLength;
-    // } else {
-    //   count = this.selectedRows.value[0].quantity;
-    // }
-
-    // this.stateService.linkLineItemAnnotation({
-    //   estimateLineItemId: this.selectedRows.value[0].id,
-    //   annotationGroupId: this.selectedRows.value[0].annotationGroupId,
-    //   estimateId: this.selectedRows.value[0].estimateId,
-    //   count: count,
-    //   length: length
-    // });
     this.onToggleSpinner(true);
-    console.log(this.selectedAnnotationGroup);
-    console.log(this.length, this.count);
     
     this.stateService.linkLineItemAnnotation({
       estimateLineItemId: this.lineItemId,
       annotationGroupId: this.selectedAnnotationGroup.id,
       estimateId: this.selectedAnnotationGroup.estimateId,
-      count: this.count,
-      length: this.length
+      count: 10,
+      length: 0
     });
   }
 

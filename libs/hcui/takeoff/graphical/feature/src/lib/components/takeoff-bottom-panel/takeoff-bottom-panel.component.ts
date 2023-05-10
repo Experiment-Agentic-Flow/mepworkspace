@@ -129,8 +129,8 @@ export class TakeoffBottomPanelComponent {
     this.takeoffCancelled.emit();
   }
 
-  onLinkChange(snackBarDetails: any) {
-    this.linkAnnotationChanged.emit(snackBarDetails);
+  onLinkChange(linkSnackBarDetails: any) {
+    this.linkAnnotationChanged.emit(linkSnackBarDetails);
   }
 
   get takeoffBottomPanelType() {

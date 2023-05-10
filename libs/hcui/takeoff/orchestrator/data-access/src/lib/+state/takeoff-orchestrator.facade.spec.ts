@@ -144,7 +144,7 @@ describe('Service: TakeoffOrchestrator', () => {
     );
   });
 
-  it('linkAnnotation() should dispatch an linkAnnotation() action with the line item, estimate and annotationGroup ids', () => {
+  it('linkLineItemAnnotation() should dispatch an linkLineItemAnnotation() action with the line item, estimate and annotationGroup ids', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);

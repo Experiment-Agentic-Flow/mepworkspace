@@ -48,6 +48,7 @@ export abstract class StateService {
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
-  abstract selectedAnnotationQuantity$: Observable<any>;
   abstract linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string; count: number; length: number; });
+  abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
+  abstract isLinkedSuccessfully$: Observable<boolean>;
 }

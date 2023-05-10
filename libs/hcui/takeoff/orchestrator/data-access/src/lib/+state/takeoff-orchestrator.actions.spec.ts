@@ -108,8 +108,8 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
-  describe('LinkAnnotation actions', () => {
-    it('should return linkAnnotation action', () => {
+  describe('LinkLineItemAnnotation actions', () => {
+    it('should return linkLineItemAnnotation action', () => {
       expect(
         TakeoffOrchestratorActions.linkLineItemAnnotation({
           linkItem: {
@@ -120,24 +120,24 @@ describe('TakeoffOrchestrator Actions', () => {
             length: 0
           },
         }).type
-      ).toBe('[TakeoffOrchestrator] Link Line Items Annotation');
+      ).toBe('[TakeoffOrchestrator] Link LineItem Annotation');
     });
   
-    it('should return linkAnnotationSuccess action', () => {
+    it('should return linkLineItemAnnotationSuccess action', () => {
       expect(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: { success: true } }).type).toBe(
-        '[TakeoffOrchestrator] Link Line Items Annotation Success'
+        '[TakeoffOrchestrator] Link LineItem Annotation Success'
       );
     });
   
-    it('should return linkAnnotationFailed action', () => {
+    it('should return linkLineItemAnnotationFailed action', () => {
       expect(TakeoffOrchestratorActions.linkLineItemAnnotationFailed().type).toBe(
-        '[TakeoffOrchestrator] Link Annotation Failed'
+        '[TakeoffOrchestrator] Link LineItem Annotation Failed'
       );
     });
   
-    it('should return linkAnnotationCompleted action', () => {
+    it('should return linkLineItemAnnotationCompleted action', () => {
       expect(TakeoffOrchestratorActions.linkLineItemAnnotationCompleted().type).toBe(
-        '[TakeoffOrchestrator] Link Annotation Completed'
+        '[TakeoffOrchestrator] Link LineItem Annotation Completed'
       );
     });
   });

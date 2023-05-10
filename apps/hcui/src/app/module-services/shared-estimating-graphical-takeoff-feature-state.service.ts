@@ -66,7 +66,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
   selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
   selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
-  selectedAnnotationQuantity$ = this.annotationsFacade.currentAnnotationQuantities$;
+  featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
+  isLinkedSuccessfully$ = this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
   setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
   swapDrawings = (originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) =>
     this.drawingsFacade.swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
@@ -80,7 +81,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   };
   linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string; count: number; length: number; }) {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
-}
+  };
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
