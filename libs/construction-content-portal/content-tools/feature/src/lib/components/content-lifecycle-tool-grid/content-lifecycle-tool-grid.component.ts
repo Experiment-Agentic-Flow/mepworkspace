@@ -28,8 +28,8 @@ export class ContentLifecycleToolGridComponent implements OnInit {
     this.toggleValue(e, cellData, "softDelete");
   }
 
-  public onToggleDisconnected(e, cellData): void{
-    this.toggleValue(e, cellData, "disconnected");
+  public onToggleDiscontinued(e, cellData): void{
+    this.toggleValue(e, cellData, "discontinued");
   }
 
   public onToggleDisabled(e, cellData): void{

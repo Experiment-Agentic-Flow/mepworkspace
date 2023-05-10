@@ -6,7 +6,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import * as McaaActions from './mcaa.actions';
 import { McaaAuthService } from '../services/mcaa-auth.service';
 import { McaaAuthDetails } from '../models/mcaa-auth-details.model';
-import { CookieService } from 'ngx-cookie-service';
+import { CookieOptions, CookieService } from 'ngx-cookie-service';
 import { using } from 'jasmine-test-cases';
 import { hot } from 'jasmine-marbles';
 
@@ -62,7 +62,7 @@ describe('Mcaa Effects', () => {
       );
 
       expect(emits[0]).toEqual(McaaActions.saveMcaaDetails(mcaaAuthDetails));
-      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), 90);
+      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), 90 as CookieOptions);
     });
 
     it('should set the Mcaa details are expired if Mcaa Token not valid and happen on login', () => {
@@ -88,7 +88,7 @@ describe('Mcaa Effects', () => {
       expect(cookieService.set).toHaveBeenCalledWith(
         'MEPMcaa',
         JSON.stringify({ ...mcaaAuthDetails, mcaaTokenExpired: true }),
-        90
+        90 as CookieOptions
       );
     });
 
@@ -169,7 +169,7 @@ describe('Mcaa Effects', () => {
       );
 
       expect(emits[0]).toEqual(McaaActions.saveMcaaDetails(mcaaAuthDetails));
-      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), 90);
+      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), 90 as CookieOptions);
     });
 
     //For code coverage added this test. we should remove once problem fixed.
