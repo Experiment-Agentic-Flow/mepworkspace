@@ -578,6 +578,20 @@ describe('styles Reducer', () => {
     });
   });
 
+  describe('copyCompanyStylesToJobSuccess', () => {
+    it('should copy the company styles to job', () => {
+      const jobStylesIncludingDefaultStyle = [DEFAULT_JOB_STYLE_MOCK, ...JOB_STYLES_MOCK].sort((a, b) =>
+        ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z')
+      );
+
+      const action = stylesActions.copyCompanyStylesToJobSuccess({ styles: JOB_STYLES_MOCK, stylesMap: {} });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.jobStyles).toEqual(jobStylesIncludingDefaultStyle);
+    });
+  });
+
   describe('loadJobStylesError', () => {
     it('should set styles error', () => {
       const action = stylesActions.loadJobStylesError();
