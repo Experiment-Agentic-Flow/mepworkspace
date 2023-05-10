@@ -8,7 +8,7 @@
 
    <!-- Readonly Text -->
    <div class="theme-info-text" data-test-info-text="itemSize" *ngIf="!isEditable">
-    {{ sizeString || '--' }}
+    {{ selectedSize || '--' }}
   </div>
 
   <ng-container *ngIf="isEditable" [ngSwitch]="sizes.length">
