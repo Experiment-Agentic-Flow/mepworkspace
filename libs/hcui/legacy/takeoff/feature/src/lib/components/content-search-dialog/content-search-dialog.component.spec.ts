@@ -52,7 +52,7 @@ describe('ContentSearchDialogComponent', () => {
         },
       },
       events: {
-        get searchItemAdded$() {
+        get searchItemsAdded$() {
           return EMPTY;
         },
         get createNewItem$() {
@@ -195,12 +195,12 @@ describe('ContentSearchDialogComponent', () => {
     const addItemSubject = new Subject();
     const scopedSearchOptions = new ContentSearchOptions();
     scopedSearchOptions.api = <any>{
-      events: { createNewItem$: EMPTY, searchItemAdded$: addItemSubject.asObservable() },
+      events: { createNewItem$: EMPTY, searchItemsAdded$: addItemSubject.asObservable() },
     };
     contentSearch.searchReady.emit(scopedSearchOptions);
 
     // Act
-    addItemSubject.next({ providerKey: '', data: {} });
+    addItemSubject.next({ providerKey: '', data: [{}] });
     fixture.detectChanges();
 
     // Assert
@@ -228,12 +228,12 @@ describe('ContentSearchDialogComponent', () => {
     const addItemSubject = new Subject();
     const scopedSearchOptions = new ContentSearchOptions();
     scopedSearchOptions.api = <any>{
-      events: { createNewItem$: EMPTY, searchItemAdded$: addItemSubject.asObservable() },
+      events: { createNewItem$: EMPTY, searchItemsAdded$: addItemSubject.asObservable() },
     };
     contentSearch.searchReady.emit(scopedSearchOptions);
 
     // Act
-    addItemSubject.next({ providerKey: 'building-data', data: { id: '1' } });
+    addItemSubject.next({ providerKey: 'building-data', data: [{ id: '1' }] });
     fixture.detectChanges();
 
     // Assert
@@ -258,7 +258,7 @@ describe('ContentSearchDialogComponent', () => {
     const createNewItemSubject = new Subject();
     const scopedSearchOptions = new ContentSearchOptions();
     scopedSearchOptions.api = <any>{
-      events: { createNewItem$: createNewItemSubject.asObservable(), searchItemAdded$: EMPTY },
+      events: { createNewItem$: createNewItemSubject.asObservable(), searchItemsAdded$: EMPTY },
     };
     contentSearch.searchReady.emit(scopedSearchOptions);
 
@@ -320,7 +320,7 @@ describe('ContentSearchDialogComponent', () => {
     const createNewItemSubject = new Subject();
     const scopedSearchOptions = new ContentSearchOptions();
     scopedSearchOptions.api = <any>{
-      events: { createNewItem$: createNewItemSubject.asObservable(), searchItemAdded$: EMPTY },
+      events: { createNewItem$: createNewItemSubject.asObservable(), searchItemsAdded$: EMPTY },
     };
     contentSearch.searchReady.emit(scopedSearchOptions);
 
