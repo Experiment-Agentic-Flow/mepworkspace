@@ -1,14 +1,14 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { ConstructionContentPortalContentEnhancementRequestModelModule } from './construction-content-portal-content-enhancement-request-model.module';
+import { ConstructionContentPortalRequestsModelModule } from './construction-content-portal-content-enhancement-request-model.module';
 
-describe('ConstructionContentPortalContentEnhancementRequestModelModule', () => {
+describe('ConstructionContentPortalRequestsModelModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [ConstructionContentPortalContentEnhancementRequestModelModule],
+      imports: [ConstructionContentPortalRequestsModelModule],
     }).compileComponents();
   }));
 
   it('should create', () => {
-    expect(ConstructionContentPortalContentEnhancementRequestModelModule).toBeDefined();
+    expect(ConstructionContentPortalRequestsModelModule).toBeDefined();
   });
 });
