@@ -150,5 +150,5 @@ this.actions$.pipe(
 )
 );
 
-  constructor(private readonly actions$: Actions, private readonly supplyService: SupplyService, private store: Store<any>, private supplyFacade: SupplyFacade) {}
+  constructor(private readonly actions$: Actions, private readonly supplyService: SupplyService, private supplyFacade: SupplyFacade) {}
 }
