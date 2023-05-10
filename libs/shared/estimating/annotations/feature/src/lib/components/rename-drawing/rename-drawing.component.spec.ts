@@ -7,6 +7,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { RenameDrawingComponent } from './rename-drawing.component';
+import { By } from '@angular/platform-browser';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -93,6 +94,21 @@ describe('RenameDrawingComponent', () => {
       component.ngOnInit();
 
       expect(component.selectedDrawing).toBe(undefined);
+    });
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('Select and focus the current input', () => {
+      const drawingNameInput = fixture.debugElement.query(By.css('#drawingName')).nativeElement;
+      drawingNameInput.focus = jasmine.createSpy('focus');
+      drawingNameInput.select = jasmine.createSpy('select');
+
+      component.ngOnInit();
+      component.ngAfterViewInit();
+      fixture.detectChanges()
+
+      expect(drawingNameInput.focus).toHaveBeenCalled()
+      expect(drawingNameInput.select).toHaveBeenCalled()
     });
   });
 
