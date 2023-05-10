@@ -10,7 +10,6 @@ import * as SupplySelectors from './supply.selectors';
 import {ApplyResponse, SupplyEntity} from './supply.models';
 import * as SupplyFeature from './supply.reducer';
 import { SupplyService } from './supply.services';
-import { SupplyComponent } from "libs/electricaldomain/supply/feature/src/lib/components/supply/supply.component";
 import { SupplyFacade } from './supply.facade';
 
 @Injectable()
@@ -129,12 +128,7 @@ this.actions$.pipe(
   withLatestFrom(this.supplyFacade.fetchedSupply$),
   switchMap(
     ([[[action, projectId], supplyId], supply]) => {
-      if(SupplyComponent.isThreePhase(supply!.phase!)){
-        return [SupplyActions.update3PhaseVoltage({voltage: supply!.nominalSinglePhaseVoltage!})];
-      }
-      else{
-        return [SupplyActions.updateSupplyOptions({projectId: projectId!, supplyId: supplyId!, viewSupply: supply!})];
-      }
+      return [SupplyActions.update3PhaseVoltage({voltage: supply!.nominalSinglePhaseVoltage!})];
     }
   )
 )
