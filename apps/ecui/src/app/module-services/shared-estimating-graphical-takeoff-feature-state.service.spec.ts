@@ -411,34 +411,4 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       })
     );
   });
-
-  [true, false].forEach((testcase) => {
-    it('should set isLinkedSuccessfully$', () => {
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      spyOnProperty(takeoffOrchestratorFacade, 'isLinkedSuccessfully$').and.returnValue(of(testcase));
-      const subject: SharedEstimatingGraphicalTakeoffFeatureStateService = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      const emit = [];
-      subject.isLinkedSuccessfully$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
-  it('should call linkLineItemAnnotation on the TakeoffOrchestratorFacade', () => {
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOn(takeoffOrchestratorFacade, 'linkLineItemAnnotation');
-    const linkInformation = {
-      estimateLineItemId: 'eliId1',
-      estimateId: 'estId1',
-      annotationGroupId: 'annotationGroupId1',
-      count: 3,
-      length: 0
-    };
-
-    const service: SharedEstimatingGraphicalTakeoffFeatureStateService = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    service.linkLineItemAnnotation(linkInformation);
-
-    expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
-  });
 });

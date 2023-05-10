@@ -13,7 +13,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, NEVER, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -43,13 +43,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       userSettings$: of(),
     });
 
-    const takeoffOrchestratorFacadeStub = <any>{
-      get isLinkedSuccessfully$() {
-        return EMPTY;
-      },
-      linkLineItemAnnotation() {},
-    };
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -62,11 +55,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
-        },
-        {
-          provide: TakeoffOrchestratorFacade,
-          useFactory: () => takeoffOrchestratorFacadeStub,
-        },
+        }
       ],
     });
   });
@@ -412,35 +401,5 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         expect(subject.isDownloadDrawingOverlayInProgress$).toBeObservable(hot('a', { a: value }));
       })
     );
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set isLinkedSuccessfully$', () => {
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      spyOnProperty(takeoffOrchestratorFacade, 'isLinkedSuccessfully$').and.returnValue(of(testcase));
-      const subject: SharedEstimatingGraphicalTakeoffFeatureStateService = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      const emit = [];
-      subject.isLinkedSuccessfully$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
-  it('should call linkLineItemAnnotation on the TakeoffOrchestratorFacade', () => {
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOn(takeoffOrchestratorFacade, 'linkLineItemAnnotation');
-    const linkInformation = {
-      estimateLineItemId: 'eliId1',
-      estimateId: 'estId1',
-      annotationGroupId: 'annotationGroupId1',
-      count: 3,
-      length: 0
-    };
-
-    const service: SharedEstimatingGraphicalTakeoffFeatureStateService = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    service.linkLineItemAnnotation(linkInformation);
-
-    expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
   });
 });
