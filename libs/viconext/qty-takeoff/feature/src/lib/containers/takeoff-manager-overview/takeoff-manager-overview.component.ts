@@ -6,5 +6,14 @@ import { Component } from '@angular/core';
   styleUrls: ['./takeoff-manager-overview.component.scss'],
 })
 export class TakeoffManagerOverviewComponent {
+
+  isAddTakeoffItemSliderOpened = false;
+
   constructor() {}
+
+  onAddTakeoffButtonClicked(){
+    this.isAddTakeoffItemSliderOpened = true;
+    console.log("on add click", this.isAddTakeoffItemSliderOpened);
+
+  }
 }
