@@ -182,6 +182,19 @@ const stylesReducer = createReducer(
     };
   }),
 
+  on(stylesActions.copyCompanyStylesToJobSuccess, (state, action) => {
+    const migratedStyles = action.styles;
+    const existingDefaultStyle = getExistingDefaultStyle(migratedStyles);
+    const adjustedStyles = adjustStyles(migratedStyles, existingDefaultStyle);
+
+    return {
+      ...state,
+      jobStyles: adjustedStyles,
+      stylesLoaded: true,
+      activeStyleId: existingDefaultStyle?.id || DEFAULT_STYLE_ID,
+    };
+  }),
+
   on(stylesActions.setActiveStyle, (state, action) => {
     return {
       ...state,

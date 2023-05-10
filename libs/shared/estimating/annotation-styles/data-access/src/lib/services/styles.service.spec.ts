@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { StylesService } from './styles.service';
 import { StylesConfig } from '../config/stylesConfig';
-import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { IndustryType, LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('StylesService', () => {
   let httpTestingController: HttpTestingController;
@@ -108,6 +108,29 @@ describe('StylesService', () => {
 
       const req = httpTestingController.expectOne('http://styles.service/styles/123');
       expect(req.request.method).toEqual('DELETE');
+    });
+  });
+
+  describe('copyCompanyStylesToJob', () => {
+    it('should call the styles service POST endpoint', (done) => {
+      service.copyCompanyStylesToJob('job-id', IndustryType.Electrical).subscribe((data) => {
+        expect(data).toEqual({
+          styles: STYLE_MOCK,
+          stylesMap: { oldStyleId: 'newStyleId' },
+        });
+        done();
+      });
+
+      const req = httpTestingController.expectOne({
+        url: 'http://styles.service/styles/copyCompanyStylesToJob',
+        method: 'POST',
+      });
+      expect(req.request.body).toEqual({ jobId: 'job-id', industry: IndustryType.Electrical });
+      expect(req.request.method).toEqual('POST');
+      req.flush({
+        styles: STYLE_MOCK,
+        stylesMap: { oldStyleId: 'newStyleId' },
+      });
     });
   });
 });

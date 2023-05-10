@@ -1,14 +1,15 @@
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { TestBed } from '@angular/core/testing';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StylesEffects } from './styles.effects';
 import * as StylesActions from './styles.actions';
 import { StylesService } from '../services/styles.service';
 import { StylesFacade } from './styles.facade';
 import { MockService } from 'ng-mocks';
+import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('StylesEffects', () => {
   let actions$: Observable<any>;
@@ -35,6 +36,7 @@ describe('StylesEffects', () => {
     createStyle: (style) => EMPTY,
     updateStyle: (style) => EMPTY,
     deleteStyle: (styleId) => EMPTY,
+    copyCompanyStylesToJob: (jobId, industry) => EMPTY,
   });
 
   const stylesFacadeStub = MockService(StylesFacade, {
@@ -116,6 +118,57 @@ describe('StylesEffects', () => {
 
       expect(effects.loadJobStyles$).toBeObservable(hot('a', { a: StylesActions.loadJobStylesError() }));
     });
+  });
+
+  describe('copyCompanyStylesToJob$', () => {
+    it('should call copyCompanyStylesToJob and dispatch the action copyCompanyStylesToJobSuccess()', () => {
+      const stylesService = TestBed.inject(StylesService);
+      const copyCompanyStylesToJobSpy = spyOn(stylesService, 'copyCompanyStylesToJob').and.returnValues(
+        <any>of({
+          styles: STYLES_MOCK,
+          stylesMap: { oldStyleId: 'newStyleId' },
+        })
+      );
+      const JOB_ID = 'job-id';
+
+      actions$ = hot('a', {
+        a: StylesActions.copyCompanyStylesToJob({ jobId: JOB_ID, industry: IndustryType.Electrical }),
+      });
+
+      effects = TestBed.inject(StylesEffects);
+      expect(effects.copyCompanyStylesToJob$).toBeObservable(
+        hot('a', {
+          a: StylesActions.copyCompanyStylesToJobSuccess({
+            styles: STYLES_MOCK,
+            stylesMap: { oldStyleId: 'newStyleId' },
+          }),
+        })
+      );
+      expect(copyCompanyStylesToJobSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch copyCompanyStylesToJobFailure action when service return result invalid', fakeAsync(() => {
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
+
+      const JOB_ID = 'job-id';
+      const error = new Error('Failed to update annotation styles');
+      const stylesService = TestBed.inject(StylesService);
+      spyOn(stylesService, 'copyCompanyStylesToJob').and.callFake(() => {
+        return throwError(error);
+      });
+
+      const styleEffects = TestBed.inject(StylesEffects);
+      let emittedAction;
+      styleEffects.copyCompanyStylesToJob$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      actionsSubject.next(StylesActions.copyCompanyStylesToJob({ jobId: JOB_ID, industry: IndustryType.Electrical }));
+      tick(2000);
+
+      expect(emittedAction).toEqual(StylesActions.copyCompanyStylesToJobFailure());
+    }));
   });
 
   describe('createCompanyStyle$', () => {
