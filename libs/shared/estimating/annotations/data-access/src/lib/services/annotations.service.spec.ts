@@ -132,6 +132,25 @@ describe('AnnotationsService', () => {
     expect(request.request.body).toEqual(mockScaleMultiplier);
   });
 
+  describe('updateAnnotationStyles', () => {
+    it('should update the annotations styles', () => {
+      const mockJobId = 'job-id';
+      const stylesMap = { 'old-style-id': 'new-style-id' };
+
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      config.annotationsURI = 'http://annotations.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+
+      subject.updateAnnotationStyles(mockJobId, stylesMap).subscribe();
+
+      const request = httpTestingController.expectOne(`http://annotations.service/annotations/updateAnnotationsStyles`);
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual({ jobId: mockJobId, stylesMap: stylesMap });
+    });
+  });
+
   describe('saveNonTakeoffAnnotationGroup', () => {
     it('should call the annotations service with the non-takeoff annotation group to add or modify', () => {
       const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);

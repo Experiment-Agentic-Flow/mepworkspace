@@ -64,6 +64,7 @@ import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/fea
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -104,6 +105,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   styleLevel: StyleLevel;
 
   isSpinnerVisible: boolean;
+  isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
   drawingChanged = false;
   isActiveTakeoff: boolean;
   drawingAndScale$: Observable<Drawing[]>;
@@ -278,6 +280,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private multiWindowService: MultiWindowService,
     public snackbarService: DrawingCanvasSnackbarService,
     private savedOverlaysService: SavedOverlaysService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }

@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { createAction, union } from '@ngrx/store';
+import { createAction, props, union } from '@ngrx/store';
 
 export const createAnnotationGroup = createAction('[Annotations] Create AnnotationGroup', (payload: any) => ({
   payload,
@@ -123,9 +123,12 @@ export const setSelectedAnnotations = createAction(
   (annotationGroupId: string, annotationIds: string[]) => ({ annotationGroupId, annotationIds })
 );
 
-export const annotationCompanyStyleChanged = createAction('[Annotations] Company Style Changed', (selectedStyleId: string) => ({
-  selectedStyleId,
-}));
+export const annotationCompanyStyleChanged = createAction(
+  '[Annotations] Company Style Changed',
+  (selectedStyleId: string) => ({
+    selectedStyleId,
+  })
+);
 
 export const annotationJobStyleChanged = createAction('[Annotations] Job Style Changed', (selectedStyleId: string) => ({
   selectedStyleId,
@@ -318,6 +321,30 @@ export const updateDescriptionsByTakeoffIdsError = createAction(
   '[Annotations] Update Descriptions By TakeoffIds Error'
 );
 
+export const updateAnnotationStyles = createAction(
+  '[Annotations] Update Annotation Styles',
+  props<{
+    jobId: string;
+    /**
+     *  Key: old style id, Value: new style id
+     */
+    stylesMap: Record<string, string>;
+  }>()
+);
+
+export const updateAnnotationStylesSuccess = createAction(
+  '[Annotations] Update Annotation Styles Success',
+  props<{
+    updatedAnnotationGroupIds: string[];
+    /**
+     *  Key: old style id, Value: new style id
+     */
+    stylesMap: Record<string, string>;
+  }>()
+);
+
+export const updateAnnotationStylesFailure = createAction('[Annotations] Update Annotation Styles Failure');
+
 export const saveAnnotationGroupBySagaSuccess = createAction(
   '[Annotations] Save Annotations Group By Saga Success',
   (payload: AnnotationGroup) => ({ payload })
@@ -362,7 +389,10 @@ export const manuallyAlignDrawingsError = createAction('[Annotations] Manual Ali
 
 export const getMeasurementReportData = createAction(
   '[Annotations] Get Measurement Report Data',
-  (measurementReportRequestObject: MeasurementReportRequest, estimateName: string) => ({ measurementReportRequestObject, estimateName })
+  (measurementReportRequestObject: MeasurementReportRequest, estimateName: string) => ({
+    measurementReportRequestObject,
+    estimateName,
+  })
 );
 
 export const getMeasurementReportDataSuccess = createAction(
@@ -464,6 +494,9 @@ const allAnnotationActions = union({
   updateDescriptionsByTakeoffIds,
   updateDescriptionsByTakeoffIdsSuccess,
   updateDescriptionsByTakeoffIdsError,
+  updateAnnotationStyles,
+  updateAnnotationStylesSuccess,
+  updateAnnotationStylesFailure,
   saveAnnotationGroupBySagaSuccess,
   toggleRenameCurrentDrawingForm,
   pinAnnotationDetailsPanel,
@@ -477,7 +510,7 @@ const allAnnotationActions = union({
   getMeasurementReportDataError,
   updateCurrentAdderOrElevationValue,
   deleteTakeoffSuccess,
-  unlinkAnnotationSuccess
+  unlinkAnnotationSuccess,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
