@@ -43,14 +43,14 @@ describe('FavoritesService', () => {
 
       const searchItem = {
         providerKey: Catalog.BuildingData,
-        data: {
+        data: [{
           fittingEntryID: 'fit_45684',
           longDescription: 'Test long description',
           manufacturerName: 'test manufacturer name',
           catalogNumber: 'cat_78932',
           product: 'test product',
           size: 'test size',
-        },
+        }],
       };
 
       const mappedFavoriteItem = {
@@ -87,13 +87,13 @@ describe('FavoritesService', () => {
 
       const searchItem = {
         providerKey: Catalog.Luckins,
-        data: {
+        data: [{
           tsiItemCode: 'fit_45684',
           description: 'Test long description',
           manufacturer: 'test manufacturer name',
           catalogueNumber: 'cat_78932',
           size: 'test size',
-        },
+        }],
       };
 
       const mappedFavoriteItem = {
@@ -123,13 +123,13 @@ describe('FavoritesService', () => {
 
       const searchItem = {
         providerKey: Catalog.LuckinsIGH,
-        data: {
+        data: [{
           tsiItemCode: 'fit_45684',
           description: 'Test long description',
           manufacturer: 'test manufacturer name',
           catalogueNumber: 'cat_78932',
           size: 'test size',
-        },
+        }],
       };
 
       const mappedFavoriteItem = {
@@ -158,11 +158,11 @@ describe('FavoritesService', () => {
 
       const searchItem = {
         providerKey: Catalog.Assemblies,
-        data: {
+        data: [{
           assemblyId: 'Assem_45684',
           name: 'Assembly name',
           group: 'Assembly Group',
-        },
+        }],
       };
 
       const mappedFavoriteItem = {
@@ -191,11 +191,11 @@ describe('FavoritesService', () => {
 
       const searchItem = {
         providerKey: Catalog.AssemblyLibrary,
-        data: {
+        data: [{
           assemblyId: 'Assem_45684',
           name: 'Assembly name',
           assemblyType: 'Assembly Group',
-        },
+        }],
       };
 
       const mappedFavoriteItem = {
@@ -224,14 +224,14 @@ describe('FavoritesService', () => {
 
       const searchItem = {
         providerKey: Catalog.ItemLibrary,
-        data: {
+        data: [{
           id: 'fit_45684',
           description: 'Test long description',
           manufacturer: 'test manufacturer name',
           catalogNumber: 'cat_78932',
           sizeString: 'test size',
           itemType: 'test itemType',
-        },
+        }],
       };
 
       const mappedFavoriteItem = {
@@ -262,14 +262,14 @@ describe('FavoritesService', () => {
 
       const searchItem = {
         providerKey: Catalog.TopazComponent,
-        data: {
+        data: [{
           id: 'fit_45684',
           itemDescription: 'Test long description',
           manufacturerName: 'test manufacturer name',
           catalogNumber: 'cat_78932',
           size: 'test size',
           itemType: 'test itemType',
-        },
+        }],
       };
 
       const mappedFavoriteItem = {

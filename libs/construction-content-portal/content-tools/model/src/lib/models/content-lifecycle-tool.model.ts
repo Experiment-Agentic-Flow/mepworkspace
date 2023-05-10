@@ -3,7 +3,7 @@ export class ContentLifecycleTool {
   parentId: number;
   name: string;
   softDelete: boolean;
-  disconnected: boolean;
+  discontinued: boolean;
   disabled: boolean;
   changeStatus: boolean;
   isType: string;

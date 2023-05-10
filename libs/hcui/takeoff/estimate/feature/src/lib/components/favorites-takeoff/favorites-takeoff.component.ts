@@ -58,22 +58,22 @@ export class FavoritesTakeoffComponent implements OnInit {
     this.stateService.favoritesContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
-   
+
     this.stateService.featureTopazDiscoveryUK$
       .pipe(take(1))
       .subscribe((featureTopazDiscoveryUK) => (this.featureTopazDiscoveryUK = featureTopazDiscoveryUK));
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemAdded$.subscribe((addedItem) => {
+    options.api.events.searchItemsAdded$.subscribe((addedItem) => {
       let itemId: string;
       let catalog: Catalog;
       if (addedItem.providerKey === this.FAVORITES_PROVIDER_KEY) {
-        const { source, sourceId } = addedItem.data as any;
+        const { source, sourceId } = addedItem.data[0] as any;
         itemId = sourceId;
         catalog = source as Catalog;
       } else {
-        itemId = addedItem.data.id;
+        itemId = addedItem.data[0].id;
         catalog = addedItem.providerKey as Catalog;
       }
 

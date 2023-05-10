@@ -22,16 +22,16 @@ describe('AddFavoriteItemsPanelComponent', () => {
         { id: '1', contentSearchConfig: { providerKey: 'library1' } },
         { id: '2', contentSearchConfig: { providerKey: 'library2' } },
       ]),
-  
+
       assembliesContentProviders$: of(<any>[
         { id: '3', contentSearchConfig: { providerKey: 'assembly1' } },
         { id: '4', contentSearchConfig: { providerKey: 'assembly2' } },
       ])
-    }); 
+    });
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
-      declarations: [ 
+      declarations: [
         AddFavoriteItemsPanelComponent,
         MockComponent(ContentSearchComponent)
       ],
@@ -59,9 +59,9 @@ describe('AddFavoriteItemsPanelComponent', () => {
       spyOn(component, 'onActiveToolbarOptionChanged').and.returnValue();
       component.activeFavoriteToolbarOption = FavoriteToolbarOptions.Assemblies;
       component.showAssembliesSearch = true;
-      
+
       fixture.detectChanges();
-     
+
       expect(fixture.debugElement.query(By.css('#assembliesContainer'))).not.toBeNull();
       expect(fixture.debugElement.query(By.css('#librarySearchContainer'))).toBeNull();
     });
@@ -72,7 +72,7 @@ describe('AddFavoriteItemsPanelComponent', () => {
       component.showLibrarySearch = true;
 
       fixture.detectChanges();
-     
+
       expect(fixture.debugElement.query(By.css('#assembliesContainer'))).toBeNull();
       expect(fixture.debugElement.query(By.css('#librarySearchContainer'))).not.toBeNull();
     });
@@ -89,17 +89,17 @@ describe('AddFavoriteItemsPanelComponent', () => {
     describe('current tab is library', () => {
       it('should set the content search content providers to the favoriteItemContentProviders', () => {
         component.onActiveToolbarOptionChanged(FavoriteToolbarOptions.Library);
-  
+
         expect(component.contentSearchOptions.providers).toEqual(<any>[ { providerKey: 'library1' },{ providerKey: 'library2' } ]);
       });
-      
+
       [ <any>[ { providerKey: 'library1' },{ providerKey: 'library2' } ], <any>[] ].forEach(providers => {
         it(`should set showLibrarySearch to ${providers.length > 0} after loading providers: ${JSON.stringify(providers)}`, () => {
           const stateService = TestBed.inject(StateService);
           stateService.favoriteItemsContentProviders$ = of(providers);
 
           component.onActiveToolbarOptionChanged(FavoriteToolbarOptions.Library);
-    
+
           expect(component.showLibrarySearch).toEqual(providers.length > 0);
         });
       })
@@ -108,17 +108,17 @@ describe('AddFavoriteItemsPanelComponent', () => {
     describe('current tab is assemblies', () => {
       it('should set the content search content providers to the assembliesContentProviders', () => {
         component.onActiveToolbarOptionChanged(FavoriteToolbarOptions.Assemblies);
-  
+
         expect(component.contentSearchOptions.providers).toEqual(<any>[ { providerKey: 'assembly1' },{ providerKey: 'assembly2' } ]);
       });
-      
+
       [ <any>[ { providerKey: 'assembly1' },{ providerKey: 'assembly2' } ], <any>[] ].forEach(providers => {
         it(`should set showAssembliesSearch to ${providers.length > 0} after loading providers: ${JSON.stringify(providers)}`, () => {
           const stateService = TestBed.inject(StateService);
           stateService.assembliesContentProviders$ = of(providers);
 
           component.onActiveToolbarOptionChanged(FavoriteToolbarOptions.Assemblies);
-    
+
           expect(component.showAssembliesSearch).toEqual(providers.length > 0);
         });
       })
@@ -139,17 +139,17 @@ describe('AddFavoriteItemsPanelComponent', () => {
       const options = new ContentSearchOptions();
       options.api = <any>{
         events: {
-          searchItemAdded$: addItemSubject.asObservable()
+          searchItemsAdded$: addItemSubject.asObservable()
         }
       };
 
       const searchItemAdded = {
         providerKey: '',
-          data: {
+          data: [{
             id: 'id',
-          },
+          }],
         };
-     
+
       component.onContentSearchReady(options);
       fixture.detectChanges();
 

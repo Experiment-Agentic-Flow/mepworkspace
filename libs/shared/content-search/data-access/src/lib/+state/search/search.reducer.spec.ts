@@ -179,12 +179,12 @@ describe('Content Search Reducer', () => {
   });
 
   describe('searchResultsSelected', () => {
-    it('should update the selected seacrh results', () => {
+    it('should update the selected search results', () => {
       const initialState: SearchState = <any>{ isSearching: true };
-      const action = SearchActions.searchResultsSelected(['key-1', 'key-2']);
+      const action = SearchActions.searchResultsSelected([{ id: 'key-1' }, { id: 'key-2' }]);
       const newState: SearchState = searchReducer(initialState, action);
 
-      expect(newState.selectedSearchResultsKeys).toEqual(['key-1', 'key-2']);
+      expect(newState.selectedSearchResultsKeys).toEqual([{ id: 'key-1' }, { id: 'key-2' }]);
     });
   });
 
