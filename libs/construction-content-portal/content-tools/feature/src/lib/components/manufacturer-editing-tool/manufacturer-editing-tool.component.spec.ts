@@ -44,11 +44,47 @@ describe('ManufacturerEditingToolComponent', () => {
   });
 
   it('should save manufacturer details', () => {
-    spyOn(component, 'saveAndCancelManufacturerValues').and.callThrough();
-    component.saveAndCancelManufacturerValues();
-    expect(component.saveAndCancelManufacturerValues).toHaveBeenCalled();
+    spyOn(component, 'saveManufacturerValues').and.callThrough();
+    component.saveManufacturerValues();
+    expect(component.saveManufacturerValues).toHaveBeenCalled();
     expect(component.isEditMode).toBeFalsy();
   });
+
+  it('should cancel manufacturer details', () => {
+    spyOn(component, 'cancelManufacturerValues').and.callThrough();
+    component.cancelManufacturerValues();
+    expect(component.cancelManufacturerValues).toHaveBeenCalled();
+    expect(component.isEditMode).toBeFalsy();
+  });
+  
+  describe('submit button behaviour', () => {
+    const cases: any = [
+      {
+        manufacturerName: "",
+        url: "",
+        parentManufacturer: "",
+        expected: false
+      },
+      {
+        manufacturerName: "Group 1",
+        url: "Header",
+        parentManufacturer: "new manufact",
+        expected: true
+      }
+    ]
+    cases.forEach(data => {
+      it('should validate manufacturer details', () => {
+        component.currentManufacturer.manufacturerName = data;
+        component.currentManufacturer.url = data.url;
+        component.currentManufacturer.parentManufacturer = data.parentManufacturer;
+        spyOn(component, 'isValidForm').and.callThrough();
+        const result = component.isValidForm();
+        expect(result).toEqual(data.expected);
+      });
+    });
+  });
+
+  
 
   it('should change the list selection', () => {
     spyOn(component, 'listSelectionChanged').and.callThrough();
