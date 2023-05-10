@@ -98,21 +98,21 @@ describe('RenameDrawingComponent', () => {
   });
 
   describe('ngAfterViewInit', () => {
-    it('should call onShown', () => {
-      spyOn(component, 'onShown');
+    it('should call selectInputText', () => {
+      spyOn(component, 'selectInputText');
 
       component.ngAfterViewInit();
 
-      expect(component.onShown).toHaveBeenCalled();
+      expect(component.selectInputText).toHaveBeenCalled();
     });
   });
   
-  describe('onShown', () => {
+  describe('selectInputText', () => {
     it('should select the entire name of the drawing',() => {
       const drawingName = fixture.debugElement.query(By.css('#drawingName')).nativeElement;
       spyOn(drawingName, 'select');
 
-      component.onShown();
+      component.selectInputText();
 
       expect(drawingName.select).toHaveBeenCalled();
     });
