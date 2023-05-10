@@ -15,6 +15,9 @@
     "baseUrl": "./",
     "module": "esnext",
     "paths": {
+      "@hcworkspace/construction-content-portal/content-enhancement-request/feature": [
+        "libs/construction-content-portal/content-enhancement-request/feature/src/index.ts"
+      ],
       "@hcworkspace/construction-content-portal/content-tools/feature": [
         "libs/construction-content-portal/content-tools/feature/src/index.ts"
       ],
@@ -471,6 +474,7 @@
       "@hcworkspace/teklamep/shared/warning-message-box": ["libs/teklamep/shared/warning-message-box/src/index.ts"],
       "@hcworkspace/teklamep/systemmanager/shell": ["libs/teklamep/systemmanager/shell/src/index.ts"],
       "@hcworkspace/teklamep/systemmanager/util": ["libs/teklamep/systemmanager/util/src/index.ts"],
+      "@hcworkspace/viconext/qty-takeoff/feature": ["libs/viconext/qty-takeoff/feature/src/index.ts"],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"]
     }

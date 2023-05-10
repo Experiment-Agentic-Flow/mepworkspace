@@ -210,6 +210,7 @@ describe('StylesOverviewComponent', () => {
   it('should assign company styles data to gridOptions dataSource when on Company Tab', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
+    stylesFacade.jobStyles$ = of([]);
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
 
@@ -230,7 +231,6 @@ describe('StylesOverviewComponent', () => {
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
 
-    component.isJobStyleLevelVisible = true;
     component.activeTab = StyleLevel.Job;
     fixture.detectChanges();
 
@@ -503,6 +503,8 @@ describe('StylesOverviewComponent', () => {
       and industry selection feature is ${testCase.isIndustrySelectionEnabled ? 'enabled' : 'disabled'} `, () => {
         const stateService = TestBed.inject(StateService);
         stateService.isIndustrySelectionEnabled$ = of(testCase.isIndustrySelectionEnabled);
+        const stylesFacade = TestBed.inject(StylesFacade);
+        stylesFacade.jobStyles$ = of([]);
 
         const fixture = TestBed.createComponent(StylesOverviewComponent);
         const component = fixture.componentInstance;
@@ -628,10 +630,11 @@ describe('StylesOverviewComponent', () => {
     it('should show company and job tabs when industry selection feature is enabled and job context is present', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isIndustrySelectionEnabled$ = of(true);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
 
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      component.isJobStyleLevelVisible = true;
       fixture.detectChanges();
 
       expect(component.tabs.length).toEqual(2);
@@ -640,19 +643,20 @@ describe('StylesOverviewComponent', () => {
     });
 
     [
-      { isIndustrySelectionEnabled: true, isJobStyleLevelVisible: false },
-      { isIndustrySelectionEnabled: false, isJobStyleLevelVisible: true },
-      { isIndustrySelectionEnabled: false, isJobStyleLevelVisible: false },
+      { isIndustrySelectionEnabled: true, jobStyles: [] },
+      { isIndustrySelectionEnabled: false, jobStyles: JOB_STYLES_MOCK },
+      { isIndustrySelectionEnabled: false, jobStyles: [] },
     ].forEach((testCase) => {
       it(`should show company tab only when industry selection feature is ${
         testCase.isIndustrySelectionEnabled ? 'enabled' : 'disabled'
-      } and job context is ${testCase.isJobStyleLevelVisible ? 'present' : 'not present'}`, () => {
+      } and job context is ${testCase.jobStyles.length > 0 ? 'present' : 'not present'}`, () => {
         const stateService = TestBed.inject(StateService);
         stateService.isIndustrySelectionEnabled$ = of(testCase.isIndustrySelectionEnabled);
+        const stylesFacade = TestBed.inject(StylesFacade);
+        stylesFacade.jobStyles$ = of(<any>testCase.jobStyles);
 
         const fixture = TestBed.createComponent(StylesOverviewComponent);
         const component = fixture.componentInstance;
-        component.isJobStyleLevelVisible = testCase.isJobStyleLevelVisible;
         fixture.detectChanges();
 
         expect(component.tabs.length).toEqual(1);
@@ -676,6 +680,8 @@ describe('StylesOverviewComponent', () => {
     it('should show the company styles grid when industry selection feature is enabled and current tab is company', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isIndustrySelectionEnabled$ = of(true);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of([]);
 
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
@@ -689,10 +695,11 @@ describe('StylesOverviewComponent', () => {
     it('should show the job styles grid when industry selection feature is enabled, job context is present, and current tab is job', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isIndustrySelectionEnabled$ = of(true);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
 
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
-      component.isJobStyleLevelVisible = true;
       component.activeTab = StyleLevel.Job;
       fixture.detectChanges();
 
