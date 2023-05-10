@@ -64,7 +64,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   annotationQuantity$ = this.stateService.currentLineItemQuantity$;
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
-  linkSnackBarDetails$ = new BehaviorSubject({});
+  linkSnackBarDetails$ = new BehaviorSubject(undefined);
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
   drawingCompareConfig: DrawingCompareConfig;
@@ -514,7 +514,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onLinkChange(linkSnackBarDetails) {
+  onLinkChange(linkSnackBarDetails: { isOpen: boolean; lineItemId: string }) {
     this.linkSnackBarDetails$.next(linkSnackBarDetails);
   }
 

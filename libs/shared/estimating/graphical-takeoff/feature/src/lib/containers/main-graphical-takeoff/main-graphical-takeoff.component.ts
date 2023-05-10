@@ -206,7 +206,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() drawingViewToolbarPosition = 'center';
-  @Input() getlinkSnackBarDetails$: BehaviorSubject<any>;
+  @Input() getlinkSnackBarDetails$: BehaviorSubject<{isOpen: boolean; lineItemId: string}>;
 
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
@@ -335,7 +335,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.snackbarService.toggleAnnotationLink(linkSnackBarDetails.isOpen);
     });
 
-    this.stateService.selectedAnnotationGroup$.subscribe((selectedAnnotationGroup) => {
+    this.annotationsFacade.selectedAnnotationGroup$.subscribe((selectedAnnotationGroup) => {
       this.selectedAnnotationGroup = selectedAnnotationGroup;
     });
 

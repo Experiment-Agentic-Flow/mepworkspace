@@ -263,9 +263,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       downloadDrawingOverlay() {},
       getDrawingOverlays() {},
       linkLineItemAnnotation(value) {},
-      get selectedAnnotationGroup$() {
-        return of(<any>{id: '', estimateId: ''})
-      },
       get featureLinkUnlinkAnnotation$() {
         return of(false)
       },
@@ -5422,8 +5419,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       component.isSpinnerVisible = false;
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      spyOnProperty(annotationFacade, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
       component.onAnnotationLinkBtnClicked();
@@ -5461,8 +5458,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       const component = fixture.componentInstance;
       component.getlinkSnackBarDetails$ = new BehaviorSubject({isOpen: true, lineItemId: 'estimateLineItemId'});
      
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      spyOnProperty(annotationFacade, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
       const linkLineItemAnnotationSpy = spyOn(stateService, 'linkLineItemAnnotation');
 
       fixture.detectChanges();
@@ -5503,8 +5500,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       const component = fixture.componentInstance;
 
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      spyOnProperty(annotationFacade, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
 
       fixture.detectChanges();
 

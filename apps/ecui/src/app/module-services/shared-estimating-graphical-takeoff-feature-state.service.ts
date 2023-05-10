@@ -67,9 +67,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
   selectedSubJob$ = of(<SubJob>{});
-  selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
   featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
-  isLinkedSuccessfully$ = this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
+  isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
   setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
   swapDrawings = (originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) =>
     this.drawingsFacade.swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
