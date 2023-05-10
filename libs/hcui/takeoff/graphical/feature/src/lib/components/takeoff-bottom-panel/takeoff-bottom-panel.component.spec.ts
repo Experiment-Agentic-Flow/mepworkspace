@@ -580,4 +580,24 @@ describe('GraphicalPanelBottomComponent', () => {
 
     expect(selectedItemIdSpy).toHaveBeenCalledWith(eventMock);
   });
+
+  describe('onLinkChange', () => {
+    it('should emit linkAnnotationChanged event with the linkSnackBarDetails', () => {
+      const linkSnackBarDetailsMock = <any>{
+        isOpen: true,
+        lineItemId: "1235678"
+      };
+      
+      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const linkAnnotationClickSpy = spyOn(component.linkAnnotationChanged, 'emit');
+      component.onLinkChange(linkSnackBarDetailsMock);
+
+      fixture.detectChanges();
+
+      expect(linkAnnotationClickSpy).toHaveBeenCalledWith(linkSnackBarDetailsMock);
+    });
+  });
 });

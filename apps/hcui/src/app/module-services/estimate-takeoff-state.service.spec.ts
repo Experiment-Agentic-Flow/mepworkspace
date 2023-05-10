@@ -130,8 +130,7 @@ describe('EstimateTakeoffStateService', () => {
     startDeleteTakeoff() { },
     get isLinkedSuccessfully$() {
       return EMPTY;
-    },
-    linkLineItemAnnotation() {},
+    }
   };
 
   const projectsFacadeStub = <any>{
@@ -990,22 +989,5 @@ describe('EstimateTakeoffStateService', () => {
 
       expect(emit[0]).toEqual(testcase);
     });
-  });
-
-  it('should call linkLineItemAnnotation on the TakeoffOrchestratorFacade', () => {
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOn(takeoffOrchestratorFacade, 'linkLineItemAnnotation');
-    const linkInformation = {
-      estimateLineItemId: 'eliId1',
-      estimateId: 'estId1',
-      annotationGroupId: 'annotationGroupId1',
-      count: 3,
-      length: 0
-    };
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.linkLineItemAnnotation(linkInformation);
-
-    expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
   });
 });

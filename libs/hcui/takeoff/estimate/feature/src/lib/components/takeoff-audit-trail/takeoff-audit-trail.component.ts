@@ -117,8 +117,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.refreshAuditTrail();
   }
 
-  onAnnotationLinkClicked(snackBarDetails) {
-    this.onLinkAnnotationClicked.emit(snackBarDetails);
+  onAnnotationLinkClicked(linkSnackBarDetails) {
+    this.onLinkAnnotationClicked.emit(linkSnackBarDetails);
   }
 
   refreshAuditTrail() {

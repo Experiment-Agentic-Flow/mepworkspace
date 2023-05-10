@@ -15,6 +15,7 @@ import { of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -66,6 +67,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
   selectedSubJob$ = of(<SubJob>{});
+  selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
+  featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
+  isLinkedSuccessfully$ = this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
   setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
   swapDrawings = (originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) =>
     this.drawingsFacade.swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
@@ -77,6 +81,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   setDrawingsListFilterText = (filteredText: string) => {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
   };
+  linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string; count: number; length: number; }) {
+    this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
+  };
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -85,7 +92,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService
+    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
   ) {
     super();
   }
