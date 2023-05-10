@@ -1,14 +1,11 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Chrome;
 
 namespace ctui_e2e.Pages.AssemblyBuilder
 {
   public class AssemblyBuilderPage : BasePageModel
   {
-    public static IWebDriver webDriver = new ChromeDriver();
-
     public AssemblyBuilderPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
     }

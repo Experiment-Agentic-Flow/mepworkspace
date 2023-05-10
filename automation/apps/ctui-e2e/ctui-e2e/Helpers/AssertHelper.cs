@@ -29,7 +29,6 @@ namespace ctui_e2e.Helpers
     {
       _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
       Assert.NotEqual(folderName, _assembliesPage.ReturnTextForFolderName(index));
-      _assembliesHelper.SelectFolder(index);
       _assembliesHelper.DeleteAllFolders();
     }
 
