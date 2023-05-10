@@ -24,8 +24,11 @@ export const searchCancelled = createAction('[Content Search] SEARCH_CANCELLED')
 
 export const clearState = createAction('[Content Search] CLEAR_STATE');
 
-export const searchResultsSelected = createAction('[Content Search] SEARCH_RESULTS_SELECTED', (payload: string[]) => ({
-  payload,
-}));
+export const searchResultsSelected = createAction(
+  '[Content Search] SEARCH_RESULTS_SELECTED',
+  (payload: Array<{ id: string }>) => ({
+    payload,
+  })
+);
 
 export const clearSearchResultsKeys = createAction('[Content Search] CLEAR_SEARCH_RESULTS_KEYS');

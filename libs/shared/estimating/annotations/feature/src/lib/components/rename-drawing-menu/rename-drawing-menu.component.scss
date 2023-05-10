@@ -15,7 +15,7 @@
     padding-left: 10px;
     color: $col_trimble_gray;
     border: none;
-    background-color:$col_white;
+    background-color: $col_white;
 
     &:hover {
       cursor: pointer;
@@ -23,7 +23,7 @@
       color: $col_trimble_gray;
     }
 
-    &:focus{
+    &:focus {
       outline: none;
     }
   }

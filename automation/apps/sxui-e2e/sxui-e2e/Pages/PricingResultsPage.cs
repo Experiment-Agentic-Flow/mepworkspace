@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace sxui_e2e.Pages
@@ -14,10 +15,10 @@ namespace sxui_e2e.Pages
 
     private By _byApplySelectionsButton = By.Id("btnApplySelections");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
-    private By _byStatusContainer = By.Id("statusContainer");
     private By _bySelectLowestPriceButton = By.Id("selectLowestPriceButton");
+    private By _byStatusContainer = By.Id("statusContainer");
 
-    #endregion
+    #endregion By Locators
 
     #region Methods
 
@@ -27,11 +28,21 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilItemDescriptionVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
 
-    public void WaitUntilStatusContainerVisible() => WaitHelper.WaitUntilElementIsVisible(_byStatusContainer);
-
     public void WaitUntilStatusContainerInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byStatusContainer, 80000);
 
-    #endregion
+    public void WaitUntilStatusContainerVisible()
+    {
+      try
+      {
+        WaitHelper.WaitUntilElementIsVisible(_byStatusContainer, Times.FIVE_SECONDS);
+      }
+      catch (System.Exception)
+      {
+        // do nothing because it does not matter it cannot find the status container
+        // only that it waits just in case it does appear
+      }
+    }
 
+    #endregion Methods
   }
 }

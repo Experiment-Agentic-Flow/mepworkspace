@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { ScopedStore } from '../scope/scoped.store';
 import * as SearchActions from './search.actions';
 import * as SearchQuery from './search.selectors';
-import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
 export class SearchFacade {
@@ -32,7 +31,7 @@ export class SearchFacade {
     this.store.dispatch(SearchActions.clearState());
   }
 
-  updateSelectedSearchResults(itemKeys: any[]) {
+  updateSelectedSearchResults(itemKeys: { id: string }[]) {
     this.store.dispatch(SearchActions.searchResultsSelected(itemKeys));
   }
 

@@ -1,7 +1,8 @@
 namespace sxui_e2e.TestData
 {
-  class Messages
+  internal class Messages
   {
+    public string InvalidQuantityMessage { get; set; }
     public string NoDataMessage { get; set; }
     public string NoProjectMessage { get; set; }
   }
