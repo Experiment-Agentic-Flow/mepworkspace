@@ -39,7 +39,12 @@ export class TakeoffOrchestratorService {
     count: number, 
     length: number }
     ) {
-    return this.httpClient.post<any>(`${this.takeoffOrchestratorConfig.takeoffOrchestratorURI}/link`, linkItem);
+
+    const request = {
+      ...linkItem,
+      correlationId: Guid.create().toString()
+    };
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorConfig.takeoffOrchestratorURI}/link`, request);
   }
 
   deleteTakeoff(deleteItem: { estimateLineItemIdList: string[], annotationGroupId: string, estimateId: string }) {
