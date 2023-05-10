@@ -182,7 +182,7 @@ export class AnnotationQuantityProcessor {
   }
 }
 
-interface Quantities {
+export interface Quantities {
   totalCount: number;
   countedCount: number;
   totalSegments: number;

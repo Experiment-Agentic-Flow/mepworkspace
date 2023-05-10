@@ -3,6 +3,7 @@ Feature: HelpPageTiles
 	Click the button on each HELP page tile and verify the expected results for each User role
 
 
+@HelpPage
 Scenario: Check titles + text on all Help page tiles for each User role
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -16,7 +17,7 @@ Scenario: Check titles + text on all Help page tiles for each User role
 		| Contractor        |
     | ManufacturerBasic |
 
-
+@HelpPage
 Scenario: Check button operation - Contact Information
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -32,6 +33,7 @@ Scenario: Check button operation - Contact Information
 
 
 @Ignore
+@HelpPage
 Scenario: Check button operation - About Info
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -43,6 +45,7 @@ Scenario: Check button operation - About Info
 		| Manufacturer    |
 
 @Ignore
+@HelpPage
 Scenario: Check button operation - My Profile
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -53,7 +56,7 @@ Scenario: Check button operation - My Profile
 		| UserRole        | 
 		| Manufacturer    |
 
-
+@HelpPage
 Scenario: Check button operation - Manufacturer User Guide PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -66,7 +69,7 @@ Scenario: Check button operation - Manufacturer User Guide PDF
     | Manufacturer       |
     | ManufacturerBasic  |
 
-
+@HelpPage
 Scenario: Check button operation - Contractor Overview PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -78,7 +81,7 @@ Scenario: Check button operation - Contractor Overview PDF
 		| InternalUser   |
     | Contractor     |
 
-
+@HelpPage
 Scenario: Check button operation - Analytics Score Overview PDF
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -91,7 +94,7 @@ Scenario: Check button operation - Analytics Score Overview PDF
     | Manufacturer       |
     | ManufacturerBasic  |
 
-
+@HelpPage
 Scenario: Check button operation - Licensing Portal
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -107,6 +110,7 @@ Scenario: Check button operation - Licensing Portal
 
 
 @Ignore
+@HelpPage
 Scenario: Check button operation - Manufacturer-Release Notes
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page
@@ -118,7 +122,7 @@ Scenario: Check button operation - Manufacturer-Release Notes
 		| Internal       |
     | Manufacturer   | 
 
-
+@HelpPage
 Scenario: Check button operation - Terms of Service
 	Given the user '<UserRole>' has logged in
 	And User opens the Help page

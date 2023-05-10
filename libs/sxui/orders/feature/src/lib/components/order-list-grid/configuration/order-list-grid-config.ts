@@ -30,6 +30,7 @@ export class OrderListGridConfig {
       this.columnDefinitions.lastModified,
       this.columnDefinitions.totalOrderAmount,
       this.columnDefinitions.totalOfItems,
+      this.columnDefinitions.erpSyncStatus,
       this.columnDefinitions.status
     ];
   }

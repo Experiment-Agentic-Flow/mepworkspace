@@ -9,20 +9,10 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { HvacTakeoffComponent } from './hvac-takeoff.component';
+import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 
 describe('HvacTakeoffComponent', () => {
   beforeEach(waitForAsync(() => {
-    const translocoServiceStub = {
-      translateObject() {},
-      config: {
-        reRenderOnLangChange: false,
-      },
-      langChanges$: of(),
-      selectTranslate(key) {
-        return of('test');
-      },
-    };
-
     const stateServiceStub = MockService(StateService, {
       hvacContentProviders$: EMPTY,
     });
@@ -38,13 +28,12 @@ describe('HvacTakeoffComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [HvacTakeoffComponent, MockComponent(ContentSearchComponent)],
+      declarations: [HvacTakeoffComponent, MockComponent(ContentSearchComponent), MockComponent(TakeoffPanelComponent)],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: HvacTakeoffFacade, useFactory: () => hvacTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -60,6 +49,16 @@ describe('HvacTakeoffComponent', () => {
     const fixture = TestBed.createComponent(HvacTakeoffComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
+  });
+
+  describe('Takeoff Panel', () => {
+    it('should set a translated panel title', () => {
+      const fixture = TestBed.createComponent(HvacTakeoffComponent);
+      fixture.detectChanges();
+
+      let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
+      expect(panel.title).toEqual('en.sharedTakeoffFeature.takeoffPanel.takeoffItem');
+    });
   });
 
   describe('ngOnInit', () => {
@@ -123,7 +122,7 @@ describe('HvacTakeoffComponent', () => {
     it('should configure the search add button text for takeoff', () => {
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
 
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('test');
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('sharedTakeoffFeatureEn.takeoff.addTakeoffButton');
     });
   });
 
@@ -134,11 +133,11 @@ describe('HvacTakeoffComponent', () => {
       const options = {
         api: {
           events: {
-            searchItemAdded$: of({
-              data: {
+            searchItemsAdded$: of({
+              data: [{
                 catalog: Catalog.Topaz,
                 itemId: 'item-id',
-              },
+              }],
             }),
           },
         },

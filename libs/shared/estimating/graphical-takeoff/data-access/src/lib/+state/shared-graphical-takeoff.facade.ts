@@ -12,6 +12,8 @@ export class SharedGraphicalTakeoffFacade {
    * @deprecated generated code //TODO: replace or remove
    */
   loaded$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getSharedGraphicalTakeoffLoaded));
+  isMigratingCompanyStylesInProgress$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getMigratingCompanyStylesProgress));
+
 
   /** @deprecated generated code //TODO: replace or remove */
   allSharedGraphicalTakeoff$ = this.store.pipe(select(SharedGraphicalTakeoffSelectors.getAllSharedGraphicalTakeoff));

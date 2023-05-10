@@ -32,6 +32,38 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
+  describe('migrateCompanyStyles', () => {
+    it('should set the progress indicator of migrating company styles', () => {
+      const action = SharedGraphicalTakeoffActions.migrateCompanyStyles();
+      const expectedState = {
+        ...initialSharedGraphicalTakeoffState,
+        isMigratingCompanyStylesInProgress: true,
+      };
+
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result).toEqual(expectedState);
+    });
+  });
+
+  describe('migrateCompanyStylesSuccess / migrateCompanyStylesFailure', () => {
+    [
+      SharedGraphicalTakeoffActions.migrateCompanyStylesFailure,
+      SharedGraphicalTakeoffActions.migrateCompanyStylesSuccess,
+    ].forEach((action) =>
+      it(`should turn off the progress indicator of migrating company styles when ${action.type}`, () => {
+        const initialState = {
+          ...initialSharedGraphicalTakeoffState,
+          isMigratingCompanyStylesInProgress: true,
+        };
+
+        const result = sharedGraphicalTakeoffReducer(initialState, action);
+
+        expect(result).toEqual(initialSharedGraphicalTakeoffState);
+      })
+    );
+  });
+
   describe('unknown action', () => {
     it('should return the previous state', () => {
       const action = {} as Action;

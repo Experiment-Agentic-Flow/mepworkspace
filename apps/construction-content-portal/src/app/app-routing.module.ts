@@ -52,17 +52,33 @@ const routes: Routes = [
       menuItemIds: ['menuJobManagement'],
     },
   },
-  // For future implementation CONHI-21690
-
-  // {
-  //   path: 'schemaManagement',
-  //   component: JobManagementSummaryComponent,
-  //   canActivate: [MepAuthenticateGuard, AccessGuard],
-  //   data: {
-  //     menuType: menuType.home,
-  //     menuItemIds: ['menuSchemaManagement'],
-  //   }
-  // },
+  {
+    path: 'contentTools/schemaManagement',
+    canActivate: [MepAuthenticateGuard],
+    loadChildren: () => import('@hcworkspace/construction-content-portal/schema-management/feature').then((m) => m.ConstructionContentPortalSchemaManagementFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuSchemaManagement'],
+    },
+  },
+  {
+    path: 'contentTools',
+    canActivate: [MepAuthenticateGuard],
+    loadChildren: () => import('@hcworkspace/construction-content-portal/content-tools/feature').then((m) => m.ConstructionContentPortalContentToolsFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuContentTools'],
+    },
+  },
+  {
+    path: 'contentEnhancementRequests',
+    canActivate: [MepAuthenticateGuard],
+    loadChildren: () => import('@hcworkspace/construction-content-portal/content-enhancement-request/feature').then((m) => m.ConstructionContentPortalContentEnhancementRequestFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuContentEnhancementRequests'],
+    },
+  },
   {
     path: 'companysettings',
     canActivate: [MepAuthenticateGuard],

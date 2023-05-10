@@ -658,6 +658,21 @@ describe('Orders Reducer', () => {
     });
   });
 
+  describe('Order Lines Details Changed', () => {
+    it('should change the order lines details', () => {
+      const action = OrdersActions.orderLinesDetailsChanged({orderLines: mockOrderLineResponse.items});
+
+      const result = reducer(
+        {
+          orderLines: mockOrderLineResponse
+        } as OrdersState,
+        action
+      );
+
+      expect(result.orderLines).toEqual(mockOrderLineResponse);
+    });
+  });
+
   describe('Load Project Info', () => {
     it('should assign projectInfo when load projectInfo got succss', () => {
       const action = OrdersActions.loadProjectInfo(mockProjectInfo);

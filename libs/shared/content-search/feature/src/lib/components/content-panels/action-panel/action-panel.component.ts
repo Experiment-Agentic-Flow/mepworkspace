@@ -31,7 +31,7 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.enableAddSearchItemButton$ = this.searchFacade.selectedSearchResults$.pipe(
-      map((selected) => selected.length === 1)
+      map((selected) => selected.length > 0)
     );
 
     this.searchFacade.searchResults$

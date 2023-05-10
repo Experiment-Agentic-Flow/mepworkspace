@@ -1,1 +1,12 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
+
+#assemblyItemsSection {
+    margin-top: 20px;
+    height: 100%;
+    width: 100%;
+
+    .assembly-items-container {
+        margin: 10px;
+        width: 100%;
+    }
+}

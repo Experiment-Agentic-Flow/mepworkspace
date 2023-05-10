@@ -1,28 +1,62 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, CreateShopRequest, CreateStandardRequest, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { delay, concatMap } from 'rxjs/operators';
-//import { LogsFacade } from '@hcworkspace/shared/legacy/logger'; // TODO - add later, see feature flags
+import cloneDeep from 'lodash/cloneDeep';
 
 @Injectable({ providedIn: 'root' })
 export class HvacShopDataService {
+  standards: Standard[];
+  metals: Metal[];
+
   constructor(
     @Inject(HvacStandardsConfig) private readonly config: HvacStandardsConfig,
     private readonly httpClient: HttpClient
-  ) {}
+  ) {
+    console.log('HvacShopDataService', 'constructor'); //TODO logging
+    this.standards = [
+      { standardId: "Aluminum SMACNA Low Pressure", name: "Aluminum SMACNA Low Pressure (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "Bulk CS Welded", name: "Bulk CS Welded (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "Galvanized SMACNA Low Pressure", name: "Galvanized SMACNA Low Pressure (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "Galvanized SMACNA Medium Pressure", name: "Galvanized SMACNA Medium Pressure (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "Stainless Steel SMACNA Low Pressure", name: "Stainless Steel SMACNA Low Pressure (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs15", name: "tswwwwwwwwwwwwwwwwwwweeeeeeeeeeeeeeeeeeeeeeeewwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs16", name: "zs16 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs17", name: "zs17 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs18", name: "zs18 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs19", name: "zs19 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs20", name: "zs20 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs21", name: "zs21 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs22", name: "zs22 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs23", name: "zs23 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs24", name: "zs24 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs25", name: "zs25 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs26", name: "zs26 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs27", name: "zs27 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs28", name: "zs28 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs29", name: "zs29 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs30", name: "zs30 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs31", name: "zs31 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs32", name: "zs32 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs33", name: "zs33 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs34", name: "zs34 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs35", name: "zs35 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs36", name: "zs36 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs37", name: "zs37 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs38", name: "zs38 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs39", name: "zs39 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs40", name: "zs40 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs41", name: "zs41 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs42", name: "zs42 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs43", name: "zs43 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs44", name: "zs44 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+      { standardId: "zs45", name: "zs45 (Mock)", pressureClasses: []},
+      { standardId: "zs46", name: "zs46 (Mock)", pressureClasses: [{name: '.5" W.G. (Mock)'}, {name: '10" W.G. (Mock)'}, {name: '2" W.G. (Mock)'}, {name: '6" W.G. (Mock)'}, {name: 'Low Pressure Class (Mock)'}]},
+    ];
 
-  editMockMetal(metalId: string, request: UpdateMetalRequest): Metal {
-    return {metalId: metalId, name: request.name} as Metal;
-  }
-
-  editMockStandard(standardId: string, request: UpdateStandardRequest): Standard {
-    return {standardId: standardId, name: request.name, metalId: request.metalId, metalName: request.metalName} as Standard;
-  }
-
-  getMockMetals(): Metal[] {
-    const metals: Metal[] = [
+    this.metals = [
       { "metalId": "Aluminum", "name": "Aluminum (Mock)"},
       { "metalId": "GalvanizedSteel", "name": "Galvanized Steel (Mock)"},
       { "metalId": "StainlessSteel", "name": "Stainless Steel (Mock)"},
@@ -59,8 +93,11 @@ export class HvacShopDataService {
       { "metalId": "z44", "name": "z44 (Mock)"},
       { "metalId": "z45", "name": "z45 (Mock)"},
       { "metalId": "z46", "name": "z46 (Mock)"},
-    ];
-    return metals;
+    ] as Metal[];
+  }
+
+  getMockMetals(): Metal[] {
+    return cloneDeep(this.metals);
   }
 
   getMockShopId(): string {
@@ -152,46 +189,7 @@ export class HvacShopDataService {
   }
 
   getMockStandards(): Standard[] {
-    const standards: Standard[] = [
-      { standardId: "Aluminum SMACNA Low Pressure", name: "Aluminum SMACNA Low Pressure (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "Bulk CS Welded", name: "Bulk CS Welded (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "Galvanized SMACNA Low Pressure", name: "Galvanized SMACNA Low Pressure (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "Galvanized SMACNA Medium Pressure", name: "Galvanized SMACNA Medium Pressure (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "Stainless Steel SMACNA Low Pressure", name: "Stainless Steel SMACNA Low Pressure (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs15", name: "tswwwwwwwwwwwwwwwwwwweeeeeeeeeeeeeeeeeeeeeeeewwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs16", name: "zs16 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs17", name: "zs17 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs18", name: "zs18 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs19", name: "zs19 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs20", name: "zs20 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs21", name: "zs21 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs22", name: "zs22 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs23", name: "zs23 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs24", name: "zs24 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs25", name: "zs25 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs26", name: "zs26 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs27", name: "zs27 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs28", name: "zs28 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs29", name: "zs29 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs30", name: "zs30 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs31", name: "zs31 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs32", name: "zs32 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs33", name: "zs33 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs34", name: "zs34 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs35", name: "zs35 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs36", name: "zs36 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs37", name: "zs37 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs38", name: "zs38 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs39", name: "zs39 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs40", name: "zs40 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs41", name: "zs41 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs42", name: "zs42 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs43", name: "zs43 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs44", name: "zs44 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs45", name: "zs45 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-      { standardId: "zs46", name: "zs46 (Mock)", metalId: "GalvanizedSteel", metalName: "Galvanized Steel (Mock)"},
-    ];
-    return standards;
+    return cloneDeep(this.standards);
   }
 
   getMockStandard(standardId: string): Standard {
@@ -212,15 +210,35 @@ export class HvacShopDataService {
     );
   }
 
+  createStandard(createRequest: CreateStandardRequest): Observable<string> {
+    //return this.httpClient.post<CreateStandardRequest>(`${this.config.hvacShopDataURI}/standards/`);
+
+    let newStandard = {
+      ...createRequest,
+      standardId: `New Standard ${Math.floor((Math.random() * 1000) + 1)}`,
+    } as Standard;
+    
+    this.standards.push(newStandard);
+    
+    return of(newStandard.standardId).pipe(
+      delay(1500),
+      concatMap( standard => {
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Standard added:', newStandard); // TODO remove logging
+        return of(standard);
+      })
+    );
+  }
+
   editMetal(metalId: string, request: UpdateMetalRequest): Observable<Metal> {
     //return this.httpClient.put<Metal>(`${this.config.hvacShopDataURI}/metals/${metalId}`, request);
 
-    const mockMetal = this.editMockMetal(metalId, request);
+    let metal = this.metals.find(m => m.metalId === metalId);
+    metal.name = request.name;
 
-    return of(mockMetal).pipe(
+    return of(cloneDeep(metal)).pipe(
       delay(1500),
       concatMap( metal => {
-        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Metal edited:', mockMetal); // TODO remove logging
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Metal edited:', metal); // TODO remove logging
         return of(metal);
       })
     );
@@ -229,12 +247,16 @@ export class HvacShopDataService {
   editStandard(standardId: string, request: UpdateStandardRequest): Observable<Standard> {
     //return this.httpClient.put<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`, request);
 
-    const mockStandard = this.editMockStandard(standardId, request);
+    let standard = this.standards.find(s => s.standardId === standardId);
+    standard = {
+      ...standard,
+      ...request
+    };
 
-    return of(mockStandard).pipe(
+    return of(cloneDeep(standard)).pipe(
       delay(1500),
       concatMap( standard => {
-        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Standard edited:', mockStandard); // TODO remove logging
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Standard edited:', standard); // TODO remove logging
         return of(standard);
       })
     );
@@ -292,6 +314,20 @@ export class HvacShopDataService {
       delay(1500),
       concatMap( standard => {
         console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Standard loaded:', mockStandard); // TODO remove logging
+        return of(standard);
+      })
+    );
+  }
+
+  deleteStandard(standardId: string): Observable<string> {
+    //return this.httpClient.delete<Standard>(`${this.config.hvacShopDataURI}/standards/${standardId}`);
+
+    this.standards = this.standards.filter(s => s.standardId !== standardId);
+
+    return of(standardId).pipe(
+      delay(1500),
+      concatMap( standard => {
+        console.log(new Date().toLocaleTimeString(), 'HvacShopDataService:', 'Standard deleted:', standard); // TODO remove logging
         return of(standard);
       })
     );

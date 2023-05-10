@@ -1,11 +1,11 @@
 import { ActivatedRouteSnapshot, Resolve } from '@angular/router';
 import { Injectable, Inject } from '@angular/core';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { EstimateNameBreadcrumbResolver } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { ProjectNameBreadcrumbResolver } from '@hcworkspace/shared/platform/projects/feature';
+import { EstimateNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import { combineLatest } from 'rxjs';
 import { map, switchMapTo, take } from 'rxjs/operators';
 import { TRANSLOCO_SCOPE, ProviderScope, TranslocoService } from '@ngneat/transloco';
+import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 @Injectable({
   providedIn: 'root',

@@ -8,9 +8,9 @@ import {
 } from '@ngneat/transloco';
 import { ColumnFactory } from './column.factory';
 import { BehaviorSubject, of } from 'rxjs';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { featureScopeName } from '../../transloco.scope';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
@@ -38,7 +38,7 @@ describe('ColumnFactory', () => {
         .and.returnValue(of(''));
 
       const subject = TestBed.inject(ColumnFactory);
-      let columns: GridColumn[];
+      let columns: MEPColumnOptions[];
       subject.getColumns(true, false, undefined).subscribe((result) => (columns = result));
 
       expect(columns).toEqual(jasmine.arrayContaining(columnsUK));
@@ -58,7 +58,7 @@ describe('ColumnFactory', () => {
         .and.returnValue(of(''));
 
       const subject = TestBed.inject(ColumnFactory);
-      let columns: GridColumn[];
+      let columns: MEPColumnOptions[];
       subject.getColumns(false, true, undefined).subscribe((result) => (columns = result));
 
       expect(columns).toEqual(jasmine.arrayContaining(columnsCH));
@@ -78,7 +78,7 @@ describe('ColumnFactory', () => {
         .and.returnValue(of(''));
 
       const subject = TestBed.inject(ColumnFactory);
-      let columns: GridColumn[];
+      let columns: MEPColumnOptions[];
       subject.getColumns(false, false, DiscriminatorIndustry.Electrical).subscribe((result) => (columns = result));
 
       expect(columns).toEqual(jasmine.arrayContaining(columnsElecNA));
@@ -96,7 +96,7 @@ describe('ColumnFactory', () => {
         .and.returnValue(of(''));
 
       const subject = TestBed.inject(ColumnFactory);
-      let columns: GridColumn[];
+      let columns: MEPColumnOptions[];
       subject.getColumns(false, false, undefined).subscribe((result) => (columns = result));
 
       expect(columns).toEqual(jasmine.arrayContaining(columnsMechNA));
@@ -118,7 +118,7 @@ describe('ColumnFactory', () => {
           .and.returnValue(of(testCase.dataField));
 
         const subject = TestBed.inject(ColumnFactory);
-        let columns: GridColumn[];
+        let columns: MEPColumnOptions[];
         subject.getColumns(false, false, undefined).subscribe((result) => (columns = result));
 
         const actualHeading = columns.find((c) => c.dataField === testCase.dataField).caption;

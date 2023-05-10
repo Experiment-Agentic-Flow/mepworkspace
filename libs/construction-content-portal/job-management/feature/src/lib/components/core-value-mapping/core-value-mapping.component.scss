@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 .row {
   margin-left: 0px !important;
@@ -8,11 +8,11 @@
 .core-value {
   background-color: $col_white;
 
-  &-header{
+  &-header {
     margin: 10px;
-    .filter-btn{
+    .filter-btn {
       display: flex;
-     }
+    }
     .source-file {
       display: flex;
       flex-direction: row-reverse;
@@ -45,7 +45,6 @@
       width: 120px;
     }
   }
-
 }
 
 ::ng-deep #filterDropdown {
@@ -67,7 +66,7 @@
   }
 }
 
-::ng-deep #coreFilter{
+::ng-deep #coreFilter {
   .dx-button-content {
     font-size: 14px;
     font-weight: 600;
@@ -76,4 +75,4 @@
   .dx-button-mode-outlined .dx-icon {
     color: $col_neutral_gray_6;
   }
-} 
+}

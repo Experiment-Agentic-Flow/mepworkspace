@@ -1102,6 +1102,15 @@ describe('WbsItemsRowComponent', () => {
       component.nameEditComplete(true);
       component.codeEditComplete(true);
 
-    });    
+    });   
+    it('should disable level buttons', () => {
+      component.parentWbses = [component.wbsRow];
+      component.wbsRow.wbs = new WbsVM();
+  
+      component.wbsRow.codeLogic.errorCode = 'wbsItemCodeAlreadyExists';
+      component.allWbses = component.parentWbses;
+      component.setErrorId();
+      expect(component.isCodeOrDescriptionHasError).toBe(true);
+    }); 
 
 });

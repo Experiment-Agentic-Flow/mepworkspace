@@ -45,7 +45,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private gridConfig: AssembliesGridConfig,
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
-    private assembliesFacade: AssembliesFacade,
+    private assembliesFacade: AssembliesFacade
   ) {
     this.setToolbarItems();
   }
@@ -141,6 +141,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
+        id: 'duplicateAssemblyButton',
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
           map((row) =>
@@ -152,8 +153,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
         itemClicked: (action: MEPToolbarItem) => {
           this.assembliesFacade.duplicateAssembly(this.selectedAssemblyId);
         },
-        id: 'duplicateAssembly',
-        templateCssClass: 't-input-icon ticons ticons-content_copy action-icon',
+        templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
       },
       {
         ...defaultDeleteToolbarItem,
@@ -172,6 +172,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       },
       {
         ...defaultEditToolbarItem,
+        id: 'editAssemblyButton',
         disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
         tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
           map((row) =>
@@ -235,7 +236,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     return createToolbarItem({
       ...defaultCreateToolbarItem,
       disableItem$: of(false),
-      id: 'createAssembly',
+      id: 'createAssemblyButton',
       text: this.translocoService.translate('assemblies.assembliesGrid.createAssemblyButton'),
       itemClicked: (action: MEPToolbarItem) => {
         this.createAssembly();

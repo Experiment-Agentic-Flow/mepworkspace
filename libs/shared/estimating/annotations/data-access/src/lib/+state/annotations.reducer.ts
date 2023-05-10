@@ -53,10 +53,12 @@ import {
   updateAnnotationScale,
   updateAnnotationScaleFailure,
   updateAnnotationScaleSuccess,
+  updateAnnotationStylesSuccess,
   updateCurrentAdderOrElevationValue,
   updateCurrentAnnotationGroup,
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
+  unlinkAnnotationSuccess,
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -132,7 +134,7 @@ export const initialState: AnnotationsState = {
   isEstimatingFilteringEnabled: true,
   isMeasurementReportInProgress: false,
   currentAdderOrElevationValue: null,
-  isAutoAlignComplete: false
+  isAutoAlignComplete: false,
 };
 
 export interface AnnotationsPartialState {
@@ -152,6 +154,8 @@ export function annotationsReducer(
         estimateId: action.payload.estimateId,
         estimateLineItemId: action.payload.estimateLineItemId,
         measureType: action.payload.measureType,
+        description: action.payload.description,
+        user: { ...action.payload.user },
       };
       state = { ...state, currentAnnotation: newAnnotationGroup };
       break;
@@ -648,6 +652,7 @@ export function annotationsReducer(
       };
       break;
     }
+    case unlinkAnnotationSuccess.type:
     case unlinkTakeoffsSuccess.type: {
       const annotationsGroups = [...state.annotationGroups];
 

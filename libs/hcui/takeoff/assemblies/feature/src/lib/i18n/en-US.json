@@ -1,5 +1,22 @@
 {
   "takeoffPanel": {
     "takeoffAssembly": "Takeoff Assembly"
+  },
+  "assemblyItems": {
+    "header": "Details",
+    "noItems": "No assembly items found",
+    "deleteAssemblyItem": "Delete Assembly Item",
+    "listCannotBeEmpty": "Assembly item list cannot be empty",
+    "selectRowToDelete": "To delete an item, select a row first",
+    "addAssemblyItem": "Add Assembly Item",
+    "description": "Description",
+    "size": "Size",
+    "base": "Base",
+    "howMany": "How Many",
+    "howOften": "How Often",
+    "quantity": "Quantity",
+    "count": "Count",
+    "length": "Length",
+    "assemblyItemFrequencyValidationRangeMessage": "This value must be a number greater than or equal to 0"
   }
 }

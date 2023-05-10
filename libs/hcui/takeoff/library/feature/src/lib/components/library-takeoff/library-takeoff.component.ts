@@ -43,8 +43,8 @@ export class LibraryTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemAdded$.subscribe((e) => {
-      this.libraryTakeoffFacade.takeoffContentSelected(e.providerKey, e.data.id);
+    options?.api?.events.searchItemsAdded$.subscribe((e) => {
+      this.libraryTakeoffFacade.takeoffContentSelected(e.providerKey, e.data[0].id);
     });
   }
 
