@@ -20,11 +20,10 @@ export class AddAlternateItemComponent implements OnInit {
 
   ngOnInit(): void {
     this.contentSearchOptions.actions.addSearchItem.text = 'Add';
-    // this.contentSearchOptions.searchResults.enableMultiSelect = true;
+    this.contentSearchOptions.searchResults.enableMultiSelect = true;
     this.searchConfigFactory.getSearchConfig().subscribe((searchConfig) => {
       this.contentSearchOptions.providers = [searchConfig];
     })
-
 
     this.jobRequestDetailsData = this.router.getCurrentNavigation()?.extras?.state?.data;
     if (!this.jobRequestDetailsData) {
@@ -53,11 +52,4 @@ export class AddAlternateItemComponent implements OnInit {
       }
     ]
   }
-
-  onContentSearchReady(options: ContentSearchOptions) {
-    // options.api.events.searchItemsAdded$.subscribe((item) => {
-    //   console.log(item);
-    // });
-  }
-
 }
