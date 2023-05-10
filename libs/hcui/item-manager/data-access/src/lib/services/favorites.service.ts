@@ -21,25 +21,25 @@ export class FavoritesService {
   createFavoriteListItemFromSearchItem(favoriteId: string, searchItem: any, sortOrder: number) {
     switch (searchItem.providerKey) {
       case Catalog.BuildingData:
-        this.createBuildingDataFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        this.createBuildingDataFavoriteItem(favoriteId, searchItem.data[0], sortOrder);
         break;
       case Catalog.ItemLibrary:
-        this.createItemLibraryFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        this.createItemLibraryFavoriteItem(favoriteId, searchItem.data[0], sortOrder);
         break;
       case Catalog.Luckins:
-        this.createLuckinsUkFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        this.createLuckinsUkFavoriteItem(favoriteId, searchItem.data[0], sortOrder);
         break;
       case Catalog.LuckinsIGH:
-        this.createLuckinsIGHFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        this.createLuckinsIGHFavoriteItem(favoriteId, searchItem.data[0], sortOrder);
         break;
       case Catalog.Assemblies:
-        this.createAssembliesFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        this.createAssembliesFavoriteItem(favoriteId, searchItem.data[0], sortOrder);
         break;
       case Catalog.TopazComponent:
-        this.createDiscoveryFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        this.createDiscoveryFavoriteItem(favoriteId, searchItem.data[0], sortOrder);
         break;
       case Catalog.AssemblyLibrary:
-        this.createAssemblyLibraryFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        this.createAssemblyLibraryFavoriteItem(favoriteId, searchItem.data[0], sortOrder);
         break;
     }
   }
