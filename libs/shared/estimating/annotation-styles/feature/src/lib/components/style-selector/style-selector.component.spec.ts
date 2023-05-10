@@ -127,7 +127,7 @@ describe('StyleSelectorComponent', () => {
     fixture.detectChanges();
 
     expect(routerSpy).toHaveBeenCalledWith(['/settings'], {
-      state: { tabName: 'stylesList', isJobStyleLevelVisible: true },
+      state: { tabName: 'stylesList' },
     });
   });
 

@@ -87,7 +87,8 @@
     "restoreToDefaults": "Auf Standardwerte zurücksetzen",
     "duplicateKeyValidationMessage": "Abkürzung ist bereits zugewiesen",
     "reservedKeyValidationMessage": "Entf., Enter und Leertaste sind reservierte Tasten",
-    "toggleAddersAndElevations": "Addierer oder Höhe umschalten"
+    "toggleAddersAndElevations": "Addierer oder Höhe umschalten",
+    "renameDrawing": "Aktuelle Zeichnung umbenennen"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Auswahl-Umriss",
