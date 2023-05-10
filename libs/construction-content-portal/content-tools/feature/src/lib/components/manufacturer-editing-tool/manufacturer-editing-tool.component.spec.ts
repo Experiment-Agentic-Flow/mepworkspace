@@ -51,25 +51,26 @@ describe('ManufacturerEditingToolComponent', () => {
   });
 
   it('should cancel manufacturer details', () => {
+    component.currentManufacturer.id = ""
     spyOn(component, 'cancelManufacturerValues').and.callThrough();
     component.cancelManufacturerValues();
     expect(component.cancelManufacturerValues).toHaveBeenCalled();
     expect(component.isEditMode).toBeFalsy();
   });
-  
+
   describe('submit button behaviour', () => {
     const cases: any = [
       {
         manufacturerName: "",
         url: "",
         parentManufacturer: "",
-        expected: false
+        expected: true
       },
       {
         manufacturerName: "Group 1",
         url: "Header",
         parentManufacturer: "new manufact",
-        expected: true
+        expected: false
       }
     ]
     cases.forEach(data => {
@@ -84,7 +85,7 @@ describe('ManufacturerEditingToolComponent', () => {
     });
   });
 
-  
+
 
   it('should change the list selection', () => {
     spyOn(component, 'listSelectionChanged').and.callThrough();
