@@ -16,7 +16,7 @@ export const fmsConnectRoutes: Route[] = [
   imports: [
     CommonModule,
     RouterModule.forChild(fmsConnectRoutes),
-    StoreModule.forFeature(fromFmsconnect.FMSCONNECT_FEATURE_KEY, fromFmsconnect.fmsconnectReducer),
+    StoreModule.forFeature(fromFmsconnect.FMSCONNECT_FEATURE_KEY, fromFmsconnect.reducer),
   ],
   declarations: [FmsComponent],
   exports: [FmsComponent]

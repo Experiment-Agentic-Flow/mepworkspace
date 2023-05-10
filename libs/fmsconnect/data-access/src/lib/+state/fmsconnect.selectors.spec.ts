@@ -1,62 +1,40 @@
-import { FmsconnectEntity } from './fmsconnect.models';
-import { fmsconnectAdapter, FmsconnectPartialState, initialFmsconnectState } from './fmsconnect.reducer';
-import * as FmsconnectSelectors from './fmsconnect.selectors';
+
+import { ExplorerConfig, TokenConfig } from "@hcworkspace/fmsconnect/model";
+import * as fromSelectors from "./fmsconnect.selectors";
+import {  FmsconnectState } from "./fmsconnect.reducer";
 
 describe('Fmsconnect Selectors', () => {
-  const ERROR_MSG = 'No Error Available';
-  const getFmsconnectId = (it: FmsconnectEntity) => it.id;
-  const createFmsconnectEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as FmsconnectEntity);
-
-  let state: FmsconnectPartialState;
-
+  let state: FmsconnectState = null;
+  const tokenConfig: TokenConfig = {
+    accessToken: 'Test Token', 
+    refreshToken: 'none'
+  };
+  const explorerConfig: ExplorerConfig = {
+    projectId: 'Test Prj',
+    folderId: 'unknown'
+  };    
   beforeEach(() => {
     state = {
-      fmsconnect: fmsconnectAdapter.setAll(
-        [
-          createFmsconnectEntity('PRODUCT-AAA'),
-          createFmsconnectEntity('PRODUCT-BBB'),
-          createFmsconnectEntity('PRODUCT-CCC'),
-        ],
-        {
-          ...initialFmsconnectState,
-          selectedId: 'PRODUCT-BBB',
-          error: ERROR_MSG,
-          loaded: true,
-        }
-      ),
-    };
+      tokenConfig: tokenConfig,
+      explorerConfig: explorerConfig
+    }
   });
-
-  describe('Fmsconnect Selectors', () => {
-    it('selectAllFmsconnect() should return the list of Fmsconnect', () => {
-      const results = FmsconnectSelectors.selectAllFmsconnect(state);
-      const selId = getFmsconnectId(results[1]);
-
-      expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
-    });
-
-    it('selectEntity() should return the selected Entity', () => {
-      const result = FmsconnectSelectors.selectEntity(state) as FmsconnectEntity;
-      const selId = getFmsconnectId(result);
-
-      expect(selId).toBe('PRODUCT-BBB');
-    });
-
-    it('selectFmsconnectLoaded() should return the current "loaded" status', () => {
-      const result = FmsconnectSelectors.selectFmsconnectLoaded(state);
-
-      expect(result).toBe(true);
-    });
-
-    it('selectFmsconnectError() should return the current "error" state', () => {
-      const result = FmsconnectSelectors.selectFmsconnectError(state);
-
-      expect(result).toBe(ERROR_MSG);
-    });
+  it('should define selectFmsconnectState',()=> {
+    const result = fromSelectors.selectFmsconnectState.projector(state);
+    expect(result).toBeDefined();
+    expect(result).toEqual(state);
   });
+  describe('getTokenConfig Selectors', () => {
+    it('getTokenConfig() should get the current TokenConfig', () => {
+      const result = fromSelectors.fmsconnectQuery.getTokenConfig.projector(state);
+      expect(result).toEqual(tokenConfig);
+      });
+  });
+  describe('getExplorerConfig Selectors', () => {
+    it('getExplorerConfig() should get the current ExplorerConfig', () => {
+      const result = fromSelectors.fmsconnectQuery.getExplorerConfig.projector(state);
+      expect(result).toEqual(explorerConfig);
+    })
+  })
 });
+

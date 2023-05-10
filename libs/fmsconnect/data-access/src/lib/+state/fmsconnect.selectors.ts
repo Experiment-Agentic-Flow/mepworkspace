@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { FMSCONNECT_FEATURE_KEY, FmsconnectState } from './fmsconnect.reducer';
+import { FmsconnectState, FMSCONNECT_FEATURE_KEY } from './fmsconnect.reducer';
 
 // Lookup the 'Fmsconnect' feature state managed by NgRx
 export const selectFmsconnectState = createFeatureSelector<FmsconnectState>(FMSCONNECT_FEATURE_KEY);

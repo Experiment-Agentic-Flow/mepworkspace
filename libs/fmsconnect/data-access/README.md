@@ -1,6 +1,5 @@
 # fmsconnect-data-access
-
-This library was generated with [Nx](https://nx.dev).
+This lib provide a module for accessing the TokenConfig and ExplorerConfig.
 
 ## Running unit tests
 

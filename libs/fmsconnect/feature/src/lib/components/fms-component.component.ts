@@ -32,8 +32,8 @@ export class FmsComponent implements OnInit {
             },
             30000
           ).then(async (API) => {
-            await API.embed.setTokens({ ...tokenConfig });
-            await API.embed.initFileExplorer({ ...explorerConfig });
+            await API.embed.setTokens({ ...tokenConfig! });
+            await API.embed.initFileExplorer({ ...explorerConfig! });
           });
         })
       })
