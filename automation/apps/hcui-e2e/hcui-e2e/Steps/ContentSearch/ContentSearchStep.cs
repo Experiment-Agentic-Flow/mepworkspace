@@ -110,6 +110,14 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.SearchForAssembly(naElecAssembliesContent.Source, naElecAssembliesContent.SearchString);
     }
 
+    [When(@"the estimator creates and commits a count based Assembly item")]
+    public void WhenTheEstimatorCreatesAndCommitsACountBasedAssemblyItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      WhenTheEstimatorSearchesForAssemblyContent();
+      WhenTheUserTakesOffTheAssemblyContent();
+    }
+
     [When(@"the estimator choose to Take off a length based Custom Assembly")]
     public void WhenTheEstimatorChooseToTakeOffALengthBasedCustomAssembly()
     {
@@ -224,10 +232,26 @@ namespace hcui_e2e.Steps.ContentSearch
       _contentSearchHelper.SearchForAssembly(naElecLengthBasedAssemblies.Source, naElecLengthBasedAssemblies.SearchString);
     }
 
+    [When(@"the estimator creates and commits a length based Assembly item")]
+    public void WhenTheEstimatorCreatesAndCommitsALengthBasedAssemblyItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      WhenTheEstimatorSearchesForLengthBasedAssemblyContent();
+      WhenTheEstimatorTakesOffTheLengthBasedAssemblyContent();
+    }
+
     [When(@"the estimator searches for length and count based assembly content")]
     public void WhenTheEstimatorSearchesForLengthAndCountBasedAssemblyContent()
     {
       _contentSearchHelper.SearchForAssembly(naElecLengthAndCountBasedAssemblies.Source, naElecLengthAndCountBasedAssemblies.SearchString);
+    }
+
+    [When(@"the estimator creates and commits a count and length based Assembly item")]
+    public void WhenTheEstimatorCreatesAndCommitsACountAndLengthBasedAssemblyItem()
+    {
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      WhenTheEstimatorSearchesForLengthAndCountBasedAssemblyContent();
+      WhenTheEstimatorTakesOffTheLengthAndCountBasedAssemblyContent();
     }
 
     [When(@"the estimator searches for length based Trade Service item")]

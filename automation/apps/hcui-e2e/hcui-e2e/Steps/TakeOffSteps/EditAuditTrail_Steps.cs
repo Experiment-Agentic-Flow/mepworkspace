@@ -18,8 +18,11 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private AuditTrailHelper _auditTrailHelper;
     private CustomItemsData _editCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[0];
     private CustomItemsData _editCountItem_2 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[2];
+    private CustomItemsData _editCountItem_3 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[4];
+    private CustomItemsData _editLengthAndCountItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[6];
     private CustomItemsData _editLengthItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[1];
     private CustomItemsData _editLengthItem_2 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[3];
+    private CustomItemsData _editLengthItem_3 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/EditAuditTrail.json"))[5];
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
@@ -57,6 +60,27 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the count based Assembly item after the edit is displayed in audit trail grid")]
+    public void ThenTheCountBasedAssemblyItemAfterTheEditIsDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _editCountItem_3, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the length based Assembly item after the edit is displayed in audit trail grid")]
+    public void ThenTheLengthBasedAssemblyItemAfterTheEditIsDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _editLengthItem_3, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the count and length based Assembly item after the edit is displayed in audit trail grid")]
+    public void ThenTheCountAndLengthBasedAssemblyItemAfterTheEditIsDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _editLengthAndCountItem, 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
     [Then(@"the length based custom item after the edit is displayed in audit trail grid")]
     public void ThenTheLengthBasedCustomItemAfterTheEditIsDisplayedInAuditTrailGrid()
     {
@@ -70,16 +94,24 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _auditTrailHelper.EditCountQuantityFromAuditTrail(countQuantity, 0);
     }
 
+    [When(@"the estimator edits the quantity of the count based Assembly item")]
     [When(@"the estimator edits the quantity of the count based trade service item")]
     public void WhenTheEstimatorEditsTheQuantityOfTheCountBasedTradeServiceItem()
     {
       _auditTrailHelper.EditCountQuantityFromAuditTrail(countQuantity_2, 0);
     }
 
+    [When(@"the estimator edits the quantity of the length based Assembly item")]
     [When(@"the estimator edits the quantity of the length based custom item")]
     public void WhenTheEstimatorEditsTheQuantityOfTheLengthBasedCustomItem()
     {
       _auditTrailHelper.EditLengthQuantityFromAuditTrail(lengthQuantity, 0);
+    }
+
+    [When(@"the estimator edits the quantity of the count and length based Assembly item")]
+    public void WhenTheEstimatorEditsTheQuantityOfTheCountAndLengthBasedAssemblyItem()
+    {
+      _auditTrailHelper.EditCountAndLengthQuantityFromAuditTrail(countQuantity_2, lengthQuantity, 0);
     }
   }
 }
