@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { SupplyEntity, ViewSupply, setPhase } from '@hcworkspace/electricaldomain/supply/data-access';
+import { SupplyEntity, setPhase } from '@hcworkspace/electricaldomain/supply/data-access';
 import { SelectionOptions, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
