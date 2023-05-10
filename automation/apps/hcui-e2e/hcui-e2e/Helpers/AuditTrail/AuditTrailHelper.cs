@@ -1,4 +1,5 @@
 using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.ContentSearch;
 using MEP.automation.core.Pages;
 
 namespace hcui_e2e.Helpers.AuditTrail
@@ -6,11 +7,13 @@ namespace hcui_e2e.Helpers.AuditTrail
   public class AuditTrailHelper
   {
     private AuditTrailPage _auditTrailPage;
+    private ContentSearchPage _contentSearchPage;
     private Spinners _spinner;
 
-    public AuditTrailHelper(AuditTrailPage auditTrailPage, Spinners spinner)
+    public AuditTrailHelper(AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage, Spinners spinner)
     {
       _auditTrailPage = auditTrailPage;
+      _contentSearchPage = contentSearchPage;
       _spinner = spinner;
     }
 
@@ -22,6 +25,28 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _auditTrailPage.WaitForNoDataTextToBeVisible();
+    }
+
+    public void EditCountQuantityFromAuditTrail(string quantity, int index)
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.ClickOnCountQuantity(index);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.EnterCountInCountQuantityTextbox(quantity);
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void EditLengthQuantityFromAuditTrail(string quantity, int index)
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.ClickOnLengthQuantity(index);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.EnterLengthInCountQuantityTextbox(quantity);
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void SelectAnItemToReplace(int index)
