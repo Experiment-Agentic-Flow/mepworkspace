@@ -10,7 +10,7 @@
     id="{{ action.id ? action.id : 'deleteButton' }}"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon icon-small"
+    class="theme-input-icon ticons ticons-trash_outline action-icon icon-small"
     (click)="onItemClicked('delete', action)"
   ></button>
   <ng-container
@@ -21,10 +21,10 @@
 <div *dxTemplate="let action of 'editAction'" id="editContainer" #editContainer>
   <button
     *ngIf="!(action.hideItem$ | async)"
-    id="editButton"
+    id="{{ action.id ? action.id : 'editButton' }}"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="t-input-icon t-input-icon-new ticons ticons-edit action-icon"
+    class="theme-input-icon ticons ticons-edit action-icon"
     (click)="onItemClicked('edit', action)"
   ></button>
   <ng-container
@@ -35,10 +35,10 @@
 <div *dxTemplate="let action of 'addAction'" id="addContainer" #addContainer>
   <button
     *ngIf="!(action.hideItem$ | async)"
-    id="addButton"
+    id="{{ action.id ? action.id : 'addButton' }}"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="t-input-icon ticons ticons-add action-icon icon-large"
+    class="theme-input-icon ticons ticons-add action-icon icon-large"
     (click)="onItemClicked('add', action)"
   ></button>
   <ng-container

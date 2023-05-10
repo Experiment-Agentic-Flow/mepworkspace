@@ -112,11 +112,11 @@ describe('AssemblyTakeoffComponent', () => {
       const options = {
         api: {
           events: {
-            searchItemAdded$: of({
+            searchItemsAdded$: of({
               providerKey: Catalog.Topaz,
-              data: {
+              data: [{
                 id: 'item-id',
-              },
+              }],
             }),
           },
         },

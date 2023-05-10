@@ -9,7 +9,7 @@ namespace ctui_e2e.Pages.AssemblyBuilder
     {
     }
 
-    #region//By Locators
+    #region By Locators
 
     private By _byAddItemButton = By.Id("add-search-item");
     private By _byAssemblyItem = By.CssSelector("[data-test-field='itemDescription']");
@@ -52,11 +52,8 @@ namespace ctui_e2e.Pages.AssemblyBuilder
       ClickAssemblyNameInput();
       ActionsHelper.SendKeys(_byAssemblyNameInput, assemblyName);
     }
-    public void InsertNewQty(string newQuantity)
-    {
-      ActionsHelper.SendKeys(_byQuantityInputSelected, newQuantity);
-      ActionsHelper.HitTabKey(_byQuantityInputSelected);
-    }
+    public void InsertNewQty(string newQuantity) => ActionsHelper.SendKeys(_byQuantityInputSelected, newQuantity + Keys.Tab);
+
     public void SearchItem(string itemName)
     {
       WaitHelper.WaitUntilUrlContains("assembly-builder");

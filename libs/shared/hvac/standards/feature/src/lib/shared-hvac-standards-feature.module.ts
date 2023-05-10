@@ -15,7 +15,7 @@ import { SharedUserInterfaceMepTreeModule } from '@hcworkspace/shared/user-inter
 import { MaterialsComponent } from './components/materials/materials.component';
 import { AngularSplitModule } from 'angular-split';
 import { DxPopupModule, DxTemplateModule, DxToolbarModule } from 'devextreme-angular';
-import { EditDialogComponent } from './components/edit-dialog/edit-dialog.component';
+import { ManageDialogComponent } from './components/manage-dialog/manage-dialog.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { WeightCellTemplateComponent } from './components/material-details/templates/weight-cell-template.component';
 import { MaterialDetailsComponent } from './components/material-details/material-details.component';
@@ -27,12 +27,14 @@ import { GeneralPropertiesComponent } from './components/standard-properties/gen
 import { SharedHvacStandardsModelModule } from '@hcworkspace/shared/hvac/standards/model';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { CreatePopoverMenuComponent } from './components/standards/create-popover-menu/create-popover-menu.component';
 
 @NgModule({
   imports: [
     CommonModule,
     AngularSplitModule,
-    AngularSvgIconModule,
+    AngularSvgIconModule.forRoot(),
     SharedPlatformProjectsFeatureModule,
     DxPopupModule,
     DxTemplateModule,
@@ -49,12 +51,13 @@ import { NgSelectModule } from '@ng-select/ng-select';
     SharedUserInterfaceMepCardModule,
     SharedUserInterfaceMepTreeModule,
     SharedHvacSettingsFeatureModule,
-    SharedHvacStandardsModelModule
+    SharedHvacStandardsModelModule,
+    SharedUserInterfaceMepDialogModule
   ],
   declarations: [
     ShellComponent,
     MaterialsComponent,
-    EditDialogComponent,
+    ManageDialogComponent,
     MaterialDetailsComponent,
     WeightCellTemplateComponent,
     FlatSheetPriceCellTemplateComponent,
@@ -62,6 +65,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
     StandardsComponent,
     StandardPropertiesComponent,
     GeneralPropertiesComponent,
+    CreatePopoverMenuComponent,
   ],
   providers: [
     DatePipe,

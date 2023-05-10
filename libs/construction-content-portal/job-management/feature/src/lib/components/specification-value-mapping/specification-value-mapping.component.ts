@@ -1,11 +1,19 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
-import { FilterStatusEnum, SpecificationPropertyValueMappingAccordion, NewPropertyValueDialog } from '@hcworkspace/construction-content-portal/job-management/model';
+import {
+  FilterStatusEnum,
+  SpecificationPropertyValueMappingAccordion,
+  SpecificationPropertyValueMappingGrid,
+  MapStatusEnum,
+} from '@hcworkspace/construction-content-portal/job-management/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MappedToModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { TranslocoService } from '@ngneat/transloco';
+import { custom } from 'devextreme/ui/dialog';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import specificationValueMappingMock from '../../assets/json/specificationValueMappingMock.json';
 import mappedToMock from '../../assets/json/mappedToProperty.json';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 
 @Component({
   selector: 'mep-specification-value-mapping',
@@ -21,14 +29,19 @@ export class SpecificationValueMappingComponent implements OnInit {
   public filteredValue: string = "Filter";
   public breadcrumbList: Breadcrumb[] = [];
   public disabledCompleteFlag: boolean = true;
-  public isToastVisibleFlag = false;
   public mappedTo: MappedToModel[];
   public closeDropdown = null;
   public isUOMDialogVisible: boolean = false;
   public uomDescription: string = "";
   public uomValue: string = "";
+  public dialogFns: DialogFnsType = { alert, custom };
+  public newSpecification: SpecificationPropertyValueMappingGrid;
 
-  constructor(private router: Router) { }
+  constructor(
+    private router: Router, 
+    private translocoService: TranslocoService,
+    private toastService: MepToastService
+    ) { }
 
   ngOnInit(): void {
     this.loadJobsData();
@@ -91,12 +104,14 @@ export class SpecificationValueMappingComponent implements OnInit {
     });
   }
 
-  // Using static toaster until API's are ready
-  public isToastVisible(eve: boolean) {
-    this.isToastVisibleFlag = eve;
+  public resetNewUomValues() {
+    this.uomDescription = "";
+    this.uomValue = "";
   }
 
   public onAddNewUOMDialogOpen(cell) {
+    this.newSpecification = cell.data;
+    this.resetNewUomValues();
     this.isUOMDialogVisible = true;
     // Manually closing ng-select dropdown on button click inside dropdown
     this.closeDropdown = false;
@@ -115,7 +130,13 @@ export class SpecificationValueMappingComponent implements OnInit {
   }
 
   public onSubmitNewPropertyValue(){
+    this.newSpecification.specificationUOM = this.uomValue;
+    this.newSpecification.mapStatus = MapStatusEnum.PendingApproval;
+    this.updateMappedStatus();
     this.onAddNewUOMDialogClose();
+
+    const message: string = this.translocoService.translate('jobManagement.requestSubmitted');
+    this.toastService.success(message, 'newPropertyAddedToastSuccess');
   }
 
   private loadJobsData(): void {
@@ -124,4 +145,31 @@ export class SpecificationValueMappingComponent implements OnInit {
     this.mappedTo = mappedToMock;
   }
 
+  public canDeactivate() {
+    const result = this.dialogFns
+      .custom({
+        title: this.translocoService.translate(`jobManagement.confirmation`),
+        messageHtml: this.translocoService.translate(`jobManagement.exitScreenConfirmMessage`),
+        buttons: [
+          {
+            text: this.translocoService.translate(`jobManagement.no`),
+            elementAttr: { class: 'modal-blue-button' },
+            onClick: () => {
+              return false;
+            },
+          },
+          {
+            text: this.translocoService.translate(`jobManagement.yes`),
+            onClick: () => {
+              return true;
+            },
+          }
+        ],
+        showTitle: true,
+      })
+      .show();
+    return result.then((dialogResult) => {
+      return dialogResult;
+    });
+  }
 }

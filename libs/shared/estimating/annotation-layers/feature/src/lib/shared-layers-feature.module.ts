@@ -31,7 +31,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepDialogModule,
     NgxTrimDirectiveModule,
-    AngularSvgIconModule,
+    AngularSvgIconModule.forRoot(),
   ],
   declarations: [AnnotationLayerComponent, ManageAnnotationLayerComponent, NewLayerComponent, LayerSelectorComponent],
   exports: [AnnotationLayerComponent, LayerSelectorComponent],

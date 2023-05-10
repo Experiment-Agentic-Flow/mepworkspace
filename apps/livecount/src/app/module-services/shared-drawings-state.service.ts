@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -29,14 +30,16 @@ export class SharedDrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
   setProjectOnEstimateRoute = ROUTE_PATHS.SET_PROJECT;
+  enableOrganizeDrawings$: Observable<boolean>;
+  selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private estimatesFacade: HcuiEstimatesFacade,
-    private config: DrawingsDataAccessConfig,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private projectsFacade: ProjectsFacade
   ) {
     super();
     const environmentFeatures = environment.features;
@@ -54,6 +57,9 @@ export class SharedDrawingsStateService extends StateService {
       map((data) => data.TruEst_ServerlessConversion)
     );
     this.isMetric$ = this.estimatesFacade.isMetric$;
+    this.enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_OrganizeDrawings || environmentFeatures.organizeDrawings)
+    );
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
@@ -84,5 +90,9 @@ export class SharedDrawingsStateService extends StateService {
 
   selectPhysicalDrawing(drawingId: string) {
     this.estimatesFacade.selectPhysicalDrawing(drawingId);
+  }
+
+  getProject(projectId: string) {
+    this.projectsFacade.getProject(projectId);
   }
 }

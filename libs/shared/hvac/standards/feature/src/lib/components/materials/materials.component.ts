@@ -21,7 +21,7 @@ import dxTreeView from 'devextreme/ui/tree_view';
   styleUrls: ['./materials.component.scss']
 })
 export class MaterialsComponent implements OnInit, OnDestroy {
-  @ViewChild('editDialog') dialog: DxPopupComponent;
+  @ViewChild('manageDialog') dialog: DxPopupComponent;
   @ViewChild('mepTree') mepTree: MepTreeComponent;
   @ViewChild('selectMaterial', { static: true }) selectMaterial: TemplateRef<any>;
 
@@ -99,41 +99,43 @@ export class MaterialsComponent implements OnInit, OnDestroy {
         tooltipText: this.getEditItemTooltip(),
         location: 'after',
         itemClicked: (action: MEPToolbarItem) => {
-          this.openEditDialog();
+          this.openManageDialog();
         },
       }),
     ] as MEPToolbarItem[];
   }
 
-  openEditDialog(): void {
+  openManageDialog(): void {
     this.dialogParameters = {
       action: 'edit',
-      input: this.selectedMaterialItem.name,
-      title: this.translocoService.translate('hvacStandards.materials.editMaterialDialog.editMaterial'),
-      label: this.translocoService.translate('hvacStandards.materials.editMaterialDialog.materialName'),
+      title: this.translocoService.translate('hvacStandards.materials.manageMaterialDialog.editMaterial'),
       cancel: this.translocoService.translate('cancelButton'),
       submit: this.translocoService.translate('saveButton'),
       submitButtonIsEnabled: this.isSubmitButtonEnabled,
       primaryCallback: this.dialogCallback.bind(this),
       secondaryCallback: this.dialogHide.bind(this),
-      maxLength: 50,
-      list$: this.getMetalsForUniqueNameCheck(),
-      duplicateNameErrorMessage: this.translocoService.translate(
-        'hvacStandards.materials.editMaterialDialog.duplicateNameMessage'
-      ),
+      inputField: {
+        input: this.selectedMaterialItem.name,
+        label: this.translocoService.translate('hvacStandards.materials.manageMaterialDialog.materialName'),
+        maxLength: 50,
+        list$: this.getMetalsForUniqueNameCheck(),
+        duplicateNameErrorMessage: this.translocoService.translate(
+          'hvacStandards.materials.manageMaterialDialog.duplicateNameMessage'
+        ),
+      },
     };
     this.dialog.instance.show();
   }
 
-  isSubmitButtonEnabled(input: string): boolean {
-    if (!input) {
+  isSubmitButtonEnabled(data: any): boolean {
+    if (!data.inputField.input) {
       return false;
     }
-    return input.trim().length > 0;
+    return data.inputField.input.trim().length > 0;
   }
 
-  dialogCallback(metalName: string): void {
-    this.editMetal(metalName.trim());
+  dialogCallback(data: any): void {
+    this.editMetal(data.inputField.input.trim());
     this.dialogHide();
   }
 
@@ -142,7 +144,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   }
 
   onDialogHidden(): void {
-    this.dialogParameters.input = null;
+    this.dialogParameters.inputField.input = null;
   }
 
   getMetalsForUniqueNameCheck(): Observable<Metal[]> {

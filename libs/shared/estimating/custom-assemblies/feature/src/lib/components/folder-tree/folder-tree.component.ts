@@ -184,6 +184,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       }),
       createToolbarItem({
         ...defaultEditToolbarItem,
+        id: 'editFolderButton',
         disableItem$: this.assembliesFacade.selectedFolder$.pipe(map((val) => !Boolean(val))),
         tooltipText$: this.assembliesFacade.selectedFolder$.pipe(
           map((folder) =>
@@ -198,6 +199,7 @@ export class FolderTreeComponent implements OnInit, AfterViewInit, OnDestroy {
       }),
       createToolbarItem({
         ...defaultAddToolbarItem,
+        id: 'addFolderButton',
         tooltipText: this.translocoService.translate('assemblies.assembliesFoldersTree.addAssembliesFolder'),
         itemClicked: (action: MEPToolbarItem) => {
           this.isManageFolderPopUpVisible = true;

@@ -17,3 +17,18 @@ Scenario: No Folders or Item Lists
 		| USElec         |
 #		| USMech         |
 
+Scenario: User Cancels New Item List Creation
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator cancels an attempt to create a new Item List
+	Then the item is not displayed in the list
+
+	Examples:
+		| regionIndustry |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
+		| USElec         |
+#		| USMech         |

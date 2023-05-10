@@ -31,5 +31,6 @@
     "priceReceivingMessage": "Die Abfrage der Lieferantenpreise kann ein paar Minuten dauern",
     "updatingPricingHeader": "Preisermittlung aktualisieren",
     "updatingPricingMessage": "Aktualisierung von Artikellieferant und Preis aus Ihrer Auswahl"
-  }
+  },
+  "priceResults": "Preisfindungsergebnisse"
 }
