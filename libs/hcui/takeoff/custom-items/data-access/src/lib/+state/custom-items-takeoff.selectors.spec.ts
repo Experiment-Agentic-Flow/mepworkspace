@@ -4,7 +4,6 @@ import {
   CustomItemsTakeoffState,
   initialState,
 } from './custom-items-takeoff.reducer';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as CustomItemsTakeoffSelectors from './custom-items-takeoff.selectors';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -25,16 +24,6 @@ describe('CustomItemsTakeoff Selectors', () => {
     });
   });
 
-  describe('getMeasureType', () => {
-    it('should return the measure type', () => {
-      featureState.measureType = ItemMeasureType.Count;
-
-      const result = CustomItemsTakeoffSelectors.getMeasureType(storeState);
-
-      expect(result).toEqual(ItemMeasureType.Count);
-    });
-  });
-
   describe('contentSize', () => {
     it('should return the content size', () => {
       storeState.customItemsTakeoff.contentSize = '1x2x5';
@@ -44,7 +33,6 @@ describe('CustomItemsTakeoff Selectors', () => {
       expect(result).toEqual('1x2x5');
     });
   });
-
 
   it("getIsDisplayTakeoffCustomItemPanel() should return the current 'isDisplayTakeoffCustomItemPanel' state", () => {
     storeState.customItemsTakeoff.isDisplayTakeoffCustomItemPanel = false;

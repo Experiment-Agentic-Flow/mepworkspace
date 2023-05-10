@@ -69,38 +69,6 @@ describe('CustomItemsTakeoffPanelComponent', () => {
     expect(panel.title).toEqual('en.sharedTakeoffFeature.takeoffPanel.takeoffItem');
   });
 
-  describe('ngOnInit', () => {
-    [
-      { measureType: ItemMeasureType.Length, isCountDisabled: true },
-      { measureType: ItemMeasureType.Count, isCountDisabled: false },
-    ].forEach((testCase) => {
-      it(`should set isCountDisabled on ${testCase.isCountDisabled} when measure type is ${testCase.measureType}`, (done) => {
-        customItemsTakeoffFacade.measureType$ = of(testCase.measureType);
-        initComponent();
-
-        component.isCountDisabled$.subscribe((result) => {
-          expect(result).toEqual(testCase.isCountDisabled);
-          done();
-        });
-      });
-    });
-
-    [
-      { measureType: ItemMeasureType.Length, isLengthDisabled: false },
-      { measureType: ItemMeasureType.Count, isLengthDisabled: true },
-    ].forEach((testCase) => {
-      it(`should set isLengthDisabled on ${testCase.isLengthDisabled} when measure type is ${testCase.measureType}`, (done) => {
-        customItemsTakeoffFacade.measureType$ = of(testCase.measureType);
-        initComponent();
-
-        component.isLengthDisabled$.subscribe((result) => {
-          expect(result).toEqual(testCase.isLengthDisabled);
-          done();
-        });
-      });
-    });
-  });
-
   it('should set contentSize with value from customItemsTakeoffFacade', () => {
     customItemsTakeoffFacade.contentSize$ = of('1x2x3');
     initComponent();
