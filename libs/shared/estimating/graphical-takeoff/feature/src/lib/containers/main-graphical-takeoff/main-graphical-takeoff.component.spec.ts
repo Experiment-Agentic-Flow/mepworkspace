@@ -5413,6 +5413,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         id: 'annotationGroupId',
         estimateId: 'estimateId',
       };
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
+
       const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       const component = fixture.componentInstance;
 
@@ -5423,8 +5426,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       component.isSpinnerVisible = false;
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
       component.onAnnotationLinkBtnClicked();
