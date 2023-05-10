@@ -100,12 +100,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    combineLatest([this.stateService.featureDevRefactorTakeoff$, this.stateService.featureDevRefactorAssemblyTakeoff$])
+    combineLatest([
+      this.stateService.featureDevRefactorTakeoff$,
+      this.stateService.featureDevRefactorAssemblyTakeoff$,
+      this.stateService.featureDevRefactorCustomTakeoff$,
+    ])
       .pipe(
         take(1),
         filter(
-          ([featureRefactorTakeoff, featureRefactorAssemblyTakeoff]) =>
-            !!featureRefactorTakeoff || !!featureRefactorAssemblyTakeoff
+          ([featureRefactorTakeoff, featureRefactorAssemblyTakeoff, featureDevRefactorCustomTakeoff]) =>
+            !!featureRefactorTakeoff || !!featureRefactorAssemblyTakeoff || !!featureDevRefactorCustomTakeoff
         )
       )
       .subscribe(() => {
@@ -447,7 +451,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         // B. pressed the cancel shortcut key during an active run
         // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
         const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;
-        const inProgressRunCancelledWithEscapeKey = (e.data.isExternal === undefined && !!e.data.groupId)
+        const inProgressRunCancelledWithEscapeKey = e.data.isExternal === undefined && !!e.data.groupId;
         if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
           if (this.isNewTakeoffInProgress) {
             this.sharedTakeoffFacade.cancelTakeoff();

@@ -1,13 +1,11 @@
 import { createReducer, on } from '@ngrx/store';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import * as TakeoffPanelAction from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 export const CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY = 'customItemsTakeoff';
 
 export interface CustomItemsTakeoffState {
-  contentCatalog: string | undefined;
-  measureType: ItemMeasureType | undefined;
+  contentCatalog: string | undefined;  
   isDisplayTakeoffCustomItemPanel: boolean;
   isDisplayCreateCustomItemPanel: boolean;
 }
@@ -15,8 +13,7 @@ export interface CustomItemsTakeoffState {
 export const initialState: CustomItemsTakeoffState = {
   contentCatalog: undefined,
   isDisplayTakeoffCustomItemPanel: false,
-  isDisplayCreateCustomItemPanel: false,
-  measureType: undefined,
+  isDisplayCreateCustomItemPanel: false,  
 };
 
 export interface CustomItemsTakeoffPartialState {
@@ -27,8 +24,7 @@ export const customItemsTakeoffReducer = createReducer(
   initialState,
   on(CustomItemsTakeoffAction.contentSelected, (state, action) => ({
     ...state,
-    contentCatalog: action.content.catalog,
-    measureType: action.content.measureType,
+    contentCatalog: action.content.catalog,    
     isDisplayTakeoffCustomItemPanel: true,
   })),
 
