@@ -5,7 +5,7 @@
   "cancel": "Cancel",
   "manufacturerProductComponent": "Manufacturer, Product, Component",
   "softDelete": "Soft Delete",
-  "disconnected": "Disconnected",
+  "discontinued": "Discontinued",
   "disabled": "Disabled",
   "apply": "Apply",
   "confirmation": "Confirmation",
@@ -13,7 +13,6 @@
   "no": "No",
   "yes": "Yes",
   "add": "Add",
-  "edit": "Edit",
   "manufacturerEditingTool": "Manufacturer Editing Tool",
   "addManufacturer":"Add Manufacturer",
   "id": "ID",
@@ -32,5 +31,12 @@
   "status": "Status",
   "details": "Details",
   "propertyHeader": "Property Header",
-  "enter": "Enter..."
+  "enter": "Enter...",
+  "propertyValueEditingTool": "Property Value Editing Tool",
+  "edit": "Edit",
+  "addNewValue": "Add New Value",
+  "propertyValue": "Property Value",
+  "description": "Description",
+  "enterDescription": "Enter Description..."
 }
+
