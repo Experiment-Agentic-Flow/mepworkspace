@@ -1,3 +1,5 @@
 <div class="takeoff-item-grid-container h-100">
-  <mep-takeoff-item-grid></mep-takeoff-item-grid>
+  <mep-takeoff-item-grid (addTakeoff)="onAddTakeoffButtonClicked()"></mep-takeoff-item-grid>
+  <mep-takeoff-panel *ngIf="isAddTakeoffItemSliderOpened" id="addTakeoffItem" title="addTakeoff" [isOpen]="isAddTakeoffItemSliderOpened">
+</mep-takeoff-panel>
 </div>
