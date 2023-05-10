@@ -117,10 +117,9 @@ namespace MEP.automation.drawingUpload.Helper
       _drawingsPage.ClickNonActivatedScalesComboBox();
       _waitHelper.PowerNap();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _waitHelper.PowerNap();
       _drawingsPage.MoveToScaleDropdown();
-      _actionsHelper.PressDownArrowKey();
-      _actionsHelper.PressPageDownKey();
-      _actionsHelper.PressPageDownKey();
+      _waitHelper.PowerNap();
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
     }
 

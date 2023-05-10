@@ -1,0 +1,31 @@
+{
+  "name": "viconext-qty-takeoff-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/viconext/qty-takeoff/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/viconext/qty-takeoff/feature/**/*.ts", "libs/viconext/qty-takeoff/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/viconext/qty-takeoff/feature/src/test.ts",
+        "tsConfig": "libs/viconext/qty-takeoff/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/viconext/qty-takeoff/feature/karma.conf.js",
+        "styles": ["apps/viconext/src/styles.scss"]
+      },
+      "outputs": ["{workspaceRoot}/testreports/viconext-qty-takeoff-feature"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:viconext", "type:feature"]
+}

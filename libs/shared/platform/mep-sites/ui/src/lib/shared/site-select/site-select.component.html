@@ -1,21 +1,13 @@
 <div *transloco="let t; read: 'sites'">
   <div id="container-site-select" class="site-select-container">
     <form [formGroup]="siteSelectForm">
-      <ng-select
-        class="site-select"
-        [ngClass]="{ 'ng-select-option-marked-white': isMouseOnSiteSelectorFooter === true }"
-        [items]="sortedSites"
-        [searchFn]="searchSiteFn"
-        placeholder="{{ t('typeToFilterOrEnter') }}"
-        notFoundText="{{ t('noSitesFound') }}"
-        clearAllText=""
-        formControlName="selectedSitesFormControl"
-        [multiple]="true"
-        (add)="onAdd($event)"
-        (change)="onSelectionChanged($event)"
-      >
+      <ng-select class="site-select"
+        [ngClass]="{ 'ng-select-option-marked-white': isMouseOnSiteSelectorFooter === true }" [items]="sortedSites"
+        [searchFn]="searchSiteFn" placeholder="{{ t('typeToFilterOrEnter') }}" notFoundText="{{ t('noSitesFound') }}"
+        clearAllText="" formControlName="selectedSitesFormControl" [multiple]="true" (add)="onAdd($event)"
+        (change)="onSelectionChanged($event)">
         <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
-          <div class="site-option text-truncate" [ngOptionHighlight]="search">
+          <div class="site-option text-truncate" [mepNgOptionHighlight]="search">
             {{ item.name }}
           </div>
         </ng-template>
@@ -38,12 +30,8 @@
         </ng-template>
 
         <ng-template ng-footer-tmp class="p-0">
-          <div
-            class="ng-tag-label"
-            (mouseenter)="onSiteSelectorFooterHover()"
-            (mouseleave)="onSiteSelectorFooterOut()"
-            (click)="onCreateNewSite()"
-          >
+          <div class="ng-tag-label" (mouseenter)="onSiteSelectorFooterHover()" (mouseleave)="onSiteSelectorFooterOut()"
+            (click)="onCreateNewSite()">
             {{ t('createNewSite') }}
           </div>
         </ng-template>

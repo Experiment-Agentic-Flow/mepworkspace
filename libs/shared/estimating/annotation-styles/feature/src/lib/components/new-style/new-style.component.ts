@@ -12,7 +12,6 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { baseZIndex } from 'devextreme/ui/overlay';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -159,8 +158,6 @@ export class NewStyleComponent implements OnInit {
   }
 
   setupStyleForm() {
-    baseZIndex(1600);
-
     this.setupIndustriesDataSource();
     const pointStyle = this.allPointStyles.find(
       (ps) => ps.pointStyle === this.style?.pointStyle && ps.symbolPointId === (this.style?.symbolPointId || null)

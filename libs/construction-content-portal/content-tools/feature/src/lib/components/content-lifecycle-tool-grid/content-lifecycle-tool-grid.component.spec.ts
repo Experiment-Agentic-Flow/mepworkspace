@@ -10,7 +10,7 @@ describe('ContentLifecycleToolGridComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule, 
+        TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
       declarations: [ContentLifecycleToolGridComponent],
@@ -38,7 +38,7 @@ describe('ContentLifecycleToolGridComponent', () => {
             parentId: 1,
             name: 'Manufacturer 1',
             softDelete: true,
-            disconnected: false,
+            discontinued: false,
             disabled: true,
             changeStatus: false,
             isType: 'manufacturer',
@@ -53,7 +53,7 @@ describe('ContentLifecycleToolGridComponent', () => {
             parentId: 1,
             name: 'Manufacturer 2',
             softDelete: true,
-            disconnected: false,
+            discontinued: false,
             disabled: true,
             changeStatus: false,
             isType: 'product',
@@ -69,7 +69,7 @@ describe('ContentLifecycleToolGridComponent', () => {
             mfrId: 12,
             name: 'Component 1',
             softDelete: true,
-            disconnected: false,
+            discontinued: false,
             disabled: true,
             changeStatus: false,
             isType: 'component',
@@ -98,9 +98,9 @@ describe('ContentLifecycleToolGridComponent', () => {
           },
         };
         spyOn(component.treeList.instance, 'refresh');
-        spyOn(component, 'onToggleDisconnected').and.callThrough();
-        component.onToggleDisconnected(c.event, c.cellData);
-        expect(component.onToggleDisconnected).toHaveBeenCalled();
+        spyOn(component, 'onToggleDiscontinued').and.callThrough();
+        component.onToggleDiscontinued(c.event, c.cellData);
+        expect(component.onToggleDiscontinued).toHaveBeenCalled();
       });
 
       it('', () => {
@@ -129,13 +129,13 @@ describe('ContentLifecycleToolGridComponent', () => {
         }));
         fixture.detectChanges();
         component.canDeactivate();
-  
+
         const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
         expect(confirmSpy).toHaveBeenCalled();
         expect(dialogButtons[0].onClick(null)).toBeFalsy();
         expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
         expect(dialogButtons[1].onClick(null)).toBeTruthy();
-  
+
         const showFunc = {
           show: (): Promise<boolean> => {
             return Promise.resolve(flag);
