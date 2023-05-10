@@ -72,6 +72,7 @@ describe('GraphicalTakeoffComponent', () => {
       featureDevBreadcrumbs$: of(false),
       featureDevRefactorTakeoff$: of(false),
       featureDevRefactorAssemblyTakeoff$: of(false),
+      featureDevRefactorCustomTakeoff$:of(false),
       isDeleteTakeoffSagaEnabled$: of(false),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},

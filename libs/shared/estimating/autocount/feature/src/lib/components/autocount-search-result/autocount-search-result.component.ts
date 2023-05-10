@@ -16,9 +16,10 @@ import {
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject, of } from 'rxjs';
-import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-autocount-search-result',
@@ -55,7 +56,8 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     private mepDialogService: MepDialogService,
     private searchResultService: SearchResultService,
     private stylesFacade: StylesFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private stateService: StateService
   ) {
     this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
   }
@@ -341,6 +343,13 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   }
 
   private getActiveStyle(activeStyleId: string): Observable<Style> {
-    return this.stylesFacade.companyStyles$.pipe(map((styles) => styles.find((style) => style.id === activeStyleId)));
+    return this.stateService.isIndustrySelectionEnabled$.pipe(
+      take(1),
+      switchMap((isIndustrySelectionEnabled) => {
+        return isIndustrySelectionEnabled
+          ? this.stylesFacade.jobStyles$.pipe(map((styles) => styles.find((style) => style.id === activeStyleId)))
+          : this.stylesFacade.companyStyles$.pipe(map((styles) => styles.find((style) => style.id === activeStyleId)));
+      })
+    );
   }
 }
