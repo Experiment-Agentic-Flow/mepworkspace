@@ -112,6 +112,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/feature';
 import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/data-access';
 import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-orders/feature';
+import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price-file-processing/data-access';
 
 @NgModule({
   declarations: [AppComponent],
@@ -233,7 +234,8 @@ import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-o
     BrowserAnimationsModule,
     MatTabsModule,
     SxuiJobAnalysisFeatureModule,
-    SxuiQuotesAndOrdersFeatureModule
+    SxuiQuotesAndOrdersFeatureModule,
+    SxuiPriceFileProcessingDataAccessModule
   ],
 
   bootstrap: [AppComponent],

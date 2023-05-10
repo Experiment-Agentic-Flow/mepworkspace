@@ -8,13 +8,34 @@ export const libs = {
   Canvas2SVG: C2S,
 };
 
+export type PointStyleToRender = {
+  circleStyle: string;
+  symbolPointId: string;
+  size: number;
+  fill: string;
+  stroke: {
+    color: string;
+    width: number;
+  };
+  cacheMissCallback?: () => void;
+};
+
 @Injectable({
   providedIn: 'root',
 })
 export class PointStyleRenderer {
   constructor(private canvasRenderer: CanvasRenderer, private symbolPointRenderer: SymbolPointRenderer) {}
 
-  render(canvas, style) {
+  render(
+    canvas: {
+      ctx: CanvasRenderingContext2D;
+      options?: {
+        renderFill?: () => void;
+        renderStroke?: () => void;
+      };
+    },
+    style: PointStyleToRender
+  ) {
     if (!canvas || !canvas.ctx || !style) {
       return;
     }

@@ -82,6 +82,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
@@ -137,6 +138,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let multiWindowService: MultiWindowService;
   let annotationsService: AnnotationsService;
   let savedOverlaysService: SavedOverlaysService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -255,6 +257,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       replaceDrawingOverlay() {},
       drawingOverlays$: EMPTY,
       isDrawingsLoaded$: EMPTY,
+      autoRenameDrawingEnabled$:EMPTY,
       deleteDrawingOverlay() {},
       downloadDrawingOverlay() {},
       getDrawingOverlays() {},
@@ -288,6 +291,10 @@ describe('MainGraphicalTakeoffComponent', () => {
         order: 200,
       }),
     };
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      isMigratingCompanyStylesInProgress$: of(false),
+    });
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
@@ -408,6 +415,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
+        { provide: SharedGraphicalTakeoffFacade, useFactory: () => sharedGraphicalTakeoffFacade },
       ],
     }).compileComponents();
 
@@ -5334,6 +5342,18 @@ describe('MainGraphicalTakeoffComponent', () => {
         annotationsFacade.showRenameCurrentDrawingForm$ = of(value);
         component.startSubscriptions();
         expect(component.showRenameCurrentDrawingForm).toEqual(value);
+      });
+    });
+  });
+
+  describe('isAutoRenameDrawingEnabled', () => {
+    [true, false].forEach((value) => {
+      it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
+        stateService.autoRenameDrawingEnabled$ = of(value);
+        component.startSubscriptions();
+        let result : boolean;
+        component.isAutoRenameDrawingEnabled$.subscribe((value)=>result = value);
+        expect(result).toEqual(value);
       });
     });
   });

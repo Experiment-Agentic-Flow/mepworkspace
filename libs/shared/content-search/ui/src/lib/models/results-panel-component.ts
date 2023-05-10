@@ -11,12 +11,13 @@ export interface ISearchResultsPanelComponent {
   pageChanged?: EventEmitter<PageChangeParams>;
   pageSize: number;
   paginationMode: 'client' | 'server';
-  selectedItems: string[];
-  selectedItemsChanged: EventEmitter<string[]>;
+  selectedItems: Array<{ id: string }>;
+  selectedItemsChanged: EventEmitter<Array<{ id: string }>>;
   setSearchResults: (results: any[]) => void;
   setPagedSearchResults: (results, pageNumber, totalCount) => void;
   componentBusy: EventEmitter<boolean>;
   rowDblClicked: EventEmitter<any>;
   enableColumnFilter: boolean;
+  enableMultiSelect: boolean;
   showBeginYourSearchImage: boolean;
 }
