@@ -206,7 +206,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() drawingViewToolbarPosition = 'center';
-  @Input() getlinkSnackBarDetails$: BehaviorSubject<{isOpen: boolean; lineItemId: string}>;
+  @Input() getlinkSnackBarDetails$: Observable<{isOpen: boolean; lineItemId: string}>;
 
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;

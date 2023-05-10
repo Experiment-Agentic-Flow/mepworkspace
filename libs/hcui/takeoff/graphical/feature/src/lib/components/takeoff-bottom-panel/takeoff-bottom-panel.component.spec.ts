@@ -547,8 +547,8 @@ describe('GraphicalPanelBottomComponent', () => {
     });
 
     [
-      false,
-      true,
+      { isOpen: false, lineItemId: "12384"},
+      { isOpen: true, lineItemId: "987634"},
     ].forEach((testCase) => {
       it('should emit an event when annotation link snackbar open status is changed from audit trail', () => {
         fixture = TestBed.createComponent(TakeoffBottomPanelComponent);

@@ -334,6 +334,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsFacade.activeCanvasCommand$ = EMPTY;
     annotationsFacade.isAnnotationScaleUpdated$ = EMPTY;
     annotationsFacade.showRenameCurrentDrawingForm$ = EMPTY;
+    annotationsFacade.selectedAnnotationGroup$ = EMPTY;
 
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = of([
@@ -1089,15 +1090,18 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.isMetric).toBeFalsy();
     });
 
-    [false, true].forEach((isOpen) => {
+    [
+      { isOpen: true, lineItemId: 'estimate-id' },
+      { isOpen: false, lineItemId: 'estimate-id' }
+    ].forEach((testCase) => {
       it('should call toggleAnnotationLink with isOpen value when the isOpen property of getLinkSnackBarVisible is set to isOpen input value on ngOnInit', () => {
         fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
         component = fixture.componentInstance;
-        component.getlinkSnackBarDetails$ = new BehaviorSubject({isOpen: isOpen, lineItemId: 'estimate-id'});
+        component.getlinkSnackBarDetails$ = of(testCase);
 
         fixture.detectChanges();
 
-        expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(isOpen);
+        expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(testCase.isOpen);
       });
     });
   });
@@ -5412,7 +5416,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       const component = fixture.componentInstance;
 
-      component.getlinkSnackBarDetails$ = new BehaviorSubject({
+      component.getlinkSnackBarDetails$ = of({
         isOpen: true,
         lineItemId: 'estimateLineItemId',
       });
@@ -5420,7 +5424,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       component.isSpinnerVisible = false;
       const annotationFacade = TestBed.inject(AnnotationsFacade);
-      spyOnProperty(annotationFacade, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
+      annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
       component.onAnnotationLinkBtnClicked();
@@ -5456,10 +5460,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       }
       const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       const component = fixture.componentInstance;
-      component.getlinkSnackBarDetails$ = new BehaviorSubject({isOpen: true, lineItemId: 'estimateLineItemId'});
+      component.getlinkSnackBarDetails$ = of({isOpen: true, lineItemId: 'estimateLineItemId'});
      
       const annotationFacade = TestBed.inject(AnnotationsFacade);
-      spyOnProperty(annotationFacade, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
+      annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
       const linkLineItemAnnotationSpy = spyOn(stateService, 'linkLineItemAnnotation');
 
       fixture.detectChanges();
@@ -5501,7 +5505,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const component = fixture.componentInstance;
 
       const annotationFacade = TestBed.inject(AnnotationsFacade);
-      spyOnProperty(annotationFacade, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
+      annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
 
       fixture.detectChanges();
 
