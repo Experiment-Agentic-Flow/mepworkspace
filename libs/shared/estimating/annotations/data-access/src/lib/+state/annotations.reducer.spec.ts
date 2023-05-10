@@ -2786,6 +2786,27 @@ describe('Annotations Reducer', () => {
 
   describe('linkAnnotationSuccess', () => {
     it('should update the annotationGroups with linkedAnnotationGroup on linkAnnotationSuccess', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            measureType: 'count',
+          },
+          {
+            id: '222',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+            measureType: 'count',
+          },
+        ]
+      };
       const linkedAnnotationGroup: AnnotationGroup = {
         id: '111',
         annotations: [],
@@ -2796,9 +2817,47 @@ describe('Annotations Reducer', () => {
       };
 
       const action = annotationsActions.linkAnnotationSuccess(linkedAnnotationGroup);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
+      const result: AnnotationsState = annotationsReducer(state, action);
 
-      expect(result.annotationGroups).toEqual([linkedAnnotationGroup]);
+      expect(result.annotationGroups).toContain(linkedAnnotationGroup);
+    });
+
+    // this test should be removed after the service side implementation (returning the linked annotation group) will be done
+    it('should not update the state if the linked annotation group does not have estimateLineItemId set on linkAnnotationSuccess', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            measureType: 'count',
+          },
+          {
+            id: '222',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+            measureType: 'count',
+          },
+        ]
+      };
+      const linkedAnnotationGroup: AnnotationGroup = {
+        id: '111',
+        annotations: [],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: undefined,
+        measureType: 'count',
+      };
+
+      const action = annotationsActions.linkAnnotationSuccess(linkedAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.annotationGroups).toEqual(state.annotationGroups);
     });
   });
 
