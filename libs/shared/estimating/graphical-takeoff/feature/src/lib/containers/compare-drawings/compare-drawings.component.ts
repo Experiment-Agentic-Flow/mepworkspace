@@ -83,8 +83,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$), skip(1))
       .subscribe((matrix: any) => {
         let returnedMatrix = { ...matrix };
-        if (returnedMatrix && Object.keys(returnedMatrix).length === 0) {
-          returnedMatrix = null;
+        if (!returnedMatrix || Object.keys(returnedMatrix).length === 0) {
+          returnedMatrix = {a:1, b:0, c:0, d:1, tx:0, ty:0};
         }
 
         //invert the matrix skew if manual compare this is to make sure the drawing rotates in the correct direction

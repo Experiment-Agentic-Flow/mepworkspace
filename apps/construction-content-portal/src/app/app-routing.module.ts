@@ -71,6 +71,15 @@ const routes: Routes = [
     },
   },
   {
+    path: 'contentEnhancementRequests',
+    canActivate: [MepAuthenticateGuard],
+    loadChildren: () => import('@hcworkspace/construction-content-portal/content-enhancement-request/feature').then((m) => m.ConstructionContentPortalContentEnhancementRequestFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuContentEnhancementRequests'],
+    },
+  },
+  {
     path: 'companysettings',
     canActivate: [MepAuthenticateGuard],
     loadChildren: () =>

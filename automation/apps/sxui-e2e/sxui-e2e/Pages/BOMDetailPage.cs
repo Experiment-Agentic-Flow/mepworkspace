@@ -13,10 +13,11 @@ namespace sxui_e2e.Pages
 
     private By _byBOMComponentIdGouping = By.Id("bomComponentIdGrouping");
     private By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
+    private By _byColumnGrouping = By.Id("columnGrouping");
     private By _byGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
     private By _byOrderButton = By.Id("bom-open-order-page");
 
-    #endregion
+    #endregion By Locators
 
     #region Methods
 
@@ -30,8 +31,8 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(_byCheckbox);
 
-    
-    #endregion
+    public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
+    #endregion Methods
   }
 }

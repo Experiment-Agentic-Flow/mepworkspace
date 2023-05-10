@@ -36,8 +36,8 @@ export class ContentSearchDialogComponent implements OnDestroy {
   };
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemAdded$.subscribe((addEventArgs) => {
-      this.customItemService.createCustomItemFromCatalog(addEventArgs.data.id, addEventArgs.providerKey);
+    options.api.events.searchItemsAdded$.subscribe((addEventArgs) => {
+      this.customItemService.createCustomItemFromCatalog(addEventArgs.data[0].id, addEventArgs.providerKey);
       this.closeDialog();
     });
     options.api.events.createNewItem$.subscribe(() => {
