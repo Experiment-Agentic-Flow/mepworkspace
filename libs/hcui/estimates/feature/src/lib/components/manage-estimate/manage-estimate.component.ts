@@ -482,7 +482,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onIndustryChanged(e) {
     this.setIsMechanicalNA(e.type);
-    this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
+
+    if(this.isMechanicalNA) {
+      this.currentLaborUnit = LaborUnits.MCAALabor;
+    }
     this.setAllowedLaborUnits(true);
   }
 

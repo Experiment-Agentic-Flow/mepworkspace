@@ -42,6 +42,7 @@
   },
   "customItem": {
     "takeoff": "Takeoff",
-    "createItem": "Create Item"
+    "createItem": "Create Item",
+    "customItemTitle": "Create and Takeoff Item"
   }
 }
