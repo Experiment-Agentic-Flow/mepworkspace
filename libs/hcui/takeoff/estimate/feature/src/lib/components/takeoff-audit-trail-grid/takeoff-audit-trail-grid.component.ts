@@ -80,7 +80,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
-  @Output() linkAnnotationClicked = new EventEmitter<any>();
+  @Output() linkAnnotationClicked = new EventEmitter<{ isOpen: boolean; lineItemId: string }>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
