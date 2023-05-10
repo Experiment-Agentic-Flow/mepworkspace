@@ -1,22 +1,28 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { of } from 'rxjs';
-import { DesktopAccessTokenGuard } from './desktop-access-token.guard';
+import { ProjectIdGuard } from './project-id.guard';
+import { FmsconnectFacade } from '@hcworkspace/fmsconnect/data-access';
 
-describe('DesktopAccessTokenGuard', () => {
-  let guard: DesktopAccessTokenGuard;
-  const mepAuthenticateFacade = {
-    setToken: (token: string) => {},
-    sessionToken$: of(),
-  };
-
+describe('ProjectIdGuard', () => {
+  let guard: ProjectIdGuard;
+  let fmsconnectFacade: Partial<FmsconnectFacade> = null;
   beforeEach(() => {
+    fmsconnectFacade = {
+      setExplorerConfig: jasmine.createSpy('FmsconnectFacade.setExplorerConfig'),
+    };
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      providers: [DesktopAccessTokenGuard, { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade }],
+      providers: [
+        ProjectIdGuard, 
+        { 
+          provide: FmsconnectFacade,
+           useFactory: () => fmsconnectFacade 
+        }
+      ],
     });
-    guard = TestBed.inject(DesktopAccessTokenGuard);
+    guard = TestBed.inject(ProjectIdGuard);
     guard.window = <any>{
       location: {
         _href: 'http://localhost/currentUrl',
@@ -35,26 +41,25 @@ describe('DesktopAccessTokenGuard', () => {
   });
 
   describe('canActivate', () => {
-    it('should activate the route if the accesstoken is not null', () => {
-      const accessToken = 'test-access-token';
-      let sessionToken = { accessToken: accessToken } as any;
-      mepAuthenticateFacade.sessionToken$ = of({ accessToken: null } as any);
-      const setSpy = spyOn(mepAuthenticateFacade, 'setToken');
+    it('should activate the route if the project id is not null', () => {
+      const projectid = 'test-project-id';
+      const explorerConfig = {
+        projectId: projectid,
+        folderId: ''
+      }
+      let result = guard.canActivate({ queryParams: { projectid } } as any);
 
-      let result = guard.canActivate({ queryParams: { accesstoken: accessToken } } as any);
-
-      expect(setSpy).toHaveBeenCalledWith(sessionToken);
+      expect(fmsconnectFacade.setExplorerConfig).toHaveBeenCalledWith(explorerConfig);
       expect(guard.window.location.href).toEqual('http://localhost/currentUrl');
       expect(result).toBeTruthy();
     });
 
-    it('should activate the route if the accesstoken is undefined', () => {
-      const accessToken = undefined;
-      const setSpy = spyOn(mepAuthenticateFacade, 'setToken');
+    it('should activate the route if the project id is undefined', () => {
+      const projectId = undefined;
 
-      let result = guard.canActivate({ queryParams: { accesstoken: accessToken } } as any);
+      let result = guard.canActivate({ queryParams: { projectId } } as any);
 
-      expect(setSpy).not.toHaveBeenCalled();
+      expect(fmsconnectFacade.setExplorerConfig).not.toHaveBeenCalled();
       expect(guard.window.location.href).toEqual('http://localhost/currentUrl');
       expect(result).toBeTruthy();
     });

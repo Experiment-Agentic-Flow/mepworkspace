@@ -1,34 +1,45 @@
-import { Action } from '@ngrx/store';
 
+import { ExplorerConfig, TokenConfig } from '@hcworkspace/fmsconnect/model';
 import * as FmsconnectActions from './fmsconnect.actions';
-import { FmsconnectEntity } from './fmsconnect.models';
-import { FmsconnectState, initialFmsconnectState, fmsconnectReducer } from './fmsconnect.reducer';
+import { FmsconnectState, reducer } from './fmsconnect.reducer';
 
 describe('Fmsconnect Reducer', () => {
-  const createFmsconnectEntity = (id: string, name = ''): FmsconnectEntity => ({
-    id,
-    name: name || `name-${id}`,
-  });
+  describe('set Configs ', () => {
+    it('Should set tokenConfig', () => {
+      const initialState: FmsconnectState = {
+        tokenConfig: undefined,
+        explorerConfig: undefined,
+      };
 
-  describe('valid Fmsconnect actions', () => {
-    it('loadFmsconnectSuccess should return the list of known Fmsconnect', () => {
-      const fmsconnect = [createFmsconnectEntity('PRODUCT-AAA'), createFmsconnectEntity('PRODUCT-zzz')];
-      const action = FmsconnectActions.loadFmsconnectSuccess({ fmsconnect });
+      const tokenConfigTest: TokenConfig = {
+        accessToken: 'test Token',
+        refreshToken: 'none'
+      }
+      // Act
+      const action = FmsconnectActions.setTokenConfig({ tokenConfig: tokenConfigTest });
+      const newState = reducer(initialState as any, action);
 
-      const result: FmsconnectState = fmsconnectReducer(initialFmsconnectState, action);
-
-      expect(result.loaded).toBe(true);
-      expect(result.ids.length).toBe(2);
+      // Assert
+      expect(newState.tokenConfig).toEqual(tokenConfigTest);
     });
-  });
 
-  describe('unknown action', () => {
-    it('should return the previous state', () => {
-      const action = {} as Action;
+    it('Should set explorerConfig', () => {
+      const initialState: FmsconnectState = {
+        tokenConfig: undefined,
+        explorerConfig: undefined,
+      };
 
-      const result = fmsconnectReducer(initialFmsconnectState, action);
+      const explorerConfigTest: ExplorerConfig = {
+        projectId: 'Prj Test',
+        folderId: 'unknown'
+      }
+      // Act
+      const action = FmsconnectActions.setExplorerConfig({ explorerConfig: explorerConfigTest });
+      const newState = reducer(initialState as any, action);
 
-      expect(result).toBe(initialFmsconnectState);
+      // Assert
+      expect(newState.explorerConfig).toEqual(explorerConfigTest);
     });
   });
 });
+

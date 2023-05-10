@@ -5,12 +5,19 @@ import { FmsEnvironmentsConfig } from '../config/fms-environments.config';
 import { ActivatedRoute , Params } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { FmsconnectFacade } from '@hcworkspace/fmsconnect/data-access';
 
 describe('FmsComponent', () => {
+    const fmsEnvironmentConfig: FmsEnvironmentsConfig = {
+        fmsConnectEnvironment: 'stage',
+    };
+    let fmsconnectFacade:Partial<FmsconnectFacade>;
+
   beforeEach(() => {
-        const fmsEnvironmentConfig: FmsEnvironmentsConfig = {
-            fmsConnectEnvironment: 'stage',
-        };
+        fmsconnectFacade = {
+            selectTokenConfig$: of({accessToken:'testToken',refreshToken:''}),
+            selectExplorerConfig$: of({projectId:'test Project',folderId:''})
+        }
 
         TestBed.configureTestingModule({
         declarations: [FmsComponent],
@@ -22,7 +29,14 @@ describe('FmsComponent', () => {
                     queryParams: of({accesstoken: '', projectid: ''}),
                   }),
             },
-            { provide: FmsEnvironmentsConfig, useFactory: () => fmsEnvironmentConfig },
+            { 
+                provide: FmsEnvironmentsConfig, 
+                useFactory: () => fmsEnvironmentConfig 
+            },
+            {
+                provide: FmsconnectFacade,
+                useFactory: () => fmsconnectFacade
+            }
         ],
         }).compileComponents();
     });
@@ -60,5 +74,4 @@ describe('FmsComponent', () => {
             expect(openSpy).not.toHaveBeenCalledWith();
         });
     });
-
 });

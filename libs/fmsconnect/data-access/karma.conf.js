@@ -5,12 +5,20 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('fmsconnect/data-access');
   config.set({
     ...baseConfig,
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../coverage/libs/fmsconnect/data-access'),
+      check: {
+        emitWarning: false,
+        global: {
+          statements: 85,
+          branches: 100,
+          functions: 85,
+          lines: 85,
+        },
+      },
     },
   });
 };

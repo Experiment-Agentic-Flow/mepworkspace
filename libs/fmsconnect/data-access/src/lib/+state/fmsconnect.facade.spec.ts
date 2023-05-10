@@ -1,94 +1,49 @@
-import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
-import { readFirst } from '@nrwl/angular/testing';
-
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as FmsconnectActions from './fmsconnect.actions';
-import { FmsconnectEffects } from './fmsconnect.effects';
 import { FmsconnectFacade } from './fmsconnect.facade';
-import { FmsconnectEntity } from './fmsconnect.models';
-import {
-  FMSCONNECT_FEATURE_KEY,
-  FmsconnectState,
-  initialFmsconnectState,
-  fmsconnectReducer,
-} from './fmsconnect.reducer';
-import * as FmsconnectSelectors from './fmsconnect.selectors';
+import { FmsconnectState } from './fmsconnect.reducer';
+import { ExplorerConfig, TokenConfig } from '@hcworkspace/fmsconnect/model';
 
-interface TestSchema {
-  fmsconnect: FmsconnectState;
-}
+describe('ProjectsFacade', () => {
+  const initialState: FmsconnectState = {
+    tokenConfig: undefined,
+    explorerConfig: undefined
+  };
 
-describe('FmsconnectFacade', () => {
-  let facade: FmsconnectFacade;
-  let store: Store<TestSchema>;
-  const createFmsconnectEntity = (id: string, name = ''): FmsconnectEntity => ({
-    id,
-    name: name || `name-${id}`,
+  let store: MockStore<FmsconnectState>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [FmsconnectFacade, provideMockStore({ initialState })],
+    });
+
+    store = TestBed.inject(Store) as MockStore<FmsconnectState>;
   });
 
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [
-          StoreModule.forFeature(FMSCONNECT_FEATURE_KEY, fmsconnectReducer),
-          EffectsModule.forFeature([FmsconnectEffects]),
-        ],
-        providers: [FmsconnectFacade],
-      })
-      class CustomFeatureModule {}
+  it('should be created', () => {
+    const subject = TestBed.inject(FmsconnectFacade);
+    expect(subject).toBeTruthy();
+  });
 
-      @NgModule({
-        imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
+  it('setTokenConfig should dispatch a setTokenConfig action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(FmsconnectFacade);
+    const tokenConfig: TokenConfig = { accessToken: 'Test token'};
+    subject.setTokenConfig(tokenConfig);
 
-      store = TestBed.inject(Store);
-      facade = TestBed.inject(FmsconnectFacade);
-    });
+    expect(storeMock.dispatch).toHaveBeenCalledWith(FmsconnectActions.setTokenConfig({tokenConfig:tokenConfig}));
+  });
 
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    it('loadAll() should return empty list with loaded == true', async () => {
-      let list = await readFirst(facade.allFmsconnect$);
-      let isLoaded = await readFirst(facade.loaded$);
+  it('setExplorerConfig should dispatch a setExplorerConfig action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(FmsconnectFacade);
+    const explorerConfig: ExplorerConfig = { projectId: 'Test Prj'};
+    subject.setExplorerConfig(explorerConfig);
 
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
-
-      facade.init();
-
-      list = await readFirst(facade.allFmsconnect$);
-      isLoaded = await readFirst(facade.loaded$);
-
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(true);
-    });
-
-    /**
-     * Use `loadFmsconnectSuccess` to manually update list
-     */
-    it('allFmsconnect$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.allFmsconnect$);
-      let isLoaded = await readFirst(facade.loaded$);
-
-      expect(list.length).toBe(0);
-      expect(isLoaded).toBe(false);
-
-      store.dispatch(
-        FmsconnectActions.loadFmsconnectSuccess({
-          fmsconnect: [createFmsconnectEntity('AAA'), createFmsconnectEntity('BBB')],
-        })
-      );
-
-      list = await readFirst(facade.allFmsconnect$);
-      isLoaded = await readFirst(facade.loaded$);
-
-      expect(list.length).toBe(2);
-      expect(isLoaded).toBe(true);
-    });
+    expect(storeMock.dispatch).toHaveBeenCalledWith(FmsconnectActions.setExplorerConfig({explorerConfig:explorerConfig}));
   });
 });

@@ -1,4 +1,4 @@
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
+
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as FmsconnectActions from './fmsconnect.actions';
@@ -7,8 +7,8 @@ import { TokenConfig, ExplorerConfig } from '@hcworkspace/fmsconnect/model';
 export const FMSCONNECT_FEATURE_KEY = 'fmsconnect-anywhere';
 
 export interface FmsconnectState {
-  tokenConfig: TokenConfig;
-  explorerConfig: ExplorerConfig;
+  tokenConfig: TokenConfig | undefined;
+  explorerConfig: ExplorerConfig | undefined;
 }
 
 export const initialState: FmsconnectState = {
@@ -16,7 +16,7 @@ export const initialState: FmsconnectState = {
   explorerConfig: undefined,
 };
 
-export const fmsconnectReducer = createReducer(
+const fmsconnectReducer = createReducer(
   initialState,
   on(FmsconnectActions.setTokenConfig, (state,action) => ({
     ...state,
@@ -27,3 +27,7 @@ export const fmsconnectReducer = createReducer(
     explorerConfig: action.explorerConfig
   })),
 );
+
+export const reducer = (state: FmsconnectState | undefined, action: Action) => {
+  return fmsconnectReducer(state, action);
+};

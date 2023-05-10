@@ -9,8 +9,8 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
-  consumerKey: '112eccbf-0501-43c4-896b-f2a9070d9dc0',
-  productId: '4ecf2337-31e7-4461-b76e-75030032c312',
-  redirectUrl: 'http://localhost:4200/login',
-  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri='
+  consumerKey: '041536cc-9cf9-47e0-9a3c-63996596659f',
+  productId: '0c11703c-0af2-42f8-a5bb-700e75b9025e',
+  redirectUrl: 'https://dev-fms-connect-ui.trimbleplatform.ninja/login',
+  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20AnywhereIntegrationWithTrimbleConnectFMS&response_type=code&redirect_uri='
 };

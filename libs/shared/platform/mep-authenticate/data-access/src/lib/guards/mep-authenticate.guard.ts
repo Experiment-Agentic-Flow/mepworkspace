@@ -19,6 +19,7 @@ export class MepAuthenticateGuard implements CanActivate {
   canActivate(): Observable<boolean | UrlTree> {
     return this.mepAuthenticateFacade.validAuthentication$.pipe(
       switchMap((valid) => {
+        console.log(valid)
         if (valid) {
           this.mepAuthenticateFacade.authenticatedLogin();
           return of(true);

@@ -14,7 +14,7 @@ const routes: Routes = [
     { 
         path: 'login',
         component: MepLoginAuthenticateGuard,
-        canActivate: [DesktopAccessTokenGuard, ProjectIdGuard, MepLoginAuthenticateGuard]
+        canActivate: [DesktopAccessTokenGuard, MepLoginAuthenticateGuard, ProjectIdGuard]
     },
     { 
       path: 'login/:code', 
@@ -27,7 +27,7 @@ const routes: Routes = [
           import('@hcworkspace/fmsconnect/feature').then(
             (m) => m.FmsConnectFeatureModule
           ),
-        canActivate: [DesktopAccessTokenGuard, ProjectIdGuard, MepAuthenticateGuard],
+        canActivate: [DesktopAccessTokenGuard, MepAuthenticateGuard, ProjectIdGuard],
         data: {},
     },
 ];
