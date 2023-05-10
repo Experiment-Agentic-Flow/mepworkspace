@@ -37,6 +37,9 @@
   "addNewValue": "Add New Value",
   "propertyValue": "Property Value",
   "description": "Description",
-  "enterDescription": "Enter Description..."
+  "enterDescription": "Enter Description...",
+  "manufacturerNameRequired": "Manufacturer name is required",
+  "manufacturerUrlRequired": "URL is required",
+  "parentManufacturerRequired": "Parent manufacturer name is required"
 }
 
