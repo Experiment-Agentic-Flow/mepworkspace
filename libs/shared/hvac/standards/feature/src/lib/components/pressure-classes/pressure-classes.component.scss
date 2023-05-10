@@ -41,8 +41,19 @@
   }
 
   .dx-datagrid {
-    .dx-datagrid-rowsview, .dx-datagrid-headers {
+    .dx-datagrid-rowsview,
+    .dx-datagrid-headers {
       border: none;
+    }
+  }
+
+  .dx-selection > .dx-editor-cell > .dx-selectbox {
+    &.dx-state-hover,
+    .dx-texteditor-input,
+    .dx-dropdowneditor-icon,
+    .dx-dropdowneditor-button,
+    .dx-texteditor-container {
+      background-color: $col_blue_pale;
     }
   }
 
@@ -52,7 +63,8 @@
     }
 
     &:not(.dx-selection):hover {
-      > td:not(:first-child), div.dx-template-wrapper {
+      > td:not(:first-child),
+      div.dx-template-wrapper {
         background-color: inherit;
       }
     }

@@ -99,8 +99,8 @@ describe('PressureClassesComponent', () => {
 
     describe('dimensions', () => {
       const dimensions: Dimension[] = [
-        { dimensionId: 'dimensionId1', dimension: 'Dimension 1', gauge: null, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-        { dimensionId: 'dimensionId2', dimension: 'Dimension 2', gauge: '55', shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+        { dimensionId: 'dimensionId1', dimension: 1, gauge: null, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+        { dimensionId: 'dimensionId2', dimension: 2, gauge: 55, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
       ];
 
       it(`should set the grid's dataSource`, () => {
@@ -117,7 +117,7 @@ describe('PressureClassesComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.dimensions[0].gauge).toEqual('0');
+        expect(component.dimensions[0].gauge).toEqual(0);
       });
 
       it(`should set the dimension's gauge to a default if it is out of range`, () => {
@@ -125,7 +125,7 @@ describe('PressureClassesComponent', () => {
 
         component.ngOnInit();
 
-        expect(component.dimensions[1].gauge).toEqual('0');
+        expect(component.dimensions[1].gauge).toEqual(0);
       });
 
       it(`should set the gauge column's dataSource to the component's gauges object`, () => {
@@ -152,16 +152,18 @@ describe('PressureClassesComponent', () => {
   });
 
   describe('onContentReady', () => {
-    it('should set the spinner visibility to false if the dataSource is truthy and the data therein correlates to the selectedPressureClassId', () => {
+    it('should set the spinner visibility to false and call setFocusedCell if the dataSource is truthy and the data therein correlates to the selectedPressureClassId', () => {
       component.isSpinnerVisible$.next(true);
       const pressureClassId = 'pressureClassId';
       component.selectedPressureClassId = pressureClassId;
       component.gridOptions.dataSource = [{pressureClassId}] as any;
       const spinnerSpy = spyOn(component.isSpinnerVisible$, 'next');
+      const focusSpy = spyOn(component, 'setFocusedCell');
 
       component.onContentReady(null);
 
       expect(spinnerSpy).toHaveBeenCalledWith(false);
+      expect(focusSpy).toHaveBeenCalled();
     });
 
     it('should not set the spinner visibility to false if the dataSource is falsy', () => {
@@ -193,32 +195,57 @@ describe('PressureClassesComponent', () => {
       component.dimensionsGrid = { dxGrid: { instance: { getCellElement() { } } } } as any;
       const event = null;
       const findSpy = spyOn(component.dimensions, 'find');
-      const getCellElementSpy = spyOn(component.dimensionsGrid.dxGrid.instance, 'getCellElement');
 
       component.onSaved(event);
 
       expect(findSpy).not.toHaveBeenCalled();
-      expect(getCellElementSpy).not.toHaveBeenCalled();
     });
 
-    it('should update dimension.gauge with the changes and call getCellElement if changes are present', fakeAsync(() => {
+    it('should update dimension.gauge with the changes and call getCellElement if changes are present', () => {
       const dimensionId = 'dimensionId';
-      const gauge = '16';
-      const focusedCell = { row: 1, column: 1 };
+      const gauge = 16;
       const event = { changes: [{ data: { gauges: gauge, dimensionId } }] };
       component.dimensions = [{ dimensionId, gauge: '10' }] as any;
       component.dimensionsGrid = { dxGrid: { instance: { getCellElement() { } } } } as any;
-      component.focusedCell = focusedCell;
-      const getCellElementSpy = spyOn(component.dimensionsGrid.dxGrid.instance, 'getCellElement').and.callFake((_, __) => {
-        return { focus() { } } as any;
-      });
 
       component.onSaved(event);
-      tick();
 
       expect(component.dimensions[0].gauge).toEqual(gauge);
-      expect(getCellElementSpy).toHaveBeenCalledWith(focusedCell.row, focusedCell.column);
-    }));
+    });
+  });
+
+  describe('setFocusedCell', () => {
+    beforeEach(() => {
+      component.dimensionsGrid = { dxGrid: { instance: { getCellElement() { } } } } as any;
+      spyOn(component.dimensionsGrid.dxGrid.instance, 'getCellElement').and.callFake((_, __) => {
+        return { focus() { } } as any;
+      });
+    });
+
+    it('should call getCellElement with the row and column of the focused cell if focusedCell.row is defined', () => {
+      const focusedCell = { row: 0, column: 1 };
+      component.focusedCell = focusedCell;
+
+      component.setFocusedCell();
+
+      expect(component.dimensionsGrid.dxGrid.instance.getCellElement).toHaveBeenCalledWith(focusedCell.row, focusedCell.column);
+    });
+
+    it('should not call getCellElement if focusedCell.row is undefined', () => {
+      component.focusedCell = { row: undefined, column: 1 };
+
+      component.setFocusedCell();
+
+      expect(component.dimensionsGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+    });
+
+    it('should not call getCellElement if focusedCell is not defined', () => {
+      component.focusedCell = undefined;
+
+      component.setFocusedCell();
+
+      expect(component.dimensionsGrid.dxGrid.instance.getCellElement).not.toHaveBeenCalled();
+    });
   });
 
 });

@@ -34,14 +34,8 @@ export class PressureClassesGridColumnDefinition {
       caption: this.getDimensionCaption(),
       dataField: 'dimension',
       name: 'dimension',
+      dataType: 'number',
       editorOptions: this.getDimensionEditorOptions(),
-      validationRules: [
-        createRangeRule({
-          max: 1000,
-          min: 0,
-          message: this.translocoService.translate(`${featureScopeName}.standards.pressureClass.validation.dimension`),
-        }),
-      ],
       customCellTemplate: {
         templateName: 'dimensionTemplate',
         component: DimensionCellTemplateComponent
@@ -69,13 +63,11 @@ export class PressureClassesGridColumnDefinition {
   private getDimensionEditorOptions() {
     return {
       ...this.getDefaultEditorOptions(),
-      mode: 'number',
+      format: '###0',
+      pattern: '\d*',
+      max: 1000,
+      min: 1,
       showSpinButtons: false,
-      inputAttr: {
-        class: 'right-align',
-        max: 1000,
-        min: 0
-      },
     };
   }
 

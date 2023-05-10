@@ -1,4 +1,4 @@
 export interface UpdateDimensionRequest {
-  dimension: string;
-  gauge: string;
+  dimension: number;
+  gauge: number;
 }
