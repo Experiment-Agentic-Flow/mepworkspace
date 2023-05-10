@@ -1,3 +1,4 @@
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace MEP.automation.core.Pages
@@ -24,6 +25,18 @@ namespace MEP.automation.core.Pages
     public void WaitForBigOrangerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner);
     public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
     public void WaitForWhiteBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byWhiteBlueSpinner);
+    public void WaitForWhiteBlueSpinnerToBeVisible()
+    {
+      try
+      {
+        WaitHelper.WaitUntilElementIsVisible(_byWhiteBlueSpinner, Times.TEN_SECONDS);
+      }
+      catch (System.Exception)
+      {
+        // do nothing because it does not matter it cannot find the white blue spinner
+        // only that it waits just in case it does appear
+      }      
+    }
 
     #endregion
 

@@ -54,7 +54,7 @@ export class ExportProcessor {
     const imagePath = drawing.imagePath || drawing.pngPath;
     const img = await this.setBackgroundImage(canvas, imagePath, drawing.rotation, drawing.transformMatrix);
 
-    this.setCanvasSizeFromImage(img, canvas);
+    this.setCanvasSizeFromImages([img], canvas);
 
     return canvas;
   }
@@ -66,42 +66,53 @@ export class ExportProcessor {
       backgroundColor: 'white',
     });
 
-    const imagePath = overlay.initialDrawingPath;
-    const img = await this.setBackgroundImage(canvas, imagePath, 0, overlay.initialDrawingMatrix);
-    ActiveCanvas.applyColorToImage(img, overlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    const backgroundImage = await this.loadImage(overlay.initialDrawingPath, 0, overlay.initialDrawingMatrix)
+    const overlayImage = await this.loadImage(overlay.revisedDrawingPath, 0, overlay.initialDrawingMatrix)
+    
+    ActiveCanvas.setCanvasTextureSize([backgroundImage, overlayImage]);
+    canvas.requestRenderAll();
+    
+    await this.setBackgroundImage(canvas, backgroundImage, 0, overlay.initialDrawingMatrix);
+    ActiveCanvas.applyColorToImage(backgroundImage, overlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
 
-    this.setCanvasSizeFromImage(img, canvas);
+    await this.setOverlayImage(canvas, overlayImage, overlay.revisedDrawingColor, overlay.revisedDrawingMatrix);
 
-    if (overlay){
-      await this.setOverlayImage(canvas, overlay);
-    }
+    this.setCanvasSizeFromImages([backgroundImage, overlayImage], canvas);
 
     return canvas;
   }
 
+  private setCanvasSizeFromImages(images: fabric.Image[], canvas: fabric.Canvas) {
+    let canvasWidth = 0
+    let canvasHeight = 0
 
-  private setCanvasSizeFromImage(img: fabric.Image, canvas: fabric.Canvas) {
-    const coords = img.calcACoords();
-    const { minX, maxX, minY, maxY } = this.getMinMaxFromCoords(coords);
+    images.forEach((image) => {
+      const coords = image.calcACoords();
+      const { minX, maxX, minY, maxY } = this.getMinMaxFromCoords(coords);
+  
+      const width =  Math.ceil(maxX - minX);
+      canvasWidth = width > canvasWidth ? width : canvasWidth;
 
-    const width = Math.ceil(maxX - minX);
-    canvas.setWidth(width);
-    const height = Math.ceil(maxY - minY);
-    canvas.setHeight(height);
+      const height = Math.ceil(maxY - minY);
+      canvasHeight = height > canvasHeight ? height : canvasHeight
+    });
+
+    canvas.setWidth(canvasWidth);
+    canvas.setHeight(canvasHeight);
 
     return canvas;
   }
 
   private setBackgroundImage(
     canvas: fabric.Canvas,
-    imageUrl: string,
+    image: string | fabric.Image,
     rotation: number,
     transformMatrix: TransformMatrix
   ) {
     
     return new Promise<fabric.Image>((resolve) => {
       canvas.setBackgroundImage(
-        imageUrl,
+        image,
         () => {
           const image = canvas.backgroundImage as fabric.Image;
           
@@ -137,16 +148,16 @@ export class ExportProcessor {
     });
   }
 
-  private setOverlayImage(canvas: fabric.Canvas, overlay: DrawingOverlay) {
+  private setOverlayImage(canvas: fabric.Canvas, revisedDrawing: fabric.Image, revisedDrawingColor: string, revisedDrawingMatrix: TransformMatrix) {
     return new Promise<fabric.Image>((resolve) => {
       canvas.setOverlayImage(
-        overlay.revisedDrawingPath,
+        revisedDrawing,
         () => {
           const image = canvas.overlayImage as fabric.Image;
 
-          ActiveCanvas.applyColorToImage(image, overlay.revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR);
+          ActiveCanvas.applyColorToImage(image, revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR);
           ActiveCanvas.removeWhiteFromImage(image);
-          ActiveCanvas.applyImageOptions(image, overlay.revisedDrawingMatrix, 0);
+          ActiveCanvas.applyImageOptions(image, revisedDrawingMatrix, 0);
 
           resolve(image);
         },
@@ -199,5 +210,24 @@ export class ExportProcessor {
     const maxY = Math.max(...yCoords);
 
     return { minX, maxX, minY, maxY };
+  }
+
+  private loadImage(    
+    imageUrl: string,
+    rotation: number,
+    transformMatrix: TransformMatrix
+  ) {
+    
+    return new Promise<fabric.Image>((resolve) => {
+      fabric.Image.fromURL(
+        imageUrl,
+        (image) => {
+          ActiveCanvas.applyImageOptions(image, transformMatrix, rotation);
+          
+          resolve(image);
+        },
+        { crossOrigin: 'anonymous' }
+      );
+    });
   }
 }

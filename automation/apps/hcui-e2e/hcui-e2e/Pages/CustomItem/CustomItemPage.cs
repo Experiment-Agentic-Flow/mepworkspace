@@ -87,7 +87,9 @@ namespace hcui_e2e.Pages.CustomItem
 
     private void EnterDataHelper(string data, By locator)
     {
+      WaitHelper.WaitUntilElementIsVisible(locator);
       ActionsHelper.Click(locator);
+      ActionsHelper.Clear(_byInput);
       ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
       WaitHelper.PowerNap("large");
     }

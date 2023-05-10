@@ -73,6 +73,9 @@
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
+    },
+    "styles": {
+      "companyStylesMigrationFailed": "Failed to setup Styles"
     }
   },
   "estimateTakeoff": {
@@ -104,6 +107,7 @@
       "count": "Count",
       "length": "Length",
       "autoCount": "Auto Count",
+      "automateTakeoff": "Automate Takeoff",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode",
       "searchResults": "Search Results",
@@ -179,7 +183,8 @@
     "drawings": "Drawings",
     "takeoff": "Takeoff",
     "settings": "Settings",
-    "projects": "Projects"
+    "projects": "Projects",
+    "attachments": "Document Manager"
   },
   "settingsMenu": {
     "termsOfService": "Terms of Service",
@@ -195,29 +200,6 @@
       "mcaaTokenExpired": "MCAA token expired"
     },
     "companySettings": "Company Settings"
-  },
-  "region": {
-    "UK": "United Kingdom",
-    "US": "United States",
-    "CA": "Canada",
-    "CH": "Switzerland",
-    "mechanical": "Mechanical",
-    "electrical": "Electrical",
-    "hvac": "HVAC",
-    "regionSelectBoxTitle": "Select Region",
-    "regionSelectBoxText": "Choose your country",
-    "industrySelectBoxTitle": "Select Industry",
-    "industriesSelectBoxTitle": "Select Industries",
-    "industrySelectBoxText": "Choose your industry",
-    "selectBoxTextReadOnly": "Region already selected as ",
-    "title": "Company Settings",
-    "continue": "Continue",
-    "validationMessage": "You need to select a region before starting!",
-    "cancel": "Cancel",
-    "save": "Save",
-    "industryResetSuccessfully": "Industry successfully reset",
-    "industriesResetSuccessfully": "Selected industries updated successfully",
-    "industryResetError": "An error occurred, please try again."
   },
   "subJob": {
     "selectSubJob": "Select Sub Job",

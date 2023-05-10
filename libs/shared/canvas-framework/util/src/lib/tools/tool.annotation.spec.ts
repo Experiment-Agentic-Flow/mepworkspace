@@ -1,3 +1,4 @@
+import { MockService } from 'ng-mocks';
 import ActiveMode from '../+state/active-mode';
 import { MODES } from '../config/constants';
 import Utilities from '../core/utilities';
@@ -10,8 +11,11 @@ describe('AnnotationTool', () => {
     }
   }
 
+  let utilities: Utilities;
+
   beforeEach(() => {
-    spyOn(Utilities, 'resetActiveTool');
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
   });
 
   it('should set default options initially', () => {
@@ -24,7 +28,7 @@ describe('AnnotationTool', () => {
       }
     }
 
-    const tool = new TestTool();
+    const tool = new TestTool(utilities);
     expect(tool.getOptions()).toEqual({ foo: 'bar' });
   });
 
@@ -41,7 +45,7 @@ describe('AnnotationTool', () => {
         }
       }
 
-      const tool = new TestTool();
+      const tool = new TestTool(utilities);
       expect(tool.resetDirtyOptions()).toEqual({ foo: 'bar' });
     });
 
@@ -52,9 +56,9 @@ describe('AnnotationTool', () => {
         }
       }
 
-      const tool = new TestTool();
+      const tool = new TestTool(utilities);
       tool.reset();
-      expect(Utilities.resetActiveTool).toHaveBeenCalled();
+      expect(utilities.resetActiveTool).toHaveBeenCalled();
     });
   });
 
@@ -66,7 +70,7 @@ describe('AnnotationTool', () => {
         }
       }
 
-      const tool = new TestTool();
+      const tool = new TestTool(utilities);
       const canvas = { id: 'helloIAmACanvas' } as any;
 
       tool.initialize(canvas);
@@ -79,33 +83,33 @@ describe('AnnotationTool', () => {
     it('should return true if isPanning is false and active mode is not pan', () => {
       ActiveMode.isPanning = false;
       ActiveMode.mode.name = MODES.select;
-      const tool = new BaseTestTool();
+      const tool = new BaseTestTool(utilities);
 
       expect(tool.isActive()).toBeTruthy();
-    })
+    });
 
     it('should return false if isPanning is false and active mode is pan', () => {
       ActiveMode.isPanning = false;
       ActiveMode.mode.name = MODES.pan;
-      const tool = new BaseTestTool();
+      const tool = new BaseTestTool(utilities);
 
       expect(tool.isActive()).toBeFalsy();
-    })
+    });
 
     it('should return false if isPanning is true and active mode is not pan', () => {
       ActiveMode.isPanning = true;
       ActiveMode.mode.name = MODES.select;
-      const tool = new BaseTestTool();
+      const tool = new BaseTestTool(utilities);
 
       expect(tool.isActive()).toBeFalsy();
-    })
-    
+    });
+
     it('should return false if isPanning is true and active mode is pan', () => {
       ActiveMode.isPanning = true;
       ActiveMode.mode.name = MODES.pan;
-      const tool = new BaseTestTool();
+      const tool = new BaseTestTool(utilities);
 
       expect(tool.isActive()).toBeFalsy();
-    })
+    });
   });
 });

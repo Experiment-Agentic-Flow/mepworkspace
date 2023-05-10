@@ -8,9 +8,12 @@ describe('MenuHomeConfig', () => {
     jobManagement() {
       return <any>{ id: 'menuJobManagement' };
     },
-    schemaManagement() {
-      return <any>{ id: 'menuSchemaManagement' };
+    contentTools() {
+      return <any>{ id: 'menuContentTools' };
     },
+    contentEnhancementRequest() {
+      return <any>{ id: 'menuContentEnhancementRequests' };
+    }
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -33,11 +36,11 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(2);
+    expect(emissions[0].menuTop.length).toEqual(3);
     expect(emissions[0].menuTop[0].id).toEqual('menuJobManagement');
   });
 
-  it('should get the home menu with Schema Management', () => {
+  it('should get the home menu with Content Tools', () => {
     const subject = TestBed.inject(MenuHomeConfig);
 
     const emissions = [];
@@ -45,7 +48,20 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(2);
-    expect(emissions[0].menuTop[1].id).toEqual('menuSchemaManagement');
+    expect(emissions[0].menuTop.length).toEqual(3);
+    expect(emissions[0].menuTop[1].id).toEqual('menuContentTools');
   });
+
+  it('should get the home menu with Content Enhancement Request', () => {
+    const subject = TestBed.inject(MenuHomeConfig);
+
+    const emissions = [];
+    subject.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(3);
+    expect(emissions[0].menuTop[2].id).toEqual('menuContentEnhancementRequests');
+  });
+
 });

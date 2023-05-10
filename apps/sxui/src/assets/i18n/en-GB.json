@@ -28,7 +28,8 @@
     "mySuppliers": "My Suppliers",
     "contractorManagement": "Manage Contractors",
     "jobAnalysis": "Job Analysis",
-    "quotesAndOrders":"Quotes & Orders"
+    "quotesAndOrders":"Quotes & Orders",
+    "priceFileProcessing":"Price File Processing"
   },
   "yesDelete": "Yes, Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",
@@ -42,11 +43,6 @@
   },
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "Failed to recalculate edited item values"
-  },
-  "region": {
-    "mechanical": "Mechanical",
-    "electrical": "Electrical",
-    "hvac": "HVAC"
   },
   "countries": {
     "AF": "Afghanistan",

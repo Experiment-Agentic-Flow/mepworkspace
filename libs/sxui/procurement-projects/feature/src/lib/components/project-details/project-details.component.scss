@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 #projectDetailsPanel {
   height: calc(100vh - 40px);
@@ -36,7 +36,7 @@
     word-break: break-all;
   }
 
-  #distibutorsTitle {
+  #distributorsTitle {
     color: $col_gray_8;
     font-family: $sans-serif;
     font-weight: $font-weight-semi-bold;

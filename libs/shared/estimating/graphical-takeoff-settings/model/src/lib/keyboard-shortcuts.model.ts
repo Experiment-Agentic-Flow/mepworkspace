@@ -22,6 +22,7 @@ export enum KEY_BINDING_ACTION {
   setActiveStyle = 'setActiveStyle',
   setActiveLayer = 'setActiveLayer',
   toggleAddersAndElevations = 'toggleAddersAndElevations',
+  renameDrawing = 'renameDrawing'
 }
 
 export type KeyboardShortcuts = {

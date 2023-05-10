@@ -4,7 +4,15 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { defer, from, Observable, throwError } from 'rxjs';
 import { catchError, concatMap, switchMap } from 'rxjs/operators';
 import * as TC from 'trimble-connect-sdk';
-import { NodeResponse } from 'trimble-connect-sdk';
+import {
+  ChangeNodeRequest,
+  ChangesetOptions,
+  CreateNodeRequest,
+  NodeResponse,
+  OrgChangesetRequest,
+  OrgChangesetResponseInline,
+  UpdateNodeRequest,
+} from 'trimble-connect-sdk';
 import { LayersConfig } from '../config/layersConfig';
 import { LayerNode } from '../models/layerNode';
 import { LayerTreeResponse } from '../models/layerTreeResponse';
@@ -62,6 +70,36 @@ export class LayersOrganizerService {
       top: 500, // number of returned nodes
     };
     return defer(() => from(this.organizerClient.listNodes(forestId, treeId, params)));
+  }
+
+  bulkUpdateNodes(
+    layerNodes: LayerNode[],
+    forestId: string,
+    treeId: string
+  ): Observable<TC.ServiceResponse<OrgChangesetResponseInline>> {
+    const changeNodeRequestList: ChangeNodeRequest[] = layerNodes.map((node) => {
+      const changeNode: ChangeNodeRequest = <CreateNodeRequest | UpdateNodeRequest>{
+        id: node.id,
+        deleted: node.deleted,
+        name: node.nodeName,
+        metadata: node.metadata,
+      };
+
+      return changeNode;
+    });
+
+    const changesetRequest: OrgChangesetRequest = {
+      nodes: changeNodeRequestList,
+    };
+    const params: ChangesetOptions = {
+      fields: 'metadata',
+    };
+
+    const changesetResult = this.organizerClient.changeset(forestId, treeId, changesetRequest, params) as Promise<
+      TC.ServiceResponse<OrgChangesetResponseInline>
+    >;
+
+    return from(changesetResult);
   }
 
   getTree(forestId: string, treeId: string): Observable<TC.ServiceResponse<LayerTreeResponse>> {

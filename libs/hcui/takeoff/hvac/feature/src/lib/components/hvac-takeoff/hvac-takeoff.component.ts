@@ -48,8 +48,8 @@ export class HvacTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemAdded$.subscribe((e) => {
-      const searchedItem = e.data as any;
+    options?.api?.events.searchItemsAdded$.subscribe((e) => {
+      const searchedItem = e.data[0] as any;
       this.hvacTakeoffFacade.takeoffContentSelected(
         searchedItem.catalog,
         searchedItem.itemId

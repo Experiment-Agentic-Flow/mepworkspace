@@ -16,6 +16,8 @@ import { AngularSplitModule } from 'angular-split';
 import { TakeoffBottomPanelComponent } from './components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { HcuiTakeoffGraphicalDataAccessModule } from '@hcworkspace/takeoff/graphical/data-access';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -40,6 +42,8 @@ export const graphicalTakeoffRoutes: Route[] = [
     HcuiTakeoffHvacFeatureModule,
     HcuiTakeoffLibraryFeatureModule,
     HcuiTakeoffAssembliesFeatureModule,
+    HcuiTakeoffCustomItemsFeatureModule,
+    HcuiTakeoffGraphicalDataAccessModule
   ],
   declarations: [GraphicalTakeoffComponent, TakeoffBottomPanelComponent],
   exports: [RouterModule],

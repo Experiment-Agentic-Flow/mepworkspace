@@ -1,41 +1,25 @@
 <div *transloco="let t; read: 'contacts'">
   <div id="contact-select-container">
     <form [formGroup]="contactSelectForm">
-      <ng-select
-        id="contactEmail"
-        [inputAttrs]="{ 'data-test-field': 'inputContactEmail' }"
-        class="contact-select"
+      <ng-select id="contactEmail" [inputAttrs]="{ 'data-test-field': 'inputContactEmail' }" class="contact-select"
         [ngClass]="{
           'ng-select-option-marked-white': isMouseOnContactSelectorFooter === true,
           'hide-dropdown': hideDropdown
-        }"
-        [ngModel]="selectedContacts"
-        [items]="sortedContacts$ | async"
-        [addTag]="addTag"
-        [multiple]="true"
-        [searchFn]="searchContactFn"
-        [hideSelected]="true"
-        [placeholder]="placeholder"
-        notFoundText="{{ t('noContactsFound') }}"
-        clearAllText=""
-        (change)="onSelectionChanged($event)"
-        formControlName="selectedContactsFormControl"
-        (add)="onAdd($event)"
-      >
+        }" [ngModel]="selectedContacts" [items]="sortedContacts$ | async" [addTag]="addTag" [multiple]="true"
+        [searchFn]="searchContactFn" [hideSelected]="true" [placeholder]="placeholder"
+        notFoundText="{{ t('noContactsFound') }}" clearAllText="" (change)="onSelectionChanged($event)"
+        formControlName="selectedContactsFormControl" (add)="onAdd($event)">
         <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
-          <div class="contact-option text-truncate" [ngOptionHighlight]="search">
+          <div class="contact-option text-truncate" [mepNgOptionHighlight]="search">
             {{ getContactFormattedName(item) }}
           </div>
         </ng-template>
         <ng-template ng-label-tmp let-item="item" let-clear="clear">
-          <div
-            class="contact-tag"
-            [ngClass]="{
+          <div class="contact-tag" [ngClass]="{
               'contact-tag-blue': item.id !== item.email && hasValidEmail(item),
               'contact-tag-grey': item.id === item.email && hasValidEmail(item),
               'contact-tag-red': !hasValidEmail(item)
-            }"
-          >
+            }">
             <div class="contact-tag-wrapper">
               <div class="ng-value-label text-truncate contact-tooltip" id="contactDisplayValue">
                 {{ getContactFormattedName(item) }}
@@ -50,12 +34,8 @@
         </ng-template>
 
         <ng-template ng-footer-tmp class="p-0">
-          <div
-            class="ng-tag-label"
-            (mouseenter)="onContactSelectorFooterHover()"
-            (mouseleave)="onContactSelectorFooterOut()"
-            (click)="onCreateNewContact()"
-          >
+          <div class="ng-tag-label" (mouseenter)="onContactSelectorFooterHover()"
+            (mouseleave)="onContactSelectorFooterOut()" (click)="onCreateNewContact()">
             {{ t('createNewContact') }}
           </div>
         </ng-template>
@@ -63,17 +43,13 @@
     </form>
   </div>
   <div>
-    <label
-      *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.invalidChips"
-      class="t-input-error-message"
-    >
+    <label *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.invalidChips"
+      class="theme-input-error-message">
       {{ t('oneOrMoreContactsHasInvalidEmail') }}
     </label>
-    <label
-      data-test-error="required"
+    <label data-test-error="required"
       *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.required && showRequiredValidatorError && isRequired"
-      class="t-input-error-message"
-    >
+      class="theme-input-error-message">
       {{ t('emailAddressRequired') }}
     </label>
   </div>

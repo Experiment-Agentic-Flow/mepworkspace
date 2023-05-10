@@ -1,6 +1,6 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { IEnvironment } from './ienvironment';
 import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
+import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   envType: 'stg',
@@ -8,8 +8,7 @@ export const environment: IEnvironment = {
   applicationId: 'livecount-next',
   production: false,
   productId: '77a8fe40-dd4b-4c02-b800-2deae40086f5',
-  tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
+  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',
   consumerKey: '09c63cf8-8f33-412c-96db-b0846bec5989',
@@ -58,12 +57,11 @@ export const environment: IEnvironment = {
     manualCountTool: true,
     lengthTool: true,
     autoCountTool: false,
+    automateTakeoffTool: false,
     areaTool: true,
     mergeSplit: true,
     createJobs: false,
-    drawingCompare: false,
     multiPageRuns: true,
-    fakeLinked: false,
     debugTools: false,
     subJobs: true,
     craftTableAssemblyTakeoff: false,
@@ -71,6 +69,7 @@ export const environment: IEnvironment = {
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
+    organizeDrawings: false,
   },
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
@@ -80,4 +79,5 @@ export const environment: IEnvironment = {
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
+  trimbleConnectEnvironment: 'stage',
 };

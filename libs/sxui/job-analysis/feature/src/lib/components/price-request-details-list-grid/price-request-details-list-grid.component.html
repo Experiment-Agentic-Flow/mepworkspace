@@ -1,6 +1,6 @@
 <div *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'" class="price-request-details-outer-wrapper">
   <div class="job-analysis-breadcrumbs" *ngIf="breadcrumbList?.length">
-    <mep-breadcrumb id="jobanalysisBreadCrumbList" [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
+    <mep-breadcrumb id="jobAnalysisBreadCrumbList" [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
   </div>
   <div id="priceRequestDetailListGrid">
     <dx-tree-list
@@ -65,7 +65,7 @@
           headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
-          dataField="parentreqManufacturer"
+          dataField="parentRequestManufacturer"
           caption="{{ t('manufacturer') }}"
           [allowHeaderFiltering]="true"
           filterType="exclude"
@@ -109,7 +109,7 @@
           headerCellTemplate="headerCustomCellTemplate"
         ></dxi-column>
         <dxi-column
-          dataField="parentresManufacturer"
+          dataField="parentResponseManufacturer"
           caption="{{ t('manufacturer') }}"
           [allowHeaderFiltering]="true"
           filterType="exclude"
