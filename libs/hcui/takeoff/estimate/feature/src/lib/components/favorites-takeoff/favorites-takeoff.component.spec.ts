@@ -142,7 +142,7 @@ describe('FavoritesTakeoffComponent', () => {
           const options = new ContentSearchOptions();
           options.api = <any>{
             events: {
-              searchItemAdded$: addItemSubject.asObservable(),
+              searchItemsAdded$: addItemSubject.asObservable(),
             },
           };
 
@@ -159,10 +159,10 @@ describe('FavoritesTakeoffComponent', () => {
 
           addItemSubject.next({
             providerKey: 'favorites',
-            data: {
+            data: [{
               source: source,
               sourceId: '123456',
-            },
+            }],
           });
           fixture.detectChanges();
 
@@ -201,7 +201,7 @@ describe('FavoritesTakeoffComponent', () => {
           const options = new ContentSearchOptions();
           options.api = <any>{
             events: {
-              searchItemAdded$: addItemSubject.asObservable(),
+              searchItemsAdded$: addItemSubject.asObservable(),
             },
           };
 
@@ -213,7 +213,7 @@ describe('FavoritesTakeoffComponent', () => {
             .injector.get(ContentSearchComponent);
           contentSearchComponent.searchReady.emit(options);
 
-          addItemSubject.next({ providerKey: catalog, data: { id: '1' } });
+          addItemSubject.next({ providerKey: catalog, data: [{ id: '1' }] });
           fixture.detectChanges();
 
           expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('1', catalog);
@@ -231,7 +231,7 @@ describe('FavoritesTakeoffComponent', () => {
       const options = new ContentSearchOptions();
       options.api = <any>{
         events: {
-          searchItemAdded$: addItemSubject.asObservable(),
+          searchItemsAdded$: addItemSubject.asObservable(),
         },
       };
 
@@ -248,10 +248,10 @@ describe('FavoritesTakeoffComponent', () => {
 
       addItemSubject.next({
         providerKey: 'favorites',
-        data: {
+        data: [{
           source: Catalog.Luckins,
           sourceId: '123456',
-        },
+        }],
       });
       fixture.detectChanges();
 
@@ -279,7 +279,7 @@ describe('FavoritesTakeoffComponent', () => {
       const searchOptions = <any>{
         api: {
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
         },
       };
@@ -287,7 +287,7 @@ describe('FavoritesTakeoffComponent', () => {
       fixture.componentInstance.onContentSearchReady(searchOptions);
 
       // Act
-      addItemSubject.next({ data: {} });
+      addItemSubject.next({ data: [{}] });
       fixture.detectChanges();
 
       const takeoffAddItemComponent = fixture.debugElement
@@ -315,7 +315,7 @@ describe('FavoritesTakeoffComponent', () => {
       const searchOptions = <any>{
         api: {
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
         },
       };
@@ -327,7 +327,7 @@ describe('FavoritesTakeoffComponent', () => {
       contentSearchComponent.searchReady.emit(searchOptions);
       spyOn(component.takeoffPanelOpenChange, 'emit');
 
-      addItemSubject.next({ data: {} });
+      addItemSubject.next({ data: [{}] });
 
       expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
     });
@@ -349,7 +349,7 @@ describe('FavoritesTakeoffComponent', () => {
       const searchOptions = <any>{
         api: {
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
         },
       };
@@ -357,7 +357,7 @@ describe('FavoritesTakeoffComponent', () => {
       fixture.componentInstance.onContentSearchReady(searchOptions);
 
       // Act
-      addItemSubject.next({ data: { id: 'item-id' }, providerKey: Catalog.Custom });
+      addItemSubject.next({ data: [{ id: 'item-id' }], providerKey: Catalog.Custom });
       fixture.detectChanges();
 
       expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('item-id', Catalog.Custom);
@@ -614,7 +614,7 @@ describe('FavoritesTakeoffComponent', () => {
       const searchOptions = <any>{
         api: {
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
         },
       };
@@ -622,7 +622,7 @@ describe('FavoritesTakeoffComponent', () => {
       fixture.componentInstance.onContentSearchReady(searchOptions);
 
       // Act
-      addItemSubject.next({ data: {} });
+      addItemSubject.next({ data: [{}] });
       fixture.detectChanges();
 
       const takeoffAddAssemblyComponent = fixture.debugElement

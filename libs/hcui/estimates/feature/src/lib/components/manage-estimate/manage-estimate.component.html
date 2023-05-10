@@ -31,7 +31,7 @@
         <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
           <input type="hidden" name="id" formControlName="id" />
           <div class="form-group">
-            <label class="theme-input-label t-input-required-asterisk">{{
+            <label class="theme-input-label theme-input-required-asterisk">{{
               t('mepEstimates.estimates.estimateNameLabel')
             }}</label>
             <input
@@ -116,7 +116,7 @@
             </div>
 
             <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-              <label class="theme-input-label t-input-required-asterisk">{{
+              <label class="theme-input-label theme-input-required-asterisk">{{
                 t('mepEstimates.estimates.measurementUnits')
               }}</label>
               <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
@@ -178,7 +178,7 @@
             <ng-container *ngIf="isNewEstimate; then newEstimate; else editEstimate"></ng-container>
 
             <ng-template #newEstimate>
-              <label class="theme-input-label t-input-required-asterisk"
+              <label class="theme-input-label theme-input-required-asterisk"
                 >{{ t('mepEstimates.estimates.contentLanguage') }}
               </label>
               <ng-select
@@ -220,7 +220,7 @@
         <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
           <input type="hidden" name="id" formControlName="id" />
           <div class="form-group">
-            <label class="theme-input-label t-input-required-asterisk">{{
+            <label class="theme-input-label theme-input-required-asterisk">{{
               t('mepEstimates.estimates.estimateNameLabel')
             }}</label>
             <input
@@ -239,7 +239,7 @@
           </div>
 
           <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-            <label class="theme-input-label t-input-required-asterisk">{{
+            <label class="theme-input-label theme-input-required-asterisk">{{
               t('mepEstimates.estimates.measurementUnits')
             }}</label>
             <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">

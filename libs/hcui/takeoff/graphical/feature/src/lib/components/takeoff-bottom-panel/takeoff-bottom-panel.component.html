@@ -68,7 +68,7 @@
   <mep-library-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"></mep-library-takeoff>
 </div>
 
-<div id="customItemGridContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.CustomItem">
+<div id="customItemGridContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.CustomItem && !featureDevRefactorCustomTakeoff">
   <mep-custom-items-overview
     [alwaysShowClearButtonOnQuantity]="true"
     [annotationGroupId]="annotationGroupId"
@@ -85,11 +85,16 @@
   </mep-custom-items-overview>
 </div>
 
+<div id="customItemsTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.CustomItem && featureDevRefactorCustomTakeoff">
+ <mep-custom-items-takeoff></mep-custom-items-takeoff>
+</div>
+
 <div id="auditTrailContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.AuditTrail">
   <mep-takeoff-audit-trail
     (removeRow)="onRemoveRow($event)"
     (selectedItemId)="onSelectItemId($event)"
     (duplicateItemPanelOpenChange)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
+    (onLinkAnnotationClicked)="onLinkChange($event)"
     [gridStoreKey]="auditTrailGridStoreKey"
     [hasGraphicalTakeoff]="true"
   ></mep-takeoff-audit-trail>

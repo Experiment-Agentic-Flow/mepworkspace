@@ -16,6 +16,13 @@ export const initializeFilters = createAction(
 );
 
 /**
+ * Reset filters
+ */
+export const resetAll = createAction(
+  '[Global] Reset all',  props<{ editComponent: any; commonProperties: any; disciplines: FilterItem[] }>,
+);
+
+/**
  * Load Filters action
  */
 export const loadDisciplinesSuccess = createAction(
@@ -127,6 +134,7 @@ export const changeSelectedItemManufacturer = createAction(
   '[Selected Item] Change manufacturer',
   props<{ manufacturer: string }>()
 );
+
 
 export const changeSelectedItemProductLine = createAction(
   '[Selected Item] Change productLine',

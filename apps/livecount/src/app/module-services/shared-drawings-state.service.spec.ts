@@ -2,14 +2,18 @@ import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { hot } from 'jasmine-marbles';
-import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 describe('SharedDrawingsStateService', () => {
+  let projectsFacade: ProjectsFacade;
+
   const mepAuthenticateFacadeStub = <any>{
     userId$: of(),
     token$: of(),
@@ -24,15 +28,17 @@ describe('SharedDrawingsStateService', () => {
     selectPhysicalDrawing() {},
   };
 
-  const mockDrawingConfig = <any>{
-    drawingsConvertURI: 'test-url',
-  };
-
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
   };
 
   beforeEach(() => {
+    projectsFacade = MockService(ProjectsFacade, {
+      selectedProject$: EMPTY,
+      getProject: () => {},
+    });
+    spyOnAllFunctions(projectsFacade);
+
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
@@ -40,8 +46,8 @@ describe('SharedDrawingsStateService', () => {
         { provide: AnnotationsFacade, useValue: {} },
         { provide: GraphicalTakeoffFacade, useValue: {} },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ProjectsFacade, useValue: projectsFacade },
       ],
     });
   });
@@ -225,5 +231,30 @@ describe('SharedDrawingsStateService', () => {
         expect(subject.featureServerlessConversion$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  describe('enableOrganizeDrawings$', () => {
+    [true, false].forEach((featureFlagValue) =>
+      it(`should provide (${featureFlagValue}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_OrganizeDrawings: featureFlagValue } });
+        environment.features.organizeDrawings = false;
+
+        const subject = TestBed.inject(SharedDrawingsStateService);
+
+        expect(subject.enableOrganizeDrawings$).toBeObservable(hot('a', { a: featureFlagValue }));
+      })
+    );
+  });
+
+  describe('getProject()', () => {
+    it('should get and select the project', () => {
+      const projectId = 'projectId';
+      const subject = TestBed.inject(SharedDrawingsStateService);
+
+      subject.getProject(projectId);
+
+      expect(projectsFacade.getProject).toHaveBeenCalledOnceWith(projectId);
+    });
   });
 });

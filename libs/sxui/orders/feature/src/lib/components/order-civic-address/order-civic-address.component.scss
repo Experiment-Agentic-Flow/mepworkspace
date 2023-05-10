@@ -1,0 +1,45 @@
+@import 'trimbleThemes/theme.scss';
+
+.fx-flex-22 {
+  @include fx-flex-width(22%);
+}
+
+.fx-flex-50 {
+  @include fx-flex-width(50%);
+}
+
+.border-radius-2 {
+  border-radius: 2px;
+}
+
+::ng-deep .dx-placeholder {
+  font-style: oblique;
+
+  .theme-input.input-with-clear {
+    border-radius: 2px;
+  }
+}
+
+::ng-deep .dx-selectbox {
+  .dx-selectbox-container {
+    height: 30px !important;
+  }
+}
+
+::ng-deep .dx-popup-wrapper {
+  .dx-popup-normal {
+    padding: 4px 0 !important;
+  }
+}
+
+.country-item, .state-item {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

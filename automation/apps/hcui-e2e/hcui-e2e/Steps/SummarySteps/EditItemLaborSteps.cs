@@ -1,88 +1,84 @@
-using System;
-using TechTalk.SpecFlow;
-using hcui_e2e.Helpers.Content;
-using hcui_e2e.Helpers.CustomItemHelper;
-using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.Pages.NavigationMenu;
+using hcui_e2e.Helpers.Summary;
 using hcui_e2e.Pages.Summary;
-using hcui_e2e.TestData;
-using System.Collections;
-using System.IO;
-using System.Linq;
-using TechTalk.SpecFlow.Assist;
-using Xunit;
 using hcui_e2e.TestData.Summary;
+using MEP.automation.core.Helpers;
+using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
-using hcui_e2e.Helpers.Summary;
+using System.IO;
+using TechTalk.SpecFlow;
+using Xunit;
 
 namespace hcui_e2e.Steps.SummarySteps
 {
   [Binding]
   public class EditItemLaborSteps
   {
-    private AuditTrailPage _auditTrailPage;
-    private CustomItemHelper _customItemHelper;
-    private ScenarioContext _scenarioContext;
-    private NavigationMenuPage _navigationMenuPage;
-    private ContentSearchHelper _contentSearchHelper;
-    private SummaryPage _summaryPage;
-    private string _scenarioRegionIndustry;
+    private ProjectHelper _projectHelper;
     private SummaryHelper _summaryHelper;
+    private SummaryPage _summaryPage;    
+    private WaitHelper _waitHelper;
 
-    string contentSearchData = File.ReadAllText(@"TestData/ContentSearch.json");
-    string summaryData = File.ReadAllText(@"TestData/Summary/SummaryGridData.json");
-    SummaryGridData _summaryDataForCustomItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditLabor.json"))[0];
-    SummaryGridData _summaryDataForContentSearchItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditLabor.json"))[1];
-    SummaryGridData _summaryDataForAssemblyItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditLabor.json"))[5];
+    private SummaryGridData _summaryDataForAssemblyItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditLabor.json"))[5];
+    private SummaryGridData _summaryDataForContentSearchItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditLabor.json"))[1];
+    private SummaryGridData _summaryDataForCustomItems = JsonConvert.DeserializeObject<List<SummaryGridData>>(File.ReadAllText(@"TestData/Summary/SummaryGridDataEditLabor.json"))[0];
 
+    private int[] xyCoords = { 0, 0, 500, 0 };
 
-    public EditItemLaborSteps(ScenarioContext scenarioContext, CustomItemHelper customItemHelper, AuditTrailPage auditTrailPage, ContentSearchHelper contentSearchHelper, SummaryPage summaryPage, NavigationMenuPage navigationMenuPage, SummaryHelper summaryHelper)
+    public EditItemLaborSteps(ProjectHelper projectHelper, SummaryHelper summaryHelper, SummaryPage summaryPage, WaitHelper waitHelper)
     {
-      _auditTrailPage = auditTrailPage;
-      _scenarioContext = scenarioContext;
-      _customItemHelper = customItemHelper;
-      _contentSearchHelper = contentSearchHelper;
-      _summaryPage = summaryPage;
-      _navigationMenuPage = navigationMenuPage;
+      _projectHelper = projectHelper;
       _summaryHelper = summaryHelper;
-      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _summaryPage = summaryPage;      
+      _waitHelper = waitHelper;
     }
 
     [When(@"the estimator edits labor for the custom item")]
     public void WhenTheEstimatorEditsLaborForTheCustomItem()
     {
-      _summaryHelper.EnterNewValueInGridCell(_scenarioRegionIndustry, _summaryDataForCustomItems, 0, SummaryGridColumns.labor);
+      _summaryHelper.UpdateLabor(_summaryDataForCustomItems.LaborHrs, 16, false);
     }
 
     [Then(@"the total labor on grid and total labor on the footer for the custom item is correct")]
     public void ThenTheTotalLaborOnGridAndTotalLaborOnTheFooterForTheCustomItemIsCorrect()
     {
-      _summaryHelper.AssertionHelperEditLabor(_scenarioRegionIndustry, _summaryDataForCustomItems, 0);
+      AssertHelper(_summaryDataForCustomItems.UpdatedTotalLaborOnFooter, false);
     }
 
     [When(@"the estimator edits labor for the content search item")]
     public void WhenTheEstimatorEditsLaborForTheContentSearchItem()
     {
-      _summaryHelper.EnterNewValueInGridCell(_scenarioRegionIndustry, _summaryDataForContentSearchItems, 0, SummaryGridColumns.labor);
+      _summaryHelper.UpdateLabor(_summaryDataForContentSearchItems.LaborHrs, 16, false);
     }
 
     [Then(@"the total labor on grid and total labor on the footer for the content search item is correct")]
     public void ThenTheTotalLaborOnGridAndTotalLaborOnTheFooterForTheContentSearchItemIsCorrect()
     {
-      _summaryHelper.AssertionHelperEditLabor(_scenarioRegionIndustry, _summaryDataForContentSearchItems, 0);
+      AssertHelper(_summaryDataForContentSearchItems.UpdatedTotalLaborOnFooter, false);
     }
 
     [When(@"the estimator edits labor for the assembly item")]
     public void WhenTheEstimatorEditsLaborForTheAssemblyItem()
     {
-      _summaryHelper.EnterNewValueInGridCell(_scenarioRegionIndustry, _summaryDataForAssemblyItems, 0, SummaryGridColumns.labor);
+      _summaryHelper.UpdateLabor(_summaryDataForAssemblyItems.LaborHrs, 16, false);
     }
 
     [Then(@"the total labor on grid and total labor on the footer for the assembly item is correct")]
     public void ThenTheTotalLaborOnGridAndTotalLaborOnTheFooterForTheAssemblyItemIsCorrect()
     {
-      _summaryHelper.AssertionHelperEditLabor(_scenarioRegionIndustry, _summaryDataForAssemblyItems, 0);
+      AssertHelper(_summaryDataForAssemblyItems.UpdatedTotalLaborOnFooter, false);
+    }
+
+    private void AssertHelper(string totalLaborInFooter, bool scroll)
+    {
+      _waitHelper.PowerNap("large");
+      if (scroll)
+      {
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
+        _waitHelper.PowerNap("large");
+      }
+      Assert.Equal(totalLaborInFooter, _summaryPage.ReturnTotalLaborInFooter());
+      _projectHelper.DeleteAllProjects();
     }
   }
 }

@@ -163,6 +163,19 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
+  describe('autoRenameDrawingEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureDevAutoRenameDrawing$ = of(value);
+        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+        let result: boolean;
+        service.autoRenameDrawingEnabled$.subscribe((res) => (result = res));
+        expect(result).toEqual(value);
+      })
+    );
+  });
+
   describe('AutocountFacade', () => {
     it('should call the setSelectedSearchId on the AutocountFacade when setSelectedSearchId is called', () => {
       const autocountFacadeStub = TestBed.inject(AutocountFacade);
@@ -366,7 +379,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     it('should call downloadMultipleDrawingOverlays from DrawingsFacade', () => {
       const overlaysMock = [
         { name: 'Test Overlay', estimateId: 'estimateId' },
-        { name: 'Test Overlay 2', estimateId: 'estimateId' }
+        { name: 'Test Overlay 2', estimateId: 'estimateId' },
       ] as DrawingOverlay[];
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);

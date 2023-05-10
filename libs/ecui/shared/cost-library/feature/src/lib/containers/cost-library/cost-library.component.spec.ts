@@ -6,6 +6,7 @@ import { ComponentFixture, TestBed} from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
+import { Key } from '@grapecity/wijmo';
 import { UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostLibraryComponent } from './cost-library.component';
 import { ItemsContainerComponent, Expanded } from '../../components/items/ItemsContainer/ItemsContainerComponent';
@@ -569,6 +570,7 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
     const newby = helper.getById(`${ccpId}-${dto.name}-text`) as HTMLElement;
     expect(newby).toBeDefined();
+    expect(component.costCenterInput.hasError).toBeFalsy();
   });
 
   it('can filter by item code with condition', () => {
@@ -1075,6 +1077,7 @@ describe(CostLibraryComponent.name, () => {
 
   it('On Cost Center Editor Focus Out', () => {
     component.costCenterInput.errorCode = '';
+    component.costCenterInput.value = '';
     const service = TestBed.inject(ChipPanelService);
     const spy = spyOn(service.doneAdding, 'emit');
     component.onCostCenterEditorFocusOut();
@@ -1553,6 +1556,12 @@ describe(CostLibraryComponent.name, () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should close the cost library import dialog popup while clicking on escape', () => {
+    const spy = spyOn(component.costLibraryItemsImportModal, 'hide');
+    component.onKeyUpCostLibraryItemsImport({ key: 'Escape' } as KeyboardEvent);
+    expect(spy).toHaveBeenCalled();
+  });  
+
   it('on disable the Merge button', () => {
     const spy = spyOn(component.mergeModal, 'hide');   
     component.onMergeCancel();
@@ -1598,5 +1607,6 @@ describe(CostLibraryComponent.name, () => {
     component.showCostLibraryItemsImportModal();
     expect(spy).toHaveBeenCalled();
     expect(loadImportFieldsSpy).toHaveBeenCalled();
+    expect(component.costLibraryItemsImportOptions.mappedFieldNames ).toEqual([]);
   });
 });

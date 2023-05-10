@@ -978,28 +978,30 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onCostCenterEditorFocusOut() {
-    if (!this.costCenterInput.hasError) {
+    if (!this.costCenterInput.hasError && !this.costCenterInput.hasValue) {
       this.chipPanelService.doneAdding.emit('panelCostCenters');
     }
   }
 
   // public for testing
   costCenterAdded(dto: CostCenterDto) {
-    const vm = CostCenterVM.fromDto(dto);
-    this.library.addCostCenter(vm);
-    // Required for update
-    this._chipCostCenters = undefined;
+    if (!this.costCenterInput.hasError) {
+      this.chipPanelService.doneAdding.emit('panelCostCenters');
+      const vm = CostCenterVM.fromDto(dto);
+      this.library.addCostCenter(vm);
+      // Required for update
+      this._chipCostCenters = undefined;
 
-    this.chipPanelService.chipAdded.emit({ panelId: 'panelCostCenters', vm: vm });
-    this.addingCostCenter = false;
+      this.chipPanelService.chipAdded.emit({ panelId: 'panelCostCenters', vm: vm });
+      this.addingCostCenter = false;
 
-    if (this.library.items) {
-      this.library.items.forEach((item) => CostTypeVM.costCenterAddToItemCosts(item.costs, vm, () => new CostVM()));
+      if (this.library.items) {
+        this.library.items.forEach((item) => CostTypeVM.costCenterAddToItemCosts(item.costs, vm, () => new CostVM()));
+      }
+
+      if (this.itemsContainerComponent) this.itemsContainerComponent.costCenterAdded(vm);
     }
-
-    if (this.itemsContainerComponent) this.itemsContainerComponent.costCenterAdded(vm);
   }
-
   onSelectCostCenter(selection: ChipSelection) {
     const newSelection: CostCenterVM[] = [];
     selection.selected.forEach((chipId) => {
@@ -1520,16 +1522,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   onKeyUpCostLibraryItemsImport(event: KeyboardEvent) {
     switch (event.key) {
-      case KeyboardEventKey.Enter:
-        const ops = (this.costLibraryItemsImportOptions = this.costLibraryItemsImportPopup.importOptions);
-        this.importItems(ops);
-        this.costLibraryItemsImportModal.hide();
-        break;
       case KeyboardEventKey.Escape:
         this.costLibraryItemsImportModal.hide();
         break;
     }
   }
+  
   loadImportFields(){
     const wbsTypesForImport: WbsTypeVM[] = [];
     this.systemWbsTypes.forEach((syswt) => {
@@ -1573,7 +1571,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   showCostLibraryItemsImportModal() {
+    // MEPTW-4557 Cleared the mapped field options
     this.loadImportFields();
+    this.costLibraryItemsImportOptions.mappedFieldNames = [];
     this.costLibraryItemsImportModal.show();
   }
 

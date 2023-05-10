@@ -42,7 +42,7 @@
         <div title="{{ t('deleteSelectedResults') }}">
           <button
             id="autoCountSearchResultDeleteSelectedResults"
-            class="t-input-icon ticons ticons-trash_outline action-icon icon-large"
+            class="theme-input-icon ticons ticons-trash_outline action-icon icon-large"
             [disabled]="!isAnyMatchSelected"
             (click)="deleteSelectedMatches()"
           ></button>
@@ -74,7 +74,7 @@
     <div id="autoCountLayer">
       <label id="layerLabel" class="theme-input-label">{{ t('layerLabel') }}</label>
       <mep-layer-selector
-        [selectedLayer]="selectedAutoCountLayer?.id"
+        [selectedLayer]="selectedAutoCountLayerId"
         (layerSelectionChanged)="onSelectedAutoCountLayerChanged($event)"
       ></mep-layer-selector>
     </div>

@@ -1,9 +1,17 @@
 <div class="standards" *transloco="let t; read: 'hvacStandards.standards'"
-  [mepSpinner]="isSpinnerVisible"
+  [mepSpinner]="isSpinnerVisible$ | async"
   mepSpinnerSize="medium">
 
   <as-split direction="horizontal" unit="pixel" gutterSize="0">
     <as-split-area size="284" id="standardsTreeArea">
+      <create-popover-menu 
+        *ngIf="isAddTreeItemPopoverVisible"
+        (onOutsideClick)="isAddTreeItemPopoverVisible=false"
+        (onAddStandardClick)="openAddStandardDialog()"
+        (onAddPressureClick)="openAddPressureDialog()"
+        >
+      </create-popover-menu>
+
       <mep-tree
         #mepTree
         [toolbarItems]="toolbarItems"
@@ -11,8 +19,13 @@
         [idPrefix]="'standards'"
         [displayExpr]="'name'"
         [keyExpr]="'standardId'"
+        [itemsExpr]="'pressureClasses'"
         [width]="284"
+        [selectNodesRecursive]="false"
+        [animationEnabled]="false"
         (itemClickEvent)="onItemClick($event)"
+        (itemCollapsedEvent)="onItemCollapsed($event)"
+        (itemExpandedEvent)="onItemExpanded($event)"
         >
       </mep-tree>
     </as-split-area>
@@ -34,22 +47,21 @@
   </as-split>
 
   <dx-popup
-    #editDialog
+    #manageDialog
     id="editStandardDialog"
     [width]="358"
-    [height]="171"
+    [height]="'auto'"
     [showTitle]="true"
     [title]="dialogParameters?.title"
     [dragEnabled]="false"
     [shading]="true"
     [hideOnOutsideClick]="false"
     [showCloseButton]="true"
-    [visible]="dialogParameters"
-    (onHidden)="onDialogHidden($event)"
+    [visible]="isDialogVisible$ | async"
     [wrapperAttr]="{ class: 'dx-edit-dialog' }"
   >
     <div *dxTemplate="let data of 'content'">
-      <mep-hvac-edit-dialog [data]="dialogParameters"></mep-hvac-edit-dialog>
+      <mep-hvac-manage-dialog [data]="dialogParameters"></mep-hvac-manage-dialog>
     </div>
   </dx-popup>
 </div>
