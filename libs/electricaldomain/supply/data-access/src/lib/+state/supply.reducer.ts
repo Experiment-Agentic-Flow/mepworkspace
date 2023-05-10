@@ -26,7 +26,7 @@ const reducer = createReducer(
   initialSupplyState,
   on(SupplyActions.initPage, (state) => ({...state, loaded: false, error: null})),
   on(SupplyActions.initializeSupply,(state) => ({...state, loaded: false, error: null})),
-  on(SupplyActions.initializeSupplySuccess,(state, {supply, projectId, supplyId}) =>({...state, 
+  on(SupplyActions.initializeSupplySuccess,(state, {projectId, supplyId, supply}) =>({...state, 
                                                                     loaded: true, 
                                                                     projectId: projectId, 
                                                                     supplyId: supplyId,                                                                 
