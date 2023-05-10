@@ -37,8 +37,8 @@ export class HvacShopDataService {
           dimensions.push({
             dimensionId: this.getUuid(),
             pressureClassId: pressureClass.pressureClassId,
-            dimension: dimension.toString(),
-            gauge: '16',
+            dimension: dimension,
+            gauge: 16,
             shape: shape as Shape
           });
         });

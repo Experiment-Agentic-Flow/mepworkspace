@@ -94,8 +94,8 @@ describe('Hvac standards Selectors', () => {
   describe('getDimensions', () => {
     it('should return the dimensions', () => {
       const dimensions: Dimension[] = [
-        { dimensionId: 'dimensionId1', dimension: 'Dimension 1', gauge: '16', shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-        { dimensionId: 'dimensionId2', dimension: 'Dimension 2', gauge: '16', shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+        { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+        { dimensionId: 'dimensionId2', dimension: 2, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
       ];
       const storeState = {
         'hvac-standards': {

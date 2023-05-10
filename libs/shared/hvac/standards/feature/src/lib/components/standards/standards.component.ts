@@ -200,8 +200,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
       this.hvacStandardsFacade.loadStandard(event.itemData.standardId);
       this.hvacStandardsFacade.setSelectedStandard(event.itemData.standardId);
     }
-    // if it has a pressureClassId, it's a pressure class
-    else if (event.itemData.pressureClassId) {
+    // otherwise, it's a pressure class
+    else {
       if (this.selectedPressureClassItem?.pressureClassId === event.itemData.pressureClassId) {
         // Same item selected, nothing to do
         return;

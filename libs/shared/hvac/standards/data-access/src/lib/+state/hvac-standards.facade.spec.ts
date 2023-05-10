@@ -139,7 +139,7 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.loadMetals({ shopId }));
   });
 
-  it('should dispatch an action to load the dimension', () => {
+  it('should dispatch an action to load the dimensions', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
@@ -213,12 +213,12 @@ describe('HvacStandardsFacade', () => {
     expect(mockStore.dispatch).toHaveBeenCalledWith(hvacStandardsActions.editMetal({ payload: { metalId, request } }));
   });
 
-  it('should dispatch an action to edit the dimensions', () => {
+  it('should dispatch an action to edit the dimension', () => {
     const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
     const subject: HvacStandardsFacade = TestBed.inject(HvacStandardsFacade);
     const dimensionId = 'dimensionId';
-    const request: UpdateDimensionRequest = { dimension: 'New dimension', gauge: '18' };
+    const request: UpdateDimensionRequest = { dimension: 2, gauge: 18 };
 
     subject.editDimension(dimensionId, request);
 
@@ -261,8 +261,8 @@ describe('HvacStandardsFacade', () => {
   it('should return the dimensions', () => {
     const mockStore = TestBed.inject(Store);
     const dimensions: Dimension[] = [
-      { dimensionId: 'dimensionId1', dimension: 'Dimension 1', gauge: '16', shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-      { dimensionId: 'dimensionId2', dimension: 'Dimension 2', gauge: '16', shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+      { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+      { dimensionId: 'dimensionId2', dimension: 2, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
     ];
 
     spyOn(mockStore, 'select').and.callFake((selector) => {

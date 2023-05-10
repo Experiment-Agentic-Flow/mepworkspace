@@ -12,7 +12,6 @@ export class HvacStandardsFacade {
   metals$ = this.store.select(hvacStandardsQuery.getMetals);
   gauges$ = this.store.select(hvacStandardsQuery.getGauges);
   standards$ = this.store.select(hvacStandardsQuery.getStandards);
-  pressureClass$ = this.store.select(hvacStandardsQuery.getDimensions);
   dimensions$ = this.store.select(hvacStandardsQuery.getDimensions);
   selectedMaterialId$ = this.store.select(hvacStandardsQuery.getSelectedMaterialId);
   selectedShopId$ = this.store.select(hvacStandardsQuery.getSelectedShopId);

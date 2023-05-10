@@ -24,8 +24,8 @@ describe('HvacStandards Reducer', () => {
   ];
 
   const defaultDimensions: Dimension[] = [
-    { dimensionId: 'dimensionId1', dimension: '10', gauge: '16', shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-    { dimensionId: 'dimensionId2', dimension: '12', gauge: '16', shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' }
+    { dimensionId: 'dimensionId1', dimension: 10, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+    { dimensionId: 'dimensionId2', dimension: 12, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' }
   ];
 
   it('should set selectedShopId on shopSelectedSuccess', () => {
@@ -60,14 +60,14 @@ describe('HvacStandards Reducer', () => {
       dimensions: defaultDimensions,
     };
 
-    const dimension = { ...defaultDimensions[0], dimension: 'New dimension' };
+    const dimension = { ...defaultDimensions[0], dimension: 1 };
 
     const action = hvacStandardsActions.editDimensionSuccess({ payload: dimension });
     const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
     // the state order is not necessarily preserved, so finding them by index won't work
-    expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId1').dimension).toEqual('New dimension');
-    expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId2').dimension).toEqual('12');
+    expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId1').dimension).toEqual(1);
+    expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId2').dimension).toEqual(12);
     expect(result.dimensions.length).toEqual(2);
   });
 

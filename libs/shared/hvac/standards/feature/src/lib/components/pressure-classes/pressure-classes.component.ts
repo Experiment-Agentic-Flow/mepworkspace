@@ -4,7 +4,7 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { takeUntil } from 'rxjs/operators';
 import { PressureClassesGridConfig } from './configuration/pressure-classes-grid-config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
+import { Dimension, Shape, UpdateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { PressureClassesGridColumnDefinition } from './configuration/pressure-classes-grid-column-definition';
 
 @Component({
@@ -21,7 +21,7 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
   selectedPressureClassId: string;
   dimensions: Dimension[];
   focusedCell: { row: number, column: number };
-  gauges = Array(41).fill(0).map((_, i) => (i).toString()); // used to get gauges for 0..40
+  gauges = Array(41).fill(0).map((_, i) => (i)); // used to get gauges for 0..40
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
@@ -30,6 +30,7 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.selectedPressureClassId = null;
     this.setupGridOptions();
 
     this.hvacStandardsFacade.selectedPressureClassId$
@@ -49,11 +50,12 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
         if (dimensions) {
           this.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource = this.gauges;
 
+          // TODO - add validation so there cannot be duplicate dimensions
           this.dimensions = dimensions.map(dimension => {
             // set the dimension's gauge to the 0th in the list if a valid one isn't already selected
             dimension.gauge = this.gauges.find(gauge => gauge === dimension.gauge) ?? this.gauges[0];
             return dimension;
-          });
+          }).sort((a, b) => a.dimension - b.dimension);
 
           this.gridOptions.dataSource = this.dimensions;
         }
@@ -64,14 +66,13 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions['editing'].mode = 'cell';
     this.gridOptions.wordWrapEnabled = true;
-    this.gridOptions.height = '100%';
-    this.gridOptions.width = '100%';
     this.gridOptions['scrolling'].showScrollbar = 'onHover';
     this.gridOptions.dataSource = null;
     this.gridOptions.showBorders = false;
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.showColumnLines = true;
     this.gridOptions.showRowLines = true;
+    this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.keyExpr = 'dimensionId';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.onSaved = (event) => this.onSaved(event);
@@ -84,24 +85,34 @@ export class PressureClassesComponent implements OnInit, OnDestroy {
   }
 
   onSaved(event): void {
-    if (event?.changes && event.changes[0]?.data?.gauges) {
-      const dimension = this.dimensions.find(dimension =>
-        dimension.dimensionId === event.changes[0].data.dimensionId
-      );
-      dimension.gauge = event.changes[0].data.gauges;
+    const data = event?.changes?.[0]?.data;
+    if (data) {
+      const dimension = this.dimensions.find(dimension => dimension.dimensionId === data.dimensionId);
 
-      // this is used to re-select the focused cell after dropdown edit
-      setTimeout(() => {
-        this.dimensionsGrid.dxGrid.instance.getCellElement(this.focusedCell.row, this.focusedCell.column).focus();
-      });
+      if (data.gauges) {
+        dimension.gauge = event.changes[0].data.gauges;
+      }
+
+      const updateDimensionRequest: UpdateDimensionRequest = {
+        dimension: dimension.dimension,
+        gauge: dimension.gauge
+      };
+
+      this.hvacStandardsFacade.editDimension(dimension.dimensionId, updateDimensionRequest);
+    }
+  }
+
+  setFocusedCell(): void {
+    // this is used to re-select the focused cell after dropdown edit
+    if (this.focusedCell?.row !== undefined) {
+      this.dimensionsGrid.dxGrid.instance.getCellElement(this.focusedCell.row, this.focusedCell.column).focus();
     }
   }
 
   onContentReady(event): void {
-    if (this.gridOptions.dataSource) {
-      if(this.gridOptions.dataSource[0].pressureClassId === this.selectedPressureClassId) {
-        this.isSpinnerVisible$.next(false);
-      }
+    if (this.gridOptions.dataSource?.[0].pressureClassId === this.selectedPressureClassId) {
+      this.setFocusedCell();
+      this.isSpinnerVisible$.next(false);
     }
   }
 

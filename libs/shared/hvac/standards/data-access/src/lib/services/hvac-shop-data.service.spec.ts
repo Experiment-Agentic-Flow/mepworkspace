@@ -160,8 +160,8 @@ describe('HvacShopDataService', () => {
       });
       service.dimensions = service.createMockDimensions();
       const dimensionId = '0';
-      const dimension = 'New dimension name';
-      const gauge = '10';
+      const dimension = 0;
+      const gauge = 10;
       const shape = Object.values(Shape)[Shape.Rectangular];
       const pressureClassId = '9d1b2222-79f3-42a9-ae2f-7b5ce0654705';
       const request: UpdateDimensionRequest = { dimension, gauge };
@@ -270,8 +270,8 @@ describe('HvacShopDataService', () => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
       const testDimensions: Dimension[] = [
-        { dimensionId: 'dimensionId1', dimension: 'Dimension 1', gauge: '16', shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
-        { dimensionId: 'dimensionId2', dimension: 'Dimension 2', gauge: '16', shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+        { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+        { dimensionId: 'dimensionId2', dimension: 2, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
       ];
       const getDimensionsSpy = spyOn(service, 'getMockDimensions').and.returnValue(testDimensions);
       const emissions = [];

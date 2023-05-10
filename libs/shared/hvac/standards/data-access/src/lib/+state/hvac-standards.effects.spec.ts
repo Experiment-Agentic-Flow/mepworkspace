@@ -164,8 +164,8 @@ describe('HvacStandardsEffects', () => {
 
   describe('editDimension$ effect', () => {
     const dimensionId = 'dimensionId1';
-    const dimension: Dimension = { dimensionId: 'dimensionId1', dimension: 'Dimension 1', gauge: '16', shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' };
-    const request: UpdateDimensionRequest = { ...dimension, dimension: 'New dimension 1', gauge: '18' };
+    const dimension: Dimension = { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' };
+    const request: UpdateDimensionRequest = { ...dimension, dimension: 2, gauge: 18 };
     it('should return editDimensionSuccess with the edited dimension on success', () => {
       actions$ = hot('a', { a: hvacStandardsActions.editDimension({ payload: { dimensionId, request } }) });
 
@@ -407,8 +407,8 @@ describe('HvacStandardsEffects', () => {
     const shape = Shape.Rectangular;
     it('should return loadDimensionsSuccess action when it is called', () => {
       const dimensions: Dimension[] = [
-        { dimensionId: 'dimensionId1', dimension: 'Dimension 1', gauge: '16', shape, pressureClassId },
-        { dimensionId: 'dimensionId2', dimension: 'Dimension 2', gauge: '16', shape, pressureClassId },
+        { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape, pressureClassId },
+        { dimensionId: 'dimensionId2', dimension: 2, gauge: 16, shape, pressureClassId },
       ];
       actions$ = hot('a', { a: hvacStandardsActions.loadDimensions({ pressureClassId, shape }) });
 
