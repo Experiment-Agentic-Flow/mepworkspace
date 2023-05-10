@@ -1,0 +1,118 @@
+[
+    {
+      "id": "1",
+      "name": "manual"
+    },
+    {
+      "id": "2",
+      "name": "beamProfiled"
+    },
+    {
+      "id": "3",
+      "name": "beamRectangular"
+    },
+    {
+      "id": "4",
+      "name": "cableTray"
+    },
+    {
+      "id": "5",
+      "name": "cableTrayFitting"
+    },
+    {
+      "id": "6",
+      "name": "columnProfiled"
+    },
+    {
+      "id": "7",
+      "name": "columnRectangular"
+    },
+    {
+      "id": "8",
+      "name": "curtainWall"
+    },
+    {
+      "id": "9",
+      "name": "curtainWallFrame"
+    },
+    {
+      "id": "10",
+      "name": "curtainWallPanel"
+    },
+    {
+      "id": "11",
+      "name": "door"
+    },
+    {
+      "id": "12",
+      "name": "ductFitting"
+    },
+    {
+      "id": "13",
+      "name": "ductRectangular"
+    },
+    {
+      "id": "14",
+      "name": "ductRound"
+    },
+    {
+      "id": "15",
+      "name": "equipment"
+    },
+    {
+      "id": "16",
+      "name": "lightFixture"
+    },
+    {
+      "id": "17",
+      "name": "object"
+    },
+    {
+      "id": "18",
+      "name": "opening"
+    },
+    {
+      "id": "19",
+      "name": "pipeAndConduit"
+    },
+    {
+      "id": "20",
+      "name": "pipeFitting"
+    },
+    {
+      "id": "21",
+      "name": "railing"
+    },
+    {
+      "id": "22",
+      "name": "rebar"
+    },
+    {
+      "id": "23",
+      "name": "roof"
+    },
+    {
+      "id": "24",
+      "name": "room"
+    },
+    {
+      "id": "25",
+      "name": "slab"
+    },
+    {
+      "id": "26",
+      "name": "stair"
+    },
+    {
+      "id": "27",
+      "name": "surface"
+    },
+    {
+      "id": "28",
+      "name": "wall"
+    },
+    {
+      "id": "29",
+      "name": "window"
+    }
+]

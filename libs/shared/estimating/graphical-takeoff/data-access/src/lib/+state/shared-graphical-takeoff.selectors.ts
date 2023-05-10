@@ -29,3 +29,9 @@ export const getAllSharedGraphicalTakeoff = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => selectAll(state)
 );
+
+export const getMigratingCompanyStylesProgress = createSelector(
+  getSharedGraphicalTakeoffState,
+  (state: SharedGraphicalTakeoffState) => state.isMigratingCompanyStylesInProgress
+);
+

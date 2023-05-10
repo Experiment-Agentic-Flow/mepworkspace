@@ -74,7 +74,7 @@
     <div id="autoCountLayer">
       <label id="layerLabel" class="theme-input-label">{{ t('layerLabel') }}</label>
       <mep-layer-selector
-        [selectedLayer]="selectedAutoCountLayer?.id"
+        [selectedLayer]="selectedAutoCountLayerId"
         (layerSelectionChanged)="onSelectedAutoCountLayerChanged($event)"
       ></mep-layer-selector>
     </div>

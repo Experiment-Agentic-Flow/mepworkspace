@@ -30,6 +30,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           selectedId: 'PRODUCT-BBB',
           error: ERROR_MSG,
           loaded: true,
+          isMigratingCompanyStylesInProgress: true,
         }
       ),
     };
@@ -54,6 +55,12 @@ describe('SharedGraphicalTakeoff Selectors', () => {
       const result = SharedGraphicalTakeoffSelectors.getSharedGraphicalTakeoffError(state);
 
       expect(result).toBe(ERROR_MSG);
+    });
+
+    it('getMigratingCompanyStylesProgress() should return the current "isMigratingCompanyStylesInProgress" state', () => {
+      const result = SharedGraphicalTakeoffSelectors.getMigratingCompanyStylesProgress(state);
+
+      expect(result).toBe(true);
     });
   });
 });

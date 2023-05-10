@@ -68,8 +68,8 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   config: ResultsComponentConfig;
   pageChanged: EventEmitter<PageChangeParams>;
   pageSize: number;
-  selectedItems: string[];
-  selectedItemsChanged: EventEmitter<string[]>;
+  selectedItems: { id: string; }[];
+  selectedItemsChanged: EventEmitter<{ id: string; }[]>;
   selectionChanged: EventEmitter<string[]>;
   pageNumber: number;
   paginationMode: 'client' | 'server';
@@ -79,6 +79,7 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   componentBusy: EventEmitter<boolean>;
   rowDblClicked: EventEmitter<any>;
   enableColumnFilter: true;
+  enableMultiSelect: false;
   showBeginYourSearchImage: true;
 }
 
@@ -649,16 +650,16 @@ describe('ContentSearchService', () => {
   });
 
   describe('Event Streams', () => {
-    it('should expose an event stream that publishes the search item that was selected to be added', () => {
+    it('should expose an event stream that publishes the search items that were selected to be added', () => {
       const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
       eventService.getEventObservable = jasmine
         .createSpy('getEventObservable')
-        .withArgs(ContentSearchEventKeys.actions.addSearchItem)
+        .withArgs(ContentSearchEventKeys.actions.addSearchItems)
         .and.returnValue(of({ id: '1' }));
 
       const subject = TestBed.inject(ContentSearchService);
       let addedItem;
-      subject.events.searchItemAdded$.subscribe((data) => (addedItem = data));
+      subject.events.searchItemsAdded$.subscribe((data) => (addedItem = data));
 
       expect(addedItem).toEqual({ id: '1' });
     });
