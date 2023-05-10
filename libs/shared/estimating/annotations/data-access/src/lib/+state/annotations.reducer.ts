@@ -692,9 +692,10 @@ export function annotationsReducer(
     }
 
     case linkAnnotationSuccess.type: {
-      //to be deleted after the implementation
+      //to be deleted after the implementation is done
+      //for now the linkedGroup is an empty object, so estimateLineItemId is undefined
       if(!action.linkedGroup.estimateLineItemId){
-        return;
+        break;
       }
 
       const annotationGroups = [...state.annotationGroups];
