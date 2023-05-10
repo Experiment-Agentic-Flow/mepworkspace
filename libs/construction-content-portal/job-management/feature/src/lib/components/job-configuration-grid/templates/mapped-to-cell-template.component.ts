@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import { MappedToModel } from '@hcworkspace/construction-content-portal/job-management/model';
 import mappedToMock from './../../../assets/json/mappedToHeaders.json'
@@ -25,8 +25,8 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
             placeholder="{{t('select')}}"
             (change)="updateMappedToColumn()"
             >
-            <ng-template ng-footer-tmp>
-              <button id="btnCreateNewProjectOption" class="t-button ghost-button" (click)="onAddNewPropertyDialogOpen(cell)">
+            <ng-template ng-footer-tmp *ngIf="isAddNewButtonVisible">
+              <button id="btnCreateNewProjectOption" class="theme-button-ghost" (click)="onAddNewPropertyDialogOpen(cell)">
                 <i class="ticons ticons-add small-icon"></i>
                 <span>{{t('addNewHeaderMap')}}</span>
               </button>
@@ -39,6 +39,7 @@ import mappedToMock from './../../../assets/json/mappedToHeaders.json'
 export class MappedToCellTemplateComponent {
 
   @Output() emitMappedToValue: EventEmitter<any> = new EventEmitter();
+  @Input() isAddNewButtonVisible: boolean = true;
   readonly translationBaseSelector = 'jobManagement';
   public mappedTo: MappedToModel[];
   public closeDropdown = null;
@@ -56,12 +57,12 @@ export class MappedToCellTemplateComponent {
     // Manually closing ng-select dropdown on button click inside dropdown
     this.closeDropdown = false;
     setTimeout(() => {
-    // Resetting the 'isOpen' dropdown value
+      // Resetting the 'isOpen' dropdown value
       this.closeDropdown = null;
     }, 500);
   }
 
-  public updateMappedToColumn(){
+  public updateMappedToColumn() {
     this.emitMappedToValue.emit();
   }
 }

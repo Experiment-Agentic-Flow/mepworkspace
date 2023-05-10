@@ -102,9 +102,16 @@ const layersReducer = createReducer(
         : [...action.layerNodes];
     return {
       ...state,
-      activeLayerId: (allLayerNodes.findIndex((x) => x.id === state.activeLayerId) === -1) ? allLayerNodes[0].id : state.activeLayerId,
+      activeLayerId:
+        allLayerNodes.findIndex((x) => x.id === state.activeLayerId) === -1 ? allLayerNodes[0].id : state.activeLayerId,
       layers: allLayerNodes,
       nodesLoaded: true,
+    };
+  }),
+  on(LayersActions.bulkUpdateLayerNodesStylesSuccess, (state, action) => {
+    return {
+      ...state,
+      layers: [...action.layerNodes],
     };
   }),
   on(LayersActions.loadLayerNodesFailure, (state, action) => ({
@@ -162,7 +169,7 @@ const layersReducer = createReducer(
     return {
       ...state,
       layers: updatedLayers,
-      activeLayerId: (state.activeLayerId === action.node.id) ? 'default' : state.activeLayerId,
+      activeLayerId: state.activeLayerId === action.node.id ? 'default' : state.activeLayerId,
       selectedLayerId: null,
       isLayerDeleteInProgress: false,
     };

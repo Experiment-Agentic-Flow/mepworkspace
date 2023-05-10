@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -14,12 +14,14 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
+import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { DrawingGridComponent } from './drawing-grid.component';
 
@@ -125,6 +127,7 @@ describe('DrawingGridComponent', () => {
       userId$: of(),
       selectedEstimate$: of(),
       accessToken$: of(),
+      enableOrganizeDrawings$: of(),
       updateAnnotationsScale() {},
       updateEstimateItemsScale() {},
       clearSession() {},
@@ -135,6 +138,7 @@ describe('DrawingGridComponent', () => {
       declarations: [
         DrawingGridComponent,
         MockComponent(MEPGridComponent),
+        MockComponent(AddDrawingsComponent),
         DxPopupTestDoubleComponent,
         DevExtremeFileUploaderStubComponent,
         DxContextMenuDoubleComponent,
@@ -889,6 +893,42 @@ describe('DrawingGridComponent', () => {
       mepGrid.gridOptions.onContentReady(mockEvent);
       expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
     });
+
+    it('should set the padding for addDrawingsModalId popup', () => {
+      const expectedPadding = '16px 16px 0';
+      const popup = fixture.debugElement.query(By.css('#addDrawingsModalId')).componentInstance as DxPopupComponent;
+      const contentElement = { style: { padding: undefined }, parentElement: { style: {} } };
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'addDrawingsModalId' },
+      };
+
+      popup.onContentReady.emit(args);
+
+      expect(contentElement.style.padding).toEqual(expectedPadding);
+    });
+
+    it('should stop the propagation so that the scroll is enable', () => {
+      const popup = fixture.debugElement.query(By.css('#addDrawingsModalId')).componentInstance as DxPopupComponent;
+      const contentElement = {
+        style: { padding: undefined },
+        parentElement: { style: { overflow: undefined } },
+        onmousewheel: null,
+      };
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'addDrawingsModalId' },
+      };
+
+      const e = {
+        stopPropagation: jasmine.createSpy(),
+      };
+
+      popup.onContentReady.emit(args);
+      contentElement.onmousewheel(e);
+
+      expect(e.stopPropagation).toHaveBeenCalled();
+    });
   });
 
   describe('onEditorPreparing', () => {
@@ -1337,7 +1377,10 @@ describe('DrawingGridComponent', () => {
     });
 
     describe('Upload button', () => {
-      it('should always show the button', () => {
+      it('should always show the button with upload drawing label when organize drawings feature is disabled', () => {
+        const stateservice = TestBed.inject(StateService);
+        stateservice.enableOrganizeDrawings$ = of(false);
+
         const fixture = TestBed.createComponent(DrawingGridComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -1347,6 +1390,40 @@ describe('DrawingGridComponent', () => {
         );
 
         expect(uploadButton).toBeDefined();
+        expect(uploadButton.text).toBe('en.drawingsFeature.newDrawingList.uploadDrawing');
+      });
+
+      it('should always show the button with add drawings label when organize drawings feature is enabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.enableOrganizeDrawings$ = of(true);
+
+        const fixture = TestBed.createComponent(DrawingGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const addDrawingsButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'add-drawings-button'
+        );
+
+        expect(addDrawingsButton).toBeDefined();
+        expect(addDrawingsButton.text).toBe('en.drawingsFeature.newDrawingList.addDrawings');
+      });
+
+      it('should trigger the Add Drawings modal when click button', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.enableOrganizeDrawings$ = of(true);
+
+        const fixture = TestBed.createComponent(DrawingGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const addDrawingsButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'add-drawings-button'
+        );
+        component.isAddDrawingsModalVisible = false;
+        addDrawingsButton.itemClicked(undefined);
+
+        expect(component.isAddDrawingsModalVisible).toEqual(true);
       });
     });
 
@@ -1486,6 +1563,24 @@ describe('DrawingGridComponent', () => {
 
       const hasTheSameReference = component.drawings[0] === drawings[0];
       expect(hasTheSameReference).toEqual(false);
+    });
+  });
+
+  describe('toggleAddDrawingModal', () => {
+    it('should show the Add Drawings modal', () => {
+      component.isAddDrawingsModalVisible = false;
+
+      component.toggleAddDrawingModal();
+
+      expect(component.isAddDrawingsModalVisible).toEqual(true);
+    });
+
+    it('should NOT show the Add Drawings modal', () => {
+      component.isAddDrawingsModalVisible = true;
+
+      component.toggleAddDrawingModal();
+
+      expect(component.isAddDrawingsModalVisible).toEqual(false);
     });
   });
 });

@@ -8,7 +8,9 @@
     <link rel="icon" type="image/x-icon" href="assets/favicons/liveCountFavicon.svg" />
 
     <!-- Content Security Policy -->
-    <meta http-equiv="Content-Security-Policy" content="
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
     default-src 'self';
     script-src 'self' data: *.aptrinsic.com *.googletagmanager.com *.google-analytics.com *.lr-ingest.io *.newrelic.com *.nr-data.net 'unsafe-eval' 'unsafe-inline';
     style-src 'self' *.aptrinsic.com fonts.googleapis.com 'unsafe-inline';
@@ -17,12 +19,16 @@
     object-src 'self';
     connect-src 'self' wss: *.google-analytics.com *.aptrinsic.com *.lr-ingest.io *.nr-data.net *.googleapis.com *.gstatic.com *.trimblecloud.com *.livecount.cloud *.amazonaws.com *.trimble.com *.trimbleplatform.com *.connect.trimble.com *.trimble.co.uk;
     worker-src 'self' blob:;
-    frame-src 'self'
-    ">
+    frame-src 'self' *.connect.trimble.com
+    "
+    />
     <!-- End Content Security Policy -->
-
   </head>
   <body>
     <mep-root></mep-root>
   </body>
+
+  <!-- NewRelic Tag - comment below line if you want to have NewRelic disabled -->
+  <script type="text/javascript" src="index/prod/newrelic.prod.js"></script>
+  <!-- End NewRelic Tag-->
 </html>

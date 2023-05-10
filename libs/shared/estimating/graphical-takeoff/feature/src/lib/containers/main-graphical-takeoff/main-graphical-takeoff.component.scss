@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 #drawing-tabs-container {
   border: 1px solid $col_gray_2;
@@ -23,11 +23,20 @@
   position: relative;
 }
 
-#renameDrawingContainer {
+.rename-drawing-container {
   position: absolute;
   height: inherit;
   width: inherit;
   left: 50%;
+  z-index: 1050;
+  padding-top: 4px;
+}
+
+.rename-drawing-menu-container {
+  position: absolute;
+  height: inherit;
+  width: inherit;
+  left: 69%;
   z-index: 1050;
   padding-top: 4px;
 }
@@ -66,7 +75,7 @@
     display: flex;
     justify-content: flex-end;
 
-    & .t-button {
+    & .th-button {
       padding: 0 16px;
       margin: 16px 0 0 8px;
     }

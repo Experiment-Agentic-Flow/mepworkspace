@@ -29,6 +29,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Uncount
     public void ThenTheEstimatorValidatesTheLinkedManualCountPointGroupWithUncountedPointViaTheAnnotationPropertiesSidePanel()
     {
       Assert.Equal(uncountUnlinkedManualPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
       Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
     }
   }

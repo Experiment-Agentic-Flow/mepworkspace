@@ -75,12 +75,15 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         withLatestFrom(this.searchProviderFacade.selectedSearchProvider$)
       )
       .subscribe(([selectedSearchResults, provider]) => {
-        component.selectedItems = selectedSearchResults.map((result) => result.id);
+        component.selectedItems = selectedSearchResults;
         const providerKey = provider?.key;
-        this.itemSelected.emit({
-          actionKey: ContentSearchEventKeys.actions.selectedItem,
-          args: { data: selectedSearchResults[0], providerKey: providerKey },
-        });
+
+        if (!this.options.enableMultiSelect) {
+          this.itemSelected.emit({
+            actionKey: ContentSearchEventKeys.actions.selectedItem,
+            args: { data: selectedSearchResults[0], providerKey: providerKey },
+          });
+        }
       });
 
     this.searchProviderFacade.selectedSearchProvider$
@@ -102,6 +105,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     });
 
     component.enableColumnFilter = this.options.enableColumnFilter;
+    component.enableMultiSelect = this.options.enableMultiSelect;
   };
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {

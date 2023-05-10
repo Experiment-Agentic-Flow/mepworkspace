@@ -3,6 +3,11 @@ import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick, waitF
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SpecificationValueMappingComponent } from './specification-value-mapping.component';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
 
 describe('specificationValueMappingComponent', () => {
   let component: SpecificationValueMappingComponent;
@@ -71,12 +76,44 @@ describe('specificationValueMappingComponent', () => {
     },
   ]
 
+  const toastServiceStub = MockService(MepToastService, {
+    success: () => {},
+    error: () => {},
+  });
+
+  const translocoServiceStub: TranslocoService = <any>{
+    translate(value: any) {
+      return value;
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['ro-ro'],
+      defaultLang: 'ro-ro',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
+
   beforeEach(waitForAsync(() => {
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, RouterTestingModule, ReactiveFormsModule, HttpClientTestingModule],
+      imports: [
+        RouterTestingModule,
+        FormsModule,
+        RouterTestingModule,
+        ReactiveFormsModule,
+        HttpClientTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+      ],
       declarations: [SpecificationValueMappingComponent],
-      providers: [],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: MepToastService, useFactory: () => toastServiceStub },
+      ],
     })
     .compileComponents();
 
@@ -211,13 +248,6 @@ describe('specificationValueMappingComponent', () => {
     });
   });
 
-  it('should display toaster message', () => {
-    let data = true;
-    spyOn(component, 'isToastVisible').and.callThrough();
-    component.isToastVisible(data);
-    expect(component.isToastVisible).toHaveBeenCalled();
-  });
-
   describe('submit button behaviour', () => {
     const cases: any = [
       {
@@ -244,7 +274,15 @@ describe('specificationValueMappingComponent', () => {
   });
 
   it('should close add new UOM dialog on submit', () => {
+    let data = {
+      id: 1,
+      sourceSpecificationValue: 'Pound',
+      specificationValue: null,
+      specificationUOM: null,
+      mapStatus: 'User Input',
+    };
     component.isUOMDialogVisible = true;
+    component.newSpecification = data;
     spyOn(component, 'onSubmitNewPropertyValue').and.callThrough();
     component.onSubmitNewPropertyValue();
     expect(component.isUOMDialogVisible).toBeFalsy();
@@ -290,6 +328,43 @@ describe('specificationValueMappingComponent', () => {
         expect(component.filterPropertyMappingData).toHaveBeenCalled();
       })
     })
+  });
+
+  describe('canDeactivate Confirmation', () => {
+    [true, false].forEach((flag) => {
+      it('should close popup with confrimation Yes / No', () => {
+        const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
+          return {
+            show: () => {
+              return Promise.resolve(flag);
+            },
+          };
+        }));
+        fixture.detectChanges();
+        component.canDeactivate();
+
+        const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+        expect(confirmSpy).toHaveBeenCalled();
+        expect(dialogButtons[0].onClick(null)).toBeFalsy();
+        expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
+        expect(dialogButtons[1].onClick(null)).toBeTruthy();
+
+        const showFunc = {
+          show: (): Promise<boolean> => {
+            return Promise.resolve(flag);
+          },
+        };
+        confirmSpy.and.returnValue(showFunc);
+        expect(component.canDeactivate).toBeTruthy();
+      });
+    });
+  });
+
+  it('should close add new UOM dialog', () => {
+    component.isUOMDialogVisible = true;
+    spyOn(component, 'onAddNewUOMDialogClose').and.callThrough();
+    component.onAddNewUOMDialogClose();
+    expect(component.isUOMDialogVisible).toBeFalsy();
   });
 
 });

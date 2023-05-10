@@ -471,8 +471,11 @@ describe('OrdersComponent', () => {
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as OrderResponse);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+
         initComponent();
 
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
@@ -529,8 +532,11 @@ describe('OrdersComponent', () => {
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
         ordersFacade.order$ = of({ status: { value: OrderStatusEnum.Draft } } as any);
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
+
         initComponent();
 
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: false });
         component.onOrderLineEditingChanged(false);
 
@@ -552,6 +558,8 @@ describe('OrdersComponent', () => {
 
         initComponent();
 
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: true });
 
         // Act
@@ -600,9 +608,16 @@ describe('OrdersComponent', () => {
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
       });
 
+      afterEach(() => {
+        sessionStorage.clear();
+      });
+
       it('should stop the busy spinner', () => {
         initComponent();
         component.isBusy = true;
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+
         fixture.detectChanges();
 
         component.onOrderDetailsValidationChanged({ isValid: true });
@@ -627,6 +642,9 @@ describe('OrdersComponent', () => {
         mockTranslateObject('orders.saveOrderSuccess', 'Save Order Success');
 
         initComponent();
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
@@ -642,6 +660,10 @@ describe('OrdersComponent', () => {
 
       it('should set isOrderSaved to true when order was successfully saved', () => {
         initComponent();
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
+
         fixture.detectChanges();
 
         component.onOrderDetailsValidationChanged({ isValid: true });
@@ -667,8 +689,15 @@ describe('OrdersComponent', () => {
         ordersFacade.activeOrderLines$ = of(<any>[{ quantity: 10 }]);
       });
 
+      afterEach(() => {
+        sessionStorage.clear();
+      });
+
       it('should stop the busy spinner', () => {
         initComponent();
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
         component.isBusy = true;
         fixture.detectChanges();
 
@@ -694,6 +723,9 @@ describe('OrdersComponent', () => {
         mockTranslateObject('orders.saveOrderFailure', 'Save Order Failure');
 
         initComponent();
+
+        component.orderDetailsComponent.isBillingValid = true;
+        component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
 
@@ -792,6 +824,68 @@ describe('OrdersComponent', () => {
 
         const busySpinner = getMepSpinnerDirective();
         expect(busySpinner.mepSpinner).toBeTruthy();
+      });
+
+      describe('Confirm Unsaved Changes', () =>{
+        var orderLinesSubject;
+        var dialogFacade;
+        var validOrderLines;
+
+        beforeEach(() => {
+          orderLinesSubject = new ReplaySubject<OrderLineResponse[]>(1);
+          validOrderLines = <any>[{ quantity: 10 }];
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.activeOrderLines$ = orderLinesSubject.asObservable();
+          ordersFacade.sendOrder = jasmine.createSpy('sendOrder');
+          dialogFacade = TestBed.inject(MepDialogService);
+        })
+        it('should not display unsaved changes modal if no unsaved changes', () => {
+
+
+          var dialogSpy = spyOn(dialogFacade, 'customDialog');
+
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
+          component.hasUnsavedChanges$.next(false);
+
+          component.sendOrderFromDetailsPage();
+          fixture.detectChanges();
+
+          expect(dialogSpy).not.toHaveBeenCalled();
+        });
+
+        it('should display unsaved changes modal if unsaved changes and send order on true', () => {
+
+          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(true)});
+
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
+          component.hasUnsavedChanges$.next(true);
+
+          component.sendOrderFromDetailsPage();
+          fixture.detectChanges();
+
+          expect(dialogSpy).toHaveBeenCalled();
+          expect(component.isBusy).toBeTrue();
+        });
+
+        it('should display unsaved changes modal if unsaved changes and not send order on false', () => {
+
+          var dialogSpy = spyOn(dialogFacade, 'customDialog').and.returnValue({afterClosed$: of(false)});
+
+          initComponent();
+
+          orderLinesSubject.next(validOrderLines);
+          component.hasUnsavedChanges$.next(true);
+
+          component.sendOrderFromDetailsPage();
+          fixture.detectChanges();
+
+          expect(dialogSpy).toHaveBeenCalled();
+          expect(component.isBusy).toBeFalse();
+        });
       });
 
       describe('Non-Digital', () => {
