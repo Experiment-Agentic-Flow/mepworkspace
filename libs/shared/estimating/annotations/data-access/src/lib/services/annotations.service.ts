@@ -126,6 +126,15 @@ export class AnnotationsService {
     );
   }
 
+  updateAnnotationStyles(jobId: string, stylesMap: any) {
+    const body = {
+      jobId: jobId,
+      stylesMap: stylesMap,
+    };
+
+    return this.httpClient.post(`${this.annotationsConfig.annotationsURI}/annotations/updateAnnotationsStyles`, body);
+  }
+
   getWorkspacesByEstimateId(estimateId: string) {
     const groupTypes = [GROUP_TYPE.polygonWorkspace, GROUP_TYPE.rectangleWorkspace];
     return this.getAnnotationsByEstimateIdAndGroupTypes(estimateId, groupTypes);
