@@ -81,7 +81,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   };
   linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string; count: number; length: number; }) {
     this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
-}
+  };
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
