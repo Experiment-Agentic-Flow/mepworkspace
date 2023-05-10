@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply, updateSupplyOptions, update3PhaseVoltage } from '@hcworkspace/electricaldomain/supply/data-access';
+import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply} from '@hcworkspace/electricaldomain/supply/data-access';
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { accessTokenConstant, NumberOptions, Phase, SelectionOptions, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';

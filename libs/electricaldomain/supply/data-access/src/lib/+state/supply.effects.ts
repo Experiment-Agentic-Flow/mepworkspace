@@ -11,6 +11,7 @@ import {ApplyResponse, SupplyEntity} from './supply.models';
 import * as SupplyFeature from './supply.reducer';
 import { SupplyService } from './supply.services';
 import { SupplyComponent } from "libs/electricaldomain/supply/feature/src/lib/components/supply/supply.component";
+import { SupplyFacade } from './supply.facade';
 
 @Injectable()
 export class SupplyEffects {
@@ -23,9 +24,10 @@ this.actions$.pipe(
     action => {
       return this.supplyService.getSupplyOptions(action.projectId, action.supplyId).pipe(
         map(
-          (response: SupplyEntity) => SupplyActions.initializeSupplySuccess({supply: response})),
-          catchError((error) => of(SupplyActions.initializeSupplyFailure({ error })))
-        )
+          (response: SupplyEntity) => SupplyActions.initializeSupplySuccess({projectId: action.projectId, supplyId: action.supplyId, supply: response})
+        ),
+        catchError((error) => of(SupplyActions.initializeSupplyFailure({error})))
+      )
     }
   )
 )
@@ -42,7 +44,8 @@ this.actions$.pipe(
         map(
           (response: SupplyEntity) => SupplyActions.updateSupplyOptionsSuccess({supply: response}),
         ),
-        catchError((error) => of(SupplyActions.updateSupplyOptionsFailure({ error })))
+        catchError((error) => of(SupplyActions.updateSupplyOptionsFailure({error}))
+      )
       )
     }
   )
@@ -57,13 +60,13 @@ this.actions$.pipe(
     action => {
       return this.supplyService.updateSupply(action.projectId, action.supplyId, action.viewSupply).pipe(
         map(
-          (response: ApplyResponse) => SupplyActions.updateSupplySuccess({applyResponse: response})),
-          catchError((error) => {
-            console.log(error);
+          (response: ApplyResponse) => SupplyActions.updateSupplySuccess({applyResponse: response})
+        ),
+        catchError((error) => {
+          console.log(error);
             
-            return of(SupplyActions.updateSupplyFailure({ error }))}
-            )
-        
+          return of(SupplyActions.updateSupplyFailure({error}))}
+        )
       )
     }
   )
@@ -76,14 +79,11 @@ this.actions$.pipe(
   ofType(SupplyActions.update1PhaseVoltage),
   switchMap(
     action => {
-      return this.supplyService.getSinglePhaseNominalVoltage(action.viewSupply.nominalThreePhaseVoltage!).pipe(
+      return this.supplyService.getSinglePhaseNominalVoltage(action.voltage).pipe(
         map(
-          (response: number) => {
-            action.viewSupply.nominalSinglePhaseVoltage = response;
-            return SupplyActions.update1PhaseVoltageSuccess({ projectId: action.projectId, supplyId: action.supplyId, viewSupply: action.viewSupply });
-          }
+          (response: number) => SupplyActions.update1PhaseVoltageSuccess({voltage: response})
         ),
-        catchError((error) => of(SupplyActions.update1PhaseVoltageFailure({ error })))
+        catchError((error) => of(SupplyActions.update1PhaseVoltageFailure({error})))
       )
     }
   )
@@ -96,14 +96,11 @@ this.actions$.pipe(
   ofType(SupplyActions.update3PhaseVoltage),
   switchMap(
     action => {
-      return this.supplyService.getThreePhaseNominalVoltage(action.viewSupply.nominalSinglePhaseVoltage!).pipe(
+      return this.supplyService.getThreePhaseNominalVoltage(action.voltage).pipe(
         map(
-          (response: number) => {
-            action.viewSupply.nominalThreePhaseVoltage = response;
-            return SupplyActions.update3PhaseVoltageSuccess({ projectId: action.projectId, supplyId: action.supplyId, viewSupply: action.viewSupply });
-          }
+          (response: number) => SupplyActions.update3PhaseVoltageSuccess({voltage: response})
         ),
-        catchError((error) => of(SupplyActions.update3PhaseVoltageFailure({ error })))
+        catchError((error) => of(SupplyActions.update3PhaseVoltageFailure({error})))
       )
     }
   )
@@ -114,9 +111,11 @@ callSupplyActionsUpdateSupplyOptions$ = createEffect(() =>
 
 this.actions$.pipe(
   ofType(SupplyActions.update3PhaseVoltageSuccess, SupplyActions.update1PhaseVoltageSuccess, SupplyActions.setSystemEarthing, SupplyActions.setProtectiveEquipotentialBonding),
-  withLatestFrom(this.store.select(SupplySelectors.getSupplyState)),
+  withLatestFrom(this.supplyFacade.fetchedProjectId$),
+  withLatestFrom(this.supplyFacade.fetchedSupplyId$),
+  withLatestFrom(this.supplyFacade.fetchedSupply$),
   switchMap(
-    ([action, currentState]) => [SupplyActions.updateSupplyOptions({ projectId: currentState.projectId!, supplyId: currentState.supplyId!, viewSupply: currentState.currentState! })]
+    ([[[action, projectId], supplyId], supply]) => [SupplyActions.updateSupplyOptions({projectId: projectId!, supplyId: supplyId!, viewSupply: supply!})]
   )
 )
 );
@@ -125,13 +124,16 @@ callSupplyActionsUpdate3PhaseVoltageWhen3PhaseOrUpdateSupplyOptions$ = createEff
 
 this.actions$.pipe(
   ofType(SupplyActions.setPhase, SupplyActions.set1PhaseVoltage),
+  withLatestFrom(this.supplyFacade.fetchedProjectId$),
+  withLatestFrom(this.supplyFacade.fetchedSupplyId$),
+  withLatestFrom(this.supplyFacade.fetchedSupply$),
   switchMap(
-    action => {
-      if(SupplyComponent.isThreePhase(action.viewSupply.phase!)){
-        return [SupplyActions.update3PhaseVoltage({ projectId: action.projectId, supplyId: action.supplyId, viewSupply: action.viewSupply })];
+    ([[[action, projectId], supplyId], supply]) => {
+      if(SupplyComponent.isThreePhase(supply!.phase!)){
+        return [SupplyActions.update3PhaseVoltage({voltage: supply!.nominalSinglePhaseVoltage!})];
       }
       else{
-        return [SupplyActions.updateSupplyOptions({ projectId: action.projectId, supplyId: action.supplyId, viewSupply: action.viewSupply})];
+        return [SupplyActions.updateSupplyOptions({projectId: projectId!, supplyId: supplyId!, viewSupply: supply!})];
       }
     }
   )
@@ -143,10 +145,10 @@ callSupplyActionsUpdate1PhaseVoltage$ = createEffect(() =>
 this.actions$.pipe(
   ofType(SupplyActions.set3PhaseVoltage),
   switchMap(
-    action => [SupplyActions.update1PhaseVoltage({ projectId: action.projectId, supplyId: action.supplyId, viewSupply: action.viewSupply })]
+    action => [SupplyActions.update1PhaseVoltage({voltage: action.voltage})]
   )
 )
 );
 
-  constructor(private readonly actions$: Actions, private readonly supplyService: SupplyService, private store: Store<any>) {}
+  constructor(private readonly actions$: Actions, private readonly supplyService: SupplyService, private store: Store<any>, private supplyFacade: SupplyFacade) {}
 }

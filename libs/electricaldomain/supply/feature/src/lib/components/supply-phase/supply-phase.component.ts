@@ -2,7 +2,6 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SupplyEntity, ViewSupply, setPhase } from '@hcworkspace/electricaldomain/supply/data-access';
 import { SelectionOptions, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-supply-phase',
@@ -10,21 +9,15 @@ import { ActivatedRoute } from '@angular/router';
   styleUrls: ['./supply-phase.component.scss', '../supply/supply.component.scss'],
 })
 export class SupplyPhaseComponent implements OnInit {
-  constructor(private readonly store: Store<SupplyEntity>, route: ActivatedRoute) {
-    this.supplyId = route.snapshot.paramMap.get('supplyId') ?? '';
-    this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
-
+  constructor(private readonly store: Store<SupplyEntity>) {
     this.isValidPhase = true;
   }
 
-  @Input() supply: ViewSupply | undefined;
+  @Input() phase: Phase | undefined;
 
   @Input() phaseOptions: SelectionOptions<Phase> | undefined;
 
   @Output() isValid = new EventEmitter();
-
-  readonly supplyId: string;
-  readonly projectId: string;
 
   isValidPhase : boolean;
 
@@ -36,14 +29,14 @@ export class SupplyPhaseComponent implements OnInit {
   }
 
   isPhasePresentInPhaseOptions(): boolean {
-    return this.phaseOptions?.availableOptions.some(phaseOption => phaseOption.value === this.supply!.phase)!;
+    return this.phaseOptions?.availableOptions.some(phaseOption => phaseOption.value === this.phase)!;
   }
 
   onUpdatePhase(): void {
     console.log("Entered the \"onUpdatePhase\" function");
 
     console.log("Called the \"setPhase\" action");
-    this.store.dispatch(setPhase({projectId: this.projectId, supplyId: this.supplyId, viewSupply: this.supply!}));
+    this.store.dispatch(setPhase({phase: this.phase!}));
     
     this.isValidPhase = this.isPhasePresentInPhaseOptions();
 
@@ -52,7 +45,7 @@ export class SupplyPhaseComponent implements OnInit {
   }
 
   phaseValidationError(): string {
-    var phaseValidationError = "The " + Phase[this.supply!.phase!] + " phase is not present in the list of available phases (";
+    var phaseValidationError = "The " + Phase[this.phase!] + " phase is not present in the list of available phases (";
 
     this.phaseOptions?.availableOptions.forEach((phaseOption) => {
       phaseValidationError += Phase[phaseOption.value!] + ", "
