@@ -67,11 +67,7 @@ describe('AssemblyDetailsGridComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
-    // fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-    // component = fixture.componentInstance;
-    // fixture.detectChanges();
-  });
+  beforeEach(() => {});
 
   function initComponent() {
     fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
