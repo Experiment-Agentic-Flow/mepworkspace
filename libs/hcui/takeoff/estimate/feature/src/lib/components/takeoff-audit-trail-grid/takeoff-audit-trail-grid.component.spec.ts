@@ -2158,9 +2158,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-
   it('should emit linkAnnotationClicked event with the linkSnackBarDetails when linkAnnotation is called', () => {
-
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
