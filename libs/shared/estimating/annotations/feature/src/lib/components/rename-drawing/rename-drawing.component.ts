@@ -37,7 +37,7 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   ngAfterViewInit(): void {
-    this.onShown();
+    this.selectInputText();
   }
 
   ngOnDestroy() {
@@ -71,7 +71,7 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
       });
   }
   
-  onShown() {
+  selectInputText() {
     this.drawingName.nativeElement.select();
   }
 }
