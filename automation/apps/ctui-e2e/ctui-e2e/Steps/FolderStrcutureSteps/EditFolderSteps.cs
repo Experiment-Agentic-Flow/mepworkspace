@@ -50,7 +50,6 @@ namespace ctui_e2e
     public void ThenTheEditedFolderIsPresentInTheFoldersStructure()
     {
       _assertHelper.AssertHelper_FolderPresent(_assembliesDataNames.folderNameEdited, 0);
-      _assembliesHelper.DeleteAllFolders();
     }
 
     [Then(@"the edited folder is not present in the folders structure")]
