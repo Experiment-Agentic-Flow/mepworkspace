@@ -208,7 +208,7 @@
                         <ng-select
                             formControlName="catalogNumbers"
                             [items]="catalogNumberBuffer"
-                            bindLabel="uniqueId"
+                            bindLabel="catalogKey"
                             [virtualScroll]="true"
                             [closeOnSelect]="false"
                             [multiple]="true"
@@ -224,7 +224,7 @@
                             (remove)="removeCatalog()">
                             <ng-template ng-multi-label-tmp let-items="items" let-clear="clear" *ngIf="!largeSelectAll">
                               <div class="ng-value" *ngFor="let item of items | slice:0:10">
-                                  <span class="ng-value-label">{{item.catalogCode}}</span>
+                                  <span class="ng-value-label">{{item.catalogKey}}</span>
                                   <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
                               </div>
                               <div class="ng-value" *ngIf="items.length > 10">
@@ -247,7 +247,7 @@
                             </ng-template>
                             <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index" *ngIf="!largeSelectAll">
                               <input id="item-{{index}}" type="checkbox" [ngModel]="item$.selected"
-                              [ngModelOptions]="{ standalone : true }"/> {{item.catalogCode}}
+                              [ngModelOptions]="{ standalone : true }"/> {{item.catalogKey}}
                             </ng-template>
                             <ng-template ng-notfound-tmp *ngIf="largeSelectAll">
                               <div class="ng-option disabled">
