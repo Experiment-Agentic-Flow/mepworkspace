@@ -356,7 +356,7 @@ describe('TakeoffOrchestratorEffects', () => {
     });
 
     it('should start hub, handle "LinkAnnotationCompleted" event and show a success toast message', () => {
-      const message = 'Successfully unlinked item from annotation';
+      const message = 'Successfully linked line item and annotation';
       const toastService: ToastService = TestBed.inject(ToastService);
       toastService.success = jasmine.createSpy('success');
       const translocoService = TestBed.inject(TranslocoService);
@@ -373,7 +373,7 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'CreateLineItemsAnnotationError') {
             return EMPTY;
           }
-          if (eventName === 'UnlinkAnnotationCompleted') {
+          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
             return EMPTY;
           }
           if (eventName === 'DeleteTakeoffCompleted') {
@@ -647,7 +647,7 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('linkLineItemAnnotation$', () => {
-    it('should trigger the saga orchestration workflow by performing a request using linkAnnotation() method', () => {
+    it('should trigger the saga orchestration workflow by performing a request using linkLineItemAnnotation() method', () => {
       const item = {
         annotationGroupId: 'annotationGroupId1',
         count: 3,
@@ -668,7 +668,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch linkAnnotationFailed when there is an error thrown by takeoffOrchestratorService.linkAnnotation()', () => {
+    it('should dispatch linkLineItemAnnotationFailed when there is an error thrown by takeoffOrchestratorService.linkLineItemAnnotation()', () => {
       const item = {
         annotationGroupId: 'annotationGroupId1',
         count: 3,
