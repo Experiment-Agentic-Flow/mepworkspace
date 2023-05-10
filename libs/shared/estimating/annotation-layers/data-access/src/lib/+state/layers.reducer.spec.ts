@@ -457,4 +457,33 @@ describe('Layers Reducer', () => {
     expect(result).toBeDefined();
     expect(result.activeLayerId).toEqual('default');
   });
+
+  it('bulkUpdateLayerNodesStylesSuccess should update the layer style references', fakeAsync(() => {
+    const state = {
+      layers: [],
+    };
+    const mockPayload: LayerNode[] = <any>[
+      {
+        id: 'id-1',
+        nodeName: 'Test',
+        metadata: { styleReferenceId: 'new-style-id' },
+        treeId: null,
+        forestId: null,
+        deleted: false,
+      },
+      {
+        id: 'id-2',
+        nodeName: 'Default',
+        metadata: { styleReferenceId: 'new-style-id' },
+        treeId: null,
+        forestId: null,
+        deleted: false,
+      },
+    ];
+
+    const allLayerNodes = [...mockPayload];
+    const result = reducer(<any>state, LayersActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: mockPayload }));
+
+    expect(result.layers).toEqual(allLayerNodes);
+  }));
 });

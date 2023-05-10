@@ -17,18 +17,21 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { format } from 'date-fns';
 import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, mergeMap, switchMap, switchMapTo, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
+import * as AnnotationQuery from './annotations.selectors';
 import { AnnotationsFacade } from './annotations.facade';
+import { Store } from '@ngrx/store';
 
 @Injectable()
 export class AnnotationsEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
+    private store: Store<any>,
     private annotationsService: AnnotationsService,
     private annotationsFacade: AnnotationsFacade,
     private translocoService: TranslocoService,
@@ -39,8 +42,7 @@ export class AnnotationsEffects {
     private measurementReportService: MeasurementReportService,
     private drawingsFacade: DrawingsFacade,
     private toastService: MepToastService
-  ) {
-  }
+  ) {}
 
   createAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
@@ -863,6 +865,34 @@ export class AnnotationsEffects {
           }),
           catchError((_) => {
             return of(AnnotationActions.updateDescriptionsByTakeoffIdsError());
+          })
+        );
+      })
+    )
+  );
+
+  reloadAnnotationsAfterStyleMigration$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateAnnotationStylesSuccess),
+      withLatestFrom(this.drawingsFacade.selectedDrawing$),
+      map(([_, selectedDrawing]) => AnnotationActions.loadDrawingAnnotations(selectedDrawing.id))
+    )
+  );
+
+  updateAnnotationsStyles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateAnnotationStyles),
+      switchMap((action) => {
+        return this.annotationsService.updateAnnotationStyles(action.jobId, action.stylesMap).pipe(
+          retryRequestWithIncrementalDelay(3, 300),
+          map((data: any) => {
+            return AnnotationActions.updateAnnotationStylesSuccess({
+              updatedAnnotationGroupIds: data.annotationGroupIds,
+              stylesMap: action.stylesMap,
+            });
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.updateAnnotationStylesFailure());
           })
         );
       })

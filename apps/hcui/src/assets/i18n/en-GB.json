@@ -585,6 +585,9 @@
     "annotationSplitToast": {
       "toastContent": "Select section to keep linked to estimating",
       "cancelButton": "Cancel"
+    },
+    "styles": {
+      "companyStylesMigrationFailed": "Failed to setup Styles"
     }
   },
   "estimateTakeoff": {
