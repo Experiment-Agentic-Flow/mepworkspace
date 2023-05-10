@@ -1,0 +1,76 @@
+@import 'trimbleThemes/core/colors-legacy.scss';
+
+.takeoff-item-grid-container {
+  height: 100%;
+}
+
+:host ::ng-deep #takeoffItemGrid {
+  .dx-datagrid {
+    .dx-datagrid-headers {
+      height: 25px;
+
+      & div.dx-datagrid-text-content {
+        height: 25px;
+      }
+    }
+
+    .dx-datagrid-content {
+      tr.dx-data-row td.item-description-class:hover:not(.dx-focused) {
+        background-color: $col_blue_palest;
+
+        & div.dx-template-wrapper {
+          background-color: $col_blue_palest;
+        }
+      }
+
+      tr.dx-data-row:hover td {
+        background-color: $col_white;
+
+        & div.dx-template-wrapper {
+          background-color: $col_white;
+        }
+      }
+
+      tr.dx-data-row td.item-description-class.dx-datagrid-invalid,
+      tr.dx-data-row td.item-description-class.dx-datagrid-invalid:hover {
+        background-color: $col_white;
+      }
+
+      tr.dx-data-row td.item-description-class input.dx-texteditor-input {
+        padding: 0;
+        min-height: 28px;
+      }
+
+      tr.dx-data-row {
+        td {
+          height: 28px;
+          & div.dx-template-wrapper {
+            height: 28px;
+            line-height: 28px;
+            font-size: 12px;
+          }
+        }
+
+        td.item-type-class {
+          padding: 0;
+        }
+      }
+    }
+  }
+
+  #itemTypeLookup {
+    dx-select-box.dx-selectbox.dx-textbox.dx-texteditor {
+      height: 28px;
+    }
+
+    dx-select-box.dx-selectbox.dx-textbox.dx-texteditor.dx-editor-outlined {
+      border: 0;
+      border-width: 0;
+    }
+
+    input.dx-texteditor-input {
+      min-height: 28px;
+      padding-left: 15px;
+    }
+  }
+}
