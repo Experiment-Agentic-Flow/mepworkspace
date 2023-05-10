@@ -1,0 +1,14 @@
+<form [formGroup]="takeoffForm">
+  <div class="theme-form-group">
+    <mep-item-description formControlName="description" [isEditable]="false"></mep-item-description>
+  </div>
+  <div class="theme-form-group">
+    <mep-item-catalog-number [catalogNumber]="catalogNumber"></mep-item-catalog-number>
+  </div>
+  <div class="theme-form-group">
+    <mep-item-size formControlName="size" [isEditable]="false"></mep-item-size>
+  </div>
+  <div class="theme-form-group">
+    <mep-takeoff-measure [takeoffForm]="takeoffForm"></mep-takeoff-measure>
+  </div>
+</form>

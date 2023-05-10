@@ -1,10 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { Observable, Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-custom-items-takeoff-panel',
@@ -16,20 +15,10 @@ export class CustomItemsTakeoffPanelComponent implements OnInit, OnDestroy {
   isLengthDisabled$: Observable<boolean>;
   isDestroyed$ = new Subject<void>();
   takeoffDetail: ActiveTakeoff;
-  contentSize: string;
 
-  constructor(
-    private customItemsTakeoffFacade: CustomItemsTakeoffFacade,
-    private sharedTakeoffFacade: SharedTakeoffFacade
-  ) {}
+  constructor(private customItemsTakeoffFacade: CustomItemsTakeoffFacade) {}
 
   ngOnInit() {
-    this.customItemsTakeoffFacade.contentSize$.pipe(takeUntil(this.isDestroyed$)).subscribe((contentSize) => {
-      this.contentSize = contentSize;
-    });
-    this.sharedTakeoffFacade.activeTakeoff$.pipe(takeUntil(this.isDestroyed$)).subscribe((activeTakeoff) => {
-      this.takeoffDetail = activeTakeoff;
-    });
     this.isCountDisabled$ = this.customItemsTakeoffFacade.measureType$.pipe(
       map((measureType) => measureType === ItemMeasureType.Length)
     );
@@ -37,7 +26,6 @@ export class CustomItemsTakeoffPanelComponent implements OnInit, OnDestroy {
       map((measureType) => measureType === ItemMeasureType.Count)
     );
   }
-
   ngOnDestroy() {
     this.isDestroyed$.next();
   }
