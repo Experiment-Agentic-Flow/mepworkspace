@@ -28,6 +28,8 @@ import {
 import { PropertyHeaderEditingToolComponent } from './components/property-header-editing-tool/property-header-editing-tool.component';
 import { PropertyValueEditingToolComponent } from './components/property-value-editing-tool/property-value-editing-tool.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
+import { EditClassificationComponent } from './components/edit-classification/edit-classification.component';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 export const contentToolsFeatureRoutes: Route[] = [
   {
@@ -63,6 +65,14 @@ export const contentToolsFeatureRoutes: Route[] = [
       menuType: "Home",
       menuItemIds: ['menuPropertyValueEditing']
     }
+  },
+  {
+    path: 'editClassification',
+    component: EditClassificationComponent,
+    data : {
+      menuType: "Home",
+      menuItemIds: ['menuSearchEditComponent']
+    }
   }
 ];
 
@@ -88,13 +98,15 @@ export const contentToolsFeatureRoutes: Route[] = [
     DxTemplateModule,
     SharedUserInterfaceMepChipsModule,
     DxPopupModule,
-    DxFormModule
+    DxFormModule,
+    NgSelectModule
   ],
   declarations: [
     ContentLifecycleToolGridComponent,
     ManufacturerEditingToolComponent,
     PropertyHeaderEditingToolComponent,
-    PropertyValueEditingToolComponent
+    PropertyValueEditingToolComponent,
+    EditClassificationComponent
   ],
   providers: [
     {
