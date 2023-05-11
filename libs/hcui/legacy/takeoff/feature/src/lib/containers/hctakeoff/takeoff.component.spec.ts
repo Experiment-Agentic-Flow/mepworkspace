@@ -17,7 +17,6 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import {
   CanvasComponent,
   HoverPanelComponent,
-  NotificationPanelComponent,
   ToolsService,
 } from '@hcworkspace/shared/canvas-framework/feature';
 import {
@@ -316,7 +315,6 @@ describe('TakeoffComponent', () => {
         MepSpinnerDirectiveStub,
         FakeComponent,
         MockComponent(CanvasComponent),
-        MockComponent(NotificationPanelComponent),
         MockComponent(TakeoffTicksheetComponent),
         MockComponent(TicksheetTotalsComponent),
         MockComponent(HoverPanelComponent),
