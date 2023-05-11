@@ -173,7 +173,7 @@ describe('BomWorksheet', () => {
       bomWorksheet.export(fakeWorkBook, bomList, estimate);
 
 
-      expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('en.estimateExport.bom.bomSheet')
+      expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('BOM')
       expect(worksheet).toBeTruthy();
       expect(worksheet.getCell('A1').value).toEqual(bomData.itemType.translatedHeader);
       expect(worksheet.getCell('B1').value).toEqual(bomData.catalogNumber.translatedHeader);
@@ -190,6 +190,7 @@ describe('BomWorksheet', () => {
       expect(worksheet.getCell('M1').value).toEqual(bomData.laborUnit.translatedHeader);
       expect(worksheet.getCell('N1').value).toEqual(bomData.totalPrice.translatedHeader);
       expect(worksheet.getCell('O1').value).toEqual(bomData.totalLabor.translatedHeader);
+      expect(worksheet.name).toEqual('en.estimateExport.bom.bomSheet');
 
       let i = 0;
       worksheet.eachRow((row, rowNumber) => {
