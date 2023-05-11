@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 @Component({
   selector: 'mep-custom-items-takeoff-panel',
@@ -6,7 +7,7 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./custom-items-takeoff-panel.component.scss'],
 })
 export class CustomItemsTakeoffPanelComponent implements OnInit {
-  constructor() {}
+  constructor(private customItemsTakeoffFacade: CustomItemsTakeoffFacade) {}
 
   ngOnInit() {}
 }

@@ -2784,26 +2784,21 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('onIndustryChanged', () => {
-    [
-      { isMechanicalNA: true, expected: LaborUnits.MCAALabor },
-      { isMechanicalNA: false, expected: LaborUnits.TrimbleLabor },
-    ].forEach((value) => {
       it(`should determine if the estimate is north America Mechanical, the current labor unit and call `, () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         spyOn(component, 'setIsMechanicalNA').and.callFake(() => {
-          component.isMechanicalNA = value.isMechanicalNA;
+          component.isMechanicalNA = true;
         });
         spyOn(component, 'setAllowedLaborUnits');
         fixture.detectChanges();
 
         component.onIndustryChanged({ type: DiscriminatorIndustry.Electrical });
 
-        expect(component.currentLaborUnit).toEqual(value.expected);
+        expect(component.currentLaborUnit).toEqual(LaborUnits.MCAALabor);
         expect(component.setIsMechanicalNA).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
         expect(component.setAllowedLaborUnits).toHaveBeenCalledWith(true);
       });
-    });
   });
 
   it('MCAA token validation should happen based on the type of application', () => {

@@ -585,6 +585,9 @@
     "annotationSplitToast": {
       "toastContent": "Select section to keep linked to estimating",
       "cancelButton": "Cancel"
+    },
+    "styles": {
+      "companyStylesMigrationFailed": "Failed to setup Styles"
     }
   },
   "estimateTakeoff": {
@@ -1412,9 +1415,6 @@
   },
   "breadcrumb": {
     "estimates": "Estimates",
-    "summary": "Summary",
-    "pickSuppliers": "Pick Suppliers",
-    "priceResults": "Pricing Results",
     "labor": "Labour",
     "rentalEquipment": "Prelims",
     "generalExpenses": "Overheads",

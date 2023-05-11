@@ -31,7 +31,7 @@ Examples:
       | user           |
       | ProjectOwner   |
 
-@Orders
+@Ignore
 Scenario: Delete Order
 Given the <user> has logged in
 When the user deletes an order

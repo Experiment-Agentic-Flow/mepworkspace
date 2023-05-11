@@ -2784,6 +2784,83 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('linkAnnotationSuccess', () => {
+    it('should update the annotationGroups with linkedAnnotationGroup on linkAnnotationSuccess', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            measureType: 'count',
+          },
+          {
+            id: '222',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+            measureType: 'count',
+          },
+        ]
+      };
+      const linkedAnnotationGroup: AnnotationGroup = {
+        id: '111',
+        annotations: [],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: '999',
+        measureType: 'count',
+      };
+
+      const action = annotationsActions.linkAnnotationSuccess(linkedAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.annotationGroups).toContain(linkedAnnotationGroup);
+    });
+
+    // this test should be removed after the service side implementation (returning the linked annotation group) will be done
+    it('should not update the state if the linked annotation group does not have estimateLineItemId set on linkAnnotationSuccess', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            measureType: 'count',
+          },
+          {
+            id: '222',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+            measureType: 'count',
+          },
+        ]
+      };
+      const linkedAnnotationGroup: AnnotationGroup = {
+        id: '111',
+        annotations: [],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: undefined,
+        measureType: 'count',
+      };
+
+      const action = annotationsActions.linkAnnotationSuccess(linkedAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.annotationGroups).toEqual(state.annotationGroups);
+    });
+  });
+
   /** Freezes given object and nested objects (useful in testing immutability). */
   function deepFreeze<T>(obj: T) {
     Object.values(obj).forEach((value) => Object.isFrozen(value) || deepFreeze(value));

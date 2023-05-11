@@ -6,7 +6,7 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SiteSelectComponent } from './shared/site-select/site-select.component';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
+import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 
 @NgModule({
   imports: [
@@ -17,9 +17,9 @@ import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
     SharedLegacyUtilsCommonModule,
     SharedLegacyUiModule,
     NgSelectModule,
-    NgOptionHighlightModule,
+    SharedUserInterfaceDirectivesModule,
   ],
   declarations: [SiteSelectComponent],
   exports: [SiteSelectComponent],
 })
-export class SharedSitesUiModule {}
+export class SharedSitesUiModule { }

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroup, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
@@ -64,7 +64,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   annotationQuantity$ = this.stateService.currentLineItemQuantity$;
   isTakeoffPanelOpen$ = new BehaviorSubject(false);
-  isLinkSnackBarOpen$ = new BehaviorSubject(false);
+  linkSnackBarDetails$ = new BehaviorSubject({});
   isQuantityReadOnly = false;
   selectedEstimateLineItem: EstimateLineItem;
   drawingCompareConfig: DrawingCompareConfig;
@@ -100,12 +100,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    combineLatest([this.stateService.featureDevRefactorTakeoff$, this.stateService.featureDevRefactorAssemblyTakeoff$])
+    combineLatest([
+      this.stateService.featureDevRefactorTakeoff$,
+      this.stateService.featureDevRefactorAssemblyTakeoff$,
+      this.stateService.featureDevRefactorCustomTakeoff$,
+    ])
       .pipe(
         take(1),
         filter(
-          ([featureRefactorTakeoff, featureRefactorAssemblyTakeoff]) =>
-            !!featureRefactorTakeoff || !!featureRefactorAssemblyTakeoff
+          ([featureRefactorTakeoff, featureRefactorAssemblyTakeoff, featureDevRefactorCustomTakeoff]) =>
+            !!featureRefactorTakeoff || !!featureRefactorAssemblyTakeoff || !!featureDevRefactorCustomTakeoff
         )
       )
       .subscribe(() => {
@@ -114,7 +118,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.resetRunOnTakeoffMeasureChanged();
         this.resetRunOnTakeoffQuantityCleared();
         this.resetOnTakeoffFinished();
-
         this.updateTakeoffCountOnAnnotationDrawn();
         this.updateTakeoffLengthOnAnnotationDrawn();
       });
@@ -443,12 +446,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
       case CANVAS_CALLBACK_NAME.cancelRunCallBack:
-        // Checking for if the user has: 
-        // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run 
-        // B. pressed the cancel shortcut key during an active run 
+        // Checking for if the user has:
+        // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
+        // B. pressed the cancel shortcut key during an active run
         // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
-        const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;  
-        const inProgressRunCancelledWithEscapeKey = (e.data.isExternal === undefined && !!e.data.groupId)
+        const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;
+        const inProgressRunCancelledWithEscapeKey = e.data.isExternal === undefined && !!e.data.groupId;
         if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
           if (this.isNewTakeoffInProgress) {
             this.sharedTakeoffFacade.cancelTakeoff();
@@ -511,8 +514,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onLinkChange(isOpen) {
-    this.isLinkSnackBarOpen$.next(isOpen);
+  onLinkChange(linkSnackBarDetails: { isOpen: boolean; lineItemId: string }) {
+    this.linkSnackBarDetails$.next(linkSnackBarDetails);
   }
 
   onTakeoffPanelOpenChange(isOpen) {

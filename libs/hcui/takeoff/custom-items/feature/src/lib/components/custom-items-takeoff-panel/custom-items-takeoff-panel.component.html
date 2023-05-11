@@ -1,5 +1,7 @@
-<mep-takeoff-panel
-  id="customItemTakeoffPanel"
-  [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
->
+<mep-takeoff-panel id="customItemTakeoffPanel" [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco">
+  <div *mepFormTemplate="let form of 'details'">
+    <div class="theme-form-group">
+      <mep-takeoff-measure [takeoffForm]="form"></mep-takeoff-measure>
+    </div>
+  </div>
 </mep-takeoff-panel>
