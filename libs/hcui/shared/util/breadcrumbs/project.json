@@ -15,7 +15,7 @@
       "options": {
         "main": "libs/hcui/shared/util/breadcrumbs/src/test.ts",
         "tsConfig": "libs/hcui/shared/util/breadcrumbs/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/shared/util/breadcrumbs/karma.conf.js",
+        "karmaConfig": "libs/hcui/shared/util/breadcrumbs/karma.conf.js"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-shared-util-breadcrumbs"]
     }
