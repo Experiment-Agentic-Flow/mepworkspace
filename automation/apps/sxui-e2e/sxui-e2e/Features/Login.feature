@@ -8,5 +8,4 @@ Scenario Outline: Login to application
 
   Examples:
       | user           |
-      | ProjectOwner   |
-      | ProjectOwner2  |
+      | ProjectOwner   |     

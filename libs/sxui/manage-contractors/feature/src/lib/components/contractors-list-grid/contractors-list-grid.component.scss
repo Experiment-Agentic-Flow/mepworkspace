@@ -1,15 +1,17 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
-#contractors-list-container {
+#contractorsListContainer {
   box-sizing: border-box;
   background-color: $col-white;
+
+  .dx-widget {
+    font-family: $sans-serif;
+  }
 }
-:host ::ng-deep #contractors-list-grid {
+
+:host ::ng-deep #contractorsListGrid {
   .dx-datagrid .dx-datagrid-rowsview {
-    .dx-column-lines > td:nth-child(2),
-    .dx-column-lines > td:nth-child(5),
-    .dx-column-lines > td:nth-child(8),
-    .dx-column-lines > td:nth-child(9) {
+    .dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
     }
   }
@@ -18,17 +20,20 @@
     tr:nth-child(1).dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
     }
+
     tr:nth-child(2).dx-column-lines {
       border-top: 1px solid $col_gray_11;
     }
 
-    tr:nth-child(2).dx-column-lines > td:nth-child(2),
-    tr:nth-child(2).dx-column-lines > td:nth-child(5),
-    tr:nth-child(2).dx-column-lines > td:nth-child(8),
-    tr:nth-child(2).dx-column-lines > td:nth-child(9) {
+    tr.dx-column-lines > td {
       border-right: 1px solid $col_gray_11;
     }
+
+    td {
+      font-family: $sans-serif;
+    }
   }
+
   .dx-header-row td {
     background-color: $col_gray_12;
   }
@@ -36,19 +41,45 @@
   .dx-datagrid tr.dx-row.dx-data-row {
     border-color: $col_gray_11;
   }
+
+  .dx-column-indicators {
+    margin-top: 12px;
+    margin-right: 8px;
+    color: #464b52;
+  }
+
+  .dx-datagrid-text-content, .custom-column-header {
+    font-family: $sans-serif;
+    font-style: normal !important;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    line-height: 20px !important;
+    color: $col_gray_14 !important;
+  }
+  .dx-datagrid-column-chooser-button {
+    background: $col-white;
+    border: none;
+    .dx-icon {
+      width: 28px;
+      height: 28px;
+    }
+  }
+  .dx-datagrid .dx-header-filter {
+    color: #464b52;
+    margin-left: 6px;
+  }
+
+  .dx-datagrid .dx-header-filter.dx-header-filter-empty {
+    color: rgb(148 148 148 / 50%) !important;
+  }
 }
 
-:host ::ng-deep #contractors-list-grid .dx-header-row .dx-datagrid-text-content {
+:host ::ng-deep #contractorsListGrid .dx-header-row .dx-datagrid-text-content {
   background-color: $col_gray_12;
   color: #464b52;
 }
 
-.list-count {
-  padding: 16px 24px;
-  background-color: $col-white;
-}
-
-:host ::ng-deep #contractors-list-grid .action-icons-wrapper {
+:host ::ng-deep #contractorsListGrid .action-icons-wrapper {
   a {
     padding-right: 16px;
     cursor: pointer;
@@ -60,9 +91,10 @@
   }
 }
 
-:host ::ng-deep #contractors-list-grid .status-wrapper {
+:host ::ng-deep #contractorsListGrid .status-wrapper {
   display: flex;
   align-items: center;
+
   ng-select {
     min-width: 130px;
     border-radius: 60px;
@@ -85,14 +117,17 @@
 
   .ng-select > .ng-select-container {
     min-height: 24px;
+
     .ng-value {
       font-weight: 600;
     }
   }
+
   .ng-select .ng-arrow-wrapper .ng-arrow {
     border-style: solid;
     border-width: 5px 5px 2.5px;
   }
+
   .ng-select.ng-select-opened > .ng-select-container .ng-arrow {
     top: -2px;
     border-width: 0 5px 5px;
@@ -100,72 +135,118 @@
 
   .ng-select.rejected > .ng-select-container {
     background-color: #fbd4d7;
+
     .ng-value {
       color: $col_red_1;
     }
   }
+
   .ng-select.rejected .ng-arrow-wrapper .ng-arrow {
     border-color: $col_red_1 transparent transparent;
   }
+
   .ng-select.rejected.ng-select-opened > .ng-select-container .ng-arrow {
     border-color: transparent transparent $col_red_1 !important;
   }
 
   .ng-select.approved > .ng-select-container {
     background-color: #e0eccf;
+
     .ng-value {
       color: $col_green_1;
     }
   }
+
   .ng-select.approved .ng-arrow-wrapper .ng-arrow {
     border-color: $col_green_1 transparent transparent;
   }
+
   .ng-select.approved.ng-select-opened > .ng-select-container .ng-arrow {
     border-color: transparent transparent $col_green_1 !important;
   }
 
   .ng-select.pending > .ng-select-container {
     background-color: #fff5e4;
+
     .ng-value {
       color: $col_yellow_1;
     }
   }
+
   .ng-select.pending .ng-arrow-wrapper .ng-arrow {
     border-color: $col_yellow_1 transparent transparent;
   }
+
   .ng-select.pending.ng-select-opened > .ng-select-container .ng-arrow {
     border-color: transparent transparent $col_yellow_1 !important;
   }
 
   .ng-select.pricefile > .ng-select-container {
     background-color: $col_gray_11;
+
     .ng-value {
       color: $col_gray_13;
     }
   }
+
   .ng-select.pricefile .ng-arrow-wrapper .ng-arrow {
     border-color: $col_gray_13 transparent transparent;
   }
+
   .ng-select.pricefile.ng-select-opened > .ng-select-container .ng-arrow {
     border-color: transparent transparent $col_gray_13 !important;
   }
 }
 
-:host ::ng-deep #relationship-side-drawer .side-drawer-template.dx-template-wrapper {
-  width: 360px;
-  background: $col-white;
-  box-shadow: 0px 0px 8px rgba(54, 53, 69, 0.3);
+:host ::ng-deep #relationshipSideDrawer {
+  height: calc(100vh - 124px);
+  .side-drawer-template.dx-template-wrapper {
+    width: 360px;
+    background: $col-white;
+    box-shadow: 0px 0px 8px rgba(54, 53, 69, 0.3);
+
+    .header {
+      font-size: $font-size-18;
+      font-weight: $font-weight-semi-bold;
+      color: $col_gray_13;
+      font-family: $sans-serif;
+    }
+
+    .close-icon {
+      cursor: pointer;
+    }
+
+    .side-drawer-header {
+      padding: 12px 16px;
+    }
+  }
+}
+
+:host ::ng-deep #manageContractorsHeaderPanel {
+  padding: 24px 32px;
+  background-color: #f1f1f6;
 
   .header {
-    font-size: $font-size-18;
-    font-weight: $font-weight-semi-bold;
-    color: $col_gray_13;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 24px;
+    color: #252a2e;
+    margin: 0px 32px 0px 0px;
+    width: 230px;
   }
-  .close-icon {
-    cursor: pointer;
+
+  .dropdown-wrapper {
+    margin-right: 8px;
   }
-  .side-drawer-header {
-    padding: 12px 16px;
+
+  .dx-button.download-btn .dx-icon {
+    float: right;
+    margin-left: 10px;
+    margin-right: 0px;
+  }
+
+  .dx-field input {
+    font-family: $sans-serif;
   }
 }
 
@@ -177,6 +258,47 @@
   @include fx-flex-width(85%);
 }
 
+.fx-flex-80 {
+  @include fx-flex-width(80%);
+}
+
+.fx-flex-20 {
+  @include fx-flex-width(20%);
+}
+
 .margin-right-13 {
   margin-right: 13px;
+}
+
+::ng-deep .dx-popup-bottom.dx-toolbar {
+  padding: 50px 15px 0px 40px;
+}
+
+::ng-deep .dx-header-filter-menu {
+  .dx-overlay-content {
+    padding-bottom: 16px;
+  }
+  .dx-popup-content {
+    padding: 20px 20px 16px 20px;
+  }
+  .dx-popup-bottom {
+    padding-top: 0px !important;
+  }
+}
+
+::ng-deep .custom-column-chooser-btn {
+  border-right: 1px solid $col_gray_11;
+}
+
+::ng-deep .list-count {
+  padding: 0px 16px !important;
+}
+
+.point-of-contact-close-btn {
+  padding: 0px;
+  font-size: 23px;
+}
+
+#pointOfContactCancelBtn {
+  padding-right: 8px;
 }

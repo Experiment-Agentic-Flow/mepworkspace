@@ -2,183 +2,213 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { browser, by, element } from 'protractor';
+import config from '../../playwright.config';
+import { Locator, Page } from '@playwright/test';
 
 export class AppPage {
+  page: Page;
   readonly stringEmpty = '';
+  pageObject: any;
 
-  navigateTo() {
-    return browser.get(browser.baseUrl) as Promise<any>;
+  set setPage(page: Page) {
+    this.page = page;
   }
 
-  getSelectText() {
-    return element(by.className('dx-item dx-buttongroup-item dx-item-content dx-buttongroup-item-content dx-buttongroup-first-item dx-shape-standard dx-button dx-button-normal dx-button-mode-outlined dx-widget dx-dropdownbutton-action dx-button-has-text dx-buttongroup-item-has-width')).element(by.className('dx-button-text'));
+  computeUrl(
+    page?: string
+  ):string {
+    let url = page ? config.use.baseURL + page : config.use.baseURL;
+  
+    return url;
   }
 
-  async getPresetPlaceholder(): Promise<string> {
-    return await element(by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container')).element(by.className('dx-placeholder dx-state-invisible')).getAttribute('data-dx_placeholder');
+  async navigateTo(url:string) {
+    await this.page.goto(url);
+    this.page.on('response', async (response) => {
+      if (response.status() === 401) {
+        await this.page.goto(url);
+      }
+    });
   }
 
-  async getHiddenValue(): Promise<string> {
-    let input = element(by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container'))
-      .all(by.tagName('input'))
-      .getAttribute('value');
-    return input;
+  private async waitForLocator(className: string) {
+    await this.page.waitForSelector(className);
+    return this.page.locator(className);
+  }
+  
+  async getCssProperty(locator: Locator, cssPropertyName: string) {
+    const cssProperty = await locator.evaluate((el, cssPropertyName) => {
+      return window.getComputedStyle(el).getPropertyValue(cssPropertyName);
+    }, cssPropertyName);
+    return cssProperty;
   }
 
-  getSelectionLabel() {
-    return element(by.className('dx-field'));
+  async getSelectText() {
+    return await (await this.waitForLocator('.dx-button-text')).nth(0);
   }
 
-  getPresetPresent() {
-    return element(by.className('dx-dropdowneditor-input-wrapper dx-selectbox-container')).element(by.className('dx-placeholder dx-state-invisible'));
+  async getPresetPlaceholder() {
+    const elements = await this.page.$$('.dx-placeholder');
+    return await elements[0].getAttribute('data-dx_placeholder');
   }
 
-  getDiametersDistances() {
-    let input = element(by.tagName('label'));
-    return input;
+  async getSelectDropDownMenu_Visible() {
+    return await this.waitForLocator('.dx-popup-content.dx-dropdownbutton-content');
   }
 
-  getDiameter() {
-    return element(by.id('dx-col-1')).element(by.className('dx-datagrid-text-content dx-text-content-alignment-right dx-sort-indicator'));
+  async getSelectDropDownMenu_Invisible() {
+    return await this.page.locator('.dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height.dx-state-invisible');
   }
 
-  getMaximalDistanceBetweenHangers() {
-    return element(by.id('dx-col-2')).element(by.className('dx-datagrid-text-content'));
+  async getHiddenValue() {
+    return await this.page.locator('.dx-dropdowneditor-input-wrapper.dx-selectbox-container input[type=hidden]').getAttribute('value');
   }
 
-  getDistributeWithEqualDistances() {
-    return element(by.className('dx-checkbox-text'));
+  async getSelectionLabel() {
+    return await this.waitForLocator('.dx-field');
   }
 
-  getDistributeWithEqualDistancesIcon() {
-    return element(by.className('dx-checkbox-icon'));
+  async getPresetPresent() {
+    const placeholderLocator = this.page.locator('.dx-dropdowneditor-input-wrapper.dx-selectbox-container .dx-texteditor-input-container .dx-placeholder');
+    const placeholderText = await placeholderLocator.getAttribute('data-dx_placeholder');
+    
+    return placeholderText;
   }
 
-  async getDistributeWithEqualDistancesClickedON(): Promise<string> {
-    return await element(by.className('text dx-checkbox dx-checkbox-has-text dx-widget dx-datagrid-checkbox-size dx-state-focused dx-checkbox-checked dx-state-hover')).element(by.tagName('input')).getAttribute('value');
+  async getDiametersDistances() {
+    return await this.page.locator('label');
   }
 
-  async getDistributeWithEqualDistancesClickedOFF(): Promise<string> {
-    return await element(by.className('text dx-checkbox dx-checkbox-has-text dx-widget dx-datagrid-checkbox-size dx-state-focused dx-state-hover')).element(by.tagName('input')).getAttribute('value');
+  async getDiameter() {
+    return await this.waitForLocator('.dx-sort-indicator');
   }
 
-  async getDistributeWithEqualDistancesHoverON(): Promise<string> {
-    return await element(by.className('text dx-checkbox dx-checkbox-has-text dx-widget dx-datagrid-checkbox-size dx-state-hover')).element(by.tagName('input')).getAttribute('value');
+  async getMaximalDistanceBetweenHangers() {
+      return await (await this.waitForLocator('.dx-datagrid-text-content')).nth(1);
   }
 
-  async getDistributeWithEqualDistancesHoverOFF(): Promise<string> {
-    return await element(by.className('text dx-checkbox dx-checkbox-has-text dx-widget dx-datagrid-checkbox-size')).element(by.tagName('input')).getAttribute('value');
+  async getDistributeWithEqualDistances() {
+    return await this.waitForLocator('.dx-checkbox-text');
   }
 
-  getDistanceFromFitting() {
-    return element(by.className('textinput text test dx-field-label'));
+  async getDistributeWithEqualDistancesIcon() {
+    return await this.waitForLocator('.dx-checkbox-icon');
   }
 
-  getPlace() {
-    return element(
-      by.className('container-selector-buttons')
-    ).element(by.className('ok_button'));
+  async getDistributeWithEqualDistancesClickedON() {
+    const elements = await this.page.$$('.text input');
+    return await elements[0].getAttribute('value');
   }
 
-  getCancel() {
-    return element(
-      by.className('container-selector-buttons')
-    ).element(by.className('cancel_button'));
+  async getDistributeWithEqualDistancesClickedOFF() {
+    const element = await this.page.waitForSelector('.text');
+    await element.click();
+    await element.click();
+
+    const elements = await this.page.$$('.text input');
+    return await elements[0].getAttribute('value');
   }
 
-  getSelectDropDownIcon() {
-    return element(by.className('dx-icon dx-icon-spindown'));
+  async getDistributeWithEqualDistancesHoverON() {
+    const elements = await this.page.$$('.text input');
+    return await elements[0].getAttribute('value');
   }
 
-  getPresetDropDownIcon() {
-    return element(by.className('dx-dropdowneditor-icon'));
+  async getDistributeWithEqualDistancesHoverOFF() {
+    const elements = await this.page.$$('.text input');
+    return await elements[0].getAttribute('value');
   }
 
-  getSelectDropDownMenu_notVisible() {
-    return element(
-      by.className(
-        'dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible'
-      )
-    );
+  async getDistanceFromFitting() {
+    return await this.waitForLocator('.textinput.text.test.dx-field-label');
   }
 
-  getSelectDropDownMenu_Visible() {
-    return element(by.className('dx-overlay-wrapper dx-popup-wrapper dx-dropdownbutton-popup-wrapper'));
+  async getPlace() {
+    return await this.waitForLocator('.container-selector-buttons .ok_button');
   }
 
-  getSelectDropDownMenu_Invisible() {
-    return element(by.className('dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-state-invisible'));
+  async getCancel() {
+    return await this.waitForLocator('.container-selector-buttons .cancel_button');
   }
 
-  getSelectDropDownMenu_Options() {
-    return element(by.className('dx-overlay-wrapper dx-popup-wrapper dx-dropdownbutton-popup-wrapper')).all(by.className('dx-item dx-list-item'));
+  async getSelectDropDownIcon() {
+    return await this.waitForLocator('.dx-icon.dx-icon-spindown');
   }
 
-  getSelectDropDownMenu_HoverOption() {
-    return element(by.className('dx-overlay-wrapper dx-popup-wrapper dx-dropdownbutton-popup-wrapper')).element(by.className('dx-item dx-list-item dx-state-hover'));
+  async getPresetDropDownIcon() {
+    return await this.waitForLocator('.dx-dropdowneditor-icon');
   }
 
-  getSelectDropDownMenu_ItemSelected() {
-    return element(
-      by.className(
-        'dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible'
-      )
-    ).element(by.className('dx-item dx-list-item dx-list-item-selected'));
+  async getSelectDropDownMenu_notVisible() {
+    return await this.waitForLocator('.dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible');
   }
 
-  getPresetDropDownMenu_notVisible() {
-    return element(
-      by.className(
-        'dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible'
-      )
-    );
+  async getSelectDropDownMenu_Options() {
+    const elements = await this.page.$$('.dx-list-item');
+    return elements;
   }
 
-  getPresetDropDownMenu_Visible() {
-    return element(by.className('dx-overlay-content dx-popup-normal dx-resizable'));
+  async getSelectDropDownMenu_HoverOption() {
+    return await this.waitForLocator('.dx-dropdownlist-popup-wrapper .dx-item.dx-list-item:not(.dx-state-hover)');
   }
 
-  getPresetDropDownMenu_Invisible() {
-    return element(by.className('dx-overlay-content dx-popup-normal dx-resizable dx-state-invisible'));
+  async getSelectDropDownMenu_ItemSelected() {
+    return await this.waitForLocator('dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible .dx-item dx-list-item dx-list-item-selected');
   }
 
-  getPresetDropDownMenu_Options() {
-    return element(by.className('dx-overlay-wrapper dx-dropdowneditor-overlay dx-popup-wrapper dx-dropdownlist-popup-wrapper dx-selectbox-popup-wrapper')).all(by.className('dx-item dx-list-item'));
+  async getPresetDropDownMenu_notVisible() {
+    return await this.waitForLocator('dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible');
   }
 
-  getPresetDropDownMenu_HoverOption() {
-    return element(by.className('dx-overlay-wrapper dx-dropdowneditor-overlay dx-popup-wrapper dx-dropdownlist-popup-wrapper dx-selectbox-popup-wrapper')).element(by.className('dx-item dx-list-item dx-state-hover'));
+  async getPresetDropDownMenu_Visible() {
+    return await this.waitForLocator('.dx-dropdown');
   }
 
-  async getPresetSelectedOptions(): Promise<string> {
-    return element(by.className('dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible'))
-    .all(by.className('dx-item dx-list-item'))
-    .getAttribute('aria-selected');
+  async getPresetDropDownMenu_Invisible() {
+    return await this.waitForLocator('.dx-overlay-content dx-popup-normal.dx-resizable.dx-state-invisible');
   }
 
-  getPresetTableDiameterValues(){
-    return element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap dx-scrollable dx-visibility-change-handler dx-scrollable-both dx-scrollable-simulated')).element(by.className('dx-datagrid-table dx-datagrid-table-fixed')).all(by.className('header-text-diameter'));
+  async getPresetDropDownMenu_Options() {
+    const elements = await this.page.$$('.dx-list-item');
+    return elements;
   }
 
-  getPresetTableMaximalDistanceValues(){
-    return element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap dx-scrollable dx-visibility-change-handler dx-scrollable-both dx-scrollable-simulated')).element(by.className('dx-datagrid-table dx-datagrid-table-fixed')).all(by.className('header-text'));
+  async getPresetDropDownMenu_HoverOption() {
+    return await this.waitForLocator('.dx-overlay-wrapper.dx-dropdowneditor-overlay.dx-popup-wrapper.dx-dropdownlist-popup-wrapper.dx-selectbox-popup-wrapper .dx-item.dx-list-item');
   }
 
-  getPreset(){
-    return element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap dx-scrollable dx-visibility-change-handler dx-scrollable-both dx-scrollable-simulated')).element(by.className('dx-scrollable-scroll'));
+  async getPresetSelectedOptions() {
+    const options = await this.page.locator('.dx-dropdowneditor-overlay')
+      .locator('.dx-item.dx-list-item')
+      .evaluateAll((elements) => {
+        return elements
+          .filter((element: any) => element.getAttribute('aria-selected') !== '') // remove empty strings
+          .map((element: any) => element.getAttribute('aria-selected'));
+      });
+    return options;
   }
 
-
-  getPresetDropDownMenu_ItemSelected() {
-    return element(
-      by.className(
-        'dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible'
-      )
-    ).element(by.className('dx-item dx-list-item dx-list-item-selected'));
+  async getPresetTableDiameterValues(){
+    return await this.waitForLocator('.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated .dx-datagrid-table.dx-datagrid-table-fixed .header-text-diameter');
   }
 
-  getSelectCheckBox() {
-    return element(by.id('exampleCheck1'));
+  async getPresetTableMaximalDistanceValues(){
+    return await this.waitForLocator('.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated .dx-datagrid-table.dx-datagrid-table-fixed .header-text');
+  }
+
+  async getPreset(){
+    return await this.waitForLocator('dx-datagrid-rowsview dx-datagrid-nowrap dx-scrollable dx-visibility-change-handler dx-scrollable-both dx-scrollable-simulated .dx-scrollable-scroll');
+  }
+
+  async getPresetDropDownMenu_ItemSelected() {
+    return await this.waitForLocator('dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible .dx-item dx-list-item dx-list-item-selected');
+  }
+
+  async getSelectCheckBox() {
+    return await this.waitForLocator('#exampleCheck1');
+  }
+
+  async checkLocatorPresent(){
+    return await this.page.waitForSelector('.dx-datagrid-rowsview.dx-datagrid-nowrap.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated', { state: 'visible' });
   }
 }

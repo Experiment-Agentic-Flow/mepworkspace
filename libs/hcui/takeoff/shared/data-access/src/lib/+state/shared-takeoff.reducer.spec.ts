@@ -1,150 +1,85 @@
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { stat } from 'fs';
-import {
-  cancelTakeoff,
-  measureTypeSelected,
-  startTakeoff,
-  takeoffCountCleared,
-  takeoffCountUpdated,
-  takeoffDetailsLoaded,
-  takeoffLengthCleared,
-  takeoffLengthUpdated,
-  takeoffPanelClosed,
-} from './shared-takeoff.actions';
-import { initialState, sharedTakeoffReducer, SharedTakeoffState } from './shared-takeoff.reducer';
+import cloneDeep from 'lodash/cloneDeep';
+import * as SharedTakeoffAction from './shared-takeoff.actions';
+import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
+import { clearFeatureState, sharedTakeoffReducer, SharedTakeoffState } from './shared-takeoff.reducer';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { initialDetailState } from './takeoff-detail/takeoff-detail.reducer';
+import { initialLaborState } from './takeoff-labor/takeoff-labor.reducer';
+import { initialPricingState } from './takeoff-pricing/takeoff-pricing.reducer';
+import { initialPanelState } from './takeoff-panel/takeoff-panel.reducer';
+import { initialMeasureState } from './takeoff-measure/takeoff-measure.reducer';
 
 describe('SharedTakeoffReducer', () => {
   let state: SharedTakeoffState;
 
   beforeEach(() => {
-    state = { ...initialState };
+    state = cloneDeep({
+      id: { value: undefined },
+      detail: { ...initialDetailState },
+      labor: { ...initialLaborState },
+      measure: { ...initialMeasureState },
+      pricing: { ...initialPricingState },
+      takeoffPanel: { ...initialPanelState },
+    });
   });
 
   describe('unknown action', () => {
     it('should return the previous state', () => {
       const action = {} as any;
 
-      const result = sharedTakeoffReducer(initialState, action);
+      const result = sharedTakeoffReducer(state, action);
 
-      expect(result).toBe(initialState);
+      expect(result).toEqual(state);
     });
   });
 
-  describe('takeoffDetailsLoaded', () => {
-    it('should set activeTakeoff', () => {
-      const result = sharedTakeoffReducer(state, takeoffDetailsLoaded(<any>{}));
+  describe('Takeoff Id reducer', () => {
+    it('should initialize a new id when takeoff content is being loaded', () => {
+      const result = sharedTakeoffReducer(state, SharedTakeoffAction.takeoffContentLoading({} as any));
 
-      expect(result.activeTakeoff).toBeTruthy();
-      expect(result.isTakeoffPanelOpen).toEqual(false);
+      expect(result.id.value).toBeDefined();
     });
   });
 
-  describe('startTakeoff', () => {
-    it('should set the panel to open and set the activeTakeoff details', () => {
-      const action = <any>{
-        measureType: ItemMeasureType.Length,
-        catalog: Catalog.Topaz,
-        description: "New Takeoff",
-        itemType: "Takeoff Type",       
-        itemId: "ID_5678",
-        manufacturer: "Test Manufacturer",
-      }
-      const result = sharedTakeoffReducer(state, startTakeoff(action));
+  describe('Metareducer clearFeatureState', () => {
+    [
+      TakeoffPanelAction.takeoffPanelDestroyed,
+      TakeoffPanelAction.takeoffPanelCancelled,
+      SharedTakeoffAction.takeoffCommitSuccess,
+    ].forEach((clearAction) => {
+      it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
+        const populatedState = generatePopulateState(state);
+        const reducer = clearFeatureState(sharedTakeoffReducer);
+        const reducedState = reducer(populatedState, clearAction);
 
-      expect(result.isTakeoffPanelOpen).toEqual(true);
-      expect(result.activeTakeoff).toEqual(jasmine.objectContaining({
-        count: null,
-        length: null,
-        measureType: ItemMeasureType.Length,
-        catalog: Catalog.Topaz,
-        description: "New Takeoff",
-        itemType: "Takeoff Type",
-        itemId: "ID_5678",
-        manufacturer: "Test Manufacturer",
-      }));
-      expect(result.activeTakeoff.id).toBeTruthy();
+        expect(reducedState).toEqual(state);
+      });
+    });
+
+    it('should NOT clear the state when a regular action is received', () => {
+      const populatedState = generatePopulateState(state);
+
+      const reducer = clearFeatureState(sharedTakeoffReducer);
+      const reducedState = reducer(populatedState, { type: 'action' });
+
+      expect(reducedState).toEqual(populatedState);
     });
   });
 
-  describe('takeoffPanelClosed', () => {
-    it('should set isTakeoffPanelOpen to false and clear active takeoff and set takeoff quantity read only to false', () => {
-      state.isTakeoffPanelOpen = true;
-      state.isTakeoffQuantityReadOnly = true;
-      state.activeTakeoff = <any>{id: "1234"};
+  const generatePopulateState = (state) => {
+    const populatedState = cloneDeep(state);
+    populatedState.id = { value: 'id' } as any;
+    populatedState.takeoffPanel.isTakeoffPanelBusy = true;
+    populatedState.detail = { catalog: 'catalog', description: 'description', itemId: 'itemId' };
+    populatedState.labor = { labor: 1, laborQuantity: 100, laborTotal: 100 };
+    populatedState.measure = {
+      measureType: ItemMeasureType.Count,
+      count: 10,
+      isTakeoffMeasureTypeReadOnly: false,
+      length: null,
+    };
+    populatedState.pricing = { price: 1, priceQuantity: 100, priceTotal: 100 };
 
-      const result = sharedTakeoffReducer(state, takeoffPanelClosed());
-
-      expect(result.isTakeoffPanelOpen).toEqual(false);
-      expect(result.isTakeoffQuantityReadOnly).toEqual(false);
-      expect(result.activeTakeoff).toBeUndefined();
-    });
-  });
-
-  describe('cancelTakeoff', () => {
-    it('should set isTakeoffPanelOpen to false and clear active takeoff and set takeoff quantity read only to false', () => {
-      state.isTakeoffPanelOpen = true;
-      state.isTakeoffQuantityReadOnly = true;
-      state.activeTakeoff = <any>{id: "1234"};
-
-      const result = sharedTakeoffReducer(state, cancelTakeoff());
-
-      expect(result.isTakeoffPanelOpen).toEqual(false);
-      expect(result.isTakeoffQuantityReadOnly).toEqual(false);
-      expect(result.activeTakeoff).toBeUndefined();
-    });
-  });
-
-
-  describe('takeoffCountCleared', () => {
-    it('should clear the takeoff count', () => {
-      state.activeTakeoff = <any>{ count: 234 };
-
-      const result = sharedTakeoffReducer(state, takeoffCountCleared());
-
-      expect(result.activeTakeoff.count).toEqual(null);
-    });
-  });
-
-  describe('takeoffLengthCleared', () => {
-    it('should clear the takeoff length', () => {
-      state.activeTakeoff = <any>{ length: 234 };
-
-      const result = sharedTakeoffReducer(state, takeoffLengthCleared());
-
-      expect(result.activeTakeoff.length).toEqual(null);
-    });
-  });
-
-  describe('takeoffCountUpdated', () => {
-    it('should update the takeoff count', () => {
-      state.activeTakeoff = <any>{ count: undefined };
-
-      const result = sharedTakeoffReducer(state, takeoffCountUpdated({ count: 123 }));
-
-      expect(result.activeTakeoff.count).toEqual(123);
-      expect(result.isTakeoffQuantityReadOnly).toEqual(false);
-    });
-  });
-
-  describe('takeoffLengthUpdated', () => {
-    it('should update the takeoff length', () => {
-      state.activeTakeoff = <any>{ length: undefined };
-
-      const result = sharedTakeoffReducer(state, takeoffLengthUpdated({ length: 123 }));
-
-      expect(result.activeTakeoff.length).toEqual(123);
-      expect(result.isTakeoffQuantityReadOnly).toEqual(false);
-    });
-  });
-
-  describe('measureTypeSelected', () => {
-    it('should update the takeoff length', () => {
-      state.activeTakeoff = <any>{ length: undefined };
-
-      const result = sharedTakeoffReducer(state, measureTypeSelected({ measureType: ItemMeasureType.Length }));
-
-      expect(result.activeTakeoff.measureType).toEqual(ItemMeasureType.Length);
-      expect(result.isTakeoffQuantityReadOnly).toEqual(false);
-    });
-  });
+    return populatedState;
+  };
 });

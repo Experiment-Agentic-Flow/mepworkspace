@@ -15,10 +15,24 @@ export class StylesOverviewGridColumnDefinition {
     dataField: 'name',
     caption: this.translocoService.translate('stylesFeature.stylesList.name'),
     cssClass: 'read-only-cell',
+    width: '10%',
+    allowSorting: true,
+    sortOrder: 'asc',
+    allowSearch: true,
+  });
+
+  industries = createColumnOptions({
+    dataField: 'industries',
+    caption: this.translocoService.translate('stylesFeature.style.industry'),
+    cssClass: 'read-only-cell',
     width: '20%',
     allowSorting: true,
     sortOrder: 'asc',
     allowSearch: true,
+    calculateCellValue: (rowData) =>
+      rowData.industries
+        ?.map((industryKey) => this.translocoService.translate(`stylesFeature.style.${industryKey.toLowerCase()}`))
+        .join(', '),
   });
 
   pointStyle = createColumnOptions({

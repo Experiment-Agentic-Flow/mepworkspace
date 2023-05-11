@@ -7,6 +7,9 @@ describe('StylesOverviewGridConfig', () => {
     name: {
       dataField: 'name',
     },
+    industries: {
+      dataField: 'industries',
+    },
     pointStyle: {
       dataField: 'pointStyle',
     },
@@ -53,6 +56,7 @@ describe('StylesOverviewGridConfig', () => {
   it('should provide the right columns ', () => {
     const dataFields = [
       'name',
+      'industries',
       'pointStyle',
       'pointSize',
       'strokeWidth',

@@ -1,0 +1,52 @@
+<div id="drawing-tabs-container">
+  <mep-drawing-tab
+    #drawingTab
+    *ngFor="let tab of tabs"
+    [drawingsAndScales]="drawingAndScale$ | async"
+    (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
+    [selectedDrawing]="activeDrawing"
+    [detachedMode]="true"
+  >
+  </mep-drawing-tab>
+
+  <mep-drawing-view-canvas-toolbar [disableScaledTools]="isScaleNotSetOrIso" (toolSelected)="onToolSelected($event)">
+  </mep-drawing-view-canvas-toolbar>
+
+  <mep-filters-and-views-panel
+    [isFilterAndViewsPanelOpen]="isFilterAndViewsPanelOpen"
+    [filterAndViewsPanelTitleText]="filterAndViewsPanelTitleText"
+    [showViews]="showViewsPanel"
+    [showDrawings]="showDrawingsPanel"
+    [selectedEstimateId]="selectedEstimateId"
+    [activeDrawing]="activeDrawing"
+    (cancelTakeoff)="onCancelCurrentTakeoff($event)"
+    (onFilterAndViewsPanelClose)="onFilterAndViewsPanelClosed()"
+  >
+  </mep-filters-and-views-panel>
+
+  <div id="takeoffMasterContainer" [ngClass]="{ 'dynamic-height': displayCanvasToolbar }">
+    <mep-drawing-view-toolbar
+      id="sidePanelToolbar"
+      [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen }"
+      [activeDrawing]="activeDrawing"
+      [canRotate]="!hasVisibleAnnotations"
+      (rotationChangedEvent)="onRotationChangedEvent($event)"
+      (toolSelected)="onToolSelected($event)"
+      [detachedMode]="true"
+      (viewsSelected)="onViewsSelected($event)"
+      (drawingsSelected)="onDrawingsSelected($event)"
+    ></mep-drawing-view-toolbar>
+
+    <mep-canvas
+      id="canvas"
+      [activeDrawing]="activeDrawing"
+      [canvasCommand]="activeCommand"
+      [runValid]="true"
+      [detachedMode]="true"
+      [activeAnnotations]="activeAnnotations"
+      (dataChangedEvent)="onDataChanged($event)"
+      (notificationEvent)="onNotifyUser($event)"
+    >
+    </mep-canvas>
+  </div>
+</div>

@@ -20,24 +20,8 @@
               </span>
             </ng-option>
           </ng-select>
-          <div *ngIf="!improveIndustrySelectionEnabled" id="industry-container"
-            [style.display]="(isIndustryEnabled || isEditOrReset || isRegionSaved) ? 'block' : 'none'">
-            <label id="industry-select-label" class="selectLabel industryLabel" for="industry-select-input">
-              {{ t('industrySelectBoxTitle') }}
-            </label>
-            <ng-select (change)="onIndustryChanged($event)" (click)="onSelectClicked($event)" [clearable]="false"
-              [searchable]="false" [disabled]="!isEditOrReset && isIndustrySaved" bindLabel="localisedIndustry"
-              bindValue="industry" placeholder="{{ t('industrySelectBoxText') }}" name="industry-select-input"
-              id="industry-select-input" [(ngModel)]="applicationSettingsModel.industry">
-              <ng-option [value]="industry.industry" *ngFor="let industry of industries">
-                <span id="{{industry.industry.toLowerCase()}}">
-                  {{industry.localisedIndustry}}
-                </span>
-              </ng-option>
-            </ng-select>
-          </div>
 
-          <div *ngIf="improveIndustrySelectionEnabled" id="multiIndustryContainer">
+          <div id="multiIndustryContainer">
             <label id="industry-select-label" class="selectLabel industryLabel">
               {{ t('industrySelectBoxTitle') }}
             </label>

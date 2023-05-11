@@ -1,5 +1,6 @@
 <div *transloco="let t">
   <mep-breadcrumb
+    id="selector-breadcrumb"
     *ngIf="breadcrumbs.length != 0"
     [breadcrumbList]="breadcrumbs"
     (itemSelected)="selectedIndex($event)"

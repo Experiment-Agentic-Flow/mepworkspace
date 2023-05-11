@@ -1,4 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -20,6 +21,7 @@ export const environment: IEnvironment = {
   copyJobOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/copyjoborchestrators',
 
   licenseURIv3: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
+  licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
   estimateDataURI: 'https://stg-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateURI: 'https://stg-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://stg-services.trimbleplatform.ninja/drawings',
@@ -41,48 +43,33 @@ export const environment: IEnvironment = {
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  get myTrimbleURI() {
+    return 'https://sit.my.trimblecloud.com';
+  },
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';
   },
   features: {
-    copyPasteAnnotations: false,
     addersElevation: true,
     settings: true,
-    dimensionTool: false,
-    arrowTool: false,
-    highlighterTool: false,
-    rectangularWorkspaceTool: false,
-    showOnDrawing: false,
     drawingLegend: true,
-    polarModeSettings: false,
     symbolPoints: false,
-    polygonWorkspaceTool: false,
     manualCountTool: true,
     lengthTool: true,
-    styles: false,
-    annotationProperties: false,
-    drawingExport: false,
-    layers: false,
     autoCountTool: false,
+    automateTakeoffTool: false,
     areaTool: true,
     mergeSplit: true,
-    canvasRendering: false,
     createJobs: false,
-    drawingCompare: false,
-    keyboardShortcuts: false,
     multiPageRuns: true,
-    detachedWindows: false,
-    fakeLinked: false,
     debugTools: false,
     subJobs: true,
-    selectionOutline: false,
-    pinnedViews: false,
-    linkedViews: false,
     craftTableAssemblyTakeoff: false,
-    detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.On,
+    organizeDrawings: false,
   },
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
@@ -91,5 +78,6 @@ export const environment: IEnvironment = {
   aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   termsCommonTag: 'MEP-COMMON',
-  viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view'
+  viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
+  trimbleConnectEnvironment: 'stage',
 };

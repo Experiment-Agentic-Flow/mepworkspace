@@ -13,6 +13,7 @@ describe('UserConfig', () => {
     userConfig = TestBed.configureTestingModule({
       providers: [UserConfig],
     }).get(UserConfig);
+    UserConfig.resetParametersToDefault();
   });
 
   afterEach(() => {
@@ -30,7 +31,7 @@ describe('UserConfig', () => {
           accessToken: 'testToken',
           resultBoundObjectName: 'testBoundObject',
           trimbleID: 'testTrimbleID',
-          openMode: '0',
+          openModeDescription: 'forflowpaths',
           preselectedComponentGroup: 'testPreselectedComponentGroup',
           preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
@@ -65,7 +66,7 @@ describe('UserConfig', () => {
           accessToken: 'testToken',
           resultBoundObjectName: 'testBoundObject',
           trimbleID: 'testTrimbleID',
-          openMode: 'forfittings',
+          openModeDescription: 'forfittings',
           preselectedComponentGroup: 'testPreselectedComponentGroup',
           preselectedProductType: 'testPreselectedProductType',
           discipline: 'testDiscipline',
@@ -94,6 +95,34 @@ describe('UserConfig', () => {
         'true',
         undefined,
        undefined,
+      ],
+      [
+        {
+          accessToken: 'testToken',
+          resultBoundObjectName: 'testBoundObject',
+          trimbleID: 'testTrimbleID',
+          openModeDescription: 'forsystems',
+          consent: 'true',
+          contentJson: 'testContent',
+          preselectedDiscipline: 'testDiscipline',
+        },
+        'testToken',
+        'testBoundObject',
+        '',
+        'forsystems',
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        {},
+        {},
+        'inputObject',
+        false,
+        false,
+        false,
+        'true',
+        'testContent',
+        'testDiscipline',
       ],
       [
         null,
@@ -311,7 +340,7 @@ describe('UserConfig', () => {
 
     UserConfig.resetEditTrimbleId();
 
-    expect(UserConfig.TrimbleIdForEdit).toEqual('');
+    expect(UserConfig.TrimbleIdForEdit).toEqual(UserConfig.StringEmpty);
   });
 
   it('resetPreselectedComponentGroup', () => {
@@ -321,7 +350,7 @@ describe('UserConfig', () => {
 
     UserConfig.resetPreselectedComponentGroup();
 
-    expect(UserConfig.PreselectedComponentGroup).toEqual('');
+    expect(UserConfig.PreselectedComponentGroup).toEqual(UserConfig.StringEmpty);
   });
 
   it('resetPreselectedProductType', () => {
@@ -331,7 +360,7 @@ describe('UserConfig', () => {
 
     UserConfig.resetPreselectedProductType();
 
-    expect(UserConfig.PreselectedProductType).toEqual('');
+    expect(UserConfig.PreselectedProductType).toEqual(UserConfig.StringEmpty);
   });
 
   it('set access token', () => {
@@ -360,4 +389,24 @@ describe('UserConfig', () => {
     expect(UserConfig.PreselectedDiscipline).toEqual(preselectedDiscipline);
     (UserConfig as any).Content = UserConfig.StringEmpty;
   });
+
+  it('reset parameters to default', () => {
+   UserConfig.resetParametersToDefault();
+   expect(UserConfig.OpenMode).toEqual(OpenMode.ForFlowpaths);
+   expect(UserConfig.FeatureFlags).toEqual({});
+   expect(UserConfig.Consent).toEqual(UserConfig.StringEmpty);
+   expect(UserConfig.ResultBoundObjectName).toEqual(UserConfig.StringEmpty);
+   expect(UserConfig.IsDisciplineGiven).toEqual(false);
+   expect(UserConfig.Discipline).toEqual(UserConfig.StringEmpty);
+   expect(UserConfig.IsEditMode).toEqual(false);
+   expect(UserConfig.TrimbleIdForEdit).toEqual(UserConfig.StringEmpty);
+   expect(UserConfig.PreselectedProductType).toEqual(UserConfig.StringEmpty);
+   expect(UserConfig.PreselectedComponentGroup).toEqual(UserConfig.StringEmpty);
+   expect(UserConfig.CommonProperties).toEqual({});
+   expect(UserConfig.IsShapeGiven).toEqual(false);
+   expect(UserConfig.Shape).toEqual(UserConfig.StringEmpty);
+   expect(UserConfig.Content).toEqual(UserConfig.StringEmpty);
+   expect(UserConfig.PreselectedDiscipline).toEqual(UserConfig.StringEmpty);
+  });
+
 });

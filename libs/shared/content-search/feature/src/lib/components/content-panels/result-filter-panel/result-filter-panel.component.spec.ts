@@ -31,6 +31,7 @@ describe('ResultFilterPanelComponent', () => {
 
     const resultFilterFacadeStub = MockService(ResultFilterFacade, {
       filterCategories$: EMPTY,
+      selectedFilterCategories$: EMPTY,
       isPanelOpen$: EMPTY,
       isResultFiltersLoading$: EMPTY,
       closeResultFilterPanel() {},
@@ -95,28 +96,61 @@ describe('ResultFilterPanelComponent', () => {
   });
 
   describe('Result Filter Panel Component Inputs', () => {
-    it('should show the filter categories', () => {
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
-      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+    describe('Filter Categories', () => {
+      it('should show the filter categories and set filter items to unselected if there are no filters applied', () => {
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
-      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      componentCreatorService.loadComponent = () => of(resultFilterComponentMock);
+        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+        componentCreatorService.loadComponent = () => of(resultFilterComponentMock);
 
-      const resultFilterFacade = TestBed.inject(ResultFilterFacade);
-      resultFilterFacade.filterCategories$ = of([
-        { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] },
-      ]);
+        const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+        resultFilterFacade.filterCategories$ = of([
+          { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] },
+        ]);
+        resultFilterFacade.selectedFilterCategories$ = of([]);
 
-      const fixture = TestBed.createComponent(ResultFilterPanelComponent);
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(ResultFilterPanelComponent);
+        fixture.detectChanges();
 
-      expect(resultFilterComponentMock.filterCategories).toEqual([
-        {
-          filterKey: 'productClass',
-          filterTitle: 'Item Type',
-          filterItems: [{ description: 'cable', isSelected: false }],
-        },
-      ]);
+        expect(resultFilterComponentMock.filterCategories).toEqual([
+          {
+            filterKey: 'productClass',
+            filterTitle: 'Item Type',
+            filterItems: [{ description: 'cable', isSelected: false }],
+          },
+        ]);
+      });
+
+      it('should show the filter categories and set filter items to selected if the filters are applied', () => {
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+        searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+
+        const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+        componentCreatorService.loadComponent = () => of(resultFilterComponentMock);
+
+        const resultFilterFacade = TestBed.inject(ResultFilterFacade);
+        resultFilterFacade.filterCategories$ = of([
+          { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable', 'wire'] },
+        ]);
+        resultFilterFacade.selectedFilterCategories$ = of([
+          { filterKey: 'productClass', filterTitle: 'Item Type', filterItems: ['cable'] },
+        ]);
+
+        const fixture = TestBed.createComponent(ResultFilterPanelComponent);
+        fixture.detectChanges();
+
+        expect(resultFilterComponentMock.filterCategories).toEqual([
+          {
+            filterKey: 'productClass',
+            filterTitle: 'Item Type',
+            filterItems: [
+              { description: 'cable', isSelected: true },
+              { description: 'wire', isSelected: false },
+            ],
+          },
+        ]);
+      });
     });
 
     describe('Busy spinner', () => {

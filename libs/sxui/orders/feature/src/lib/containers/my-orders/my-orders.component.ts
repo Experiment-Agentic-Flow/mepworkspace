@@ -2,7 +2,7 @@ import { map, takeUntil } from 'rxjs/operators';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Observable, of, Subject } from 'rxjs';
-import { OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   templateUrl: './my-orders.component.html',
@@ -12,7 +12,7 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
 
   private unsubscribe = new Subject();
 
-  orderSummaries$: Observable<OrderSummary[]>;
+  orderSummaries$: Observable<OrderSummaryResponse[]>;
 
   constructor(
     private ordersFacade: OrdersFacade,
@@ -24,7 +24,7 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
   }
 
   private getOrders() {
-    let results: OrderSummary[] = [];
+    let results: OrderSummaryResponse[] = [];
 
     this.ordersFacade.loadOrderSummaries();
     this.ordersFacade.orderSummaries$.pipe(takeUntil(this.unsubscribe)).subscribe((orderSummaries) => {
@@ -37,10 +37,10 @@ export class MyOrdersComponent implements OnInit, OnDestroy {
         this.orderSerice.getOrderSummaries(index).pipe(
           map(
             (pageResult) =>
-              <Paginated<OrderSummary>>{
+              <Paginated<OrderSummaryResponse>>{
                 ...pageResult,
                 items: [...pageResult?.items].map(
-                  (orderSummaries) => <OrderSummary>{ ...orderSummaries }
+                  (orderSummaries) => <OrderSummaryResponse>{ ...orderSummaries }
                 ),
               }
           )).subscribe((order) => {

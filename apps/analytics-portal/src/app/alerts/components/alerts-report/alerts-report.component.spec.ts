@@ -11,7 +11,7 @@ import { AlertMonitor } from '../../../models/alert-monitor';
 import { AlertTrigger } from '../../../models/alert-trigger';
 import { CustomerRole } from '../../../models/customer-role';
 import { EmbedTokenViewModel } from '../../../models/embed-token-view-model';
-import { ReportsTabbedComponent } from '../../../reports/components/reports-tabbed/reports-tabbed.component';
+import { ReportsComponent } from '../../../reports/reports.component';
 import { ModalService } from '../../../services/modal.service';
 import { ReportsService } from '../../../services/reports.service';
 import { StateService } from '../../../services/state.service';
@@ -33,7 +33,7 @@ describe('AlertsReportComponent', () => {
         { provide: StateService, useClass: MockStateService },
         { provide: ReportsService, useClass: MockReportsService },],
       imports: [HttpClientModule, RouterTestingModule.withRoutes([
-        {path: 'quotes', component: ReportsTabbedComponent}
+        {path: 'quotes', component: ReportsComponent}
       ])]
     })
     .compileComponents();
@@ -52,8 +52,7 @@ describe('AlertsReportComponent', () => {
       count: 10,
       monitor: AlertMonitor.ADCLICKS,
       ads: ['anad'],
-      companies: [],
-      commodities: [],
+      catalogKeys: [],
       regionalFilters: [],
       notificationEndDate: new Date(2025, 5, 17).toISOString(),
       dataStartDate: new Date(2020, 2, 3).toISOString(),
@@ -229,16 +228,7 @@ describe('AlertsReportComponent', () => {
     component.catalogKeys = [];
     component.regions = [];
     component.regionsAll = [];
-    component.alert.commodities = [
-      {
-        name: 'First',
-        catalogKeys: ['a1', 'a2', 'a3']
-      },
-      {
-        name: 'Second',
-        catalogKeys: ['b1', 'b2', 'b3']
-      }
-    ];
+    component.alert.catalogKeys = ['a1', 'a2', 'a3','b1', 'b2', 'b3'];
     component.formatRegionsAndCatalogs();
     expect(component.catalogKeys.length).toEqual(6);
   });

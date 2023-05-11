@@ -1,11 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import {
-  CanvasCommand,
-  CanvasCommandRequest,
-  COMMAND,
-  linePatternMap,
-} from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
   AnnotationGroup,
@@ -13,41 +8,41 @@ import {
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { format } from 'date-fns';
 import cloneDeep from 'lodash/cloneDeep';
 import { combineLatest, EMPTY, of } from 'rxjs';
-import { catchError, concatMap, filter, map, mergeMap, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, mergeMap, switchMap, switchMapTo, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
+import * as AnnotationQuery from './annotations.selectors';
 import { AnnotationsFacade } from './annotations.facade';
-import { format } from 'date-fns';
+import { Store } from '@ngrx/store';
 
 @Injectable()
 export class AnnotationsEffects {
-  enableDetachedWindow: boolean;
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
+    private store: Store<any>,
     private annotationsService: AnnotationsService,
     private annotationsFacade: AnnotationsFacade,
-    private toastService: ToastService,
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
     private stateService: StateService,
     private stylesFacade: StylesFacade,
     private drawingCompareService: DrawingCompareService,
     private measurementReportService: MeasurementReportService,
-    private drawingsFacade: DrawingsFacade
-  ) {
-    this.stateService.enableDetachedWindows$.pipe(take(1)).subscribe((enableDetachedWindow) => {
-      this.enableDetachedWindow = enableDetachedWindow;
-    });
-  }
+    private drawingsFacade: DrawingsFacade,
+    private toastService: MepToastService
+  ) {}
 
   createAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
@@ -307,6 +302,7 @@ export class AnnotationsEffects {
     this.actions$.pipe(
       ofType(AnnotationActions.saveNonTakeoffAnnotations),
       withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+      // for HTTP requests, we use concatMap to dispatch them in sequence so that the latest annotation state reflects the latest saveAnnotations request
       concatMap(([action, userId, userName]) => {
         if (!action.payload.user) {
           action.payload.user = {
@@ -316,11 +312,15 @@ export class AnnotationsEffects {
         }
 
         return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
+          retryRequestWithIncrementalDelay(5, 500),
           map((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.saveNonTakeoffAnnotationsSuccess(action.payload);
           }),
           catchError((_) => {
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotationsDataAccess.failedToSaveAnnotations')
+            );
             return of(AnnotationActions.saveNonTakeoffAnnotationsError());
           })
         );
@@ -497,10 +497,10 @@ export class AnnotationsEffects {
     )
   );
 
-  annotationStyleChanged$ = createEffect(() =>
+  annotationCompanyStyleChanged$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationActions.annotationStyleChanged),
-      withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
+      ofType(AnnotationActions.annotationCompanyStyleChanged),
+      withLatestFrom(this.stylesFacade.companyStyles$, this.annotationsFacade.selectedAnnotationGroup$),
       concatMap(([action, styles, selectedAnnotation]) => {
         const selectedStyle = styles.find((s) => s.id === action.selectedStyleId);
         const {
@@ -514,7 +514,49 @@ export class AnnotationsEffects {
           opacity,
         } = selectedStyle;
 
-        const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
+        const baseStrokeDashArray = LinePatternProvider.getStrokeDashArrayFromLinePatternType(
+          selectedStyle.linePattern
+        );
+        const commandArgs: AnnotationPropertiesToUpdate = {
+          groupId: selectedAnnotation.id,
+          strokeWidth,
+          baseVertexStroke,
+          baseFill,
+          baseStrokeDashArray,
+          baseStroke,
+          styleId: action.selectedStyleId,
+          circleStyle,
+          radius,
+          opacity,
+          pointText,
+          symbolPointId: selectedStyle.symbolPointId,
+        };
+
+        return of(AnnotationActions.updateAnnotationProperties(commandArgs));
+      })
+    )
+  );
+
+  annotationJobStyleChanged$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.annotationJobStyleChanged),
+      withLatestFrom(this.stylesFacade.jobStyles$, this.annotationsFacade.selectedAnnotationGroup$),
+      concatMap(([action, styles, selectedAnnotation]) => {
+        const selectedStyle = styles.find((s) => s.id === action.selectedStyleId);
+        const {
+          lineColor: baseStroke,
+          fillColor: baseFill,
+          strokeWidth,
+          pointStyle: circleStyle,
+          pointColor: baseVertexStroke,
+          pointSize: radius,
+          pointText,
+          opacity,
+        } = selectedStyle;
+
+        const baseStrokeDashArray = LinePatternProvider.getStrokeDashArrayFromLinePatternType(
+          selectedStyle.linePattern
+        );
         const commandArgs: AnnotationPropertiesToUpdate = {
           groupId: selectedAnnotation.id,
           strokeWidth,
@@ -823,6 +865,34 @@ export class AnnotationsEffects {
           }),
           catchError((_) => {
             return of(AnnotationActions.updateDescriptionsByTakeoffIdsError());
+          })
+        );
+      })
+    )
+  );
+
+  reloadAnnotationsAfterStyleMigration$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateAnnotationStylesSuccess),
+      withLatestFrom(this.drawingsFacade.selectedDrawing$),
+      map(([_, selectedDrawing]) => AnnotationActions.loadDrawingAnnotations(selectedDrawing.id))
+    )
+  );
+
+  updateAnnotationsStyles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.updateAnnotationStyles),
+      switchMap((action) => {
+        return this.annotationsService.updateAnnotationStyles(action.jobId, action.stylesMap).pipe(
+          retryRequestWithIncrementalDelay(3, 300),
+          map((data: any) => {
+            return AnnotationActions.updateAnnotationStylesSuccess({
+              updatedAnnotationGroupIds: data.annotationGroupIds,
+              stylesMap: action.stylesMap,
+            });
+          }),
+          catchError((_) => {
+            return of(AnnotationActions.updateAnnotationStylesFailure());
           })
         );
       })

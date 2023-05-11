@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { cold } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -29,7 +29,8 @@ describe('NavigationStateService', () => {
             MockService(LicenseFacade, {
               featureMCAALabor$: EMPTY,
               featureLMP$: EMPTY,
-              featureFlagData$: EMPTY
+              featureFlagData$: EMPTY,
+              isEmsV4$: EMPTY
             }),
         },
         {
@@ -104,12 +105,15 @@ describe('NavigationStateService', () => {
   });
 
   [
-    { featureLMP: true, uri: environment.lmpURI },
-    { featureLMP: false, uri: environment.ampURI },
-  ].forEach(({ featureLMP, uri }) => {
-    it(`should set myTrimbleAccountURI to ${uri} when featureLMP is ${featureLMP}`, () => {
+    { featureLMP: true, uri: environment.lmpURI, isEmsv4: false },
+    { featureLMP: true, uri: environment.myTrimbleURI, isEmsv4: true },
+    { featureLMP: false, uri: environment.ampURI, isEmsv4: false },
+    { featureLMP: false, uri: environment.myTrimbleURI, isEmsv4: true },
+  ].forEach(({ featureLMP, uri, isEmsv4 }) => {
+    it(`should set myTrimbleAccountURI to ${uri} when featureLMP is ${featureLMP} and isEmsv4 is ${isEmsv4}`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureLMP$ = cold('a', { a: featureLMP });
+      licenseFacade.isEmsV4$ = of(isEmsv4);
 
       const subject = TestBed.inject(NavigationStateService);
 

@@ -1,18 +1,17 @@
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackInvoker from '../core/callback-invoker';
+import { CanvasBackgroundManager } from '../core/canvas-background.manager';
 import Connection, { ObjectConnection } from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
-import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 
 /** Scale calibration Tool
  *  captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature
@@ -30,8 +29,8 @@ export default class CalibrateScaleTool extends AnnotationTool {
   private circle2;
   private runStarted = false;
 
-  constructor(private connection: Connection) {
-    super();
+  constructor(private connection: Connection, private objectFactory: ObjectFactory, utilities: Utilities) {
+    super(utilities);
   }
 
   isActive() {
@@ -56,7 +55,7 @@ export default class CalibrateScaleTool extends AnnotationTool {
         this.line = ObjectFactory.buildLine(this.options, [pointer.x, pointer.y, pointer.x, pointer.y]);
 
         const connection: ObjectConnection[] = [{ attach: 'start', line: this.line }];
-        this.circle = ObjectFactory.buildCircle(this.options, this.line.x1, this.line.y1);
+        this.circle = this.objectFactory.buildCircle(this.options, this.line.x1, this.line.y1);
         this.connection.connect(this.circle, connection, true);
         this.canvas.add(this.circle);
         this.canvas.add(this.line);
@@ -65,7 +64,7 @@ export default class CalibrateScaleTool extends AnnotationTool {
 
         const connections2: ObjectConnection[] = [{ attach: 'end', line: this.line }];
 
-        this.circle2 = ObjectFactory.buildCircle(this.options, this.line.x2, this.line.y2);
+        this.circle2 = this.objectFactory.buildCircle(this.options, this.line.x2, this.line.y2);
         this.connection.connect(this.circle2, connections2, true);
         this.runStarted = false;
         this.canvas.add(this.circle2);
@@ -129,7 +128,7 @@ export default class CalibrateScaleTool extends AnnotationTool {
     let lineLength = linePixelsX * linePixelsX + linePixelsY * linePixelsY;
     lineLength = Math.sqrt(lineLength);
 
-    lineLength = lineLength / Config.DRAWING_DPI;
+    lineLength = lineLength / CanvasBackgroundManager.getDpi();
 
     if (ActiveCanvas.knownLength.uom.isMetric) {
       lineLength = lineLength * Config.CMMULTIPLIER; //comverts to dpcm

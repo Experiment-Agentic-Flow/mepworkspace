@@ -1,27 +1,28 @@
-import { By } from '@angular/platform-browser';
-import { TestBed, waitForAsync } from '@angular/core/testing';
-import { EMPTY, of, Subject } from 'rxjs';
-import { FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { TakeoffPanelComponent } from './takeoff-panel.component';
-import { Component, Directive, Input, ViewChild } from '@angular/core';
-import { SharedTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { TakeoffMeasureComponent } from '../takeoff-measure/takeoff-measure.component';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { TestBed, waitForAsync } from '@angular/core/testing';
+import { FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { of, Subject } from 'rxjs';
+import { TakeoffMeasureComponent } from '../takeoff-measure/takeoff-measure.component';
+import { TakeoffPanelComponent } from './takeoff-panel.component';
 
 describe('TakeoffPanelComponent', () => {
-  const commitTakeoffSubject = new Subject<any>();  
-  const cancelTakeoffSubject = new Subject<any>();  
-  const sharedTakeoffPanelFacade = MockService(TakeoffPanelFacade, {
-    isTakeoffPanelOpen$: of(true),
-    commitTakeoff$: commitTakeoffSubject.asObservable(),
-    cancelTakeoff$: cancelTakeoffSubject.asObservable()
-  });
+  const commitTakeoffSubject = new Subject<any>();
+  const cancelTakeoffSubject = new Subject<any>();
 
   beforeEach(waitForAsync(() => {
+    const takeoffPanelFacade = MockService(TakeoffPanelFacade, {
+      isTakeoffPanelOpen$: of(true),
+      commitTakeoff$: commitTakeoffSubject.asObservable(),
+      cancelTakeoff$: cancelTakeoffSubject.asObservable(),
+    });
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
       declarations: [
@@ -30,10 +31,11 @@ describe('TakeoffPanelComponent', () => {
         MockComponent(TakeoffMeasureComponent),
         MockDirective(CdkTrapFocus),
         MockDirective(SpinnerDirective),
-        FormGroupDirective
+        MockComponent(WbsExtendedSelectionComponent),
+        FormGroupDirective,
       ],
       providers: [
-        { provide: TakeoffPanelFacade, useFactory: () => sharedTakeoffPanelFacade },
+        { provide: TakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -47,6 +49,60 @@ describe('TakeoffPanelComponent', () => {
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+  });
+
+  describe('priceLaborDetailsTemplate', () => {
+    it('should return the priceLaborDetails template', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.mepTemplateDirectives = <any>[<any>{ templateName: 'priceLaborDetails' }];
+
+      const template = component.priceLaborDetailsTemplate;
+
+      expect(template).toEqual(<any>{ templateName: 'priceLaborDetails' });
+    });
+  });
+
+  describe('detailsTemplate', () => {
+    it('should return the details template', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      component.mepTemplateDirectives = <any>[<any>{ templateName: 'details' }];
+
+      const template = component.detailsTemplate;
+
+      expect(template).toEqual(<any>{ templateName: 'details' });
+    });
+  });
+
+  describe('WBS', () => {
+    let fixture;
+    const setupFixture = () => {
+      fixture = TestBed.createComponent(TakeoffPanelComponent);
+      fixture.detectChanges();
+    };
+
+    describe('Selection', () => {
+      it('should show WBS extended selection dropdown', () => {
+        setupFixture();
+
+        const wbsExtendedSelection = fixture.debugElement.query(By.directive(WbsExtendedSelectionComponent));
+
+        expect(wbsExtendedSelection).not.toBeNull();
+      });
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should publish an action that the panel has been destroyed', () => {
+      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+      const panelDestroyedSpy = spyOn(takeoffPanelFacade, 'takeoffPanelDestroyed');
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+
+      fixture.destroy();
+
+      expect(panelDestroyedSpy).toHaveBeenCalled();
+    });
   });
 
   describe('ngOnInit', () => {
@@ -63,106 +119,104 @@ describe('TakeoffPanelComponent', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.formGroupRef = <any>{onSubmit(){}}
-      const onSubmitSpy = spyOn(component.formGroupRef,"onSubmit");
-      
+      component.formGroupRef = <any>{ onSubmit() {} };
+      const onSubmitSpy = spyOn(component.formGroupRef, 'onSubmit');
+
       commitTakeoffSubject.next();
 
       expect(onSubmitSpy).toHaveBeenCalled();
     });
 
-    it('should subscribe to cancel takeoff close the slider and hide the busy indicator when it emits', () => {
+    it('should subscribe to cancel takeoff close the slider when it emits', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      component.showBusy = true;
       component.isOpen = true;
-      fixture.detectChanges();      
-    
+      fixture.detectChanges();
+
       cancelTakeoffSubject.next();
 
-      expect(component.showBusy).toEqual(false);
       expect(component.isOpen).toEqual(false);
+    });
+  });
+
+  describe('Panel Busy', () => {
+    it('should busy the panel when the panel busy state changes', () => {
+      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+      takeoffPanelFacade.isTakeoffPanelBusy$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      fixture.componentInstance.isOpen = true;
+      fixture.detectChanges();
+
+      const sharedPanel = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+     
+        expect(sharedPanel.showMepBusy).toBeTrue();
     });
   });
 
   describe('onPanelCloseClicked', () => {
-    beforeEach(() => {
-      spyOn(sharedTakeoffPanelFacade, 'takeoffPanelClosed').and.returnValue();
-    });
-    it('should close the panel and stop the busy indicator and set the panel to closed in state', () => {
+    it('should close the panel and set the panel to closed in state and emit cancel clicked event', () => {
+      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+      spyOn(takeoffPanelFacade, 'takeoffPanelClosed');
+
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       component.isOpen = true;
-      component.showBusy = true;
+      fixture.detectChanges();
+
+      const sharedPanel = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+      sharedPanel.close.emit();
 
       component.onPanelCloseClicked();
 
       expect(component.isOpen).toEqual(false);
-      expect(component.showBusy).toEqual(false);
-      expect(sharedTakeoffPanelFacade.takeoffPanelClosed).toHaveBeenCalled();
+      expect(takeoffPanelFacade.takeoffPanelClosed).toHaveBeenCalled();
     });
   });
 
   describe('onCancelButtonClicked', () => {
-    beforeEach(() => {
-      spyOn(sharedTakeoffPanelFacade, 'takeoffPanelClosed').and.returnValue();
-    });
-    it('should close the panel and stop the busy indicator and set the panel to closed in state and emit cancel clicked event', () => {
+    it('should close the panel and set the panel to closed in state and emit cancel clicked event', () => {
+      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+      spyOn(takeoffPanelFacade, 'takeoffPanelCancelled');
+
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
       component.isOpen = true;
-      component.showBusy = true;
-      spyOn(component.cancelClicked, 'emit');
-
-      component.onCancelButtonClicked();
-
-      expect(component.isOpen).toEqual(false);
-      expect(component.showBusy).toEqual(false);
-      expect(sharedTakeoffPanelFacade.takeoffPanelClosed).toHaveBeenCalled();
-      expect(component.cancelClicked.emit).toHaveBeenCalled();
-    });
-  });
-
-  describe('Cancel button pressed', () => {
-    it('should call onCancelButtonClicked', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      spyOn(component, 'onCancelButtonClicked');
       fixture.detectChanges();
-      component.isOpen = true;
-      component.showBusy = false;
-      const cancelButton = fixture.debugElement.query(By.css('#cancelButton')).nativeElement as HTMLButtonElement;
 
+      const cancelButton = fixture.debugElement.query(By.css('#cancelButton')).nativeElement as HTMLButtonElement;
       cancelButton.click();
 
-      expect(component.onCancelButtonClicked).toHaveBeenCalled();
+      expect(component.isOpen).toEqual(false);
+      expect(takeoffPanelFacade.takeoffPanelCancelled).toHaveBeenCalled();
     });
   });
 
   describe('onFormSubmit', () => {
-    it('should log form submitted to the console ', () => {
+    it('should emit an event that the panel has been comitted', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(console,"log");
-      
+      spyOn(component.committed, 'emit');
+
       component.onFormSubmit();
 
-      expect(console.log).toHaveBeenCalledWith("Form Submitted");
-    });
-  });
-
-  describe('ngOnDestroy', () => {
-    beforeEach(() => {
-      spyOn(sharedTakeoffPanelFacade, 'takeoffPanelClosed').and.returnValue();
+      expect(component.committed.emit).toHaveBeenCalled();
     });
 
-    it('should set the takeoff panel to closed when component destroyed', () => {
+    it('should dispatch an action that the panel has been committed', () => {
+      const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+      spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
+
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
 
-      component.ngOnDestroy();
+      component.onFormSubmit();
 
-      expect(sharedTakeoffPanelFacade.takeoffPanelClosed).toHaveBeenCalled();
+      expect(takeoffPanelFacade.takeoffPanelCommitted).toHaveBeenCalled();
     });
   });
 });

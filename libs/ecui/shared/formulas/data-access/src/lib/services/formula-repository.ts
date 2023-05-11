@@ -5,7 +5,6 @@ import { map, first} from 'rxjs/operators';
 import { FormulaService } from './formula.service';
 import { FieldUtils, RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-//import { FormulaTools } from 'libs/twineui/estimates/feature/src/lib/components/estimate/view/formula-tools';
 
 @Injectable({
     providedIn: 'root'

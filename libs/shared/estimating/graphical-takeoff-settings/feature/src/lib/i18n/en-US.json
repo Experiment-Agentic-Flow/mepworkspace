@@ -5,6 +5,7 @@
   "performance": "Performance",
   "canvasSettings": {
     "userSettings": "User Settings",
+    "companySettings": "Company Settings",
     "verticalLength": "Vertical Length",
     "elevation": "Elevation",
     "adder": "Adder",
@@ -37,11 +38,6 @@
     "noDataFound": "No data found",
     "symbolPointsUpdated": "Symbol points updated",
     "symbolPointsCouldNotBeUpdated": "Symbol points could not be updated"
-  },
-  "measurementUnits": {
-    "defaultMeasurementUnits": "Default Measurement Units",
-    "metricMeasurementUnits": "Metric (centimeters, meters)",
-    "imperialMeasurementUnits": "Imperial (feet, inches)"
   },
   "performanceSettings": {
     "performance": "Performance",
@@ -91,7 +87,8 @@
     "restoreToDefaults": "Restore to Defaults",
     "duplicateKeyValidationMessage": "Shortcut is already assigned",
     "reservedKeyValidationMessage": "Delete, Enter, and Space bar are reserved keys",
-    "toggleAddersAndElevations": "Toggle Adders or Elevations"
+    "toggleAddersAndElevations": "Toggle Adders or Elevations",
+    "renameDrawing": "Rename Current Drawing"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Selection Outline",
@@ -101,5 +98,6 @@
     "strokeWidthPlaceholderText": "Enter Stroke Width",
     "strokeWidthRequired": "Stroke Width is required",
     "strokeWidthValidation": "Stroke Width must be a number between 1 and 50"
-  }
+  },
+  "takeoff": "2D Takeoff"
 }

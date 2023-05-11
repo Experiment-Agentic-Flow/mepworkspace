@@ -1,20 +1,14 @@
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
+import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
   KeyboardShortcuts,
   PolarSettings,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract enableCopyPasteAnnotations$: Observable<boolean>;
-
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
-
-  abstract enableArrowTool$: Observable<boolean>;
-
-  abstract enableDrawingCompare$: Observable<boolean>;
 
   abstract enableManualCountTool$: Observable<boolean>;
 
@@ -22,17 +16,13 @@ export abstract class StateService {
 
   abstract enableAutoCountTool$: Observable<boolean>;
 
+  abstract enableAutomateTakeoffTool$: Observable<boolean>;
+
   abstract enableAreaTool$: Observable<boolean>;
-
-  abstract enableStyles$: Observable<boolean>;
-
-  abstract enableLayers$: Observable<boolean>;
 
   abstract polarSettings$: Observable<PolarSettings>;
 
   abstract enableLegend$: Observable<boolean>;
-
-  abstract enablePolarModeTool$: Observable<boolean>;
 
   abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
 
@@ -49,10 +39,6 @@ export abstract class StateService {
   abstract showPointText$: Observable<string>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract enableDebugTool$: Observable<boolean>;
-  abstract enableManualLinkedCountTool$: Observable<boolean>;
-  abstract enableManualLinkedLengthTool$: Observable<boolean>;
-  abstract enableLinkedViewTool$: Observable<boolean>;
-  abstract enableDetachedWindowSelect$: Observable<boolean>;
   abstract featureMeasurementSummary$: Observable<boolean>;
   abstract enableRenderPDFOnCanvas$: Observable<boolean>;
 

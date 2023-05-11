@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { NO_PROJECT } from '@hcworkspace/hcui/estimates/feature';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { HideSystemsService } from '../services/hide-systems.service';
-import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-import { MenuDefinition } from './menu-definition';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
+import { MenuDefinition } from './menu-definition';
 
 @Injectable({
   providedIn: 'root',

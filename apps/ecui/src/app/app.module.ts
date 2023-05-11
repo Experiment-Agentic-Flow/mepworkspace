@@ -45,8 +45,6 @@ import { projectConfig } from './module-configs/project.config';
 import { unitConfig } from './module-configs/unit.config';
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 //import { laborEquipTradesConfig } from './module-configs/labor-equip-trades.config';
-import { TwineuiFormulaEngineDataAccessModule } from '@hcworkspace/ecui/formula-engine/data-access';
-import { TwineuiFormulaEngineFeatureModule } from '@hcworkspace/ecui/formula-engine/feature';
 import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   SharedCostLibraryFeatureModule,
@@ -59,6 +57,8 @@ import {
   SharedEstimatesFeatureModule,
   StateService as EcuiSharedEstimatesStateServiceInterface,
 } from '@hcworkspace/ecui/shared/estimates/feature';
+import { SharedFormulaEngineDataAccessModule } from '@hcworkspace/ecui/shared/formula-engine/data-access';
+import { SharedFormulaEngineFeatureModule } from '@hcworkspace/ecui/shared/formula-engine/feature';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
@@ -167,6 +167,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -207,17 +208,14 @@ import { SharedGraphicalTakeoffSettingsStateService } from './module-services/sh
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
 @NgModule({
-  // declarations: [AppComponent, ParentnavComponent, TwineLocComponent],   // removed ParentNavComponent as a) not used and b) failing unit tests
   declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
   providers: [
-    // { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
-    // { provide: MepAuthApi, useExisting: MepAuthApiService },
-    //{ provide: LicenseApi, useExisting: LicenseApiService },
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     // For now, Twine doesn't need AppSettingsStateService calls.
@@ -268,6 +266,7 @@ const env = browserWindow['__environment'] || {};
       provide: ViewsDataAccessStateServiceInterface,
       useExisting: ViewsDataAccessStateService,
     },
+    { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
     {
       provide: EstimatesConfig,
       useValue: estimatesConfig,
@@ -294,8 +293,7 @@ const env = browserWindow['__environment'] || {};
     SharedCostLibraryDataAccessModule.forRoot(costLibraryConfig),
     SharedCostTypesDataAccessModule.forRoot(costLibraryConfig),
     SharedLabEqDbDataAccessModule.forRoot(laborEquipDatabasesConfig),
-    // SharedLabEqTradesDataAccessModule.forRoot(laborEquipTradesConfig),
-    TwineuiFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
+    SharedFormulaEngineDataAccessModule.forRoot(formulaEngineConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
@@ -319,7 +317,6 @@ const env = browserWindow['__environment'] || {};
     SharedAnnotationsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
     SharedEstimatesDataAccessModule.forRoot(estimatesConfig),
-    // LicenseModule.forRoot(licenseConfig),
     SharedUnitsFeatureModule,
     SharedUnitsDataAccessModule.forRoot(unitConfig),
     FormulasModule,
@@ -333,11 +330,6 @@ const env = browserWindow['__environment'] || {};
       },
     }),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
-    // StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
-    // StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
-    // EffectsModule.forFeature([LicenseEffects]),
-    // StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
-    // EffectsModule.forFeature([CustomerEffects]),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
@@ -353,7 +345,7 @@ const env = browserWindow['__environment'] || {};
     TwineSharedComponentsModule,
     SharedCostTypesFeatureModule,
     SharedCostLibraryFeatureModule,
-    TwineuiFormulaEngineFeatureModule,
+    SharedFormulaEngineFeatureModule,
     SharedCostLibraryDataAccessModule,
     SharedKeyQuantityTypesFeatureModule,
     SharedCostTypesDataAccessModule,

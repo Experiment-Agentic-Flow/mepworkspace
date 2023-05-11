@@ -1,4 +1,25 @@
 import { TakeoffOrchestratorState, TAKEOFFORCHESTRATOR_KEY } from './takeoff-orchestrator.reducer';
-import { createFeatureSelector } from '@ngrx/store';
+import { createFeatureSelector, createSelector } from '@ngrx/store';
 
 export const getTakeoffOrchestratorState = createFeatureSelector<TakeoffOrchestratorState>(TAKEOFFORCHESTRATOR_KEY);
+
+export const getUnlinkSuccessResult = createSelector(
+  getTakeoffOrchestratorState,
+  (state: TakeoffOrchestratorState) => state.unlinkInformation?.success
+);
+
+export const getLinkSuccessResult = createSelector(
+  getTakeoffOrchestratorState,
+  (state: TakeoffOrchestratorState) => state.linkInformation?.success
+);
+
+export const getDeleteTakeoffSuccessResult = createSelector(
+  getTakeoffOrchestratorState,
+  (state: TakeoffOrchestratorState) => state.deleteTakeoffInformation?.success
+);
+
+export const takeoffOrchestratorQuery = {
+  getUnlinkSuccessResult,
+  getLinkSuccessResult,
+  getDeleteTakeoffSuccessResult
+};

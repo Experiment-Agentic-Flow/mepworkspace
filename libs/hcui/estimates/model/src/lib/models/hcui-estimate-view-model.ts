@@ -5,6 +5,5 @@ export class HcuiEstimateViewModel extends EstimateViewModel {
   constructor(user: string) {
     super(user);
   }
-  projectId: string;
   workBreakdownTreeList?: WorkBreakdownTree[] = [];
 }

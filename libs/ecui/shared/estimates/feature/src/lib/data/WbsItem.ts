@@ -8,9 +8,7 @@ export { WbsItem, WbsItemCostTypeTotal, WbsItemGroupRow };
 // import { WbsItemFlags } from './WbsItemFlags';
 // import { TypeId } from './TypeId'
 // import { Undefined, FieldPath, FlagField, ChangeMethod, TrackableChangeUpdate, FieldInfo, DisplayCategory } from "@twineworkspace/utils-common";
-// import { environment } from "apps/twineui/src/environments/environment";
-// import { WbsEstimateIntersectDto } from "libs/twineui/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect";
-// // tslint:disable:member-ordering
+// import { environment } from "apps/ecui/src/environments/environment";
 
 // export class WbsItemBase extends EstimatingEntity {
 //     workBreakDownTypeId: string;

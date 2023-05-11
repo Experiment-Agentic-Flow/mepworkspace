@@ -32,8 +32,8 @@ export class ContentSearchService {
   get events() {
     const eventService = this.eventPublisherService;
     return {
-      get searchItemAdded$(): Observable<ItemAddedEvent> {
-        return eventService.getEventObservable(ContentSearchEventKeys.actions.addSearchItem);
+      get searchItemsAdded$(): Observable<ItemAddedEvent> {
+        return eventService.getEventObservable(ContentSearchEventKeys.actions.addSearchItems);
       },
       get createNewItem$(): Observable<any> {
         return eventService.getEventObservable(ContentSearchEventKeys.actions.createNewItem);

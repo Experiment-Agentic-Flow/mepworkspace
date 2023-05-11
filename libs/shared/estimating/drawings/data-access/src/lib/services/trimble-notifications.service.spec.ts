@@ -1,7 +1,13 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { HubConnection, HubConnectionBuilder, HubConnectionState, LogLevel } from '@microsoft/signalr';
+import {
+  HttpTransportType,
+  HubConnection,
+  HubConnectionBuilder,
+  HubConnectionState,
+  LogLevel,
+} from '@microsoft/signalr';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { take } from 'rxjs/operators';
@@ -84,6 +90,10 @@ describe('TrimbleNotificationsService', () => {
 
       expect((hubConnectionBuilder.withUrl as jasmine.Spy).calls.argsFor(0)).toEqual([
         'trimble-notifications-uri/notification?userId=current-user-id&authToken=current-auth-token',
+        {
+          skipNegotiation: true,
+          transport: HttpTransportType.WebSockets,
+        },
       ]);
       expect(hubConnectionBuilder.withUrl).toHaveBeenCalledBefore(hubConnectionBuilder.build as jasmine.Spy);
       expect(hubConnectionBuilder.configureLogging).toHaveBeenCalledWith(LogLevel.Information);
@@ -161,7 +171,8 @@ describe('TrimbleNotificationsService', () => {
       } as SessionToken);
 
       expect(hubConnectionBuilder.withUrl as jasmine.Spy).toHaveBeenCalledWith(
-        'trimble-notifications-uri/notification?userId=valid-user-id&authToken=valid-auth-token'
+        'trimble-notifications-uri/notification?userId=valid-user-id&authToken=valid-auth-token',
+        { skipNegotiation: true, transport: HttpTransportType.WebSockets }
       );
     });
 

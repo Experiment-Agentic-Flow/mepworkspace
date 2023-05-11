@@ -41,7 +41,7 @@ describe(UnitService.name, () => {
   });
 });
 
-// Or put it in module.spec.ts like we did for twineui-projects'
+// Or put it in module.spec.ts like we did for shared-projects-feature'
 export class UnitServiceStub extends CrudServiceStub {
   static provide() { return { provide: UnitService, useFactory: () => new UnitServiceStub() } }
 

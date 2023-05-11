@@ -24,7 +24,7 @@ import { BomGridColumnDefinition } from './configuration/bom-item-grid-column-de
 import { BomItemGridConfig } from './configuration/bom-item-grid.config';
 import { Column } from 'devextreme/ui/data_grid';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { CreateOrderLineViewModel, ErpSync } from '@hcworkspace/sxui/orders/model';
+import { CreateOrderLineViewModel, ErpSync, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BomOrderCalculationService } from '../../services/bom-order-calculation.service';
 import { Actions } from '@ngrx/effects';
@@ -39,7 +39,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() selectedBom: BomModel;
 
-  @Output() createOrdersSuccess = new EventEmitter();
+  @Output() createOrdersSuccess = new EventEmitter<string[]>();
   @Output() createOrdersFailure = new EventEmitter();
 
   private readonly bomGridTranslationKey = 'procurementProjects.projectDetails.bomGrid';
@@ -124,7 +124,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.toolbarOptions.showColumnGrouping = true;
 
-    this.gridOptions.extensionMethods = createExtensionMethods({ showCellNotification: this.showCellNotification });
 
     // event handlers
     this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
@@ -137,23 +136,6 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       );
     };
   }
-
-  private showCellNotification = (cell: { data?: any; column?: Column }) => {
-    const notification = createMEPCellNotification({
-      iconMode: 'image',
-      iconImageUrl: 'assets/shared/images/user-cell-notification.svg',
-    });
-    if (
-      cell.column.dataField === this.bomGridColumnDefinition.supplierPrice.dataField &&
-      cell.data.priceOrigin === PriceOrigin.UserDefined
-    ) {
-      notification.visible = true;
-      notification.tooltip = this.translocoService.translateObject(
-        'procurementProjects.projectDetails.bomGrid.pricing.userDefinedPriceTooltip'
-      );
-    }
-    return notification;
-  };
 
   onPricingStatusHidden(e: { isSuccess: boolean; isFinal: boolean }) {
     if (e.isSuccess && !e.isFinal) return;
@@ -222,7 +204,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
             )
           ),
         disableItem$: this.selectedRows$.pipe(
-          map((rows) => rows.filter((row) => !!row.supplierName?.trim()).length === 0)
+          map((rows) => rows.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).length === 0)
         ),
       },
     ];
@@ -301,13 +283,13 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       bomId: this.selectedBom.id,
       bomName: this.selectedBom.name,
       items: items,
-      erpSync: new ErpSync(),
+      erpSync: undefined,
       applicationName: this.selectedBom.applicationName
     });
 
-    this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+    this.stateService.isCreateOrdersSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(({ orderIds }) => {
       this.isBusy = false;
-      this.createOrdersSuccess.emit();
+      this.createOrdersSuccess.emit(orderIds);
     });
 
     this.stateService.isCreateOrdersFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -321,7 +303,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
     let items: CreateOrderLineViewModel[] = [];
     let isOnCache = true;
 
-    this.selectedRows$.value.filter((row) => !!row.supplierName?.trim()).map((row) => {
+    this.selectedRows$.value.filter((row) => !!row.supplierName?.trim() && !!row.supplierId).map((row) => {
       let erpRegistration = JSON.parse(sessionStorage.getItem('erpRegistration'));
 
       if(erpRegistration?.supplierId === row.supplierId) {
@@ -362,8 +344,8 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       catalogNumber: row.catalogNumber,
       componentId: row.componentId,
       currency: 'USD',
-      description: row.description,
-      manufacturer: row.manufacturerName,
+      componentName: row.description,
+      manufacturerName: row.manufacturerName,
       quantity: this.bomOrderCalculationService.calculateOutstandingQuantity(row),
       size: row.size,
       supplierId: row.supplierId,
@@ -380,7 +362,11 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       .map((row) => row.supplierName?.trim())
       .some((supplierName) => !supplierName);
 
-    if (!missingSupplierName) {
+    const missingSupplierId = this.selectedRows$.value
+      .map((row) => row.supplierId)
+      .some((supplierId) => !supplierId);
+
+    if (!missingSupplierName && !missingSupplierId) {
       this.getIsDigitalOrder();
       return;
     }
@@ -390,6 +376,7 @@ export class BomItemGridComponent implements OnInit, OnDestroy {
       message: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.message.${this.orderDialogContent}`),
       primaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.continue`),
       secondaryButtonText: this.translocoService.translate(`${this.bomGridTranslationKey}.orderDialog.cancel`),
+      dialogWidth: '307px',
     });
 
     const result = this.dialogService.customDialog(dialogOptions);

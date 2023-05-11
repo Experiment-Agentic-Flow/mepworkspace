@@ -1,6 +1,6 @@
 import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, Observable, Subject } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 import { CustomerEffects } from './customer.effects';
@@ -8,6 +8,7 @@ import { LicenseService } from '../../services/license.service';
 import * as CustomerActions from './customer.actions';
 import { Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { cold, hot } from 'jasmine-marbles';
+import { LicenseFacade } from '../license/license.facade';
 
 describe('CustomerEffects', () => {
   let actions$: Observable<any>;
@@ -21,6 +22,10 @@ describe('CustomerEffects', () => {
       },
     });
 
+    const licenseFacadeStub: LicenseFacade = <any>{
+      isEmsV4$: of(false),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         CustomerEffects,
@@ -29,43 +34,49 @@ describe('CustomerEffects', () => {
           provide: LicenseService,
           useFactory: () => licenseServiceStub,
         },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     });
   });
 
   describe('loadCustomersToSelect$', () => {
-    it('should dispatch an LoadCustomersSuccess action which contains a list of customers as payload when the service returns an observable of customers', () => {
-      const effects$ = TestBed.inject(CustomerEffects);
-      const licenseService = TestBed.inject(LicenseService) as LicenseService;
-      const moqCustomers: Customer[] = [
-        {
-          accountId: '1111111111111',
-          accountName: 'customer1',
-          ebsAccountNumber: '',
-          licenseType: LicenseType.EmsNamed,
-          sku: 'sku-product-1',
-          expiration: null,
-          uuid: '',
-        },
-        {
-          accountId: '222222222222',
-          accountName: 'customer2',
-          ebsAccountNumber: '',
-          licenseType: LicenseType.EmsPooled,
-          sku: 'sku-product-2',
-          expiration: null,
-          uuid: '',
-        },
-      ];
-      const action = CustomerActions.LoadCustomers();
-      const outcome = CustomerActions.LoadCustomersSuccess({ customers: moqCustomers });
+    [true, false].forEach((isEmsv4) => {
+      it('should dispatch an LoadCustomersSuccess action which contains a list of customers as payload when the service returns an observable of customers', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isEmsV4$ = of(isEmsv4);
+        const effects$ = TestBed.inject(CustomerEffects);
+        const licenseService = TestBed.inject(LicenseService) as LicenseService;
+        const moqCustomers: Customer[] = [
+          {
+            accountId: '1111111111111',
+            accountName: 'customer1',
+            ebsAccountNumber: '',
+            licenseType: LicenseType.EmsNamed,
+            sku: 'sku-product-1',
+            expiration: null,
+            uuid: '',
+          },
+          {
+            accountId: '222222222222',
+            accountName: 'customer2',
+            ebsAccountNumber: '',
+            licenseType: LicenseType.EmsPooled,
+            sku: 'sku-product-2',
+            expiration: null,
+            uuid: '',
+          },
+        ];
+        const action = CustomerActions.LoadCustomers();
+        const outcome = CustomerActions.LoadCustomersSuccess({ customers: moqCustomers });
 
-      actions$ = hot('-a', { a: action });
-      const response = cold('-a|', { a: moqCustomers });
-      licenseService.getCustomers = () => response;
+        actions$ = hot('-a', { a: action });
+        const response = cold('-a|', { a: moqCustomers });
+        licenseService.getCustomers = jasmine.createSpy('getCustomers').and.returnValue(response);
 
-      const expected = cold('--b', { b: outcome });
-      expect(effects$.loadCustomers$).toBeObservable(expected);
+        const expected = cold('--b', { b: outcome });
+        expect(effects$.loadCustomers$).toBeObservable(expected);
+        expect(licenseService.getCustomers).toHaveBeenCalledOnceWith(isEmsv4);
+      });
     });
 
     it('should dispatch LoadCustomersSuccess and NoCustomerAvailable when the service returns no customers', () => {
@@ -103,38 +114,43 @@ describe('CustomerEffects', () => {
   });
 
   describe('loadCustomersToSelect$', () => {
-    it('should dispatch an LoadCustomersToSelectSuccess action which contains a list of customers as payload when the service returns an observable of customers', () => {
-      const effects$ = TestBed.inject(CustomerEffects);
-      const licenseService = TestBed.inject(LicenseService) as LicenseService;
-      const moqCustomers: Customer[] = [
-        {
-          accountId: '1111111111111',
-          accountName: 'customer1',
-          ebsAccountNumber: '',
-          licenseType: LicenseType.EmsNamed,
-          sku: 'sku-product-1',
-          expiration: null,
-          uuid: '',
-        },
-        {
-          accountId: '222222222222',
-          accountName: 'customer2',
-          ebsAccountNumber: '',
-          licenseType: LicenseType.EmsPooled,
-          sku: 'sku-product-2',
-          expiration: null,
-          uuid: '',
-        },
-      ];
-      const action = CustomerActions.LoadCustomersToSelect();
-      const outcome = CustomerActions.LoadCustomersToSelectSuccess({ customers: moqCustomers });
+    [true, false].forEach((isEmsv4) => {
+      it('should dispatch an LoadCustomersToSelectSuccess action which contains a list of customers as payload when the service returns an observable of customers', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isEmsV4$ = of(isEmsv4);
+        const effects$ = TestBed.inject(CustomerEffects);
+        const licenseService = TestBed.inject(LicenseService) as LicenseService;
+        const moqCustomers: Customer[] = [
+          {
+            accountId: '1111111111111',
+            accountName: 'customer1',
+            ebsAccountNumber: '',
+            licenseType: LicenseType.EmsNamed,
+            sku: 'sku-product-1',
+            expiration: null,
+            uuid: '',
+          },
+          {
+            accountId: '222222222222',
+            accountName: 'customer2',
+            ebsAccountNumber: '',
+            licenseType: LicenseType.EmsPooled,
+            sku: 'sku-product-2',
+            expiration: null,
+            uuid: '',
+          },
+        ];
+        const action = CustomerActions.LoadCustomersToSelect();
+        const outcome = CustomerActions.LoadCustomersToSelectSuccess({ customers: moqCustomers });
 
-      actions$ = hot('-a', { a: action });
-      const response = cold('-a|', { a: moqCustomers });
-      licenseService.getCustomers = () => response;
+        actions$ = hot('-a', { a: action });
+        const response = cold('-a|', { a: moqCustomers });
+        licenseService.getCustomers = jasmine.createSpy('getCustomers').and.returnValue(response);
 
-      const expected = cold('--b', { b: outcome });
-      expect(effects$.loadCustomersToSelect$).toBeObservable(expected);
+        const expected = cold('--b', { b: outcome });
+        expect(effects$.loadCustomersToSelect$).toBeObservable(expected);
+        expect(licenseService.getCustomers).toHaveBeenCalledOnceWith(isEmsv4);
+      });
     });
 
     it('should dispatch LoadCustomersToSelectSuccess only once even if requested multiple times', () => {

@@ -370,7 +370,7 @@ describe('ObjectEventsProcessor', () => {
           area: 45.785,
         };
         const event = {
-          target: object,
+          selected: [object],
           e: {
             offsetX: 10,
             offsetY: 10,
@@ -419,7 +419,7 @@ describe('ObjectEventsProcessor', () => {
         };
 
         const event = {
-          target: object,
+          selected: [object],
           e: {
             offsetX: 10,
             offsetY: 10,
@@ -443,7 +443,7 @@ describe('ObjectEventsProcessor', () => {
     it('should create circles for each point of connectedPolygon and add its on canvas ', () => {
       const polygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
 
-      const event = { target: polygon };
+      const event = { selected: [polygon] };
 
       objectEventsProcessor.onObjectSelected(event);
 
@@ -481,7 +481,7 @@ describe('ObjectEventsProcessor', () => {
       // build circles of connectedPolygon
       const polygon = AnnotationsHelper.generateAnnotationObjects.connectedPolygon();
 
-      const event = { target: polygon };
+      const event = { selected: [polygon] };
 
       objectEventsProcessor.onObjectSelected(event);
 
@@ -773,7 +773,7 @@ describe('ObjectEventsProcessor', () => {
       };
 
       const event = {
-        target: object,
+        selected: [object],
         e: {
           offsetX: 10,
           offsetY: 10,
@@ -801,7 +801,7 @@ describe('ObjectEventsProcessor', () => {
       };
 
       const event = {
-        target: object,
+        selected: [object],
         e: {
           offsetX: 10,
           offsetY: 10,
@@ -834,7 +834,7 @@ describe('ObjectEventsProcessor', () => {
       spyOn(object.canvas, 'discardActiveObject');
 
       const event = {
-        target: object,
+        selected: [object],
         e: {
           offsetX: 10,
           offsetY: 10,

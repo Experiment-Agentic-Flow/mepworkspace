@@ -5,7 +5,7 @@ import {
   DiscoveryUKMechanicalContentProvider,
 } from '@hcworkspace/ctui/content-providers/feature';
 import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -26,34 +26,26 @@ export class AssembliesContentProviderFactory {
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureTopazDiscoveryUK$,
-      this.licenseFacade.featureTopazDiscovery$,
       this.appSettingsFacade.selectedIndustries$,
     ]).pipe(
       take(1),
-      map(
-        ([isUKLicense, isTopazDiscoveryUKEnabled, isTopazDiscoveryEnabled, industries]: [
-          boolean,
-          boolean,
-          boolean,
-          DiscriminatorIndustry[]
-        ]) => {
-          const contentProviders: ContentProvider[] = [];
-          if (isUKLicense) {
-            if (isTopazDiscoveryUKEnabled) {
-              if (industries.some((industry) => industry === DiscriminatorIndustry.Electrical)) {
-                contentProviders.push(this.discoveryUKElectricalProvider);
-              }
-              if (industries.some((industry) => industry === DiscriminatorIndustry.Mechanical)) {
-                contentProviders.push(this.discoveryUKMechanicalProvider);
-              }
+      map(([isUKLicense, isTopazDiscoveryUKEnabled, industries]: [boolean, boolean, DiscriminatorIndustry[]]) => {
+        const contentProviders: ContentProvider[] = [];
+        if (isUKLicense) {
+          if (isTopazDiscoveryUKEnabled) {
+            if (industries.some((industry) => industry === DiscriminatorIndustry.Electrical)) {
+              contentProviders.push(this.discoveryUKElectricalProvider);
             }
-          } else if (isTopazDiscoveryEnabled) {
-            contentProviders.push(this.discoveryNAElectricalProvider);
+            if (industries.some((industry) => industry === DiscriminatorIndustry.Mechanical)) {
+              contentProviders.push(this.discoveryUKMechanicalProvider);
+            }
           }
-
-          return contentProviders;
+        } else {
+          contentProviders.push(this.discoveryNAElectricalProvider);
         }
-      )
+
+        return contentProviders;
+      })
     );
   }
 }

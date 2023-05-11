@@ -1,6 +1,5 @@
 import { SystemwbsesPartialState,  SYSTEMWBSES_FEATURE_KEY } from './systemwbses.reducer';
 import { systemwbsesQuery } from './systemwbses.selectors';
-//import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/dto/wbstype';
 import { WbsTypeDto, WbsTypeClients, WbsDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 // TODO: Fix it

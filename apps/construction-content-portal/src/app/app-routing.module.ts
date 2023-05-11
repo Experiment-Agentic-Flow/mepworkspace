@@ -6,13 +6,12 @@ import {
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { menuType } from './menu/menu-type';
-import { ConstructionContentHomeComponent } from './home/home.component';
 
+// Routes for /customers and /region have been removed for the time being. As well as the AccesGuard for /jobManagement
+// If those are needed to be brought back, those path's can be copied from SXUI's app-routing as they are a shared component.
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -45,53 +44,39 @@ const routes: Routes = [
     },
   },
   {
-    path: 'customers',
-    canActivate: [MepAuthenticateGuard],
-    component: MepCustomerComponent,
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: false,
-        isGainsightHidden: true,
-        isUserSettingsHidden: true,
-      } as TopBarElements,
-      isSidebarShown: false,
-    },
-    resolve: { CustomerResolverService },
-  },
-  {
     path: 'jobManagement',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard],
     loadChildren: () => import('@hcworkspace/construction-content-portal/job-management/feature').then((m) => m.ConstructionContentPortalJobManagementFeatureModule),
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuJobManagement'],
     },
   },
-  // For future implementation CONHI-21690
-
-  // {
-  //   path: 'schemaManagement',
-  //   component: JobManagementSummaryComponent,
-  //   canActivate: [MepAuthenticateGuard, AccessGuard],
-  //   data: {
-  //     menuType: menuType.home,
-  //     menuItemIds: ['menuSchemaManagement'],
-  //   }
-  // },
   {
-    path: 'region',
+    path: 'contentTools/schemaManagement',
     canActivate: [MepAuthenticateGuard],
-    loadChildren: () =>
-      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
+    loadChildren: () => import('@hcworkspace/construction-content-portal/schema-management/feature').then((m) => m.ConstructionContentPortalSchemaManagementFeatureModule),
     data: {
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-      } as TopBarElements,
-      isSidebarShown: false,
+      menuType: menuType.home,
+      menuItemIds: ['menuSchemaManagement'],
+    },
+  },
+  {
+    path: 'contentTools',
+    canActivate: [MepAuthenticateGuard],
+    loadChildren: () => import('@hcworkspace/construction-content-portal/content-tools/feature').then((m) => m.ConstructionContentPortalContentToolsFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuContentTools'],
+    },
+  },
+  {
+    path: 'contentEnhancementRequests',
+    canActivate: [MepAuthenticateGuard],
+    loadChildren: () => import('@hcworkspace/construction-content-portal/content-enhancement-request/feature').then((m) => m.ConstructionContentPortalContentEnhancementRequestFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuContentEnhancementRequests'],
     },
   },
   {

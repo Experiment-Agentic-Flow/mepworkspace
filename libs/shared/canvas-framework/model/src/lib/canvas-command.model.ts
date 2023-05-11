@@ -66,6 +66,7 @@ export enum COMMAND {
   changeToolProperties = 'changeToolProperties',
   hideAnnotationsByTakeoffIdsOnCanvas = 'hideAnnotationsByTakeoffIdsOnCanvas',
   toggleAutoCountResults = 'toggleAutoCountResults',
+  toggleAutomateTakeoffPanel = 'toggleAutomateTakeoffPanel',
   toggleMode = 'toggleMode',
   toggleAnnotations = 'toggleAnnotations',
   toggleShadows = 'toggleShadows',
@@ -130,5 +131,4 @@ export enum COMMAND {
   downloadActiveDrawing = 'downloadActiveDrawing',
   drawingCompare = 'drawingCompare',
   drawingCompareReset = 'drawingCompareReset',
-  renderPDFOnCanvas = 'renderPDFOnCanvas',
 }

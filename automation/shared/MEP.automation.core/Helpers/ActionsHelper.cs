@@ -1,21 +1,21 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Support.UI;
 using SeleniumExtras.WaitHelpers;
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 
 namespace MEP.automation.core.Helpers
 {
   public class ActionsHelper
   {
-    private readonly WebDriverManager _webDriverManager;
+    private readonly Actions _actions;
     private WebDriverWait _wait;
     private readonly WaitHelper _waitHelper;
-    private readonly Actions _actions;
+    private readonly WebDriverManager _webDriverManager;
 
     public ActionsHelper(WebDriverManager webDriverManager)
     {
@@ -34,9 +34,10 @@ namespace MEP.automation.core.Helpers
     public void Clear(By locator, double maxWaitMs = Times.MINUTE)
     {
       var element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
-      element.Clear();     
+      element.Clear();
     }
 
+    [Obsolete("Please use only By. No need to pass IWebElement")]
     public void Clear(By locator, IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
@@ -44,6 +45,7 @@ namespace MEP.automation.core.Helpers
     }
 
     // TODO: modify calls to this method to call Clear and SendKeys separately, by locator. check if Click is needed.
+    [Obsolete("modify calls to this method to call Clear and SendKeys separately, by locator. check if Click is needed")]
     public void ClearAndSendKeys(IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
       Click(elementName, maxWaitMs);
@@ -52,6 +54,7 @@ namespace MEP.automation.core.Helpers
     }
 
     // TODO: modify calls to this method to call Clear and SendKeys separately, by locator.
+    [Obsolete("modify calls to this method to call Clear and SendKeys separately, by locator")]
     public void ClearAndSendKeys(By locator, IWebElement elementName, string Text, double maxWaitMs = Times.MINUTE)
     {
       Clear(locator, elementName, maxWaitMs);
@@ -79,7 +82,7 @@ namespace MEP.automation.core.Helpers
       }
       element.Click();
     }
-       
+
     [Obsolete("Please use only By. No need to pass IWebElement")]
     public void Click(By locator, IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
@@ -93,7 +96,7 @@ namespace MEP.automation.core.Helpers
       _waitHelper.WaitUntilElementToBeClickable(elementName, maxWaitMs);
       elementName.Click();
     }
-       
+
     [Obsolete("Please use Click method that has string collection in signature and uses By instead of IWebElement")]
     public void ClickByIndex(IReadOnlyCollection<IWebElement> elementNames, int index, double maxWaitMs = Times.MINUTE)
     {
@@ -121,7 +124,29 @@ namespace MEP.automation.core.Helpers
       elementNames.First(x => x.Text == recordName).Click();
     }
 
-    #endregion
+    #endregion Click Methods
+
+    public void DragAndDrop(By source, By target, int? indexSource = null, int? indexTarget = null, double maxWaitMs = Times.MINUTE)
+    {
+      IWebElement sourceElement;
+      IWebElement targetElement;
+      if (indexSource.HasValue && indexTarget.HasValue)
+      {
+        sourceElement = _waitHelper.WaitUntilAllElementsArePresent(source, maxWaitMs).ElementAt(indexSource.Value);
+        targetElement = _waitHelper.WaitUntilAllElementsArePresent(target, maxWaitMs).ElementAt(indexTarget.Value);
+
+        _wait.Until(ExpectedConditions.ElementToBeClickable(sourceElement));
+        _wait.Until(ExpectedConditions.ElementToBeClickable(targetElement));
+      }
+      else
+      {
+        sourceElement = _waitHelper.WaitUntilElementIsClickable(source, maxWaitMs);
+        targetElement = _waitHelper.WaitUntilElementIsClickable(target, maxWaitMs);
+      }
+      _actions.Reset();
+      _actions.DragAndDrop(sourceElement, targetElement).Perform();
+      _actions.Release();
+    }
 
     public bool DoesElementExist(By locator, double maxWaitMs = Times.MINUTE)
     {
@@ -144,9 +169,10 @@ namespace MEP.automation.core.Helpers
       IWebElement element;
 
       if (index.HasValue)
-      {        
+      {
         element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
-        _waitHelper.WaitUntilElementToBeClickable(element, maxWaitMs);
+        _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+        _wait.Until(ExpectedConditions.ElementToBeClickable(element));
       }
       else
       {
@@ -155,7 +181,7 @@ namespace MEP.automation.core.Helpers
 
       _actions.Reset();
       _actions.DoubleClick(element).Perform();
-    }   
+    }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
     public void DoubleClick(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
@@ -164,10 +190,25 @@ namespace MEP.automation.core.Helpers
       _actions.Reset();
       _actions.DoubleClick(elementName).Perform();
     }
-   
+
     public string GetUrl() => _webDriverManager.WebDriver.Url;
 
+    // Example of SendKeys call that should be used - ActionsHelper.SendKeys(_byName, ProjectName + Keys.Tab);
+    [Obsolete("Please add Keys.Tab to end of SendKeys Call instead of calling this method")]
     public void HitTabKey() => _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
+
+    public bool IsElementDisplayed(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      try
+      {
+        var element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+        return element.Displayed;
+      }
+      catch (Exception)
+      {
+        return false;
+      }
+    }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
     public bool IsElementDisplayed(IWebElement elementName, double maxWaitMs = Times.MINUTE)
@@ -176,13 +217,20 @@ namespace MEP.automation.core.Helpers
       return elementName.Displayed;
     }
 
-    public bool IsElementDisplayed(By locator, double maxWaitMs = Times.MINUTE)
+    public bool IsElementEnabled(By locator, double maxWaitMs = Times.MINUTE)
     {
-      var element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);      
-      return element.Displayed;
+      try
+      {
+        _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+        return true;
+      }
+      catch (Exception)
+      {
+        return false;
+      }
     }
 
-    // TODO: implement alternative without IWebElement
+    [Obsolete("Please use only By. No need to pass IWebElement")]
     public bool IsElementEnabled(IWebElement elementName, double maxWaitMs = Times.MINUTE)
     {
       try
@@ -222,7 +270,21 @@ namespace MEP.automation.core.Helpers
       }
     }
 
-    // TODO: implement alternative without IWebElement
+    // DO NOT DELETE due to zero references - instead move the calls from Obsolete method below to this one
+    public bool IsElementTextPresent(By locator, string text, double maxWaitMs = Times.MINUTE)
+    {
+      try
+      {
+        _waitHelper.WaitUntilTextIsPresentInElementLocated(locator, text, maxWaitMs);
+        return true;
+      }
+      catch (Exception)
+      {
+        return false;
+      }
+    }
+
+    [Obsolete("Please use only By. No need to pass IWebElement")]
     public bool IsElementTextPresent(IWebElement element, string text, double maxWaitMs = Times.MINUTE)
     {
       try
@@ -234,6 +296,14 @@ namespace MEP.automation.core.Helpers
       {
         return false;
       }
+    }
+
+    public void MoveScrollbar(By locator, int[] coords)
+    {
+      var _scrollbar = _waitHelper.WaitUntilElementIsClickable(locator);
+      _actions.Reset();
+      _actions.MoveToElement(_scrollbar, coords[0], coords[1]).ClickAndHold()
+        .MoveToElement(_scrollbar, coords[2], coords[3]).Release().Perform();
     }
 
     public void MoveToElement(By locator, double maxWaitMs = Times.MINUTE)
@@ -251,21 +321,12 @@ namespace MEP.automation.core.Helpers
       _actions.MoveToElement(elementName).Perform();
     }
 
-    public void MoveToElementAtOffsetClick(By locator, int offsetX, int offsetY, double maxWaitMs = Times.MINUTE)
+    public string ReturnAttributeValue(By locator, string attributeName, double maxWaitMs = Times.MINUTE)
     {
       var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      _actions.Reset();
-      _actions.MoveToElement(element, offsetX, offsetY).Click().Perform();
+      return element.GetAttribute(attributeName);
     }
 
-    [Obsolete("Please use only By. No need to pass IWebElement")]
-    public void MoveToElementAtOffsetClick(IWebElement elementName, By locator, int offsetX, int offsetY, double maxWaitMs = Times.MINUTE)
-    {
-      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      _actions.Reset();
-      _actions.MoveToElement(elementName, offsetX, offsetY).Click().Perform();
-    }
-    
     [Obsolete("Please use only By. No need to pass IWebElement")]
     public string ReturnAttributeValue(IWebElement elementName, By locator, string attributeName, double maxWaitMs = Times.MINUTE)
     {
@@ -273,13 +334,7 @@ namespace MEP.automation.core.Helpers
       return elementName.GetAttribute(attributeName);
     }
 
-    public string ReturnAttributeValue(By locator, string attributeName, double maxWaitMs = Times.MINUTE)
-    {
-      var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      return element.GetAttribute(attributeName);
-    }
-
-    // TODO: By locator and maxWaitMs not used in method
+    [Obsolete("Please use only By. No need to pass IWebElement")]
     public List<string> ReturnAttributeValues(IReadOnlyCollection<IWebElement> elementNames, By locator, string attributeName, double maxWaitMs = Times.MINUTE)
     {
       List<string> result = new List<string>();
@@ -292,8 +347,15 @@ namespace MEP.automation.core.Helpers
 
     public int ReturnCount(By locator, double maxWaitMs = Times.MINUTE)
     {
-      IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsAreVisible(locator, maxWaitMs);
-      return elements.Count;      
+      try
+      {
+        IReadOnlyCollection<IWebElement> elements = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs);
+        return elements.Count;
+      }
+      catch (Exception)
+      {
+        return 0;
+      }
     }
 
     [Obsolete("Please use only By. No need to pass IWebElement")]
@@ -310,7 +372,7 @@ namespace MEP.automation.core.Helpers
       }
     }
 
-    // TODO: implement alternative without IWebElement
+    [Obsolete("Please use only By. No need to pass IWebElement")]
     public int ReturnCount(IList<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
     {
       try
@@ -324,37 +386,36 @@ namespace MEP.automation.core.Helpers
       }
     }
 
-    // TODO: implement alternative without IWebElement
+    // DO NOT DELETE due to zero references - instead move the calls from Obsolete method below to this one
+    public string ReturnCssValue(By locator, string propName, double maxWaitMs = Times.MINUTE)
+    {
+      var elementName = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName.GetCssValue(propName);
+    }
+
+    [Obsolete("Please use only By. No need to pass IWebElement")]
     public string ReturnCssValue(IWebElement elementName, By locator, string propName, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       return elementName.GetCssValue(propName);
     }
 
-    // TODO: implement alternative without IWebElement
+    public bool ReturnIsElementSelected(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      var elementName = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName.Selected;
+    }
+
+    [Obsolete("Please use only By. No need to pass IWebElement")]
     public bool ReturnIsElementSelected(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
     {
       _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      return elementName.Selected;
-    }
-    
-    [Obsolete("Please use only By. No need to pass IWebElement")]
-    public string ReturnText(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
-    {
-      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-      return elementName.Text;
-    }
-
-    public bool ReturnIsElementSelectedByLocator(By locator, double maxWaitMs = Times.MINUTE)
-    {
-      var elementName =  _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       return elementName.Selected;
     }
 
     //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
     //example: ActionsHelper.ReturnText(_byLinkExistingTakeoffAnnotationButton, index: 1);
     //example2: ActionsHelper.ReturnText(_byFolderName, index: index);
-    //TODO change WaitUntilElementIsClickable to WaitUntilElementIsVisible
     public string ReturnText(By locator, double maxWaitMs = Times.MINUTE, int? index = null)
     {
       IWebElement element;
@@ -365,12 +426,19 @@ namespace MEP.automation.core.Helpers
       }
       else
       {
-        element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+        element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
       }
       return element.Text;
     }
 
-    // TODO: By locator and maxWaitMs not used in method
+    [Obsolete("Please use only By. No need to pass IWebElement")]
+    public string ReturnText(IWebElement elementName, By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+      return elementName.Text;
+    }
+
+    [Obsolete("Please use only By. No need to pass IWebElement")]
     public List<string> ReturnTexts(IReadOnlyCollection<IWebElement> elementNames, By locator, double maxWaitMs = Times.MINUTE)
     {
       List<string> result = new List<string>();
@@ -381,9 +449,23 @@ namespace MEP.automation.core.Helpers
       return result;
     }
 
-    public void SendKeys(By locator, string text, double maxWaitMs = Times.MINUTE)
+    //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
+    //example: ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
+    //example2: ActionsHelper.Click(_byFolderName, index: index);
+    public void SendKeys(By locator, string text, double maxWaitMs = Times.MINUTE, int? index = null)
     {
-      var element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+      IWebElement element;
+
+      if (index.HasValue)
+      {
+        element = _waitHelper.WaitUntilAllElementsArePresent(locator, maxWaitMs).ElementAt(index.Value);
+        _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+        _wait.Until(ExpectedConditions.ElementToBeClickable(element));
+      }
+      else
+      {
+        element = _waitHelper.WaitUntilElementIsClickable(locator, maxWaitMs);
+      }
       element.SendKeys(text);
     }
 
@@ -394,6 +476,14 @@ namespace MEP.automation.core.Helpers
       elementName.SendKeys(Text);
     }
 
+    public void UploadFile(By locator, string filePath, double maxWaitMs = Times.MINUTE)
+    {
+      var absolutePath = Path.GetFullPath(filePath);
+      var element = _waitHelper.WaitUntilElementExists(locator, maxWaitMs);
+      element.SendKeys(absolutePath);
+    }
+
+    [Obsolete("Please use only By. No need to pass IWebElement")]
     public void UploadFile(IWebElement elementName, string filePath)
     {
       var absolutePath = Path.GetFullPath(filePath);
@@ -401,7 +491,7 @@ namespace MEP.automation.core.Helpers
     }
 
     public void PressDownArrowKey()
-    {      
+    {
       _actions.Reset();
       _actions.SendKeys(Keys.ArrowDown).Perform();
     }

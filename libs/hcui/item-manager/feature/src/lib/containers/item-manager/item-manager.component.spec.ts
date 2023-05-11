@@ -31,7 +31,6 @@ import { StateService } from '../../application-services/state.service';
 import { Component, Input } from '@angular/core';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { ItemManagerFeatureConfig } from '../../config/item-manager-feature.config';
 
 @Component({ selector: 'mep-slider-panel', template: '' })
 class SliderPanelStub {
@@ -47,7 +46,6 @@ class SliderPanelStub {
   @Input() mepBusyPosition = 'centre';
   @Input() translocoRead = null;
   @Input() isOpen = false;
-  @Input() isHeaderHidden = false;
 }
 
 describe('ItemManagerComponent', () => {
@@ -65,25 +63,17 @@ describe('ItemManagerComponent', () => {
       loadFolder() {},
       saveFolder() {},
       editFolder() {},
-      selectedItemId$: of(),
-      header$: of(),
+      selectedItemId$: of()
     };
 
     const stateServiceStub = <any>{
       clearSelectedEstimate() {},
       companySettings$: of({}),
-      accessCraftTableEnabled$ :of(true)
+      accessCraftTableEnabled$: of(true),
     };
 
     const regionServiceStub = <any>{
       region$: of(),
-    };
-
-    const itemManagerFeatureConfig: ItemManagerFeatureConfig = {
-      regionsIndustriesConfig: {
-        regions: [Discriminator.US, Discriminator.CA],
-        industries: [DiscriminatorIndustry.Electrical],
-      },
     };
 
     TestBed.configureTestingModule({
@@ -118,7 +108,6 @@ describe('ItemManagerComponent', () => {
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub },
-        { provide: ItemManagerFeatureConfig, useFactory: () => itemManagerFeatureConfig },
       ],
     }).compileComponents();
   });
@@ -147,42 +136,40 @@ describe('ItemManagerComponent', () => {
       it('should be shown', () => {
         const fixture = TestBed.createComponent(ItemManagerComponent);
         const component = fixture.componentInstance;
-        component.header$ = of('');
+
+        const stateService = TestBed.inject(StateService);
+        stateService.accessCraftTableEnabled$ = of(false);
+
         fixture.detectChanges();
 
         expect(component.navDataItems.length).toEqual(2);
         expect(component.navDataItems.some((item) => item.path === '/mycontent')).toEqual(true);
         expect(component.navDataItems.some((item) => item.path === 'favorites')).toEqual(true);
       });
+
       [
-        { expected: true, region: Discriminator.US, industry: DiscriminatorIndustry.Electrical, accessCraftTableEnabled :true },
-        { expected: true, region: Discriminator.CA, industry: DiscriminatorIndustry.Electrical,  accessCraftTableEnabled :true },
-        { expected: false, region: Discriminator.CA, industry: DiscriminatorIndustry.Electrical,  accessCraftTableEnabled :false },
-        { expected: false, region: Discriminator.UK, industry: DiscriminatorIndustry.Electrical,  accessCraftTableEnabled :true },
-        { expected: false, region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical,  accessCraftTableEnabled :true },
+        {
+          expected: true,
+          accessCraftTableEnabled: true,
+        },
+        {
+          expected: false,
+          accessCraftTableEnabled: false,
+        },
       ].forEach((testCase) =>
-      it('should be added assemblies link when accessCraftTableEnabled is true region is US or CA and industry is Electrical', () => {
-        const fixture = TestBed.createComponent(ItemManagerComponent);
-        const component = fixture.componentInstance;
-        const stateService = TestBed.inject(StateService);
-        stateService.companySettings$ = of({ region: testCase.region, industry: testCase.industry, selectedIndustries:[testCase.industry]} as CompanySettings);
-        stateService.accessCraftTableEnabled$ = of(testCase.accessCraftTableEnabled);
+        it('should be added assemblies link when accessCraftTableEnabled is true region is US or CA and industry is Electrical', () => {
+          const fixture = TestBed.createComponent(ItemManagerComponent);
+          const component = fixture.componentInstance;
+          const stateService = TestBed.inject(StateService);
+          stateService.accessCraftTableEnabled$ = of(testCase.accessCraftTableEnabled);
 
-        const config: ItemManagerFeatureConfig = TestBed.inject(ItemManagerFeatureConfig);
-        config.regionsIndustriesConfig = {
-          regions: [Discriminator.US, Discriminator.CA],
-          industries: [DiscriminatorIndustry.Electrical],
-        };
+          fixture.detectChanges();
 
-        component.header$ = of('');
-        fixture.detectChanges();
-
-        expect(component.navDataItems.some((item) => item.path === '/mycontent')).toEqual(true);
-        expect(component.navDataItems.some((item) => item.path === 'favorites')).toEqual(true);
-        expect(component.navDataItems.some((item) => item.path === '/assemblies')).toEqual(testCase.expected);
-      })
+          expect(component.navDataItems.some((item) => item.path === '/mycontent')).toEqual(true);
+          expect(component.navDataItems.some((item) => item.path === 'favorites')).toEqual(true);
+          expect(component.navDataItems.some((item) => item.path === '/assemblies')).toEqual(testCase.expected);
+        })
       );
-
     });
   });
 
@@ -270,7 +257,6 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.header$ = of('');
       component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
       component.isItemListActive = true;
 
@@ -283,7 +269,6 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.header$ = of('');
       component.isItemLibraryActive = true;
 
       fixture.detectChanges();
@@ -298,7 +283,6 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{ addItem() {}, toolbarItems: [{ id: '123456' }] };
-      component.header$ = of('');
       component.isFavoritesActive = true;
 
       const addNewDropDown = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNewDropDown');
@@ -311,7 +295,6 @@ describe('ItemManagerComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{ addItem() {} };
-      component.header$ = of('');
       component.activeComponent = <any>{ toolbarItems: [{ id: '123456' }] };
       component.isItemListActive = true;
 
@@ -324,7 +307,6 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.header$ = of('');
       component.activeComponent = <any>{
         clearSelectedItem() {},
         addItem: jasmine.createSpy('addItem'),
@@ -344,18 +326,15 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
 
       const stateService = TestBed.inject(StateService);
-      stateService.companySettings$ = of({ region:  Discriminator.CA, industry: DiscriminatorIndustry.Electrical, selectedIndustries: [DiscriminatorIndustry.Electrical]} as CompanySettings);
+      stateService.companySettings$ = of({
+        region: Discriminator.CA,
+        industry: DiscriminatorIndustry.Electrical,
+        selectedIndustries: [DiscriminatorIndustry.Electrical],
+      } as CompanySettings);
       stateService.accessCraftTableEnabled$ = of(true);
-
-      const config: ItemManagerFeatureConfig = TestBed.inject(ItemManagerFeatureConfig);
-      config.regionsIndustriesConfig = {
-        regions: [Discriminator.US, Discriminator.CA],
-        industries: [DiscriminatorIndustry.Electrical],
-      };
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.header$ = of('');
       component.activeComponent = <any>{
         addItem: jasmine.createSpy('addItem'),
         clearSelectedItem() {},
@@ -378,18 +357,15 @@ describe('ItemManagerComponent', () => {
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
 
       const stateService = TestBed.inject(StateService);
-      stateService.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Electrical, selectedIndustries: [DiscriminatorIndustry.Electrical]} as CompanySettings);
+      stateService.companySettings$ = of({
+        region: Discriminator.US,
+        industry: DiscriminatorIndustry.Electrical,
+        selectedIndustries: [DiscriminatorIndustry.Electrical],
+      } as CompanySettings);
       stateService.accessCraftTableEnabled$ = of(true);
-
-      const config: ItemManagerFeatureConfig = TestBed.inject(ItemManagerFeatureConfig);
-      config.regionsIndustriesConfig = {
-        regions: [Discriminator.US, Discriminator.CA],
-        industries: [DiscriminatorIndustry.Electrical],
-      };
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      component.header$ = of('');
       component.activeComponent = <any>{
         addItem: jasmine.createSpy('addItem'),
         clearSelectedItem() {},
@@ -552,7 +528,7 @@ describe('ItemManagerComponent', () => {
       expect(deleteSpy).toHaveBeenCalled();
     });
 
-    it('should call importFiles in the activecomponent  if action is importList', () => {
+    it('should call importFiles in the active component  if action is importList', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       component.activeComponent = <any>{ importFiles() {} };

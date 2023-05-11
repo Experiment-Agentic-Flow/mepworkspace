@@ -7,11 +7,6 @@ import { KeyboardEventKey } from '../../common/keyboard';
 export class SelectAllCheckbox {
     id: string;
     name: string; 
-  
-    constructor(name: string) {
-      this.id = FieldUtils.createGuidString();
-      this.name = name;
-    }
   }
 
 // Checkbox combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
@@ -44,11 +39,12 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
     // Still needed?
     @Input() required = false;
 
-    @Input("includeSelectAllOption") set setIncludeSelectAllOption(value: string) {
+    @Input("includeSelectAllOption") set setIncludeSelectAllOption(value: SelectAllCheckbox) {
         if(value) {
-            console.log('includeSelectAllOption', value);
-            this.selectAllItem = new SelectAllCheckbox(value);
-            this.itemsSource.splice(0, 0, this.selectAllItem);
+            this.selectAllItem = value;
+            if(!this.itemsSource.find(i=> i.id == value.id) && this.itemsSource.length) {
+                this.itemsSource.splice(0, 0, this.selectAllItem);
+            }
         }
     }
 
@@ -194,7 +190,6 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
 
     checkBoxClicked(key: string) {
         if (this.checkedItemIds && !this.selectAllItem) {
-            console.log('!selectAllItem', this.checkedItemIds)
             const index = this.checkedItemIds.indexOf(key);
             if (index < 0)
                 this.checkedItemIds.push(key);
@@ -206,7 +201,6 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
         }
         if (this.selectAllItem) {
             const index = this.checkedItemIds.indexOf(key);
-            const selectAllOptionIndex = this.checkedItemIds.indexOf(this.selectAllItem.id);
 
             if (!this.checkedItemIds.any(id => id === this.selectAllItem.id) && this.selectAllItem.id === key) {
                 this.checkedItemIds = [];
@@ -223,6 +217,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
             }
             else if (this.checkedItemIds.includes(this.selectAllItem.id) && this.selectAllItem.id !== key) {
                 this.checkedItemIds.splice(index, 1);
+                const selectAllOptionIndex = this.checkedItemIds.indexOf(this.selectAllItem.id);
                 this.checkedItemIds.splice(selectAllOptionIndex, 1);
                 this.isSelectAllOptionSelected = false;
             }

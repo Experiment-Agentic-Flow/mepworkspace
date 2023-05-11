@@ -10,6 +10,22 @@
     (onUploaded)="onChunkUploaded($event)"
   ></dx-file-uploader>
 
+  <dx-popup
+    *transloco="let t; read: 'drawingsFeature'"
+    id="addDrawingsModalId"
+    [(visible)]="isAddDrawingsModalVisible"
+    [maxHeight]="'700px'"
+    [width]="'700px'"
+    [dragEnabled]="false"
+    [showCloseButton]="false"
+    [closeOnOutsideClick]="false"
+    [showTitle]="true"
+    title="{{ t('newDrawingList.addDrawingsModalTitle') }}"
+    (onContentReady)="onContentReady($event)"
+  >
+    <mep-add-drawings (close)="toggleAddDrawingModal()"></mep-add-drawings>
+  </dx-popup>
+
   <mep-grid id="newDrawingsListGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>
 
@@ -35,7 +51,7 @@
     [width]="'400px'"
     [dragEnabled]="false"
     [shading]="true"
-    [closeOnOutsideClick]="true"
+    [hideOnOutsideClick]="true"
     [showCloseButton]="true"
     [showTitle]="false"
     [(visible)]="isDialogVisible"
@@ -46,7 +62,7 @@
         {{ t('newDrawingList.cannotSetScaleMultipleDrawings.message') }}
       </div>
       <div id="dialogButtons" class="dialog-buttons">
-        <button class="t-button btn-primary" (click)="toggleDialog(false)">
+        <button class="theme-button-primary btn-primary" (click)="toggleDialog(false)">
           {{ t('newDrawingList.cannotSetScaleMultipleDrawings.OkButtonText') }}
         </button>
       </div>

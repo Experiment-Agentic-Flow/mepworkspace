@@ -17,13 +17,14 @@ export class UniqueItemNameDirective implements AsyncValidator {
   @Input('mepUniqueItemName') originalItemName: string;
   @Input('sourceListToCompare') sourceList$: Observable<any[]>;
   @Input('sourceListFieldName') sourceField: string = 'name';
+  @Input('ignoreInitialItemName') ignoreInitialName: boolean = false;
 
   constructor() {}
 
   validate(control: AbstractControl) {
     if (
       !control.value ||
-      control.value === this.originalItemName ||
+      (!this.ignoreInitialName && control.value === this.originalItemName) ||
       !isObservable(this.sourceList$) ||
       !this.sourceField
     ) {

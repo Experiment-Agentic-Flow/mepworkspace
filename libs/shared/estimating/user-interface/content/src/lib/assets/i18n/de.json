@@ -1,0 +1,14 @@
+{
+  "itemDescription": {
+    "itemDescription": "Bezeichnung",
+    "descriptionRequired": "Die Bezeichnung ist erforderlich",
+    "placeholder": "Beschreibung eingeben"
+  },
+  "itemCatalogNumber": {
+    "catalogNumber": "Katalognummer"
+  },
+  "itemSize": {
+    "size": "Abmessung",
+    "placeHolder": "Abmessung auswählen"
+  }
+}

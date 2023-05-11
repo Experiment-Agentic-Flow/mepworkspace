@@ -1,5 +1,10 @@
-<!--suppress ALL -->
-<form [formGroup]="createStyleForm">
+<div *ngIf="shouldShowWarning" class="warning-text-container">
+  <div *transloco="let t; read: 'stylesFeature.style'" class="warning-text-content">
+    {{ t('editCompanyStyleWarning') }}
+  </div>
+</div>
+
+<form [formGroup]="styleForm">
   <div class="custom-style-container" *transloco="let t; read: 'stylesFeature.style'">
     <div class="custom-style-content">
       <div class="row">
@@ -10,8 +15,8 @@
             class="theme-input"
             placeholder="{{ t('enterName') }}"
             formControlName="name"
-            [mepUniqueItemName]="createStyleForm?.get('name').value"
-            [sourceListToCompare]="styles$"
+            [mepUniqueItemName]="styleForm?.get('name').value"
+            [sourceListToCompare]="isJobStyleLevel ? jobStyles$ : companyStyles$"
             trim="blur"
           />
           <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
@@ -26,55 +31,74 @@
         </div>
       </div>
 
+      <div class="row" *ngIf="isIndustrySelectionEnabled$ | async">
+        <div class="form-group col">
+          <label class="theme-input-label theme-input-required-asterisk">{{ t('industry') }}</label>
+          <dx-tag-box
+            id="industry-selector"
+            formControlName="industries"
+            [showDropDownButton]="true"
+            [dataSource]="industriesDataSource"
+            displayExpr="value"
+            valueExpr="key"
+          >
+          </dx-tag-box>
+          <label
+            class="theme-input-error-message"
+            *ngIf="this.submitted && this.formControls.industries.errors?.required"
+          >
+            {{ t('industryRequired') }}
+          </label>
+        </div>
+      </div>
+
       <div class="row">
         <div class="form-group col-md-6 point-styles">
           <label class="theme-input-label theme-input-required-asterisk">{{ t('pointStyle') }}</label>
           <dx-select-box
+            id="createStylePointsSelect"
             [dataSource]="allPointStyles"
             formControlName="pointStyle"
             fieldTemplate="field"
             [dropDownOptions]="{ maxHeight: 200 }"
           >
-            <div *dxTemplate="let data of 'field'" class="row point-style-field-container">
-              <mep-point-style-viewer
-                *ngIf="data"
-                class="col-1"
-                [circleStyle]="data.pointStyle"
-                [symbolPointId]="data.symbolPointId"
-                [fill]="'#000'"
-                [strokeColor]="'#000'"
-                [vertexStroke]="'#000'"
-                [strokeWidth]="3"
-                [radius]="7"
-                [linePattern]="linePattern"
-                [height]="25"
-                [width]="25"
-              >
-              </mep-point-style-viewer>
-              <div class="col">
+            <div *dxTemplate="let data of 'field'" class="point-style-field-container">
+              <div class="point-style-container">
+                <mep-point-style-viewer
+                  *ngIf="data"
+                  [circleStyle]="data.pointStyle"
+                  [symbolPointId]="data.symbolPointId"
+                  [fill]="'#000'"
+                  [strokeColor]="'#000'"
+                  [strokeWidth]="3"
+                  [radius]="7"
+                  [height]="19"
+                  [width]="19"
+                >
+                </mep-point-style-viewer>
                 <dx-text-box
-                  class="point-style-value"
+                  class="point-style-field-label"
                   placeholder="{{ t('selectPointStyle') }}"
                   [value]="data && data.label"
                   [readOnly]="true"
+                  [disabled]="true"
                 ></dx-text-box>
               </div>
             </div>
             <div *dxTemplate="let data of 'item'">
-              <div class="point-styles-container">
+              <div class="point-style-container">
                 <mep-point-style-viewer
                   [circleStyle]="data.pointStyle"
                   [symbolPointId]="data.symbolPointId"
                   [fill]="'#000'"
                   [strokeColor]="'#000'"
-                  [vertexStroke]="'#000'"
                   [strokeWidth]="3"
                   [radius]="7"
-                  [linePattern]="linePattern"
-                  [height]="25"
-                  [width]="25"
-                ></mep-point-style-viewer>
-                <span class="point-style-label"> {{ data.label }} </span>
+                  [height]="19"
+                  [width]="19"
+                >
+                </mep-point-style-viewer>
+                <div class="point-style-item-label">{{ data.label }}</div>
               </div>
             </div>
           </dx-select-box>
@@ -92,7 +116,7 @@
             formControlName="linePattern"
             placeholder="{{ t('selectLinePattern') }}"
             displayExpr="label"
-            valueExpr="name"
+            valueExpr="linePatternType"
           >
           </dx-select-box>
           <label
@@ -255,10 +279,8 @@
           [symbolPointId]="symbolPointId"
           [fill]="fill"
           [strokeColor]="vertexStroke"
-          [vertexStroke]="vertexStroke"
           [strokeWidth]="strokeWidth"
           [radius]="radius"
-          [linePattern]="linePattern"
         ></mep-point-style-viewer>
       </div>
     </div>
@@ -267,8 +289,11 @@
       <button class="btn btn-secondary" (click)="onClose()">
         {{ t('cancel') }}
       </button>
-      <button class="btn btn-primary" (click)="onCreateOrEditStyle()">
-        {{ !style ? t('create') : t('save') }}
+      <button *ngIf="isCreateStyleMode || isDuplicateStyleMode" class="btn btn-primary" (click)="onCreateStyle()">
+        {{ t('create') }}
+      </button>
+      <button *ngIf="isEditStyleMode" class="btn btn-primary" (click)="onEditStyle()">
+        {{ t('save') }}
       </button>
     </div>
 
@@ -279,11 +304,11 @@
         class="colorPicker color-picker-box"
         [formControlName]="item"
         readonly
-        [colorPicker]="createStyleForm.get(item).value"
+        [colorPicker]="styleForm.get(item).value"
         [cpPresetColors]="presetColors"
-        [value]="createStyleForm.get(item).value"
-        (colorPickerChange)="createStyleForm.get(item).setValue($event)"
-        [style.background]="createStyleForm.get(item).value"
+        [value]="styleForm.get(item).value"
+        (colorPickerChange)="styleForm.get(item).setValue($event)"
+        [style.background]="styleForm.get(item).value"
         [cpPosition]="position"
       />
     </ng-template>

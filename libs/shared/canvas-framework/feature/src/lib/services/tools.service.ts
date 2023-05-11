@@ -19,21 +19,15 @@ import { ToolsProvider } from './tools.provider';
   providedIn: 'root',
 })
 export class ToolsService implements OnDestroy {
-  private enableArrowTool = false;
-  private enableDrawingCompare = false;
   private enableManualCountTool = false;
-  private enableManualLinkedCountTool = false;
-  private enableManualLinkedLengthTool = false;
   private enableLengthTool = false;
   private enableAutoCountTool = false;
+  private enableAutomateTakeoff = false;
   private enableAreaTool = false;
   private enableLegend = false;
-  private enablePolarMode = false;
   private enableDebugTool = false;
-  private enableLinkedViewTool = false;
   private enableAddersAndElevations = false;
   private isMeasurementSummary = false;
-  private enableRenderPDFOnCanvas = false;
   alive = true;
 
   constructor(
@@ -41,9 +35,6 @@ export class ToolsService implements OnDestroy {
     stateService: StateService,
     private translocoService: TranslocoService
   ) {
-    stateService.enableArrowTool$.pipe(takeWhile(() => this.alive)).subscribe((enableArrowTool) => {
-      this.enableArrowTool = enableArrowTool;
-    });
     stateService.enableManualCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualCountTool) => {
       this.enableManualCountTool = enableManualCountTool;
     });
@@ -53,42 +44,23 @@ export class ToolsService implements OnDestroy {
     stateService.enableAutoCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutoCountTool) => {
       this.enableAutoCountTool = enableAutoCountTool;
     });
+    stateService.enableAutomateTakeoffTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutomateTakeoff) => {
+      this.enableAutomateTakeoff = enableAutomateTakeoff;
+    });
     stateService.enableAreaTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAreaTool) => {
       this.enableAreaTool = enableAreaTool;
     });
     stateService.enableLegend$.pipe(takeWhile(() => this.alive)).subscribe((enableLegend) => {
       this.enableLegend = enableLegend;
     });
-    stateService.enablePolarModeTool$.pipe(takeWhile(() => this.alive)).subscribe((enablePolarMode) => {
-      this.enablePolarMode = enablePolarMode;
-    });
-    stateService.enableDrawingCompare$.pipe(takeWhile(() => this.alive)).subscribe((enableDrawingCompare) => {
-      this.enableDrawingCompare = enableDrawingCompare;
-    });
-    stateService.enableManualLinkedCountTool$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableManualLinkedCountTool) => {
-        this.enableManualLinkedCountTool = enableManualLinkedCountTool;
-      });
-    stateService.enableManualLinkedLengthTool$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableManualLinkedCountTool) => {
-        this.enableManualLinkedLengthTool = enableManualLinkedCountTool;
-      });
     stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
-    });
-    stateService.enableLinkedViewTool$.pipe(takeWhile(() => this.alive)).subscribe((enableLinkedViewTool) => {
-      this.enableLinkedViewTool = enableLinkedViewTool;
     });
     stateService.enableAddersElevation$.pipe(takeWhile(() => this.alive)).subscribe((enableAddersElevation) => {
       this.enableAddersAndElevations = enableAddersElevation;
     });
     stateService.featureMeasurementSummary$.pipe(takeWhile(() => this.alive)).subscribe((featureMeasurementSummary) => {
       this.isMeasurementSummary = featureMeasurementSummary;
-    });
-    stateService.enableRenderPDFOnCanvas$.pipe(takeWhile(() => this.alive)).subscribe((enableRenderPDFOnCanvas) => {
-      this.enableRenderPDFOnCanvas = enableRenderPDFOnCanvas;
     });
   }
 
@@ -467,17 +439,13 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.rectangle);
     tools.push(this.toolsProvider.circle);
     tools.push(this.toolsProvider.stickyNote);
-    if (this.enableArrowTool) {
-      tools.push(this.toolsProvider.arrow);
-    }
+    tools.push(this.toolsProvider.arrow);
     tools.push(this.toolsProvider.highlighterLine);
     tools.push(this.toolsProvider.highlighter);
 
     !detached && tools.push(this.toolsProvider.dimensionLine);
 
-    if (this.enableLinkedViewTool) {
-      !detached && tools.push(this.toolsProvider.linkedView);
-    }
+    !detached && tools.push(this.toolsProvider.linkedView);
 
     return tools;
   }
@@ -509,6 +477,9 @@ export class ToolsService implements OnDestroy {
     if (this.enableAutoCountTool) {
       !detached && tools.push(this.toolsProvider.autoCount);
     }
+    if (this.enableAutomateTakeoff) {
+      !detached && tools.push(this.toolsProvider.automateTakeoff);
+    }
 
     return tools;
   }
@@ -533,18 +504,6 @@ export class ToolsService implements OnDestroy {
     if (tool) {
       tool.tool.isAddition = true;
       tool.tool.groupId = obj.groupId;
-      tool.tool.style = {
-        baseFill: obj.baseFill,
-        baseStroke: obj.baseStroke,
-        strokeWidth: obj.strokeWidth,
-        linePattern: obj.linePattern,
-        circleStyle: obj.circleStyle,
-        radius: obj.radius,
-        pointText: obj.pointText,
-        layerId: obj.layerId,
-        styleId: obj.styleId,
-        opacity: obj.opacity,
-      };
     }
 
     return tool;
@@ -562,9 +521,7 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.toggleAnnotations);
     tools.push(this.toolsProvider.pointText);
     tools.push(this.toolsProvider.crosshair);
-    if (this.enablePolarMode) {
-      tools.push(this.toolsProvider.polar);
-    }
+    tools.push(this.toolsProvider.polar);
 
     return tools;
   }
@@ -582,10 +539,8 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.disconnect);
     tools.push(this.toolsProvider.uncount);
     tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
-    if (this.enablePolarMode) {
-      tools.push(this.toolsProvider.togglePolarOverride);
-      tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
-    }
+    tools.push(this.toolsProvider.togglePolarOverride);
+    tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
     !detached && tools.push(this.toolsProvider.autoCountSearchTool);
     tools.push(this.toolsProvider.addToRun);
     !detached && tools.push(this.toolsProvider.nextDrawing);
@@ -603,11 +558,9 @@ export class ToolsService implements OnDestroy {
 
   getDrawingTools(): CanvasCommand[] {
     const tools: CanvasCommand[] = [];
-
-    if (this.enableDrawingCompare) {
-      tools.push(this.toolsProvider.drawingCompare);
-    }
+    tools.push(this.toolsProvider.drawingCompare);
     tools.push(this.toolsProvider.renameCurrentDrawing);
+    
     if (this.isMeasurementSummary) {
       tools.push(this.toolsProvider.measurementSummary);
     }
@@ -622,23 +575,8 @@ export class ToolsService implements OnDestroy {
     if (this.enableDebugTool) {
       tools.push(this.toolsProvider.debugTool);
     }
-    if (this.enableRenderPDFOnCanvas) {
-      tools.push(this.toolsProvider.renderPDFOnCanvas);
-    }
 
     return tools;
   }
-
-  getLinkedTakeoffTools(): CanvasCommand[] {
-    const tools: CanvasCommand[] = [];
-
-    if (this.enableManualLinkedCountTool) {
-      tools.push(this.toolsProvider.linkedPointGroup);
-    }
-    if (this.enableManualLinkedLengthTool) {
-      tools.push(this.toolsProvider.linkedConnectedLine);
-    }
-
-    return tools;
-  }
+ 
 }

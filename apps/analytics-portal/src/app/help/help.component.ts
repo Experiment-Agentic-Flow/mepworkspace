@@ -24,7 +24,6 @@ import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import { AboutComponent } from '../home/components/about/about.component';
 import { ProfileComponent } from '../shared/profile/profile.component';
-import { SubscriptionsComponent } from '../home/components/subscriptions/subscriptions.component';
 import { CustomerRole } from '../models/customer-role';
 import { CustomerService } from '../services/customer.service';
 import { ModalService, ModalSize } from '../services/modal.service';
@@ -50,8 +49,6 @@ export class HelpComponent implements OnInit, OnDestroy{
   public showAbout = false;
   public showContReleaseNotes = false;
   public showContUserGuide = false;
-  public showDistReleaseNotes = false;
-  public showDistUserGuide = false;
   public showManfReleaseNotes = false;
   public showManfUserGuide = false;
   public showProfile = false;
@@ -79,8 +76,6 @@ export class HelpComponent implements OnInit, OnDestroy{
         this.showAbout = true;
         this.showContReleaseNotes = false;
         this.showContUserGuide = false;
-        this.showDistReleaseNotes = false;
-        this.showDistUserGuide = false;
         this.showManfReleaseNotes = true;
         this.showManfUserGuide = true;
         this.showProfile = true;
@@ -89,28 +84,11 @@ export class HelpComponent implements OnInit, OnDestroy{
         this.showTerms = true;
         break;
 
-      case CustomerRole.distributor:
-        this.isInternal = false;
-        this.showAbout = false;
-        this.showContReleaseNotes = false;
-        this.showContUserGuide = false;
-        this.showDistReleaseNotes = false;
-        this.showDistUserGuide = true;
-        this.showManfReleaseNotes = false;
-        this.showManfUserGuide = false;
-        this.showProfile = false;
-        this.showScoreOverview = false;
-        this.showSubscriptions = false;
-        this.showTerms = false;
-        break;
-
       case CustomerRole.contractor:
         this.isInternal = false;
         this.showAbout = false;
         this.showContReleaseNotes = false;
         this.showContUserGuide = true;
-        this.showDistReleaseNotes = false;
-        this.showDistUserGuide = false;
         this.showManfReleaseNotes = false;
         this.showManfUserGuide = false;
         this.showProfile = false;
@@ -124,8 +102,6 @@ export class HelpComponent implements OnInit, OnDestroy{
         this.showAbout = false;
         this.showContReleaseNotes = true;
         this.showContUserGuide = true;
-        this.showDistReleaseNotes = true;
-        this.showDistUserGuide = true;
         this.showManfReleaseNotes = true;
         this.showManfUserGuide = true;
         this.showProfile = false;
@@ -188,14 +164,6 @@ export class HelpComponent implements OnInit, OnDestroy{
     });
 
     this.bsModalRef.content.agreeEvent.subscribe(() => {
-      this.closeModal();
-    });
-  }
-
-  public openModalSubscriptions(): void {
-    this.bsModalRef = this.modalService.show(SubscriptionsComponent, ModalSize.medium);
-
-    this.bsModalRef.content.closeEvent.subscribe(() => {
       this.closeModal();
     });
   }

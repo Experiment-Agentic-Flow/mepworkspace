@@ -1,3 +1,5 @@
+import { MatTabsModule } from '@angular/material/tabs';
+import { OrderCivicAddressComponent } from './components/order-civic-address/order-civic-address.component';
 import { BomCellTemplateComponent } from './components/order-list-grid/templates/bom-cell-template.component';
 import { PurchaseOrderCellTemplateComponent } from './components/order-list-grid/templates/purchase-order-cell-template.component';
 import { OrderProjectNameCellTemplateComponent } from './components/order-list-grid/templates/order-project-name-cell-template.component';
@@ -15,11 +17,12 @@ import { OrderSelectionComponent } from './components/order-selection/order-sele
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { DxCheckBoxModule, DxDateBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { DxCheckBoxModule, DxDateBoxModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -28,6 +31,9 @@ import { MyOrdersComponent } from './containers/my-orders/my-orders.component';
 import { OrderListGridComponent } from './components/order-list-grid/order-list-grid.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { OrderItemsResolutionCellTemplateComponent } from './components/order-items/templates/order-items-resolution-cell-template.component';
+import {MatIconModule} from '@angular/material/icon';
+import {MatExpansionModule} from '@angular/material/expansion';
+import { OrderErpSyncStatusCellTemplateComponent } from './components/order-list-grid/templates/order-erp-sync-status-cell-template.component';
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -63,15 +69,20 @@ export const ordersFeatureRoutes: Route[] = [
     TranslocoLocaleModule,
     DxTooltipModule,
     NgSelectModule,
+    DxSelectBoxModule,
     DxCheckBoxModule,
     DxDateBoxModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
     SharedLegacyUiModule,
     SharedContactsUiModule,
     SharedLegacyUtilsCommonModule,
-    SharedUserInterfaceMepChipsModule
+    SharedUserInterfaceMepChipsModule,
+    MatTabsModule,
+    MatIconModule,
+    MatExpansionModule
   ],
   declarations: [
     OrdersComponent,
@@ -86,7 +97,9 @@ export const ordersFeatureRoutes: Route[] = [
     OrderStatusCellTemplateComponent,
     PurchaseOrderCellTemplateComponent,
     OrderProjectNameCellTemplateComponent,
-    BomCellTemplateComponent
+    BomCellTemplateComponent,
+    OrderCivicAddressComponent,
+    OrderErpSyncStatusCellTemplateComponent
   ],
   providers: [
     {

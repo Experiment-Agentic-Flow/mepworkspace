@@ -4,6 +4,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-labor',
@@ -40,7 +41,8 @@ export class LaborComponent implements OnInit, OnDestroy {
   constructor(
     private closeoutFacade: CloseoutFacade,
     private stateService: CloseoutStateService,
-    private estimatesFacade: HcuiEstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade,
+    private _router: Router
   ) {
     this.stateService.featureFlagData$.pipe(take(1)).subscribe((featureFlagData) => {
       this.isUKLicense = featureFlagData.TruEst_UKLicense;
@@ -125,6 +127,14 @@ export class LaborComponent implements OnInit, OnDestroy {
     this.closeoutFacade.DirectLaborTotalsShow(false);
     switch (component) {
       case 'mep-crewrate': {
+        // changes the route without moving from the current view or
+        // triggering a navigation event
+        this._router.navigate([], {
+          relativeTo: this._router.url as any,
+          fragment: 'directLabor',
+          skipLocationChange: true,
+          // do not trigger navigation
+        });
         this.directLaborMenuVisible = false;
         this.crewRateVisible = true;
 
@@ -143,6 +153,12 @@ export class LaborComponent implements OnInit, OnDestroy {
         break;
       }
       case 'mep-indirectlabor': {
+        this._router.navigate([], {
+          relativeTo: this._router.url as any,
+          fragment: 'indirectLabor',
+          skipLocationChange: true,
+        });
+
         this.directLaborMenuVisible = false;
         this.crewRateVisible = false;
 
@@ -161,6 +177,12 @@ export class LaborComponent implements OnInit, OnDestroy {
         break;
       }
       case 'mep-breakmaster': {
+        this._router.navigate([], {
+          relativeTo: this._router.url as any,
+          fragment: 'breakdownFactoring',
+          skipLocationChange: true,
+        });
+
         this.crewRateVisible = false;
         this.directLaborMenuVisible = false;
 
@@ -179,6 +201,11 @@ export class LaborComponent implements OnInit, OnDestroy {
         break;
       }
       case 'mep-labor': {
+        this._router.navigate([], {
+          relativeTo: this._router.url as any,
+          fragment: null,
+          skipLocationChange: true,
+        });
         this.directLaborMenuVisible = true;
         this.crewRateVisible = false;
 

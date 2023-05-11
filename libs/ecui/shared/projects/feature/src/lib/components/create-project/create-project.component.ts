@@ -135,6 +135,7 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
       );
     this.locationLogic.validatorKey = () => WizardHelper.validateLocationKey(this.locationLogic);
     this.code.validateKey = () => WizardHelper.validateProjectCodeKey(this.code);
+    this.durationLogic.validatorKey = () => false;
     //this.sizeLogic.validatorKey = () => this.validateProjectSizeKey();
 
     this.architectLogic.validatorKey = () => this.validateArchitectKey();
@@ -165,6 +166,12 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   }
 
   private sessionToken: any;
+
+  clickMinusEvent() {
+    if (this.durationLogic.integerValue <= this.durationMaxValue) {
+       this.durationLogic.errorCode = '';
+    }
+  }
 
   private setEveryOne() {
     if (this.sessionToken) {

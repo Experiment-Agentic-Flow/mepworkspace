@@ -39,13 +39,12 @@ export class DxPopupTestDoubleComponent {
   @Input() showTitle;
   @Input() visible;
   @Input() dragEnabled;
-  @Input() closeOnOutsideClick;
+  @Input() hideOnOutsideClick;
   @Input() resizeEnabled;
   @Input() shading;
   @Input() showCloseButton;
   @Input() deferRendering;
   @Input() contentTemplate = 'content';
-  @Input() elementAttr;
   @Input() fullScreen;
   @Input() wrapperAttr;
   @Output() onInitialized = new EventEmitter();

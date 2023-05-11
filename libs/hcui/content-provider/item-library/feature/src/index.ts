@@ -1,3 +1,3 @@
 export * from './lib/hcui-content-provider-item-library-feature.module';
-export * from './lib/search-config/item-library-search.config';
+export * from './lib/search-config/item-library-search-config.factory';
 export * from './lib/application-services/state.service';

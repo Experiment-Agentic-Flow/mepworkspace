@@ -48,10 +48,20 @@ export abstract class StateService {
   abstract selectedProject$: Observable<ProjectResponse>;
   abstract featureDevBreadcrumbs$: Observable<boolean>;
   abstract featureDevRefactorTakeoff$: Observable<boolean>;
+  abstract featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
+  abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
+  abstract featureTopazDiscoveryUK$: Observable<boolean>;
+  abstract isUnlinkedSuccessfully$: Observable<boolean>;
+  abstract isDeleteTakeoffSagaEnabled$: Observable<boolean>;
+  abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
+  abstract featureDevRefactorCustomTakeoff$:  Observable<boolean>;
+  abstract isLinkedSuccessfully$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleAttachmentsSlider(isOpened: boolean);
   abstract saveTakeoff(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup);
+  abstract unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string, estimateId: string, annotationGroupId: string });
   abstract initializeGraphicalTakeoffStateForSaga();
+  abstract startDeleteTakeoff(deleteItem: { estimateLineItemId: string, annotationGroupId: string, estimateId: string });
 }

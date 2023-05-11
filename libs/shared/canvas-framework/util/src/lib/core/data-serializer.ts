@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActionType } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectStyler,
@@ -7,14 +8,14 @@ import {
   AnnotationSerializer,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import groupBy from 'lodash/groupBy';
+import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import CallbackInvoker from './callback-invoker';
 import Selector from './selector';
 import Utilities from './utilities';
-import ActiveCanvas from '../+state/active-canvas';
+import WorkspaceUtil from './utilities.workspace';
 
 /**
  * data persistence functions
@@ -28,7 +29,8 @@ export default class DataSerializer {
     private annotationObjectStyler: AnnotationObjectStyler,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSerializer: AnnotationSerializer,
-    private utilities: Utilities
+    private utilities: Utilities,
+    private workspaceUtil: WorkspaceUtil
   ) {}
 
   serializeObject(objectToSerialize) {
@@ -47,7 +49,7 @@ export default class DataSerializer {
    */
   serializeAllObjects(objectsToSerialize: any[]) {
     let objects = [];
-    objectsToSerialize.forEach(obj => {
+    objectsToSerialize.forEach((obj) => {
       const object = this.serializeObject(obj);
       objects.push(object);
     });
@@ -80,18 +82,15 @@ export default class DataSerializer {
     const commandObjects = [];
 
     annotationGroupSaveObjects.forEach((item) => {
-      const groupedObjects = groupBy(item.group, 'groupId');
+      const groupedObjects: Record<string, any[]> = groupBy(item.group, 'groupId');
 
-      for (let key in groupedObjects) {
-        if (groupedObjects.hasOwnProperty(key)) {
-          const groupedAnnotations = groupedObjects[key];
-          const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations, item.group, options);
-          // prevent null saves
-          if (commandData?.objects.length > 0) {
-            commandObjects.push({ command: commandData, crudOperation: item.crudOperation });
-          }
+      Object.values(groupedObjects).forEach((groupedAnnotations) => {
+        const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations, item.group, options);
+        // prevent null saves
+        if (commandData?.objects.length > 0) {
+          commandObjects.push({ command: commandData, crudOperation: item.crudOperation });
         }
-      }
+      });
     });
 
     CallbackInvoker.invoke({
@@ -105,24 +104,10 @@ export default class DataSerializer {
   /**
    * Saves objects to the database
    * @param objectToSave the object to serialize.
-   * returns new object with rawShape in json format
    */
   saveObjects(objectsToSave: any[], options: SaveOptions, takeoffIdsToDelete?: any[]) {
     if (objectsToSave.length === 1 && objectsToSave[0].groupType === AnnotationsConstants.GROUP_TYPE.legend) {
-      const legendPosition: LegendPosition = {
-        top: objectsToSave[0].top,
-        left: objectsToSave[0].left,
-        angle: objectsToSave[0].angle,
-        scaleX: objectsToSave[0].scaleX,
-        scaleY: objectsToSave[0].scaleY,
-      };
-
-      // save legend position
-      CallbackInvoker.invoke({
-        name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
-        type: 'notify',
-        data: legendPosition,
-      });
+      this.saveLegendPosition(objectsToSave[0]);
       return;
     }
 
@@ -136,30 +121,43 @@ export default class DataSerializer {
     };
     options = Object.assign(defaultOptions, options);
 
-    const groupedObjects = groupBy(objectsToSave, 'groupId');
+    const groupedObjects: Record<string, any[]> = groupBy(objectsToSave, 'groupId');
 
-    for (let key in groupedObjects) {
-      if (groupedObjects.hasOwnProperty(key)) {
-        const groupedAnnotations = groupedObjects[key];
+    Object.values(groupedObjects).forEach((groupedAnnotations) => {
+      const commandData = this.getSaveAnnotationsCommandData(
+        groupedAnnotations,
+        objectsToSave,
+        options,
+        takeoffIdsToDelete
+      );
 
-        const commandData = this.getSaveAnnotationsCommandData(
-          groupedAnnotations,
-          objectsToSave,
-          options,
-          takeoffIdsToDelete
-        );
-
-        // prevent null saves
-        if (commandData?.objects.length > 0) {
-          CallbackInvoker.invoke({
-            name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-            type: 'data',
-            action: 'save',
-            data: commandData,
-          });
-        }
+      // prevent null saves
+      if (commandData?.objects.length > 0) {
+        CallbackInvoker.invoke({
+          name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
+          type: 'data',
+          action: 'save',
+          data: commandData,
+        });
       }
-    }
+    });
+  }
+
+  private saveLegendPosition(legendObj) {
+    const legendPosition: LegendPosition = {
+      top: legendObj.top,
+      left: legendObj.left,
+      angle: legendObj.angle,
+      scaleX: legendObj.scaleX,
+      scaleY: legendObj.scaleY,
+    };
+
+    // save legend position
+    CallbackInvoker.invoke({
+      name: CANVAS_CALLBACK_NAME.saveLegendPositionCallBack,
+      type: 'notify',
+      data: legendPosition,
+    });
   }
 
   getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options, takeoffIdsToDelete?) {
@@ -225,11 +223,11 @@ export default class DataSerializer {
     }
 
     return {
-      objects: objects,
-      takeoffIdsToDelete: takeoffIdsToDelete,
-      options: options,
-      groupCount: groupCount,
-      viewport: viewport,
+      objects,
+      takeoffIdsToDelete,
+      options,
+      groupCount,
+      viewport,
     };
   }
 
@@ -259,6 +257,30 @@ export default class DataSerializer {
         ObjectUtils.destroy(objectsToDelete[obj]);
       }
     }
+  }
+
+  updateAndSaveCollidingObjects(workspace) {
+    if (!workspace) {
+      return;
+    }
+
+    const collidingObjects = this.workspaceUtil.getCollidingObjects(workspace);
+    if (!collidingObjects) {
+      return;
+    }
+
+    const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects([...collidingObjects]);
+    if (!objectsToSave || objectsToSave.size === 0) {
+      return;
+    }
+
+    this.saveObjects([...objectsToSave], {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      recalcOrdinal: true,
+    });
   }
 }
 

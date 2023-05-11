@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
@@ -19,7 +18,7 @@ import {
   tap,
   withLatestFrom,
 } from 'rxjs/operators';
-import { Page } from '../../../../model/src/lib/models/conversion-result';
+
 import { StateService } from '../application-services/state.service';
 import { DrawingsService } from '../services/drawings.service';
 import { ExportService } from '../services/export.service';
@@ -108,8 +107,24 @@ import {
   SaveDrawingOverlayError,
   GetDrawingOverlays,
   GetDrawingOverlaysSuccess,
-  GetDrawingOverlaysError
+  GetDrawingOverlaysError,
+  DeleteDrawingOverlay,
+  DeleteDrawingOverlayError,
+  DeleteDrawingOverlaySuccess,
+  SaveAndSwapDrawingOverlay,
+  SaveAndSwapDrawingOverlaySuccess,
+  SaveAndSwapDrawingOverlayError,
+  ReplaceDrawingOverlay,
+  ReplaceDrawingOverlaySuccess,
+  ReplaceDrawingOverlayError,
+  DownloadDrawingOverlay,
+  DownloadDrawingOverlaySuccess,
+  DownloadDrawingOverlayError,
+  DownloadMultipleDrawingOverlays,
+  DownloadMultipleDrawingOverlaysSuccess,
+  DownloadMultipleDrawingOverlaysError
 } from './drawings.actions';
+import { DrawingsFacade } from './drawings.facade';
 import { DrawingsState } from './drawings.reducer';
 
 @Injectable({
@@ -131,18 +146,6 @@ export class DrawingsEffects implements OnInitEffects {
     private isometricScaleService: IsometricScalesService,
     private drawingFacade: DrawingsFacade
   ) {}
-
-  ngrxOnInitEffects() {
-    this.trimbleNotificationsService.startConnection();
-    this.trimbleNotificationsService.drawingCreated$.subscribe((args) => {
-      this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
-    });
-    this.trimbleNotificationsService.conversionError$.subscribe((args) => {
-      this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
-    });
-
-    return { type: DrawingsActionTypes.DrawingEffectsInit };
-  }
 
   loadDrawings$ = createEffect(() =>
     this.actions$.pipe(
@@ -445,18 +448,13 @@ export class DrawingsEffects implements OnInitEffects {
             .find((x) => x.id === state.estimates.selectedId)
             .measurementSystem.startsWith('Metric');
           const selectedDrawingId = state.drawings.selectedId;
-          return combineLatest([
-            this.scalesService.getScalesForTenant(isMetric, selectedDrawingId),
-            this.stateService.isometricScale$,
-          ]).pipe(
+          return this.scalesService.getScalesForTenant(isMetric, selectedDrawingId).pipe(
             take(1),
-            map(([data, isometricScale]) => {
-              if (isometricScale) {
-                if (isMetric) {
-                  data.push(this.isometricScaleService.getIsoMetricScale());
-                } else {
-                  data.push(this.isometricScaleService.getIsoScale());
-                }
+            map((data) => {
+              if (isMetric) {
+                data.push(this.isometricScaleService.getIsoMetricScale());
+              } else {
+                data.push(this.isometricScaleService.getIsoScale());
               }
 
               return new DrawingScalesLoaded(data);
@@ -596,7 +594,8 @@ export class DrawingsEffects implements OnInitEffects {
         return this.exportService.exportDrawingWithAnnotations(action.drawingId, action.annotationGroups).pipe(
           map(() => {
             this.toastService.success(this.translocoService.translate('drawings.drawingExportSuccess'));
-            return new DownloadDrawingWithAnnotationsSuccess()}),
+            return new DownloadDrawingWithAnnotationsSuccess();
+          }),
           catchError((err) => {
             console.error(err);
             this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
@@ -631,14 +630,15 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  saveDrawingOverlay$ = createEffect(() => 
+  saveDrawingOverlay$ = createEffect(() =>
     this.actions$.pipe(
       ofType<SaveDrawingOverlay>(DrawingsActionTypes.SaveDrawingOverlay),
       switchMap((action) => {
         return this.drawingService.saveDrawingOverlay(action.overlay).pipe(
           map((data) => {
             this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
-            return new SaveDrawingOverlaySuccess(data)}),
+            return new SaveDrawingOverlaySuccess(data);
+          }),
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
             return of(new SaveDrawingOverlayError(err));
@@ -648,20 +648,147 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  getDrawingOverlays$ = createEffect(() => 
+  replaceDrawingOverlay$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<GetDrawingOverlays>(DrawingsActionTypes.GetDrawingOverlays),
+      ofType<ReplaceDrawingOverlay>(DrawingsActionTypes.ReplaceDrawingOverlay),
       switchMap((action) => {
-        return this.drawingService.getDrawingOverlays(action.estimateId).pipe(
+        return this.drawingService.replaceDrawingOverlay(action.overlay).pipe(
           map((data) => {
-            return new GetDrawingOverlaysSuccess(data)}),
+            this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+            return new ReplaceDrawingOverlaySuccess(data);
+          }),
           catchError((err) => {
-            return of(new GetDrawingOverlaysError(err));                
+            this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+            return of(new ReplaceDrawingOverlayError(err));
           })
         );
       })
     )
   );
 
+  saveAndSwapDrawingOverlay$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<SaveAndSwapDrawingOverlay>(DrawingsActionTypes.SaveAndSwapDrawingOverlay),
+      withLatestFrom(this.drawingFacade.drawingOverlays$),
+      concatMap((action) => {
+        const overlayExists = action[1].some((overlay) => {
+          return (
+            overlay.initialDrawingId === action[0].overlay.revisedDrawingId ||
+            overlay.revisedDrawingId === action[0].overlay.revisedDrawingId
+          );
+        });
 
+        if (overlayExists) {
+          return this.drawingService.deleteAllAssociatedOverlaysForDrawing(action[0].overlay.revisedDrawingId).pipe(
+            switchMap(() => {
+              return this.drawingService.saveDrawingOverlay(action[0].overlay);
+            }),
+            switchMap(() => {
+              return this.drawingService.swapDrawingOverlay(action[0].overlay);
+            }),
+            map((data) => {
+              this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+              return new SaveAndSwapDrawingOverlaySuccess(data);
+            }),
+            catchError((err) => {
+              this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+              return of(new SaveAndSwapDrawingOverlayError(err));
+            })
+          );
+        } else {
+          return this.drawingService.saveDrawingOverlay(action[0].overlay).pipe(
+            switchMap(() => {
+              return this.drawingService.swapDrawingOverlay(action[0].overlay);
+            }),
+            map((data) => {
+              this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+              return new SaveAndSwapDrawingOverlaySuccess(data);
+            }),
+            catchError((err) => {
+              this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+              return of(new SaveAndSwapDrawingOverlayError(err));
+            })
+          );
+        }
+      })
+    )
+  );
+
+  getDrawingOverlays$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<GetDrawingOverlays>(DrawingsActionTypes.GetDrawingOverlays),
+      switchMap((action) => {
+        return this.drawingService.getDrawingOverlays(action.estimateId).pipe(
+          map((data) => {
+            return new GetDrawingOverlaysSuccess(data);
+          }),
+          catchError((err) => {
+            return of(new GetDrawingOverlaysError(err));
+          })
+        );
+      })
+    )
+  );
+
+  deleteDrawingOverlay$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<DeleteDrawingOverlay>(DrawingsActionTypes.DeleteDrawingOverlay),
+      switchMap((action) => {
+        return this.drawingService.deleteDrawingOverlay(action.drawingOverlayId).pipe(
+          map((data) => {
+            this.toastService.success(this.translocoService.translate('drawings.deleteDrawingOverlaySuccess'));
+            return new DeleteDrawingOverlaySuccess(action.drawingOverlayId);
+          }),
+          catchError((err) => {
+            this.toastService.error(this.translocoService.translate('drawings.deleteDrawingOverlayError'));
+            return of(new DeleteDrawingOverlayError(err));
+          })
+        );
+      })
+    )
+  );
+
+  downloadDrawingOverlay$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<DownloadDrawingOverlay>(DrawingsActionTypes.DownloadDrawingOverlay),
+      switchMap((action) => {
+        return this.exportService.exportOverlay(action.drawingOverlay).pipe(
+          map(() => {
+            return new DownloadDrawingOverlaySuccess()}),
+          catchError((err) => {
+            console.error(err);
+            return of(new DownloadDrawingOverlayError(err));
+          })
+        );
+      })
+    )
+  );
+
+  downloadMultipleDrawingOverlays$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<DownloadMultipleDrawingOverlays>(DrawingsActionTypes.DownloadMultipleDrawingOverlays),
+      switchMap((action) => {
+        return this.exportService.exportMultipleOverlays(action.drawingOverlays).pipe(
+          map(() => {
+            return new DownloadMultipleDrawingOverlaysSuccess()}),
+          catchError((err) => {
+            console.error(err);
+            return of(new DownloadMultipleDrawingOverlaysError(err));
+          })
+        );
+      })
+    )
+  );
+
+  ngrxOnInitEffects() {
+    this.trimbleNotificationsService.startConnection();
+    this.trimbleNotificationsService.drawingCreated$.subscribe((args) => {
+      this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
+    });
+    this.trimbleNotificationsService.conversionError$.subscribe((args) => {
+      this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
+    });
+
+    return { type: DrawingsActionTypes.DrawingEffectsInit };
+  }
 }

@@ -305,6 +305,7 @@ describe('EstimateDataService', () => {
         status: DRAFT,
         contentLanguage: 'en',
         isModelBased: false,
+        projectId: '',
       };
 
       config.estimateDataURI = 'http://service/estimatedata/estimate';
@@ -344,6 +345,7 @@ describe('EstimateDataService', () => {
         status: DRAFT,
         contentLanguage: 'en',
         isModelBased: false,
+        projectId: '',
       };
 
       config.estimateDataURI = 'http://service/estimatedata/estimate';

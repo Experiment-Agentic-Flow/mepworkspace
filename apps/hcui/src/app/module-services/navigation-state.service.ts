@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
@@ -43,8 +43,14 @@ export class NavigationStateService implements StateService {
       this.applicationSettingsFacade.applicationSettings$,
     ]).pipe(map(([featureLMP, companySettings]) => !(featureLMP && companySettings.region === 'UK')));
 
-    this.myTrimbleAccountURI$ = this.licenseFacade.featureLMP$.pipe(
-      map((featureLMP) => (featureLMP ? environment.lmpURI : environment.ampURI))
+    this.myTrimbleAccountURI$ = combineLatest([this.licenseFacade.featureLMP$, this.licenseFacade.isEmsV4$]).pipe(
+      map(([featureLMP, isEmsV4]) => {
+        let myTrimbleURI = featureLMP ? environment.lmpURI : environment.ampURI;
+        if (isEmsV4) {
+          myTrimbleURI = environment.myTrimbleURI;
+        }
+        return myTrimbleURI;
+      })
     );
 
     this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(

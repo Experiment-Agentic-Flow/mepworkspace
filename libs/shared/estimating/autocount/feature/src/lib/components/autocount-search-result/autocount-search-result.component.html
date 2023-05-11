@@ -42,7 +42,7 @@
         <div title="{{ t('deleteSelectedResults') }}">
           <button
             id="autoCountSearchResultDeleteSelectedResults"
-            class="t-input-icon ticons ticons-trash_outline action-icon icon-large"
+            class="theme-input-icon ticons ticons-trash_outline action-icon icon-large"
             [disabled]="!isAnyMatchSelected"
             (click)="deleteSelectedMatches()"
           ></button>
@@ -71,6 +71,14 @@
       </dx-slider>
     </div>
 
+    <div id="autoCountLayer">
+      <label id="layerLabel" class="theme-input-label">{{ t('layerLabel') }}</label>
+      <mep-layer-selector
+        [selectedLayer]="selectedAutoCountLayerId"
+        (layerSelectionChanged)="onSelectedAutoCountLayerChanged($event)"
+      ></mep-layer-selector>
+    </div>
+
     <div id="autoCountStyle">
       <label id="styleLabel" class="theme-input-label">{{ t('styleLabel') }}</label>
       <mep-style-selector
@@ -82,16 +90,24 @@
   </div>
 
   <div id="autoCountSearchResultButtons">
-    <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-secondary" (click)="onClose()">
+    <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-outline" (click)="onClose()">
       {{ t('closeButton') }}
     </button>
     <button
-      id="autoCountSearchDrawResultsButton"
+      id="autoCountSearchResultDrawAndContinueButton"
+      type="button"
+      class="theme-button-secondary"
+      (click)="onDrawAndContinueSearchResults()"
+    >
+      {{ t('drawAndContinue') }}
+    </button>
+    <button
+      id="autoCountSearchDrawAndCloseResultsButton"
       type="submit"
       class="theme-button-primary"
-      (click)="onDrawSearchResults()"
+      (click)="onDrawAndCloseSearchResults()"
     >
-      {{ t('drawResultsButton') }}
+      {{ t('drawAndCloseResults') }}
     </button>
   </div>
 </div>

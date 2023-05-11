@@ -1,9 +1,7 @@
-import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { Action, createReducer, on } from '@ngrx/store';
 import * as MccaActions from '@hcworkspace/hcui/mcaa/data-access';
-import * as OrchestrationAction from './orchestration.actions';
 import * as SymbolPointsAction from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { Action, createReducer, on } from '@ngrx/store';
+import * as OrchestrationAction from './orchestration.actions';
 
 // OrchestrationState is used to manage actions which have to be dispatched based on a feature flag in the login+customer selection process
 // Each action with feature flag is described by the flag name, a typed action that represents the action dispatched in case a flag is true and a flag that indicates if the action was executed (initially set to false)
@@ -41,16 +39,6 @@ export const initialState: OrchestrationState = {
     {
       flag: 'TruEst_MCAA_Labor',
       action: MccaActions.authenticateMcaaTokenOnLogin(),
-      isExecuted: false,
-    },
-    {
-      flag: 'TruEst_LC_Layers',
-      action: LayersAction.initializeLayersForest(),
-      isExecuted: false,
-    },
-    {
-      flag: 'TruEst_LC_Styles',
-      action: loadStyles(),
       isExecuted: false,
     },
   ],

@@ -1,49 +1,70 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
+
+#jobSummaryTreeList {
+  max-height: calc(100vh - 40px) !important;
+  min-width: 100%;
+}
 
 .job-management-grid {
-  height: 100%;
-  background-color: #f1f6f6;
-  overflow-y: auto;
-  padding: 15px;
-
-  .container {
-    padding: 20px;
+  background-color: $col_gray_12;
+  .job-management-header-name {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 36px;
+    color: $col_gray_13;
   }
 
-  .job-management-header {
-    display: flex;
-    margin-bottom: 20px;
-    &-name {
-      font-family: 'Open Sans';
-      font-style: normal;
-      font-weight: 400;
-      font-size: 24px;
-      line-height: 36px;
-    }
-    &-search-filter {
-      margin-left: 35px;
-      margin-top: -5px;
-    }
-    button {
-      margin-left: 30px;
-    }
+  dx-button {
+    height: 36px;
   }
 
-  .form-control {
-    font-size: 14px;
-    #Input1 {
-      height: 40px;
-    }
+  .scroll-view {
+    height: 100%;
+    width: 100%;
   }
 
-  .form-group {
-    margin: 6px;
+  .header-name-click {
+    color: $col_trimble_blue;
+    cursor: pointer;
   }
 }
 
-:host ::ng-deep #jobs {
-  .dx-treelist-text-content {
-    color: $col_gray_14;
+.config-exist-dialog {
+  &-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    .no-btn {
+      height: 35px;
+    }
+    .yes-btn {
+      height: 35px;
+      margin-left: 10px;
+    }
+  }
+}
+
+:host ::ng-deep #jobSummaryTreeList {
+  .dx-toolbar-items-container {
+    background-color: $col_gray_12;
+  }
+
+  .dx-treelist-header-panel {
+    padding: 5px;
+    background-color: $col_gray_12;
+  }
+
+  .dx-row {
+    .dx-treelist-text-content {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 20px;
+      color: $col_gray_14;
+    }
   }
 
   td {
@@ -58,6 +79,7 @@
     font-weight: 400;
     font-size: 14px;
     line-height: 21px;
+    color: $col_gray_14;
   }
 
   .ng-select .ng-select-container {
@@ -67,47 +89,101 @@
   .dx-treelist-container .dx-sort-down::before {
     content: '\f053';
     margin-right: 10px;
+    color: $col_gray_14;
   }
 
   .dx-treelist-container .dx-sort-up::before {
     content: '\f054';
     margin-right: 10px;
+    color: $col_gray_14;
   }
 
   .dx-sort-none::before {
     content: '\f053';
     font-family: DXIcons, sans-serif;
     margin-right: 10px;
+    color: $col_gray_14;
   }
 
   .dx-sort-none {
     display: inline-block !important;
+    color: $col_gray_14;
   }
 
-  .dx-treelist-table .dx-header-row td{
-    background-color: $col_vanilla;
-    border-bottom: 1px solid $col_gray_15;
+  .dx-treelist-table .dx-header-row td {
+    background-color: #f1f6f6;
   }
-
 }
 
-:host ::ng-deep .job-management-grid {
-  .dx-treelist .dx-column-lines > td {
-    border-right: 1px solid $col_gray_15;
-    border-left: 1px solid $col_gray_15;
+::ng-deep .dx-overlay-shader {
+  background-color: #00000054;
+}
+
+::ng-deep .job-management-grid {
+  .dx-datagrid-text-content {
+    background: $col_white !important;
   }
 
-  .dx-treelist .dx-column-lines > td:nth-child(1) {
-    border-right: none;
-    border-left: none;
+  .dx-datagrid-rowsview .dx-row {
+    border-top: none;
   }
 
-  .dx-treelist .dx-column-lines > td:nth-child(6) {
-    border-right: none;
-    border-left: none;
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
+    border: none !important;
   }
 
-  .dx-treelist .dx-row-lines > td {
-    border-bottom: 1px solid $col_gray_15;
+  .dx-datagrid div.dx-datagrid-headers {
+    border: none !important;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+    border: none !important;
+  }
+}
+
+::ng-deep .dx-header-filter-menu {
+  .dx-overlay-content {
+    padding-bottom: 16px;
+  }
+
+  .dx-popup-content {
+    padding: 20px 20px 16px 20px;
+  }
+
+  .dx-popup-bottom {
+    padding-top: 0px !important;
+  }
+}
+
+::ng-deep .dx-dropdownbutton.action-btn {
+    display: flex;
+  .dx-button-normal {
+    background-color: transparent !important;
+    color: #2d6da3;
+    border: none;
+    border-radius: 0px;
+  }
+  .dx-button-content {
+    padding: 7px 18px 8px;
+  }
+}
+
+::ng-deep #jobManagementActionOptionsWrapper .dx-overlay-content {
+  min-width: 200px !important;
+}
+
+
+::ng-deep .job-management-action-btn-options {
+  .item-icon {
+    margin: 0px 5px;
+    text-align: center;
+    width: 24px;
+  }
+  .item-name {
+    margin-left: 10px;
+    font-family: $sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: $font-size-14;
   }
 }

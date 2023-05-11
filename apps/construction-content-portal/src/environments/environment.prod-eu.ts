@@ -1,4 +1,4 @@
-import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
+import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
 
@@ -17,6 +17,7 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
+  licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   logRocketKey: '',
@@ -31,6 +32,7 @@ export const environment: IEnvironment = {
   type: 'prod',
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
   features: {
-   showBreadcrumbs: false,
- }
+    showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
+  }
 };

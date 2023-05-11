@@ -1,9 +1,12 @@
 import { Component } from "@angular/core";
-import { fakeAsync, TestBed, tick, waitForAsync } from "@angular/core/testing";
+import { fakeAsync, flush, TestBed, tick, waitForAsync } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { DxTemplateModule } from "devextreme-angular";
 import { DxDataGridModule } from "devextreme-angular/ui/data-grid";
+import { MockService } from "ng-mocks";
 import { BomCellTemplateComponent } from "./bom-cell-template.component";
+import { Navigation, NavigationExtras, Router } from "@angular/router";
+import { StateService } from "../../../application-services/state.service";
 
 @Component({
     template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
@@ -16,22 +19,35 @@ import { BomCellTemplateComponent } from "./bom-cell-template.component";
     </dx-data-grid>`,
   })
 
-
 class WrapperComponent {
   dataSource = [
     {
-      bomId: 'bomId',
-      bomName: 'test'
+      bomId: '1',
+      bomName: 'test',
+      projectId: '2',
+      projectName: 'project-name'
     }
   ];
 };
+
+const stateServiceStub = MockService(StateService, {
+  selectProject: () => {}
+});
 
 describe('BomNameTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [DxDataGridModule, DxTemplateModule, RouterTestingModule],
-        declarations: [BomCellTemplateComponent, WrapperComponent]
+        imports: [
+          DxDataGridModule,
+          DxTemplateModule,
+          RouterTestingModule.withRoutes(
+            [{ path: 'bom/1', component: BomCellTemplateComponent }]
+          )],
+        declarations: [BomCellTemplateComponent, WrapperComponent],
+        providers: [
+          { provide: StateService, useFactory: () => stateServiceStub }
+        ]
       }).compileComponents();
     })
   );
@@ -75,6 +91,30 @@ describe('BomNameTemplateComponent', () => {
     const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
     const projectElement = cellTemplate.querySelector('a') as HTMLAnchorElement;
     const routerLink = projectElement.getAttribute('href');
-    expect(routerLink).toEqual('/bom/bomId');
+    expect(routerLink).toEqual('/bom/1');
+  }));
+
+  it('should set right previous route', fakeAsync(() => {
+    const router = TestBed.inject(Router);
+
+    spyOn(router, 'getCurrentNavigation').and.returnValue(<Navigation>{
+      previousNavigation: <NavigationExtras>{
+        finalUrl: '/bom/1',
+      },
+    });
+
+    const fixture = TestBed.createComponent(WrapperComponent);
+    fixture.detectChanges();
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    const bom = cellTemplate.querySelector('a') as HTMLAnchorElement;
+
+    bom.click();
+    let previousRoute = JSON.parse(sessionStorage.getItem('previousRoute'));
+
+    expect(previousRoute.route).toEqual('/bom/1');
+
+    flush();
   }));
 });

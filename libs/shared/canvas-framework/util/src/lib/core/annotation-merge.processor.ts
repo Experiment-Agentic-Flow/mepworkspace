@@ -70,11 +70,11 @@ export class AnnotationMergeProcessor {
       return false;
     }
 
-    if (!AnnotationObjectInfo.supportMerge(startGroup)) {
+    if (!this.annotationObjectInfo.supportMerge(startGroup)) {
       return false;
     }
 
-    return AnnotationObjectInfo.supportMerge(endGroup);
+    return this.annotationObjectInfo.supportMerge(endGroup);
   }
 
   private areGroupTypesCompatible(startGroupType: CANVAS_OBJECT_GROUP_TYPE, endGroupType: CANVAS_OBJECT_GROUP_TYPE) {
@@ -117,16 +117,17 @@ export class AnnotationMergeProcessor {
     const propertySetSource =
       firstPointOfEndGroup.takeoffId && !lastPointOfStartGroup.takeoffId ? firstPointOfEndGroup : lastPointOfStartGroup;
     [
-      'groupType',
+      'description',
       'groupId',
+      'groupType',
       'industry',
       'layer',
       'layerId',
+      'locked',
       'opacity',
       'subJobId',
       'takeoffId',
       'takeoffItem',
-      'description',
     ].forEach((prop) => {
       commonPropertySet[prop] = propertySetSource[prop];
     });

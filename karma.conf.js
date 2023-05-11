@@ -39,6 +39,7 @@ module.exports = (libPath) => {
     ],
     client: {
       jasmine: {
+        timeoutInterval: 10 /* seconds */ * 1000,
         //seed: '04793',
       },
       clearContext: false, // leave Jasmine Spec Runner output visible in browser
@@ -81,7 +82,7 @@ module.exports = (libPath) => {
     colors: true,
     logLevel: constants.LOG_INFO,
     autoWatch: true,
-    browserNoActivityTimeout: 60000,
+    browserNoActivityTimeout: 2 /* minutes */ * 60 * 1000,
     failOnEmptyTestSuite: true,
     singleRun: false,
     captureTimeout: 120000,

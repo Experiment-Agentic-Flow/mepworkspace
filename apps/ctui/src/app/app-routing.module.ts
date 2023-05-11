@@ -10,6 +10,7 @@ import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import {
   AssembliesComponent,
   AssembliesGuard,
+  AssembliesResolver,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,  
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
@@ -40,6 +41,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.ASSEMBLIES,
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuard],
     component: AssembliesComponent,
+    resolve: { AssembliesResolver },
     data: {
       topBarElements: {
         isToggleAndTitleHidden: true,

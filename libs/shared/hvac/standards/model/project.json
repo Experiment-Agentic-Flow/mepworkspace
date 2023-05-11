@@ -1,0 +1,32 @@
+{
+  "name": "shared-hvac-standards-model",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/hvac/standards/model/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/hvac/standards/model/**/*.ts",
+          "libs/shared/hvac/standards/model/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/hvac/standards/model/src/test.ts",
+        "tsConfig": "libs/shared/hvac/standards/model/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/hvac/standards/model/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-hvac-standards-model"]
+    }
+  },
+  "generators": {
+    "@nrwl/angular:component": {
+      "styleext": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:model"]
+}

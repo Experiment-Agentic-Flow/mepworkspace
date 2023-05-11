@@ -1,7 +1,8 @@
 {
   "actionPanel": {
     "addSearchItem": "Ajouter l'article",
-    "createNewItem": "Créer un nouvel article"
+    "createNewItem": "Créer un nouvel article",
+    "filterIconTooltip": "Filtrer les résultats"
   },
   "defaultComponents": {
     "searchBar": {
@@ -9,8 +10,7 @@
       "search": "Rechercher",
       "clear": "Supprimer",
       "searchTermRequired": "Le terme recherché est requis",
-      "filterIconTooltip": "Filtrer les résultats",
-      "filterIconDisabledTooltip": "Les filtres ne sont pas disponibles pour les résultats de la recherche par catégorie"
+      "searchTheEntireLibrary": "Rechercher dans toute la bibliothèque"
     },
     "searchResults": {
       "noResultsText": "Aucun résultat trouvé",

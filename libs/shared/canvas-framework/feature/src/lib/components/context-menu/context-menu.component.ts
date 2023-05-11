@@ -32,7 +32,6 @@ export class ContextMenuComponent implements OnDestroy {
   private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
   private isAlive = true;
-  private useCopyPasteAnnotationsFeature = false;
   private useMergeSplitAnnotationsFeature = false;
   private isAddersAndElevationsEnabled = false;
   private isMultiPageRunsEnabled = false;
@@ -54,15 +53,13 @@ export class ContextMenuComponent implements OnDestroy {
     private translocoService: TranslocoService
   ) {
     combineLatest([
-      this.stateService.enableCopyPasteAnnotations$,
       this.stateService.enableMergeSplitAnnotations$,
       this.stateService.enableAddersElevation$,
       this.stateService.enableMultiPageRuns$,
       this.stateService.canvasSettings$,
     ])
       .pipe(takeWhile(() => this.isAlive))
-      .subscribe(([enableCopyPaste, enableMergeSplit, enableAddersElevation, enableMultiPageRuns, canvasSettings]) => {
-        this.useCopyPasteAnnotationsFeature = enableCopyPaste;
+      .subscribe(([enableMergeSplit, enableAddersElevation, enableMultiPageRuns, canvasSettings]) => {
         this.useMergeSplitAnnotationsFeature = enableMergeSplit;
         this.isAddersAndElevationsEnabled = enableAddersElevation;
         this.isMultiPageRunsEnabled = enableMultiPageRuns;
@@ -91,7 +88,7 @@ export class ContextMenuComponent implements OnDestroy {
     this.addMenuItemsForAnnotationOrder(contextInfo);
     this.addMenuItemsForLinkToEstimating(contextInfo);
     this.addMenuItemsForActiveRun(contextInfo);
-    this.addMenuItemsForWorkspace(contextInfo);
+    this.addMenuItemForLock(contextInfo);
   }
 
   ngOnDestroy() {
@@ -112,6 +109,23 @@ export class ContextMenuComponent implements OnDestroy {
           },
         });
       }
+    }
+
+    if (this.contextProcessor.canToggleIncludeInCount(contextInfo)) {
+      this.items.push({
+        id: 'includeInCountMenuItem',
+        text: contextInfo.selectedObject.counted
+          ? this.translocoService.translate('canvas.contextMenu.excludeFromCount')
+          : this.translocoService.translate('canvas.contextMenu.includeInCount'),
+        callback: () => {
+          const objectProperties = {
+            groupId: contextInfo.selectedObject.groupId,
+            id: contextInfo.selectedObject.id,
+            counted: !contextInfo.selectedObject.counted,
+          };
+          this.canvasManager.updateObjectCountById(objectProperties);
+        },
+      });
     }
 
     if (this.contextProcessor.canAddPointToLine(contextInfo)) {
@@ -148,7 +162,7 @@ export class ContextMenuComponent implements OnDestroy {
       });
     }
 
-    if (this.useCopyPasteAnnotationsFeature && this.contextProcessor.canCopy(contextInfo)) {
+    if (this.contextProcessor.canCopy(contextInfo)) {
       const copyMenuItem = {
         id: 'copyMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.copy'),
@@ -169,11 +183,7 @@ export class ContextMenuComponent implements OnDestroy {
       this.items.push(copyMenuItem);
     }
 
-    if (
-      this.useCopyPasteAnnotationsFeature &&
-      this.contextProcessor.canPaste(contextInfo) &&
-      this.annotationClipboard.canPaste()
-    ) {
+    if (this.contextProcessor.canPaste(contextInfo) && this.annotationClipboard.canPaste()) {
       this.items.push({
         id: 'pasteMenuItem',
         text: this.translocoService.translate('canvas.contextMenu.paste'),
@@ -331,8 +341,8 @@ export class ContextMenuComponent implements OnDestroy {
     );
   }
 
-  private addMenuItemsForWorkspace(contextInfo: ContextInfo) {
-    if (!this.contextProcessor.canToggleLockWorkspace(contextInfo)) {
+  private addMenuItemForLock(contextInfo: ContextInfo) {
+    if (!this.contextProcessor.canToggleLock(contextInfo)) {
       return;
     }
 
@@ -344,9 +354,7 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('canvas.contextMenu.unlock'),
         cssStyle: this.BORDER_TOP_STYLE,
         callback: () => {
-          const direction = selectedObject.selectable ? 'back' : 'front';
-          this.canvasManager.changeAnnotationZOrder(selectedObject, direction);
-          this.canvasManager.toggleAnnotationLock(selectedObject);
+          this.canvasManager.toggleLockAndSaveGroup(selectedObject);
         },
       });
     } else {
@@ -355,9 +363,7 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('canvas.contextMenu.lock'),
         cssStyle: this.BORDER_TOP_STYLE,
         callback: () => {
-          const direction = selectedObject.selectable ? 'back' : 'front';
-          this.canvasManager.changeAnnotationZOrder(selectedObject, direction);
-          this.canvasManager.toggleAnnotationLock(selectedObject);
+          this.canvasManager.toggleLockAndSaveGroup(selectedObject);
         },
       });
     }

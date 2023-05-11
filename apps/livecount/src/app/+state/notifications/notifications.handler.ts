@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
-import { ActiveCanvasService, CanvasManager, CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -13,7 +13,7 @@ import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/sha
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
@@ -24,12 +24,10 @@ import { ReceivedNotificationMessage, RefreshType } from './models/notification-
   providedIn: 'root',
 })
 export class NotificationsHandler {
-  
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationsFacade: AnnotationsFacade,
     private canvasManager: CanvasManager,
-    private canvasStyleMapper: CanvasStyleMapper,
     private customerFacade: CustomerFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
@@ -38,7 +36,8 @@ export class NotificationsHandler {
     private router: Router,
     private stylesFacade: StylesFacade,
     private toolsProvider: ToolsProvider,
-    private detachedWindowService: DetachedWindowService
+    private detachedWindowService: DetachedWindowService,
+    private licenseFacade: LicenseFacade
   ) {}
 
   handle(message: ReceivedNotificationMessage) {
@@ -363,27 +362,22 @@ export class NotificationsHandler {
     this.layersFacade.setActiveLayer(layer.id);
 
     if (layer.metadata?.styleReferenceId) {
-      this.stylesFacade.activeStyleId$.pipe(take(1)).subscribe((activeStyleId) => {
-        const forceChangeStyle = activeStyleId === layer.metadata.styleReferenceId;
-
-        this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
-
-        // it is possible that properties from ActiveTool.properties to be changed by properties of 'Add to Run' action
-        if (forceChangeStyle) {
-          this.stylesFacade.activeStyle$.pipe(take(1)).subscribe((currentStyle) => {
-            const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(currentStyle);
-            this.canvasManager.changeToolProperties(canvasStyle);
-          });
-        }
-      });
+      this.stylesFacade.setActiveStyle(layer.metadata.styleReferenceId);
     }
   }
 
   private trySetStyleOnLayerByName(layer: LayerNode) {
-    this.stylesFacade.styles$
+    combineLatest([
+      this.licenseFacade.featureDevDiffLevelsStyles$,
+      this.stylesFacade.companyStyles$,
+      this.stylesFacade.jobStyles$,
+    ])
       .pipe(
-        map((styles) => styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase())),
-        take(1)
+        take(1),
+        map(([featureDevDiffLevelsStyles, companyStyles, jobStyles]) => {
+          const styles = featureDevDiffLevelsStyles ? jobStyles : companyStyles;
+          return styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase());
+        }),
       )
       .subscribe((style) => {
         if (style) {
@@ -396,7 +390,6 @@ export class NotificationsHandler {
   }
 
   private updateLayerStyle(layer: LayerNode, style: Style): void {
-    layer.metadata = { styleReferenceId: style.id };
     this.layersFacade.editLayer(layer.id, layer.nodeName, style.id);
   }
 }

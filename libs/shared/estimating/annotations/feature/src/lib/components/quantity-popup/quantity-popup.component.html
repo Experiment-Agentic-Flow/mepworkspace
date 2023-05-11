@@ -5,7 +5,7 @@
   [height]="'250px'"
   title="{{ 'sharedAnnotations.quantityPopup.lengthMeasurement' | transloco }}"
   [showCloseButton]="true"
-  [closeOnOutsideClick]="false"
+  [hideOnOutsideClick]="false"
   (onHiding)="quantityCanceled.emit()"
   (onShown)="onShown($event)"
 >

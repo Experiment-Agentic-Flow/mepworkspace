@@ -1,0 +1,176 @@
+import { Injectable, OnDestroy } from '@angular/core';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import {
+  DrawingsFacade,
+  SetDrawingHasAnnotations,
+  GetDrawingsWithAnnotations,
+  SetDrawingHasNoAnnotations,
+} from '@hcworkspace/shared/estimating/drawings/data-access';
+import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
+import { Action, Store } from '@ngrx/store';
+import { fetch } from '@nrwl/angular';
+import { of, Subject, zip } from 'rxjs';
+import { catchError, filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+
+import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+import { TranslocoService } from '@ngneat/transloco';
+
+@Injectable()
+export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
+  private readonly unsubscribe$ = new Subject();
+
+  /** @deprecated generated code //TODO: replace or remove */
+  init$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SharedGraphicalTakeoffActions.initSharedGraphicalTakeoff),
+      fetch({
+        run: (action) => {
+          // Your custom service 'load' logic goes here. For now just return a success action...
+          return SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffSuccess({ sharedGraphicalTakeoff: [] });
+        },
+        // onError: (action, error) => {
+        //   console.error('Error', error);
+        //   return SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffFailure({ error });
+        // },
+      })
+    )
+  );
+
+  migrateCompanyStyles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActions.loadJobStylesSuccess),
+      filter((action) => action.payload.length == 0),
+      map(() => {
+        return SharedGraphicalTakeoffActions.migrateCompanyStyles();
+      })
+    )
+  );
+
+  copyCompanyStylesToJob$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SharedGraphicalTakeoffActions.migrateCompanyStyles),
+      withLatestFrom(this.estimatesFacade.selectedEstimate$),
+      map(([_, selectedEstimate]) => {
+        return StylesActions.copyCompanyStylesToJob({
+          jobId: selectedEstimate.id,
+          industry: <any>selectedEstimate.industry,
+        });
+      })
+    )
+  );
+
+  updateLayerStyles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActions.copyCompanyStylesToJobSuccess),
+      filter((action) => !!action.stylesMap),
+      map((action) => {
+        return LayersActions.bulkUpdateLayerNodesStyles({ stylesMap: action.stylesMap });
+      })
+    )
+  );
+
+  updateAnnotationStyles$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(StylesActions.copyCompanyStylesToJobSuccess),
+      withLatestFrom(this.estimatesFacade.selectedEstimateId$),
+      map(([action, jobId]) => {
+        return AnnotationsActions.updateAnnotationStyles({ jobId: jobId, stylesMap: action.stylesMap });
+      })
+    )
+  );
+
+  migrateCompanyStylesSuccess$ = createEffect(() =>
+    zip(
+      this.actions$.pipe(ofType(LayersActions.bulkUpdateLayerNodesStylesSuccess)),
+      this.actions$.pipe(ofType(AnnotationsActions.updateAnnotationStylesSuccess))
+    ).pipe(switchMap(() => of(SharedGraphicalTakeoffActions.migrateCompanyStylesSuccess())))
+  );
+
+  migrateCompanyStylesFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        StylesActions.copyCompanyStylesToJobFailure,
+        LayersActions.bulkUpdateLayerNodesStylesFailure,
+        AnnotationsActions.updateAnnotationStylesFailure
+      ),
+      map((_) => {
+        const migrateCompanyStylesFailedMessage = this.translocoService.translate(
+          'graphicalTakeoff.styles.companyStylesMigrationFailed'
+        );
+        this.toastService.error(migrateCompanyStylesFailedMessage);
+
+        return SharedGraphicalTakeoffActions.migrateCompanyStylesFailure();
+      })
+    )
+  );
+
+  constructor(
+    private readonly actions$: Actions,
+    private store: Store<any>,
+    private readonly annotationsFacade: AnnotationsFacade,
+    private readonly drawingsFacade: DrawingsFacade,
+    private readonly estimatesFacade: EstimatesFacade,
+    private readonly toastService: MepToastService,
+    private readonly translocoService: TranslocoService
+  ) {}
+
+  ngrxOnInitEffects(): Action {
+    this.updateDrawingHasAnnotationsOnAnnotationsSaved();
+    this.updateDrawingHasAnnotationsOnAnnotationsDeleted();
+
+    return SharedGraphicalTakeoffActions.initSharedGraphicalTakeoff();
+  }
+
+  private updateDrawingHasAnnotationsOnAnnotationsSaved() {
+    this.annotationsFacade.annotationsSaved$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        skip(1),
+        filter((saved) => Boolean(saved))
+      )
+      .subscribe((saved) => {
+        if (!saved.drawingId) {
+          // don't know exactly on which drawings the annotations were saved, so update all from server
+          this.getDrawingsWithAnnotations();
+        } else {
+          this.store.dispatch(new SetDrawingHasAnnotations(saved.drawingId));
+        }
+      });
+  }
+
+  private updateDrawingHasAnnotationsOnAnnotationsDeleted() {
+    this.annotationsFacade.annotationsDeleted$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        skip(1),
+        filter((deleted) => Boolean(deleted))
+      )
+      .subscribe((deleted) => {
+        if (!deleted.drawingId) {
+          // don't know exactly from which drawings the annotations were deleted, so update all from server
+          this.getDrawingsWithAnnotations();
+        } else if (deleted.drawingEmptied) {
+          this.store.dispatch(new SetDrawingHasNoAnnotations(deleted.drawingId));
+        }
+      });
+  }
+
+  private getDrawingsWithAnnotations() {
+    this.drawingsFacade.allDrawings$.pipe(take(1)).subscribe((drawings) => {
+      const estimateId = drawings[0]?.estimateId;
+      if (estimateId) {
+        this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+}

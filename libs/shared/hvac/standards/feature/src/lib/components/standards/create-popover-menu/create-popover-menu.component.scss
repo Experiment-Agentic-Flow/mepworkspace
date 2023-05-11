@@ -1,0 +1,45 @@
+@import 'trimbleThemes/theme.scss';
+
+#createPopoverMenu {
+  display: block;
+  position: absolute;
+  float: right;
+  margin-top: 36px;
+  right: $spacing-02; // 8px
+  text-align: left;
+  z-index: 2000;
+  background-color: $col_white;
+  color: $col_trimble_gray;
+  width: 136px;
+  box-shadow: $box-shadow;
+}
+
+#popOverMenu {
+  list-style-type: none;
+  padding: 5px 0;
+  border-top: 1px solid $col_gray_2;
+  border-bottom: 1px solid $col_gray_2;
+
+  a {
+    display: inline-block;
+    width: 100%;
+    white-space: nowrap;
+    padding: 0 $spacing-03; // 0 16px
+    font-size: $font-size-12;
+    height: 32px;
+    line-height: 32px;
+    vertical-align: middle;
+    color: $col_trimble_gray;
+
+    &:hover {
+      cursor: pointer;
+      background-color: $col_blue_palest;
+      color: $col_trimble_gray;
+      text-decoration: none;
+    }
+
+    &.active {
+      border: none;
+    }
+  }
+}

@@ -1,33 +1,28 @@
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { ToolStyle } from '@hcworkspace/shared/canvas-framework/model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   beforeEach(() => {
     const annotationsFacade = MockService(AnnotationsFacade);
     const autocountFacade = MockService(AutocountFacade);
-    const canvasStyleMapper = MockService(CanvasStyleMapper);
     const drawingFacade = MockService(DrawingsFacade, {
       activeDrawingScale$: of(),
       drawingsListFilterText$: of(),
@@ -44,18 +39,22 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       featureFlagData$: of(),
     });
 
-    const stylesFacade = MockService(StylesFacade);
-
     const sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService, {
       userSettings$: of(),
     });
+
+    const takeoffOrchestratorFacadeStub = <any>{
+      get isLinkedSuccessfully$() {
+        return EMPTY;
+      },
+      linkLineItemAnnotation() {},
+    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AutocountFacade, useValue: autocountFacade },
-        { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: DrawingsFacade, useValue: drawingFacade },
         { provide: HcuiEstimatesFacade, useValue: estimatesFacade },
         { provide: LayersFacade, useValue: layersFacade },
@@ -64,7 +63,10 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
-        { provide: StylesFacade, useValue: stylesFacade },
+        {
+          provide: TakeoffOrchestratorFacade,
+          useFactory: () => takeoffOrchestratorFacadeStub,
+        },
       ],
     });
   });
@@ -132,7 +134,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
     service.canDeleteLinkedAnnotations();
 
-    expect(service.canDeleteLinkedAnnotations()).toBeFalsy();
+    expect(service.canDeleteLinkedAnnotations()).toBeTruthy();
   });
 
   describe('enableAddersElevation$', () => {
@@ -161,41 +163,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  describe('featureAnnotationProperties$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AnnotationProperties: value } });
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-        expect(service.featureAnnotationProperties$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('featureLayers$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Layers: value } });
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(service.featureLayers$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('featureStyles$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Styles: value } });
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-        expect(service.featureStyles$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('featureSaveOverlays$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -208,148 +175,17 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  describe('selectedOrDefaultStyle$', () => {
-    it('should return selected style and layer based on activeStyleId and layerId', () => {
-      const style = {
-        id: '1',
-        name: 'style1',
-        pointStyle: 'arrow',
-        strokeWidth: 1,
-        highlighterWidth: 2,
-        linePattern: LinePatternType.DashDot,
-        pointSize: 3,
-        lineColor: 'blue',
-        highlighterColor: 'yellow',
-        pointText: 'text1',
-        transparency: 0.5,
-        pointColor: 'green',
-        fillColor: 'red',
-        opacity: 1,
-        symbolPointId: 'id1',
-      };
-
-      const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
-      spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
-        baseFill: 'red',
-        baseStroke: 'blue',
-        strokeWidth: 1,
-        baseVertexStroke: 'green',
-        highlighterColor: 'yellow',
-        highlighterWidth: 2,
-        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-        styleId: '1',
-        circleStyle: 'arrow',
-        radius: 3,
-        transparency: 0.5,
-        pointText: 'text1',
-        opacity: 1,
-        symbolPointId: 'id1',
-      });
-
-      const layersFacadeStub = TestBed.inject(LayersFacade);
-      layersFacadeStub.activeLayerId$ = of('layerId-1');
-
-      const stylesFacadeStub = TestBed.inject(StylesFacade);
-      stylesFacadeStub.activeStyle$ = of(style);
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: true } as FeatureToggleData);
-
-      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      const emits: Partial<ToolStyle>[] = [];
-      service.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
-
-      expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
-      expect(emits[0]).toEqual({
-        baseFill: 'red',
-        baseStroke: 'blue',
-        strokeWidth: 1,
-        baseVertexStroke: 'green',
-        highlighterColor: 'yellow',
-        highlighterWidth: 2,
-        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-        styleId: '1',
-        circleStyle: 'arrow',
-        radius: 3,
-        transparency: 0.5,
-        pointText: 'text1',
-        opacity: 1,
-        symbolPointId: 'id1',
-        layerId: 'layerId-1',
-      });
-    });
-
-    it('should return selected style and default layer if layers feature flag is disabled', () => {
-      const style = {
-        id: '1',
-        name: 'style1',
-        pointStyle: 'arrow',
-        strokeWidth: 1,
-        highlighterWidth: 2,
-        linePattern: LinePatternType.DashDot,
-        pointSize: 3,
-        lineColor: 'blue',
-        highlighterColor: 'yellow',
-        pointText: 'text1',
-        transparency: 0.5,
-        pointColor: 'green',
-        fillColor: 'red',
-        opacity: 1,
-        symbolPointId: 'id1',
-      };
-
-      const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
-      spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
-        baseFill: 'red',
-        baseStroke: 'blue',
-        strokeWidth: 1,
-        baseVertexStroke: 'green',
-        highlighterColor: 'yellow',
-        highlighterWidth: 2,
-        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-        styleId: '1',
-        circleStyle: 'arrow',
-        radius: 3,
-        transparency: 0.5,
-        pointText: 'text1',
-        opacity: 1,
-        symbolPointId: 'id1',
-      });
-
-      const layersFacadeStub = TestBed.inject(LayersFacade);
-      layersFacadeStub.activeLayerId$ = of('layerId-1');
-
-      const stylesFacadeStub = TestBed.inject(StylesFacade);
-      stylesFacadeStub.activeStyle$ = of(style);
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ TruEst_LC_Layers: false } as FeatureToggleData);
-
-      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      const emits: Partial<ToolStyle>[] = [];
-      service.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
-
-      expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
-      expect(emits[0]).toEqual({
-        baseFill: 'red',
-        baseStroke: 'blue',
-        strokeWidth: 1,
-        baseVertexStroke: 'green',
-        highlighterColor: 'yellow',
-        highlighterWidth: 2,
-        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-        styleId: '1',
-        circleStyle: 'arrow',
-        radius: 3,
-        transparency: 0.5,
-        pointText: 'text1',
-        opacity: 1,
-        symbolPointId: 'id1',
-        layerId: 'default',
-      });
-    });
+  describe('autoRenameDrawingEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureDevAutoRenameDrawing$ = of(value);
+        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+        let result: boolean;
+        service.autoRenameDrawingEnabled$.subscribe((res) => (result = res));
+        expect(result).toEqual(value);
+      })
+    );
   });
 
   describe('AutocountFacade', () => {
@@ -443,5 +279,168 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       expect(text).toEqual(searchText);
       done();
     });
+  });
+
+  describe('setDrawingsListFilterText', () => {
+    it('should call setDrawingsListFilterText from DrawingsFacade', () => {
+      const searchText = 'searchText';
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.setDrawingsListFilterText(searchText);
+
+      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledOnceWith(searchText);
+    });
+  });
+
+  describe('Swap Drawings', () => {
+    it('should call drawingsFacade.swapDrawings', () => {
+      const drawingFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.swapDrawings('orig_id_1234', 'rev_id_1234', 'new Original name', {
+        a: 1,
+        b: 2,
+        c: 3,
+        d: 4,
+        tx: 5,
+        ty: 6,
+      });
+
+      expect(drawingFacade.swapDrawings).toHaveBeenCalledWith('orig_id_1234', 'rev_id_1234', 'new Original name', {
+        a: 1,
+        b: 2,
+        c: 3,
+        d: 4,
+        tx: 5,
+        ty: 6,
+      });
+    });
+  });
+
+  describe('saveDrawingOverlay', () => {
+    it('should call saveDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay' } as DrawingOverlay;
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.saveDrawingOverlay(overlayMock, true);
+
+      expect(drawingsFacade.saveDrawingOverlay).toHaveBeenCalledOnceWith(overlayMock, true);
+    });
+  });
+
+  describe('replaceDrawingOverlay', () => {
+    it('should call replaceDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.replaceDrawingOverlay(overlayMock);
+
+      expect(drawingsFacade.replaceDrawingOverlay).toHaveBeenCalled();
+    });
+  });
+
+  describe('getDrawingOverlays', () => {
+    it('should call getDrawingOverlays from DrawingsFacade', () => {
+      const estimateId = 'estimateId';
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.drawingOverlays$ = of([overlayMock]);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.getDrawingOverlays(estimateId);
+
+      expect(drawingsFacade.getDrawingOverlays).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteDrawingOverlay', () => {
+    it('should call deleteDrawingOverlay from DrawingsFacade', () => {
+      const estimateId = 'estimateId';
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.drawingOverlays$ = of([overlayMock]);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.deleteDrawingOverlay(estimateId);
+
+      expect(drawingsFacade.deleteDrawingOverlay).toHaveBeenCalled();
+    });
+  });
+
+  describe('downloadDrawingOverlay', () => {
+    it('should call downloadDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.downloadDrawingOverlay(overlayMock);
+
+      expect(drawingsFacade.downloadDrawingOverlay).toHaveBeenCalledWith(overlayMock);
+    });
+  });
+
+  describe('downloadMultipleDrawingOverlays', () => {
+    it('should call downloadMultipleDrawingOverlays from DrawingsFacade', () => {
+      const overlaysMock = [
+        { name: 'Test Overlay', estimateId: 'estimateId' },
+        { name: 'Test Overlay 2', estimateId: 'estimateId' },
+      ] as DrawingOverlay[];
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.downloadMultipleDrawingOverlays(overlaysMock);
+
+      expect(drawingsFacade.downloadMultipleDrawingOverlays).toHaveBeenCalledWith(overlaysMock);
+    });
+  });
+
+  describe('isDownloadDrawingOverlayInProgress$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on the drawing state value`, () => {
+        const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+        drawingFacadeStub.isDownloadDrawingOverlayInProgress$ = hot('a', { a: value });
+        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+        expect(subject.isDownloadDrawingOverlayInProgress$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isLinkedSuccessfully$', () => {
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      spyOnProperty(takeoffOrchestratorFacade, 'isLinkedSuccessfully$').and.returnValue(of(testcase));
+      const subject: SharedEstimatingGraphicalTakeoffFeatureStateService = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      const emit = [];
+      subject.isLinkedSuccessfully$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  it('should call linkLineItemAnnotation on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'linkLineItemAnnotation');
+    const linkInformation = {
+      estimateLineItemId: 'eliId1',
+      estimateId: 'estId1',
+      annotationGroupId: 'annotationGroupId1',
+      count: 3,
+      length: 0
+    };
+
+    const service: SharedEstimatingGraphicalTakeoffFeatureStateService = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+    service.linkLineItemAnnotation(linkInformation);
+
+    expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
   });
 });

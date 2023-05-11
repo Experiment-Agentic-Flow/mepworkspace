@@ -23,8 +23,6 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 export class AssembliesTakeoffComponent {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
-  @Input() panelHeight = 'calc(100vh - 86px)';
-  @Input() panelTopPosition: string = '39px';
   @Input() showAutomaticFittings = false;
   @Input() isQuantityReadOnly: boolean;
 
@@ -47,8 +45,8 @@ export class AssembliesTakeoffComponent {
   ) {}
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemAdded$.subscribe((item) => {
-      this.takeoffContentService.prepareContentForTakeoff(item.data.id, item.providerKey as Catalog);
+    options.api.events.searchItemsAdded$.subscribe((item) => {
+      this.takeoffContentService.prepareContentForTakeoff(item.data[0].id, item.providerKey as Catalog);
       this.showAddTakeoffPanel$.next(true);
       this.takeoffPanelOpenChange.emit(true);
     });
@@ -56,21 +54,13 @@ export class AssembliesTakeoffComponent {
 
   ngOnInit() {
     this.contentSearchOptions.actions.addSearchItem.text =
-      this.translocoService.translateObject('takeoff.addTakeoffButton');
+      this.translocoService.translateObject('estimateTakeoffFeature.addTakeoffButton');
     this.stateService.assembliesContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
 
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
-    this.stateService.featureDevBreadcrumbs$
-      .pipe(
-        take(1),
-        filter((featureDevBreadcrumbs) => featureDevBreadcrumbs)
-      )
-      .subscribe(() => {
-        this.panelHeight = 'calc(100vh - 119px)';
-      });
-    }
+  }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
     this.takeoffPanelComponentReady.emit(e);

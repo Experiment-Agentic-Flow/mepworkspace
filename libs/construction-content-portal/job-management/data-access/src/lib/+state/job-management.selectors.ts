@@ -6,6 +6,10 @@ export const getJobManagementState = createFeatureSelector<JobManagementState>(J
 
 export const isJobImportDialogVisible = createSelector(getJobManagementState, (state) => state.jobImportDialogFlag);
 
-export const isAddNewMfrDialogVisible = createSelector(getJobManagementState, (state) => state.adddNewMfrDialogFlag);
+export const isAddNewMfrDialogVisible = createSelector(getJobManagementState, (state) => state.addNewMfrDialogFlag);
 
+export const isAddNewHeaderDialogVisible = createSelector(getJobManagementState, (state) => state.addNewHeaderDialog);
 
+export const isAddNewPropertyDialogVisible = createSelector(getJobManagementState, (state) => state.addNewPropertyDialog);
+
+export const isAddNewPropertyValueDialogVisible = createSelector(getJobManagementState, (state) => state.addNewPropertyValueDialog);

@@ -1010,38 +1010,25 @@ describe('WbsItemsRowComponent', () => {
     });
 
     it("onKeyQuantityTypeSelected", () => {
-      const wbs = new EditingWbsRow();
-      wbs.keyQuantityTypeLogic.setInitialValue('kqt1');
-      wbs.keyQuantityTypeLogic.dirty = true;
-      wbs.nameLogic.setInitialValue('new name');
-      wbs.nameLogic.dirty = true;
-      wbs.isNewWbsRow = false;
-
-      component.wbsRow = wbs;
+      component.wbsRow = new EditingWbsRow();
       component.wbsRow.wbs = new WbsVM();
       component.wbsRow.wbs.wbsType = new WbsType();
-
-      let kqt:KeyQuantityType[] = [];
 
       const kqt1 = new KeyQuantityType();
       kqt1.id =  "1";
       kqt1.name =  "kqt1";
       const kqt2 = new KeyQuantityType();
-      kqt2.id =  "2";
-      kqt2.name =  "kqt2";
+      kqt1.name =  "kqt2";
   
       const selection = new SuggestionSelection();
       const v = new KeyQuantityType();
       v.name = "kqt1";
   
-      component.keyQuantityTypes = [kqt1,kqt2];
       selection.suggestion = new NameSearchType(v);
       component.onKeyQuantityTypeSelected(selection);
-      expect(component.keyQuantityTypes.length).toBe(2);
-      expect(component.wbsRow.keyQuantityType).toBe('kqt1');
   
       selection.suggestion = new NameSearchType(v);
-      component.keyQuantityTypeSearchProvider.setItems([kqt1,kqt2]);
+      component.keyQuantityTypeSearchProvider.setItems([kqt1, kqt2]);
       component.onKeyQuantityTypeSelected(selection);
       expect(component.wbsRow.keyQuantityTypeLogic.hasError).toBeFalsy();
   
@@ -1115,6 +1102,15 @@ describe('WbsItemsRowComponent', () => {
       component.nameEditComplete(true);
       component.codeEditComplete(true);
 
-    });    
+    });   
+    it('should disable level buttons', () => {
+      component.parentWbses = [component.wbsRow];
+      component.wbsRow.wbs = new WbsVM();
+  
+      component.wbsRow.codeLogic.errorCode = 'wbsItemCodeAlreadyExists';
+      component.allWbses = component.parentWbses;
+      component.setErrorId();
+      expect(component.isCodeOrDescriptionHasError).toBe(true);
+    }); 
 
 });

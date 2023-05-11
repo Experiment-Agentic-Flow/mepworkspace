@@ -429,15 +429,17 @@ export class ViewState {//extends SpreadsheetViewState {
     }
 
     setViewInfo(viewInfo: ViewInfo, reason?: ViewTableRowsChangedReason): boolean {
-        let refreshRows = true;
-        //let previousViewInfo = this._viewInfo;
+        // deal with bad tests
+        if ( ! viewInfo)
+          viewInfo = new ViewInfo("", "empty");
 
-        // Fix MEPTW-1824: Force refresh during view switch
-        // Dan, please double check when you have time
-        // let match = ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
-        /*if (match) {
-            refreshRows = false;
-        }*/
+        let refreshRows = true;
+        let previousViewInfo = this._viewInfo;
+        const sameViewRecTypeId = viewInfo.viewRecTypeId === previousViewInfo.viewRecTypeId;
+
+        const sameSortsAndConditions = ViewInfo.sortsMatch(previousViewInfo.sorts, viewInfo.sorts) && ViewInfo.conditionsMatch(previousViewInfo.conditions, viewInfo.conditions);
+        if (sameSortsAndConditions && sameViewRecTypeId)
+          refreshRows = false;
 
         this._viewInfo = viewInfo;
         this.viewRecTypeId = viewInfo.viewRecTypeId;
@@ -450,8 +452,10 @@ export class ViewState {//extends SpreadsheetViewState {
         //this._freezeColumnsFieldName = viewInfo.freezeColumnsFieldName;
         this.resetDetailItemLevel();
 
-        this.createFooterRowDataItem();
-        this.updateFooterRow();
+        if ( ! sameViewRecTypeId) {        
+          this.createFooterRowDataItem();
+          this.updateFooterRow();
+        }
 
         if (this.forceNextRowRefresh) {
             this.forceNextRowRefresh = false;
@@ -1310,7 +1314,7 @@ export class ViewState {//extends SpreadsheetViewState {
         return changed;
     }
     
-    public applyUserTrackableChange(viewRec: ViewRec, trackableChangeUpdate: TrackableChangeUpdate, uiContext?: object): boolean {
+    public applyUserTrackableChange(viewRec: ViewRec, trackableChangeUpdate: TrackableChangeUpdate, forceChange: boolean, uiContext?: object): boolean {
       //const recTypeId = this.viewTable.viewRecTypeId;
       let changed = false;
       // change the record in the estimate so that recalc gets forced.  The grid will push the value to the record (eventually)
@@ -1323,7 +1327,7 @@ export class ViewState {//extends SpreadsheetViewState {
           if (recTypesMatch && this.fieldChangeAllowed(viewRec, fieldName, method)) {
             const fromValue = FieldPath.getValueFromPropertyPath(trackableChangeUpdate.fromValues, fieldName);
             const toValue = FieldPath.getValueFromPropertyPath(trackableChangeUpdate.toValues, fieldName);
-            if (this.userChangedField(viewRec, fieldName, fromValue, toValue)) {
+            if (forceChange || this.userChangedField(viewRec, fieldName, fromValue, toValue)) {
                   changed = true;
                   // For unit AC, it's called when deleting unit in AC
                   this.viewRecManager.fieldWasChangedTrackableChange(viewRec, trackableChangeUpdate, uiContext);

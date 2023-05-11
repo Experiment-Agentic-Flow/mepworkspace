@@ -61,7 +61,7 @@
 
         <!-- By default enabled is false. https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/Configuration/export/#enabled.-->
         <!-- If dont need default export icon. We may remove the property or otherwise set isExportButtonEnabled to false -->
-        <dxo-export id="priced-items-grid-export" [enabled]="isExportButtonEnabled" [customizeExcelCell]="customizeExcelCell"></dxo-export>
+        <dxo-export id="priced-items-grid-export" [enabled]="isExportButtonEnabled"></dxo-export>
 
         <dxi-column type="selection" [allowReordering]="false" [allowResizing]="false" [width]="40"></dxi-column>
 
@@ -322,13 +322,13 @@
 
     <div class="footer" *transloco="let t; read:'summary.footer'">
       <button id="priced-items-grid-export-button" type="button" (click)="exportToExcel()"
-        class="t-button outlined --small">
+        class="t-button outlined">
         {{ (selectedPricedItems$ | async)?.length > 0 ? t('downloadSelectedItems') : t('downloadBom') }}
       </button>
 
       <mep-apply-discount *ngIf="allowEditing$ | async" class="align-self-center" [selectedPricedItemsList]="selectedPricedItems"></mep-apply-discount>
 
-      <button id="send-quote-button" class="t-button --small specialty-color" (click)="showSendGroupPanel()"
+      <button id="send-quote-button" class="t-button specialty-color" (click)="showSendGroupPanel()"
         *ngIf="(selectedPricedItems$ | async)?.length > 0">
         {{ts('sendQuote.sendForQuote')}}
       </button>

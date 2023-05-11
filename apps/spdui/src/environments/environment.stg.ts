@@ -1,6 +1,8 @@
+import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  aptrinsicKey: 'AP-N8RV6NKLW8RJ-2-2',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
@@ -8,6 +10,7 @@ export const environment: IEnvironment = {
   consumerKey: '112eccbf-0501-43c4-896b-f2a9070d9dc0',
   extendedProjectsURI: 'https://cloud.stage.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   loggerURI: '',
+  licenseURIv4: '',
   productId: '5691dc84-3ad8-488c-9dfb-f9c6f868252a',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [null],
@@ -19,5 +22,6 @@ export const environment: IEnvironment = {
   type: 'stg',
   features: {
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
   }
 };

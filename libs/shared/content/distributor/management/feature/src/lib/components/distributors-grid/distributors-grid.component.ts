@@ -2,17 +2,18 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { delay, finalize, map, takeUntil } from 'rxjs/operators';
+import { delay, finalize, map, takeUntil, catchError } from 'rxjs/operators';
 import { DistributorsGridColumnDefinition } from './configuration/distributors-grid-column-definition';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
 import {
   DistributorManagementFacade,
   DistributorManagementService,
 } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorStatus, MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import CustomStore from 'devextreme/data/custom_store';
 
 @Component({
   selector: 'mep-distributors-grid',
@@ -37,7 +38,6 @@ export class DistributorsGridComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.distributorManagementFacade.loadMyDistributors();
     this.gridOptions = this.setupGridOptions();
     this.setupDatasource();
   }
@@ -95,14 +95,39 @@ export class DistributorsGridComponent implements OnInit {
       message: this.translocoService.translateObject('distributorManagement.noDistributorConnections.message'),
     };
 
+    options.remoteOperations = true;
+    options.scrolling.rowRenderingMode = 'virtual';
+    options.scrolling.mode = 'virtual';
+    options.paging.pageSize = 100;
+
     return options;
   }
 
   private setupDatasource() {
-    this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe)).subscribe((myDistributors) => {
-      this.gridOptions.dataSource = myDistributors;
+    this.gridOptions.dataSource = new CustomStore({
+      load: this.loadDistributors
     });
   }
+
+  loadDistributors = (loadOptions): Promise<{ data: MyDistributor[], totalCount: number }> => {
+    const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
+    const pageSize = loadOptions['take'];
+
+    this.distributorManagementFacade.loadMyDistributors(pageNumber, pageSize);
+
+    return new Promise((resolve, reject) => {
+      this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe))
+        .subscribe((response) => {
+          if(response) {
+            resolve({data: response.items, totalCount: response.totalItems})
+          }
+        }
+      ),
+      (error) => {
+        reject({data: [], totalCount: 0})
+      }
+    });
+  };
 
   private onDeleteDistributorClicked(relationshipId: string) {
     this.showBusy = true;

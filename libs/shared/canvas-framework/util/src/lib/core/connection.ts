@@ -46,19 +46,26 @@ export interface ObjectConnectionIds {
   mirrorObjId?: string;
 }
 
+export type ConnectedObject = {
+  connections: ObjectConnection[];
+  connectionIds: ObjectConnectionIds[];
+  updateConnections: (ignoreLength: boolean) => void;
+  removeConnection: (lineId: string) => void;
+};
+
 @Injectable({
   providedIn: 'root',
 })
 export default class Connection {
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
 
-  connect(object: any, connections: ObjectConnection[], ignoreLengths = false) {
+  connect(object: Partial<ConnectedObject>, connections: ObjectConnection[], ignoreLengths = false) {
     object.connections = object.connections || [];
     object.connectionIds = object.connectionIds || [];
 
     object.connections = object.connections.concat(connections);
 
-    const existingIdx = object.connectionIds.findIndex((x: { lineId: string }) => x.lineId === connections[0].line.id);
+    const existingIdx = object.connectionIds.findIndex((x) => x.lineId === connections[0].line.id);
     if (existingIdx < 0) {
       object.connectionIds = object.connectionIds.concat(processConnections(connections));
     }
@@ -194,8 +201,29 @@ export default class Connection {
           mirrorObj,
         };
         this.connect(obj, [connection]);
-        obj.updateConnections(true);
       });
     });
+  }
+
+  /**
+   * @returns true if given objects include both start and end connections for the given line
+   */
+  isLineFullyConnectedToObjects(line: ObjectConnection['line'], objects: Partial<ConnectedObject>[]) {
+    const attachments: ObjectConnection['attach'][] = ['start', 'end'];
+    return attachments.every((attach) => {
+      return objects.some((obj) => this.isLineConnectedToObject(line, obj, attach));
+    });
+  }
+
+  isLineConnectedToObject(
+    line: ObjectConnection['line'],
+    obj: Partial<ConnectedObject>,
+    attach: ObjectConnection['attach']
+  ) {
+    return Boolean(
+      obj.connections?.some((connection) => {
+        return connection.attach === attach && connection.line === line;
+      })
+    );
   }
 }

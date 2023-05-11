@@ -48,4 +48,34 @@ export class MenuDefinition {
       items: [],
     };
   }
+
+  jobAnalysis(): Menu {
+    return {
+      id: 'menujobAnalysis',
+      text: this.translocoService.translate('leftNavigation.jobAnalysis'),
+      link: '/jobAnalysis',
+      icon: 'icon-job-analysis.svg',
+      items: [],
+    };
+  }
+
+  quotesAndOrders(): Menu {
+    return {
+      id: 'menuQuotesAndOrders',
+      text: this.translocoService.translate('leftNavigation.quotesAndOrders'),
+      link: '/quotesAndOrders',
+      icon: 'icon-quotes-and-orders.svg',
+      items: [],
+    };
+  }
+
+  priceFileProcessing(): Menu {
+    return {
+      id: 'menuPriceFileProcessing',
+      text: this.translocoService.translate('leftNavigation.priceFileProcessing'),
+      link: '/priceFileProcessing',
+      icon: 'icon-price-file-processing.svg',
+      items: [],
+    };
+  }
 }

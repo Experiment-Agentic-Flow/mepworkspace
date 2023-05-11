@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { defaultData, KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
@@ -13,7 +13,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
     isEUContent$: of(),
-    defaultMeasurementUnits$: of(),
   };
 
   const symbolpointsFacadeStub = {
@@ -26,7 +25,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
   const applicationSettingsFacadeStub = {
     applicationSettings$: of(),
-    setDefaultMeasurementUnits() {},
   };
 
   const sharedUserSettingsDataAccessStateServiceStub = {
@@ -37,6 +35,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     userSettings$: of(),
     IsUserSettingsLoaded$: of(true),
     saveUserSettings() {},
+    updateUserSettings() {},
   };
 
   beforeEach(() => {
@@ -117,28 +116,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     );
   });
 
-  describe('enableShowOnDrawingFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_ShowOnDrawing: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableShowOnDrawingFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enablePolarModeSettingsfeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_PolarMode: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enablePolarModeSettingsfeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableSymbolPointsFeature$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -146,50 +123,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SymbolPoints: value } });
         const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
         expect(subject.enableSymbolPointsFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableStylesFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Styles: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableStylesFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enablePerformanceFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_CanvasRendering: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enablePerformanceFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  it('should call setDefaultMeasurementUnits', () => {
-    const applicationSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
-    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
-      SharedGraphicalTakeoffSettingsStateService
-    );
-    spyOn(applicationSettingsFacadeStub, 'setDefaultMeasurementUnits').and.callThrough();
-    service.setDefaultMeasurementUnits('UsScale');
-
-    expect(applicationSettingsFacadeStub.setDefaultMeasurementUnits).toHaveBeenCalled();
-  });
-
-  describe('enableKeyboardShortcutsFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_KeyboardShortcuts: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableKeyboardShortcutsFeature$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -216,17 +149,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
     subject.defaultKeyboardShortcuts$.subscribe((res) => result.push(res));
     expect(result[0]).toEqual(defaultKeyboardShortcuts);
-  });
-
-  describe('enableSelectionOutlineFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SelectionOutline: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableSelectionOutlineFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   describe('userSettings$', () => {
@@ -287,6 +209,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         setActiveLayer: 'shift+l',
         setActiveStyle: 'shift+s',
         toggleAddersAndElevations: 'space',
+        renameDrawing: 'f2'
       };
 
       const inputData = { ...defaultData };
@@ -345,6 +268,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         [KEY_BINDING_ACTION.setActiveLayer]: 'shift+l',
         [KEY_BINDING_ACTION.setActiveStyle]: 'shift+s',
         [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'space',
+        [KEY_BINDING_ACTION.renameDrawing]: 'f2',
       });
 
       const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
@@ -363,6 +287,14 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       inputData.canvasSettings.showOutline = null;
       inputData.canvasSettings.outlineColor = null;
       inputData.canvasSettings.strokeWidth = null;
+      inputData.canvasSettings.polarSettings = null;
+      inputData.canvasSettings.showOnCanvas = null;
+
+      inputData.performanceSettings.cacheDuration = null;
+      inputData.performanceSettings.isKeepCaching = null;
+      inputData.performanceSettings.isSkip = null;
+      inputData.performanceSettings.performanceLevel = null;
+      inputData.performanceSettings.useCaching = null;
 
       const expectedData = { ...defaultData };
       expectedData.keyboardShortcuts = {};
@@ -388,6 +320,16 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       subject.saveUserSettings(<any>{});
 
       expect(sharedUserSettingsFacadeStub.saveUserSettings).toHaveBeenCalled();
+    });
+
+    it('should call sharedUserSettingsFacade.updateUserSettings', () => {
+      const sharedUserSettingsFacadeStub = TestBed.inject(SharedUserSettingsFacade) as SharedUserSettingsFacade;
+      spyOn(sharedUserSettingsFacadeStub, 'updateUserSettings').and.callThrough();
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
+      subject.updateUserSettings('property', 'value');
+
+      expect(sharedUserSettingsFacadeStub.updateUserSettings).toHaveBeenCalled();
     });
   });
 });

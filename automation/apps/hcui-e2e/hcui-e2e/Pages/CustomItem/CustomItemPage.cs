@@ -1,176 +1,99 @@
-using System.Collections.Generic;
-using System.Linq;
-using hcui_e2e.TestData.CustomItems;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
-using static hcui_e2e.Hooks.RegionHooks;
 
 namespace hcui_e2e.Pages.CustomItem
 {
   public class CustomItemPage : BasePageModel
   {
-    private WaitHelper _waitHelper;
     public CustomItemPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-      _waitHelper = new WaitHelper(webDriverManager);
+
     }
 
-    // By elements
-    By _byCreateItemButton = By.Id("secondaryButtonContainer");
-    By _bytakeoffButton = By.Id("createContainer");
-    By _byQuantityTextbox = By.CssSelector("#quantityInput > div > div.dx-texteditor-input-container > input");
-    By _byCommitButton = By.Id("submitButton");
+    #region By elements
 
-    // IWebElement elements
-    private IWebElement _createItemButton => WebDriver.FindElement(By.Id("secondaryButtonContainer"));
-    private IWebElement _takeoffButton => WebDriver.FindElement(By.Id("createContainer"));
-    private IWebElement _quantityTextbox => WebDriver.FindElement(_byQuantityTextbox);
-    private IWebElement _commitButton => WebDriver.FindElement(_byCommitButton);
-    private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
+    private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
+    private By _byCatalogNumberHeader = By.CssSelector("[data-test-header='catalogNumber']");
+    private By _byCreateItemButton = By.Id("secondaryButtonContainer");
+    private By _byInput = By.CssSelector("[class='dx-texteditor-input']");
+    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
+    private By _byItemType = By.CssSelector("[data-test-field='itemType']");
+    private By _byLaborHrs = By.CssSelector("[data-test-field='labor']");
+    private By _byLaborUnit = By.CssSelector("[data-test-field='laborQuantity']");
+    private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
+    private By _byPrice = By.CssSelector("[data-test-field='unitPrice']");
+    private By _byPriceUnit = By.CssSelector("[data-test-field='priceQuantity']");
+    private By _byRowSelector = By.CssSelector("[class='row-selector read-only-cell']");
+    private By _bySize = By.CssSelector("[data-test-field='sizes']");
+    private By _byTakeoffButton = By.Id("createContainer");
 
-    //Grid Locators
-    private IWebElement _customItemGrid => WebDriver.FindElement(By.Id("takeoffGrid"));
-    private By _byCustomItemDataTable = By.CssSelector("#mepGrid > div > div.dx-datagrid-rowsview.dx-scrollable.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated > div > div > div.dx-scrollable-content > div > table > tbody");
-    private IWebElement _customItemDataTable => _customItemGrid.FindElement(_byCustomItemDataTable);
-    private By _byAllRowsInCustomItemGrid = By.TagName("tr");
-    private IReadOnlyCollection<IWebElement> _allRowsInCustomItemGrid => _customItemDataTable.FindElements(_byAllRowsInCustomItemGrid);
-    private By _byGridCellInputBox = By.CssSelector("div.dx-texteditor-input-container > input");
-    private IWebElement _gridCellInputBox => _customItemDataTable.FindElement(_byGridCellInputBox);
-    private By _byCellEditor = By.XPath("div[@class^='dx-editor-cell']");
-    private By _byCatalogNumberHeader = By.CssSelector("[data-test-header=\"catalogNumber\"]");
-    By _byRowSelector = By.CssSelector(".row-selector.read-only-cell");
-    private IReadOnlyCollection<IWebElement> _allRowSelectors => _customItemDataTable.FindElements(_byRowSelector);
+    #endregion
 
-    //Methods
-    public void ClickCreateButton() => ActionsHelper.Click(_createItemButton);
-    public void ClickOnLineItem(int index) => ActionsHelper.Click(_allRowSelectors.ElementAt(index));
-    public void ClickOnTakeoffButton() => ActionsHelper.Click(_takeoffButton);
-    public void EnterDataInQuantityTextbox(string data) => ActionsHelper.ClearAndSendKeys(_quantityTextbox, data);
-    public void ClickCommitButton() => ActionsHelper.Click(_commitButton);
-    public int ReturnNoOfRowsInGrid() => _allRowsInCustomItemGrid.Count - 1;
+    #region Methods
 
-    private IWebElement _getRequiredRow(int rowNumber)
+    public void ClickCreateButton() => ActionsHelper.Click(_byCreateItemButton);
+
+    public void ClickOnLineItem(int index) => ActionsHelper.Click(_byRowSelector, index: index);
+
+    public void ClickTakeoffButton() => ActionsHelper.Click(_byTakeoffButton);
+
+    public void EnterDataInCatalogNumberTextbox(string data) => EnterDataHelper(data, _byCatalogNumber);
+
+    public void EnterDataInItemDescriptionTextbox(string data) => EnterDataHelper(data, _byItemDescription);
+
+    public void EnterDataInItemTypeTextbox(string data) => EnterDataHelper(data, _byItemType);
+
+    public void EnterDataInLaborTextbox(string data) => EnterDataHelper(data, _byLaborHrs);
+
+    public void EnterDataInLaborUnitTextbox(string data) => EnterDataHelper(data, _byLaborUnit);    
+
+    public void EnterDataInManufacturerTextbox(string data) => EnterDataHelper(data, _byManufacturer);
+
+    public void EnterDataInPriceTextbox(string data) => EnterDataHelper(data, _byPrice);    
+
+    public void EnterDataInPriceUnitTextbox(string data) => EnterDataHelper(data, _byPriceUnit);
+
+    public bool IsCreateItemButtonDisplayed() => ActionsHelper.IsElementDisplayed(_byCreateItemButton);
+
+    public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.FIVE_SECONDS);
+
+    public string ReturnTextForCatalogNumber(int index) => ActionsHelper.ReturnText(_byCatalogNumber, index: index);
+    
+    public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
+
+    public string ReturnTextForItemType(int index) => ActionsHelper.ReturnText(_byItemType, index: index);
+
+    public string ReturnTextForLaborHrs(int index) => ActionsHelper.ReturnText(_byLaborHrs, index: index);
+
+    public string ReturnTextForLaborUnit(int index) => ActionsHelper.ReturnText(_byLaborUnit, index: index);
+
+    public string ReturnTextForManufacturer(int index) => ActionsHelper.ReturnText(_byManufacturer, index: index);
+
+    public string ReturnTextForPrice(int index) => ActionsHelper.ReturnText(_byPrice, index: index);
+
+    public string ReturnTextForPriceUnit(int index) => ActionsHelper.ReturnText(_byPriceUnit, index: index);
+
+    public string ReturnTextForSize(int index) => ActionsHelper.ReturnText(_bySize, index: index);
+
+    public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumberHeader);
+
+    public void WaitForTakeoffButtonToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byTakeoffButton);
+    
+    #endregion
+
+    #region private methods
+
+    private void EnterDataHelper(string data, By locator)
     {
-      return _allRowsInCustomItemGrid.ElementAt(rowNumber);
+      WaitHelper.WaitUntilElementIsVisible(locator);
+      ActionsHelper.Click(locator);
+      ActionsHelper.Clear(_byInput);
+      ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
+      WaitHelper.PowerNap("large");
     }
 
-    private By _getByForRequiredColumn(CustomItemGridColumns column)
-    {
-      return By.CssSelector("[data-test-field=" + column.ToString() + ']');
-    }
-
-    private IWebElement _getRequiredField(int rowNumber, CustomItemGridColumns column)
-    {
-      WaitHelper.WaitUntilElementIsClickable(_getByForRequiredColumn(column));
-      return this._getRequiredRow(rowNumber).FindElement(_getByForRequiredColumn(column));
-    }
-
-    public string GetGridCellValue(int rowNumber, CustomItemGridColumns column)
-    {
-      WaitHelper.WaitUntilElementIsInvisible(_byCellEditor);
-      return this._getRequiredField(rowNumber, column).Text;
-    }
- 
-    public string GetExpectedCellValue(string scenarioRegionIndustry,CustomItemsData customItemColumns, CustomItemGridColumns column)
-    {
-      string expectedColumnValue = "";
-
-          if (column == CustomItemGridColumns.catalogNumber)
-          {
-            expectedColumnValue = customItemColumns.catalogueNumber;
-          }
-          else if (column == CustomItemGridColumns.itemDescription)
-          {
-            expectedColumnValue = customItemColumns.itemDescription;
-          }
-          else if (column == CustomItemGridColumns.sizes)
-          {
-            if (!(scenarioRegionIndustry == RegionIndustry.CHElec.ToString() || scenarioRegionIndustry == RegionIndustry.CHMech.ToString()))
-            {
-              expectedColumnValue = customItemColumns.sizes;
-            }
-          }
-          else if (column == CustomItemGridColumns.itemType)
-          {
-            expectedColumnValue = customItemColumns.itemType;
-          }
-          else if (column == CustomItemGridColumns.manufacturer)
-          {
-            expectedColumnValue = customItemColumns.manufacturer;
-          }
-          else if (column == CustomItemGridColumns.unitPrice)
-          {
-            expectedColumnValue = customItemColumns.price;
-          }
-          else if (column == CustomItemGridColumns.labor)
-          {
-            expectedColumnValue = customItemColumns.labor;
-          }
-          else if (column == CustomItemGridColumns.priceQuantity)
-          {
-            expectedColumnValue = customItemColumns.priceUnit;
-          }
-          else if (column == CustomItemGridColumns.laborQuantity)
-          {
-            expectedColumnValue = customItemColumns.laborUnit;
-          }
-          return expectedColumnValue;
-    }
-    public void EnterNewValueInGridCell(string scenarioRegionIndustry, CustomItemsData customItemColumns, int rowNumber, CustomItemGridColumns column)
-    {
-      ActionsHelper.Click(_getByForRequiredColumn(column), this._getRequiredField(rowNumber, column));
-      if (column == CustomItemGridColumns.catalogNumber)
-      {
-        ActionsHelper.Clear(_byGridCellInputBox);
-        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.catalogueNumber + Keys.Enter);       
-      }
-      else if (column == CustomItemGridColumns.itemDescription)
-      {
-        ActionsHelper.Clear(_byGridCellInputBox);
-        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.itemDescription + Keys.Enter);        
-      }
-      else if (column == CustomItemGridColumns.sizes)
-      {
-        ActionsHelper.Clear(_byGridCellInputBox);
-        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.sizes + Keys.Enter);        
-      }
-      else if (column == CustomItemGridColumns.itemType)
-      {
-        ActionsHelper.Clear(_byGridCellInputBox);
-        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.itemType + Keys.Enter);        
-      }
-      else if (column == CustomItemGridColumns.manufacturer)
-      {
-        ActionsHelper.Clear(_byGridCellInputBox);
-        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.manufacturer + Keys.Enter);       
-      }
-      else if (column == CustomItemGridColumns.unitPrice)
-      {
-        ActionsHelper.Clear(_byGridCellInputBox);
-        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.price + Keys.Enter);        
-      }
-      else if (column == CustomItemGridColumns.labor)
-      {
-        ActionsHelper.Clear(_byGridCellInputBox);
-        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.labor + Keys.Enter);        
-      }
-      else if (column == CustomItemGridColumns.priceQuantity)
-      {
-        ActionsHelper.Clear(_byGridCellInputBox);
-        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.priceUnit + Keys.Enter);        
-      }
-      else if (column == CustomItemGridColumns.laborQuantity)
-      {
-        ActionsHelper.Clear(_byGridCellInputBox);
-        ActionsHelper.SendKeys(_byGridCellInputBox, customItemColumns.laborUnit + Keys.Enter);       
-      }
-      WaitHelper.WaitUntilElementStalenessOf(_gridCellInputBox);
-    }
-
-    public void WaitForTakeoffButtonToBeClickableAndVisible() => _waitHelper.WaitUntilElementIsClickable(_bytakeoffButton);
-    public void WaitForCatalogNumberHeaderToBeVisible() => _waitHelper.WaitUntilElementIsVisible(_byCatalogNumberHeader);
-    public void WaitForTinyBlueSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byTinyBlueSpinner);
-    public void WaitForCreateItemButtonToBeVisibleAndClickable() => WaitHelper.WaitUntilElementIsClickable(_byCreateItemButton);
+    #endregion
   }
 }

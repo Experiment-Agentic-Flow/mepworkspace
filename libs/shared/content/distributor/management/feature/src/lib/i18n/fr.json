@@ -94,6 +94,7 @@
     "approved": "Approuvé",
     "rejected": "Rejetée",
     "available": "Disponible",
+    "failed": "Failed",
     "unknown": "Inconnu"
   }
 }

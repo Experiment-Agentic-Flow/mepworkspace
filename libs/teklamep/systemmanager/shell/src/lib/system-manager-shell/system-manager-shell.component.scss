@@ -43,7 +43,7 @@
     color: $col_trimble_gray;
     background-color: $col_gray_light;
   }
-  .action-buttons-area {
+  #action-buttons-area {
     grid-area: action-buttons;
     ::ng-deep .btn {
       padding: 0;

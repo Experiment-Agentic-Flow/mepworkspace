@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 .colors-container {
   justify-content: center;
 }
@@ -55,10 +55,6 @@
   #sidePanel {
     z-index: 1002;
 
-    button {
-      margin: 4px;
-    }
-
     .header {
       background-color: $col_gray_light;
       height: 48px;
@@ -67,7 +63,7 @@
     #closePanel {
       background-color: $col_gray_light;
       padding: 8px;
-      margin: 4px 0 0 0;
+      margin: 0;
       font-size: 20px;
     }
 
@@ -76,19 +72,6 @@
       color: $col_gray_8;
       padding: 8px;
       margin: 4px 0 0 0;
-    }
-
-    .panel-content {
-      height: calc(100% - 48px);
-    }
-
-    .panel-footer {
-      display: flex;
-      height: 48px;
-      min-height: 48px;
-      padding-right: 5px;
-      background-color: $col_white;
-      border-left: 1px solid $col_gray_2;
     }
 
     .style-inputs-container {

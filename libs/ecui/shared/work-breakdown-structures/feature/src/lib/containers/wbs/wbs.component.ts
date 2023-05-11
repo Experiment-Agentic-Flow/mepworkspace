@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, Injectable } from '@angular/core';
 import {
   Wbs as WbsVM,
   EditingWbsRow,
@@ -28,7 +28,7 @@ import {
   TitleBarService,
   TitleBarMode
 } from '@hcworkspace/ecui/ui-common';
-import { FieldPath, FieldUtils, FileHelper, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { ChangeType, FieldPath, FieldUtils, FileHelper, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -351,6 +351,8 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   get hasWbsError(): boolean {
+    const errorRow = this.allWbsRows.firstOrDefault((row) => row.wbsHasError);
+    if (errorRow) { return true; }
     return EditingWbsRow.errorId !== '' && EditingWbsRow.errorId !== 'new';
   }
 
@@ -531,9 +533,6 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
           wbsVM.wbsType = this.wbsTypes[0];
 
           const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
-          if(this.keyQuantityTypes) {
-            wbsRow.keyQuantityTypeLogic.value = this.getKeyQuantityTypeName(wbsVM.keyQuantityType);
-          } 
           wbsRow.levelNumber = 1;
           result.push(wbsRow);
           this.allWbsRows.push(wbsRow);
@@ -543,11 +542,6 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
       });
 
     return result;
-  }
-
-  getKeyQuantityTypeName(keyQuantityType: string) {
-    let assignedKeyQuantityType = this.keyQuantityTypes.find(kqt=>kqt.id === keyQuantityType);
-    return assignedKeyQuantityType ? assignedKeyQuantityType.name : '';
   }
 
   formWbes(wbses: WbsVM[], parentWbs: EditingWbsRow) {
@@ -562,9 +556,6 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
           wbsVM.wbsType = this.wbsTypes[parentWbs.levelNumber];
 
           const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
-          if(this.keyQuantityTypes) {
-            wbsRow.keyQuantityTypeLogic.value = this.getKeyQuantityTypeName(wbsVM.keyQuantityType);
-          } 
           wbsRow.levelNumber = parentWbs.levelNumber + 1;
           wbsRow.editingWbsRowParent = parentWbs;
           parentWbs.children.push(wbsRow);
@@ -632,4 +623,20 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   ) {
     this._snackbarService.show('WBS Items', messageType, messageId, actionType);
   }
+}
+
+
+@Injectable({ providedIn: "root" })
+export class WbsItemNotifier {
+  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsTypeId: string, wbsItemId: string, fieldName?: string, oldValue?: any, newValue?: any}>();
+}
+
+@Injectable({ providedIn: "root" })
+export class WbsTypeNotifier {
+  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsTypeId: string, fieldName?: string, oldValue?: any, newValue?: any}>();
+}
+
+@Injectable({ providedIn: "root" })
+export class WbsHierarchyNotifier {
+  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsHierarchyId: string, fieldName?: string, oldValue?: any, newValue?: any}>();
 }

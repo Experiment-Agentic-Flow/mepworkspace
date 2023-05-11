@@ -44,5 +44,15 @@ namespace ecui_e2e.Pages.Estimates
       WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byEstimateName, "title", "");
       return ActionsHelper.ReturnAttributeValue(_estimateName, _byEstimateName, "title");
     }
+
+    public void WaitUntilEstimateNameIsNotBlank()
+    {
+      WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byEstimateName, "title", "");
+    }
+    public void EditEstimateName(string name)
+    {
+      WaitUntilEstimateNameIsNotBlank();
+      ActionsHelper.ClearAndSendKeys(_estimateName, name);
+    }
   }
 }

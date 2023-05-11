@@ -25,7 +25,7 @@ import {
   UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { CompiledFormulaResult, FormulaEngineErrorReturn } from '@hcworkspace/ecui/formula-engine/data-access';
+import { CompiledFormulaResult, FormulaEngineErrorReturn } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
   AssemblyDto,
   AssemblyMember,

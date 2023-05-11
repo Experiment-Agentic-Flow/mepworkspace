@@ -4,7 +4,7 @@ import {
   LuckinsSearchResultsViewModel,
   LuckinsFittingViewModel,
   LuckinsItemPriceViewModel,
-} from '@hcworkspace/hcui/content-providers/luckins/data-access';
+} from '@hcworkspace/hcui/content-provider/luckins/data-access';
 
 function isLuckinsSearchViewModel(data: any[]): data is LuckinsSearchResultsViewModel[] {
   return data[0].tsiItemCode !== undefined;

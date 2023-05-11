@@ -20,7 +20,7 @@ import {
   AssemblySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { AssemblyComponent, LengthCountAssemblyComponent } from '@hcworkspace/shared/content/provider/model';
-import { StateService } from '../../application-services/state.service';
+import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
   providerKey = Catalog.Assemblies;
@@ -30,24 +30,21 @@ export class AssembliesContentProvider implements ContentProvider {
   constructor(
     private assemblySearchService: AssemblySearchService,
     private assemblySearchAdapterFactory: AssemblySearchAdapterFactory,
-    private translocoService: TranslocoService,
-    private stateService: StateService
+    private translocoService: TranslocoService
   ) {
-    this.stateService.isAssembliesDrilldownEnabled$.subscribe((isAssembliesDrilldownEnabled) => {
-      this.assemblySearchAdapter = this.assemblySearchAdapterFactory.createAdapter(
-        [
-          {
-            property: 'Continent',
-            values: ['NA'],
-          },
-          {
-            property: 'TradeDiscipline',
-            values: ['Electrical'],
-          },
-        ],
-        isAssembliesDrilldownEnabled
-      );
-    });
+    this.assemblySearchAdapter = this.assemblySearchAdapterFactory.createAdapter(
+      [
+        {
+          property: 'Continent',
+          values: ['NA'],
+        },
+        {
+          property: 'TradeDiscipline',
+          values: ['Electrical'],
+        },
+      ],
+      this.getIsDrillDownEnabled()
+    );
 
     this.translocoService.events$
       .pipe(
@@ -62,12 +59,16 @@ export class AssembliesContentProvider implements ContentProvider {
           components: {
             resultsComponent: {
               componentConfig: {
-                columnDefinitions: this.getSearchColumnDefinitions(),
+                gridOptions: createGridOptions({ columns: this.getSearchColumnDefinitions() }),
               },
             },
           },
         };
       });
+  }
+
+  getIsDrillDownEnabled() {
+    return false;
   }
 
   getContentDetails(assemblyId: string) {
@@ -164,12 +165,12 @@ export class AssembliesContentProvider implements ContentProvider {
     return componentName && componentName !== 'NULL' ? componentName : 'No Size';
   }
 
-  private getSearchColumnDefinitions(): GridColumn[] {
+  private getSearchColumnDefinitions(): MEPColumnOptions[] {
     return [
-      {
+      createColumnOptions({
         dataField: 'name',
         caption: this.translocoService.translate(`${scopeName}.assemblies.assemblyDescription`),
-      },
+      }),
     ];
   }
 
@@ -198,5 +199,20 @@ export class AssembliesContentProvider implements ContentProvider {
   private setMeasureType(component): string {
     const measureType = component.measureType ?? component.calculationType;
     return measureType ? measureType.toLowerCase() : 'count';
+  }
+}
+
+@Injectable({ providedIn: HcuiContentProvidersFeatureModule })
+export class AssembliesContentProviderWithDrillDown extends AssembliesContentProvider {
+  constructor(
+    assemblySearchService: AssemblySearchService,
+    assemblySearchAdapterFactory: AssemblySearchAdapterFactory,
+    translocoService: TranslocoService
+  ) {
+    super(assemblySearchService, assemblySearchAdapterFactory, translocoService);
+  }
+
+  getIsDrillDownEnabled() {
+    return true;
   }
 }

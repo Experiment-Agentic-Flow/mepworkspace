@@ -1,6 +1,11 @@
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
+
+export const generateLineItem = createAction(
+  '[TakeoffOrchestrator] Generate Line Item',
+  props<{ estimateLineItem: Partial<EstimateLineItem> }>()
+);
 
 export const takeoffOrchestratorConnected = createAction('[TakeoffOrchestrator] Takeoff Orchestrator Connected');
 
@@ -25,12 +30,70 @@ export const saveTakeoff = createAction(
   props<{ lineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup }>()
 );
 
+export const unlinkLineItemAnnotation = createAction(
+  '[TakeoffOrchestrator] Unlink Line Item Annotation',
+  props<{ unlinkItem: { estimateLineItemId: string; estimateId: string, annotationGroupId: string } }>()
+);
+
+export const unlinkLineItemAnnotationSuccess = createAction(
+  '[TakeoffOrchestrator] Unlink Line Item Annotation Success',
+  props<{ unlinkInformation: { success: boolean; estimateLineItemId: string } }>()
+);
+
+export const unlinkAnnotationFailed = createAction('[TakeoffOrchestrator] Unlink Annotation Failed');
+export const unlinkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Unlink Line Item Annotation Completed');
+
+export const startDeleteTakeoff = createAction(
+  '[TakeoffOrchestrator] Start Delete Takeoff',
+  props<{ deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string } }>()
+);
+
+export const deleteTakeoff = createAction(
+  '[TakeoffOrchestrator] Delete Takeoff',
+  props<{ deleteItem: { estimateLineItemIdList: string []; annotationGroupId: string; estimateId: string } }>()
+);
+
+export const deleteTakeoffSuccess = createAction(
+  '[TakeoffOrchestrator] Delete Takeoff Success',
+  props<{ deleteInformation: { success: boolean, annotationGroupId: string }; }>()
+);
+
+export const deleteTakeoffFailed = createAction('[TakeoffOrchestrator] Delete Takeoff Failed');
+export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');
+
+export const linkLineItemAnnotation = createAction(
+  '[TakeoffOrchestrator] Link LineItem Annotation',
+  props<{ linkItem: { 
+    annotationGroupId: string, 
+    count: number,
+    estimateId: string,
+    estimateLineItemId: string,  
+    length: number } }>()
+);
+
+export const linkLineItemAnnotationSuccess = createAction(
+  '[TakeoffOrchestrator] Link LineItem Annotation Success',
+  props<{ linkInformation: { success: boolean }; }>()
+);
+
+export const linkLineItemAnnotationFailed = createAction('[TakeoffOrchestrator] Link LineItem Annotation Failed');
+export const linkLineItemAnnotationCompleted = createAction('[TakeoffOrchestrator] Link LineItem Annotation Completed');
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
   takeoffCreated,
   takeoffError,
   saveTakeoff,
+  unlinkLineItemAnnotation,
+  unlinkLineItemAnnotationSuccess,
+  unlinkAnnotationFailed,
+  unlinkLineItemAnnotationCompleted,
+  startDeleteTakeoff,
+  deleteTakeoff,
+  deleteTakeoffSuccess,
+  deleteTakeoffFailed,
+  deleteTakeoffCompleted
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

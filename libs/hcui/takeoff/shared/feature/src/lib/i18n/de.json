@@ -5,7 +5,8 @@
   "takeoffPanel": {
     "takeoffItem": "Artikel hinzufügen",
     "cancel": "Abbrechen",
-    "commit": "Übernehmen"
+    "commit": "Übernehmen",
+    "pricingAndLabor": "Preisgestaltung und Arbeit"
   },
   "takeoffMeasure": {
     "countBased": "Anzahl",
@@ -13,9 +14,23 @@
     "itemIs": "Artikel ist",
     "count": "Anzahl",
     "length": "Länge",
-    "countPlaceholder": "Menge eingeben",
-    "lengthPlaceholder": "Menge eingeben",
+    "countPlaceholder": "Anzahl eingeben",
+    "lengthPlaceholder": "Länge eingeben",
     "countRequired": "Die Menge ist erforderlich",
     "lengthRequired": "Die Menge ist erforderlich"
+  },
+  "takeoffPricing": {
+    "price": "Preis",
+    "priceUnit": "Preis Einheit",
+    "totalPrice": "Gesamtpreis"
+  },
+  "takeoffLabor": {
+    "labor": "Arbeit",
+    "laborQuantity": "Arbeit Einheit",
+    "totalLabor": "Gesamtarbeit",
+    "hrs": "Std"
+  },
+  "auditTrailAttachments": {
+    "title": "Anhänge"
   }
 }

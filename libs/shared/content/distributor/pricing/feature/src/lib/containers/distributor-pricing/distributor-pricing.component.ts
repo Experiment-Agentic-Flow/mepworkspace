@@ -65,6 +65,7 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
         return [
           ...this.startingBreadcrumb,
           {
+            id: 'pickSuppliers',
             name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.pickDistributors'),
             path: this.stateService.pricingRoute,
           },
@@ -73,10 +74,12 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
         return [
           ...this.startingBreadcrumb,
           {
+            id: 'pickSuppliers',
             name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.pickDistributors'),
             path: this.stateService.pricingRoute,
           },
           {
+            id: 'pricingResults',
             name: this.translocoService.translateObject('distributorPricing.priceResultsPage.priceResults'),
             path: this.stateService.priceResultsRoute,
           },
@@ -86,9 +89,10 @@ export class DistributorPricingComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.unsubscribe.next();
+    
     if (!this.hasAppliedPrices) {
       this.distributorPricingFacade.pricingRequestCancelled();
     }
-    this.unsubscribe.next();
   }
 }

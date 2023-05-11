@@ -1,17 +1,20 @@
-import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { StoreModule } from '@ngrx/store';
+import { ModuleWithProviders, NgModule } from '@angular/core';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
-import * as fromLayers from './+state/layers.reducer';
+import { StoreModule } from '@ngrx/store';
 import { LayersEffects } from './+state/layers.effects';
 import { LayersFacade } from './+state/layers.facade';
+import * as fromLayers from './+state/layers.reducer';
 import { LayersConfig } from './config/layersConfig';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(fromLayers.LAYERS_FEATURE_KEY, fromLayers.reducer),
     EffectsModule.forFeature([LayersEffects]),
+    TranslocoModule,
   ],
   providers: [LayersFacade],
 })
@@ -19,7 +22,21 @@ export class SharedLayersDataAccessModule {
   static forRoot(config: LayersConfig): ModuleWithProviders<SharedLayersDataAccessModule> {
     return {
       ngModule: SharedLayersDataAccessModule,
-      providers: [{ provide: LayersConfig, useValue: config }],
+      providers: [
+        { provide: LayersConfig, useValue: config },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: scopeName,
+            loader: scopeLoader,
+          },
+          multi: true,
+        },
+      ],
     };
+  }
+
+  static overrideTranslations(translation: any) {
+    overrideTranslations(translation);
   }
 }

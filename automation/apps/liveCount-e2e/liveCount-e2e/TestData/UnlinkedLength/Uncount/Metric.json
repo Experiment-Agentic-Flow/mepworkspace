@@ -6,13 +6,13 @@
   {
     // Scenario : Uncount 1 segment in a 3 Segment Run - Metric
     "totalCount": "4 of 4",
-    "totalLength": "8.59 m",
+    "totalLength": "5.5 m",
     "totalSegments": "2 of 3"
   },
   {
     // Scenario : Uncount all points in a 3 Segment Run - Metric
     "totalCount": "0 of 4",
-    "totalLength": "21.82 m",
+    "totalLength": "13.97 m",
     "totalSegments": "3 of 3"
   }
 ]

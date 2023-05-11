@@ -8,7 +8,7 @@ import { DevExtremeModule } from 'devextreme-angular';
 import { ContentDataService } from '../../services/content-data.service';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { StateService } from '../../application-services/state.service';
-import { LuckinsFittingViewModel } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsFittingViewModel } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;

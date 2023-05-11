@@ -8,9 +8,10 @@ import * as OrdersSelectors from './orders.selectors';
 import {
   CreateOrdersRequest,
   OrderEmailRequestModel,
-  OrderLineViewModel,
-  OrderViewModel,
-  ResolutionEnum} from '@hcworkspace/sxui/orders/model';
+  ResolutionEnum,
+  ProjectInfo,
+  OrderResponse,
+  OrderLineResponse} from '@hcworkspace/sxui/orders/model';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Injectable()
@@ -21,6 +22,7 @@ export class OrdersFacade {
   orderLines$ = this.store.select(OrdersSelectors.getOrderLines);
   activeOrderLines$ = this.store.select(OrdersSelectors.getActiveOrderLines);
   ordersBreadcrumbs$ = this.store.select(OrdersSelectors.getOrdersBreadcrumbs);
+  projectInfo$ = this.store.select(OrdersSelectors.getProjectInfo);
 
   isCreateOrdersSuccess$ = this.actions$.pipe(ofType(OrdersActions.createOrdersSuccess));
   isCreateOrdersFailure$ = this.actions$.pipe(ofType(OrdersActions.createOrdersFailure));
@@ -28,6 +30,8 @@ export class OrdersFacade {
   isSyncOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.syncOrderFailure));
   isDeleteOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderSuccess));
   isDeleteOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderFailure));
+  isDeleteOrderLineSuccess$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderLineSuccess));
+  isDeleteOrderLineFailure$ = this.actions$.pipe(ofType(OrdersActions.deleteOrderLineFailure));
   isSaveOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.saveOrderSuccess));
   isSendOrderSuccess$ = this.actions$.pipe(ofType(OrdersActions.sendOrderSuccess));
   isSaveOrderFailure$ = this.actions$.pipe(ofType(OrdersActions.saveOrderFailure));
@@ -40,7 +44,7 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.createOrders({ createOrdersRequest }));
   }
 
-  syncOrder(order: OrderViewModel, orderLines: OrderLineViewModel[]) {
+  syncOrder(order: OrderResponse, orderLines: OrderLineResponse[]) {
     this.store.dispatch(OrdersActions.syncOrder({ order, orderLines }));
   }
 
@@ -48,8 +52,8 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.deleteOrder({ id }));
   }
 
-  deleteOrderLine(id: string) {
-    this.store.dispatch(OrdersActions.deleteOrderLine({ id }));
+  deleteOrderLine(orderLineId: string) {
+    this.store.dispatch(OrdersActions.deleteOrderLine({ orderLineId }));
   }
 
   orderSelected(id: string) {
@@ -96,7 +100,15 @@ export class OrdersFacade {
     this.store.dispatch(OrdersActions.confirmOrderSuccess());
   }
 
-  orderDetailsChanged(order: OrderViewModel) {
+  orderDetailsChanged(order: OrderResponse) {
     this.store.dispatch(OrdersActions.orderDetailsChanged({ order }));
+  }
+
+  orderLinesDetailsChanged(orderLines: OrderLineResponse[]) {
+    this.store.dispatch(OrdersActions.orderLinesDetailsChanged({ orderLines: orderLines }));
+  }
+
+  loadProjectInfo(projectInfo: ProjectInfo) {
+    this.store.dispatch(OrdersActions.loadProjectInfo(projectInfo));
   }
 }

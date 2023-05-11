@@ -34,12 +34,11 @@ describe('DrawingViewToolbarComponent', () => {
 
     stateService = MockService(StateService, {
       featureFlagData$: of({} as FeatureToggleData),
-      enableDetachedWindowSelect$: of(true),
     });
     spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
-      imports: [FeatureToggleModule, TranslocoTestingModule, MockModule(AngularSvgIconModule)],
+      imports: [FeatureToggleModule, TranslocoTestingModule, MockModule(AngularSvgIconModule.forRoot())],
       declarations: [
         DrawingViewToolbarComponent,
         MockComponent(ToolbarComponent),
@@ -115,21 +114,6 @@ describe('DrawingViewToolbarComponent', () => {
       component.ngOnInit();
 
       expect(component.navigationTools.length).toEqual(4);
-    });
-
-    it('should not show select mode when enableDetachedWindowSelectMode feature flag is false ', () => {
-      stateService.enableDetachedWindowSelect$ = of(false);
-
-      const tools = [{ id: 'canvasToolSelect' }, { id: 'test' }] as CanvasCommand[];
-      const toolsService = TestBed.inject(ToolsService);
-      spyOn(toolsService, 'getNavigationTools').and.returnValue(tools);
-
-      createComponent();
-
-      component.detachedMode = true;
-      component.ngOnInit();
-
-      expect(component.navigationTools.length).toEqual(1);
     });
 
     it('should set tool state value depending on active annotation mode (select)', () => {
@@ -222,38 +206,12 @@ describe('DrawingViewToolbarComponent', () => {
     });
   });
 
-  describe('feature flag for views button', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should not show the views button if TruEst_LC_PinnedViews is false', () => {
-      component.featureFlagData$ = of({ TruEst_LC_PinnedViews: false } as FeatureToggleData);
-
-      fixture.detectChanges();
-
-      const filterButton = fixture.debugElement.query(By.css('#views'));
-
-      expect(filterButton).toBeNull();
-    });
-
-    it('should show the filter button if TruEst_LC_PinnedViews is true', () => {
-      component.featureFlagData$ = of({ TruEst_LC_PinnedViews: true } as FeatureToggleData);
-
-      fixture.detectChanges();
-
-      const filterButton = fixture.debugElement.query(By.css('#views'));
-
-      expect(filterButton).not.toBeUndefined();
-    });
-  });
-
   describe('onViewsSelected', () => {
     it('should toggle the viewsActive state and emit a viewsSelected event and set filterActive to false', () => {
       createComponent();
 
       const emitSpy = spyOn(component.viewsSelected, 'emit');
-      
+
       component.drawingsActive = true;
       component.filterActive = true;
       component.viewsActive = true;
@@ -272,7 +230,7 @@ describe('DrawingViewToolbarComponent', () => {
       createComponent();
 
       const emitSpy = spyOn(component.filterSelected, 'emit');
-      
+
       component.drawingsActive = true;
       component.filterActive = true;
       component.viewsActive = true;
@@ -285,13 +243,13 @@ describe('DrawingViewToolbarComponent', () => {
       expect(emitSpy).toHaveBeenCalledWith(false);
     });
   });
-  
+
   describe('onDrawingsSelected', () => {
     it('should toggle the drawingsActive state and emit a drawingsSelected event and set drawingsActive to false', () => {
       createComponent();
 
       const emitSpy = spyOn(component.drawingsSelected, 'emit');
-      
+
       component.drawingsActive = true;
       component.filterActive = true;
       component.viewsActive = true;

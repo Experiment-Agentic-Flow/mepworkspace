@@ -1,0 +1,25 @@
+@import 'trimbleThemes/theme.scss';
+
+.details-wrapper {
+    margin-bottom: 12px;
+}
+
+.username-wrapper {
+    background: $col_gray_neutral_light;
+    box-shadow: 0px 0px 2px rgb(54 53 69 / 30%);
+    border-radius: 2px;
+    padding: 5px 13px;
+    margin-bottom: 8px;
+}
+
+.margin-right-10 {
+    margin-right: 10px;
+}
+
+.margin-right-5 {
+    margin-right: 5px;
+}
+
+.attachment-disable {
+    pointer-events: none;
+}

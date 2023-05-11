@@ -1,12 +1,16 @@
-import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import * as fromRouter from '@ngrx/router-store';
+import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ngrx/store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 
 import {
-  MepAuthenticateActionTypes,
-  MEP_AUTHENTICATE_FEATURE_KEY,
+    MepAuthenticateActionTypes,
+    MEP_AUTHENTICATE_FEATURE_KEY
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-//import { PROJECTS_FEATURE_KEY } from '@hcworkspace/csui/landing/data-access';
+import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { HVAC_STANDARDS_FEATURE_KEY } from '@hcworkspace/shared/hvac/standards/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -34,7 +38,12 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
   return (state: State<AppState>, action: any) => {
     const keys = [
       MEP_AUTHENTICATE_FEATURE_KEY,
-      // PROJECTS_FEATURE_KEY
+      CUSTOMER_FEATURE_KEY,
+      LICENSE_FEATURE_KEY,
+      USER_SETTINGS_FEATURE_KEY,
+      APPLICATION_SETTINGS_FEATURE_KEY,
+      TERMS_FEATURE_KEY,
+      HVAC_STANDARDS_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

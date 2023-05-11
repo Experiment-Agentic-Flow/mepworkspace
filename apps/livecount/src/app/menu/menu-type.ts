@@ -1,9 +1,11 @@
 export interface IMenuType {
-  home: string,
-  jobs: string
+  home: string;
+  projects: string;
+  jobs: string;
 }
 
 export const menuType: IMenuType = {
   home: 'Home',
-  jobs: "Jobs"
-}
+  projects: 'Projects',
+  jobs: 'Jobs',
+};

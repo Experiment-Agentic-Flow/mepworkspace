@@ -32,7 +32,7 @@ describe('AnnotationPropertiesComponent', () => {
     annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, AngularSvgIconModule, HttpClientTestingModule],
+      imports: [TranslocoTestingModule, AngularSvgIconModule.forRoot(), HttpClientTestingModule],
       declarations: [
         AnnotationPropertiesComponent,
         SliderPanelTestDoubleComponent,

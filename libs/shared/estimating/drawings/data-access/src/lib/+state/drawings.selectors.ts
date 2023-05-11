@@ -34,6 +34,12 @@ const getAllDrawings = createSelector(getDrawingsList, getActiveSort, (drawingsL
           sensitivity: 'base',
         });
   });
+  
+  const ndIndex = sortedList.findIndex((drawing) => drawing.order === 1000000);
+  if (ndIndex > -1) {
+    sortedList.unshift(sortedList[ndIndex]);
+    sortedList.splice(ndIndex + 1, 1);
+  }
 
   return sortedList;
 });
@@ -144,6 +150,8 @@ const getDrawingsListFilterText = createSelector(getDrawingsState, (state) => st
 
 const getDrawingOverlayList = createSelector(getDrawingsState, (state) => state.drawingOverlayList);
 
+const getIsDownloadDrawingOverlayInProgress = createSelector(getDrawingsState, (state) => state.isDownloadDrawingOverlayInProgress);
+
 export const drawingsQuery = {
   getDrawingsLoaded,
   getScalesLoaded,
@@ -178,4 +186,5 @@ export const drawingsQuery = {
   getDrawingsListFilterText,
 
   getDrawingOverlayList,
+  getIsDownloadDrawingOverlayInProgress
 };

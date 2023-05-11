@@ -6,6 +6,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   template: `
     <div
       *dxTemplate="let cell of 'orderItemsNotificationCellTemplate'"
+      id="{{cell.column.dataField}}"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
       [title]="cell.text"

@@ -16,10 +16,10 @@
   >
     <ng-template ng-header-tmp>
       <div class="drawing-select-filter" *transloco="let tc">
-        <div class="t-input-icon ticons ticons-filter"></div>
+        <div class="theme-input-icon ticons ticons-filter"></div>
         <input
           type="text"
-          class="t-input input-with-icon"
+          class="theme-input input-with-icon"
           placeholder="{{ t('filterList') }}"
           [ngModel]="drawingSearchText$ | async"
           (ngModelChange)="handleDrawingSearch($event)"
@@ -28,7 +28,7 @@
         <button
           id="btnClear"
           *ngIf="drawingSearchText$ | async"
-          class="t-input-icon clear ticons ticons-clear"
+          class="theme-input-icon clear ticons ticons-clear"
           (click)="clearDrawingSearch()"
           ngbTooltip="{{ tc('clear') }}"
         ></button>
@@ -40,7 +40,7 @@
         [ngClass]="{ 'drawing-option-selected': item.id == selectedDrawing.id, 'no-drawing': item.isDigitalDrawing }"
       >
         <div class="drawing-option-namescale">
-          <div class="drawing-option-name">
+          <div class="drawing-option-name" mepEllipsify>
             {{ item.name }}
           </div>
           <div class="drawing-option-scale">
@@ -52,7 +52,7 @@
         </div>
         <div
           class="drawing-option-newTab"
-          *ngIf="!detachedMode && item.isDigitalDrawing && enableDetachedWindows$ | async"
+          *ngIf="!detachedMode && item.isDigitalDrawing"
         >
           <a (click)="detachWindow(item.id)" target="_blank">
             <i class="ticons ticons-launch" id="detachedWindow{{ index }}"> </i>

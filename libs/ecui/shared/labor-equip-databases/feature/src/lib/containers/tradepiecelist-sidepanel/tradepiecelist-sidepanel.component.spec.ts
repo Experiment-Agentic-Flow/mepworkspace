@@ -4,10 +4,10 @@ import { FormsModule } from "@angular/forms";
 import { RouterTestingModule } from "@angular/router/testing";
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
-import { TradePieceListSidePanelComponent } from "./tradepiecelist-sidepanel.component";
+import { TradePieceListCheckBox, TradePieceListSidePanelComponent } from "./tradepiecelist-sidepanel.component";
 import { CustomCheckBoxComponent, TextInputComponent, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 
-import { MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqTradeDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { Key } from "@grapecity/wijmo";
 
 describe(TradePieceListSidePanelComponent.name, () => {
@@ -78,10 +78,36 @@ describe(TradePieceListSidePanelComponent.name, () => {
   });
 
   it('search text input onkeyup', () => {
-    component.searchTextLogic.value = 'trade-1';
-    const spy = spyOn(component.searchTextChanged, 'emit');
+    component.includeSearchFilter = true;
+    let trade1 = new LabEqTradeDto();
+    trade1.id = '1';
+    trade1.code = 'code_1';
+    trade1.name = 'trade_1';
+    trade1.databaseId = '1';
+
+    let tradePieceListCheckBox = new TradePieceListCheckBox(trade1);
+    component.setTradePieceList = [tradePieceListCheckBox];
+    component.searchTextLogic.value = 'trade-2';
     component.onKeyUp({ key: 'Enter', code: 'Enter', keyCode: Key.Enter } as KeyboardEvent);
-    expect(spy).toHaveBeenCalledWith('trade-1')
+    expect( component.searchTextLogic.errorCode).toBe('noMatchesFound');
+
+    component.searchTextLogic.value = 'trade_1';
+    component.onKeyUp({ key: 'Enter', code: 'Enter', keyCode: Key.Enter } as KeyboardEvent);
+    expect( component.searchTextLogic.errorCode).toBe('');
+  });
+
+  it("should selectAllTrades", () => {
+    component.setIncludeSelectAllOption = {id: 'alltrades', code: undefined, isChecked: true, name: 'alltrades'};
+    const trades = MockLabEqTradeDto.getMockTrades();
+    component.tradePieceList = trades.map(trade => new TradePieceListCheckBox(trade));
+
+    component.checkBoxClicked('alltrades');
+    expect(component.tradePieceList[0].isChecked).toBe(true);
+    expect(component.tradePieceList[1].isChecked).toBe(true);
+
+    component.checkBoxClicked(trades[3].id);
+    expect(component.tradePieceList[0].isChecked).toBe(true);
+    expect(component.tradePieceList[1].isChecked).toBe(true);
   });
 
 });

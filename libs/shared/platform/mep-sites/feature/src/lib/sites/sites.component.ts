@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { Site } from '@hcworkspace/shared/platform/mep-sites/model';
 import { SitesFacade } from '@hcworkspace/shared-platform-mep-sites-data-access';
 import { Observable, Subject } from 'rxjs';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
@@ -26,7 +26,7 @@ export class SitesComponent implements OnInit {
     private sitesFacade: SitesFacade,
     private router: Router,
     private transloco: TranslocoService,
-    private confirmationDialog: ConfirmationDialog
+    private dialogService: MepDialogService
   ) {}
 
   ngOnInit() {
@@ -116,7 +116,7 @@ export class SitesComponent implements OnInit {
 
   quitDialog() {
     return this.isEdit
-      ? this.confirmationDialog.quitEditConfirmation()
-      : this.confirmationDialog.quitCreateConfirmation();
+      ? this.dialogService.quitEditingConfirmation()
+      : this.dialogService.quitCreatingConfirmation();
   }
 }

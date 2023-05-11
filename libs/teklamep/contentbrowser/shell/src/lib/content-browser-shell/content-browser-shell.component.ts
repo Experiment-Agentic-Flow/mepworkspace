@@ -119,9 +119,10 @@ export class ContentBrowserShellComponent implements OnInit {
       this.navbarDisabled = true;
     }
     if (UserConfig.IsEditMode) {
-      this.trimbleIdForEdit = UserConfig.TrimbleIdForEdit;
       this.primaryButtonTextName = 'edit';
     }
+    
+    this.trimbleIdForEdit = UserConfig.TrimbleIdForEdit;
   }
 
   /**
@@ -190,9 +191,10 @@ export class ContentBrowserShellComponent implements OnInit {
 
   selectionIndexChanged(index: number) {
     const selectedIds = this.selectedFilterIds.slice(0, index);
-    this.contentBrowserFacade.updateSelectedFilters(selectedIds);
-    this.contentBrowserFacade.changeSelectedEntity({});
-    this.router.navigate(['/selector']);
+    this.router.navigate(['/selector']).then(() => {
+      this.contentBrowserFacade.updateSelectedFilters(selectedIds);
+      this.contentBrowserFacade.changeSelectedEntity({});
+    });
   }
 
   private getAdditionalParametersForNewRelic() {

@@ -116,6 +116,9 @@ export enum DrawingsActionTypes {
   GetDrawingsWithAnnotationsSuccess = '[Drawings] Get Drawings With Annotations Success',
   GetDrawingsWithAnnotationsError = '[Drawings] Get Drawings With Annotations Error',
 
+  SetDrawingHasAnnotations = '[Drawings] Set Drawing Has Annotations',
+  SetDrawingHasNoAnnotations = '[Drawings] Set Drawing Has No Annotations',
+
   DownloadDrawings = '[Drawings] Download Drawings',
   DownloadDrawingsSuccess = '[Drawings] Download Drawings Success',
   DownloadDrawingsError = '[Drawings] Download Drawings Error',
@@ -131,9 +134,29 @@ export enum DrawingsActionTypes {
   SaveDrawingOverlaySuccess = '[Drawings] Save Drawing Overlay Success',
   SaveDrawingOverlayError = '[Drawings] Save Drawing Overlay Error',
 
+  ReplaceDrawingOverlay = '[Drawings] Replace Drawing Overlay',
+  ReplaceDrawingOverlaySuccess = '[Drawings] Replace Drawing Overlay Success',
+  ReplaceDrawingOverlayError = '[Drawings] Replace Drawing Overlay Error',
+
+  SaveAndSwapDrawingOverlay = '[Drawings] Copy Annotations Save Drawing Overlay',
+  SaveAndSwapDrawingOverlaySuccess = '[Drawings] Copy Annotations Save Drawing Overlay Success',
+  SaveAndSwapDrawingOverlayError = '[Drawings] Copy Annotations Save Drawing Overlay Error',
+
   GetDrawingOverlays = '[Drawings] Get Drawing Overlays',
   GetDrawingOverlaysSuccess = '[Drawings] Get Drawing Overlays Success',
   GetDrawingOverlaysError = '[Drawings] Get Drawing Overlays Error',
+
+  DeleteDrawingOverlay = '[Drawings] Delete Drawing Overlay',
+  DeleteDrawingOverlaySuccess = '[Drawings] Delete Drawing Overlay Success',
+  DeleteDrawingOverlayError = '[Drawings] Delete Drawing Overlay Error',
+
+  DownloadDrawingOverlay = '[Drawings] Download Drawing Overlay',
+  DownloadDrawingOverlaySuccess = '[Drawings] Download Drawing Overlay Success',
+  DownloadDrawingOverlayError = '[Drawings] Download Drawing Overlay Error',
+
+  DownloadMultipleDrawingOverlays = '[Drawings] Download Multiple Drawing Overlays',
+  DownloadMultipleDrawingOverlaysSuccess = '[Drawings] Download Multiple Drawing Overlays Success',
+  DownloadMultipleDrawingOverlaysError = '[Drawings] Download Multiple Drawing Overlays Error'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -202,7 +225,17 @@ export class GetDrawingsWithAnnotations implements Action {
 }
 export class GetDrawingsWithAnnotationsSuccess implements Action {
   readonly type = DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess;
-  constructor(public payload: string[]) {}
+  constructor(public drawingIds: string[]) {}
+}
+
+export class SetDrawingHasAnnotations implements Action {
+  readonly type = DrawingsActionTypes.SetDrawingHasAnnotations;
+  constructor(public drawingId: string) {}
+}
+
+export class SetDrawingHasNoAnnotations implements Action {
+  readonly type = DrawingsActionTypes.SetDrawingHasNoAnnotations;
+  constructor(public drawingId: string) {}
 }
 
 export class GetDrawingsWithAnnotationsError implements Action {
@@ -594,6 +627,36 @@ export class SaveDrawingOverlayError implements Action {
   constructor(public error) {}
 }
 
+export class ReplaceDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.ReplaceDrawingOverlay;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class ReplaceDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.ReplaceDrawingOverlaySuccess;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class ReplaceDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.ReplaceDrawingOverlayError;
+  constructor(public error) {}
+}
+
+export class SaveAndSwapDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.SaveAndSwapDrawingOverlay;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class SaveAndSwapDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.SaveAndSwapDrawingOverlaySuccess;
+  constructor(public overlays: DrawingOverlay[]) {}
+}
+
+export class SaveAndSwapDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.SaveAndSwapDrawingOverlayError;
+  constructor(public error) {}
+}
+
 export class GetDrawingOverlays implements Action {
   readonly type = DrawingsActionTypes.GetDrawingOverlays;
   constructor(public estimateId: string) {}
@@ -606,6 +669,48 @@ export class GetDrawingOverlaysSuccess implements Action {
 
 export class GetDrawingOverlaysError implements Action {
   readonly type = DrawingsActionTypes.GetDrawingOverlaysError;
+  constructor(public error) {}
+}
+
+export class DeleteDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingOverlay;
+  constructor(public drawingOverlayId: string) {}
+}
+export class DeleteDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingOverlaySuccess;
+  constructor(public drawingOverlayId: string) {}
+}
+
+export class DeleteDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.DeleteDrawingOverlayError;
+  constructor(public error) {}
+}
+
+export class DownloadDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingOverlay;
+  constructor(public drawingOverlay: DrawingOverlay) {}
+}
+
+export class DownloadDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingOverlaySuccess;
+}
+
+export class DownloadDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.DownloadDrawingOverlayError;
+  constructor(public error) {}
+}
+
+export class DownloadMultipleDrawingOverlays implements Action {
+  readonly type = DrawingsActionTypes.DownloadMultipleDrawingOverlays;
+  constructor(public drawingOverlays: DrawingOverlay[]) {}
+}
+
+export class DownloadMultipleDrawingOverlaysSuccess implements Action {
+  readonly type = DrawingsActionTypes.DownloadMultipleDrawingOverlaysSuccess;
+}
+
+export class DownloadMultipleDrawingOverlaysError implements Action {
+  readonly type = DrawingsActionTypes.DownloadMultipleDrawingOverlaysError;
   constructor(public error) {}
 }
 
@@ -670,6 +775,8 @@ export type DrawingsAction =
   | GetDrawingsWithAnnotations
   | GetDrawingsWithAnnotationsSuccess
   | GetDrawingsWithAnnotationsError
+  | SetDrawingHasAnnotations
+  | SetDrawingHasNoAnnotations
   | QueryUploadedDrawings
   | QueryUploadedDrawingsError
   | QueryUploadedDrawingsSuccess
@@ -702,9 +809,24 @@ export type DrawingsAction =
   | SaveDrawingOverlay
   | SaveDrawingOverlaySuccess
   | SaveDrawingOverlayError
+  | ReplaceDrawingOverlay
+  | ReplaceDrawingOverlaySuccess
+  | ReplaceDrawingOverlayError
+  | SaveAndSwapDrawingOverlay
+  | SaveAndSwapDrawingOverlaySuccess
+  | SaveAndSwapDrawingOverlayError
   | GetDrawingOverlays
   | GetDrawingOverlaysSuccess
-  | GetDrawingOverlaysError;
+  | GetDrawingOverlaysError
+  | DeleteDrawingOverlay
+  | DeleteDrawingOverlaySuccess
+  | DeleteDrawingOverlayError
+  | DownloadDrawingOverlay
+  | DownloadDrawingOverlaySuccess
+  | DownloadDrawingOverlayError
+  | DownloadMultipleDrawingOverlays
+  | DownloadMultipleDrawingOverlaysSuccess
+  | DownloadMultipleDrawingOverlaysError
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -787,4 +909,12 @@ export const fromDrawingsActions = {
   SortDrawings,
 
   SetDrawingsListFilterText,
+
+  DownloadDrawingOverlay,
+  DownloadDrawingOverlaySuccess,
+  DownloadDrawingOverlayError,
+
+  DownloadMultipleDrawingOverlays,
+  DownloadMultipleDrawingOverlaysSuccess,
+  DownloadMultipleDrawingOverlaysError,
 };

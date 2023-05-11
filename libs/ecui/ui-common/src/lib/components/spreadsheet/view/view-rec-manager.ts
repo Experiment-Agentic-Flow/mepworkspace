@@ -1,4 +1,3 @@
-import { Injectable, EventEmitter } from '@angular/core';
 import { ViewRec, ViewGroupRec, ViewRecParent, ViewRecGroupType } from './view-rec';
 import { ViewRow } from "./view-row";
 import { ChangeType, ChangeMethod, DataType, TrackableChange } from '@hcworkspace/ecui/utils-common';
@@ -82,24 +81,4 @@ export interface ViewRecManager {
     viewRowCreate: (record: object, index: number, records: object[]) => ViewRow;
     getViewRecs(): ViewRec[];
     //setViewRecs(viewRecs: ViewRec[]);
-}
-
-@Injectable({ providedIn: "root" })
-export class EstimateItemNotifier {
-  itemsUpdated = new EventEmitter<ChangeType>();
-}
-
-@Injectable({ providedIn: "root" })
-export class WbsItemNotifier {
-  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsTypeId: string}>();
-}
-
-@Injectable({ providedIn: "root" })
-export class WbsTypeNotifier {
-  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsTypeId: string}>();
-}
-
-@Injectable({ providedIn: "root" })
-export class WbsHierarchyNotifier {
-  itemsUpdated = new EventEmitter<{changeType: ChangeType, wbsHierarchyId: string}>();
 }

@@ -1,27 +1,31 @@
 import { TestBed } from '@angular/core/testing';
+import { CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import Connection from '../core/connection';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 
 describe('FabricExtensionsActiveSelection', () => {
   let fabricExtensionsActiveSelection: FabricExtensionsActiveSelection;
   let toastService: ToastService;
+  let connection: Connection;
 
   beforeEach(() => {
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
+
     fabricExtensionsActiveSelection = TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        {
-          provide: ToastService,
-          useValue: toastService,
-        },
+        { provide: Connection, useValue: connection },
+        { provide: ToastService, useValue: toastService },
       ],
     }).inject(FabricExtensionsActiveSelection);
   });
@@ -100,6 +104,28 @@ describe('FabricExtensionsActiveSelection', () => {
       expect(toastService.warning).toHaveBeenCalledWith('en.canvas.selection.onlyPointsFromSameGroup');
       expect(activeSelection._objects.length).toBe(4);
       expect(activeSelection._objects.every((x: any) => x.groupId === 'group-id-front')).toBe(true);
+    });
+
+    it('should lock movement if any objects are locked', () => {
+      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id', {
+        locked: true,
+      });
+
+      const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
+
+      expect(activeSelection.lockMovementX).toBe(true);
+      expect(activeSelection.lockMovementY).toBe(true);
+    });
+
+    it('should NOT lock movement if NO objects are locked', () => {
+      const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id', {
+        locked: false,
+      });
+
+      const activeSelection = new fabric.ActiveSelection(annotations, { canvas });
+
+      expect(activeSelection.lockMovementX).toBeFalsy();
+      expect(activeSelection.lockMovementY).toBeFalsy();
     });
 
     it('should not initialize again if base is already initialized', () => {
@@ -203,6 +229,96 @@ describe('FabricExtensionsActiveSelection', () => {
       expect(activeSelection._objects[0]).toBe(annotations[0]);
       expect(activeSelection._objects[1]).toBe(annotations[2]);
       expect(activeSelection._objects[2]).toBe(annotations[4]);
+    });
+  });
+
+  describe('prototype.containsPoint()', () => {
+    it('should return true if it contains a selected circle', () => {
+      const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
+      const point = new fabric.Point(10, 20);
+
+      (canvas.searchPossibleTarget as jasmine.Spy).and.callFake((possibleTarget, pointer) => {
+        // second circle is a target
+        return possibleTarget === group[2] && pointer === point;
+      });
+
+      const activeSelection = new fabric.ActiveSelection([group[0], group[2]], { canvas });
+
+      const result = activeSelection.containsPoint(point);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true if it contains line between selected circles', () => {
+      const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
+      const point = new fabric.Point(10, 20);
+
+      (connection.isLineFullyConnectedToObjects as jasmine.Spy).and.callFake((line, objects: any[]) => {
+        // first line is connected
+        return line === group[1] && objects.includes(group[0]) && objects.includes(group[2]);
+      });
+      (canvas.searchPossibleTarget as jasmine.Spy).and.callFake((possibleTarget, pointer) => {
+        // first line is a target
+        return possibleTarget === group[1] && pointer === point;
+      });
+      (canvas.getObjects as jasmine.Spy).and.callFake((type) => {
+        // lines are returned
+        return (type === CANVAS_OBJECT_TYPE.line && [group[1], group[3]]) || [];
+      });
+
+      const activeSelection = new fabric.ActiveSelection([group[0], group[2]], { canvas });
+
+      const result = activeSelection.containsPoint(point);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false if it contains line, but the line is not between selected circles', () => {
+      const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
+      const point = new fabric.Point(10, 20);
+
+      (connection.isLineFullyConnectedToObjects as jasmine.Spy).and.callFake((line, objects: any[]) => {
+        // no line is between selected circles
+        return false;
+      });
+      (canvas.searchPossibleTarget as jasmine.Spy).and.callFake((possibleTarget, pointer) => {
+        // second line is a target, but it should not matter because it is not connected
+        return possibleTarget === group[3] && pointer === point;
+      });
+      (canvas.getObjects as jasmine.Spy).and.callFake((type) => {
+        // lines are returned
+        return (type === CANVAS_OBJECT_TYPE.line && [group[1], group[3]]) || [];
+      });
+
+      const activeSelection = new fabric.ActiveSelection([group[0], group[2]], { canvas });
+
+      const result = activeSelection.containsPoint(point);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if it contains no lines and no circles', () => {
+      const group = AnnotationsHelper.generateAnnotationObjects.connectedLine(3, 'group-id');
+      const point = new fabric.Point(10, 20);
+
+      (connection.isLineFullyConnectedToObjects as jasmine.Spy).and.callFake((line, objects: any[]) => {
+        // first line is connected, but it should not matter because it is not a target
+        return line === group[1] && objects.includes(group[0]) && objects.includes(group[2]);
+      });
+      (canvas.searchPossibleTarget as jasmine.Spy).and.callFake((possibleTarget, pointer) => {
+        // nothing is a target
+        return false;
+      });
+      (canvas.getObjects as jasmine.Spy).and.callFake((type) => {
+        // lines are returned
+        return (type === CANVAS_OBJECT_TYPE.line && [group[1], group[3]]) || [];
+      });
+
+      const activeSelection = new fabric.ActiveSelection([group[0], group[2]], { canvas });
+
+      const result = activeSelection.containsPoint(point);
+
+      expect(result).toBe(false);
     });
   });
 });

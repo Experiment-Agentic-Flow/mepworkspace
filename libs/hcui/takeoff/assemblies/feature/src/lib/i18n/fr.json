@@ -1,0 +1,22 @@
+{
+  "takeoffPanel": {
+    "takeoffAssembly": "Bibliothèque d'assemblages"
+  },
+  "assemblyItems": {
+    "header": "Détails",
+    "noItems": "Aucun article d'assemblage trouvé",
+    "deleteAssemblyItem": "Supprimer un article d'assemblage",
+    "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
+    "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
+    "addAssemblyItem": "Ajouter un article d'assemblage",
+    "description": "Description",
+    "size": "Dimensions",
+    "base": "Base",
+    "howMany": "Combien",
+    "howOften": "Fréquence",
+    "quantity": "Quantité",
+    "count": "Nombre",
+    "length": "Longueur",
+    "assemblyItemFrequencyValidationRangeMessage": "Cette valeur doit être un nombre supérieur ou égal à 0"
+  }
+}

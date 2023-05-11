@@ -1,27 +1,28 @@
 using ctui_e2e.Helpers.Assemblies;
-using ctui_e2e.Pages.Assemblies;
+using ctui_e2e.TestData.AssembliesData;
 using MEP.automation.core;
 using System;
 using TechTalk.SpecFlow;
 
 namespace ctui_e2e
 {
-    [Binding]
+  [Binding]
     public class EditFolderSteps
     {
       private WebDriverManager _webDriverManager;
       private AssembliesHelper _assembliesHelper;
-      public string folderName = "FolderNameBDD" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-      public string folderNameEdited = "FolderNameBDDEdited" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-      public EditFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper)
+      private AssembliesData _assembliesDataNames;
+    
+      public EditFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssembliesData assembliesDataNames)
       {
         _webDriverManager = webDriverManager;
         _assembliesHelper = assembliesHelper;
+        _assembliesDataNames = assembliesDataNames;
       }
       [Given(@"the estimator adds a folder")]
       public void GivenTheEstimatorAddsAFolder()
       {
-        _assembliesHelper.AddFolder(folderName);
+        _assembliesHelper.AddFolder(_assembliesDataNames.folderName);
       }
 
       [Given(@"the estimator selects a folder")]
@@ -33,26 +34,28 @@ namespace ctui_e2e
       [When(@"the estimator edits folder name")]
       public void WhenTheEstimatorEditsFolderName()
       {
-        _assembliesHelper.EditFolder(folderNameEdited);
+        _assembliesHelper.EditFolder(_assembliesDataNames.folderNameEdited);
       }
 
       [When(@"the estimator cancel editing folder name")]
       public void WhenTheEstimatorCancelEditingFolderName()
       {
-        _assembliesHelper.CancelEditingFolder(folderNameEdited);
+        _assembliesHelper.CancelEditingFolder(_assembliesDataNames.folderNameEdited);
       }
 
       [Then(@"the edited folder is present in the folders structure")]
       public void ThenTheEditedFolderIsPresentInTheFoldersStructure()
       {
-        _assembliesHelper.FolderIsPresent(folderNameEdited, 0);
+        _assembliesHelper.FolderIsPresent(_assembliesDataNames.folderNameEdited, 0);
         _assembliesHelper.SelectFolder(0);
-        _assembliesHelper.DeleteFolder();
+        _assembliesHelper.DeleteAllFolders();
       }
       [Then(@"the edited folder is not present in the folders structure")]
       public void ThenTheEditedFolderIsNotPresentInTheFoldersStructure()
       {
-        _assembliesHelper.FolderIsNotPresent(folderNameEdited, 0);
-      }
+        _assembliesHelper.FolderIsNotPresent(_assembliesDataNames.folderNameEdited, 0);
+        _assembliesHelper.SelectFolder(0);
+        _assembliesHelper.DeleteAllFolders();
+    }
   }
 }

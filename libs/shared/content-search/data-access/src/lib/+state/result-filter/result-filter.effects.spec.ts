@@ -14,6 +14,8 @@ import { ResultFilterCategory } from '../../models/result-filter-category';
 import * as ResultFilterActions from './result-filter.actions';
 import { ResultFilterFacade } from './result-filter.facade';
 import * as SearchActions from '../search/search.actions';
+import { SearchFilterFacade } from '../filters/search-filter.facade';
+import { SearchFilterCategory } from '../../models/search-filter-category';
 
 describe('Result Filter Effects', () => {
   let actions$: ReplaySubject<any>;
@@ -32,6 +34,7 @@ describe('Result Filter Effects', () => {
     const resultFilterFacadeStub = MockService(ResultFilterFacade, {
       isPanelOpen$: of(true),
     });
+    const searchFilterFacade = MockService(SearchFilterFacade);
 
     TestBed.configureTestingModule({
       imports: [],
@@ -40,6 +43,7 @@ describe('Result Filter Effects', () => {
         { provide: ScopeService, useFactory: () => scopeService },
         { provide: SearchFacade, useFactory: () => searchFacade },
         { provide: ResultFilterFacade, useFactory: () => resultFilterFacadeStub },
+        { provide: SearchFilterFacade, useFactory: () => searchFilterFacade },
         ResultFilterEffects,
         provideMockActions(() =>
           actions$.asObservable().pipe(map((action) => createActionWithScope(scopeKey, action)))
@@ -53,15 +57,23 @@ describe('Result Filter Effects', () => {
     it('should emit an event when load result filters got success', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.searchTerm$ = of('steel');
+      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+      searchFilterFacade.selectedFilterCategories$ = of([
+        { filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory,
+      ]);
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       const provider = {
         id: 'provider-1',
         key: 'provider-1',
         name: 'provider-1',
-        searchAdapter: { loadResultFilters(searchText) {} } as ContentSearchAdapter,
+        searchAdapter: {
+          loadResultFilters(searchText: string, categoryFilters: SearchFilterCategory[]) {},
+        } as ContentSearchAdapter,
       };
       const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
-      spyOn(provider.searchAdapter, 'loadResultFilters').withArgs('steel').and.returnValue(of(resultFilters));
+      spyOn(provider.searchAdapter, 'loadResultFilters')
+        .withArgs('steel', [{ filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory])
+        .and.returnValue(of(resultFilters));
       searchProviderFacade.selectedSearchProvider$ = of(provider);
       const emits = [];
       const subject = TestBed.inject(ResultFilterEffects);
@@ -78,14 +90,22 @@ describe('Result Filter Effects', () => {
     it('should emit an event when load result filters got failed', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.searchTerm$ = of('steel');
+      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+      searchFilterFacade.selectedFilterCategories$ = of([
+        { filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory,
+      ]);
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       const provider = {
         id: 'provider-1',
         key: 'provider-1',
         name: 'provider-1',
-        searchAdapter: { loadResultFilters(searchText) {} } as ContentSearchAdapter,
+        searchAdapter: {
+          loadResultFilters(searchText: string, categoryFilters: SearchFilterCategory[]) {},
+        } as ContentSearchAdapter,
       };
-      spyOn(provider.searchAdapter, 'loadResultFilters').withArgs('steel').and.returnValue(throwError('error'));
+      spyOn(provider.searchAdapter, 'loadResultFilters')
+        .withArgs('steel', [{ filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory])
+        .and.returnValue(throwError('error'));
       searchProviderFacade.selectedSearchProvider$ = of(provider);
       const emits = [];
       const subject = TestBed.inject(ResultFilterEffects);
@@ -99,16 +119,22 @@ describe('Result Filter Effects', () => {
     it('should cancel load result filters when result filter panel is closed', fakeAsync(() => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.searchTerm$ = of('steel');
+      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+      searchFilterFacade.selectedFilterCategories$ = of([
+        { filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory,
+      ]);
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
       const provider = {
         id: 'provider-1',
         key: 'provider-1',
         name: 'provider-1',
-        searchAdapter: { loadResultFilters(searchText) {} } as ContentSearchAdapter,
+        searchAdapter: {
+          loadResultFilters(searchText: string, categoryFilters: SearchFilterCategory[]) {},
+        } as ContentSearchAdapter,
       };
       const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
       spyOn(provider.searchAdapter, 'loadResultFilters')
-        .withArgs('steel')
+        .withArgs('steel', [{ filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory])
         .and.returnValue(of(resultFilters).pipe(delay(100)));
       searchProviderFacade.selectedSearchProvider$ = of(provider);
       const emits = [];
@@ -135,7 +161,9 @@ describe('Result Filter Effects', () => {
         id: 'provider-1',
         key: 'provider-1',
         name: 'provider-1',
-        searchAdapter: { loadResultFilters(searchText) {} } as ContentSearchAdapter,
+        searchAdapter: {
+          loadResultFilters(searchText: string) {},
+        } as ContentSearchAdapter,
       };
       const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
       spyOn(provider.searchAdapter, 'loadResultFilters').withArgs('steel').and.returnValue(of(resultFilters));
@@ -160,7 +188,9 @@ describe('Result Filter Effects', () => {
         id: 'provider-1',
         key: 'provider-1',
         name: 'provider-1',
-        searchAdapter: { loadResultFilters(searchText) {} } as ContentSearchAdapter,
+        searchAdapter: {
+          loadResultFilters(searchText: string) {},
+        } as ContentSearchAdapter,
       };
       spyOn(provider.searchAdapter, 'loadResultFilters').withArgs('steel').and.returnValue(throwError('error'));
       searchProviderFacade.selectedSearchProvider$ = of(provider);
@@ -173,7 +203,7 @@ describe('Result Filter Effects', () => {
       expect(emits[0]).toEqual({ scopeKey, ...ResultFilterActions.loadResultFiltersFailure() });
     });
 
-    it('should cancel load result filters when result filter panel is closed', fakeAsync(() => {
+    it('should cancel reload result filters when result filter panel is closed', fakeAsync(() => {
       const resultFilterFacade = TestBed.inject(ResultFilterFacade);
       resultFilterFacade.isPanelOpen$ = of(true);
       const searchProviderFacade = TestBed.inject(SearchProviderFacade);
@@ -181,7 +211,9 @@ describe('Result Filter Effects', () => {
         id: 'provider-1',
         key: 'provider-1',
         name: 'provider-1',
-        searchAdapter: { loadResultFilters(searchText) {} } as ContentSearchAdapter,
+        searchAdapter: {
+          loadResultFilters(searchText: string) {},
+        } as ContentSearchAdapter,
       };
       const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
       spyOn(provider.searchAdapter, 'loadResultFilters')
@@ -210,7 +242,9 @@ describe('Result Filter Effects', () => {
         id: 'provider-1',
         key: 'provider-1',
         name: 'provider-1',
-        searchAdapter: { loadResultFilters(searchText) {} } as ContentSearchAdapter,
+        searchAdapter: {
+          loadResultFilters(searchText: string) {},
+        } as ContentSearchAdapter,
       };
       const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
       spyOn(provider.searchAdapter, 'loadResultFilters').withArgs('steel').and.returnValue(of(resultFilters));

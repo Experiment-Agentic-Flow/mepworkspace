@@ -1,5 +1,6 @@
 {
   "welcome": "Welcome to",
+  "dateTimeFormat": "MM/dd/yyyy",
   "customer": {
     "customerSelected": "Customer Selected",
     "changeSelectedCustomer": "Change Selected Customer",
@@ -25,7 +26,10 @@
     "projects": "Projects",
     "myOrders": "My Orders",
     "mySuppliers": "My Suppliers",
-    "contractorManagement": "Manage Contractors"
+    "contractorManagement": "Manage Contractors",
+    "jobAnalysis": "Job Analysis",
+    "quotesAndOrders":"Quotes & Orders",
+    "priceFileProcessing":"Price File Processing"
   },
   "yesDelete": "Yes, Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",
@@ -39,11 +43,6 @@
   },
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "Failed to recalculate edited item values"
-  },
-  "region": {
-    "mechanical": "Mechanical",
-    "electrical": "Electrical",
-    "hvac": "HVAC"
   },
   "countries": {
     "AF": "Afghanistan",

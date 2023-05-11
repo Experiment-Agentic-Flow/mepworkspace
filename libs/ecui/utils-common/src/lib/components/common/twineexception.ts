@@ -1,5 +1,3 @@
-//import { environment } from "apps/twineui/src/environments/environment";
-
 export interface IExceptionLogger {
     logException(ex: any, showAlert: boolean): void;
     // Maybe someday

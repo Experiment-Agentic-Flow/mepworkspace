@@ -1,9 +1,9 @@
-import { wbsQuery } from './wbs.selectors';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { using } from 'jasmine-test-cases';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsState } from './wbs.reducer';
-import { using } from 'jasmine-test-cases';
-import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { wbsQuery } from './wbs.selectors';
 
 describe('Wbs Selectors', () => {
   let storeState: {
@@ -48,10 +48,11 @@ describe('Wbs Selectors', () => {
         customerForest: 'customer_forest',
         customerTrees: [],
         nodesLoaded: true,
+        selectedNodesExtended: [],
         additionalTreesToCreate: [],
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
-        lastUsedWorkBreakdowns: [<any>{ nodeName: 'lastUsedNode' }]
+        lastUsedWorkBreakdowns: [<any>{ nodeName: 'lastUsedNode' }],
       },
     };
   });
@@ -212,6 +213,11 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual(true);
   });
 
+  it('getSelectedNodesExtended should return if the nodes are loaded', () => {
+    const result = wbsQuery.getSelectedNodesExtended(storeState);
+    expect(result).toEqual([]);
+  });
+
   it('getAdditionalTreesToCreate should return the additional trees to create', () => {
     const result = wbsQuery.getAdditionalTreesToCreate(storeState);
     expect(result).toEqual([]);
@@ -284,7 +290,7 @@ describe('Wbs Selectors', () => {
       <any>{
         treeId: '2',
         color: 'blue',
-      }
+      },
     ];
 
     const storeState = {
@@ -294,7 +300,7 @@ describe('Wbs Selectors', () => {
     };
 
     const result = wbsQuery.getTreeIdColors(storeState, <any>{
-      treeIds: ['1','2']
+      treeIds: ['1', '2'],
     });
 
     expect(result).toBeTruthy();
@@ -308,7 +314,7 @@ describe('Wbs Selectors', () => {
     };
 
     const result = wbsQuery.getTreeIdColors(emptyRefDataState, <any>{
-      treeIds: ['1','2']
+      treeIds: ['1', '2'],
     });
     expect(result).toEqual([]);
   });

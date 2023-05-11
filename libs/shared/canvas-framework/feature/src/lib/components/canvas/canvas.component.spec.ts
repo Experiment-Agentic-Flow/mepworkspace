@@ -47,9 +47,6 @@ describe('CanvasComponent', () => {
   let annotationReverter: AnnotationReverter;
 
   const stateServiceStub = {
-    get enableCopyPasteAnnotations$() {
-      return of(true);
-    },
     get polarSettings$() {
       return of(polarSettings);
     },
@@ -57,7 +54,7 @@ describe('CanvasComponent', () => {
     showSegmentLength$: of(),
     showVerticalLength$: of(),
     showPointText$: of(),
-    enableDetachedWindowSelect$: of(false),
+    enableRenderPDFOnCanvas$: of(false),
   } as StateService;
 
   let spyResult: any;
@@ -74,8 +71,8 @@ describe('CanvasComponent', () => {
   beforeEach(() => {
     spyResult = {
       StateService: {
-        enableCopyPasteAnnotations$: of(true),
         polarSettings$: of(polarSettings),
+        enableRenderPDFOnCanvas$: of(true),
       },
     };
 
@@ -100,10 +97,6 @@ describe('CanvasComponent', () => {
 
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
-
-    spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
-      () => spyResult.StateService.enableCopyPasteAnnotations$
-    );
 
     spyOnProperty(stateServiceStub, 'polarSettings$', 'get').and.callFake(() => spyResult.StateService.polarSettings$);
 
@@ -240,18 +233,52 @@ describe('CanvasComponent', () => {
       expect(component.processStateChange).toHaveBeenCalled();
     });
 
-    it('should handle activeDrawing changes', () => {
-      (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
-        callback();
-      });
+    [true, false].forEach((renderPdfFeatureFlag) =>
+      it(`should handle activeDrawing changes and render pdf feature flag is ${renderPdfFeatureFlag}`, () => {
+        (activeCanvasService.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
+          callback();
+        });
+        stateServiceStub.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
 
-      component.ngOnChanges({
-        activeDrawing: new SimpleChange(null, component.activeDrawing, true),
-      });
+        const fixture = TestBed.createComponent(CanvasComponent);
+        const component = fixture.componentInstance;
+        component.activeDrawing = {
+          id: '1',
+          name: 'MockSVGDrawing',
+          imagePath: '../assets/testDrawings/testPlan.svg',
+        } as Drawing;
+        spyOn(component, 'calculateCanvasSize');
 
-      fixture.detectChanges();
-      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, false);
-    });
+        component.ngOnChanges({
+          activeDrawing: new SimpleChange(null, component.activeDrawing, true),
+        });
+
+        fixture.detectChanges();
+        expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, renderPdfFeatureFlag);
+      })
+    );
+
+    [true, false].forEach((renderPdfFeatureFlag) =>
+      it('should not load drawings if viewport was not set', () => {
+        stateServiceStub.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
+
+        const fixture = TestBed.createComponent(CanvasComponent);
+        const component = fixture.componentInstance;
+        component.activeDrawing = {
+          id: '1',
+          name: 'MockSVGDrawing',
+          imagePath: '../assets/testDrawings/testPlan.svg',
+        } as Drawing;
+        spyOn(component, 'calculateCanvasSize');
+
+        component.ngOnChanges({
+          activeDrawing: new SimpleChange(null, component.activeDrawing, true),
+        });
+
+        fixture.detectChanges();
+        expect(canvasManager.loadDrawing).not.toHaveBeenCalledWith(component.activeDrawing, renderPdfFeatureFlag);
+      })
+    );
 
     describe('activeAnnotations', () => {
       it('should handle changes (even if first change)', fakeAsync(() => {
@@ -466,8 +493,8 @@ describe('CanvasComponent', () => {
 
           component.ngOnInit();
           fixture.detectChanges();
-          expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
-          expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+          expect(component.canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
+          expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
         });
 
         it('should enable takeoff linked annotations if is in link to estimating step', () => {
@@ -478,8 +505,8 @@ describe('CanvasComponent', () => {
 
           component.ngOnInit();
           fixture.detectChanges();
-          expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalled();
-          expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+          expect(component.canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
+          expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
         });
 
         it('should enable takeoff linked annotations if is in link to estimating step', () => {
@@ -490,8 +517,8 @@ describe('CanvasComponent', () => {
 
           component.ngOnInit();
           fixture.detectChanges();
-          expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalled();
-          expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+          expect(component.canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
+          expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
         });
 
         [{ takeoffId: 'id1', isLinkToEstimatingStep: false }, null].forEach((nextTakeOff) =>
@@ -504,8 +531,8 @@ describe('CanvasComponent', () => {
 
             component.ngOnInit();
             fixture.detectChanges();
-            expect(component.canvasManager.enableAllTakeoff).toHaveBeenCalled();
-            expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
+            expect(component.canvasManager.resetTakeoffSelectionBehavior).toHaveBeenCalled();
+            expect(component.canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
           })
         );
       });
@@ -523,11 +550,11 @@ describe('CanvasComponent', () => {
             fixture.detectChanges();
 
             if (value) {
-              expect(component.canvasManager.disableAllTakeoff).toHaveBeenCalled();
-              expect(component.canvasManager.enableAllTakeoff).not.toHaveBeenCalled();
+              expect(component.canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
+              expect(component.canvasManager.resetTakeoffSelectionBehavior).not.toHaveBeenCalled();
             } else {
-              expect(component.canvasManager.disableAllTakeoff).not.toHaveBeenCalled();
-              expect(component.canvasManager.enableAllTakeoff).toHaveBeenCalled();
+              expect(component.canvasManager.disableAllTakeoffSelection).not.toHaveBeenCalled();
+              expect(component.canvasManager.resetTakeoffSelectionBehavior).toHaveBeenCalled();
             }
           });
         });
@@ -691,6 +718,16 @@ describe('CanvasComponent', () => {
       } as Drawing,
       [{ id: 'test-annotation-id' }] as Annotation[]
     );
+  });
+
+  it('should call toggle legend', () => {
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.legend,
+      name: CANVAS_CALLBACK_NAME.toggleLegend,
+      data: ''
+    }
+    component.callbackDelegate(callback);
+    expect(legendProcessor.toggleLegend).toHaveBeenCalled();
   });
 
   it('should process a mode command', () => {
@@ -902,19 +939,6 @@ describe('CanvasComponent', () => {
     });
   });
 
-  describe('process renderPDFOnCanvas command', () => {
-    it('should call canvasmanager.loadDrawing with the active drawing and pdfRendering enabled ', () => {
-      component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
-
-      component.processCommand({
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.renderPDFOnCanvas,
-      } as CanvasCommand);
-
-      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, true);
-    });
-  });
-
   it('should process a toggle polar and uncount commands combo', () => {
     const command: CanvasCommand = {
       category: TOOL_CATEGORY.modes,
@@ -1079,42 +1103,6 @@ describe('CanvasComponent', () => {
   it('should clear annotations in the canvas library', () => {
     component.processStateChange({});
     expect(1).toBe(1);
-  });
-
-  it('should not copy the selected annotations using the Ctrl+C keyboard command if StateService.enableCopyPasteAnnotations$ = false', () => {
-    spyResult.StateService.enableCopyPasteAnnotations$ = of(false);
-
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.keyboard,
-      name: CANVAS_CALLBACK_NAME.copyAnnotationsCallback,
-      data: '',
-    };
-
-    fixture = TestBed.createComponent(CanvasComponent);
-    component = fixture.componentInstance;
-
-    component.callbackDelegate(callback);
-
-    expect(annotationClipboard.copy).not.toHaveBeenCalled();
-    expect(annotationClipboard.paste).not.toHaveBeenCalled();
-  });
-
-  it('should not paste the selected annotations using the Ctrl+V keyboard command if StateService.enableCopyPasteAnnotations$ = false', () => {
-    spyResult.StateService.enableCopyPasteAnnotations$ = of(false);
-
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.keyboard,
-      name: CANVAS_CALLBACK_NAME.pasteAnnotationsCallback,
-      data: '',
-    };
-
-    fixture = TestBed.createComponent(CanvasComponent);
-    component = fixture.componentInstance;
-
-    component.callbackDelegate(callback);
-
-    expect(annotationClipboard.copy).not.toHaveBeenCalled();
-    expect(annotationClipboard.paste).not.toHaveBeenCalled();
   });
 
   it('should copy the selected annotations on the Ctrl+C keyboard command', () => {

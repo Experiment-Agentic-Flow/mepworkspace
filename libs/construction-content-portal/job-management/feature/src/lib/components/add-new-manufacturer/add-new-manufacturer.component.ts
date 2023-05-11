@@ -1,24 +1,34 @@
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Component, OnInit } from '@angular/core';
-import { ManufacturerModel } from '@hcworkspace/construction-content-portal/job-management/model';
+import { CountryModel, ManufacturerModel, DialogNameEnum } from '@hcworkspace/construction-content-portal/job-management/model';
 import { JobManagementFacade } from '@hcworkspace/construction-content-portal/job-management/data-access';
 import manufacturersList from './../../assets/json/manufacturersList.json';
+import countriesList from './../../assets/json/countriesList.json';
+import { TranslocoService } from '@ngneat/transloco';
+import { custom } from 'devextreme/ui/dialog';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 @Component({
   selector: 'mep-add-new-manufacturer',
   templateUrl: './add-new-manufacturer.component.html',
   styleUrls: ['./add-new-manufacturer.component.scss']
 })
-export class AddNewManufacturerComponent implements OnInit {
 
+export class AddNewManufacturerComponent implements OnInit {
   public addNewMfrForm: FormGroup;
   public manufacturersList: ManufacturerModel[];
-  public states = ["USA", "INDIA"];
-  readonly translationBaseSelector = 'jobManagement.addNewManufacturer';
+  public countries: CountryModel[];
+  readonly translationBaseSelector = 'jobManagement';
+  public dialogFns: DialogFnsType = { alert, custom };
 
-  constructor(private fb: FormBuilder, private jobManagamentFacade: JobManagementFacade) { }
+  constructor(
+    private fb: FormBuilder,
+    private jobManagamentFacade: JobManagementFacade,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit(): void {
     this.manufacturersList = manufacturersList;
+    this.countries = countriesList;
     this.initForm();
   }
 
@@ -26,16 +36,43 @@ export class AddNewManufacturerComponent implements OnInit {
     this.addNewMfrForm = this.fb.group({
       mfrName: ['', Validators.required],
       url: ['', Validators.required],
+      ucc: [''],
       address: [''],
-      zip: [''],
+      postal: [''],
       city: [''],
       state: [''],
-      parentMfr: ['', Validators.required]
+      country: [''],
+      parentMfr: ['']
     })
   }
 
   public onAddNewMfrDialogClose(){
-    this.jobManagamentFacade.handleAddNewMfrDialog(false);
+    const result = this.dialogFns
+      .custom({
+        title: this.translocoService.translate(`jobManagement.confirmation`),
+        messageHtml: this.translocoService.translate(`jobManagement.confirmDialogMessage`),
+        buttons: [
+          {
+            text: this.translocoService.translate(`jobManagement.no`),
+            elementAttr: { class: 'modal-blue-button' },
+            onClick: () => {
+              return false;
+            },
+          },
+          {
+            text: this.translocoService.translate(`jobManagement.yes`),
+            onClick: () => {
+              return true;
+            },
+          },
+        ],
+        showTitle: true,
+      })
+      .show();
+
+    result.then((dialogResult: any) => {
+      this.jobManagamentFacade.handleAddNewMfrDialog(!dialogResult);
+    });
   }
 
 }

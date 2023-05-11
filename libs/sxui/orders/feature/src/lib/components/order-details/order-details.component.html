@@ -1,282 +1,328 @@
-<div id="details-container" class="details-container" [formGroup]="orderForm" *transloco="let t; read: 'orders'">
-  <div class="order-details">
-    <div class="order-details-header-container fx-layout-row fx-layout-align-space-between-center">
-      <h3 id="order-details-header">{{ t('orderDetails') }}</h3>
-      <ng-select
-        *ngIf="!order.isDigital; else showStatusAsLabel"
-        id="orderStatus"
-        class="order-status-select"
-        [items]="orderStatuses"
-        bindLabel="translation"
-        bindValue="key"
-        name="status"
-        formControlName="status"
-        [(ngModel)]="order.status"
-        [multiple]="false"
-        [clearable]="false"
-        [searchable]="false"
-        (change)="onStatusChanged($event)"
-      >
-      </ng-select>
-      <ng-template #showStatusAsLabel>
-        <label class="order-field-value">{{ getStatusTranslation(order.status) }}</label>
+<div id="detailsContainer" class="details-container" [formGroup]="orderForm" *transloco="let t; read: 'orders'">
+  <mat-tab-group mat-align-tabs="left" [(selectedIndex)]="selectedTab">
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon" svgIcon="order-details"></mat-icon>
+        {{t('orderDetailsTab')}}
       </ng-template>
-    </div>
-
-    <div class="order-details-content-container  fx-layout-column">
-      <div class="fx-layout-row  fx-layout-align-space-between-center margin-bottom-13">
-        <div  class="fx-flex-15">
-          <label class="theme-input-label">{{ t('projectName') }}</label>
-          <div class="order-field-value">{{ order.projectName }}</div>
+      <div class="order-details margin-top-10">
+        <div class="order-details-header-container fx-layout-row fx-layout-align-space-between-center">
+          <h3 id="orderDetailsHeader">{{ t('orderDetails') }}</h3>
+          <ng-select
+            *ngIf="!order.isDigital; else showStatusAsLabel"
+            id="dropDownOrderStatus"
+            class="order-status-select"
+            [items]="orderStatuses"
+            bindLabel="translation"
+            bindValue="key"
+            name="status"
+            formControlName="status"
+            [multiple]="false"
+            [clearable]="false"
+            [searchable]="false"
+            (change)="onStatusChanged($event)"
+          >
+            <ng-template ng-label-tmp let-item="item">
+              <span id="selectedStatus">{{ item.key }}</span>
+            </ng-template>
+          </ng-select>
+          <ng-template #showStatusAsLabel>
+            <label id="orderStatus" class="order-field-value">{{ getStatusTranslation(order.status.value) }}</label>
+          </ng-template>
         </div>
 
-        <div class="fx-flex-18">
-          <label class="theme-input-label">{{ t('bomName') }}</label>
-          <div class="order-field-value">{{ order.bomName }}</div>
+        <div class="order-details-content-container  fx-layout-column">
+          <div class="fx-layout-row  fx-layout-align-space-between-center margin-bottom-10">
+            <div  class="fx-flex-15 order-details-column">
+              <label class="theme-input-label">{{ t('projectName') }}</label>
+              <div id="projectName" class="order-field-value">{{ order.projectName }}</div>
+            </div>
+
+            <div class="fx-flex-18 order-details-column">
+              <label class="theme-input-label">{{ t('bomName') }}</label>
+              <div id="bomName" class="order-field-value">{{ order.bomName }}</div>
+            </div>
+
+            <div class="fx-flex-19 order-details-column" #erpJobCode>
+              <label
+                class="theme-input-label"
+                [class.theme-input-required-asterisk]="!orderForm.get('erpJobCode').value && (isSendToERPEnabled$ | async) && isSyncSubmitted"
+                data-test-label="erp-job-code"
+              >
+                {{ t('erpJobCode') }}
+              </label>
+              <div id="erpJobCode" class="order-field-value">{{selectedProject?.procurement?.erpJobCode}}&nbsp;</div>
+
+
+              <dx-tooltip [target]="erpJobCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                <p>
+                  {{ t('orderItems.enterErpJobCodeOnProjectPage') }}
+                </p>
+              </dx-tooltip>
+
+              <label
+                *ngIf="orderForm.get('erpJobCode').errors?.maxlength && isSyncSubmitted"
+                class="theme-input-error-message"
+                data-test-error="erp-job-code"
+              >
+                {{ t('orderItems.erpJobCodeLenghtWarning') }}
+              </label>
+
+              <label
+                *ngIf="orderForm.get('erpJobCode').errors?.required && isSyncSubmitted"
+                class="theme-input-error-message"
+                data-test-error="erp-job-code"
+              >
+                {{ t('orderItems.requiredWarning') }}
+              </label>
+            </div>
+
+            <div class="fx-flex-19 order-details-column" #glCode>
+              <label
+                class="theme-input-label margin-bottom-8"
+                [class.theme-input-required-asterisk]="!orderForm.get('glCode').value && (isSendToERPEnabled$ | async) && isSyncSubmitted"
+                data-test-label="gl-code"
+                >
+                  {{ t('glCode') }}
+                </label>
+
+              <input id="glCode" class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="isOrderReadonly ? true : undefined" />
+
+              <dx-tooltip *ngIf="isSyncSubmitted" [target]="glCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                {{ t('orderItems.requiredWarning') }}
+              </dx-tooltip>
+
+              <label
+                *ngIf="orderForm.get('glCode').errors?.required && isSyncSubmitted"
+                class="theme-input-error-message"
+                data-test-error="gl-code"
+              >
+                {{ t('orderItems.requiredWarning') }}
+              </label>
+            </div>
+          </div>
+
+          <div class="fx-layout-row fx-layout-align-space-between-center margin-bottom-8">
+            <div class="fx-flex-15 order-details-column">
+              <label class="theme-input-label">{{ t('purchaseOrder') }}</label>
+              <div id="purchaseOrderNumber" class="order-field-value">{{ order.number }}</div>
+            </div>
+
+            <div class="fx-flex-18 order-details-column">
+              <label class="theme-input-label">{{ t('account') }}</label>
+              <div id="accountNo" class="order-field-value">{{ order.accountNumber }}&nbsp;</div>
+            </div>
+
+            <div class="fx-flex-19 order-details-column" #vendorCode>
+              <label
+                class="theme-input-label margin-bottom-8"
+                [class.theme-input-required-asterisk]="!orderForm.get('vendorCode').value && (isSendToERPEnabled$ | async) && isSyncSubmitted"
+                data-test-label="vendor-code"
+                >
+                  {{ t('vendorCode') }}
+              </label>
+
+              <input id="vendorCode" class="theme-input" name="vendorCode" formControlName="vendorCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
+
+              <dx-tooltip *ngIf="isSyncSubmitted" [target]="vendorCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                {{ t('orderItems.requiredWarning') }}
+              </dx-tooltip>
+
+              <label
+                *ngIf="orderForm.get('vendorCode').errors?.required && isSyncSubmitted"
+                class="theme-input-error-message"
+                data-test-error="vendor-code"
+
+              >
+                {{ t('orderItems.requiredWarning') }}
+              </label>
+            </div>
+
+            <div class="fx-flex-19"></div>
+          </div>
+          <div fxLayout="row" fxLayoutAlign="space-between center">
+
+            <div fxFlex="100" class="margin-bottom-15">
+              <label class="theme-input-label">{{ t('supplier') }}</label>
+              <div class="order-field-value">{{ order.supplierName }}</div>
+            </div>
+
+          </div>
+
+          <div *ngIf="!order.isDigital">
+            <div class="fx-layout-row margin-bottom-13">
+              <dx-check-box class="margin-right-10"
+                [attr.data-test-checkbox]="'email-order-to-supplier'"
+                id="emailOrderToSupplierCheckbox"
+                name="isEmailToSupplier"
+                formControlName="isEmailToSupplier"
+                (onValueChanged)="onIsEmailToSupplierCheckChange($event)"
+                [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
+              ></dx-check-box>
+              <div id="emailOrderToSupplierText">{{ t('emailOrderToSupplier') }}</div>
+            </div>
+
+            <div class="contacts-selector margin-bottom-5">
+              <label
+                class="theme-input-label margin-bottom-8"
+                data-test-label="contact-email"
+                [class.theme-input-required-asterisk]="orderForm.get('isEmailToSupplier').value"
+              >
+                {{ t('contactEmail') }}
+              </label>
+
+              <mep-contact-select
+                class="contact-select"
+                [contacts$]="orderContacts$"
+                [allowMultipleSelection]="true"
+                placeholder="{{ t('contactEmailPlaceholder') }}"
+                [selectedContacts]="orderContacts$ | async"
+                (selectedContactsChange)="onSelectedContactsChange($event)"
+                [hideDropdown]="true"
+                [isRequired]="orderForm.get('isEmailToSupplier').value"
+              ></mep-contact-select>
+            </div>
+          </div>
         </div>
 
-        <div class="fx-flex-19" #erpJobCode>
-          <label
-            class="theme-input-label"
-            [class.theme-input-required-asterisk]="!orderForm.get('erpJobCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
-            data-test-label="erp-job-code"
-          >
-            {{ t('erpJobCode') }}
-          </label>
-
-          <input class="theme-input" name="erpJobCode" formControlName="erpJobCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
-
-          <dx-tooltip *ngIf="syncOrderEnabled" [target]="erpJobCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-            <p>
-              {{ t('orderItems.requiredWarning') }}
-            </p>
-          </dx-tooltip>
-
-          <label
-            *ngIf="orderForm.get('erpJobCode').errors?.maxlength && isSyncSubmitted"
-            class="t-input-error-message"
-            data-test-error="erp-job-code"
-          >
-            {{ t('orderItems.maxLenghtWarning') }}
-          </label>
-
-          <label
-            *ngIf="orderForm.get('erpJobCode').errors?.required && isSyncSubmitted"
-            class="t-input-error-message"
-            data-test-error="erp-job-code"
-          >
-            {{ t('orderItems.requiredWarning') }}
-          </label>
-        </div>
-
-        <div class="fx-flex-19" #glCode>
-          <label
-            class="theme-input-label"
-            [class.theme-input-required-asterisk]="!orderForm.get('glCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
-            data-test-label="gl-code"
+        <div class="{{order.isDigital ? 'margin-top-60': 'delivery-details fx-layout-column'}}">
+          <div class="fx-layout-align-space-between-center">
+            <label class="theme-input-label margin-bottom-10">{{ t('internalNotes') }}</label>
+            <label class="theme-input-label margin-top-8">
+              {{ orderForm.get('internalNotes').value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
             >
-              {{ t('glCode') }}
-            </label>
+          </div>
 
-          <input class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="isOrderReadonly ? true : undefined" />
-
-          <dx-tooltip *ngIf="syncOrderEnabled" [target]="glCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-            <p>
-              {{ t('orderItems.requiredWarning') }}
-            </p>
-          </dx-tooltip>
-
-          <label
-            *ngIf="orderForm.get('glCode').errors?.required && isSyncSubmitted"
-            class="t-input-error-message"
-            data-test-error="gl-code"
-          >
-            {{ t('orderItems.requiredWarning') }}
-          </label>
+          <textarea
+            id="{{order.isDigital ? 'customInternalNotes': 'internalNotes'}}"
+            class="theme-input"
+            name="internalNotes"
+            formControlName="internalNotes"
+            maxlength="500"
+            [attr.disabled]="isOrderReadonly ? true : undefined"
+          ></textarea>
         </div>
       </div>
+    </mat-tab>
 
-      <div class=" fx-layout-row fx-layout-align-space-between-center margin-bottom-13">
-        <div  class="fx-flex-24">
-          <label class="theme-input-label">{{ t('purchaseOrder') }}</label>
-          <div class="order-field-value">{{ order.purchaseOrderNo }}</div>
-        </div>
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="tab-icon" svgIcon="delivery-details"></mat-icon>
+        {{t('deliveryDetailsTab')}}
+      </ng-template>
 
-        <div fxFlex="28">
-          <label class="theme-input-label">{{ t('account') }}</label>
-          <div class="order-field-value">{{ order.accountNo }}&nbsp;</div>
-        </div>
+      <div id="scrollBar" class="smooth-scroll">
+        <div class="order-details margin-top-22">
+          <div class="delivery-details-header-container">
+            <h3 id="deliveryDetailsHeader">{{ t('deliveryDetails') }}</h3>
 
-        <div  class="fx-flex-19" #vendorCode>
-          <label
-            class="theme-input-label"
-            [class.theme-input-required-asterisk]="!orderForm.get('vendorCode').value && (isSendToERPEnabled$ | async) && syncOrderEnabled"
-            data-test-label="vendor-code"
-            >
-              {{ t('vendorCode') }}
-          </label>
+              <div class="margin-bottom-10">
+                <label
+                  class="theme-input-label margin-bottom-8"
+                  data-test-label="required-date"
+                  [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft || orderForm.get('isEmailToSupplier').value"
+                >
+                  {{ t('requiredDate') }}
+                </label>
 
-          <input class="theme-input" name="vendorCode" formControlName="vendorCode" [attr.disabled]="isOrderReadonly ? true : undefined"/>
+                <dx-date-box
+                  class=" fx-flex-50"
+                  id="requiredByDate"
+                  [inputAttr]="{id: 'inputRequiredByDate'}"
+                  type="date"
+                  name="requiredByDate"
+                  formControlName="requiredByDate"
+                  placeholder="{{ t('datePlaceholder') }}"
+                  [useMaskBehavior]="true"
+                  displayFormat="{{ t('dateDisplayFormat') }}"
+                  pickerType="calendar"
+                  applyValueMode="useButtons"
+                  cancelButtonText="{{ t('cancel') }}"
+                  [showClearButton]="true"
+                  [disabled]="isOrderReadonly"
+                >
+                </dx-date-box>
 
-          <dx-tooltip *ngIf="syncOrderEnabled" [target]="vendorCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-            <p>
-              {{ t('orderItems.requiredWarning') }}
-            </p>
-          </dx-tooltip>
+                <label
+                  *ngIf="orderForm.get('requiredByDate').errors?.required && (isSendSubmitted || isSyncSubmitted)"
+                  class="theme-input-error-message"
+                  data-test-error="required-date"
+                >
+                  {{ t('requiredByDateWarning') }}
+                </label>
+              </div>
 
-          <label
-            *ngIf="orderForm.get('vendorCode').errors?.required && isSyncSubmitted"
-            class="t-input-error-message"
-            data-test-error="vendor-code"
+              <div class="margin-top-10">
+                <mat-expansion-panel [expanded]="true">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      {{t("billingAddress")}}
+                    </mat-panel-title>
+                  </mat-expansion-panel-header>
 
-          >
-            {{ t('orderItems.requiredWarning') }}
-          </label>
+                  <mep-sxui-order-civic-address
+                    #billing
+                    id="billing"
+                    [isDigital]="order.isDigital"
+                    [isOrderDraft]="isOrderDraft"
+                    [isOrderReadonly]="isOrderReadonly"
+                    [loadCivicAddressEvent]="loadBillingAddressEvent"
+                    [emailToSupplierCheck]="emailToSupplierCheck"
+                    [syncOrderEvent]="syncOrderEvent"
+                    [sendOrderEvent]="sendOrderEvent"
+                    [saveCivicAddressEvent]="saveBillingAddressEvent"
+                    (civicAddressChanged)="onCivicAddressChanged($event, billing)">
+                  </mep-sxui-order-civic-address>
+                </mat-expansion-panel>
+              </div>
+
+              <div class="fx-layout-row margin-top-10">
+                <dx-check-box class="margin-right-10"
+                  [disabled]="isOrderReadonly"
+                  [attr.data-test-checkbox]="'same-address'"
+                  id="sameAddressCheckbox"
+                  name="sameAddress"
+                  (onValueChanged)="onSameAddressCheckChange($event)"
+                  [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
+                  [value]="isChecked"
+                ></dx-check-box>
+
+                <div class="theme-input-label">{{ t('sameAddress') }}</div>
+              </div>
+
+              <div class="margin-top-10">
+                <mat-expansion-panel [expanded]="true">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      {{t("shippingAddress")}}
+                    </mat-panel-title>
+                  </mat-expansion-panel-header>
+
+                  <mep-sxui-order-civic-address
+                    #shipping
+                    id="shipping"
+                    [isDigital]="order.isDigital"
+                    [isOrderDraft]="isOrderDraft"
+                    [isOrderReadonly]="isOrderReadonly"
+                    [loadCivicAddressEvent]="loadDeliveryAddressEvent"
+                    [emailToSupplierCheck]="emailToSupplierCheck"
+                    [sameAddressEvent]="sameAddressEvent"
+                    [sendOrderEvent]="sendOrderEvent"
+                    [saveCivicAddressEvent]="saveDeliveryAddressEvent"
+                    (civicAddressChanged)="onCivicAddressChanged($event, shipping)">
+                  </mep-sxui-order-civic-address>
+
+                </mat-expansion-panel>
+              </div>
+          </div>
         </div>
       </div>
-      <div fxLayout="row" fxLayoutAlign="space-between center">
-
-        <div fxFlex="100">
-          <label class="theme-input-label">{{ t('supplier') }}</label>
-          <div class="order-field-value">{{ order.supplierName }}</div>
-        </div>
-
-      </div>
-
-      <div *ngIf="!order.isDigital">
-        <div class="fx-layout-row">
-          <dx-check-box class="margin-right-10"
-            [attr.data-test-checkbox]="'email-order-to-supplier'"
-            id="email-order-to-supplier-checkbox"
-            name="isEmailToSupplier"
-            formControlName="isEmailToSupplier"
-            (onValueChanged)="onIsEmailToSupplierCheckChange($event)"
-            [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
-          ></dx-check-box>
-          <div id="email-order-to-supplier-text">{{ t('emailOrderToSupplier') }}</div>
-        </div>
-
-        <div class="contacts-selector">
-          <label
-            class="theme-input-label"
-            data-test-label="contact-email"
-            [class.theme-input-required-asterisk]="orderForm.get('isEmailToSupplier').value"
-          >
-            {{ t('contactEmail') }}
-          </label>
-
-          <mep-contact-select
-            class="contact-select"
-            [contacts$]="orderContacts$"
-            [allowMultipleSelection]="true"
-            placeholder="{{ t('contactEmailPlaceholder') }}"
-            [selectedContacts]="orderContacts$ | async"
-            (selectedContactsChange)="onSelectedContactsChange($event)"
-            [hideDropdown]="true"
-            [isRequired]="orderForm.get('isEmailToSupplier').value"
-          ></mep-contact-select>
-        </div>
-      </div>
-    </div>
-
-    <div class="delivery-details fx-layout-column">
-      <h3 class="margin-bottom-13" id="delivery-details-header">{{ t('deliveryDetails') }}</h3>
-      <div class="margin-bottom-13">
-        <label
-          class="theme-input-label"
-          data-test-label="required-date"
-          [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft || orderForm.get('isEmailToSupplier').value"
-        >
-          {{ t('requiredDate') }}
-        </label>
-        <dx-date-box
-          id="requiredDate"
-          type="date"
-          name="requiredByDate"
-          formControlName="requiredByDate"
-          placeholder="{{ t('datePlaceholder') }}"
-          [useMaskBehavior]="true"
-          displayFormat="{{ t('dateDisplayFormat') }}"
-          pickerType="calendar"
-          applyValueMode="useButtons"
-          cancelButtonText="{{ t('cancel') }}"
-          [showClearButton]="true"
-          [disabled]="isOrderReadonly"
-        >
-        </dx-date-box>
-
-        <label
-          *ngIf="orderForm.get('requiredByDate').errors?.required && isSubmitted"
-          class="t-input-error-message"
-          data-test-error="required-date"
-        >
-          {{ t('requiredByDateWarning') }}
-        </label>
-      </div>
-
-      <div class="margin-bottom-13">
-        <label
-          class="theme-input-label"
-          [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft  || orderForm.get('isEmailToSupplier').value"
-          data-test-label="shipping-address"
-        >
-          {{ t('shippingAddress') }}
-        </label>
-        <input
-          class="theme-input"
-          name="shippingAddress"
-          formControlName="shippingAddress"
-          [attr.disabled]="isOrderReadonly ? true : undefined"
-        />
-        <label
-          *ngIf="orderForm.get('shippingAddress').errors?.required && isSubmitted"
-          class="t-input-error-message"
-          data-test-error="shipping-address"
-        >
-          {{ t('shippingAddressWarning') }}
-        </label>
-      </div>
-
-      <div class="margin-bottom-13">
-        <label
-          class="theme-input-label"
-          [class.theme-input-required-asterisk]="order.isDigital || !isOrderDraft  || orderForm.get('isEmailToSupplier').value"
-          data-test-label="billing-address"
-        >
-          {{ t('billingAddress') }}
-        </label>
-        <input
-          class="theme-input"
-          name="billingAddress"
-          formControlName="billingAddress"
-          [attr.disabled]="isOrderReadonly ? true : undefined"
-        />
-        <label
-        *ngIf="orderForm.get('billingAddress').errors?.required && isSubmitted"
-        class="t-input-error-message"
-        data-test-error="billing-address"
-      >
-        {{ t('billingAddressWarning') }}
-      </label>
-      </div>
-
-      <div>
-        <div  class="fx-layout-align-space-between-center">
-          <label class="theme-input-label">{{ t('internalNotes') }}</label>
-          <label class="theme-input-label">
-            {{ orderForm.get('internalNotes').value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</label
-          >
-        </div>
-
-        <textarea
-          id="internal-notes"
-          class="theme-input"
-          name="internalNotes"
-          formControlName="internalNotes"
-          maxlength="500"
-          [attr.disabled]="isOrderReadonly ? true : undefined"
-        ></textarea>
-      </div>
-    </div>
-  </div>
+    </mat-tab>
+    <mat-tab disabled>
+      <ng-template mat-tab-label>
+          <mep-toolbar id="ordersToolBar" class="mep-toolbar" [toolbarItems]="ordersToolbarItems" [toolbarHeight]="32">
+          </mep-toolbar>
+      </ng-template>
+  </mat-tab>
+  </mat-tab-group>
 </div>

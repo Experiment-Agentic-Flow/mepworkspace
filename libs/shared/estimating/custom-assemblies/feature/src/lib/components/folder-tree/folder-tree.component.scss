@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 #folder-tree-container {
   height: 100%;
@@ -6,6 +6,8 @@
 
 ::ng-deep #assembliesTreeList {
   height: calc(100% - 51px);
+  font-size: $font-size-14;
+
   .dx-row.dx-selection > .dx-treelist-cell-expandable {
     background-color: $col_gray_light;
     border-color: $col_gray_light;

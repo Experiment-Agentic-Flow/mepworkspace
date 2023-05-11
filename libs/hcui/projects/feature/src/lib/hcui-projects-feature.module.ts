@@ -5,9 +5,26 @@ import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platfor
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 import { ProjectsComponent } from './containers/projects/projects.component';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
-  imports: [CommonModule, SharedPlatformProjectsFeatureModule, SharedLegacyUiModule, HcuiEstimatesFeatureModule],
+  imports: [
+    CommonModule,
+    SharedPlatformProjectsFeatureModule,
+    SharedLegacyUiModule,
+    HcuiEstimatesFeatureModule,
+    TranslocoModule,
+    TranslocoLocaleModule.forRoot()
+  ],
   declarations: [ProjectsComponent],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      multi: true,
+    }
+  ],
 })
-export class HcuiProjectsFeatureModule {}
+export class HcuiProjectsFeatureModule { }

@@ -393,6 +393,10 @@ export class DataEntryLogic {
         }
     }
 
+    onButtonClick(){
+        this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, true);
+    }
+
     onFocusOut(id: string) {
         if (this.fieldLostFocus)
             this.fieldLostFocus(this.id, this.dataEntryInfo.fieldName);

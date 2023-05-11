@@ -2,38 +2,48 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxAccordionModule, DxScrollViewModule } from 'devextreme-angular';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { RelationshipDetailsComponent } from './relationship-details.component';
 import { ChipComponent } from '@hcworkspace/shared/user-interface/mep-chips';
-import { ContractorStatusEnum, ContractorList } from '@hcworkspace/sxui/manage-contractors/model';
+import { ContractorStatusEnum, Contractor } from '@hcworkspace/sxui/manage-contractors/model';
+import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 
 describe('RelationshipDetailsComponent', () => {
   let component: RelationshipDetailsComponent;
   let fixture: ComponentFixture<RelationshipDetailsComponent>;
 
   const mockContractorList = {
-    branch: "TSC",
-    address: "San Diego CA9",
-    contractorName: "TSC IAN JOSLIN",
-    user: "Kelly Test",
-    companyAddress: "San Diego CA",
-    status: "Approved",
-    priceColumn: "Price",
+    branch: 'TSC',
+    address: 'San Diego CA9',
+    contractorName: 'TSC IAN JOSLIN',
+    user: 'Kelly Test',
+    companyAddress: 'San Diego CA',
+    status: 'Approved',
+    priceColumn: 'Price',
     companyCode: 5535,
     accountNumber: 83473873334,
-    contractorEmail: "hwagnertsc@mail.com",
-    contractorPhone: "9843843344",
-    phone: "(608) 698-9077",
-    companyName: "Trade Service",
-    contactPerson: "Hunter Wagner",
-    supplierCompanyName : "Innominds Distributor 1"
-  } as ContractorList
+    contractorEmail: 'hwagnertsc@mail.com',
+    contractorPhone: '9843843344',
+    phone: '(608) 698-9077',
+    companyName: 'Trade Service',
+    contactPerson: 'Hunter Wagner',
+    supplierCompanyName: 'Innominds Distributor 1',
+  } as Contractor;
 
   beforeEach(waitForAsync(() => {
+    const manageContractorsFacadeStub = MockService(ManageContractorsFacade, {
+      openAssignPopUp: () => {},
+      closeAssignPopUp: () => {},
+      openUploadPopUp: () => {},
+      closeUploadPopUp: () => {},
+    });
     TestBed.configureTestingModule({
       declarations: [RelationshipDetailsComponent, MockComponent(ChipComponent)],
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DxScrollViewModule, DxAccordionModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RelationshipDetailsComponent);
@@ -50,24 +60,24 @@ describe('RelationshipDetailsComponent', () => {
     const cases = [
       {
         status: ContractorStatusEnum.Approved,
-        expectedTranslation: 'approved'
+        expectedTranslation: 'approved',
       },
       {
         status: ContractorStatusEnum.Pending,
-        expectedTranslation: 'pending'
+        expectedTranslation: 'pending',
       },
       {
         status: ContractorStatusEnum.NeedPriceFile,
-        expectedTranslation: 'needPriceFile'
+        expectedTranslation: 'needPriceFile',
       },
       {
         status: ContractorStatusEnum.Rejected,
-        expectedTranslation: 'rejected'
+        expectedTranslation: 'rejected',
       },
       {
         status: 'Unknown',
         expectedTranslation: 'unknown',
-      }
+      },
     ];
 
     cases.forEach((testData) => {
@@ -85,20 +95,20 @@ describe('RelationshipDetailsComponent', () => {
     const cases = [
       {
         index: 0,
-        expectedTranslation: 'contractorDetails'
+        expectedTranslation: 'contractorDetails',
       },
       {
         index: 1,
-        expectedTranslation: 'branchDetails'
+        expectedTranslation: 'branchDetails',
       },
       {
         index: 2,
-        expectedTranslation: 'pointofContact'
+        expectedTranslation: 'pointofContact',
       },
       {
         index: 12,
         expectedTranslation: 'unknown',
-      }
+      },
     ];
 
     cases.forEach((testData) => {
@@ -114,20 +124,20 @@ describe('RelationshipDetailsComponent', () => {
   });
 
   describe('getImageUrl', () => {
-    const basPath = '/assets/images/'
+    const basPath = '/assets/images/';
     const cases = [
       {
         index: 0,
-        expectedUrl: basPath + 'user.svg'
+        expectedUrl: basPath + 'user.svg',
       },
       {
         index: 1,
-        expectedUrl: basPath + 'location.svg'
+        expectedUrl: basPath + 'location.svg',
       },
       {
         index: 2,
-        expectedUrl: basPath + 'contact.svg'
-      }
+        expectedUrl: basPath + 'contact.svg',
+      },
     ];
 
     cases.forEach((testData) => {
@@ -143,22 +153,22 @@ describe('RelationshipDetailsComponent', () => {
   });
 
   describe('getClass', () => {
-   const cases = [
+    const cases = [
       {
         status: ContractorStatusEnum.Approved,
-        expectedClass: 'relationship-details-approved'
+        expectedClass: 'relationship-details-approved',
       },
       {
         status: ContractorStatusEnum.Pending,
-        expectedClass: 'relationship-details-pending'
+        expectedClass: 'relationship-details-pending',
       },
       {
         status: ContractorStatusEnum.NeedPriceFile,
-        expectedClass: 'relationship-details-needpricefile'
+        expectedClass: 'relationship-details-needpricefile',
       },
       {
         status: ContractorStatusEnum.Rejected,
-        expectedClass: 'relationship-details-rejected'
+        expectedClass: 'relationship-details-rejected',
       },
     ];
 

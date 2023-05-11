@@ -1,12 +1,15 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
+
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -26,10 +29,10 @@ export class SharedDrawingsStateService extends StateService {
   isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
-  isometricScale$: Observable<boolean>;
   isMetric$: Observable<boolean>;
-  enableDetachedWindows$: Observable<boolean>;
-  drawingExportDisabled$: Observable<boolean>;
+  setProjectOnEstimateRoute = null;
+  enableOrganizeDrawings$: Observable<boolean>;
+  selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
 
   constructor(
     // private takeoffService: TakeoffService,
@@ -38,14 +41,23 @@ export class SharedDrawingsStateService extends StateService {
     private annotationsFacade: AnnotationsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private estimatesFacade: EstimatesFacade,
-    private config: DrawingsDataAccessConfig
+    private projectsFacade: ProjectsFacade,
+    private router: Router
   ) {
     super();
     const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
-    this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
+
+    let estimateId = this.router.getCurrentNavigation()?.extractedUrl?.queryParams?.estimateId;
+    this.selectedEstimateId$ = estimateId ? of(estimateId) : this.estimatesFacade.selectedEstimateId$;
+
+    this.selectedEstimate$ = estimateId
+      ? this.estimatesFacade.allEstimates$.pipe(
+          map((estimates) => estimates.find((estimate) => estimate.id === estimateId))
+        )
+      : this.estimatesFacade.seletedEstimate$;
+
     // this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
     // this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
@@ -55,10 +67,11 @@ export class SharedDrawingsStateService extends StateService {
     this.featureServerlessConversion$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_ServerlessConversion)
     );
-    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
     this.isMetric$ = of(false);
-    this.enableDetachedWindows$ = of(false);
-    this.drawingExportDisabled$ = of(true);
+
+    this.enableOrganizeDrawings$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_OrganizeDrawings || environmentFeatures.organizeDrawings)
+    );
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
@@ -89,5 +102,9 @@ export class SharedDrawingsStateService extends StateService {
 
   selectPhysicalDrawing(drawingId: string) {
     // this.estimatesFacade.selectPhysicalDrawing(drawingId);
+  }
+
+  getProject(projectId: string) {
+    this.projectsFacade.getProject(projectId);
   }
 }

@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "outDir": "../../dist/out-tsc/apps/twineui",
+    "outDir": "../../dist/out-tsc/apps/ecui",
     "types": ["jasmine", "node"]
   },
   "files": ["src/test.ts", "src/polyfills.ts"],

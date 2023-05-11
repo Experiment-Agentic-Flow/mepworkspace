@@ -6,7 +6,7 @@ import { DistributorManagementFacade } from './distributor-management.facade';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { initialState, DistributorManagementPartialState } from './distributor-management.reducer';
 import { myDistributorsQuery } from './distributor-management.selectors';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagementFacade', () => {
   let store: MockStore<DistributorManagementPartialState>;
@@ -21,16 +21,18 @@ describe('DistributorManagementFacade', () => {
 
   describe('myDistributors$', () => {
     it('should return list of my distributors', () => {
-      const dummyDistributors: Distributor[] = <any>[
-        {
-          distributorId: '1',
-          distributorName: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          distributorName: 'Distributor two',
-        },
-      ];
+      const dummyDistributors: Paginated<MyDistributor> = <any>{
+        items: [
+          {
+            distributorId: '1',
+            distributorName: 'Distributor one',
+          },
+          {
+            distributorId: '2',
+            distributorName: 'Distributor two',
+          },
+        ],
+      }
 
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === myDistributorsQuery.getMyDistributors) {
@@ -41,22 +43,33 @@ describe('DistributorManagementFacade', () => {
 
       const facade = new DistributorManagementFacade(store);
       let myDistributors = [];
-      facade.myDistributors$.subscribe((distributors) => (myDistributors = distributors));
+      facade.myDistributors$.subscribe((distributors) => (myDistributors = distributors.items));
 
-      expect(myDistributors).toEqual(dummyDistributors);
+      expect(myDistributors).toEqual(dummyDistributors.items);
     });
   });
 
   describe('loadMyDistributors', () => {
-    it('should dispatch an action to load my distributors', () => {
-      const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DistributorManagementFacade);
-      subject.loadMyDistributors();
+    [{}, {pageNumber: 2, pageSize: 20}].forEach((pagination) => {
+      it('should dispatch an action to load my distributors', () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+        const subject = TestBed.inject(DistributorManagementFacade);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.loadMyDistributors());
+        if(pagination.pageNumber && pagination.pageSize) {
+          subject.loadMyDistributors(pagination.pageNumber, pagination.pageSize);
+
+          expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions
+            .loadMyDistributors({pageNumber: pagination.pageNumber, pageSize: pagination.pageSize}));
+        } else {
+          subject.loadMyDistributors();
+
+          expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions
+            .loadMyDistributors({pageNumber: 1, pageSize: 100}));
+        }
+      });
     });
-  });
+  })
 
   describe('distributorDeleted', () => {
     it('should dispatch an action to distributor deleted', () => {

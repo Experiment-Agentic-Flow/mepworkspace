@@ -106,6 +106,7 @@ describe('DistributorPricingComponent', () => {
           path: '/summary',
         },
         {
+          id: 'pickSuppliers',
           name: translocoService.translateObject('distributorPricing.priceSettingsPage.priceSettings', {
             value: 'Price Settings',
           }),
@@ -140,12 +141,14 @@ describe('DistributorPricingComponent', () => {
           path: '/summary',
         },
         {
+          id: 'pickSuppliers',
           name: translocoService.translateObject('distributorPricing.priceSettingsPage.pickDistributors', {
             value: 'Pick Distributors',
           }),
           path: '/summary/pricing',
         },
         {
+          id: 'pricingResults',
           name: translocoService.translateObject('distributorPricing.priceSettingsPage.priceResults', {
             value: 'Price Results',
           }),

@@ -1,17 +1,24 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ItemDescriptionComponent } from './components/item-description/item-description.component';
+import { NgModule } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ItemCatalogNumberComponent } from './components/item-catalog-number/item-catalog-number.component';
+import { ItemDescriptionComponent } from './components/item-description/item-description.component';
+import { ItemSizeComponent } from './components/item-size/item-size.component';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
   imports: [
+    FormsModule,
+    ReactiveFormsModule,
     CommonModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
+    NgSelectModule,
   ],
-  declarations: [ItemDescriptionComponent],
+  declarations: [ItemDescriptionComponent, ItemCatalogNumberComponent, ItemSizeComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -22,6 +29,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
       multi: true,
     },
   ],
-  exports: [ItemDescriptionComponent]
+  exports: [ItemDescriptionComponent, ItemCatalogNumberComponent, ItemSizeComponent],
 })
 export class SharedEstimatingUserInterfaceContentModule {}

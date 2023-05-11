@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasStyle, linePatternMap } from '@hcworkspace/shared/canvas-framework/model';
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
@@ -25,23 +24,16 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
   providedIn: 'root',
 })
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
-  enableCopyPasteAnnotations$: Observable<boolean>;
   enableMergeSplitAnnotations$: Observable<boolean>;
-  enableArrowTool$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
-  enableManualLinkedCountTool$: Observable<boolean> = of(false);
-  enableManualLinkedLengthTool$: Observable<boolean> = of(false);
   enableLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
+  enableAutomateTakeoffTool$: Observable<boolean>;
   enableAreaTool$: Observable<boolean>;
-  enableStyles$: Observable<boolean>;
-  enableLayers$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
-  enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableAddersElevation$: Observable<boolean>;
-  enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   showSegmentLength$: Observable<boolean>;
   showVerticalLength$: Observable<string>;
@@ -50,8 +42,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   selectedDrawing$: Observable<Drawing>;
   enableDebugTool$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
-  enableLinkedViewTool$: Observable<boolean>;
-  enableDetachedWindowSelect$: Observable<boolean>;
   featureMeasurementSummary$: Observable<boolean>;
   enableRenderPDFOnCanvas$: Observable<boolean>;
 
@@ -68,17 +58,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     const environmentFeatures = environment.features;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
 
-    this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
-    );
     this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
-    );
-    this.enableDrawingCompare$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
-    );
-    this.enableArrowTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_ArrowAnnotation || environmentFeatures.arrowTool)
     );
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
@@ -89,8 +70,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
     );
-    this.enableLinkedViewTool$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_LinkedViews || environmentFeatures.linkedViews)
+    this.enableAutomateTakeoffTool$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_2DCanvas_AutomateTakeoff || environmentFeatures.automateTakeoffTool)
     );
     this.enableAreaTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AreaAnnotation || environmentFeatures.areaTool)
@@ -98,11 +79,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_DrawingLegend || environmentFeatures.drawingLegend)
     );
-    this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
-    );
-    this.enableStyles$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles));
-    this.enableLayers$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
@@ -128,35 +104,20 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
 
     this.selectedOrDefaultStyle$ = combineLatest([
-      this.enableStyles$,
-      this.enableLayers$,
       this.stylesFacade.activeStyle$,
       this.layersFacade.activeLayerId$,
     ]).pipe(
-      map(([stylesEnabled, layersEnabled, style, layerId]) => {
-        if (stylesEnabled) {
-          const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
-          return {
-            ...canvasStyle,
-            layerId: layersEnabled ? layerId : 'default',
-          };
-        }
+      map(([style, layerId]) => {
+        const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
         return {
-          baseStroke: '#084a91',
-          strokeWidth: 3,
-          baseVertexStroke: '#084a91',
-          baseFill: '#084a91',
-          linePattern: linePatternMap[LinePatternType.Solid],
-          styleId: 'default',
+          ...canvasStyle,
+          layerId,
         };
       })
     );
 
     this.keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
-    );
-    this.enableDetachedWindowSelect$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_DetachedWindowSelect || environmentFeatures.detachedWindowSelect)
     );
     this.featureMeasurementSummary$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MeasurementSummary || environmentFeatures.measurementSummary)

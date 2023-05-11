@@ -1,0 +1,10 @@
+{
+  "autoFittingsToggle": {
+    "automaticFittingsLabel": "Automatisch generierte Formteile"
+  },
+  "automaticFittings": {
+    "bend": "Biegung",
+    "degree": "Grad"
+  },
+  "failedInsert": "Fehler beim Hinzufügen zur Stückliste"
+}

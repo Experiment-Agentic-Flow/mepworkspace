@@ -4,7 +4,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
+import { StateService } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryNewComponent } from './summary-new.component';
 import { SummaryComponent } from './summary.component';
 import { PricedItemsComponent } from '../components/priced-items/priced-items.component';

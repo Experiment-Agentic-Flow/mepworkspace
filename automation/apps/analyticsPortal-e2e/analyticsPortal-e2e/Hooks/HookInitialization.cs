@@ -1,7 +1,6 @@
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
-using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 using System;
 using System.Collections;
@@ -24,7 +23,8 @@ namespace analyticsPortal_e2e.Hooks
     {
       Contractor,
       InternalUser,
-      Manufacturer
+      Manufacturer,
+      ManufacturerBasic
     }
 
     [BeforeScenario()]
@@ -40,9 +40,8 @@ namespace analyticsPortal_e2e.Hooks
       }
       else
       {
-        outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
-        webDriverManager.StartWebDriver(scenarioRegionIndustry);
-        webDriverManager.WebDriver.Manage().Window.Size = new System.Drawing.Size(1280, 825);
+        outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title}, base URL= " + ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
+        webDriverManager.StartWebDriver(scenarioRegionIndustry, 1280, 825);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
@@ -68,6 +67,37 @@ namespace analyticsPortal_e2e.Hooks
       }
 
       outputHelper.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
+    }
+
+    [AfterStep()]
+    public static void MakeScreenshotAfterStep(ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, WebDriverManager webDriverManager)
+    {
+      if (scenarioContext.StepContext.Status.ToString() != "OK")
+      {
+        string scenarioTitle = scenarioContext.ScenarioInfo.Title;
+        scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
+        var fileName = Path.ChangeExtension(scenarioTitle, "png");
+        ((ITakesScreenshot)webDriverManager.WebDriver).GetScreenshot().SaveAsFile(fileName);
+        specFlowOutputHelper.AddAttachment(fileName);
+      }
+      specFlowOutputHelper.WriteLine("Step Status: " + scenarioContext.StepContext.Status);
+      specFlowOutputHelper.WriteLine("Step Title: " + scenarioContext.ScenarioInfo.Title);
+    }
+
+    [AfterScenario]
+    public static void OnError(ScenarioContext scenarioContext, ISpecFlowOutputHelper specFlowOutputHelper, WebDriverManager webDriverManager)
+    {
+      if (scenarioContext.TestError == null)
+      {
+        return;
+      }
+      string scenarioTitle = scenarioContext.ScenarioInfo.Title;
+      scenarioTitle = scenarioTitle.Replace(" ", String.Empty);
+      var fileName = Path.ChangeExtension(scenarioTitle, "png");
+      ((ITakesScreenshot)webDriverManager.WebDriver).GetScreenshot().SaveAsFile(fileName);
+      specFlowOutputHelper.AddAttachment(fileName);
+      specFlowOutputHelper.WriteLine("An error was encountered: " + scenarioContext.TestError.Message);
+      specFlowOutputHelper.WriteLine("Error was of type: " + scenarioContext.TestError.GetType().Name);
     }
 
     [AfterTestRun]

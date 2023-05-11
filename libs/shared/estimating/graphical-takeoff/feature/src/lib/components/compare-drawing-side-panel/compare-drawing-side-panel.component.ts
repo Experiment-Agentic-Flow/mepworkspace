@@ -1,0 +1,170 @@
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Observable, Subject, combineLatest } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
+import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.component';
+import { TranslocoService } from '@ngneat/transloco';
+
+@Component({
+  selector: 'mep-drawing-compare-side-panel',
+  templateUrl: './compare-drawing-side-panel.component.html',
+  styleUrls: ['./compare-drawing-side-panel.component.scss'],
+})
+export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
+  @ViewChild('savedOverlays') savedOverlaysComponent: SavedOverlaysComponent;
+  @ViewChild('overlaySettings') overlaySettingsComponent: OverlaySettingsComponent;
+  
+  @Input() isOpen: boolean;
+
+  @Output() drawingComparePanelCancelled = new EventEmitter();
+  @Output() compareDrawingClicked = new EventEmitter();
+  @Output() showOverlayClicked = new EventEmitter<{ show: boolean; overlayId: string }>();
+  @Output() currentOverlayChange = new EventEmitter<DrawingOverlay>();
+
+  private readonly unsubscribe = new Subject();
+
+  currentOverlay: DrawingOverlay = null;
+  overlaysForDrawing$: Observable<DrawingOverlay[]>;
+  allOverlaysForEstimate$: Observable<DrawingOverlay[]>;
+  overlaysForDrawing: DrawingOverlay[];
+  activeDrawing: Drawing;
+  selectedItem: DrawingOverlay = null;
+  allDrawings: Drawing[];
+  activeDrawingName: string;
+  overlayDrawingName: string;
+
+
+  isExportOverlayPopupOpen = false;
+
+  constructor(
+    private stateService: StateService, 
+    private canvasManager: CanvasManager,
+    private translocoService: TranslocoService,
+  ) {
+    stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
+      this.stateService.getDrawingOverlays(estimateId);
+    });
+
+    stateService.allDrawings$.pipe(takeUntil(this.unsubscribe))
+      .subscribe(allDrawings => this.allDrawings = allDrawings);
+
+    this.allOverlaysForEstimate$ = stateService.drawingOverlays$.pipe(takeUntil(this.unsubscribe));
+
+    
+  }
+  ngOnInit(): void {
+    this.overlaysForDrawing$ = combineLatest([this.stateService.drawingOverlays$, this.stateService.selectedDrawing$]).pipe(
+      takeUntil(this.unsubscribe),
+      map(([savedOverlays, selectedDrawing]) => {
+        this.activeDrawing = selectedDrawing;
+        this.savedOverlaysComponent?.deselectAll();
+        this.overlaysForDrawing = savedOverlays.filter(
+          (overlay) =>
+            overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id
+        );
+        return this.overlaysForDrawing;
+      })
+    );
+  }
+
+  onPanelClosed() {
+    this.drawingComparePanelCancelled.emit();
+  }
+
+  onCompareDrawingsButtonClicked() {
+    this.compareDrawingClicked.emit();
+  }
+
+  onSelectedItemChanged(item){
+    this.selectedItem = item;
+  }
+
+  onDeleteClicked() {
+    if (this.currentOverlay?.id === this.selectedItem?.id) {
+      this.currentOverlay = null;
+      this.setCurrentOverlay(null);
+    }
+    this.stateService.deleteDrawingOverlay(this.selectedItem?.id);
+  }
+
+  onShowOverlayClicked(e) {
+    const overlay = e.show === true ? this.overlaysForDrawing.find((x) => x.id === e.overlayId) : null;
+    this.setCurrentOverlay(overlay ? overlay : null);
+  }
+
+  setCurrentOverlay(drawingOverlay: DrawingOverlay) {
+    if (!drawingOverlay) {
+      this.canvasManager.removeOverlayImage();
+    } else {
+      this.setOverlayImageOnCanvas(drawingOverlay);
+      this.overlaySettingsComponent?.resetSettings();
+    }
+    this.currentOverlay = drawingOverlay;
+    this.currentOverlayChange.emit(drawingOverlay);
+  }
+
+  onExportOverlayClicked() {
+    this.isExportOverlayPopupOpen = true;
+  }
+
+  onCloseExportOverlayClicked() {
+    this.isExportOverlayPopupOpen = false;
+  }
+
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
+  }
+
+  private setOverlayImageOnCanvas(drawingOverlay: DrawingOverlay) {
+    let overlayDrawingPath: string;
+    let overlayMatrix: TransformMatrix;
+    let invertOverlayMatrix = false;
+    this.activeDrawingName = this.activeDrawing.name;
+
+    if (drawingOverlay.revisedDrawingId === this.activeDrawing.id) {
+      // revised is active => overlay is the initial
+      overlayDrawingPath = drawingOverlay.initialDrawingPath;
+      this.overlayDrawingName = this.getDrawingName(drawingOverlay.initialDrawingId);
+      if (this.activeDrawing.transformMatrix) {
+        overlayMatrix = drawingOverlay.initialDrawingMatrix;
+      } else {
+        // the active image will not have the matrix if the overlay
+        // was created without copying annotations
+        invertOverlayMatrix = true;
+        overlayMatrix = drawingOverlay.revisedDrawingMatrix;
+      }
+    } else {
+      // original is active => overlay is the revised
+      overlayDrawingPath = drawingOverlay.revisedDrawingPath;
+      overlayMatrix = drawingOverlay.revisedDrawingMatrix;
+      this.overlayDrawingName = this.getDrawingName(drawingOverlay.revisedDrawingId);
+    }
+
+    this.canvasManager
+      .setOverlayImage({
+        overlayDrawingPath,
+        overlayMatrix,
+        invertOverlayMatrix,
+        overlayColor: drawingOverlay.revisedDrawingColor,
+        activeColor: drawingOverlay.initialDrawingColor,
+      })
+      .catch(() => {
+        console.error('Setting overlay image on canvas failed.');
+      });
+  }
+
+  private getDrawingName(drawingId): string {
+    const drawing = this.allDrawings.find(drawing => drawing.id === drawingId);
+
+    if (drawing){
+      return drawing.name;
+    }
+    else{
+      return this.translocoService.translate('sharedAnnotations.drawingCompare.deletedDrawing');
+    }
+  }
+}

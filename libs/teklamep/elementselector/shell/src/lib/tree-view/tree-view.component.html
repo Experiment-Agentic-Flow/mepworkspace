@@ -1,7 +1,7 @@
-<div class="form tree-view" *transloco="let t">
-  <label id="productLineLabel" class="property-label">{{ t(productline) }}</label>
+<div id="tree-view-form" class="form tree-view" *transloco="let t">
+  <label id="productLine-label" class="property-label">{{ t(productline) }}</label>
   <dx-text-box
-    id="treeview-text-box"
+    id="treeview-search"
     *ngIf="!selectedProductLine.id || showLoadingScreenOnTreeView"
     class="dx-list-search"
     [ngClass]="{
@@ -17,6 +17,7 @@
     [disabled]="noProductLines()"
   ></dx-text-box>
   <dx-text-box
+    id="tree-view-text"
     placeholder="{{ t('search/select') }}"
     *ngIf="selectedProductLine.id && !showLoadingScreenOnTreeView"
     class="dx-list-select dx-list-search"
@@ -27,9 +28,8 @@
     (onKeyDown)="keyDownEvent($event)"
   ></dx-text-box>
   <dx-tree-view
-    id="tree-view-list"
+    id="tree-view-component"
     class="tree"
-    #treeView
     [items]="showLoadingScreenOnTreeView ?[]:manufacturers"
     [animationEnabled]="false"
     [searchValue]="searchValue"
@@ -47,7 +47,7 @@
     (onContentReady)="setTreeViewFocusState(treeView)"  
     ></dx-tree-view>
   <hcworkspace-list-loading-screen
-  id="tree-view-loadingscreen"
+   id="tree-view-loadingscreen"
    *ngIf="showLoadingScreenOnTreeView" 
    class="show-loading-tree">
   </hcworkspace-list-loading-screen>

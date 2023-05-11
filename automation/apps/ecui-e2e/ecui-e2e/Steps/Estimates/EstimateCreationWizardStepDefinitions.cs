@@ -1,3 +1,4 @@
+using ecui_e2e.Helper.Common;
 using ecui_e2e.Helper.Estimates;
 using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.Common;
@@ -23,8 +24,9 @@ namespace ecui_e2e.Steps.Estimates
     private readonly EstimatesPage _estimatesPage;
     private readonly ActionsHelper _actionsHelper;
     private readonly NavigationMenuHelper _navigationMenuHelper;
+    private RandomGeneratorHelper _randomGeneratorHelper;
 
-    public EstimateCreationWizardStepDefinitions(WebDriverManager webDriverManager, EstimateCreationWizardHelper estimateCreationWizardHelper, EstimateCreationWizardPage estimateCreationWizardPage, ScenarioContext scenarioContext, ApplicationHeaderPage applicationHeaderPage, EstimatesPage estimatesPage, ActionsHelper actionsHelper, NavigationMenuHelper navigationMenuHelper)
+    public EstimateCreationWizardStepDefinitions(WebDriverManager webDriverManager, EstimateCreationWizardHelper estimateCreationWizardHelper, EstimateCreationWizardPage estimateCreationWizardPage, ScenarioContext scenarioContext, ApplicationHeaderPage applicationHeaderPage, EstimatesPage estimatesPage, ActionsHelper actionsHelper, NavigationMenuHelper navigationMenuHelper, RandomGeneratorHelper randomGeneratorHelper)
     {
       _webDriverManager = webDriverManager;
       _estimateCreationWizardPage = estimateCreationWizardPage;
@@ -34,6 +36,7 @@ namespace ecui_e2e.Steps.Estimates
       _estimatesPage = estimatesPage;
       _actionsHelper = actionsHelper;
       _navigationMenuHelper = navigationMenuHelper;
+      _randomGeneratorHelper = randomGeneratorHelper;
     }
 
     [Given(@"the estimate creation wizard is shown")]
@@ -58,5 +61,12 @@ namespace ecui_e2e.Steps.Estimates
     {
       Assert.Equal(_scenarioContext["estimateName"], _applicationHeaderPage.GetHeaderTitle());
     }
+
+    [Given(@"the admin enters a ""([^""]*)"" estimate name")]
+    public void GivenTheAdminEntersTheNameOfTheEstimateAsAName_(string unique)
+    {
+      _estimateCreationWizardPage.EditEstimateName(_randomGeneratorHelper.RandomString(5));
+    }
+
   }
 }

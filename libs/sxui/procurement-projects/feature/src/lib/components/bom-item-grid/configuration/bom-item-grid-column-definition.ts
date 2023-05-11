@@ -71,9 +71,10 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.supplier'),
     dataField: 'supplierName',
     name: 'supplierName',
-    allowEditing: true,
+    allowEditing: false,
     allowGrouping: true,
     calculateDisplayValue: this.calculateSupplierNameValue.bind(this),
+    calculateCellValue: this.calculateSupplierNameCellValue.bind(this),
     customGroupCellTemplate: {
       templateName: 'customBomGroupCellTemplate',
       component: BomSupplierGroupingTemplateComponent,
@@ -84,7 +85,7 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.supplierPrice'),
     dataField: 'supplierPrice',
     name: 'supplierPrice',
-    allowEditing: true,
+    allowEditing: false,
     customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
     editorOptions: { format: '#0.00', step: 0, showClearButton: true },
     alignment: 'right',
@@ -151,6 +152,10 @@ export class BomGridColumnDefinition {
     });
 
   calculateSupplierNameValue(bomLineModel: any) {
-    return bomLineModel.supplierName && bomLineModel.supplierName.trim() !== '' ? bomLineModel.supplierName : null;
+    return bomLineModel.supplierId && bomLineModel.supplierName && bomLineModel.supplierName.trim() !== '' ? bomLineModel.supplierName : null;
+  }
+
+  calculateSupplierNameCellValue(bomLineModel: any) {
+    return bomLineModel.supplierId ? bomLineModel.supplierName : null;
   }
 }

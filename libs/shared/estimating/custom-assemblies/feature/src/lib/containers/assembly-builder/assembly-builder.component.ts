@@ -1,13 +1,12 @@
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import {
   ASSEMBLIES_HIDDEN_ROOT_FOLDER,
   AssembliesFacade,
   AssetManagerService,
   ROUTE_PATHS,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItem, BaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItem, BaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
@@ -15,10 +14,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { take, takeUntil, withLatestFrom } from 'rxjs/operators';
-
 import { StateService } from '../../application-services/state.service';
-
-export const ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER = DiscriminatorIndustry.Electrical;
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -42,6 +39,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   leaveDialog: {
     afterClosed$: Observable<boolean>;
   };
+  config: SplitterConfig;
+  assembliesHiddenIndustryFolder: string;
 
   constructor(
     private assetManager: AssetManagerService,
@@ -51,9 +50,19 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
     private mepDialogService: MepDialogService,
     private translocoService: TranslocoService
   ) {
-    this.assembliesFacade.selectedFolder$
+    combineLatest([
+      this.assembliesFacade.selectedRootFolderId$,
+      this.assembliesFacade.rootFolders$,
+      this.assembliesFacade.selectedFolder$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((folder) => (this.selectedFolderPath = folder?.path));
+      .subscribe(([rootFolderId, rootFolders, selectedFolder]) => {
+        this.selectedFolderPath = selectedFolder?.path;
+        this.assembliesHiddenIndustryFolder = rootFolders.find(
+          (rootFolder) => rootFolder.id === rootFolderId
+        ).folderName;
+      });
+
     this.stateService.selectedCustomerId$
       .pipe(take(1))
       .subscribe((customerId) => (this.currentCustomerId = customerId));
@@ -62,6 +71,38 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       .subscribe((access3DViewer) => (this.access3DViewer = access3DViewer));
 
     this.breadCrumbs = this.setupBreadCrumb();
+
+    this.assetManager.assemblyItemsUpdated();
+
+    this.assetManager.assemblyIsSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblySaved) => {
+      this.hasUnsavedChanges = !assemblySaved;
+    });
+
+    this.assetManager.updatedItems$
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
+      .subscribe(([items, topazItems]) => {
+        const assemblyItems = [];
+        const searchForTopazItems = [];
+        for (const item of items) {
+          if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
+            searchForTopazItems.push(item.assemblyItemData.sourceId);
+          }
+
+          const assemblyItem: AssemblyItem = {
+            id: item.id,
+            topazId: item.assemblyItemData.sourceId,
+            quantity: item.assemblyItemData.quantity,
+            base: item.assemblyItemData.base as BaseType,
+          };
+          assemblyItems.push(assemblyItem);
+        }
+
+        if (searchForTopazItems.length > 0) {
+          this.assembliesFacade.searchForTopazItems(searchForTopazItems);
+        }
+
+        this.assembliesFacade.updateAssemblyItems(assemblyItems);
+      });
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
@@ -107,38 +148,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
   ngOnInit() {
     this.viewer = this.assetManager.getViewer();
 
-    this.assetManager.assemblyItemsUpdated();
-
-    this.assetManager.assemblyIsSaved$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblySaved) => {
-      this.hasUnsavedChanges = !assemblySaved;
-    });
-
-    this.assetManager.updatedItems$
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.assembliesFacade.topazItems$))
-      .subscribe(([items, topazItems]) => {
-        const assemblyItems = [];
-        const searchForTopazItems = [];
-        for (const item of items) {
-          if (topazItems.findIndex((topazItem) => topazItem.id === item.assemblyItemData.sourceId) === -1) {
-            searchForTopazItems.push(item.assemblyItemData.sourceId);
-          }
-
-          const assemblyItem: AssemblyItem = {
-            id: item.id,
-            topazId: item.assemblyItemData.sourceId,
-            quantity: item.assemblyItemData.quantity,
-            base: item.assemblyItemData.base as BaseType,
-          };
-          assemblyItems.push(assemblyItem);
-        }
-
-        if (searchForTopazItems.length > 0) {
-          this.assembliesFacade.searchForTopazItems(searchForTopazItems);
-        }
-
-        this.assembliesFacade.updateAssemblyItems(assemblyItems);
-      });
-
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
@@ -150,6 +159,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       });
 
     this.isSpinnerVisible$ = this.assembliesFacade.isSpinnerVisible$;
+
+    this.assembliesFacade.splitterConfigurationForAssemblyBuilder$.pipe(take(1)).subscribe((config) => {
+      this.config = cloneDeep(config);
+    });
   }
 
   onValidateAssembly(e) {
@@ -185,7 +198,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
       '/',
       ASSEMBLIES_HIDDEN_ROOT_FOLDER,
       '/',
-      ASSEMBLIES_HIDDEN_ELECTRICAL_FOLDER
+      this.assembliesHiddenIndustryFolder
     );
     const indexToRemoveFrom = this.selectedFolderPath.indexOf(pathToFilterOut) + pathToFilterOut.length;
 
@@ -198,6 +211,17 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, AfterViewIni
 
   onCloseAssembly() {
     this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
+  }
+
+  onDragEnd(columnIndex: number, e: { gutterNum: number; sizes: number[] }) {
+    if (columnIndex === -1) {
+      // Column dragged
+      this.config.columns.forEach((column, index) => (column.size = e.sizes[index]));
+    } else {
+      //Row drag
+      this.config.columns[columnIndex].rows.forEach((row, index) => (row.size = e.sizes[index]));
+    }
+    this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 
   //use HostListener to ensure that we clearInMemoryDatabase also when close the tab or the browser

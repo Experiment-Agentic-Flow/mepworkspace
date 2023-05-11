@@ -4,14 +4,18 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { StateService } from '@hcworkspace/takeoff/graphical/feature';
+import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { map, takeWhile } from 'rxjs/operators';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { environment } from '../../environments/environment';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { AssembliesHelper, FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -31,9 +35,14 @@ export class GraphicalTakeoffStateService extends StateService {
   isAutoFittingsToggled$: Observable<boolean>;
   selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   userId$: Observable<string>;
+  userName$: Observable<string>;
   hvacIndustryEnabled$: Observable<boolean>;
   featureDevBreadcrumbs$: Observable<boolean>;
   featureDevRefactorTakeoff$: Observable<boolean>;
+  featureDevRefactorAssemblyTakeoff$: Observable<boolean>;
+  companySettings$: Observable<CompanySettings>;
+  isDeleteTakeoffSagaEnabled$: Observable<boolean>;
+  featureDevRefactorCustomTakeoff$:  Observable<boolean>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -48,7 +57,11 @@ export class GraphicalTakeoffStateService extends StateService {
     private estimatesFacade: EstimatesFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private licenseFacade: LicenseFacade,
-    private mepAuthenticationFacade: MepAuthenticateFacade
+    private mepAuthenticationFacade: MepAuthenticateFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private assembliesHelper: AssembliesHelper,
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
+    private notifyDetachedWindowService: NotifyDetachedWindowService
   ) {
     super();
     const featureFlagData$ = licenseFacade.featureFlagData$;
@@ -58,11 +71,22 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.licenseFacade.isNALicenseFlag$,
+      this.licenseFacade.license$,
       this.estimatesFacade.selectedEstimateIndustry$,
+      featureFlagData$,
+      this.applicationSettingsFacade.applicationSettings$,
+      this.licenseFacade.isNALicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([isNALicense, estimateIndustry]) => {
+      map(([license, estimateIndustry, featureData, applicationSettings, isNALicense]) => {
+        const regionsIndustriesConfig = environment.workbenchRegionsIndustriesConfig.regionsIndustries;
+        if (featureData.TruEst_AccessCraftTable && license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1) {
+          return this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+            regionsIndustriesConfig,
+            applicationSettings.region,
+            [estimateIndustry]
+          );
+        }
         return isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical;
       })
     );
@@ -70,15 +94,36 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isDevAddTakeoffSagaEnabled$ = this.licenseFacade.featureDevAddTakeoffSaga$;
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
+    this.userName$ = this.mepAuthenticationFacade.userName$;
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)
     );
+
     this.featureDevRefactorTakeoff$ = this.licenseFacade.featureDevRefactorTakeoff$;
+    this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
+    this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
+    this.featureDevRefactorCustomTakeoff$ = this.licenseFacade.featureDevRefactorCustomTakeoff$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
     return this.estimateTakeoffFacade.updateSelectedAssemblyQuantities(assemblyLength, assemblyCount);
+  }
+
+  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
+    return this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
+  }
+
+  createTakeoffHubConnection(estimateId: string, userId: string) {
+    this.takeoffOrchestratorFacade.createTakeoffHubConnection(estimateId, userId);
+  }
+
+  disconnectTakeoffHub(estimateId: string, userId: string) {
+    this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
+  }
+
+  notifyActiveAnnotationsUpdated() {
+    this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
   }
 
   ngOnDestroy() {

@@ -236,17 +236,6 @@ describe(ItemFormItemRowComponent.name, () => {
       }
     });
 
-    fieldName = nameof<Item>('keyQuantityType');
-    fixture.detectChanges();
-
-    component.dataEntryLogics.forEach(logic => {
-      if (logic.dataEntryInfo.fieldName === fieldName) {
-        const id = ItemFormItemRowComponent.generateElementId(component.itemRow, fieldName);
-        const newValue = logic.textInputLogic === undefined ? '' : logic.textInputLogic.value + '1'; // change the existing value
-        logic.dataChanged(logic.id, logic.dataEntryInfo.fieldName, logic.dataEntryInfo.dataType, newValue);
-      }
-    });
-
     const field = ItemFieldNames.costTypes;
     fieldName = undefined;
     component.itemRow.item.code = 'abc123';
@@ -600,7 +589,7 @@ describe(ItemFormItemRowComponent.name, () => {
     expect(component.dataEntryLogics[0].showPlaceHolders).toBe(true);
     fixture.detectChanges();
 
-    component.itemRow.item.keyQuantityType = '1';
+    component.itemRow.item.keyQuantityType = 'abc';
     component.initFromInputs();
     fixture.detectChanges();
     const entry = component.dataEntryLogics.find(entry => entry.id === "item:1:keyQuantityType");

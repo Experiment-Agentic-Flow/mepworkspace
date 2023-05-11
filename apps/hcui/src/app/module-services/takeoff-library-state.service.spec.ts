@@ -1,18 +1,24 @@
 import { TestBed } from '@angular/core/testing';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { ContentProviderFactory } from './../services/factories/content-provider.factory';
+import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
 import { TakeoffLibraryStateService } from './takeoff-library-state.service';
 
 describe('TakeoffLibraryStateService', () => {
   beforeEach(() => {
-    const contentProviderFactoryStub: ContentProviderFactory = <any>{
-      searchProviderConfigs$: of(),
-    };
+    const configFactory = MockService(LibraryTakeoffSearchConfigFactory, { getSearchConfigs: () => of() });
+    const estimatesFacade = MockService(EstimatesFacade,{
+      currency$: of(Currency.GBP)
+    });
 
     TestBed.configureTestingModule({
       providers: [
         TakeoffLibraryStateService,
-        { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub },
+        { provide: LibraryTakeoffSearchConfigFactory, useFactory: () => configFactory },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
       ],
     });
   });
@@ -23,12 +29,26 @@ describe('TakeoffLibraryStateService', () => {
   });
 
   it('should provide searchProviderConfigs$', () => {
-    const providerFactory = TestBed.inject(ContentProviderFactory);
-    providerFactory.searchProviderConfigs$ = of(<any>{ id: 1234 });
+    const expectedConfigs = <any>[{ provider: 'A' }, { provider: 'B' }];
+    const configFactory = TestBed.inject(LibraryTakeoffSearchConfigFactory);
+    spyOn(configFactory, 'getSearchConfigs').and.returnValue(of(expectedConfigs));
 
-    const emits = [];
+    let actualConfigs: ContentSearchProviderConfig[];
     const subject = TestBed.inject(TakeoffLibraryStateService) as TakeoffLibraryStateService;
-    subject.searchProviderConfigs$.subscribe((e) => emits.push(e));
-    expect(emits[0]).toEqual({ id: 1234 });
+    subject.searchProviderConfigs$.subscribe((result) => (actualConfigs = result));
+    expect(actualConfigs).toEqual(expectedConfigs);
+  });
+
+  describe('currency$', () => {
+    it('should provide the estimates currency as a string', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.currency$ = of(Currency.CHF)     
+      const subject = TestBed.inject(TakeoffLibraryStateService) as TakeoffLibraryStateService;
+
+      let result;
+      subject.currency$.subscribe((currency) => (result = currency));
+
+      expect(result).toEqual("CHF");
+    });
   });
 });

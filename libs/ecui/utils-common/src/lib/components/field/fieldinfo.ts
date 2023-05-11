@@ -10,6 +10,7 @@ export enum DataEntryMode {
     // It's estimate specific, needs revisit when refactoring spreadsheet component for CL
     WbsItemComboBox = 6,
     CustomCheckBox = 7,
+    Button = 8
 }
 
 // minimum info on a field

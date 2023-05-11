@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 
 export enum MyDistributorsActionTypes {
   LoadMyDistributors = '[DistributorManagement] Load MyDistributors',
@@ -8,11 +8,11 @@ export enum MyDistributorsActionTypes {
   DistributorDeleted = '[DistributorManagement] Distributor Deleted',
 }
 
-export const loadMyDistributors = createAction(MyDistributorsActionTypes.LoadMyDistributors);
+export const loadMyDistributors = createAction(MyDistributorsActionTypes.LoadMyDistributors,  props<{ pageNumber: number; pageSize: number }>());
 
 export const loadMyDistributorsSuccess = createAction(
   MyDistributorsActionTypes.LoadMyDistributorsSuccess,
-  props<{ payload: MyDistributor[] }>()
+  props<{ payload: Paginated<MyDistributor> }>()
 );
 
 export const loadMyDistributorsFailure = createAction(MyDistributorsActionTypes.LoadMyDistributorsFailure);

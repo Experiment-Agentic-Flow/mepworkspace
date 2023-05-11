@@ -1,6 +1,5 @@
 //TODO: Import should start with @hcworkspace/ecui/
-//import { CostItem as EstimateCostItem } from 'libs/twineui/estimates/feature/src/lib/components/estimate/spreadsheet/data/CostItem';
-//import { CostItem as EstimateCostItem } from '@hcworkspace/ecui/twineui/estimates/feature';
+//import { CostItem as EstimateCostItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 //import { Cost as CLCost } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -12,8 +11,8 @@ import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { TypeId } from 'libs/ecui/shared/estimates/feature/src/lib/data/TypeId';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-//import { EstimateItem } from '@hcworkspace/ecui/twineui/estimates/feature';
-//import { Item as CostLibraryItem } from "@hcworkspace/ecui/twineui/cost-library/data-access";
+//import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+//import { Item as CostLibraryItem } from "@hcworkspace/ecui/shared/cost-library/data-access";
 //import { FieldPath } from '@hcworkspace/ecui/utils-common';
 
 export class GrandCostItem {

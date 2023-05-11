@@ -1,12 +1,12 @@
-import { Component, EventEmitter, Output, Input, AfterViewInit, OnDestroy, ViewChild, AfterViewChecked, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Output, Input, AfterViewInit, OnDestroy, ViewChild, AfterViewChecked, OnChanges } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { 
   UndoRedoToolbarHelper, BreadcrumbItem, MoreKeys, DropdownItem, BsConfirmModalComponent, ConfirmModalData, SnackbarEntryActionType, 
-  SnackbarEntryMessageType, SnackbarService, EstimateItemNotifier, CommandRouter, TableGetRowInfo
+  SnackbarEntryMessageType, SnackbarService, CommandRouter, TableGetRowInfo
 } from '@hcworkspace/ecui/ui-common';
 import { 
   DisplayCategory, FieldPath, SimpleColumnInfo, DataType, TranslationLanguageChanged, ValueToText, ConditionInfo, ValuesProvider, FormatParse, FocusHelper, 
-  UndoRedoStack, ChangeMethod, ChangeType
+  UndoRedoStack, ChangeMethod, ChangeType, FieldUtils
 } from '@hcworkspace/ecui/utils-common';
 import { Subscription } from 'rxjs';
 import { Guid } from 'guid-typescript';
@@ -14,6 +14,8 @@ import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
+import { TotalsPageItemDto } from '../../../data/totalspageitemdto';
+import { EstimateItemNotifier } from "../../../data/EstimateViewRecManager";
 //import { UndoRedoToolbarHelper } from '../helpers/ToolbarHelper';
 
 //type breadcrumbAction2 = "to-estimate" | "none";
@@ -208,7 +210,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
   undoRedoToolbarHelper: UndoRedoToolbarHelper;
  
   constructor(
-    private translation: TranslocoService,private readonly _snackbarService: SnackbarService,private eiNotifier: EstimateItemNotifier) {
+    private translation: TranslocoService,private readonly _snackbarService: SnackbarService, private eiNotifier: EstimateItemNotifier) {
     this.undoRedoToolbarHelper = new UndoRedoToolbarHelper(this.translation);
 
     this.tableGetRowInfo = new TableGetRowInfo();
@@ -399,7 +401,8 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
             this.moreMenuItems.clear();
             totalsPageItem.totalsPageItem.id = Guid.create().toString();
             totalsPageItem.totalsPageItem.order = order;
-            totalsPageItem.totalsPageItem.name = this.getDuplicateAssemblyDescription(tpi.name);
+            totalsPageItem.totalsPageItem.name = FieldUtils.getCopyOfName(tpi.name, this.totalsPageItemList.map(e => e.totalsPageItem.name), 
+              TotalsPageItemDto.constraints.subtotalName.maxLength, this.translation.translate("copyOf"), this.translation.translate("copyCountOf"));
 
             this.totalsPageItem = totalsPageItem;
             this.totalsPageItemList = [...this.totalsPageItemList, this.totalsPageItem];
@@ -425,7 +428,7 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
               this.totalsPageItemList.remove(this.totalsPageItemToDelete);
               this.selectDeletedBottomRow();
 
-              this.eiNotifier.itemsUpdated.subscribe((ct) => {
+              this.eiNotifier.itemsUpdated.subscribe((itemIds) => {
                 if (this.isSnackbarVisible && this.totalsPageItemToDelete) {
                   let totalsPageItemNameToDelete : string;
                   if (this.totalsPageItemToDelete.totalsPageItem.name.length > 10) {
@@ -857,34 +860,6 @@ export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, 
       if(isUsed) {
         return isUsed;
       }
-  }
-
-  getDuplicateAssemblyDescription(duplicateAssemblyDescription: string): string {
-    let description =
-      duplicateAssemblyDescription.indexOf('Copy') === -1
-        ? 'Copy of ' + duplicateAssemblyDescription
-        : duplicateAssemblyDescription;
-    if (description.indexOf('Copy') > -1) {
-      let number = 1;
-      let isAssemblyAlreadyAvailable = this.totalsPageItemList.findIndex(assembly => assembly.totalsPageItem.name === description);
-      if (isAssemblyAlreadyAvailable > -1) {
-        description = description.replace('Copy of', 'Copy ' + number.toString() + ' of');
-        const descArray = description.split(' ');
-
-        if (description.indexOf('Copy of') === -1) number = +descArray[1];
-        while (number) {
-          isAssemblyAlreadyAvailable = this.totalsPageItemList.findIndex(assembly => assembly.totalsPageItem.name === description);
-          if (isAssemblyAlreadyAvailable > -1) {
-            number++;
-          } else {
-            break;
-          }
-          descArray[1] = FormatParse.getFormattedNumberText(number, '');
-          description = descArray.join(' ');
-        }
-      }
-    }
-    return description;
   }
 }
 

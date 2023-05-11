@@ -48,6 +48,7 @@ describe('Estimates Selectors', () => {
       status: DRAFT,
       contentLanguage: 'en',
       isModelBased: isModelBased,
+      projectId: undefined,
     });
 
     storeState = {

@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import {
-  AnnotationGroup,
   DrawingCompareConfig,
   ImageConfig,
   ImageName,
@@ -8,10 +7,9 @@ import {
   OriginalImageConfig,
   RevisedImageConfig,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import ActiveCanvas from '../+state/active-canvas';
-import { fabric } from 'fabric';
-import cloneDeep from 'lodash/cloneDeep';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import cloneDeep from 'lodash/cloneDeep';
+import ActiveCanvas from '../+state/active-canvas';
 
 @Injectable({
   providedIn: 'root',
@@ -46,7 +44,7 @@ export class DrawingCompareProcessor {
   }
 
   loadImage(imageConfig: ImageConfig): Promise<fabric.Image> {
-    const image = new fabric.Image();
+    const image = new fabric.Image(undefined);
 
     image.setOptions(imageConfig.options);
 
@@ -103,23 +101,20 @@ export class DrawingCompareProcessor {
   }
 
   removeAllAnnotations() {
-    const objects = ActiveCanvas.foregroundCanvas.getObjects();
-    for (let i = objects.length - 1; i >= 0; i--) {
-      const obj = objects[i];
+    ActiveCanvas.foregroundCanvas.getObjects().forEach((obj) => {
       if (obj?.name in ManualAlignStep) {
         ActiveCanvas.foregroundCanvas.remove(obj);
       }
-    }
+    });
   }
 
   removeAllImages() {
-    const objects = ActiveCanvas.backgroundCanvas.getObjects();
-    for (let i = objects.length - 1; i >= 0; i--) {
-      const obj = objects[i];
+    ActiveCanvas.backgroundCanvas.getObjects().forEach((obj) => {
       if (obj?.name in ImageName) {
         ActiveCanvas.backgroundCanvas.remove(obj);
+        (obj as fabric.Image).dispose?.();
       }
-    }
+    });
   }
 
   /* Used in manual align to show the revised image without any transformations */

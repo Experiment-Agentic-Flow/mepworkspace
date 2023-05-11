@@ -1,13 +1,13 @@
-import { wbsQuery } from './wbs.selectors';
-import { WbsFacade } from './wbs.facade';
 import { TestBed } from '@angular/core/testing';
-import { Store } from '@ngrx/store';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { WbsPartialState, WbsState } from './wbs.reducer';
-import { EMPTY, of } from 'rxjs';
-import * as WbsActions from './wbs.actions';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { EMPTY, of } from 'rxjs';
+import * as WbsActions from './wbs.actions';
+import { WbsFacade } from './wbs.facade';
+import { WbsPartialState, WbsState } from './wbs.reducer';
+import { wbsQuery } from './wbs.selectors';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -18,10 +18,11 @@ describe('WbsFacade', () => {
     deletedNodes: [],
     lastCreatedNode: <any>{ treeName: 'treeName' },
     nodesLoaded: false,
+    selectedNodesExtended: [],
     additionalTreesToCreate: [],
     isWbsUpdateInProgress: false,
     defaultNodeCopies: [],
-    lastUsedWorkBreakdowns: []
+    lastUsedWorkBreakdowns: [],
   };
 
   let store: MockStore<WbsPartialState>;
@@ -90,8 +91,8 @@ describe('WbsFacade', () => {
       treeName: 'Wbs test tree',
       region: 'UK',
       industry: 'Mechanical',
-      tier: Tier.Base
-    }
+      tier: Tier.Base,
+    };
 
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === wbsQuery.getWbsByIndustryRegionTier) {
@@ -102,7 +103,14 @@ describe('WbsFacade', () => {
 
     const emits = [];
     subject.getRegionalWbsReferenceDataByTierAndIndustry(wbsTreeFilter).subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual([<any>{ treeName: wbsTreeFilter.treeName, region: wbsTreeFilter.region, tier: wbsTreeFilter.tier, industry: wbsTreeFilter.industry }]);
+    expect(emits[0]).toEqual([
+      <any>{
+        treeName: wbsTreeFilter.treeName,
+        region: wbsTreeFilter.region,
+        tier: wbsTreeFilter.tier,
+        industry: wbsTreeFilter.industry,
+      },
+    ]);
   });
 
   it('loadNodes() should dispatch an loadNodes() action', () => {
@@ -197,7 +205,9 @@ describe('WbsFacade', () => {
   });
 
   it('allWbsReferenceData$ should return the wbs reference data provided by selector from store', () => {
-    const expectedWbsReferenceData = [<any>{ treeId: 'treeId', treeName: 'treeName', region: 'UK', industry: DiscriminatorIndustry.Mechanical }];
+    const expectedWbsReferenceData = [
+      <any>{ treeId: 'treeId', treeName: 'treeName', region: 'UK', industry: DiscriminatorIndustry.Mechanical },
+    ];
 
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === wbsQuery.getAllWbsReferenceData) {
@@ -211,7 +221,6 @@ describe('WbsFacade', () => {
     subject.allWbsReferenceData$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expectedWbsReferenceData);
   });
-
 
   it('createNode() should dispatch a createNode() action', () => {
     const storeMock = TestBed.inject(Store);
@@ -337,6 +346,16 @@ describe('WbsFacade', () => {
     subject.resetUsedWorkBreakdowns();
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.resetUsedWorkBreakdowns());
+  });
+
+  it('setSelectedNodesExtended() should dispatch an setSelectedNodesExtended() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(WbsFacade);
+
+    subject.setSelectedNodesExtended([]);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedNodesExtended( { wbsNodesExtended: [] } ));
   });
 
   it('getTreeIdColors should return a list with treeId and color by treeIds', () => {

@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { of, throwError, merge, zip, combineLatest, race } from 'rxjs';
-import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { ActivatedRouteSnapshot, Resolve, Router, RouterStateSnapshot } from '@angular/router';
+import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Actions, ofType } from '@ngrx/effects';
-import { mapTo, switchMapTo, filter, switchMap, take, map } from 'rxjs/operators';
+import { combineLatest, merge, of, throwError, zip } from 'rxjs';
+import { filter, map, mapTo, switchMap, switchMapTo, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
@@ -11,8 +13,8 @@ import { StateService } from '../application-services/state.service';
 })
 export class DrawingsResolver implements Resolve<boolean> {
   constructor(
-    private drawingsFacade: DrawingsFacade,
     private actions$: Actions,
+    private drawingsFacade: DrawingsFacade,
     private router: Router,
     private stateService: StateService
   ) {}
@@ -24,6 +26,28 @@ export class DrawingsResolver implements Resolve<boolean> {
       selectedEstimateId = estimateId;
       this.drawingsFacade.loadAll(estimateId);
     });
+
+    let featureFlagData: FeatureToggleData;
+    this.stateService.featureFlags$.pipe(take(1)).subscribe((featureFlags) => {
+      featureFlagData = featureFlags;
+    });
+
+    if (featureFlagData?.LC_TrimbleConnectProjects && this.stateService.setProjectOnEstimateRoute) {
+      let selectedEstimate: Estimate;
+      this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
+        selectedEstimate = estimate;
+      });
+
+      if (!selectedEstimate?.projectId) {
+        this.router.navigate([this.stateService.setProjectOnEstimateRoute]);
+      } else {
+        this.stateService.selectedProject$.pipe(take(1)).subscribe((selectedProject) => {
+          if (selectedEstimate && selectedEstimate.projectId !== selectedProject?.id) {
+            this.stateService.getProject(selectedEstimate.projectId);
+          }
+        });
+      }
+    }
 
     this.drawingsFacade.loaded$
       .pipe(

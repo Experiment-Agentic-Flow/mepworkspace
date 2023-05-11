@@ -84,6 +84,15 @@ const treeViewReducer = createReducer(
       ...state,
       isLoadingFilters: loadingState,
     })
+  ),
+  on(
+    ContentBrowserActions.loadPreselectedManufacturerForDirectRouting,
+    ContentBrowserActions.loadPreselectedComponentGroupForDirectRouting,
+    ContentBrowserActions.loadPreselectedProductTypeForDirectRouting,
+    (state): TreeViewState => ({
+      ...state,
+      selectedFilterKeys: [],
+    })
   )
 );
 
@@ -114,6 +123,13 @@ const entityReducer = createReducer(
     (state): EntityState => ({
       ...state,
       isViewCreated: true,
+    })
+  ),
+  on(
+    ContentBrowserActions.createView,
+    (state): EntityState => ({
+      ...state,
+      isViewCreated: false,
     })
   ),
   on(
@@ -194,7 +210,7 @@ function updateFilterWithsubcategories(
   const parentFilterIndex = categoryFilters.findIndex((filter) => filter.id === parentFilterId);
 
   if (parentFilterIndex > -1) {
-    if (!categoryFilters[parentFilterIndex].children) {
+    if (!categoryFilters[parentFilterIndex].children?.length) {
       categoryFilters[parentFilterIndex].children = children;
     }
   } else {

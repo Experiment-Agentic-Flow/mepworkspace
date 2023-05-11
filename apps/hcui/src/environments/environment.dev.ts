@@ -1,7 +1,9 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
+
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -44,50 +46,29 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-CON-SPOOL-D', product: 'CONNECT2FAB', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-PM-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
-  trialproductSKUs: [
-    <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] },
-  ],
   trimbleConnectEnvironment: 'stage',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
-    copyPasteAnnotations: false,
     addersElevation: false,
     settings: true,
-    dimensionTool: false,
-    arrowTool: false,
-    highlighterTool: false,
-    rectangularWorkspaceTool: false,
-    showOnDrawing: false,
     drawingLegend: false,
-    polarModeSettings: false,
     symbolPoints: false,
-    polygonWorkspaceTool: false,
     manualCountTool: false,
     lengthTool: false,
-    styles: false,
-    annotationProperties: false,
-    drawingExport: false,
-    layers: false,
+    automateTakeoffTool: false,
     autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
-    canvasRendering: false,
-    drawingCompare: false,
-    keyboardShortcuts: false,
     multiPageRuns: false,
-    detachedWindows: false,
     debugTools: false,
-    selectionOutline: false,
-    pinnedViews: false,
-    linkedViews: false,
     craftTableAssemblyTakeoff: false,
-    detachedWindowSelect: false,
     measurementSummary: false,
     renderPDFOnCanvas: false,
     showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.On,
+    organizeDrawings: false,
   },
-  logRocketKey: 'nrtgow/truest',
+  logRocketKey: 'nrtgow/estimationmepdev',
   termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
@@ -130,8 +111,10 @@ export const environment: IEnvironment = {
   ipServiceURI: 'https://api.ipify.org?format=json',
   itemManagerFolderURI: 'https://dev-services.trimbleplatform.ninja/inventories/folder',
   itemManagerPartURI: 'https://dev-services.trimbleplatform.ninja/inventories/part',
-  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses',
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
+  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   licenseURIv2: 'https://dev-services.trimbleplatform.ninja/licenses/v2',
+  licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
@@ -139,6 +122,7 @@ export const environment: IEnvironment = {
   luckinsURIv2: 'https://dev-services.trimbleplatform.ninja/luckinsservice/v2',
   measurementReportURI: 'https://dev-services.trimbleplatform.ninja/measurementreports',
   mcaaWebLemURI: 'https://dev-services.trimbleplatform.ninja/mcaaweblems',
+  myTrimbleURI: 'https://sit.my.trimblecloud.com',
   nodesolverURI: 'https://stg-nodesolverws.mepdevelopment.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   picklistURI: 'https://dev-services.trimbleplatform.ninja/estimates/picklist',
@@ -150,22 +134,25 @@ export const environment: IEnvironment = {
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
   takeoffOrchestratorURI: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',
   takeoffSagaHubConfig: {
-    hubName: 'CreateLineItemsAnnotation',
-    url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/createlineitemsannotation',
+    hubName: 'TakeoffHub',
+    url: 'https://dev-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
   },
   takeoffV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
   topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
-  topazDiscoveryURI: 'https://stg-topaz.mepdevelopment.net/discovery/v3',
+  topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
   workbenchRegionsIndustriesConfig: <RegionsIndustriesConfig>{
-    regions: [Discriminator.US, Discriminator.CA, Discriminator.UK],
-    industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
+    regionsIndustries: [
+      { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
+    ],
   },
   contentProcurementManagerURI: 'https://dev-services.trimbleplatform.ninja/contentprocurementmanager',
 

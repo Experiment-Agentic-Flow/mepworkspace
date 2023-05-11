@@ -2,6 +2,7 @@
   <div class="filter-label">{{ t(filterLabel) }}</div>
     <div class="dx-field-value">
       <dx-range-slider
+        id = "range-slider" 
         *ngIf="!showLoadingScreen"
         [dataSource]="dataSource"
         [disabled]="disabled"

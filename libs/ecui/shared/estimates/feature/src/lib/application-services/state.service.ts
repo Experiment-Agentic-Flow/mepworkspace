@@ -6,5 +6,6 @@ export abstract class StateService {
 
   abstract saveUserSettings(any);
   abstract clearSelectedAnnotationGroup();
+  abstract linkAnnotationGroup(groupId: string, takeoffId: string);
   abstract unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]);
 }

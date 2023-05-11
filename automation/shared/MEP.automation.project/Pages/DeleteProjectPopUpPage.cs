@@ -10,14 +10,22 @@ namespace MEP.automation.project.Pages
 
     }
 
+    #region By Elements
+
     // *********************************                   By Elements                   *****************************************************
     private By _byModalCancel = By.Id("modalCancel");
-    private By _byModalSubmit = By.Id("modalSubmit");   
-   
+    private By _byModalSubmit = By.Id("modalSubmit");
+
+    #endregion
+
+    #region Methods
 
     // *********************************                   Methods                       *****************************************************
-    public void ClickYesDeleteButtonInPrompt() => ActionsHelper.Click(_byModalSubmit);
 
     public void ClickCancelButtonInPrompt() => ActionsHelper.Click(_byModalCancel);
+
+    public void ClickYesDeleteButtonInPrompt() => ActionsHelper.Click(_byModalSubmit);
+    
+    #endregion
   }
 }

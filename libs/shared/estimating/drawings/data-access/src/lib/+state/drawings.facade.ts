@@ -42,6 +42,11 @@ import {
   SetDrawingsListFilterText,
   SaveDrawingOverlay,
   GetDrawingOverlays,
+  DeleteDrawingOverlay,
+  SaveAndSwapDrawingOverlay,
+  ReplaceDrawingOverlay,
+  DownloadDrawingOverlay,
+  DownloadMultipleDrawingOverlays,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -110,6 +115,8 @@ export class DrawingsFacade {
   drawingsListFilterText$ = this.store.select(drawingsQuery.getDrawingsListFilterText);
 
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
+
+  isDownloadDrawingOverlayInProgress$ = this.store.select(drawingsQuery.getIsDownloadDrawingOverlayInProgress);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: File[], estimateId: string) {
@@ -254,11 +261,32 @@ export class DrawingsFacade {
     this.store.dispatch(new SetDrawingsListFilterText(text));
   }
 
-  saveDrawingOverlay(overlay: DrawingOverlay) {
-    this.store.dispatch(new SaveDrawingOverlay(overlay));
+  saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
+    if (onCopyAnnotations){
+      this.store.dispatch(new SaveAndSwapDrawingOverlay(overlay));
+    }
+    else{
+      this.store.dispatch(new SaveDrawingOverlay(overlay));
+    }
   }
 
+  replaceDrawingOverlay(overlay: DrawingOverlay) {
+    this.store.dispatch(new ReplaceDrawingOverlay(overlay));
+  }
+  
   getDrawingOverlays(estimateId: string) {
     this.store.dispatch(new GetDrawingOverlays(estimateId));
+  }
+
+  deleteDrawingOverlay(drawingOverlayId: string) {
+    this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
+  }
+
+  downloadDrawingOverlay(drawingOverlay: DrawingOverlay) {
+    this.store.dispatch(new DownloadDrawingOverlay(drawingOverlay));
+  }
+
+  downloadMultipleDrawingOverlays(drawingOverlays: DrawingOverlay[]) {
+    this.store.dispatch(new DownloadMultipleDrawingOverlays(drawingOverlays));
   }
 }

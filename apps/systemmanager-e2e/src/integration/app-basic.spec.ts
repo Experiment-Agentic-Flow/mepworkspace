@@ -13,7 +13,6 @@ test.describe('System Manager basic tests', () => {
   const localhost = 'http://localhost:4200/';
   const selectColor = 'rgb(0, 95, 158)';
   const initialColor = 'rgba(0, 0, 0, 0)';
-  const disabledButtonClass = 'ng-reflect-is-disabled';
 
   test.beforeAll(async ({ url, username, password }) => {
     pageObject = new AppPage(url, username, password);
@@ -43,7 +42,7 @@ test.describe('System Manager basic tests', () => {
     await expect(systemTypeArea).toHaveClass(/disabled/);
     await expect(systemNameArea).toHaveClass(/disabled/);
   });
-  
+
   test('Test should check if when nothing is selected the input area is disabled', async () => {
     const isDisabledSystemNameInput = await pageObject.isDisabledSystemNameInput();
     const isDisabledSystemCodeInput = await pageObject.isDisabledSystemCodeInput();
@@ -131,8 +130,8 @@ test.describe('System Manager basic tests', () => {
     const saveButton = await pageObject.getSaveButtonInputArea();
     const cancelButton = await pageObject.getCancelButtonInputArea();
 
-    await expect(saveButton).toHaveAttribute(disabledButtonClass, 'true');
-    await expect(cancelButton).toHaveAttribute(disabledButtonClass, 'true');
+    await expect(saveButton).toBeDisabled();
+    await expect(cancelButton).toBeDisabled();
   });
 
   test('Test should check if after the selection of a system name the input area is active ', async () => {
@@ -144,7 +143,7 @@ test.describe('System Manager basic tests', () => {
     expect(isDisabledSystemNameInput).toBe(false);
     expect(isDisabledSystemCodeInput).toBe(false);
   });
-  
+
   test.afterEach(async () => {
     await pageObject.close();
   });

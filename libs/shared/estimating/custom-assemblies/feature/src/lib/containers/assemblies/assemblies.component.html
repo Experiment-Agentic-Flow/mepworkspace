@@ -1,6 +1,8 @@
 <div class="assemblies-container grid-container">
-  <as-split direction="horizontal">
-    <as-split-area [size]="25" minSize="25">
+  <mep-assemblies-industry-toolbar [industries]="selectedIndustries"></mep-assemblies-industry-toolbar>
+
+  <as-split direction="horizontal" class="horizontal-splitter-container" (dragEnd)="onDragEnd($event)">
+    <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
       <as-split direction="vertical">
         <as-split-area>
           <mep-folder-tree [dragAndDropGroup]="assembliesDragAndDropGroup"></mep-folder-tree>
@@ -8,7 +10,7 @@
       </as-split>
     </as-split-area>
 
-    <as-split-area [size]="75" minSize="25">
+    <as-split-area [size]="config.columns[1].size" [minSize]="config.columns[1].minSize">
       <mep-assemblies-grid [dragAndDropGroup]="assembliesDragAndDropGroup"></mep-assemblies-grid>
     </as-split-area>
   </as-split>

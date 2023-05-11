@@ -43,8 +43,8 @@ export class ProjectDistributorsGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.stateService.myDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((distributors) => {
-      this.sxuiProjectsFacade.loadProjectDistributors(distributors);
+    this.stateService.myDistributors$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      this.sxuiProjectsFacade.loadProjectDistributors(result.items);
     });
 
     this.setupGridOptions();

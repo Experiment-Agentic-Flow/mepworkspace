@@ -115,6 +115,15 @@ export class ChipHelper {
         this.updateViewConditionInfo(temp);
     }
 
+    resetSorts() {
+      this.chipItems.clear();
+      this.allViewSortInfo = [...this.viewState.sorts];
+      this.allViewSortInfo.forEach((vsi) => {
+        const viewSortInfoList = EditingViewSortInfo.fromViewSortInfo(vsi);
+        this.displayViewSortInfoChip(viewSortInfoList);
+      });
+    }
+
     resetConditions() {
         this.allViewConditonInfo = this.viewState.conditions;
     

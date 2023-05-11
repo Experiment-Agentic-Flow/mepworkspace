@@ -24,12 +24,7 @@ describe('CacheInterceptorService', () => {
     expect(interceptor).toBeTruthy();
   });
 
-  [
-    { urlPart: 'ComponentViews?viewName' },
-    { urlPart: 'Components?' },
-    { urlPart: 'ProductClassifications' },
-    { urlPart: 'ComponentSearches' },
-  ].forEach((args) => {
+  [{ urlPart: 'topaz' }, { urlPart: 'TOPAZ' }].forEach((args) => {
     it('should get from cache', async () => {
       const mockHttpEvent: HttpEvent<any> = new HttpResponse();
       const testViewName = 'testViewName';

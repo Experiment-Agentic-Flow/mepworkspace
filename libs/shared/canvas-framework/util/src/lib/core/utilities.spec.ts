@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import {
+  AnnotationObjectInfo,
   AnnotationObjectStyler,
   AnnotationsConstants,
-  ObjectUtils
+  ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -20,13 +22,13 @@ import Config from '../config/config';
 import { CURSORS, MODES, TOOLS } from '../config/constants';
 import Calculate from './calculate';
 import CallbackInvoker from './callback-invoker';
-import Connection from './connection';
+import Connection, { ConnectedObject } from './connection';
 import Decoration from './decoration';
-import { ObjectFactory } from './object-factory';
 import Selector from './selector';
 import Utilities from './utilities';
 
 describe('Utilities', () => {
+  let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
   let decoration: Decoration;
   let connection: Connection;
@@ -34,6 +36,10 @@ describe('Utilities', () => {
   let stateService: StateService;
 
   beforeEach(() => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+    (annotationObjectInfo.supportsLock as jasmine.Spy).and.callThrough();
+
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
 
@@ -311,7 +317,7 @@ describe('Utilities', () => {
 
   describe('resetActiveTool()', () => {
     it('should disable foreground canvas when tool is reset', () => {
-      Utilities.resetActiveTool();
+      utilities.resetActiveTool();
 
       expect(CallbackInvoker.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
     });
@@ -326,7 +332,7 @@ describe('Utilities', () => {
 
       spyOn(Selector, 'getObjectGroup').and.returnValue([rectangle]);
 
-      Utilities.resetActiveTool();
+      utilities.resetActiveTool();
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(rectangle);
     });
@@ -335,22 +341,53 @@ describe('Utilities', () => {
       ActiveTool.tool.name = TOOLS.autoCount;
       const spyOnShowAnnotations = spyOn(Utilities, 'showAnnotations');
 
-      Utilities.resetActiveTool();
+      utilities.resetActiveTool();
 
       expect(spyOnShowAnnotations).toHaveBeenCalled();
     });
   });
 
   describe('setObjectSelectionBehavior()', () => {
-    it(`should set behavior for circle`, () => {
-      const object = { type: 'circle', set: jasmine.createSpy('object.set') } as any;
+    it(`should set behavior for unlocked circle`, () => {
+      const object = {
+        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+        type: 'circle',
+        set: jasmine.createSpy('object.set'),
+        locked: false,
+      } as any;
 
-      Utilities.setObjectSelectionBehavior(object);
+      utilities.setObjectSelectionBehavior(object);
 
-      expect(object.hasControls).toBe(true);
+      expect(object.selectable).toBe(true);
       expect(object.hasBorders).toBe(true);
+      expect(object.hasControls).toBe(true);
+      expect(object.hasRotatingPoint).toBe(true);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockRotation).toBe(false);
       expect(object.lockScalingX).toBe(false);
       expect(object.lockScalingY).toBe(false);
+    });
+
+    it(`should set behavior for locked circle`, () => {
+      const object = {
+        groupType: AnnotationsConstants.GROUP_TYPE.circle,
+        type: 'circle',
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(true);
+      expect(object.hasControls).toBe(false);
+      expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockRotation).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
     });
 
     [
@@ -358,50 +395,435 @@ describe('Utilities', () => {
       AnnotationsConstants.GROUP_TYPE.pointGroup,
       AnnotationsConstants.GROUP_TYPE.searchResults,
       AnnotationsConstants.GROUP_TYPE.highlighterLine,
+      AnnotationsConstants.GROUP_TYPE.arrow,
+      AnnotationsConstants.GROUP_TYPE.calibrationLine,
     ].forEach((groupType) => {
-      it(`should set behavior for circle from ${groupType}`, () => {
-        const object = { type: 'circle', groupType: groupType, set: jasmine.createSpy('object.set') } as any;
+      it(`should set behavior for unlocked circle from ${groupType}`, () => {
+        const object = {
+          type: 'circle',
+          groupType: groupType,
+          set: jasmine.createSpy('object.set'),
+          locked: false,
+        } as any;
 
-        Utilities.setObjectSelectionBehavior(object);
+        utilities.setObjectSelectionBehavior(object);
 
+        expect(object.selectable).toBe(true);
+        expect(object.hasBorders).toBe(true);
         expect(object.hasControls).toBe(false);
+        expect(object.hasRotatingPoint).toBe(false);
+        expect(object.lockMovementX).toBe(false);
+        expect(object.lockMovementX).toBe(false);
         expect(object.lockRotation).toBe(true);
         expect(object.lockScalingX).toBe(true);
         expect(object.lockScalingY).toBe(true);
-        expect(object.hasRotatingPoint).toBe(false);
       });
     });
 
-    it(`should set behavior if groupType is linked view `, () => {
+    [
+      AnnotationsConstants.GROUP_TYPE.connectedLine,
+      AnnotationsConstants.GROUP_TYPE.pointGroup,
+      AnnotationsConstants.GROUP_TYPE.searchResults,
+      AnnotationsConstants.GROUP_TYPE.highlighterLine,
+      AnnotationsConstants.GROUP_TYPE.arrow,
+    ].forEach((groupType) => {
+      it(`should set behavior for locked circle from ${groupType}`, () => {
+        const object = {
+          type: 'circle',
+          groupType: groupType,
+          set: jasmine.createSpy('object.set'),
+          locked: true,
+        } as any;
+
+        utilities.setObjectSelectionBehavior(object);
+
+        expect(object.selectable).toBe(true);
+        expect(object.hasBorders).toBe(true);
+        expect(object.hasControls).toBe(false);
+        expect(object.hasRotatingPoint).toBe(false);
+        expect(object.lockMovementX).toBe(true);
+        expect(object.lockMovementX).toBe(true);
+        expect(object.lockRotation).toBe(true);
+        expect(object.lockScalingX).toBe(true);
+        expect(object.lockScalingY).toBe(true);
+      });
+    });
+
+    it('should set behavior for unlocked linked view', () => {
       const object = {
         type: '',
         groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
         set: jasmine.createSpy('object.set'),
+        locked: false,
       } as any;
 
-      Utilities.setObjectSelectionBehavior(object);
+      utilities.setObjectSelectionBehavior(object);
 
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
       expect(object.hasControls).toBe(false);
+      expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockMovementX).toBe(false);
       expect(object.lockRotation).toBe(true);
       expect(object.lockScalingX).toBe(true);
       expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for locked linked view', () => {
+      const object = {
+        type: '',
+        groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
       expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockRotation).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for locked linked view', () => {
+      const object = {
+        type: '',
+        groupType: AnnotationsConstants.GROUP_TYPE.linkedView,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockRotation).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for unlocked rectangle', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.rect,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.rectangle,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for locked rectangle', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.rect,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.rectangle,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for unlocked triangle', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.triangle,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        set: jasmine.createSpy('object.set'),
+        locked: false,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(true);
+      expect(object.hasControls).toBe(false);
+      expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockRotation).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for locked triangle', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.triangle,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(true);
+      expect(object.hasControls).toBe(false);
+      expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockRotation).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for unlocked line', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.line,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        set: jasmine.createSpy('object.set'),
+        locked: false,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockRotation).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for locked line', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.line,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockRotation).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for unlocked path', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.path,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighter,
+        set: jasmine.createSpy('object.set'),
+        locked: false,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
       expect(object.lockMovementX).toBe(false);
       expect(object.lockMovementY).toBe(false);
     });
 
-    [AnnotationsConstants.GROUP_TYPE.arrow, AnnotationsConstants.GROUP_TYPE.calibrationLine].forEach((groupType) => {
-      it(`should set behavior for circle if groupType is arrow and calibration line`, () => {
-        const object = { type: 'circle', groupType: groupType, set: jasmine.createSpy('object.set') } as any;
+    it('should set behavior for locked path', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.path,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.highlighter,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
 
-        Utilities.setObjectSelectionBehavior(object);
+      utilities.setObjectSelectionBehavior(object);
 
-        expect(object.hasControls).toBe(false);
-        expect(object.lockRotation).toBe(true);
-        expect(object.lockScalingX).toBe(true);
-        expect(object.lockScalingY).toBe(true);
-        expect(object.hasRotatingPoint).toBe(false);
-      });
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementY).toBe(true);
+    });
+
+    it('should set behavior for unlocked sticky note', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.stickyNote,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+        set: jasmine.createSpy('object.set'),
+        locked: false,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(true);
+      expect(object.hasControls).toBe(true);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockScalingX).toBe(false);
+      expect(object.lockScalingY).toBe(false);
+    });
+
+    it('should set behavior for locked sticky note', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.stickyNote,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for unlocked rectangle workspace', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.rectangleWorkspace,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+        set: jasmine.createSpy('object.set'),
+        locked: false,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(true);
+      expect(object.hasControls).toBe(true);
+      expect(object.hasRotatingPoint).toBe(true);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockScalingX).toBe(false);
+      expect(object.lockScalingY).toBe(false);
+    });
+
+    it('should set behavior for locked rectangle workspace', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.rectangleWorkspace,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for unlocked polygon workspace', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.polygonWorkspace,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
+        set: jasmine.createSpy('object.set'),
+        locked: false,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for locked polygon workspace', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.polygonWorkspace,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for unlocked polygon', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.polygon,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon,
+        set: jasmine.createSpy('object.set'),
+        locked: false,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockMovementX).toBe(false);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
+    });
+
+    it('should set behavior for locked polygon', () => {
+      const object = {
+        type: CANVAS_OBJECT_TYPE.polygon,
+        groupType: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon,
+        set: jasmine.createSpy('object.set'),
+        locked: true,
+      } as any;
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
+      expect(object.hasBorders).toBe(false);
+      expect(object.hasControls).toBe(false);
+      expect(object.hasRotatingPoint).toBe(false);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockMovementX).toBe(true);
+      expect(object.lockScalingX).toBe(true);
+      expect(object.lockScalingY).toBe(true);
     });
 
     it('should set object borderColor and borderScaleFactor properties with the values from user settings if toggle is active', () => {
@@ -413,9 +835,9 @@ describe('Utilities', () => {
         }),
       } as any;
       stateService.canvasSettings$ = of({ showOutline: true, outlineColor: 'red', strokeWidth: 3 } as CanvasSettings);
-      utilities = new Utilities(annotationObjectStyler, connection, decoration, stateService);
+      utilities = new Utilities(annotationObjectInfo, annotationObjectStyler, connection, decoration, stateService);
 
-      Utilities.setObjectSelectionBehavior(object);
+      utilities.setObjectSelectionBehavior(object);
 
       expect(object.borderColor).toBe('red');
       expect(object.borderScaleFactor).toBe(3);
@@ -430,9 +852,9 @@ describe('Utilities', () => {
         }),
       } as any;
       stateService.canvasSettings$ = of(null);
-      utilities = new Utilities(annotationObjectStyler, connection, decoration, stateService);
+      utilities = new Utilities(annotationObjectInfo, annotationObjectStyler, connection, decoration, stateService);
 
-      Utilities.setObjectSelectionBehavior(object);
+      utilities.setObjectSelectionBehavior(object);
 
       expect(object.borderColor).toBe('rgba(255, 190, 0, 0.8)');
       expect(object.borderScaleFactor).toBe(3);
@@ -452,9 +874,9 @@ describe('Utilities', () => {
         strokeWidth: 4,
       } as CanvasSettings);
       const yellowCode = 'rgba(255, 190, 0, 0.8)';
-      utilities = new Utilities(annotationObjectStyler, connection, decoration, stateService);
+      utilities = new Utilities(annotationObjectInfo, annotationObjectStyler, connection, decoration, stateService);
 
-      Utilities.setObjectSelectionBehavior(object);
+      utilities.setObjectSelectionBehavior(object);
 
       expect(object.borderColor).toBe(yellowCode);
       expect(object.borderScaleFactor).toBe(3);
@@ -733,7 +1155,7 @@ describe('Utilities', () => {
     });
 
     it("should set the id of the result to 'test'", () => {
-      const obj = ObjectFactory.buildCircle(null, 0, 0);
+      const obj = new fabric.Circle({ id: 'not-test' } as any);
       const utilSpy = spyOn(ObjectUtils, 'generateGuid').and.returnValue('test');
 
       const result = utilities.cloneDistinct(obj);
@@ -750,7 +1172,9 @@ describe('Utilities', () => {
 
       utilities.connectLineToCircle(line, newCircle, 'end');
 
-      expect(connection.connect).toHaveBeenCalledWith(newCircle, [{ attach: 'end', line: line }]);
+      expect(connection.connect).toHaveBeenCalledWith(newCircle as Partial<ConnectedObject>, [
+        { attach: 'end', line: line },
+      ]);
     });
   });
 

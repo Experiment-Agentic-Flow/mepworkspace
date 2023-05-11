@@ -1,36 +1,53 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Pages;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Xunit.Sdk;
 
 namespace MEP.automation.drawingUpload.Helper
 {
   public class DrawingsHelper
   {
     private WebDriverManager _webDriverManager;
+    private ActionsHelper _actionsHelper;
     private DrawingsPage _drawingsPage;
+    private WaitHelper _waitHelper;
 
     public DrawingsHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
+      _actionsHelper = new ActionsHelper(_webDriverManager); ;
       _drawingsPage = new DrawingsPage(webDriverManager);
+      _waitHelper = new WaitHelper(webDriverManager); 
     }
 
-    public void UploadAnyPdfDrawing(string drawing)
+    public void UploadAnyDrawing(string drawingFileName, FileExtension fileExtension)
     {
-      _drawingsPage.UploadPdfDrawing(drawing);
+      _drawingsPage.UploadDrawing(drawingFileName, fileExtension);
+    }
+
+    public void UploadAnyDrawings(IEnumerable<(string fileName, FileExtension fileExtension)> drawings)
+    {
+      _drawingsPage.UploadDrawings(drawings);
     }
 
     public void WaitForAllDrawingsToBeUploaded(string drawing)
     {
       DateTime date = DateTime.Now;
       string uploadedDate = date.ToString("MM/dd/yyyy");
+      _waitHelper.PowerNap("medium");
       switch (drawing)
       {
+      
         case "SinglePage":
+          _drawingsPage.WaitForUploadedDateTextToBePresent(0, uploadedDate);
+          break;
+
+        case "AutoCountDrawings":
           _drawingsPage.WaitForUploadedDateTextToBePresent(0, uploadedDate);
           break;
 
@@ -96,17 +113,33 @@ namespace MEP.automation.drawingUpload.Helper
 
     public void ClickScaleDropdownSelectScale(int index, string drawingScale)
     {
+      _waitHelper.PowerNap();
       _drawingsPage.ClickNonActivatedScalesComboBox();
+      _waitHelper.PowerNap();
       _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _waitHelper.PowerNap();
       _drawingsPage.MoveToScaleDropdown();
+      _waitHelper.PowerNap();
       _drawingsPage.ClickSpecificScaleInDropdown(drawingScale);
+    }
+
+    public void ClickStatusDropdownSelectStatus(int index, string drawingStatus)
+    {
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickNonActivatedStatusComboBox();
+      _waitHelper.PowerNap();
+      _drawingsPage.ClickDrawingScaleDropdownByIndex(index);
+      _drawingsPage.ClickSpecificStatusInDropdown(drawingStatus);
     }
 
     public void SetSingleScaleMultipleDrawings(int index)
     {
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
+      _waitHelper.PowerNap();
       _drawingsPage.ClickSetMultipleDrawingScaleButton();
+      _waitHelper.PowerNap();
       _drawingsPage.MoveToFlyoutScaleByIndex(index);
+      _waitHelper.PowerNap();
       _drawingsPage.ClickFlyoutScaleByIndex(index);
     }
 

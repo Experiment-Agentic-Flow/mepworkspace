@@ -1,10 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
-  Count, RepeatSearchOptions,
+  Count,
+  RepeatSearchOptions,
   RepeatSearchSource,
-  RepeatSearchTarget, SearchResult,
-  SearchTemplate
+  RepeatSearchTarget,
+  SearchPatchOption,
+  SearchResult,
+  SearchTemplate,
+  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { throwError } from 'rxjs';
 import { AutocountConfig } from '../config/autocount.config';
@@ -25,7 +29,7 @@ export class AutocountService {
       confidence: template.confidence,
       imageurl: template.url,
       rotations: template.rotations,
-      delta: 50,
+      delta: template.delta,
       points: template.points,
       name: template.name,
       styleId: template.styleId,
@@ -82,5 +86,25 @@ export class AutocountService {
     };
 
     return this.httpClient.post(`${this.config.autocountURI}/pattern/repeat`, requestData);
+  }
+
+  patchSearch(searchId: string, searchPatchOptions: SearchPatchOption[]) {
+    const patchRequest = {
+      searchPatch: searchPatchOptions,
+    };
+
+    return this.httpClient.patch(`${this.config.autocountURI}/pattern/${searchId}`, patchRequest);
+  }
+
+  updateSubSearch(subSearchModel: UpdateSubSearchModel) {
+    const requestData = {
+      layerId: subSearchModel.layerId,
+      styleId: subSearchModel.styleId,
+    };
+
+    return this.httpClient.post(
+      `${this.config.autocountURI}/pattern/${subSearchModel.searchId}/sub/${subSearchModel.subSearchId}`,
+      requestData
+    );
   }
 }

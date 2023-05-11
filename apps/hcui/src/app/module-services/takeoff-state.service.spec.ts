@@ -1,11 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/legacy/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EMPTY, of } from 'rxjs';
 import { HideSystemsService } from '../services/hide-systems.service';
 import { ContentProviderFactory } from './../services/factories/content-provider.factory';
 import { TakeoffStateService } from './takeoff-state.service';
+import { ContentViewTypeService } from '../services/content-view-type.service';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 
 describe('TakeoffStateService', () => {
   beforeEach(() => {
@@ -27,6 +30,14 @@ describe('TakeoffStateService', () => {
       contentProvider$: of(),
     };
 
+    const contentViewTypeServiceStub: ContentViewTypeService = <any> {
+      contentViewType$: of(),
+    }
+
+    const applicationSettingsFacadeStub: ApplicationSettingsFacade = <any> {
+      region$: of(),
+    }
+
     const hideSystemsServiceStub = <any>{
       checkHideSystems() {
         return of(false);
@@ -39,6 +50,8 @@ describe('TakeoffStateService', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
+        { provide: ContentViewTypeService, useFactory: () => contentViewTypeServiceStub },
         { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub },
         { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
       ],
@@ -135,5 +148,27 @@ describe('TakeoffStateService', () => {
     subject.hideSystems$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
+  });
+
+  it('should set "contentViewType$" to value of "viewType$" from ContentViewTypeService', () => {
+    const contentViewTypeService = TestBed.inject(ContentViewTypeService);
+    contentViewTypeService.viewType$ = of(<any>{});
+
+    const emits = [];
+    const subject = TestBed.inject(TakeoffStateService);
+    subject.contentViewType$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual({});
+  });
+
+  it('should set "region$" to value of "region$" from ApplicationSettingsFacade', () => {
+    const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+    applicationSettingsFacade.region$ = of(<any>{});
+
+    const emits = [];
+    const subject = TestBed.inject(TakeoffStateService);
+    subject.region$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual({});
   });
 });

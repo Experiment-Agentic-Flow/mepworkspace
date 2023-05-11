@@ -1,7 +1,7 @@
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Point } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
+import { CanvasBackgroundManager } from './canvas-background.manager';
 
 export default class Calculate {
   static getMagnitudeBetweenPoints(x1: number, y1: number, x2: number, y2: number): number {
@@ -330,12 +330,11 @@ export default class Calculate {
 
   static getScaleMultiplier(scale: any): number {
     if (scale && scale.scaleType !== ScaleType.NoScale) {
+      const lengthInInches = scale.drawingLength / scale.screenLength / CanvasBackgroundManager.getDpi();
       if (scale.screenUoM.isMetric) {
-        return parseFloat(
-          ((scale.drawingLength / scale.screenLength / Config.DRAWING_DPI) * Config.CMMULTIPLIER).toString()
-        );
+        return parseFloat((lengthInInches * Config.CMMULTIPLIER).toString());
       } else {
-        return parseFloat((scale.drawingLength / scale.screenLength / Config.DRAWING_DPI).toString());
+        return parseFloat(lengthInInches.toString());
       }
     }
     return 1; //default scale multiplier
@@ -408,18 +407,19 @@ export default class Calculate {
   public static getCanvasCoordsFromPatternCoords(patternX: number, patternY: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
-    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / Config.DRAWING_DPI;
+    const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / CanvasBackgroundManager.getDpi();
 
     let x = patternX / vectorRasterDpiRatio;
 
     if (img.originX === 'center') {
-      x -= img.width / 2;
+      x -= (img.width * img.scaleX) / 2;
     }
     x += img.left;
 
-    let y = img.height - patternY / vectorRasterDpiRatio;
+    const height = img.height * img.scaleY;
+    let y = height - patternY / vectorRasterDpiRatio;
     if (img.originY === 'center') {
-      y -= img.height / 2;
+      y -= height / 2;
     }
     y += img.top;
 
@@ -434,12 +434,12 @@ export default class Calculate {
     return this.getPatternCoordsFromImageCoords(left, top, {
       left: img.left,
       top: img.top,
-      width: img.width,
-      height: img.height,
+      width: img.width * img.scaleX,
+      height: img.height * img.scaleY,
       originX: img.originX,
       originY: img.originY,
-      dpi: Config.DRAWING_DPI,
-    })
+      dpi: CanvasBackgroundManager.getDpi(),
+    });
   }
 
   static getPatternCoordsFromImageCoords(
@@ -452,7 +452,7 @@ export default class Calculate {
       height: number;
       originX: string;
       originY: string;
-      dpi: number,
+      dpi: number;
     }
   ) {
     const vectorRasterDpiRatio = Config.PNG_IMAGE_DPI / img.dpi;
@@ -488,7 +488,7 @@ export default class Calculate {
   }
 
   private static getCenterImage(image: fabric.Image) {
-    const imgCoordinates = image.calcCoords(true);
+    const imgCoordinates = image.calcACoords();
     const imgRotation = image.angle;
     const imgAbsRotation = Math.abs(imgRotation);
     const imgTopLeftPosition = this.determineTopLeft(imgCoordinates);

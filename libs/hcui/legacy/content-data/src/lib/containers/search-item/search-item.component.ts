@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ContentDataService } from '../../services/content-data.service';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { StateService } from '../../application-services/state.service';
-import { LuckinsFittingViewModel } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsFittingViewModel } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 
 @Component({
   selector: 'mep-search-item',

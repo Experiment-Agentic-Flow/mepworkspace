@@ -1,22 +1,27 @@
+import { Location } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { of } from 'rxjs';
-import { SettingsManagementComponent } from './settings-management.component';
+import { ScalesSettingsComponent } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {
   CanvasSettings,
+  PointTexts,
   PolarSettings,
   SegmentLengths,
-  VerticalLengths,
-  PointTexts,
   verticalLength,
+  VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent } from 'ng-mocks';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { By } from '@angular/platform-browser';
-import { Location } from '@angular/common';
+import { CanvasSettingsComponent } from '../../components/canvas-settings/canvas-settings.component';
+import { PolarSettingsComponent } from '../../components/polar-settings/polar-settings.component';
+import { SettingsToolbarComponent } from '../settings-toolbar/settings-toolbar.component';
+import { SettingsManagementComponent } from './settings-management.component';
 
 describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
@@ -60,28 +65,14 @@ describe('SettingsManagementComponent', () => {
     get enableAddersElevationFeature$() {
       return of(true);
     },
-    get enablePolarModeSettingsfeature$() {
-      return of(true);
-    },
-    get enableShowOnDrawingFeature$() {
-      return of(true);
-    },
     get enableSymbolPointsFeature$() {
       return of(true);
     },
-    get enableStylesFeature$() {
-      return of(true);
-    },
-    get enablePerformanceFeature$() {
-      return of(true);
-    },
-    get enableKeyboardShortcutsFeature$() {
-      return of(true);
-    },
-    get userSettings$() { 
+    get userSettings$() {
       return of(settingsData);
     },
-    saveUserSettings(any){},
+    saveUserSettings(any) {},
+    updateUserSettings(any) {},
   };
   const locationStub = {
     back: jasmine.createSpy('back'),
@@ -90,12 +81,21 @@ describe('SettingsManagementComponent', () => {
   beforeEach(async () => {
     history.pushState({ tabName: '' }, '');
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot(), DevextremeTestDoublesModule],
+      imports: [
+        RouterTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot(),
+        DevextremeTestDoublesModule,
+      ],
       declarations: [
         SettingsManagementComponent,
         MockUserSettingsManagementComponent,
         MockPerformanceSettingsComponent,
         MockKeyboardShortcutsManagementComponent,
+        MockComponent(PolarSettingsComponent),
+        MockComponent(CanvasSettingsComponent),
+        MockComponent(SettingsToolbarComponent),
+        MockComponent(ScalesSettingsComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -108,7 +108,7 @@ describe('SettingsManagementComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SettingsManagementComponent);
     component = fixture.componentInstance;
-    component.selectedTabIndex = 0;
+    component.selectedSettingLink = 'takeoff';
     location = fixture.debugElement.injector.get(Location);
     fixture.detectChanges();
   });
@@ -129,64 +129,72 @@ describe('SettingsManagementComponent', () => {
 
     it('should call onCanvasSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
-      spyOn(component, 'saveSettings').and.callThrough();
       component.onCanvasSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPolarSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onPolarSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onCanvasSettingsChanged when no value', () => {
       const event = { value: null };
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
-      spyOn(component, 'saveSettings').and.callThrough();
       component.onCanvasSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPolarSettingsChanged when no value', () => {
       const event = { value: null };
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onPolarSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPerformanceSettingsChanged when no value', () => {
       const event = { value: null };
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onPerformanceSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPerformanceSettingsChanged', () => {
       const event = { value: { performanceSettings: <any>{} } };
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onPerformanceSettingsChanged(event);
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onSaveKeyboardShortcuts when no value', () => {
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onSaveKeyboardShortcuts({ keyboardShortcuts: null });
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onSaveKeyboardShortcuts', () => {
-      spyOn(component, 'saveSettings').and.callThrough();
+      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
 
       component.onSaveKeyboardShortcuts({ keyboardShortcuts: <any>{} });
-      expect(component.saveSettings).toHaveBeenCalled();
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
     });
   });
 
@@ -198,7 +206,7 @@ describe('SettingsManagementComponent', () => {
   });
 
   describe('scales feature', () => {
-    it('should enable scales features tab', () => {
+    it('should enable scales features', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
 
@@ -215,12 +223,10 @@ describe('SettingsManagementComponent', () => {
 
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'enableAddersElevationFeature$').and.returnValue(of(false));
-    spyOnProperty(stateService, 'enablePolarModeSettingsfeature$').and.returnValue(of(false));
-    spyOnProperty(stateService, 'enableShowOnDrawingFeature$').and.returnValue(of(false));
 
     fixture.detectChanges();
-    component.tabs = [];
-    expect(component.tabs.length).toEqual(0);
+    component.settingsToolbarSections = [];
+    expect(component.settingsToolbarSections.length).toEqual(0);
   });
 
   it('should show usersettings features tab when one of feature flag is true', () => {
@@ -229,117 +235,56 @@ describe('SettingsManagementComponent', () => {
 
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'enableAddersElevationFeature$').and.returnValue(of(false));
-    spyOnProperty(stateService, 'enablePolarModeSettingsfeature$').and.returnValue(of(true));
-    spyOnProperty(stateService, 'enableShowOnDrawingFeature$').and.returnValue(of(false));
 
     fixture.detectChanges();
-    component.tabs = <any>[{ name: 'userSettings' }];
-    expect(component.tabs.length).toEqual(1);
-  });
-
-  describe('styles feature', () => {
-    it('should enable scales features tab when enableStylesFeature', () => {
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableStylesFeature$').and.returnValue(of(true));
-
-      fixture.detectChanges();
-
-      const scalesElement = fixture.debugElement.query(By.css('#styles-settings'));
-      expect(scalesElement).toBeDefined();
-    });
-
-    it('should not enable scales features tab when enableStylesFeature is false', () => {
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableStylesFeature$').and.returnValue(of(false));
-
-      fixture.detectChanges();
-
-      const scalesElement = fixture.debugElement.query(By.css('#styles-settings'));
-      expect(scalesElement).toBeNull();
-    });
+    component.settingsToolbarSections = <any>[{ name: 'userSettings' }];
+    expect(component.settingsToolbarSections.length).toEqual(1);
   });
 
   describe('performance feature', () => {
-    it('should enable performance features tab when enablePerformanceFeature$', () => {
+    it('should enable performance features menu', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
-
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enablePerformanceFeature$').and.returnValue(of(true));
-
       fixture.detectChanges();
 
       const performanceElement = fixture.debugElement.query(By.css('#performance-settings'));
       expect(performanceElement).toBeDefined();
     });
-
-    it('should not enable performance features tab when enablePerformanceFeature$ is false', () => {
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enablePerformanceFeature$').and.returnValue(of(false));
-
-      fixture.detectChanges();
-      component.tabs = [];
-      const performanceElement = fixture.debugElement.query(By.css('#performance-settings'));
-      expect(performanceElement).toBeNull();
-    });
   });
 
-  describe('setTabIndex()', () => {
-    it('should call setTabIndex when history.state.tabName is other than stylesList', () => {
+  describe('setSelectedSettingLink()', () => {
+    it('should call setSelectedSettingLink when history.state.tabName is other than stylesList', () => {
       history.pushState({ tabName: 'style' }, '');
-      component.tabs = [{ name: 'scale', template: 'scale' }];
+      component.settingsToolbarSections = [{ name: 'UserSettings', links: [{ name: 'scales', template: 'scales' }] }];
 
-      component.setTabIndex();
-      expect(component.selectedTabIndex).toBe(0);
+      component.setSelectedSettingLink();
+      expect(component.selectedSettingLink).toBe('takeoff');
     });
-    it('should call setTabIndex when history.state.tabName is empty ', () => {
+    it('should call setSelectedSettingLink when history.state.tabName is empty ', () => {
       history.pushState({ tabsName: '' }, '');
-      component.tabs = [];
+      component.settingsToolbarSections = [];
 
-      component.setTabIndex();
-      expect(component.selectedTabIndex).toBe(0);
+      component.setSelectedSettingLink();
+      expect(component.selectedSettingLink).toBe('takeoff');
     });
-    it('should call setTabIndex when history.state.tabName is stylesList ', () => {
+    it('should call setSelectedSettingLink when history.state.tabName is stylesList ', () => {
       history.pushState({ tabName: 'stylesList' }, '');
-      component.tabs = [
-        { name: 'scale', template: 'scale' },
-        { name: 'style', template: 'stylesList' },
+      component.settingsToolbarSections = [
+        { name: 'UserSettings', links: [{ name: 'scales', template: 'scales' }] },
+        { name: 'UserSettings', links: [{ name: 'canvasSettings.stylesSettings', template: 'stylesList' }] },
       ];
-      component.setTabIndex();
+      component.setSelectedSettingLink();
 
-      expect(component.selectedTabIndex).toBe(1);
+      expect(component.selectedSettingLink).toBe('canvasSettings.stylesSettings');
     });
-  });
-
-  describe('Keyboard Shortcuts feature', () => {
-    it('should not enable keyboardShortcuts features tab when enableKeyboardShortcutsFeature$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableKeyboardShortcutsFeature$').and.returnValue(of(false));
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.tabs = [];
-
-      expect(component.tabs.length).toEqual(0);
-    });
-
-    it('should enable keyboardShortcuts features tab when enableKeyboardShortcutsFeature$', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableKeyboardShortcutsFeature$').and.returnValue(of(true));
-
-      fixture.detectChanges();
-      const performanceElement = fixture.debugElement.query(By.css('#keyboardShortcuts-settings'));
-
-      expect(performanceElement).toBeDefined();
+    it('should set isJobStyleLevelVisible with the history.state.isJobStyleLevelVisible value', () => {
+      history.pushState({ tabName: 'stylesList', isJobStyleLevelVisible: true }, '');
+      component.settingsToolbarSections = [
+        { name: 'UserSettings', links: [{ name: 'scales', template: 'scales' }] },
+        { name: 'UserSettings', links: [{ name: 'canvasSettings.stylesSettings', template: 'stylesList' }] },
+      ];
+      component.setSelectedSettingLink();
+      expect(component.isJobStyleLevelVisible).toBeTruthy();
     });
   });
 
@@ -350,9 +295,9 @@ describe('SettingsManagementComponent', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.tabs = [];
+      component.settingsToolbarSections = [];
 
-      expect(component.tabs.length).toEqual(0);
+      expect(component.settingsToolbarSections.length).toEqual(0);
     });
 
     it('should enable symbol points features tab when enableSymbolPointsFeature$', () => {
@@ -363,6 +308,15 @@ describe('SettingsManagementComponent', () => {
       const symbolPointsElement = fixture.debugElement.query(By.css('#symbol-points-settings'));
 
       expect(symbolPointsElement).toBeDefined();
+    });
+  });
+
+  describe('onSelectSetting', () => {
+    it('should change the selected link', () => {
+      const event = 'takeoff';
+
+      component.onSelectSetting(event);
+      expect(component.selectedSettingLink).toEqual('takeoff');
     });
   });
 });

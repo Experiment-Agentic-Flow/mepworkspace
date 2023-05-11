@@ -2,9 +2,7 @@
   "assembliesGrid": {
     "description": "Assembly Description",
     "creationDate": "Created Date",
-    "createdBy": "Created By",
     "modificationDate": "Modified Date",
-    "modifiedBy": "Modified By",
     "selectFolder": "Select a Folder",
     "selectFolderDescription": "Select a folder on the left to see your assemblies",
     "createInitialFolder": "Create Initial Folder",
@@ -63,7 +61,7 @@
     "nameLabel": "Assembly Name",
     "namePlaceholder": "Enter name",
     "priceLaborLabel": "Pricing and Labor",
-    "assemblyUnitPrice": "Price per Assembly Unit ($)",
+    "assemblyUnitPrice": "Price per Assembly Unit",
     "assemblyUnitLabor": "Labor per Assembly Unit (Hrs)"
   },
   "assembliesFoldersTree": {
@@ -92,7 +90,12 @@
     "createNewFolderSuccess": "New folder was successfully created",
     "createNewFolderFailure": "New folder was not added",
     "invalidFolderName": "You entered an invalid name",
-    "uniqueFolderNameRequired": "Unique folder name is required"
+    "uniqueFolderNameRequired": "Unique folder name is required",
+    "closeButtonTooltip": "Close"
+  },
+  "assembliesIndustryToolbar": {
+    "electrical": "Electrical",
+    "mechanical": "Mechanical"
   },
   "noDataText": "There are no items to display.",
   "deleteConfirmButtonText": "Delete",

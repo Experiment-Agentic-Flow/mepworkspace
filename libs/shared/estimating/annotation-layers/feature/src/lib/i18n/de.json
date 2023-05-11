@@ -20,6 +20,7 @@
     "duplicateName": "Bitte geben Sie einen eindeutigen Namen für die Ebene ein",
     "defaultStyle": "Standard-Stil",
     "selectStyle": "Stil auswählen",
+    "removeDefaultStyle": "Standard-Stil entfernen",
     "create": "Erstellen",
     "cancel": "Abbrechen",
     "save": "Speichern"

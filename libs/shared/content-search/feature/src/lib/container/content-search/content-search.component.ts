@@ -52,7 +52,6 @@ export class ContentSearchComponent implements OnInit {
     private scopeService: ScopeService,
     private searchEffects: SearchEffects,
     private filterEffects: SearchFilterEffects,
-    private searchFilterFacade: SearchFilterFacade,
     private searchProviderFacade: SearchProviderFacade,
     private searchFacade: SearchFacade,
     private resultFilterFacade: ResultFilterFacade,
@@ -64,22 +63,8 @@ export class ContentSearchComponent implements OnInit {
 
     this.isResultFilterPanelOpen$ = this.resultFilterFacade.isPanelOpen$;
 
-    this.showSearchFilterPanel$ = combineLatest([
-      this.searchProviderFacade.selectedSearchProvider$,
-      this.isResultFilterPanelOpen$,
-    ]).pipe(
-      map(
-        ([provider, isResultFilterPanelOpen]) =>
-          provider.searchAdapter.filterCategoriesSupported && !isResultFilterPanelOpen
-      )
-    );
-
-    this.showBreadcrumb$ = this.searchFilterFacade.selectedFilterCategories$.pipe(
-      withLatestFrom(this.showSearchFilterPanel$),
-      map(
-        ([selectedFilters, showFilterPanel]) =>
-          selectedFilters?.length > 0 && showFilterPanel && this.options.breadcrumbsEnabled
-      )
+    this.showSearchFilterPanel$ = this.searchProviderFacade.selectedSearchProvider$.pipe(
+      map((provider) => provider.searchAdapter.filterCategoriesSupported)
     );
 
     this.showAppliedFilterPanel$ = this.resultFilterFacade.selectedFilterCategories$.pipe(
@@ -118,9 +103,9 @@ export class ContentSearchComponent implements OnInit {
     this.searchFacade.selectedSearchResults$
       .pipe(withLatestFrom(this.searchProviderFacade.selectedSearchProvider$), take(1))
       .subscribe(([selectedResults, selectedProvider]) => {
-        this.eventPublisherService.publishEvent(ContentSearchEventKeys.actions.addSearchItem, {
+        this.eventPublisherService.publishEvent(ContentSearchEventKeys.actions.addSearchItems, {
           providerKey: selectedProvider.key,
-          data: selectedResults[0],
+          data: selectedResults,
         });
       });
   }

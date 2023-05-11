@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BaseRateColumn, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -10,7 +10,7 @@ import { ChooseCrewState } from './choose-crew-state';
   templateUrl: './choose-crew.component.html',
   styleUrls: ['./choose-crew.component.scss']
 })
-export class ChooseCrewComponent implements OnInit, OnDestroy {
+export class ChooseCrewComponent implements OnInit {
 
   @Input() id: string; // this is the HTML id of the containing twineworkspace-bs-component-modal
 
@@ -88,6 +88,7 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
 
     this.databaseSearchProvider.allItems = this.state.allDatabases;
     this.databaseSearchProvider.suggestions = this.state.allDatabases;
+    
     this.databaseTextInputLogic.value = this.databaseName ?? "";
 
     this.rateTableSearchProvider.allItems = this.state.rateTables;
@@ -97,9 +98,14 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
     this.rateTableColumnSearchProvider.allItems = this.state.selectedRateTable?.baseRateColumns ?? [];
     this.rateTableColumnSearchProvider.suggestions = this.state.selectedRateTable?.baseRateColumns ?? [];
     this.rateTableColumnTextInputLogic.value = this.columnName ?? "";
+    this.getSessionDataAndLoadDialog();   
   }
 
-  ngOnDestroy() {
+  getSessionDataAndLoadDialog(){
+    const chooseCrewSelections:ChooseCrewResult = JSON.parse(sessionStorage.getItem("chooseCrewSelections"));
+    if(chooseCrewSelections){
+      this.select(chooseCrewSelections.crewCode, chooseCrewSelections.databaseId, chooseCrewSelections.rateTableName, chooseCrewSelections.rateTableColumnName);
+    }
   }
 
   clickedOk() {
@@ -108,11 +114,14 @@ export class ChooseCrewComponent implements OnInit, OnDestroy {
     const rateTableName = this.state.selectedRateTable?.name;
     const rateTableColumnName = this.state.selectedColumn?.name;
     const rate = this.state.compositeRate;
-    this.onClickOK.emit({ databaseId: databaseId, crewCode: crewCode, rateTableName: rateTableName, rateTableColumnName: rateTableColumnName, rate: rate });
+    const selectionResult = { databaseId: databaseId, crewCode: crewCode, rateTableName: rateTableName, rateTableColumnName: rateTableColumnName, rate: rate };
+    sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selectionResult));
+    this.onClickOK.emit(selectionResult);
   }
 
   clickedCancel() {
     this.onClickCancel.emit();
+    this.getSessionDataAndLoadDialog();   
   }
 
   clickedClearAllFields() {

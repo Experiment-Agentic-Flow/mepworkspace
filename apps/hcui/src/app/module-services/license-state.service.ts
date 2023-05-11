@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { LicenseFacade }  from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StateService } from '@hcworkspace/shared/application/guard/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { Observable } from 'rxjs';

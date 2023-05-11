@@ -7,19 +7,16 @@ import { MockCustomerService } from '../../../src/testing/mocks/mock-customer.se
 import { MockIdentityService } from '../../../src/testing/mocks/mock-identity-service';
 import { MockReleaseNoteService } from '../../../src/testing/mocks/mock-release-notes.service';
 import { MockStateService } from '../../../src/testing/mocks/mock-state.service';
-import { MockSubscriptionService } from '../../../src/testing/mocks/mock-subscription.service';
 import { MockUserService } from '../../../src/testing/mocks/mock-user.service';
 import { MockVersionService } from '../../../src/testing/mocks/mock-version-service';
 import { AboutComponent } from '../home/components/about/about.component';
 import { ProfileComponent } from '../shared/profile/profile.component';
-import { SubscriptionsComponent } from '../home/components/subscriptions/subscriptions.component';
 import { CustomerRole } from '../models/customer-role';
 import { CustomerService } from '../services/customer.service';
 import { IdentityService } from '../services/identity.service';
 import { ModalService } from '../services/modal.service';
 import { ReleaseNotesService } from '../services/release-notes.service';
 import { StateService } from '../services/state.service';
-import { SubscriptionsService } from '../services/subscriptions.service';
 import { UserService } from '../services/user.service';
 import { VersionService } from '../services/version.service';
 import { TermsOfServiceComponent } from '../shared/terms-of-service/terms-of-service.component';
@@ -45,15 +42,13 @@ describe('HelpComponent', () => {
         MockComponent(ReleaseNotesComponent),
         MockComponent(ProfileComponent),
         MockComponent(AboutComponent),
-        MockComponent(TermsOfServiceComponent),
-        MockComponent(SubscriptionsComponent),],
+        MockComponent(TermsOfServiceComponent)],
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: ReleaseNotesService, useClass: MockReleaseNoteService },
         { provide: CustomerService, useClass: MockCustomerService },
         { provide: VersionService, useClass: MockVersionService },
         { provide: UserService, useClass: MockUserService },
-        { provide: SubscriptionsService, useClass: MockSubscriptionService },
         { provide: IdentityService, useClass: MockIdentityService },
         { provide: ModalService, useClass: MockModalService},
         { provide: ReportsService, useClass: MockReportsService},
@@ -117,13 +112,11 @@ describe('HelpComponent', () => {
     const manfGuideCard = fixture.debugElement.query(By.css('#help-card-manufguide'));
     const scoreCard = fixture.debugElement.query(By.css('#help-card-score'));
     const manfReleaseCard = fixture.debugElement.query(By.css('#help-card-manufrelease'));
-    const distGuideCard = fixture.debugElement.query(By.css('#help-card-distributorguide'));
     const contCardTitle = fixture.debugElement.query(By.css('#help-card-contractorguide'));
 
     expect(manfGuideCard).toBeTruthy();
     expect(scoreCard).toBeTruthy();
     expect(manfReleaseCard).toBeTruthy();
-    expect(distGuideCard).toBeTruthy();
     expect(contCardTitle.nativeElement.innerHTML).toContain('Contractor');
   });
 
@@ -138,19 +131,6 @@ describe('HelpComponent', () => {
     expect(manfGuideCard).toBeTruthy();
     expect(scoreCard).toBeTruthy();
     expect(manfReleaseCard).toBeTruthy();
-  });
-
-  it('should show the appropriate cards for the distributor user role when calling calculateCardVisibility()', async () => {
-    component.calculateCardVisibility(CustomerRole.distributor);
-    fixture.detectChanges();
-
-    const distGuideCard = fixture.debugElement.query(By.css('#help-card-distributorguide'));
-    const scoreCard = fixture.debugElement.query(By.css('#help-card-score'));
-    const distReleaseCard = fixture.debugElement.query(By.css('#help-card-distributorrelease'));
-
-    expect(distGuideCard).toBeTruthy();
-    expect(scoreCard).toBeFalsy();
-    expect(distReleaseCard).toBeFalsy();
   });
 
   it('should show the appropriate cards for the contractor user role when calling calculateCardVisibility()', async () => {
@@ -181,14 +161,6 @@ describe('HelpComponent', () => {
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
     expect(component.bsModalRef.content).toEqual(jasmine.any(TermsOfServiceComponent));
-    component.closeModal();
-  });
-
-  it('should show a modal window when openModalSubscriptions is called', () => {
-    component.openModalSubscriptions();
-    expect(component.bsModalRef).toBeDefined();
-    expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toEqual(jasmine.any(SubscriptionsComponent));
     component.closeModal();
   });
 
@@ -224,13 +196,6 @@ describe('HelpComponent', () => {
   it('should hide the modal window when the closeEvent is fired after calling openModalAbout', () => {
     const spy = spyOn(component, 'closeModal');
     component.openModalAbout();
-    component.bsModalRef.content.closeEvent.emit();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should hide the modal window when the closeEvent is fired after calling openModalSubscriptions', () => {
-    const spy = spyOn(component, 'closeModal');
-    component.openModalSubscriptions();
     component.bsModalRef.content.closeEvent.emit();
     expect(spy).toHaveBeenCalled();
   });

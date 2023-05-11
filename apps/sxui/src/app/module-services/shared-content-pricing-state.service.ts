@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '@hcworkspace/shared/content/distributor/pricing/feature';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { environment } from '../../environments/environment';
 import { map } from 'rxjs/operators';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedContentPricingStateService extends StateService {
@@ -17,17 +18,22 @@ export class SharedContentPricingStateService extends StateService {
   priceResultsRoute = '/pricing/pricing-results';
   menuType = 'Home';
 
-  constructor(mepAuthenticateFacade: MepAuthenticateFacade, private licenseFacade: LicenseFacade) {
+  constructor(mepAuthenticateFacade: MepAuthenticateFacade, private licenseFacade: LicenseFacade, private projectsFacade: SxuiProjectsFacade) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
     //startingBreadcrumb will be required change in the upcoming stories
-    this.startingBreadcrumb$ = of([
-      {
-        name: 'Bom',
-        path: '/bom',
-      },
-    ]);
+    this.startingBreadcrumb$ = this.projectsFacade.selectedBom$.pipe(
+      map((selectedBom) => {
+        return [
+          {
+            id: 'bom',
+            name: 'Bom',
+            path: `/bom/${selectedBom.id}`
+          }
+        ]
+      })
+    );
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
     this.featureDevBreadcrumbs$ = featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_Breadcrumbs || environmentFeatures.showBreadcrumbs)

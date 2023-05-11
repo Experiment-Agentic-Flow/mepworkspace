@@ -1,29 +1,18 @@
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { SharedTakeoffState, SHARED_TAKEOFF_FEATURE_KEY } from './shared-takeoff.reducer';
+import { SHARED_TAKEOFF_FEATURE_KEY, SharedTakeoffState } from './shared-takeoff.reducer';
 
 export const getSharedTakeoffState = createFeatureSelector<SharedTakeoffState>(SHARED_TAKEOFF_FEATURE_KEY);
 
-export const getActiveTakeoff = createSelector(
-  getSharedTakeoffState,
-  (state: SharedTakeoffState) => state.activeTakeoff
-);
+export const getTakeoffIdState = createSelector(getSharedTakeoffState, (state: SharedTakeoffState) => state.id.value);
 
-export const getTakeoffCount = createSelector(
-  getSharedTakeoffState,
-  (state: SharedTakeoffState) => state.activeTakeoff?.count
-);
-
-export const getTakeoffLength = createSelector(
-  getSharedTakeoffState,
-  (state: SharedTakeoffState) => state.activeTakeoff?.length
-);
-
-export const getIsTakeoffPanelOpen = createSelector(
-  getSharedTakeoffState,
-  (state: SharedTakeoffState) => state.isTakeoffPanelOpen
-);
-
-export const getIsTakeoffActive = createSelector(
-  getSharedTakeoffState,
-  (state: SharedTakeoffState) => !!state.activeTakeoff
-);
+export const getTakeoff = createSelector(getSharedTakeoffState, (state: SharedTakeoffState) => {
+  const { isTakeoffMeasureTypeReadOnly, ...measureDetail } = state.measure;
+  return {
+    id: state.id.value,
+    ...state.detail,
+    ...measureDetail,
+    labor: state.labor,
+    pricing: state.pricing,
+  } as ActiveTakeoff;
+});

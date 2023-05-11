@@ -8,7 +8,7 @@ import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { EstimateItem } from './EstimateItem'
 import { WbsTypeFlags } from './WbsTypeFlags';
 import { RepositoryById } from '@hcworkspace/ecui/utils-common';
-//import { environment } from "apps/twineui/src/environments/environment";
+//import { environment } from "apps/ecui/src/environments/environment";
 import { WbsItemFlags } from "./WbsItemFlags";
 import { WbsEstimateIntersectDto } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect";
 
@@ -214,6 +214,10 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
       this.wbsTypeFlags = wbsTypeFlags;
 
       this.initialize();
+  }
+
+  public static defaultFieldDisplayName(wbsHierachyName: string, fieldName: string): string {
+    return wbsHierachyName + ": " + fieldName;
   }
 
   get isLowestLevel(): boolean {

@@ -36,7 +36,7 @@ describe('AssemblyContentSearchComponent', () => {
         MockComponent(ContentSearchComponent),
         MockComponent(AssemblyDetailsGridComponent),
       ],
-      imports: [DxToolbarModule, AngularSvgIconModule, HttpClientTestingModule, TranslocoTestingModule],
+      imports: [DxToolbarModule, AngularSvgIconModule.forRoot(), HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         {
           provide: StateService,
@@ -86,7 +86,7 @@ describe('AssemblyContentSearchComponent', () => {
       const searchOptions = <any>{
         api: {
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
         },
       };
@@ -114,7 +114,7 @@ describe('AssemblyContentSearchComponent', () => {
         measureType: 'Count',
         modelSources: ['buildingData'],
       };
-      addItemSubject.next({ data: item });
+      addItemSubject.next({ data: [item] });
 
       expect(addTopazItemSpy).toHaveBeenCalledWith([expectedItem]);
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedItem);
@@ -129,7 +129,7 @@ describe('AssemblyContentSearchComponent', () => {
       const searchOptions = <any>{
         api: {
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
         },
       };
@@ -157,7 +157,7 @@ describe('AssemblyContentSearchComponent', () => {
         measureType: 'Count',
         modelSources: ['buildingData'],
       };
-      addItemSubject.next({ data: item });
+      addItemSubject.next({ data: [item] });
 
       expect(addTopazItemSpy).toHaveBeenCalledWith([expectedItem]);
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedItem);
@@ -172,7 +172,7 @@ describe('AssemblyContentSearchComponent', () => {
       const searchOptions = <any>{
         api: {
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
         },
       };
@@ -200,7 +200,7 @@ describe('AssemblyContentSearchComponent', () => {
         measureType: 'Count',
         modelSources: ['buildingData'],
       };
-      addItemSubject.next({ data: item });
+      addItemSubject.next({ data: [item] });
 
       expect(addTopazItemSpy).toHaveBeenCalledWith([expectedItem]);
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedItem);
@@ -215,7 +215,7 @@ describe('AssemblyContentSearchComponent', () => {
       const searchOptions = <any>{
         api: {
           events: {
-            searchItemAdded$: addItemSubject.asObservable(),
+            searchItemsAdded$: addItemSubject.asObservable(),
           },
         },
       };
@@ -243,7 +243,7 @@ describe('AssemblyContentSearchComponent', () => {
         measureType: 'Count',
         modelSources: ['buildingData'],
       };
-      addItemSubject.next({ data: item });
+      addItemSubject.next({ data: [item] });
 
       expect(addTopazItemSpy).toHaveBeenCalledWith([expectedItem]);
       expect(addAssemblyItemSpy).toHaveBeenCalledWith(expectedItem);

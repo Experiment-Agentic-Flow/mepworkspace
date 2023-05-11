@@ -18,13 +18,13 @@
   {
     // Scenario : Draw a 1 segment unlinked length annotation using default layer and style
     "totalCount": "2 of 2",
-    "totalLength": "21.52 m",
+    "totalLength": "13.77 m",
     "totalSegments": "1 of 1"
   },
   {
     // Scenario : Draw a 3 segment unlinked length annotation using default layer and style
     "totalCount": "4 of 4",
-    "totalLength": "21.82 m",
+    "totalLength": "13.97 m",
     "totalSegments": "3 of 3"
   }
 ]

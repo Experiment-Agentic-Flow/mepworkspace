@@ -107,6 +107,13 @@ import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-acce
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { ManageContractorsStateService } from './module-services/manage-contractors-state.service';
 import { SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-contractors/data-access';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { MatTabsModule } from '@angular/material/tabs';
+import { SxuiJobAnalysisFeatureModule } from '@hcworkspace/sxui/job-analysis/feature';
+import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/data-access';
+import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-orders/feature';
+import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price-file-processing/data-access';
+
 @NgModule({
   declarations: [AppComponent],
   providers: [
@@ -190,8 +197,8 @@ import { SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
-        strictStateImmutability: false,
-        strictActionImmutability: false,
+        strictStateImmutability: true,
+        strictActionImmutability: true,
         strictStateSerializability: false,
         strictActionSerializability: false,
       },
@@ -222,7 +229,13 @@ import { SxuiManageContractorsDataAccessModule } from '@hcworkspace/sxui/manage-
     SxuiOrdersDataAccessModule.forRoot(ordersDataAccessConfig),
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SxuiManageContractorsFeatureModule,
-    SxuiManageContractorsDataAccessModule
+    SxuiManageContractorsDataAccessModule,
+    SxuiJobAnalysisDataAccessModule,
+    BrowserAnimationsModule,
+    MatTabsModule,
+    SxuiJobAnalysisFeatureModule,
+    SxuiQuotesAndOrdersFeatureModule,
+    SxuiPriceFileProcessingDataAccessModule
   ],
 
   bootstrap: [AppComponent],

@@ -1,15 +1,23 @@
 import { Component, Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CIRCLE_STYLES, LinePatternType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import {
+  CIRCLE_STYLES,
+  IndustryType,
+  LinePatternType,
+  Style,
+  StyleLevel,
+} from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxScrollViewModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { NewStyleComponent } from './new-style.component';
+import { StateService } from '../../application-services/state.service';
+import { By } from '@angular/platform-browser';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -46,16 +54,20 @@ describe('NewStyleComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   const stylesFacadeStub = {
-    createStyle: () => {},
-    createStyleForNewLayer: () => {},
+    createCompanyStyle: () => {},
+    createJobStyle: () => {},
+    createCompanyStyleForNewLayer: () => {},
+    createJobStyleForNewLayer: () => {},
     toggleCreateStyleDialog() {},
-    styles$: of(),
-    editStyle: () => {},
+    editCompanyStyle: () => {},
+    editJobStyle: () => {},
+    companyStyles$: of(),
+    jobStyles$: of(),
     layerIdForNewStyle$: of('layer-id'),
     layerNameForNewStyle$: of('layer-name'),
   };
 
-  const mockSymbolPoints = [
+  const SYMBOL_POINTS_MOCK = [
     {
       id: 'mock-symbol1',
       name: 'mock-symbol1',
@@ -71,18 +83,156 @@ describe('NewStyleComponent', () => {
       url: 'mockUrl',
     },
   ];
-  const symbolPointsFacadeStub = {
-    selectedSymbolPoints$: of([...mockSymbolPoints]),
+
+  const NEW_COMPANY_STYLE_MOCK: Style = {
+    id: null,
+    jobId: null,
+    name: 'test',
+    strokeWidth: 2,
+    symbolPointId: 'symbol-point-id',
+    highlighterWidth: 20,
+    highlighterColor: '#002D5B',
+    fillColor: '#002D5B',
+    linePattern: LinePatternType.Solid,
+    pointStyle: CIRCLE_STYLES.circle,
+    pointSize: 3,
+    pointText: 'test',
+    pointColor: '#002D5B',
+    transparency: 0,
+    lineColor: '#002D5B',
+    industries: [IndustryType.Electrical],
   };
+
+  const NEW_COMPANY_STYLE_FORM_DATA_MOCK = {
+    ...NEW_COMPANY_STYLE_MOCK,
+    pointStyle: { pointStyle: 'circle', symbolPointId: 'symbol-point-id' },
+  };
+
+  const INVALID_COMPANY_STYLE_MOCK: Style = {
+    id: '',
+    jobId: null,
+    name: '',
+    symbolPointId: 'symbol-point-id',
+    strokeWidth: 2,
+    highlighterWidth: 20,
+    linePattern: LinePatternType.Solid,
+    pointStyle: CIRCLE_STYLES.circle,
+    pointSize: 3,
+    pointText: 'test',
+    transparency: 0,
+    highlighterColor: '',
+    lineColor: '',
+    pointColor: '',
+    fillColor: '',
+    industries: [],
+  };
+
+  const EXISTING_COMPANY_STYLE_MOCK: Style = {
+    id: 'id',
+    jobId: null,
+    name: 'test',
+    strokeWidth: 2,
+    symbolPointId: 'symbol-point-id',
+    highlighterWidth: 20,
+    highlighterColor: '#002D5B',
+    fillColor: '#002D5B',
+    linePattern: LinePatternType.Solid,
+    pointStyle: CIRCLE_STYLES.circle,
+    pointSize: 3,
+    pointText: 'test',
+    pointColor: '#002D5B',
+    transparency: 0,
+    lineColor: '#002D5B',
+    industries: [IndustryType.Electrical],
+  };
+
+  const EXISTING_COMPANY_STYLE_FORM_DATA_MOCK = {
+    ...EXISTING_COMPANY_STYLE_MOCK,
+    pointStyle: { pointStyle: 'circle', symbolPointId: 'symbol-point-id' },
+  };
+
+  const EXISTING_JOB_STYLE_MOCK: Style = {
+    id: 'id',
+    jobId: 'job-id',
+    name: 'test',
+    strokeWidth: 2,
+    symbolPointId: 'symbol-point-id',
+    highlighterWidth: 20,
+    highlighterColor: '#002D5B',
+    fillColor: '#002D5B',
+    linePattern: LinePatternType.Solid,
+    pointStyle: CIRCLE_STYLES.circle,
+    pointSize: 3,
+    pointText: 'test',
+    pointColor: '#002D5B',
+    transparency: 0,
+    lineColor: '#002D5B',
+    industries: [IndustryType.Electrical],
+  };
+
+  const EXISTING_JOB_STYLE_FORM_DATA_MOCK = {
+    ...EXISTING_JOB_STYLE_MOCK,
+    pointStyle: { pointStyle: 'circle', symbolPointId: 'symbol-point-id' },
+  };
+
+  const NEW_JOB_STYLE_MOCK: Style = {
+    id: null,
+    jobId: 'job-id',
+    name: 'test',
+    strokeWidth: 2,
+    highlighterWidth: 20,
+    highlighterColor: '#002D5B',
+    fillColor: '#002D5B',
+    linePattern: LinePatternType.Solid,
+    symbolPointId: 'symbol-point-id',
+    pointStyle: CIRCLE_STYLES.circle,
+    pointSize: 3,
+    pointText: 'test',
+    pointColor: '#002D5B',
+    transparency: 0,
+    lineColor: '#002D5B',
+    industries: [IndustryType.Electrical],
+  };
+
+  const NEW_JOB_STYLE_FORM_DATA_MOCK = {
+    ...NEW_JOB_STYLE_MOCK,
+    pointStyle: { pointStyle: 'circle', symbolPointId: 'symbol-point-id' },
+  };
+
+  const INVALID_JOB_STYLE_MOCK: Style = {
+    id: '',
+    jobId: 'job-id',
+    name: '',
+    strokeWidth: 2,
+    highlighterWidth: 20,
+    linePattern: LinePatternType.Solid,
+    symbolPointId: 'symbol-point-id',
+    pointStyle: CIRCLE_STYLES.circle,
+    pointSize: 3,
+    pointText: 'test',
+    transparency: 0,
+    highlighterColor: '',
+    lineColor: '',
+    pointColor: '',
+    fillColor: '',
+    industries: [],
+  };
+
+  const symbolPointsFacadeStub = {
+    selectedSymbolPoints$: of([...SYMBOL_POINTS_MOCK]),
+  };
+
+  const stateServiceStub = MockService(StateService, {
+    isIndustrySelectionEnabled$: EMPTY,
+    estimateId$: EMPTY,
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule,
-        MockModule(DxSelectBoxModule),
         MockModule(ColorPickerModule),
-        DxTemplateModule,
-        DxScrollViewModule,
+        DevextremeTestDoublesModule,
+        TranslocoTestingModule,
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
       ],
@@ -98,6 +248,7 @@ describe('NewStyleComponent', () => {
         { provide: TranslocoService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: SymbolPointsFacade, useFactory: () => symbolPointsFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -118,34 +269,26 @@ describe('NewStyleComponent', () => {
   });
 
   it('should call ngOnInit', () => {
-    const style = {
-      id: '',
-      name: 'test',
-      pointStyle: CIRCLE_STYLES.circle,
-      strokeWidth: 2,
-      highlighterWidth: 20,
-      linePattern: LinePatternType.Solid,
-      pointSize: 3,
-      pointText: 'test',
-      transparency: 0,
-      highlighterColor: '',
-      lineColor: '',
-      pointColor: '',
-      fillColor: '',
-      symbolPointId: null,
-    };
-
     initComponent();
-    component.style = style;
+    component.style = NEW_COMPANY_STYLE_MOCK;
     component.ngOnInit();
-    expect(component.style).toEqual(style);
+    expect(component.style).toEqual(NEW_COMPANY_STYLE_MOCK);
   });
 
-  it('style-name should be equal with layer-name-for-new-style', () => {
+  it('style name should be equal with laye name for new style', () => {
     stylesFacadeStub.layerNameForNewStyle$ = of('layer-name-for-new-style');
 
     initComponent();
-    expect(component.createStyleForm.value.name).toEqual('layer-name-for-new-style');
+    expect(component.styleForm.value.name).toEqual('layer-name-for-new-style');
+  });
+
+  it('should call onTransparencyChange()', () => {
+    const event = { target: { value: 30 } };
+
+    initComponent();
+    component.onTransparencyChange(event);
+
+    expect(component.transparencyValue).toBe(30);
   });
 
   describe('onClose', () => {
@@ -160,154 +303,370 @@ describe('NewStyleComponent', () => {
     });
   });
 
-  it('should call onTransparencyChange()', () => {
-    const event = { target: { value: 30 } };
+  describe('getters', () => {
+    [
+      { style: NEW_COMPANY_STYLE_MOCK, isDuplicateStyle: true, result: false },
+      { style: NEW_COMPANY_STYLE_MOCK, isDuplicateStyle: false, result: false },
+      { style: null, isDuplicateStyle: true, result: false },
+      { style: null, isDuplicateStyle: false, result: true },
+    ].forEach((testData) =>
+      it('isCreateStyleMode() should decide whether style creation mode is active', () => {
+        initComponent();
+        component.style = testData.style;
+        component.isDuplicateStyle = testData.isDuplicateStyle;
 
-    initComponent();
-    component.onTransparencyChange(event);
+        fixture.detectChanges();
 
-    expect(component.transparencyValue).toBe(30);
+        expect(component.isCreateStyleMode).toEqual(testData.result);
+      })
+    );
+
+    [
+      { style: NEW_COMPANY_STYLE_MOCK, isDuplicateStyle: true, result: true },
+      { style: NEW_COMPANY_STYLE_MOCK, isDuplicateStyle: false, result: false },
+      { style: null, isDuplicateStyle: true, result: false },
+      { style: null, isDuplicateStyle: false, result: false },
+    ].forEach((testData) =>
+      it('isDuplicateStyleMode() should decide whether style duplication mode is active', () => {
+        initComponent();
+        component.style = testData.style;
+        component.isDuplicateStyle = testData.isDuplicateStyle;
+
+        fixture.detectChanges();
+
+        expect(component.isDuplicateStyleMode).toEqual(testData.result);
+      })
+    );
+
+    [
+      { style: NEW_COMPANY_STYLE_MOCK, isDuplicateStyle: true, result: false },
+      { style: NEW_COMPANY_STYLE_MOCK, isDuplicateStyle: false, result: true },
+      { style: null, isDuplicateStyle: true, result: false },
+      { style: null, isDuplicateStyle: false, result: false },
+    ].forEach((testData) =>
+      it('isEditStyleMode() should decide whether style edit mode is active', () => {
+        initComponent();
+        component.style = testData.style;
+        component.isDuplicateStyle = testData.isDuplicateStyle;
+
+        fixture.detectChanges();
+
+        expect(component.isEditStyleMode).toEqual(testData.result);
+      })
+    );
+
+    [
+      { level: StyleLevel.Company, result: false },
+      { level: StyleLevel.Job, result: true },
+    ].forEach((testData) =>
+      it('jobId() should decide whether a job style is active', () => {
+        initComponent();
+        component.styleLevel = testData.level;
+
+        fixture.detectChanges();
+
+        expect(component.isJobStyleLevel).toEqual(testData.result);
+      })
+    );
+
+    [
+      { level: StyleLevel.Company, result: null },
+      { level: StyleLevel.Job, result: 'estimate-id' },
+    ].forEach((testData) =>
+      it('jobId() should decide which job id to use for the active style', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.estimateId$ = of('estimate-id');
+        initComponent();
+        component.styleLevel = testData.level;
+
+        fixture.detectChanges();
+
+        expect(component.jobId).toEqual(testData.result);
+      })
+    );
+
+    [
+      { level: StyleLevel.Company, isIndustrySelectionEnabled: true, isDuplicateStyle: false, result: true },
+      { level: StyleLevel.Company, isIndustrySelectionEnabled: true, isDuplicateStyle: true, result: false },
+      { level: StyleLevel.Company, isIndustrySelectionEnabled: false, isDuplicateStyle: true, result: false },
+      { level: StyleLevel.Company, isIndustrySelectionEnabled: false, isDuplicateStyle: false, result: false },
+      { level: StyleLevel.Job, isIndustrySelectionEnabled: false, isDuplicateStyle: false, result: false },
+      { level: StyleLevel.Job, isIndustrySelectionEnabled: true, isDuplicateStyle: false, result: false },
+      { level: StyleLevel.Job, isIndustrySelectionEnabled: true, isDuplicateStyle: true, result: false },
+      { level: StyleLevel.Job, isIndustrySelectionEnabled: false, isDuplicateStyle: true, result: false },
+    ].forEach((testData) =>
+      it('shouldShowWarning() should decide if the warning is shown when editing a style', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isIndustrySelectionEnabled$ = of(testData.isIndustrySelectionEnabled);
+
+        initComponent();
+
+        component.style = NEW_JOB_STYLE_MOCK;
+        component.styleLevel = testData.level;
+        component.isDuplicateStyle = testData.isDuplicateStyle;
+
+        expect(component.shouldShowWarning).toEqual(testData.result);
+      })
+    );
   });
 
-  describe('onCreateOrEditStyle', () => {
-    it('should return if form is invalid on onCreateOrEditStyle', () => {
-      const style: Style = {
-        id: '',
-        name: '',
-        pointStyle: CIRCLE_STYLES.circle,
-        strokeWidth: 2,
-        highlighterWidth: 20,
-        linePattern: LinePatternType.Solid,
-        pointSize: 3,
-        pointText: 'test',
-        transparency: 0,
-        highlighterColor: '',
-        lineColor: '',
-        pointColor: '',
-        fillColor: '',
-      };
+  describe('onCreateStyle', () => {
+    [INVALID_COMPANY_STYLE_MOCK, INVALID_JOB_STYLE_MOCK].forEach((invalidStyle) =>
+      it('should not create style when form is invalid', () => {
+        initComponent();
+        component.styleForm.patchValue(invalidStyle);
+        component.onCreateStyle();
 
+        expect(component.submitted).toBeTruthy();
+        expect(component.styleForm.invalid).toEqual(true);
+      })
+    );
+
+    it('should create a company style when form is valid', () => {
       initComponent();
-      component.createStyleForm.patchValue(style);
-      component.onCreateOrEditStyle();
-
-      expect(component.submitted).toBeTruthy();
-      expect(component.createStyleForm.invalid).toEqual(true);
-    });
-
-    it('should submitted true and call createStyle() on style facade if form is not invalid', () => {
-      const style: Style = {
-        name: 'test',
-        pointStyle: '1',
-        strokeWidth: 2,
-        highlighterWidth: 20,
-        linePattern: LinePatternType.Solid,
-        pointSize: 3,
-        pointText: 'test',
-        transparency: 0,
-        lineColor: '#002D5B',
-      } as any;
-
-      initComponent();
-      component.createStyleForm.patchValue(style);
+      component.styleForm.patchValue(NEW_COMPANY_STYLE_FORM_DATA_MOCK);
       component.style = null;
-      spyOnProperty(component.createStyleForm, 'invalid').and.returnValue(false);
+      component.styleLevel = StyleLevel.Company;
+      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'createStyle');
-      component.onCreateOrEditStyle();
+      spyOn(stylesFacade, 'createCompanyStyle');
+      component.onCreateStyle();
 
-      expect(component.createStyleForm.invalid).toEqual(false);
-      expect(stylesFacade.createStyle).toHaveBeenCalledWith({
-        name: 'test',
-        pointStyle: undefined,
-        symbolPointId: undefined,
-        linePattern: LinePatternType.Solid,
-        pointSize: 3,
-        strokeWidth: 2,
-        pointText: 'test',
-        highlighterWidth: 20,
-        transparency: 0,
-        lineColor: '#002D5B',
-        highlighterColor: '#FFD200',
-        pointColor: '#002D5B',
-        fillColor: '#009AD9',
-        id: null,
-      });
+      expect(component.styleForm.invalid).toEqual(false);
+      expect(stylesFacade.createCompanyStyle).toHaveBeenCalledWith(NEW_COMPANY_STYLE_MOCK);
     });
 
-    it('should call createStyleForNewLayer() on style facade if layer id for new style is present', () => {
+    it('should create a job style when form is valid', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.estimateId$ = of('job-id');
+
+      initComponent();
+      component.styleForm.patchValue(NEW_JOB_STYLE_FORM_DATA_MOCK);
+      component.style = null;
+      component.styleLevel = StyleLevel.Job;
+      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      spyOn(stylesFacade, 'createJobStyle');
+      component.onCreateStyle();
+
+      expect(component.styleForm.invalid).toEqual(false);
+      expect(stylesFacade.createJobStyle).toHaveBeenCalledWith(NEW_JOB_STYLE_MOCK);
+    });
+
+    it('should create company style for new layer when layer id is provided', () => {
       stylesFacadeStub.layerIdForNewStyle$ = of('layer-id');
       stylesFacadeStub.layerNameForNewStyle$ = of('layer-name');
 
-      const style: Style = {
-        name: 'test',
-        pointStyle: 1,
-        strokeWidth: 2,
-        highlighterWidth: 20,
-        linePattern: LinePatternType.Solid,
-        pointSize: 3,
-        pointText: 'test',
-        transparency: 0,
-        lineColor: '#002D5B',
-      } as any;
-
       initComponent();
 
-      component.createStyleForm.patchValue(style);
+      component.styleForm.patchValue(NEW_COMPANY_STYLE_FORM_DATA_MOCK);
       component.style = null;
-      spyOnProperty(component.createStyleForm, 'invalid').and.returnValue(false);
+      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'createStyleForNewLayer');
+      spyOn(stylesFacade, 'createCompanyStyleForNewLayer');
 
-      component.onCreateOrEditStyle();
-      expect(component.createStyleForm.invalid).toEqual(false);
-      expect(stylesFacade.createStyleForNewLayer).toHaveBeenCalledWith(
-        {
-          name: 'test',
-          pointStyle: undefined,
-          symbolPointId: undefined,
-          linePattern: LinePatternType.Solid,
-          pointSize: 3,
-          strokeWidth: 2,
-          pointText: 'test',
-          highlighterWidth: 20,
-          transparency: 0,
-          lineColor: '#002D5B',
-          highlighterColor: '#FFD200',
-          pointColor: '#002D5B',
-          fillColor: '#009AD9',
-          id: null,
-        },
+      component.onCreateStyle();
+      expect(component.styleForm.invalid).toEqual(false);
+      expect(stylesFacade.createCompanyStyleForNewLayer).toHaveBeenCalledWith(
+        NEW_COMPANY_STYLE_MOCK,
         'layer-id',
         'layer-name'
       );
     });
-  });
 
-  describe('editStyle', () => {
-    it('should submitted true and call editStyle() on style facade if form is valid', () => {
-      const style: Style = {
-        id: 'test123',
-        name: 'TestData',
-        pointStyle: 1,
-        strokeWidth: 2,
-        highlighterWidth: 20,
-        linePattern: LinePatternType.Solid,
-        pointSize: 3,
-        pointText: 'test',
-        transparency: 0,
-        lineColor: '#002D5B',
-      } as any;
+    it('should create job style for new layer when layer id is provided', () => {
+      stylesFacadeStub.layerIdForNewStyle$ = of('layer-id');
+      stylesFacadeStub.layerNameForNewStyle$ = of('layer-name');
+      stateServiceStub.estimateId$ = of('job-id');
 
       initComponent();
 
-      component.createStyleForm.patchValue(style);
-      component.style = style;
-      const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'editStyle');
+      component.styleForm.patchValue(NEW_JOB_STYLE_FORM_DATA_MOCK);
+      component.style = null;
+      component.styleLevel = StyleLevel.Job;
 
-      component.onCreateOrEditStyle();
-      expect(expectedSpy).toHaveBeenCalled();
+      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      spyOn(stylesFacade, 'createJobStyleForNewLayer');
+
+      component.onCreateStyle();
+      expect(component.styleForm.invalid).toEqual(false);
+      expect(stylesFacade.createJobStyleForNewLayer).toHaveBeenCalledWith(NEW_JOB_STYLE_MOCK, 'layer-id', 'layer-name');
     });
+
+    it('should create a duplicate company style if the corresponding input is set', () => {
+      initComponent();
+      component.isDuplicateStyle = true;
+      component.style = EXISTING_COMPANY_STYLE_MOCK;
+      component.styleForm.patchValue(EXISTING_COMPANY_STYLE_FORM_DATA_MOCK);
+
+      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      spyOn(stylesFacade, 'createCompanyStyle');
+      component.onCreateStyle();
+
+      expect(component.styleForm.invalid).toEqual(false);
+      expect(stylesFacade.createCompanyStyle).toHaveBeenCalledWith(EXISTING_COMPANY_STYLE_MOCK);
+    });
+
+    it('should create a duplicate job style if the corresponding input is set', () => {
+      initComponent();
+      component.isDuplicateStyle = true;
+      component.style = EXISTING_JOB_STYLE_MOCK;
+      component.styleLevel = StyleLevel.Job;
+      component.styleForm.patchValue(EXISTING_JOB_STYLE_FORM_DATA_MOCK);
+
+      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      spyOn(stylesFacade, 'createJobStyle');
+      component.onCreateStyle();
+
+      expect(component.styleForm.invalid).toEqual(false);
+      expect(stylesFacade.createJobStyle).toHaveBeenCalledWith(EXISTING_JOB_STYLE_MOCK);
+    });
+
+    it('should not create style if when no context for create/duplicate is found', () => {
+      initComponent();
+      component.styleForm.patchValue(EXISTING_COMPANY_STYLE_FORM_DATA_MOCK);
+      component.style = EXISTING_COMPANY_STYLE_MOCK;
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'createCompanyStyle');
+
+      component.onCreateStyle();
+
+      expect(expectedSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onEditStyle', () => {
+    it('should not edit the style when form is invalid', () => {
+      initComponent();
+      component.style = INVALID_COMPANY_STYLE_MOCK;
+      component.styleForm.patchValue(INVALID_COMPANY_STYLE_MOCK);
+      component.onEditStyle();
+
+      expect(component.submitted).toBeTruthy();
+      expect(component.styleForm.invalid).toEqual(true);
+    });
+
+    it('should edit the company style when form is valid', () => {
+      initComponent();
+      component.styleForm.patchValue(EXISTING_COMPANY_STYLE_FORM_DATA_MOCK);
+      component.style = EXISTING_COMPANY_STYLE_MOCK;
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'editCompanyStyle');
+
+      component.onEditStyle();
+
+      expect(expectedSpy).toHaveBeenCalledWith(EXISTING_COMPANY_STYLE_MOCK);
+    });
+
+    it('should edit the job style when form is valid', () => {
+      initComponent();
+      component.styleForm.patchValue(EXISTING_JOB_STYLE_FORM_DATA_MOCK);
+      component.style = EXISTING_JOB_STYLE_MOCK;
+      component.styleLevel = StyleLevel.Job;
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'editJobStyle');
+
+      component.onEditStyle();
+
+      expect(expectedSpy).toHaveBeenCalledWith(EXISTING_JOB_STYLE_MOCK);
+    });
+
+    it('should appear a warning when a company style is edited with the warning flag on', () => {
+      initComponent();
+
+      spyOnProperty(component, 'shouldShowWarning').and.returnValue(true);
+
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('.warning-text-container'))).toBeTruthy();
+    });
+
+    it('should not appear a warning when a company style is edited with the warning flag off', () => {
+      initComponent();
+
+      spyOnProperty(component, 'shouldShowWarning').and.returnValue(false);
+
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.css('.warning-text-container'))).toBeFalsy();
+    });
+  });
+
+  describe('Industry selection', () => {
+    it('style form should have the industry selection control present when this feature is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isIndustrySelectionEnabled$ = of(true);
+
+      initComponent();
+
+      expect(fixture.debugElement.query(By.css('#industry-selector'))).toBeTruthy();
+    });
+
+    it('style form should not have the industry selection control present when this feature is not enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isIndustrySelectionEnabled$ = of(false);
+
+      initComponent();
+
+      expect(fixture.debugElement.query(By.css('#industry-selector'))).toBeFalsy();
+    });
+
+    it('industry selection control should have valid data source items', () => {
+      initComponent();
+
+      const industries = [];
+      component.industriesDataSource
+        .store()
+        .load()
+        .then((data) => industries.push(...data));
+
+      expect(component.industriesDataSource.store().key()).toEqual('key');
+      expect(industries).toEqual([
+        { key: 'Mechanical', value: 'en.stylesFeature.style.mechanical' },
+        { key: 'Electrical', value: 'en.stylesFeature.style.electrical' },
+        { key: 'HVAC', value: 'en.stylesFeature.style.hvac' },
+        { key: 'ICT', value: 'en.stylesFeature.style.ict' },
+      ]);
+    });
+
+    [null, []].forEach((emptyIndustry) =>
+      it('industries validator should return required warning when industries are empty and industry selection feature is enabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isIndustrySelectionEnabled$ = of(true);
+        const control = <any>{ value: emptyIndustry };
+        initComponent();
+
+        const warning = component.industriesValidator(control);
+
+        expect(warning).toEqual({ required: true });
+      })
+    );
+
+    it('industries validator should return no warning when industries are not empty and industry selection feature is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isIndustrySelectionEnabled$ = of(true);
+      const control = <any>{ value: ['Electrical', 'Mechanical'] };
+      initComponent();
+
+      const warning = component.industriesValidator(control);
+
+      expect(warning).toEqual(null);
+    });
+
+    [null, [], ['Electrical']].forEach((industries) =>
+      it('industries validator should return no warning when industry selection feature is not enabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isIndustrySelectionEnabled$ = of(false);
+        const control = <any>{ value: industries };
+        initComponent();
+
+        const warning = component.industriesValidator(control);
+
+        expect(warning).toEqual(null);
+      })
+    );
   });
 });

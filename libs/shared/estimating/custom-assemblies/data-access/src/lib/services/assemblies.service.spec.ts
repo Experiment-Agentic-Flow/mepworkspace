@@ -159,6 +159,56 @@ describe('AssembliesService', () => {
     });
   });
 
+  describe('getRootFolders', () => {
+    it('should get root folders', (done) => {
+      const expected: AssemblyFolder[] = [
+        {
+          id: '1',
+          parentId: null,
+          folderName: DiscriminatorIndustry.Electrical,
+          path: 'customerId/assemblies',
+          hasItems: true,
+        },
+        {
+          id: '2',
+          parentId: null,
+          folderName: DiscriminatorIndustry.Mechanical,
+          path: 'customerId/assemblies',
+          hasItems: true,
+        },
+        {
+          id: '3',
+          parentId: null,
+          folderName: DiscriminatorIndustry.HVAC,
+          path: 'customerId/assemblies',
+          hasItems: true,
+        },
+      ];
+      const config: AssembliesConfig = TestBed.inject(AssembliesConfig);
+      config.assetURI = 'http://asset.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+      
+      const expectedUrl = `${config.assetURI}/folders/root-folders`;
+      const expectedUrlWithParams = `${expectedUrl}?SubFolders=Electrical&SubFolders=Mechanical&SubFolders=HVAC`;
+
+      assembliesService.getRootFolders().subscribe((result) => {
+        expect(result).toBeTruthy();
+        expect(result.length).toEqual(3);
+        done();
+      });
+
+      const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
+      testRequest.flush(expected);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+      expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
+      
+    });
+  });
+
   describe('deleteAssembly', () => {
     it('should call delete', () => {
       const config: AssembliesConfig = TestBed.inject(AssembliesConfig);

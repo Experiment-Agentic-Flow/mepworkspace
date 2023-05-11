@@ -23,7 +23,7 @@
     "enabledButtonTooltip": "Envoyer la commande",
     "disabledButtonTooltipWithoutEmailOrderToSupplier": "L'option «Envoyer la commande par mail au fournisseur» doit être activée pour envoyer une commande",
     "disabledButtonTooltipNeedValidOrderDetails": "Les détails de la commande doivent être valides pour envoyer une commande",
-    "sendOrderSuccess": "La commande a bien été envoyée et les détails ont été sauvegardés",
+    "sendOrderSuccess": "Order was successfully sent and details saved",
     "sendOrderFailure": "Erreur lors de l'envoi de la commande",
     "emailTemplate": "Hello,<br><br>Congratulations! A purchase order confirmation request has been sent to you through Trimble's Supplier Xchange service from:<br><br>{{contractorName}}<br>{{contractorContactDetails}}<br><br>Here are the details of this request:<br><br>Request type: Purchase order<br>Project name: {{projectName}}<br>Response requested by: {{needByDate}}<br>Item count: {{numberOfItems}}<br>Purchase order ID: {{purchaseOrderId}}<br><br>To Respond to this request, fill out the column labeled “Response Price” in the attached spreadsheet and email it back to your customer.<br><br>If you have any further questions or are having difficulties, please contact Customer Care at (800) 701 - 6999 or at customercare@tradeservice.com.",
     "emailSubject": "Response Required: A Purchase Order Request Has Been Submitted through Supplier Xchange",
@@ -43,6 +43,12 @@
     "message": "Cette action supprimera définitivement cette commande",
     "continue": "Oui, supprimer",
     "cancel": "Annuler"
+  },
+  "sendConfirmation": {
+    "title": "Send Order",
+    "message": "Do you want to save changes and send order?",
+    "continue": "Yes",
+    "cancel": "Cancel"
   },
   "saveOrderSuccess": "La commande a bien été enregistrée",
   "saveOrderFailure": "Erreur lors de l’enregistrement de la commande",
@@ -65,7 +71,12 @@
     "price": "Prix",
     "costCode": "Cost Code",
     "requiredWarning": "Required to sync to ERP",
-    "maxLenghtWarning": "Erp Job Code must have less than 50 characters",
+    "erpJobCodeLenghtWarning": "Erp Job Code must have less than 50 characters",
+    "address1LenghtWarning": "Address Line 1 must have less than 55 characters",
+    "address2LenghtWarning": "Address Line 2 must have less than 55 characters",
+    "cityLenghtWarning": "City must have between 2 and 30 characters",
+    "countryLenghtWarning": "Country must have less than 128 characters",
+    "postalCodeLenghtWarning": "Postal Code must have between 5 and 15 characters",
     "costCodeItemsWarning": "Please complete the cost code for all purchase order items",
     "submittedPrice": "Prix soumis",
     "supplierPrice": "Prix du fournisseur",
@@ -94,6 +105,7 @@
       "cancel": "Annuler"
     },
     "deleteSuccess": "L'article a bien été supprimé de la commande",
+    "deleteFailure": "L'article n'a pas pu être supprimé de la commande",
     "syncConfirmation": {
       "title": "Sync to your ERP?",
       "message": "Are you sure you want to sync to ERP? Once synced, you will no longer be able to make changes to this purchase order.",
@@ -101,11 +113,15 @@
       "cancel": "No, do not sync"
     },
     "syncCompleted": "Sync to ERP Completed",
+    "erpSyncedCompleted": "ERP Sync Completed",
+    "erpSyncedFailed": "ERP Sync Failed",
+    "erpSyncedSubmitted": "ERP Sync Submitted",
     "syncFailed": "Purchase Order {{orderNumber}} sync failed",
-    "dateTimeFormat": "dd/MM/yyyy @ h:mma z",
+    "dateTimeFormat": "dd/MM/yyyy @ h:mma",
     "syncedOn": "Synced on",
     "priceOfItemWarning": "The price of item is 0. Please remove this item.",
-    "priceOfItemsWarning": "The price of items is 0. Please remove these items."
+    "priceOfItemsWarning": "The price of items is 0. Please remove these items.",
+    "enterErpJobCodeOnProjectPage": "Enter ERP Job Code on the Projects page"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedOrderIndex}} de {{ordersCount}} commandes"
@@ -126,6 +142,7 @@
     "totalOrderAmount": "Coût total de la commande",
     "totalOfItems": "Quantité totale de la commande",
     "status": "Statut",
+    "erpSyncStatus": "ERP Sync Status",
     "dateFormat": "dd/MM/yyyy",
     "noData": "Pas de données"
   },
@@ -138,9 +155,30 @@
   },
   "requiredByDateWarning": "Une date limite d'utilisation doit être saisie",
   "shippingAddressWarning": "Une adresse de livraison doit être saisie",
+  "countryWarning": "A country must be entered",
+  "address1Warning": "An address line 1 must be entered",
+  "address2Warning": "An address line 2 must be entered",
+  "cityWarning": "A city must be entered",
+  "stateProvinceWarning": "A state must be entered",
+  "postalCodeWarning": "A postal code must be entered",
   "billingAddressWarning": "Une adresse de facturation doit être saisie",
   "search": "Rechercher",
   "glCode": "GL Code",
   "vendorCode": "Vendor Code",
-  "erpJobCode": "ERP Job Code"
+  "erpJobCode": "ERP Job Code",
+  "country": "Country",
+  "addressLine1": "Address Line 1",
+  "addressLine2": "Address Line 2",
+  "city": "City",
+  "stateProvince": "State / Province",
+  "postalCode": "Postal Code",
+  "sameAddress": "Same address as billing",
+  "countryPlaceholder": "Select country",
+  "adr1Placeholder": "Enter project`s address",
+  "adr2Placeholder": "Enter address 2",
+  "cityPlaceholder": "Enter city",
+  "statePlaceholder": "Select",
+  "postalCodePlaceholder": "Enter postal",
+  "orderDetailsTab": "Order Details",
+  "deliveryDetailsTab": "Delivery Details"
 }

@@ -3,7 +3,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { DiscoveryItemViewModel } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import {
   Assembly,
   AssemblyFolder,
@@ -11,7 +11,7 @@ import {
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
@@ -47,6 +47,8 @@ describe('AssembliesEffects', () => {
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.selectedFolder$ = EMPTY;
     assembliesFacade.selectedAssembly$ = EMPTY;
+    assembliesFacade.expandedFoldersKeys$ = EMPTY;
+    assembliesFacade.selectedRootFolderId$ = EMPTY;
 
     assetManagerService = MockService(AssetManagerService);
 
@@ -105,6 +107,29 @@ describe('AssembliesEffects', () => {
     expect(subject.createFolderStructure$).toBeObservable(
       hot('-a', { a: AssembliesActions.createFolderStructureSuccess({ folders: foldersResponse }) })
     );
+  });
+
+  it('should dispatch an action to createFolderStructureFailure on error from server for createFolderStructure  is triggered', () => {
+    const serviceStub = TestBed.inject(AssembliesService);
+    const subject = TestBed.inject(AssembliesEffects);
+
+    const errorResponse = new HttpErrorResponse({
+      error: '404 error',
+      status: 404,
+      statusText: 'Not Found',
+    });
+
+    const response = cold('#', null, errorResponse);
+    const serviceSpy = spyOn(serviceStub, 'createFolderStructure').and.returnValue(response);
+
+    actions$ = hot('-a', {
+      a: AssembliesActions.createFolderStructure(),
+    });
+
+      expect(subject.createFolderStructure$).toBeObservable(
+        hot('-a', { a: AssembliesActions.createFolderStructureFailure({ error: errorResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
   });
 
   describe('loadFolders$', () => {
@@ -199,33 +224,11 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.createFolder({
           newFolderName: 'new',
           parentFolderId: '456',
-          addToState: true,
         }),
       });
 
       expect(subject.createFolder$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse, addToState: true }) })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
-    });
-
-    it('should dispatch an action to createFolderSuccess after success creating root level folder', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      const subject = TestBed.inject(AssembliesEffects);
-      const foldersResponse = of({ id: '123', path: 'Folder' });
-
-      const folderServiceResponse = cold('a', { a: foldersResponse });
-      const serviceSpy = spyOn(serviceStub, 'addNewFolder').and.returnValue(folderServiceResponse);
-      actions$ = hot('-a', {
-        a: AssembliesActions.createFolder({
-          newFolderName: 'new',
-          parentFolderId: null,
-          addToState: true,
-        }),
-      });
-
-      expect(subject.createFolder$).toBeObservable(
-        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse, addToState: true }) })
+        hot('-a', { a: AssembliesActions.createFolderSuccess({ newFolder: <any>foldersResponse }) })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
@@ -245,13 +248,50 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.createFolder({
           newFolderName: 'new',
           parentFolderId: null,
-          addToState: true,
         }),
       });
 
       expect(subject.createFolder$).toBeObservable(
         hot('-a', { a: AssembliesActions.createFolderFailure({ error: errorResponse }) })
       );
+    });
+  });
+
+  describe('createFolderSuccess$', () => {
+    it(`should dispatch addExpandedFolderKey action when newFolder.parentId is not rootFolder`, () => {
+      assembliesFacade.selectedRootFolderId$ = of('rootFolderId');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.createFolderSuccess({
+          newFolder: {
+            id: '1',
+            parentId: 'parentId',
+          } as AssemblyFolder,
+        }),
+      });
+
+      expect(subject.createFolderSuccess$).toBeObservable(
+        cold('-b', { b: AssembliesActions.addExpandedFolderKey({ folderKey: 'parentId' }) })
+      );
+    });
+
+    it(`should not dispatch addExpandedFolderKey action when newFolder.parentId is rootFolder`, () => {
+      assembliesFacade.selectedRootFolderId$ = of('rootFolderId');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.createFolderSuccess({
+          newFolder: {
+            id: '1',
+            parentId: 'rootFolderId',
+          } as AssemblyFolder,
+        }),
+      });
+
+      expect(subject.createFolderSuccess$).toBeObservable(cold('-b', { b: undefined }));
     });
   });
 
@@ -396,7 +436,6 @@ describe('AssembliesEffects', () => {
       expect(routerSpy).toHaveBeenCalledWith(['assembly-builder']);
     });
   });
-
 
   describe('addAssemblyItemIn3D$', () => {
     it('should dispatch an action to addAssemblyItemIn3DSuccess after added item ', () => {
@@ -591,24 +630,30 @@ describe('AssembliesEffects', () => {
     it('should dispatch addTopazItem on success of Search For Topaz Items WITHOUT MATERIA 3D if NO MATERIA found in source ', () => {
       const topazItems = [
         {
-          id: '1',
-          longDescription: 'dimmer',
-          size: 'size',
-          usPrice: 20,
-          trimbleLabor: 30,
-          pricePerUnit: '40',
-          priceQuantity: 2,
-          laborQuantity: 3,
-          measureType: 'Count',
-          modelSources: [],
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
+            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', uomQuantity: 2, currency: 'USD' } },
+          ],
         },
-      ] as DiscoveryItemViewModel[];
+      ] as DiscoveryItemResponse[];
 
       const topazItem = {
         id: '1',
-        itemDescription: 'dimmer',
-        size: 'size',
-        price: 20,
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
         labor: 30,
         priceUnit: 2,
         laborUnit: 3,
@@ -629,24 +674,31 @@ describe('AssembliesEffects', () => {
     it('should dispatch addTopazItem on success of Search For Topaz Items WITH MATERIA 3D when materia was found in source ', () => {
       const topazItems = [
         {
-          id: '1',
-          longDescription: 'dimmer',
-          size: 'size',
-          usPrice: 20,
-          trimbleLabor: 30,
-          pricePerUnit: '40',
-          priceQuantity: 2,
-          laborQuantity: 3,
-          measureType: 'Count',
-          modelSources: ['buildingData', 'materia'],
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
+            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', uomQuantity: 2, currency: 'USD' } },
+            { provider: 'materia' },
+          ],
         },
-      ] as DiscoveryItemViewModel[];
+      ] as DiscoveryItemResponse[];
 
       const topazItem = {
         id: '1',
-        itemDescription: 'dimmer',
-        size: 'size',
-        price: 20,
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
         labor: 30,
         priceUnit: 2,
         laborUnit: 3,
@@ -667,20 +719,29 @@ describe('AssembliesEffects', () => {
     it('should dispatch addTopazItem with default values on success of Search For Topaz Items if these are missing', () => {
       const topazItems = [
         {
-          id: '1',
-          longDescription: 'dimmer',
-          pricePerUnit: '9BX9',
-          measureType: 'Count',
-          modelSources: [],
-          priceQuantity: 2,
-          laborQuantity: 3,
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: undefined,
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1' } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { uom: 'C', uomQuantity: 3 } },
+            { provider: 'traser', data: { uom: '9BX9', uomQuantity: 2 } },
+          ],
         },
-      ] as DiscoveryItemViewModel[];
+      ] as DiscoveryItemResponse[];
 
       const topazItem = {
         id: '1',
-        itemDescription: 'dimmer',
-        size: undefined,
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: 'No Size',
         price: 0,
         labor: 0,
         priceUnit: 2,
@@ -702,24 +763,30 @@ describe('AssembliesEffects', () => {
     it('should dispatch addTopazItem on success of Search For Topaz Items with laborUnit taken from priceQuantity if no laborQuantity in source ', () => {
       const topazItems = [
         {
-          id: '1',
-          longDescription: 'dimmer',
-          size: 'size',
-          usPrice: 20,
-          trimbleLabor: 30,
-          pricePerUnit: '40',
-          priceQuantity: 2,
-          laborQuantity: 0,
-          measureType: 'Count',
-          modelSources: [],
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C' } },
+            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', uomQuantity: 2, currency: 'USD' } },
+          ],
         },
-      ] as DiscoveryItemViewModel[];
+      ] as DiscoveryItemResponse[];
 
       const topazItem = {
         id: '1',
-        itemDescription: 'dimmer',
-        size: 'size',
-        price: 20,
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
         labor: 30,
         priceUnit: 2,
         laborUnit: 2,
@@ -740,24 +807,30 @@ describe('AssembliesEffects', () => {
     it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit taken from laborQuantity if no priceQuantity in source ', () => {
       const topazItems = [
         {
-          id: '1',
-          longDescription: 'dimmer',
-          size: 'size',
-          usPrice: 20,
-          trimbleLabor: 30,
-          pricePerUnit: '40',
-          priceQuantity: 0,
-          laborQuantity: 3,
-          measureType: 'Count',
-          modelSources: [],
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C', uomQuantity: 3 } },
+            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', currency: 'USD' } },
+          ],
         },
-      ] as DiscoveryItemViewModel[];
+      ] as DiscoveryItemResponse[];
 
       const topazItem = {
         id: '1',
-        itemDescription: 'dimmer',
-        size: 'size',
-        price: 20,
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
         labor: 30,
         priceUnit: 3,
         laborUnit: 3,
@@ -778,25 +851,71 @@ describe('AssembliesEffects', () => {
     it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit and laborUnit default to 1 if no priceQuantity and laborQuantity in source ', () => {
       const topazItems = [
         {
-          id: '1',
-          longDescription: 'dimmer',
-          size: 'size',
-          usPrice: 20,
-          trimbleLabor: 30,
-          pricePerUnit: '40',
-          priceQuantity: 0,
-          laborQuantity: 0,
-          measureType: 'Count',
-          modelSources: [],
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uom: 'C' } },
+            { provider: 'traser', data: { column3Price: 20.2, uom: 'C', currency: 'USD' } },
+          ],
         },
-      ] as DiscoveryItemViewModel[];
+      ] as DiscoveryItemResponse[];
 
       const topazItem = {
         id: '1',
-        itemDescription: 'dimmer',
-        size: 'size',
-        price: 20,
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
         labor: 30,
+        priceUnit: 1,
+        laborUnit: 1,
+        measureType: 'Count',
+        hasMateria3DImage: false,
+      } as TopazItem;
+
+      stateService.getItemsDetails = jasmine.createSpy('getItemsDetails').and.returnValue(of(topazItems));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForTopazItems({ topazIds: ['1'] }) });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForTopazItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addTopazItem({ topazItems: [topazItem] }) })
+      );
+    });
+
+    it('should dispatch addTopazItem on success of Search For Topaz Items with priceUnit and laborUnit default to 1 if no contributors ', () => {
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: 'Count', material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: [] } as any,
+          componentGroup: 'Hardware',
+        },
+      ] as DiscoveryItemResponse[];
+
+      const topazItem = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 0,
+        labor: 0,
         priceUnit: 1,
         laborUnit: 1,
         measureType: 'Count',
@@ -875,7 +994,7 @@ describe('AssembliesEffects', () => {
 
       expect(subject.moveAssembly$).toBeObservable(
         hot('-a', {
-          a: AssembliesActions.moveAssemblySuccess(),
+          a: AssembliesActions.moveAssemblySuccess({ assemblyId: 'id' }),
         })
       );
       expect(serviceSpy).toHaveBeenCalledWith('id', 'folderId');
@@ -905,7 +1024,7 @@ describe('AssembliesEffects', () => {
   });
 
   describe('moveFolder', () => {
-    it('should dispatch an action to moveFolderSuccess after move folder to other location', () => {
+    it('should dispatch an action to moveFolderSuccess after folder was moved to other location', () => {
       const serviceStub = TestBed.inject(AssembliesService);
       const returnedFolder = {
         id: '1',
@@ -941,7 +1060,6 @@ describe('AssembliesEffects', () => {
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
-
       const subject = TestBed.inject(AssembliesEffects);
 
       actions$ = hot('-a', {
@@ -955,6 +1073,28 @@ describe('AssembliesEffects', () => {
       expect(subject.moveFolder$).toBeObservable(hot('-a', { a: AssembliesActions.moveFolderFailure() }));
       expect(serviceSpy).toHaveBeenCalled();
       expect(toastSpy).toHaveBeenCalledWith('en.assemblies.assembliesGrid.folderMovedFailure');
+    });
+  });
+
+  describe('moveFolderSuccess$', () => {
+    it(`should dispatch addExpandedFolderKey action when movedFolder.parentId is not rootFolder and it's not in expandedFoldersKeys list`, () => {
+      assembliesFacade.expandedFoldersKeys$ = of(['folderId']);
+      assembliesFacade.selectedRootFolderId$ = of('rootFolderId');
+
+      const subject = TestBed.inject(AssembliesEffects);
+
+      actions$ = hot('-a', {
+        a: AssembliesActions.moveFolderSuccess({
+          movedFolder: {
+            id: '1',
+            parentId: 'parentId',
+          } as AssemblyFolder,
+        }),
+      });
+
+      expect(subject.moveFolderSuccess$).toBeObservable(
+        cold('-b', { b: AssembliesActions.addExpandedFolderKey({ folderKey: 'parentId' }) })
+      );
     });
   });
 
@@ -980,6 +1120,240 @@ describe('AssembliesEffects', () => {
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.clearInMemoryDatabase$).toBeObservable(
         hot('-a-|', { a: AssembliesActions.clearInMemoryDatabaseFailure({ error: 'error' }) })
+      );
+    });
+  });
+
+  describe('getRootFolders$', () => {
+    it('should dispatch getRootFoldersSuccess on success and call service to getRootFolders', () => {
+      const assembliesService = TestBed.inject(AssembliesService);
+
+      const foldersResponse = [
+        {
+          id: '123',
+          path: 'Folder',
+        },
+        {
+          id: '1234',
+          path: 'Folder1',
+        },
+      ] as AssemblyFolder[];
+
+      const serviceSpy = spyOn(assembliesService, 'getRootFolders').and.returnValue(of(foldersResponse));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.getRootFolders() });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.getRootFolders$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.getRootFoldersSuccess({ folders: foldersResponse }) })
+      );
+
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch getRootFoldersFailure on error', () => {
+      const toastServiceStub = TestBed.inject(ToastService);
+      const createToastSpy = spyOn(toastServiceStub, 'error');
+
+      const assembliesService = TestBed.inject(AssembliesService);
+      spyOn(assembliesService, 'getRootFolders').and.returnValue(cold('#', {}, 'error'));
+
+      actions$ = hot('-a-|', { a: AssembliesActions.getRootFolders() });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.getRootFolders$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.getRootFoldersFailure({ error: 'error' }) })
+      );
+      expect(createToastSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('loadAssembly$', () => {
+    it('should dispatch an action to loadAssembliesSuccess after success retrieving assemblies', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const assembliesResponse = of([
+        {
+          id: '854925',
+          assetName: 'Asset',
+          createdDate: '10.02.2023',
+          createdBy: 'Anonymous',
+          modifiedBy: 'Anonymous',
+          path: 'Electrical/sub/path',
+        },
+        {
+          id: '466752',
+          assetName: 'Asset Creation ',
+          createdDate: '09.02.2023',
+          createdBy: 'The Mouse',
+          modifiedDate: '09.02.2023',
+          modifiedBy: 'The Mouse',
+          path: 'Electrical/Dimmer/Folder',
+        },
+      ]);
+      const serviceResponse = cold('a', { a: assembliesResponse });
+      const serviceSpy = spyOn(serviceStub, 'getAssemblies').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblies({
+          folderId: null,
+        }),
+      });
+
+      expect(subject.loadAssemblies$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadAssembliesSuccess({ assemblies: <any>assembliesResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to loadAssembliesFailure when there has been error retrieving assemblies', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const serviceResponse = cold('#', null, errorResponse);
+      spyOn(serviceStub, 'getAssemblies').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblies({
+          folderId: null,
+        }),
+      });
+
+      expect(subject.loadAssemblies$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadAssembliesFailure({ error: errorResponse }) })
+      );
+    });
+  });
+
+  describe('deleteAssembly$', () => {
+    it('should dispatch an action to deleteAssemblySuccess after assembly was deleted', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const deleteResponse = of(true);
+
+      const serviceResponse = cold('a', { a: deleteResponse });
+      const serviceSpy = spyOn(serviceStub, 'deleteAssembly').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.deleteAssembly$).toBeObservable(
+        hot('-a', { a: AssembliesActions.deleteAssemblySuccess({ assemblyId: '456' }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to deleteAssemblyFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const serviceResponse = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'deleteAssembly').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.deleteAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.deleteAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.deleteAssemblyFailure() }));
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('duplicateAssembly$', () => {
+    it('should dispatch an action to duplicateAssemblySuccess after assembly was duplicated', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const assembly = {
+        id: '1',
+      } as Assembly;
+
+      const serviceResponse = cold('a', { a: assembly });
+      const serviceSpy = spyOn(serviceStub, 'duplicateAssembly').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.duplicateAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.duplicateAssembly$).toBeObservable(
+        hot('-a', { a: AssembliesActions.duplicateAssemblySuccess({ assembly: assembly }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to duplicateAssemblyFailure on error from server', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const serviceResponse = cold('#', null, errorResponse);
+      const serviceSpy = spyOn(serviceStub, 'duplicateAssembly').and.returnValue(serviceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.duplicateAssembly({ assemblyId: '456' }),
+      });
+
+      expect(subject.duplicateAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.duplicateAssemblyFailure() }));
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('addExpandedFolderKey$', () => {
+    it('should dispatch an action to loadFoldersSuccess after success retrieving folders', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const foldersResponse = of([
+        {
+          id: '123',
+          path: 'Folder',
+        },
+        {
+          id: '1234',
+          path: 'Folder1',
+        },
+      ] as AssemblyFolder[]);
+
+      const folderServiceResponse = cold('a', { a: foldersResponse });
+      const serviceSpy = spyOn(serviceStub, 'getFoldersByParentId').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.addExpandedFolderKey({
+          folderKey: '123',
+        }),
+      });
+
+      expect(subject.addExpandedFolderKey$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadFoldersSuccess({ folders: <any>foldersResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to loadFoldersFailure when there has been error retrieving folders', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const folderServiceResponse = cold('#', null, errorResponse);
+      spyOn(serviceStub, 'getFoldersByParentId').and.returnValue(folderServiceResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.addExpandedFolderKey({
+          folderKey: '123',
+        }),
+      });
+
+      expect(subject.addExpandedFolderKey$).toBeObservable(
+        hot('-a', { a: AssembliesActions.loadFoldersFailure({ error: errorResponse }) })
       );
     });
   });
