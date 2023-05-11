@@ -75,11 +75,12 @@ describe('Service: TakeoffOrchestrator', () => {
       url: `${takeoffOrchestratorConfig.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
     };
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
-    expect(hub.off).toHaveBeenCalledTimes(4);
+    expect(hub.off).toHaveBeenCalledTimes(5);
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationCompleted');
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationError');
     expect(hub.off).toHaveBeenCalledWith('UnlinkLineItemAnnotationCompleted');
     expect(hub.off).toHaveBeenCalledWith('DeleteTakeoffCompleted');
+    expect(hub.off).toHaveBeenCalledWith('LinkAnnotationCompleted');
   });
 
   it('saveTakeoff() should dispatch an saveTakeoff() action with the line items and annotation group', () => {
@@ -141,5 +142,41 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: item })
     );
+  });
+
+  it('linkLineItemAnnotation() should dispatch an linkLineItemAnnotation() action with the line item, estimate and annotationGroup ids', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const item = { 
+      annotationGroupId: 'annotationGroupId1', 
+      count: 3,
+      estimateId: 'estId1',
+      estimateLineItemId: 'estimateLineItemId1', 
+      length: 0
+    };
+
+    subject.linkLineItemAnnotation(item);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem: item })
+    );
+  });
+
+  it('isLinkedSuccessfully$ should return true if the link is successfully', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === TakeoffOrchestratorSelectors.getLinkSuccessResult) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+
+    const emits = [];
+    subject.isLinkedSuccessfully$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toBeTruthy();
   });
 });

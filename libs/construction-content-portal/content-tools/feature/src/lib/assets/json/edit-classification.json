@@ -1,0 +1,236 @@
+[
+  {
+    "id": 1,
+    "headId": 0,
+    "isGroup": true,
+    "name": "Add New Component Group",
+    "type": "",
+    "status": ""
+  },
+  {
+    "id": 2,
+    "headId": 0,
+    "isGroup": false,
+    "name": "Box & Cabinets",
+    "type": "Component Group",
+    "status": "Approved"
+  },
+  {
+    "id": 3,
+    "headId": 2,
+    "isGroup": true,
+    "name": "Add New Product Class",
+    "type": "",
+    "status": ""
+  },
+  {
+    "id": 4,
+    "headId": 2,
+    "name": "Box Accessories",
+    "isGroup": false,
+    "type": "Product Group",
+    "status": "Approved"
+  },
+  {
+    "id": 5,
+    "headId": 4,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "",
+    "status": ""
+  },
+  {
+    "id": 6,
+    "headId": 4,
+    "name": "Add-A-Depth Ring",
+    "isGroup": false,
+    "type": "Product Type",
+    "status": "Approved"
+  },
+  {
+    "id": 7,
+    "headId": 4,
+    "name": "Box Gasket",
+    "isGroup": false,
+    "type": "Product Type",
+    "status": "Approved"
+  },
+  {
+    "id": 8,
+    "headId": 2,
+    "name": "Cabinets",
+    "isGroup": false,
+    "type": "Product Group",
+    "status": "Approved"
+  },
+  {
+    "id": 9,
+    "headId": 8,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "",
+    "status": ""
+  },
+  {
+    "id": 10,
+    "headId": 8,
+    "name": "Telephone Cabinet",
+    "isGroup": false,
+    "type": "Product Type",
+    "status": "Approved"
+  },
+  {
+    "id": 11,
+    "headId": 8,
+    "name": "Telephone Cabinet 2",
+    "isGroup": false,
+    "type": "Product Type",
+    "status": "Approved"
+  },
+  {
+    "id": 12,
+    "headId": 2,
+    "name": "Device Box Covers",
+    "isGroup": false,
+    "type": "Product Group",
+    "status": "Approved"
+  },
+  {
+    "id": 13,
+    "headId": 12,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "",
+    "status": ""
+  },
+  {
+    "id": 14,
+    "headId": 12,
+    "name": "Pre-Ganged Box Cover",
+    "isGroup": false,
+    "type": "Product Type",
+    "status": "Approved"
+  },
+  {
+    "id": 15,
+    "headId": 12,
+    "name": "Utility Box Cover",
+    "isGroup": false,
+    "type": "Product Type",
+    "status": "Approved"
+  },
+
+
+  {
+    "id": 16,
+    "headId": 0,
+    "isGroup": false,
+    "name": "Accessories",
+    "type": "Component Group",
+    "status": "Approved"
+  },
+  {
+    "id": 17,
+    "headId": 16,
+    "isGroup": true,
+    "name": "Add New Product Class",
+    "type": "",
+    "status": ""
+  },
+  {
+    "id": 18,
+    "headId": 16,
+    "name": "Drain Accessories",
+    "isGroup": false,
+    "type": "Product Group",
+    "status": "Approved"
+  },
+  {
+    "id": 19,
+    "headId": 18,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "",
+    "status": ""
+  },
+  {
+    "id": 21,
+    "headId": 18,
+    "name": "Cast Iron Service Box",
+    "isGroup": false,
+    "type": "Product Type",
+    "status": "Approved"
+  },
+  {
+    "id": 22,
+    "headId": 18,
+    "name": "Drain Add-ons",
+    "isGroup": false,
+    "type": "Product Type",
+    "status": "Approved"
+  },
+  {
+    "id": 23,
+    "headId": 16,
+    "name": "HVAC Specialties",
+    "isGroup": false,
+    "type": "Product Group",
+    "status": "Approved"
+  },
+  {
+    "id": 24,
+    "headId": 23,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "",
+    "status": ""
+  },
+  {
+    "id": 25,
+    "headId": 23,
+    "name": "Air Vent",
+    "isGroup": false,
+    "type": "Product Type",
+    "status": "Approved"
+  },
+  {
+    "id": 26,
+    "headId": 23,
+    "name": "Temperature Control Valve",
+    "isGroup": false,
+    "type": "Product Type",
+    "status": "Approved"
+  },
+  {
+    "id": 27,
+    "headId": 16,
+    "name": "Plumbing Equipment",
+    "isGroup": false,
+    "type": "Product Group",
+    "status": "Approved"
+  },
+  {
+    "id": 28,
+    "headId": 27,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "",
+    "status": ""
+  },
+  {
+    "id": 29,
+    "headId": 27,
+    "name": "Trap Primer",
+    "isGroup": false,
+    "type": "Product Type",
+    "status": "Approved"
+  },
+  {
+    "id": 30,
+    "headId": 27,
+    "name": "Wall Hydrant",
+    "isGroup": false,
+    "type": "Product Type",
+    "status": "Approved"
+  }
+]
