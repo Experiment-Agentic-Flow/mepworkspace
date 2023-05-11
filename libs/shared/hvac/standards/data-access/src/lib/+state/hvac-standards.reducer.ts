@@ -1,5 +1,5 @@
 import { Action, on, createReducer } from '@ngrx/store';
-import { Gauge, Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Dimension, Gauge, Metal, PressureClass, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import * as hvacStandardsActions from './hvac-standards.actions';
 
 export const HVAC_STANDARDS_FEATURE_KEY = 'hvac-standards';
@@ -12,26 +12,31 @@ export interface HvacStandardsState {
   gauges: Gauge[];
   metals: Metal[];
   standards: Standard[];
+  dimensions: Dimension[];
   selectedMaterialId: string;
   selectedShopId: string;
   selectedStandardId: string;
+  selectedPressureClassId: string;
 }
 
 export const initialState: HvacStandardsState = {
   gauges: null,
   metals: null,
   standards: null,
+  dimensions: null,
   selectedMaterialId: null,
   selectedShopId: null,
   selectedStandardId: null,
+  selectedPressureClassId: null,
 };
 
 export const hvacStandardsReducer = createReducer(
   initialState,
   on(hvacStandardsActions.createStandardSuccess, (state, action) => ({
-      ...state,
-      standards: [...state.standards, action.standard],
-      selectedStandardId: action.standard.standardId,
+    ...state,
+    standards: [...state.standards, action.standard],
+    selectedStandardId: action.standard.standardId,
+    selectedPressureClassId: null
   })),
   on(hvacStandardsActions.editMetalSuccess, (state, action) => ({
     ...state,
@@ -54,8 +59,16 @@ export const hvacStandardsReducer = createReducer(
     standards: action.standards,
   })),
   on(hvacStandardsActions.loadStandardSuccess, (state, action) => ({
-      ...state,
-      standards: [...state.standards.filter((standard) => standard.standardId !== action.standard.standardId), action.standard],
+    ...state,
+    standards: [...state.standards.filter((standard) => standard.standardId !== action.standard.standardId), action.standard],
+  })),
+  on(hvacStandardsActions.loadDimensionsSuccess, (state, action) => ({
+    ...state,
+    dimensions: action.dimensions,
+  })),
+  on(hvacStandardsActions.editDimensionSuccess, (state, action) => ({
+    ...state,
+    dimensions: [...state.dimensions.filter((dimension) => dimension.dimensionId !== action.payload.dimensionId), action.payload],
   })),
   on(hvacStandardsActions.setGauges, (state, action) => ({
     ...state,
@@ -68,6 +81,12 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.setSelectedStandard, (state, action) => ({
     ...state,
     selectedStandardId: action.standardId,
+    selectedPressureClassId: null
+  })),
+  on(hvacStandardsActions.setSelectedPressureClass, (state, action) => ({
+    ...state,
+    selectedPressureClassId: action.pressureClassId,
+    selectedStandardId: null
   })),
   on(hvacStandardsActions.deleteStandardSuccess, (state, action) => ({
     ...state,
