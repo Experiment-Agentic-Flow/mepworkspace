@@ -5412,6 +5412,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const selectedAnnotationGroup = <any>{
         id: 'annotationGroupId',
         estimateId: 'estimateId',
+        annotations: []
       };
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
@@ -5455,14 +5456,26 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
     });
 
-    it('should call linkLineItemAnnotation when link button is clicked', () => {
-      const selectedAnnotationGroup = <any> {
-        id: 'annotationGroupId', estimateId: 'estimateId'
-      }
+    it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked', () => {
+      const selectedAnnotationGroup = <any>{
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        annotations: [
+          { type: 'circle' },
+          { type: 'line', length: 1.5 },
+          { type: 'circle' },
+          { type: 'line', length: 3.5 },
+          { type: 'circle' },
+        ],
+      };
+
+      let expectedCount = 3;
+      let expectedLength = 5;
+
       const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       component.getlinkSnackBarDetails$ = of({isOpen: true, lineItemId: 'estimateLineItemId'});
-     
+
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
       const linkLineItemAnnotationSpy = spyOn(stateService, 'linkLineItemAnnotation');
@@ -5472,11 +5485,11 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(linkLineItemAnnotationSpy).toHaveBeenCalledOnceWith(
         {
-          estimateLineItemId: 'estimateLineItemId', 
-          annotationGroupId: selectedAnnotationGroup.id, 
+          estimateLineItemId: 'estimateLineItemId',
+          annotationGroupId: selectedAnnotationGroup.id,
           estimateId: selectedAnnotationGroup.estimateId,
-          count: 10,
-          length: 0
+          count: expectedCount,
+          length: expectedLength
         })
     });
   });
