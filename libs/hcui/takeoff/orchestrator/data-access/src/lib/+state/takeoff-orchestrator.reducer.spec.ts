@@ -68,4 +68,23 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result).toBeDefined();
     expect(result.deleteTakeoffInformation).toBe(undefined);
   });
+
+  it('should set linkInformation when linkLineItemAnnotationSuccess()', () => {
+    const linkInformation = { success: true };
+    const action = TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: linkInformation });
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.linkInformation).toBe(linkInformation);
+  });
+
+  it('should set linkInformation with undefined when linkLineItemAnnotationCompleted()', () => {
+    const action = TakeoffOrchestratorActions.linkLineItemAnnotationCompleted();
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.linkInformation).toBe(undefined);
+  });
 });

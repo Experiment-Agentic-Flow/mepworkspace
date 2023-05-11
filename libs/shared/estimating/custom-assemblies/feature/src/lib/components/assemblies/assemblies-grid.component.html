@@ -22,6 +22,7 @@
       <mep-grid *ngIf="hasAssemblies; else noAssemblies" id="assembliesGrid" [gridOptions]="gridOptions"></mep-grid>
     </ng-container>
   </ng-template>
+
   <ng-template #noSelectedFolder>
     <div id="noSelectedFolderContainer">
       <div id="noSelectedFolderCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
