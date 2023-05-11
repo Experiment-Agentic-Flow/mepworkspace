@@ -1,10 +1,10 @@
-import { Action } from '@ngrx/store';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { CustomItemsTakeoffState, customItemsTakeoffReducer, initialState } from './custom-items-takeoff.reducer';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import * as TakeoffPanelAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Action } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
+import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
+import { CustomItemsTakeoffState, customItemsTakeoffReducer, initialState } from './custom-items-takeoff.reducer';
 
 describe('CustomItemsTakeoffReducer', () => {
   let state: CustomItemsTakeoffState;
@@ -34,7 +34,7 @@ describe('CustomItemsTakeoffReducer', () => {
           measureType: itemMeasurementType,
           manufacturer: 'Trimble',
           sizeString: '1x2x3',
-      } as EstimateLineItem;
+        } as EstimateLineItem;
 
         const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.contentSelected({ content }));
 
