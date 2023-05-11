@@ -13,8 +13,8 @@
 </div>
 
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
-  <mep-canvas-toolbar
-    #canvasToolbar
+  <mep-main-graphical-takeoff-toolbar
+    #mainToolbar
     [activeDrawing]="activeDrawing"
     [availableScales]="scales$ | async"
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
@@ -32,7 +32,7 @@
     [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
     mepSpinnerSize="large"
   >
-  </mep-canvas-toolbar>
+  </mep-main-graphical-takeoff-toolbar>
 
   <mep-adder-elevation-pane
     #adderElevationPane

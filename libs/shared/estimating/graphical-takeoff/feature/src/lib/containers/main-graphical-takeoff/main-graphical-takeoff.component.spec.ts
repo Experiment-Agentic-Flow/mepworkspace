@@ -1,3 +1,4 @@
+import { Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -36,7 +37,6 @@ import {
   AnnotationPropertiesComponent,
   CalibrateDrawingPaneComponent,
   CanvasAlertComponent,
-  CanvasToolbarComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
   DrawingViewToolbarComponent,
@@ -104,6 +104,7 @@ import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject }
 import { StateService } from '../../application-services/state.service';
 import { DrawingCompareSidePanelComponent } from '../../components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
+import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import {
   CanvasCallbackHandler,
   DataHandlerOptions,
@@ -113,7 +114,6 @@ import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snac
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { Directive, Input } from '@angular/core';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -264,11 +264,11 @@ describe('MainGraphicalTakeoffComponent', () => {
       getDrawingOverlays() {},
       linkLineItemAnnotation(value) {},
       get featureLinkUnlinkAnnotation$() {
-        return of(false)
+        return of(false);
       },
       get isLinkedSuccessfully$() {
-        return of(false)
-      }
+        return of(false);
+      },
     });
 
     canvasStateService = <any>{
@@ -366,47 +366,47 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     savedOverlaysService = MockService(SavedOverlaysService);
 
-  @Directive({ selector: '[mepSpinner]' })
-  class MepSpinnerDirectiveStub {
-    @Input() mepSpinner;
-    @Input() mepSpinnerSize;
-    @Input() mepSpinnerPosition;
-  }
+    @Directive({ selector: '[mepSpinner]' })
+    class MepSpinnerDirectiveStub {
+      @Input() mepSpinner;
+      @Input() mepSpinnerSize;
+      @Input() mepSpinnerPosition;
+    }
 
     await TestBed.configureTestingModule({
       declarations: [
-        MainGraphicalTakeoffComponent,
-        MockComponent(CanvasComponent),
-        MockComponent(DrawingTabComponent),
-        MockComponent(CanvasToolbarComponent),
-        MockComponent(AnnotationPropertiesComponent),
-        MockComponent(QuantityPopupComponent),
-        MockComponent(DebugToolsPanelComponent),
+        DxoPositionTestDoubleComponent,
         DxPopupTestDoubleComponent,
         DxTemplateTestDoubleDirective,
-        DxoPositionTestDoubleComponent,
-        MockDirective(SpinnerDirective),
+        MainGraphicalTakeoffComponent,
         MepSpinnerDirectiveStub,
-        MockDirective(AutoSelectDirective),
-        MockComponent(CreateWorkspacePopupComponent),
-        MockComponent(CalibrateDrawingPaneComponent),
-        MockComponent(DrawingViewToolbarComponent),
-        MockComponent(SliderPanelComponent),
+        MockComponent(AdderElevationPaneComponent),
+        MockComponent(AnnotationFlyoutComponent),
+        MockComponent(AnnotationPropertiesComponent),
+        MockComponent(AutocountRepeatSearchComponent),
+        MockComponent(AutoCountSearchPopupComponent),
+        MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutoCountSidePanelComponent),
         MockComponent(AutomateTakeoffSidePanelComponent),
-        MockComponent(AutoCountSearchPopupComponent),
-        MockComponent(AdderElevationPaneComponent),
+        MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(CanvasAlertComponent),
-        MockComponent(LinkTakeoffComponent),
-        MockComponent(AutoCountSearchResultComponent),
-        MockComponent(AutocountRepeatSearchComponent),
+        MockComponent(CanvasComponent),
         MockComponent(CompareDrawingsListComponent),
-        MockComponent(HoverPanelComponent),
-        MockComponent(ScaleChangeNotificationPopUpComponent),
-        MockComponent(MepInfographicComponent),
-        MockComponent(RenameDrawingComponent),
-        MockComponent(AnnotationFlyoutComponent),
+        MockComponent(CreateWorkspacePopupComponent),
+        MockComponent(DebugToolsPanelComponent),
         MockComponent(DrawingCompareSidePanelComponent),
+        MockComponent(DrawingTabComponent),
+        MockComponent(DrawingViewToolbarComponent),
+        MockComponent(HoverPanelComponent),
+        MockComponent(LinkTakeoffComponent),
+        MockComponent(MainGraphicalTakeoffToolbarComponent),
+        MockComponent(MepInfographicComponent),
+        MockComponent(QuantityPopupComponent),
+        MockComponent(RenameDrawingComponent),
+        MockComponent(ScaleChangeNotificationPopUpComponent),
+        MockComponent(SliderPanelComponent),
+        MockDirective(AutoSelectDirective),
+        MockDirective(SpinnerDirective),
       ],
       imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
       providers: [
@@ -1092,7 +1092,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     [
       { isOpen: true, lineItemId: 'estimate-id' },
-      { isOpen: false, lineItemId: 'estimate-id' }
+      { isOpen: false, lineItemId: 'estimate-id' },
     ].forEach((testCase) => {
       it('should call toggleAnnotationLink with isOpen value when the isOpen property of getLinkSnackBarVisible is set to isOpen input value on ngOnInit', () => {
         fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
@@ -1562,11 +1562,11 @@ describe('MainGraphicalTakeoffComponent', () => {
           id: 'command-id',
           command: COMMAND.openStyleSelector,
         };
-        spyOn(component.canvasToolbar, 'openStyleSelector');
+        spyOn(component.mainToolbar, 'openStyleSelector');
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(component.canvasToolbar.openStyleSelector).toHaveBeenCalledTimes(1);
+        expect(component.mainToolbar.openStyleSelector).toHaveBeenCalledTimes(1);
       });
 
       it(`should call openLayerSelector when the command is openLayerSelector`, () => {
@@ -1574,11 +1574,11 @@ describe('MainGraphicalTakeoffComponent', () => {
           id: 'command-id',
           command: COMMAND.openLayerSelector,
         };
-        spyOn(component.canvasToolbar, 'openLayerSelector');
+        spyOn(component.mainToolbar, 'openLayerSelector');
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(component.canvasToolbar.openLayerSelector).toHaveBeenCalledTimes(1);
+        expect(component.mainToolbar.openLayerSelector).toHaveBeenCalledTimes(1);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
@@ -2203,7 +2203,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           drawingLength: 1,
         };
         component.isCalibratePaneVisible = true;
-        spyOn(component.canvasToolbar, 'openScaleSelector');
+        spyOn(component.mainToolbar, 'openScaleSelector');
       });
 
       describe('if workspace is pending calibration', () => {
@@ -2229,7 +2229,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.onCalibrateCancel();
           flush();
 
-          expect(component.canvasToolbar.openScaleSelector).not.toHaveBeenCalled();
+          expect(component.mainToolbar.openScaleSelector).not.toHaveBeenCalled();
         }));
       });
 
@@ -2237,7 +2237,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.onCalibrateCancel();
         flush();
 
-        expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
+        expect(component.mainToolbar.openScaleSelector).toHaveBeenCalled();
       }));
 
       describe('disableCalibrateScaleMode()', () => {
@@ -3705,14 +3705,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       spyOn(stateService, 'selectDrawing');
       spyOn(stateService, 'loadAllScales');
 
-      spyOn(component.canvasToolbar, 'openScaleSelector');
+      spyOn(component.mainToolbar, 'openScaleSelector');
 
       component.onSelectedDrawingChanged(selectedDrawing);
       flush();
 
       expect(stateService.selectDrawing).toHaveBeenCalled();
       expect(stateService.loadAllScales).toHaveBeenCalled();
-      expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
+      expect(component.mainToolbar.openScaleSelector).toHaveBeenCalled();
     }));
 
     it('should set isScaleSet  to true when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
@@ -5376,8 +5376,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
         stateService.autoRenameDrawingEnabled$ = of(value);
         component.startSubscriptions();
-        let result : boolean;
-        component.isAutoRenameDrawingEnabled$.subscribe((value)=>result = value);
+        let result: boolean;
+        component.isAutoRenameDrawingEnabled$.subscribe((value) => (result = value));
         expect(result).toEqual(value);
       });
     });
@@ -5456,13 +5456,14 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should call linkLineItemAnnotation when link button is clicked', () => {
-      const selectedAnnotationGroup = <any> {
-        id: 'annotationGroupId', estimateId: 'estimateId'
-      }
+      const selectedAnnotationGroup = <any>{
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+      };
       const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       const component = fixture.componentInstance;
-      component.getlinkSnackBarDetails$ = of({isOpen: true, lineItemId: 'estimateLineItemId'});
-     
+      component.getlinkSnackBarDetails$ = of({ isOpen: true, lineItemId: 'estimateLineItemId' });
+
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
       const linkLineItemAnnotationSpy = spyOn(stateService, 'linkLineItemAnnotation');
@@ -5470,14 +5471,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
       component.onAnnotationLinkBtnClicked();
 
-      expect(linkLineItemAnnotationSpy).toHaveBeenCalledOnceWith(
-        {
-          estimateLineItemId: 'estimateLineItemId', 
-          annotationGroupId: selectedAnnotationGroup.id, 
-          estimateId: selectedAnnotationGroup.estimateId,
-          count: 10,
-          length: 0
-        })
+      expect(linkLineItemAnnotationSpy).toHaveBeenCalledOnceWith({
+        estimateLineItemId: 'estimateLineItemId',
+        annotationGroupId: selectedAnnotationGroup.id,
+        estimateId: selectedAnnotationGroup.estimateId,
+        count: 10,
+        length: 0,
+      });
     });
   });
 
@@ -5499,9 +5499,10 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('selectedAnnotationGroup$ subscribe in ngOnInit', () => {
     it('should set value for selectedAnnotationGroup', () => {
-      const selectedAnnotationGroup = <any> {
-        id: 'annotationGroupId', estimateId: 'estimateId'
-      }
+      const selectedAnnotationGroup = <any>{
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+      };
       const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       const component = fixture.componentInstance;
 

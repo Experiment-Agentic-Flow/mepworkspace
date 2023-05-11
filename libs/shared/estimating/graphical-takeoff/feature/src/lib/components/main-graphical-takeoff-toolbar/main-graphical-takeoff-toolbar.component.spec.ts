@@ -1,13 +1,12 @@
 import { SimpleChange, SimpleChanges } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LegendProcessor, ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, CANVAS_OBJECT_GROUP_TYPE, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { CANVAS_OBJECT_GROUP_TYPE, COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -17,12 +16,13 @@ import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { ScalesService } from '../../services/scales.service';
-import { CanvasToolbarComponent } from './canvas-toolbar.component';
+import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
+import { StateService } from '../../application-services/state.service';
+import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
 
-describe('CanvasToolbarComponent', () => {
-  let component: CanvasToolbarComponent;
-  let fixture: ComponentFixture<CanvasToolbarComponent>;
+describe('MainGraphicalTakeoffToolbarComponent', () => {
+  let component: MainGraphicalTakeoffToolbarComponent;
+  let fixture: ComponentFixture<MainGraphicalTakeoffToolbarComponent>;
   const translocoServiceStub = {
     translateObject() {},
     config: {
@@ -118,7 +118,7 @@ describe('CanvasToolbarComponent', () => {
     await TestBed.configureTestingModule({
       imports: [FormsModule, NgSelectModule],
       declarations: [
-        CanvasToolbarComponent,
+        MainGraphicalTakeoffToolbarComponent,
         MockComponent(ToolbarComponent),
         MockComponent(LayerSelectorComponent),
         MockComponent(StyleSelectorComponent),
@@ -138,12 +138,12 @@ describe('CanvasToolbarComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(CanvasToolbarComponent);
+    fixture = TestBed.createComponent(MainGraphicalTakeoffToolbarComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should create', () => {    
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
@@ -402,7 +402,9 @@ describe('CanvasToolbarComponent', () => {
 
     [true, false].forEach((testCase) => {
       it(`should change state = ${testCase} of toggleAutomateTakeoffPanel tool when isAutomateTakeoffPanelOpen = ${testCase}`, () => {
-        const toggleAutomateTakeoffTool: CanvasCommand = { command: COMMAND.toggleAutomateTakeoffPanel } as CanvasCommand;
+        const toggleAutomateTakeoffTool: CanvasCommand = {
+          command: COMMAND.toggleAutomateTakeoffPanel,
+        } as CanvasCommand;
 
         component.takeoffTools = [toggleAutomateTakeoffTool];
 

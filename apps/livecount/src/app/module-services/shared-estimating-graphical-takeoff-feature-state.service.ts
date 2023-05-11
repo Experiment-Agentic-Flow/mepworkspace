@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
@@ -10,10 +11,10 @@ import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { NEVER } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { NEVER } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -21,6 +22,8 @@ import { NEVER } from 'rxjs';
 export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateService {
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
+  activeLayerId$ = this.layersFacade.activeLayerId$;
+  activeStyleId$ = this.stylesFacade.activeStyleId$
   allDrawings$ = this.drawingsFacade.allDrawings$;
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
@@ -60,6 +63,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
+  setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
+  setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);
   selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
   selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
@@ -78,7 +83,13 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   setDrawingsListFilterText = (filteredText: string) => {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
   };
-  linkLineItemAnnotation(_linkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string; count: number; length: number; }) {
+  linkLineItemAnnotation(_linkItem: {
+    estimateLineItemId: string;
+    annotationGroupId: string;
+    estimateId: string;
+    count: number;
+    length: number;
+  }) {
     throw new Error('Method not implemented.');
   }
 
@@ -89,7 +100,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private estimatesFacade: HcuiEstimatesFacade,
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService
+    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
+    private stylesFacade: StylesFacade
   ) {
     super();
   }

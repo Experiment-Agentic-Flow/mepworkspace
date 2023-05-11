@@ -18,15 +18,15 @@ import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotatio
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LegendProcessor } from 'libs/shared/canvas-framework/feature/src/lib/services/legend.processor';
 import { takeUntil } from 'rxjs/operators';
+import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
-import { ScalesService } from '../../services/scales.service';
 
 @Component({
-  selector: 'mep-canvas-toolbar',
-  templateUrl: './canvas-toolbar.component.html',
-  styleUrls: ['./canvas-toolbar.component.scss'],
+  selector: 'mep-main-graphical-takeoff-toolbar',
+  templateUrl: './main-graphical-takeoff-toolbar.component.html',
+  styleUrls: ['./main-graphical-takeoff-toolbar.component.scss'],
 })
-export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnChanges, OnDestroy {
+export class MainGraphicalTakeoffToolbarComponent extends ToolbarBase implements OnInit, OnChanges, OnDestroy {
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
   @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;
