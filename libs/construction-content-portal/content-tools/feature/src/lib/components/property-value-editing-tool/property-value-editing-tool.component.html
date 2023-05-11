@@ -90,6 +90,7 @@
   [showTitle]="true"
   [title]="t('addNewValue')"
   [visible]="newValuePopupFlag"
+  (onHiding)="onAddNewPropertyValueDialogClose()"
 >
  <dx-scroll-view class="scroll-view">
     <div class="add-new-value">

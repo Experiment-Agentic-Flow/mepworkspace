@@ -92,6 +92,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           this.gridOptions.selectedRowKeys = [];
           this.assembliesFacade.selectAssembly(null);
         }
+
       });
 
     this.assembliesLoaded$ = this.assembliesFacade.assembliesLoaded$;
