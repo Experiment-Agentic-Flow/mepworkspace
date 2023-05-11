@@ -5,7 +5,6 @@ export const environment: IEnvironment = {
   production: false,
   type: 'stage',
   fmsEnvironment: 'stage',
-  aptrinsicKey: 'AP-N8RV6NKLW8RJ-2-2',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',

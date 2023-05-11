@@ -4,7 +4,6 @@ export const environment : IEnvironment = {
   production: true,
   type: 'prod',
   fmsEnvironment: 'prod',
-  aptrinsicKey: 'AP-N8RV6NKLW8RJ-2',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',
