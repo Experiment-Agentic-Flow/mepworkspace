@@ -22,7 +22,7 @@ describe('Service: MenuDefinition', () => {
 
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.takeoff();
-    expect(data.link).toEqual('/qty-takeoff');
+    expect(data.link).toEqual('/graphical-takeoff');
     expect(data.icon).toEqual('icon-takeoff.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuTakeoff');

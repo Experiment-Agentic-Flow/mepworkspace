@@ -10,7 +10,7 @@ export class MenuDefinition {
     return {
       id: 'menuTakeoff',
       text: this.translocoService.translate('leftNavigation.takeoff'),
-      link: '/qty-takeoff',
+      link: '/graphical-takeoff',
       icon: 'icon-takeoff.svg',
       items: [],
     };
