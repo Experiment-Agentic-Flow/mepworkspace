@@ -124,6 +124,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 
 
     [When(@"the estimator selects the annotation")]
+    [Then(@"the estimator selects the annotation")]
     public void WhenISelectTheAnnotation()
     {
       int[] xyCoords = { xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
