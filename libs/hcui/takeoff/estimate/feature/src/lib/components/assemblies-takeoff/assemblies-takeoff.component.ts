@@ -45,8 +45,8 @@ export class AssembliesTakeoffComponent {
   ) {}
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemAdded$.subscribe((item) => {
-      this.takeoffContentService.prepareContentForTakeoff(item.data.id, item.providerKey as Catalog);
+    options.api.events.searchItemsAdded$.subscribe((item) => {
+      this.takeoffContentService.prepareContentForTakeoff(item.data[0].id, item.providerKey as Catalog);
       this.showAddTakeoffPanel$.next(true);
       this.takeoffPanelOpenChange.emit(true);
     });

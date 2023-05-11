@@ -586,6 +586,9 @@
     "annotationSplitToast": {
       "toastContent": "Sélectionner la section pour rester lié à l'estimation",
       "cancelButton": "Annuler"
+    },
+    "styles": {
+      "companyStylesMigrationFailed": "Échec de la configuration des styles"
     }
   },
   "estimateTakeoff": {
@@ -1412,9 +1415,6 @@
   },
   "breadcrumb": {
     "estimates": "Offres",
-    "summary": "Aperçu",
-    "pickSuppliers": "Sélectionner les fournisseurs",
-    "priceResults": "Résultats de tarification",
     "labor": "Main d'œuvre",
     "rentalEquipment": "Matériel de location",
     "generalExpenses": "Frais généraux",

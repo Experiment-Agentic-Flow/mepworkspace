@@ -2688,6 +2688,74 @@ describe('AnnotationEffects', () => {
     });
   });
 
+  describe('updateAnnotationStyles$', () => {
+    const jobId = 'job-id';
+    const stylesMap = { oldStyleId: 'newStyleId' };
+    const updatedAnnotationGroupIds = ['annotation-group-1', 'annotation-group-2'];
+
+    it('should dispatch updateAnnotationStylesSuccess when styles are correctly updated', () => {
+      const annotationService = TestBed.inject(AnnotationsService);
+      spyOn(annotationService, 'updateAnnotationStyles').and.returnValue(
+        of({
+          annotationGroupIds: updatedAnnotationGroupIds,
+          stylesMap: stylesMap,
+        })
+      );
+
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationStyles({ jobId, stylesMap }) });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.updateAnnotationsStyles$).toBeObservable(
+        hot('a', {
+          a: AnnotationsActions.updateAnnotationStylesSuccess({
+            updatedAnnotationGroupIds: updatedAnnotationGroupIds,
+            stylesMap: stylesMap,
+          }),
+        })
+      );
+    });
+
+    it('should dispatch updateAnnotationStylesFailure when styles are not updated due to an error', fakeAsync(() => {
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
+
+      const error = new Error('Failed to update annotation styles');
+      const annotationService = TestBed.inject(AnnotationsService);
+      spyOn(annotationService, 'updateAnnotationStyles').and.callFake(() => {
+        return throwError(error);
+      });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      let emittedAction;
+      annotationsEffects.updateAnnotationsStyles$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      actionsSubject.next(AnnotationsActions.updateAnnotationStyles({ jobId, stylesMap }));
+      tick(2000);
+
+      expect(emittedAction).toEqual(AnnotationsActions.updateAnnotationStylesFailure());
+    }));
+  });
+
+  describe('reloadAnnotationsAfterStyleMigration$', () => {
+    const drawingId = 'drawing-id';
+
+    it('should dispatch loadDrawingAnnotations', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of({ id: drawingId } as any);
+
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationStylesSuccess({ } as any) });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.reloadAnnotationsAfterStyleMigration$).toBeObservable(
+        hot('a', {
+          a: AnnotationsActions.loadDrawingAnnotations(drawingId)
+        })
+      );
+    });
+  });
+
   describe('getMeasurementReportData$', () => {
     let anchorElement: HTMLAnchorElement;
 

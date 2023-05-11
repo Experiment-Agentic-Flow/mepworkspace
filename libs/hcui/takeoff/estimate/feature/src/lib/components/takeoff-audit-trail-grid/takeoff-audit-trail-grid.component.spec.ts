@@ -99,7 +99,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
-      }
+      },
+      get isLinkedSuccessfully$() {
+        return of(false);
+      },
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -2018,7 +2021,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       item.itemClicked(undefined);
       fixture.detectChanges();
 
-      expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(true);
+      const expectedLinkSnackBarDetails = <any>{
+        isOpen: true,
+        lineItemId: "1"
+      };
+
+      expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
     });
   });
 
@@ -2148,5 +2156,28 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(startDeleteTakeoffSpy).not.toHaveBeenCalled();
     });
+  });
+
+  it('should emit linkAnnotationClicked event with the linkSnackBarDetails when linkAnnotation is called', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
+      },
+    };
+
+    component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
+    const linkAnnotationClickSpy = spyOn(component.linkAnnotationClicked, 'emit');
+
+    component.linkAnnotation();
+
+    const expectedLinkSnackBarDetails = <any>{
+      isOpen: true,
+      lineItemId: "123456"
+    };
+    expect(linkAnnotationClickSpy).toHaveBeenCalledWith(expectedLinkSnackBarDetails);
   });
 });

@@ -54,7 +54,7 @@
       border: 2px dashed $col_gray_16;
       position: relative;
       text-align: center;
-      margin: 20px auto;
+      margin: 0px auto 20px auto;
       color: $col_gray_16;
       background: $col_gray_17;
 
@@ -90,7 +90,7 @@
     }
 
     .file-info-wrapper {
-      width: 100%;
+      width: 100% !important;
       height: 40px;
       background: $col_gray_17;
       border: 1px solid $col_gray_11;

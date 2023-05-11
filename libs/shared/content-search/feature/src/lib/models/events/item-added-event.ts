@@ -1,4 +1,4 @@
 export interface ItemAddedEvent {
-    providerKey: string, 
-    data: { id: any }
+  providerKey: string;
+  data: Array<{ id: any }>;
 }

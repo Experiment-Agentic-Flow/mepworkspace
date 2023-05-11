@@ -1,0 +1,43 @@
+﻿{
+  "columnHeaders": {
+    "itemDescription": "Item Description",
+    "itemType": "Item Type"
+  },
+  "itemTypes": {
+    "manual": "Manual",
+    "beamProfiled": "Beam Profiled",
+    "beamRectangular": "Beam Rectangular",
+    "cableTray": "Cable Tray",
+    "cableTrayFitting": "Cable Tray Fitting",
+    "columnProfiled": "Column Profiled",
+    "columnRectangular": "Column Rectangular",
+    "curtainWall": "Curtain Wall",
+    "curtainWallFrame": "Curtain Wall Frame",
+    "curtainWallPanel": "Curtain Wall Panel",
+    "door": "Door",
+    "ductFitting": "Duct Fitting",
+    "ductRectangular": "Duct Rectangular",
+    "ductRound": "Duct Round",
+    "equipment": "Equipment",
+    "lightFixture": "Light Fixture",
+    "object": "Object",
+    "opening": "Opening",
+    "pipeAndConduit": "Pipe and Conduit",
+    "pipeFitting": "Pipe Fitting",
+    "railing": "Railing",
+    "rebar": "Rebar",
+    "roof": "Roof",
+    "room": "Room",
+    "slab": "Slab",
+    "stair": "Stair",
+    "surface": "Surface",
+    "wall": "Wall",
+    "window": "Window"
+  },
+  "validations": {
+    "itemDescription": {
+      "isRequired": "Item Description is required",
+      "mustBeUnique": "Item Description must be unique"
+    }
+  }
+}

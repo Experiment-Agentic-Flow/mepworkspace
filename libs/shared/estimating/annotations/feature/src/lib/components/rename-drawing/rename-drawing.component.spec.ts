@@ -1,6 +1,7 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -98,17 +99,23 @@ describe('RenameDrawingComponent', () => {
   });
 
   describe('ngAfterViewInit', () => {
-    it('Select and focus the current input', () => {
-      const drawingNameInput = fixture.debugElement.query(By.css('#drawingName')).nativeElement;
-      drawingNameInput.focus = jasmine.createSpy('focus');
-      drawingNameInput.select = jasmine.createSpy('select');
+    it('should call selectInputText', () => {
+      spyOn(component, 'selectInputText');
 
-      component.ngOnInit();
       component.ngAfterViewInit();
-      fixture.detectChanges()
 
-      expect(drawingNameInput.focus).toHaveBeenCalled()
-      expect(drawingNameInput.select).toHaveBeenCalled()
+      expect(component.selectInputText).toHaveBeenCalled();
+    });
+  });
+  
+  describe('selectInputText', () => {
+    it('should select the entire name of the drawing',() => {
+      const drawingName = fixture.debugElement.query(By.css('#drawingName')).nativeElement;
+      spyOn(drawingName, 'select');
+
+      component.selectInputText();
+
+      expect(drawingName.select).toHaveBeenCalled();
     });
   });
 
