@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
+import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -20,6 +20,7 @@ export interface IEnvironment {
   systemURI: string;
 
   readonly licenseURIv3: string;
+  readonly licenseURIv4: string;
   readonly estimateDataURI: string;
   readonly estimateURI: string;
   readonly drawingsURI: string;
@@ -53,53 +54,43 @@ export interface IEnvironment {
   readonly measurementReportURI: string;
   readonly termsCommonTag: string;
   readonly lmpURI: string;
+  readonly myTrimbleURI: string;
   readonly viewsURI: string;
+  readonly connectURI: string;
+  readonly connectLicensesURI: string;
+  readonly extendedProjectsURI: string;
+  readonly trimbleConnectEnvironment: string;
 }
 
 interface IEnvironmentFeatures {
-  copyPasteAnnotations: boolean;
   addersElevation: boolean;
   settings: boolean;
-  dimensionTool: boolean;
-  arrowTool: boolean;
-  highlighterTool: boolean;
-  rectangularWorkspaceTool: boolean;
-  showOnDrawing: boolean;
   drawingLegend: boolean;
-  polarModeSettings: boolean;
   symbolPoints: boolean;
-  polygonWorkspaceTool: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
-  styles: boolean;
-  annotationProperties: boolean;
-  drawingExport: boolean;
-  layers: boolean;
   autoCountTool: boolean;
+  automateTakeoffTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
-  canvasRendering: boolean;
   createJobs: boolean;
-  drawingCompare: boolean;
-  keyboardShortcuts: boolean;
   multiPageRuns: boolean;
-  detachedWindows: boolean;
-  fakeLinked: boolean;
   debugTools: boolean;
   subJobs: boolean;
-  selectionOutline: boolean;
-  pinnedViews: boolean;
-  linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
-  detachedWindowSelect: boolean;
-  measurementSummary: boolean,
-  renderPDFOnCanvas: boolean,
-  showBreadcrumbs: boolean,
+  measurementSummary: boolean;
+  renderPDFOnCanvas: boolean;
+  showBreadcrumbs: boolean;
+  useLicenseV4: LicenseV4Using;
+  organizeDrawings: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
+  connectURI = null;
+  connectLicensesURI = null;
+  extendedProjectsURI = null;
   envType = null;
   applicationHome = null;
   applicationId = null;
@@ -117,7 +108,7 @@ export class IEnvironmentTest implements IEnvironment {
   systemURI = null;
 
   licenseURIv3 = null;
-
+  licenseURIv4 = null;
   estimateDataURI = null;
   estimateURI = null;
   drawingsURI = null;
@@ -143,5 +134,7 @@ export class IEnvironmentTest implements IEnvironment {
   licenseFeatures = null;
   termsCommonTag = null;
   lmpURI = null;
+  myTrimbleURI = null;
   viewsURI = null;
+  trimbleConnectEnvironment = null;
 }

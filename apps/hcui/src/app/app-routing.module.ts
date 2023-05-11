@@ -1,38 +1,26 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
-import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import {
-  closeoutRoutes,
   EquipmentResolverService,
-  estimateCloseoutRoutes,
   GeneralExpenseResolverService,
   LaborResolverService,
   SubResolverService,
+  closeoutRoutes,
+  estimateCloseoutRoutes,
 } from '@hcworkspace/hcui/closeout/feature';
 import {
-  estimateTakeoffRoutes,
-  EstimateV2Guard,
-  WbsNodesResolverService,
-} from '@hcworkspace/takeoff/estimate/feature';
-import {
+  EstimateV1Guard,
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
   EstimatesResolverService,
-  EstimateV1Guard,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
-import {
-  CustomerResolverService,
-  LicenseExpiredComponent,
-  MepCustomerComponent,
-} from '@hcworkspace/hcui/hcui-license/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import {
-  picklistRoutes,
   PicklistSetupEstimateResolver,
   SystemSetupEstimateResolver,
+  picklistRoutes,
 } from '@hcworkspace/hcui/legacy/picklist/feature';
 import {
   TakeoffGuard,
@@ -49,35 +37,42 @@ import {
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { contactsFeatureRoutes } from '@hcworkspace/shared-platform-mep-contacts-feature';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared-platform-mep-sites-feature';
-import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
-import {
-  drawingRoutes,
-  DrawingsResolver,
-  TakeoffOptionsComponent,
-} from '@hcworkspace/shared/estimating/drawings/feature';
-import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
-import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
-import { FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
+import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
+import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
-import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { ApierrorComponent } from './apierror/apierror.component';
-import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
-import { menuType } from './menu/menu-type';
-import { AccessGuard } from './services/guards/access.guard';
-import { HideSystemsGuard } from './services/guards/hide-systems.guard';
-import { DistributorsGuard } from './services/guards/distributors.guard';
-import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
+import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
+import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssembliesComponent,
   AssembliesGuard,
+  AssembliesResolver,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { InvalidLicenseComponent } from '@hcworkspace/shared/platform/mep-license/feature';
+import {
+  DrawingsResolver,
+  TakeoffOptionsComponent,
+  drawingRoutes,
+} from '@hcworkspace/shared/estimating/drawings/feature';
+import { uiCommonRoutes } from '@hcworkspace/shared/legacy/ui-common';
+import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
+import {
+  CustomerResolverService,
+  InvalidLicenseComponent,
+  MepCustomerComponent,
+} from '@hcworkspace/shared/platform/mep-license/feature';
+import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
+import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import { EstimateV2Guard, WbsNodesResolverService, estimateTakeoffRoutes, scopeName as estimateTakeoffScope } from '@hcworkspace/takeoff/estimate/feature';
+import { ApierrorComponent } from './apierror/apierror.component';
+import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
+import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
-import { ProjectNameBreadcrumbResolver } from './services/breadcrumb-resolvers/project-name-breadcrumb.resolver';
+import { DistributorsGuard } from './services/guards/distributors.guard';
+import { HideSystemsGuard } from './services/guards/hide-systems.guard';
+import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
+import { ProjectNameBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -130,8 +125,9 @@ const appRoutes: Routes = [
   },
   {
     path: 'region',
-    component: RegionSelectionComponent,
     canActivate: [MepAuthenticateGuard],
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
       breadcrumb: { skip: true },
       topBarElements: {
@@ -145,8 +141,9 @@ const appRoutes: Routes = [
   },
   {
     path: 'companysettings',
-    component: RegionSelectionComponent,
     canActivate: [MepAuthenticateGuard],
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
       breadcrumb: { skip: true },
       topBarElements: {
@@ -191,7 +188,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'drawing-viewer',
-    loadChildren: () => import('@hcworkspace/shared/estimating/annotations/feature').then((m) => m.DrawingViewerModule),
+    loadChildren: () =>
+      import('@hcworkspace/shared/estimating/graphical-takeoff/feature').then((m) => m.DetachedGraphicalTakeoffModule),
     data: {
       breadcrumb: { skip: true },
       topBarElements: {
@@ -291,6 +289,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuAssemblies'],
       assembliesGuard: { redirectTo: '' },
     },
+    resolve: { AssembliesResolver },
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
@@ -357,6 +356,7 @@ const appRoutes: Routes = [
           return activatedRouteSnapshot.data.breadcrumbData;
         },
       },
+      breadcrumbScopeName: estimateTakeoffScope,
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
@@ -367,7 +367,7 @@ const appRoutes: Routes = [
       },
       menuType: menuType.estimates,
     },
-    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver },
+    resolve: { WbsNodesResolverService, breadcrumbData: BreadcrumbRoutingResolver, AssembliesResolver },
   },
   {
     path: 'graphical-takeoff',
@@ -380,6 +380,7 @@ const appRoutes: Routes = [
           return activatedRouteSnapshot.data.breadcrumbData;
         },
       },
+      breadcrumbScopeName: estimateTakeoffScope,
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
@@ -394,6 +395,7 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
+      AssembliesResolver,
     },
   },
   {
@@ -401,17 +403,8 @@ const appRoutes: Routes = [
     loadChildren: () => import('@hcworkspace/hcui/summary/feature').then((m) => m.HcuiSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
-      breadcrumb: {
-        label: (breadcrumb, activatedRouteSnapshot) => {
-          return activatedRouteSnapshot.data.breadcrumbData;
-        },
-        routeInterceptor: (routeLink, breadcrumb) => {
-          //this function cancels the redirection generated by the xng-breadcrumb library and is necessary when a route has children.
-          //We don't need this redirect because the breadcrumbs generated by us also include the routes to which we need to be redirected.
-          return null;
-        },
-      },
-      routeTranslationKey: 'summary',
+      //the breadcrumbs are added on the child routes 
+      breadcrumb: { skip: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
       menuItemIds: ['menuSummary'],
@@ -482,27 +475,20 @@ const appRoutes: Routes = [
     children: estimateCloseoutRoutes(menuType),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
-      breadcrumb: { skip: true },
+      breadcrumb: {
+        label: (breadcrumb, activatedRouteSnapshot) => {
+          return activatedRouteSnapshot.data.breadcrumbData;
+        },
+        routeInterceptor: (routeLink, breadcrumb) => {
+          //this function cancels the redirection generated by the xng-breadcrumb library and is necessary when a route has children.
+          //We don't need this redirect because the breadcrumbs generated by us also include the routes to which we need to be redirected.
+          return null;
+        },
+      },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: menuType.estimates,
     },
-  },
-  {
-    path: 'licenseExpired',
-    component: LicenseExpiredComponent,
-    data: {
-      breadcrumb: { skip: true },
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: false,
-        isSettingsCogHidden: true,
-        isMenuIconAndEstimateNameHidden: true,
-        isEstimateIconLinkActive: false,
-      } as TopBarElements,
-      isSidebarShown: false,
-    },
+    resolve: { breadcrumbData: BreadcrumbRoutingResolver },
   },
   {
     path: 'invalidLicense',
@@ -515,8 +501,8 @@ const appRoutes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: true,
       },
-      isSidebarShown: false
-    }
+      isSidebarShown: false,
+    },
   },
   {
     path: 'uicommon',
@@ -569,13 +555,13 @@ const appRoutes: Routes = [
   },
   {
     path: 'attachments',
-    component: AttachmentsComponent,
+    children: [...attachmentsFeatureRoutes],
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
     data: {
       breadcrumb: { skip: true },
       menuType: menuType.projects,
-      menuItemIds: ['menuAttachments'],
+      menuItemIds: ['menuDocumentManager'],
     },
   },
   {

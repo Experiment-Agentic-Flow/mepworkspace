@@ -1,26 +1,29 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
-#relationship-details-wrapper {
+#relationshipDetailsWrapper {
   .details-header {
     font-size: $font-size-18;
     font-weight: $font-weight-semi-bold;
     color: $col_gray_13;
+    font-family: $sans-serif;
   }
   .details-header > img {
     margin-right: 16px;
   }
   .details-wrapper {
-    margin-bottom: 12px;
+    margin-bottom: 16px;
   }
 
   .relationship-detail-label {
-    margin-bottom: 0;
+    margin-bottom: 4px;
     font-size: $font-size-14;
+    font-family: $sans-serif;
   }
 
   .relationship-detail-value {
     font-size: $font-size-16;
     font-weight: $font-weight-semi-bold;
+    font-family: $sans-serif;
   }
   .username-wrapper {
     background: $col_gray_neutral_light;
@@ -38,6 +41,7 @@
 
 :host ::ng-deep .scroll-view-wrapper {
   border-top: 1px solid #cbcdd6;
+  height: calc(100vh - 174px);
 }
 
 :host ::ng-deep .relationship-details-approved .colored-chip {

@@ -10,7 +10,7 @@ import { AssemblyDto } from '../models/assembly';
 })
 export class CostLibraryAssemblyService extends CrudService {
   constructor(http: HttpClient, @Inject(CostLibraryConfig) public env: CostLibraryConfig) {
-    // It's defined in twineui\src\assets\environment.*.js, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
+    // It's defined in apps\ecui\src\environments\environment.ts, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
     // assemblies is from the prefix of controller name, AssembliesController
     super(env.costLibraryURI, 'assemblies', http);
   }

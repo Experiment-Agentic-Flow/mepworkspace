@@ -117,7 +117,9 @@
     "nameRequired": "Name is required",
     "duplicateDrawingName": "Please enter a unique drawing name",
     "cancel": "Cancel",
-    "commit": "Commit"
+    "commit": "Commit",
+    "manualRenameDrawing": "Manual Rename",
+    "autoRenameDrawing": "Auto Rename"
   },
   "workspaceProperties": {
     "createWorkspace": "Create Workspace",
@@ -138,6 +140,7 @@
   "drawingCompare": {
     "title": "Drawing Compare",
     "savedOverlays": "Saved Overlays",
+    "overlaySettings": "Overlay Settings",    
     "compareButton": "Compare",
     "cancelButton": "Cancel",
     "exitButton": "Exit",
@@ -145,8 +148,13 @@
     "manualAlignButton": "Manual Align",
     "manualAlignAgainButton": "Manual Align Again",
     "saveOverlay": "Save Overlay",
+    "saveOverlayUniqueName": "Please enter a unique name",
     "copyAllAnnotationsButton": "Copy All Annotations",
-    "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing. The selected drawing must not contain any annotations.",
+    "copyAllAnnotationsButtonRestriction": "Both drawings already contain annotations",
+    "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing.",
+    "deleteExistingOverlayMessage": "This overlay already exists and it will be deleted when this new overlay is saved",
+    "deleteAllOverlaysForDrawingMessagePart1": "The previous version of this overlay will be overwritten by this new version. Other existing overlays derived from",
+    "deleteAllOverlaysForDrawingMessagePart2": "will be deleted.",
     "name": "Name",
     "scale": "Scale",
     "uploaded": "Uploaded",
@@ -169,12 +177,23 @@
       "unsuccessful": "The drawing compare process was not successful. Please try again."
     },
     "drawing": "Drawing",
+    "deletedDrawing": "Deleted Drawing",
     "noSavedOverlays": "No Saved Overlays",
     "noSavedOverlaysPrompt": "Start the drawing compare process to save a new overlay",
     "compareDrawings": "Compare Drawings",
-    "useAsBackground": "Use as Background",
+    "view": "View",
     "exportOverlay": "Export Overlay",
-    "selectOverlayToDelete": "Select overlay to delete"
+    "selectOverlayToDelete": "Select overlay to delete",
+    "overlayShownAlert": {
+      "message": "Warning, all existing and new annotations are associated with the active drawing and not the drawing overlay",
+      "closeButton": "Close Overlay"
+    },
+    "exportOverlayPopup": {
+      "title": "Export Overlay",
+      "description": "Below is a list of ALL overlays contained within this job, select one or multiple to export.",
+      "exportButton": "Export",
+      "cancelButton": "Cancel"
+    }
   },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",
@@ -206,6 +225,7 @@
     "scale": "Scale",
     "status": "Status",
     "noScale": "No Scale",
+    "drawingHasAnnotations": "This drawing contains takeoff annotations",
     "detachedWindowTooltip": "Open in new tab"
   }
 }

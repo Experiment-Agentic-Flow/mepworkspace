@@ -108,7 +108,7 @@ export class EstimateFieldsLoader {
         } else if (fieldInfo.fieldName.startsWith(EstimateItem.nameof("wbsItemsByCode"))) {
             const wbsType = record as WbsType;
             if (wbsType.wbsHierarchy)
-                fieldInfo.fieldDisplayName = wbsType.wbsHierarchy.name + ": " + fieldInfo.fieldDisplayName;
+                fieldInfo.fieldDisplayName = WbsType.defaultFieldDisplayName(wbsType.wbsHierarchy.name, fieldInfo.fieldDisplayName);
         }
     }
 

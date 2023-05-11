@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 //import { ListManagerComponent } from 'libs/ecui/ui-common/src/lib/components/list-manager/list-manager.component';
-import { ListManagerComponent } from '@hcworkspace/ecui/ui-common';
+import { ListManagerComponent, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 
 export class ImportOptions {
   filename: string = "";
@@ -39,6 +39,7 @@ export class ImportPopupComponent implements OnInit, OnDestroy {
 
   private translationLanguageChanged: TranslationLanguageChanged;
 
+  showWarningMessage = false;
   importText = "Import";
   cancelText = "Cancel";
   importFileNameText = "Import File Name";
@@ -82,11 +83,23 @@ export class ImportPopupComponent implements OnInit, OnDestroy {
   }
 
   onOk() {
-    this.close.emit(this.importOptions);
+    if(!this.okDisabled) {
+      let hasCode = this.importOptions.mappedFieldNames?.find(field => field === "Code");
+      if(hasCode) {
+        this.showWarningMessage = false;
+        this.close.emit(this.importOptions);
+      } else {
+        this.showWarningMessage = true;
+      }
+    }
   }
 
   onCancel() {
     this.close.emit(undefined);
+  }
+
+  onValidateSelectedListItem() {
+    this.showWarningMessage = false;
   }
   
   clickHasColumnHeadings(event: MouseEvent) {

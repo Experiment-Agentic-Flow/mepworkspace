@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 .projects-view-container {
   background-color: #fff;
@@ -26,7 +26,7 @@
   justify-content: center;
   width: 400px;
   height: 213px;
-  background-color: $col_blue_pale_2;
+  background-color: $col_gray_light;
   border-radius: 32px;
 
   background-image: url('/assets/estimation/images/sad-faces.svg');

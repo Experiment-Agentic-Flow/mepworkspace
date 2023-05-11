@@ -1,0 +1,36 @@
+{
+  "name": "shared-hvac-hvac-settings-feature",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/hvac/hvac-settings/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/hvac/hvac-settings/feature/**/*.ts",
+          "libs/shared/hvac/hvac-settings/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/hvac/hvac-settings/feature/src/test.ts",
+        "tsConfig": "libs/shared/hvac/hvac-settings/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/hvac/hvac-settings/feature/karma.conf.js",
+        "styles": ["apps/csui/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/csui/src/styles"]
+        }
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-hvac-hvac-settings-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:csui", "type:feature"]
+}

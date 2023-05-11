@@ -15,7 +15,8 @@
         <twineworkspace-table [id]="'table-' + table.id"
           [isDisableButton]="disableCreateButton"
           [emptyStateData]="emptyStateData"
-          [tableTitle]="table.title" 
+          [tableTitle]="table.title"
+          [tableType]="table.tableType"
           [columnInfos]="table.columnInfos"
           [rowCollection]="table.items" 
           [textInputFieldNames]="table.textInputFieldNames"
@@ -28,7 +29,7 @@
           [validateInputField]="validateInputField"
           [initialSortFieldName]="table.initialSortFieldName" 
           [findState]="table.findState"
-          (newEntryEvent)="createLabEqItemRow()"
+          (newEntryEvent)="createLabEqItemRow(table.title)"
           (rowClick)="onRowClick($event)" 
           (rowDoubleClick)="onRowDoubleClick($event)"
           (nonRowClick)="onNonRowClick()" 
@@ -45,5 +46,7 @@
       </div>
     </div>
   </div>
-
+  <bs-confirm-modal #deleteConfirmModal [id]="'deleteConfirmModal'" (okClicked)="confirmOk()"
+  (cancelClicked)="confirmCancel()" [isBubbleErrorToolTip]="true">
+</bs-confirm-modal>
 </div>

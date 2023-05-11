@@ -1,8 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-
 import * as JobManagementActions from './job-management.actions';
 import * as JobManagementSelectors from './job-management.selectors';
+import {
+  NewPropertyDialog,
+  NewPropertyValueDialog,
+  AddNewHeaderDialog,
+} from '@hcworkspace/construction-content-portal/job-management/model';
 
 @Injectable()
 export class JobManagementFacade {
@@ -12,7 +16,9 @@ export class JobManagementFacade {
    */
   isJobImportDialogVisible$ = this.store.select(JobManagementSelectors.isJobImportDialogVisible);
   isAddNewMfrDialogVisible$ = this.store.select(JobManagementSelectors.isAddNewMfrDialogVisible);
-
+  isAddNewHeaderDialogVisible$ = this.store.select(JobManagementSelectors.isAddNewHeaderDialogVisible);
+  isAddNewPropertyDialogVisible$ = this.store.select(JobManagementSelectors.isAddNewPropertyDialogVisible);
+  isAddNewPropertyValueDialogVisible$ = this.store.select(JobManagementSelectors.isAddNewPropertyValueDialogVisible);
   constructor(private readonly store: Store) {}
 
   /**
@@ -22,5 +28,7 @@ export class JobManagementFacade {
 
   handleJobImportDialog = (flag : boolean) => this.store.dispatch(JobManagementActions.handleJobImportDialog({flag}));
   handleAddNewMfrDialog = (flag : boolean) => this.store.dispatch(JobManagementActions.handleAddNewMfrDialog({flag}));
-
+  handleAddNewHeaderDialog = (AddNewHeaderDialog : AddNewHeaderDialog) => this.store.dispatch(JobManagementActions.handleAddNewHeaderDialog({AddNewHeaderDialog}));
+  handleAddNewPropertyDialog = (NewPropertyDialog : NewPropertyDialog) => this.store.dispatch(JobManagementActions.handleAddNewPropertyDialog({NewPropertyDialog}));
+  handleAddNewPropertyValueDialog = (NewPropertyValueDialog : NewPropertyValueDialog) => this.store.dispatch(JobManagementActions.handleAddNewPropertyValueDialog({NewPropertyValueDialog}));
 }

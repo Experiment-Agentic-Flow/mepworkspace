@@ -1,10 +1,8 @@
-import { Component, Input, OnChanges, EventEmitter, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { PolarSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../application-services/state.service';
-import { Observable } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 @Component({
   selector: 'mep-polar-settings',
   templateUrl: './polar-settings.component.html',
@@ -27,14 +25,7 @@ export class PolarSettingsComponent implements OnChanges {
 
   @Input() polarSettingsViewModel: PolarSettings;
   @Output() polarSettingsChanged: EventEmitter<any> = new EventEmitter();
-  enablePolarModeFeature$: Observable<boolean>;
-  constructor(
-    public formBuilder: FormBuilder,
-    private translocoService: TranslocoService,
-    private stateService: StateService
-  ) {
-    this.enablePolarModeFeature$ = this.stateService.enablePolarModeSettingsfeature$;
-  }
+  constructor(public formBuilder: FormBuilder, private translocoService: TranslocoService) {}
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.polarSettingsViewModel?.currentValue) {

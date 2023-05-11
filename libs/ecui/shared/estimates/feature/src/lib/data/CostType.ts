@@ -258,6 +258,11 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         }
     }
 
+    // tslint:disable-next-line: member-ordering
+    static decomposeCostKey(key: string): string[] {
+      return key.split("@");
+    }
+        
     public getAllChildren(typeId: string): CostItem[] {
         return this.costItems.getAll();
     }

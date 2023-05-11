@@ -1,6 +1,6 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
-$addItemsPanelHeight: 80vh;
+$addItemsPanelHeight: 80%;
 
 .favorite-items-view-container {
   height: 100%;
@@ -11,7 +11,7 @@ $addItemsPanelHeight: 80vh;
   max-width: fit-content !important;
 }
 
-#favoriteToolbar { 
+#favoriteToolbar {
   position: relative;
 }
 
@@ -32,27 +32,28 @@ $addItemsPanelHeight: 80vh;
       }
     }
 
-    & .header, #closePanel {
+    & .header,
+    #closePanel {
       background-color: $col_gray_light;
       border-radius: 10px 10px 0 0;
     }
 
+    & .header {
+      border-bottom: 1px solid $col_gray_2;
+
+      .title {
+        padding: 8px;
+        margin: 4px;
+      }
+    }
+
     & .panel-content {
-      & #add-search-item {
-        margin-right: 10px;
-      }
+      #contentSearchContainer {
+        height: 100%;
 
-      & #searchPanelView {
-        padding: 10px;
-      }
-
-      & #filter-panel-view, #beginYourSearch {
-        background-color: white;
-      }
-
-      & #main-container {
-        flex: none;
-        height: calc(#{$addItemsPanelHeight} - 102px);
+        #action-panel-view {
+          padding: 10px;
+        }
       }
     }
   }

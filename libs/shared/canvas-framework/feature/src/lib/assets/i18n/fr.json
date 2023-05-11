@@ -12,6 +12,8 @@
     "lock": "Verrouiller",
     "unlock": "Déverrouiller",
     "addToRun": "Ajouter à l'exécution",
+    "includeInCount": "Inclure dans le nombre",
+    "excludeFromCount": "Exclure du nombre",
     "next": "Suivant",
     "undoInRun": "Annuler",
     "deleteAnnotation": "Supprimer",

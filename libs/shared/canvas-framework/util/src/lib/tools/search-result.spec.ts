@@ -1,3 +1,4 @@
+import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -17,28 +18,41 @@ import SearchResultsTool from './search-result';
 
 describe('SearchResultsTool', () => {
   let searchResultTool: SearchResultsTool;
-  let spyResult: any;
-  let utilities: Utilities;
+  let spyResults: any;
+
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
+  let objectFactory: ObjectFactory;
+  let utilities: Utilities;
+
   let event: any;
 
   beforeEach(() => {
-    utilities = MockService(Utilities);
-    spyOnAllFunctions(utilities);
-
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
+    (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake((objects) => {
+      objects.forEach((obj) => {
+        obj.rawShape = JSON.stringify(obj);
+      });
+
+      return objects;
+    });
 
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
-    searchResultTool = new SearchResultsTool(dataSerializer, utilities, decoration);
+    objectFactory = MockService(ObjectFactory);
+    spyOnAllFunctions(objectFactory);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
+    searchResultTool = new SearchResultsTool(dataSerializer, decoration, objectFactory, utilities);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     searchResultTool.initialize(ActiveCanvas.canvas);
 
-    spyResult = {
+    spyResults = {
       canvas: {
         getPointer: {
           x: 5,
@@ -65,7 +79,7 @@ describe('SearchResultsTool', () => {
 
     event = new MouseEvent('test');
 
-    (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResult.canvas.getPointer);
+    (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.canvas.getPointer);
 
     ActiveTool.setDefaultTool();
     ActiveMode.mode.name = MODES.select;
@@ -77,11 +91,11 @@ describe('SearchResultsTool', () => {
     spyOn(CallbackInvoker, 'invoke');
     spyOn(CallbackInvoker, 'invokeCancelRunCallback');
 
-    spyOn(ObjectFactory, 'buildCircle').and.callFake((options) =>
-      Object.assign({}, spyResult.ObjectFactory.buildCircle, options)
+    (objectFactory.buildCircle as jasmine.Spy).and.callFake((options) =>
+      Object.assign({}, spyResults.ObjectFactory.buildCircle, options)
     );
 
-    spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResult.Selector.getObjectGroup);
+    spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
 
     spyOn(Decoration, 'drawText').and.callFake((text: string, options) =>
       Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
@@ -89,8 +103,6 @@ describe('SearchResultsTool', () => {
 
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('testId');
     spyOn(ObjectUtils, 'destroy');
-
-    spyOn(Utilities, 'resetActiveTool');
   });
 
   afterEach(() => {
@@ -99,7 +111,7 @@ describe('SearchResultsTool', () => {
   });
 
   function getBuildCircleOptions() {
-    return (ObjectFactory.buildCircle as jasmine.Spy).calls.mostRecent().args[0];
+    return (objectFactory.buildCircle as jasmine.Spy).calls.mostRecent().args[0];
   }
 
   describe('isActive', () => {
@@ -137,29 +149,67 @@ describe('SearchResultsTool', () => {
 
     it('should build addition circle', () => {
       ActiveTool.tool.isAddition = true;
+      Object.assign(spyResults.Selector.getObjectGroup[spyResults.Selector.getObjectGroup.length - 1], {
+        baseFill: 'lastPoint.baseFill',
+        baseStroke: 'lastPoint.baseStroke',
+        baseVertexStroke: 'lastPoint.baseVertexStroke',
+        circleStyle: 'lastPoint.circleStyle',
+        customDescription: 'lastPoint.customDescription',
+        description: 'lastPoint.description',
+        fill: 'lastPoint.fill',
+        id: 'last-circle-id',
+        jobId: 'lastPoint.jobId',
+        jobName: 'lastPoint.jobName',
+        layerId: 'lastPoint.layerId',
+        left: 112,
+        locked: true,
+        multiPageId: 'lastPoint.multiPageId',
+        opacity: 0.4,
+        ordinal: 1,
+        pointText: 'lastPoint.pointText',
+        radius: 2,
+        stroke: 'lastPoint.stroke',
+        strokeWidth: 3,
+        styleId: 'lastPoint.styleId',
+        symbolPointId: 'lastPoint.symbolPointId',
+        takeoffId: 'lastPoint.takeoffId',
+        takeoffItem: null,
+        top: 113,
+        vertexStroke: 'lastPoint.stroke',
+      });
+
       searchResultTool.onMouseUp({ e: event });
 
       const circleOptions = getBuildCircleOptions();
 
       expect(circleOptions).toEqual(
         jasmine.objectContaining({
+          baseFill: 'lastPoint.baseFill',
+          baseStroke: 'lastPoint.baseStroke',
+          baseVertexStroke: 'lastPoint.baseVertexStroke',
+          circleStyle: 'lastPoint.circleStyle',
+          counted: true,
+          customDescription: 'lastPoint.customDescription',
+          description: 'lastPoint.description',
+          fill: 'lastPoint.fill',
           groupId: 'testId',
           groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
+          jobId: 'lastPoint.jobId',
+          jobName: 'lastPoint.jobName',
+          layerId: 'lastPoint.layerId',
+          locked: true,
+          multiPageId: 'lastPoint.multiPageId',
+          opacity: 0.4,
           ordinal: 2,
-          counted: true,
-          fill: undefined,
-          stroke: undefined,
-          baseFill: undefined,
-          baseStroke: undefined,
-          strokeWidth: 4,
-          baseVertexStroke: undefined,
-          vertexStroke: undefined,
-          jobId: undefined,
-          jobName: undefined,
-          description: 'description',
-          radius: 7,
-          takeoffId: undefined,
-          takeoffItem: undefined,
+          pointText: 'lastPoint.pointText',
+          radius: 2,
+          stroke: 'lastPoint.stroke',
+          strokeWidth: 3,
+          styleId: 'lastPoint.styleId',
+          symbolPointId: 'lastPoint.symbolPointId',
+          takeoffId: 'lastPoint.takeoffId',
+          takeoffItem: null,
+          vertexStroke: 'lastPoint.stroke',
         })
       );
 
@@ -167,13 +217,22 @@ describe('SearchResultsTool', () => {
       const points = ActiveRun.run;
 
       expect(points.length).toEqual(2);
-      expect(points[0]).toBe(spyResult.Selector.getObjectGroup[0]);
+      expect(points[0]).toBe(spyResults.Selector.getObjectGroup[0]);
 
       expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(event);
-      expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 5, 10);
+      expect(objectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 5, 10);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
+      expect(CallbackInvoker.invoke).toHaveBeenCalled();
+      const invokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(invokeArgs).toEqual(
+        jasmine.objectContaining({
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+          type: 'notify',
+        })
+      );
     });
 
     it('should build circle', () => {
@@ -184,12 +243,22 @@ describe('SearchResultsTool', () => {
       const points = ActiveRun.run;
 
       expect(points.length).toEqual(1);
-      expect(points[0]).not.toBe(spyResult.Selector.getObjectGroup[0]);
+      expect(points[0]).not.toBe(spyResults.Selector.getObjectGroup[0]);
 
       expect(ActiveCanvas.canvas.getPointer as any).toHaveBeenCalledWith(event);
       expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
       expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+
+      expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
+      expect(CallbackInvoker.invoke).toHaveBeenCalled();
+      const invokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(invokeArgs).toEqual(
+        jasmine.objectContaining({
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+          type: 'notify',
+        })
+      );
     });
 
     it('should add pointText to build circles', () => {
@@ -214,6 +283,16 @@ describe('SearchResultsTool', () => {
       expect(decorationAttachArgs[2]).toEqual(true);
 
       expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
+
+      expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
+      expect(CallbackInvoker.invoke).toHaveBeenCalled();
+      const invokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(invokeArgs).toEqual(
+        jasmine.objectContaining({
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+          type: 'notify',
+        })
+      );
     });
 
     it('should not add pointText to build circles', () => {
@@ -223,7 +302,7 @@ describe('SearchResultsTool', () => {
         groupType: AnnotationsConstants.GROUP_TYPE.searchResults,
         pointText: '',
       };
-      spyResult.Selector.getObjectGroup = AnnotationsHelper.generateAnnotationObjects_circles(1, [lastPoint]);
+      spyResults.Selector.getObjectGroup = AnnotationsHelper.generateAnnotationObjects_circles(1, [lastPoint]);
 
       searchResultTool.onMouseUp({ e: event });
 
@@ -232,6 +311,16 @@ describe('SearchResultsTool', () => {
 
       expect(decoration.attach).not.toHaveBeenCalled();
       expect(addedCircle.showDecorations).not.toHaveBeenCalled();
+
+      expect(dataSerializer.serializeAllObjects).toHaveBeenCalled();
+      expect(CallbackInvoker.invoke).toHaveBeenCalled();
+      const invokeArgs = (CallbackInvoker.invoke as jasmine.Spy).calls.mostRecent().args[0];
+      expect(invokeArgs).toEqual(
+        jasmine.objectContaining({
+          name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
+          type: 'notify',
+        })
+      );
     });
   });
 

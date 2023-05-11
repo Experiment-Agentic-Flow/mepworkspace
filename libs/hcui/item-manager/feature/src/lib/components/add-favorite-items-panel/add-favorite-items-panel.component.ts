@@ -56,7 +56,7 @@ export class AddFavoriteItemsPanelComponent implements OnInit {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemAdded$.subscribe((item) => {
+    options.api.events.searchItemsAdded$.subscribe((item) => {
       this.favoritesService.addFavoriteListItemFromContentSearch(
         this.selectedFavorite.id,
         item,

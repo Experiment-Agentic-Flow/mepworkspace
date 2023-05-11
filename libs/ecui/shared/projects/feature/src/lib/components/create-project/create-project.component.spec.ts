@@ -94,6 +94,12 @@ describe('CreateProjectComponent', () => {
 
       const unitRepositoryStub = <any>{
         getUnits: () => of([]),
+        getBaseLengthUnit: () => { 
+          return "ft";
+        },
+        getBaseAreaUnit: () => { 
+          return "sqft";
+        },        
       };
 
       const routerStub = {
@@ -741,4 +747,11 @@ describe('CreateProjectComponent', () => {
     expect(component.creating).toBeFalsy();
     expect(navigateSpy).toHaveBeenCalledWith([`/projects`]);
   }));
+
+  it('should validate project duration on minus click', () => {
+    component.durationLogic.errorCode = "fieldMustBeNumericInRange";
+    component.clickMinusEvent();
+    expect(component.durationLogic.errorCode).toBe('');
+    expect(component.durationLogic.validatorKey()).toBeFalsy();
+  });
 });

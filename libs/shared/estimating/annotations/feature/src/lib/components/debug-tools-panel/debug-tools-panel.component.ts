@@ -119,6 +119,16 @@ export class DebugToolsPanelComponent implements OnDestroy {
     });
   }
 
+  restoreTakeoffsOnDrawings() {
+    const drawingWithTakeOffIds: TakeOffIdsByDrawingId[] = [
+      { drawingId: this.drawingId, takeoffIds: [this.takeoffId] },
+    ];
+    this.stateService.handleDebugMessage({
+      action: 'restoreTakeoffsOnDrawings',
+      actionParams: drawingWithTakeOffIds,
+    });
+  }
+
   setDrawingActive() {
     this.stateService.handleDebugMessage({
       action: 'setDrawingActive',

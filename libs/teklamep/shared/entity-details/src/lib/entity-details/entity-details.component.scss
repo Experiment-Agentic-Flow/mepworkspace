@@ -199,7 +199,7 @@
     }
   }
 
-  @media screen and (max-height: 502px), screen and (max-width: 968px) {
+  @media screen and (max-height: 402px), screen and (max-width: 459px) {
     .prod-container {
       align-items: center;
       flex-direction: row-reverse !important;
@@ -207,7 +207,7 @@
 
     .border-b-1 {
       border-bottom: none !important;
-      border-left: 1px solid $col_gray_1;
+      border-top: 1px solid $col_gray_1;
     }
   }
 

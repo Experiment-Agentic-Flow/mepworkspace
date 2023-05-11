@@ -1075,18 +1075,17 @@ describe(EstimateItemGroupRow.name, () => {
       const keyQuantityType = new KeyQuantityType();
       keyQuantityType.id = "123";
       keyQuantityType.name = "hello";
+
       estimate.keyQuantityTypes.add(keyQuantityType);
 
       const wbsItem = new WbsItem(record.estimate, "123");
       wbsItem.unit = "ft";
-      wbsItem.keyQuantityType = "hello";
       
       const estimateItem = new EstimateItem(record.estimate, "abc");
       estimateItem.takeoffQuantity = 3;
       estimateItem.takeoffQuantityAdjusted = 3;
       estimateItem.takeoffQuantityMultiplier = 1;
       estimateItem.takeoffUnit = "ft";
-      estimateItem.keyQuantityType = "123";
 
       record.getSortWbsItem = () => { return wbsItem};
 
@@ -1094,48 +1093,24 @@ describe(EstimateItemGroupRow.name, () => {
       expect(record.takeoffQuantity).toBe(0);
 
       EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
+      expect(record.takeoffQuantity).toBe(0);
+
+      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
+      expect(record.takeoffQuantity).toBe(0);
+
+      wbsItem.keyQuantityType = "hello";
+      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
+      expect(record.takeoffQuantity).toBe(0);
+
+      estimateItem.keyQuantityType = "hello";
+      record.keyQuantityType = "hello";
+      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
       expect(record.takeoffQuantity).toBe(3);
-
-      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
-      expect(record.takeoffQuantity).toBe(6);
-
-      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
-      expect(record.takeoffQuantity).toBe(9);
-
-      estimateItem.keyQuantityType = "123";
-      EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Subtract);
-      expect(record.takeoffQuantity).toBe(6);
 
       EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, undefined, AddSubtractZero.Zero);
       estimate.keyQuantityTypes.removeById(keyQuantityType.id);
       EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
       expect(record.takeoffQuantity).toBe(0);
-    });
-
-    it("should add or Subtract Zero TakeoffQuantity", () => {
-        const keyQuantityType = new KeyQuantityType();
-        keyQuantityType.id = "123";
-        keyQuantityType.name = "hello";
-
-        estimate.keyQuantityTypes.add(keyQuantityType);
-        let estimateItem1 = new EstimateItem(record.estimate, "abc");
-        estimateItem1.takeoffQuantity = 3;
-        estimateItem1.takeoffQuantityAdjusted = 3;
-        estimateItem1.takeoffQuantityMultiplier = 1;
-        estimateItem1.keyQuantityType = "123";
-        estimateItem1.takeoffUnit = "bag";
-
-        const wbsItem = new WbsItem(record.estimate, "123");
-        wbsItem.unit = "sqft";
-        wbsItem.keyQuantityType = "hello";
-        record.getSortWbsItem = () => { return wbsItem };
-
-        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem1, AddSubtractZero.Add);
-        expect(estimateItem1.keyQuantityType).toEqual("hello");
-        expect(record.takeoffQuantity).toBe(0);
-
-        estimateItem1.keyQuantityType = "hello";
-        expect(estimateItem1.keyQuantityType).toEqual("hello");
 
     });
 

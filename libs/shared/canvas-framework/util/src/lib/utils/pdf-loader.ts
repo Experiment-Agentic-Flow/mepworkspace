@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import * as pdfjsLib from 'pdfjs-dist';
-import { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import { PDFDocumentLoadingTask, PDFPageProxy } from 'pdfjs-dist';
 import Config from '../config/config';
 
 export const libs = {
@@ -11,9 +11,12 @@ export const libs = {
   providedIn: 'root',
 })
 export class PdfLoader {
+  static readonly FIRST_PAGE_NUMBER = 1;
+  private readonly MAX_ZOOM_DIMENSION = { height: 10800, width: 15266 };
+
   private readonly cachedPdfPage = {
     url: '',
-    document: null as PDFDocumentProxy,
+    documentLoadingTask: null as PDFDocumentLoadingTask,
     pageNumber: -1,
     pagePromise: Promise.resolve(null) as Promise<PDFPageProxy>,
   };
@@ -23,64 +26,114 @@ export class PdfLoader {
     return libs.pdfjsLib;
   }
 
-  private async getPdfDocument(url: string) {
+  private getPdfDocumentLoadingTask(url: string): PDFDocumentLoadingTask {
     if (this.cachedPdfPage.url === url) {
-      return this.cachedPdfPage.document;
+      return this.cachedPdfPage.documentLoadingTask;
     }
 
-    this.cachedPdfPage.document?.destroy();
+    this.cachedPdfPage.documentLoadingTask?.destroy();
 
     const pdfjsLib = this.getPdfjsLib();
-    const documentPromise = pdfjsLib.getDocument(url).promise;
-    return documentPromise;
+    const documentLoadingTask = pdfjsLib.getDocument(url);
+    return documentLoadingTask;
   }
 
-  private async getPdfPage(url: string, pageNumber: number) {
+  private getPdfPage(url: string, pageNumber: number): Promise<PDFPageProxy> {
     if (this.cachedPdfPage.url === url && this.cachedPdfPage.pageNumber === pageNumber) {
       return this.cachedPdfPage.pagePromise;
     }
 
-    const document = await this.getPdfDocument(url);
-    const page = document.getPage(pageNumber);
+    const documentLoadingTask = this.getPdfDocumentLoadingTask(url);
+    const pagePromise = documentLoadingTask.promise.then((document) => document.getPage(pageNumber));
 
     this.cachedPdfPage.url = url;
-    this.cachedPdfPage.document = document;
+    this.cachedPdfPage.documentLoadingTask = documentLoadingTask;
     this.cachedPdfPage.pageNumber = pageNumber;
-    this.cachedPdfPage.pagePromise = page;
+    this.cachedPdfPage.pagePromise = pagePromise;
 
-    return page;
+    return pagePromise;
   }
-  public async loadPdf(pdfFilePath: string, pageNumber: number) {
-    const page = await this.getPdfPage(pdfFilePath, pageNumber);
 
-    const MAX_ZOOM_LEVEL = 5; // 5 is max zoom level;
-    // TODO: higher zoom levels may result in images too large to be displayed on the canvas
+  public async loadPdf(
+    pdfFilePath: string,
+    dpi: number,
+    pageNumber = PdfLoader.FIRST_PAGE_NUMBER
+  ): Promise<fabric.Image> {
+    try {
+      const page: PDFPageProxy = await this.getPdfPage(pdfFilePath, pageNumber);
 
-    const DEFAULT_PDF_DPI = 72; // https://mozilla.github.io/pdf.js/examples/#:~:text=size%20in%20pixels%28-,72DPI,-%29%20and%20initial%20rotation
-    const DPI_SCALE = Config.PNG_IMAGE_DPI / DEFAULT_PDF_DPI; // attempting to use same DPI as PNG conversions
+      let zoom_Level = this.getMaxZoomLevel(page);
+      // we create a image from PDf file with MAX zoom
+      // the image will be resize below in code (var fabricImageScale and image.scale(fabricImageScale);)
+      const viewport = page.getViewport({ scale: zoom_Level });
 
-    const viewport = page.getViewport({ scale: MAX_ZOOM_LEVEL });
-    // TODO: we may wish to have a lower resolution (scale) image that displays better when zoomed out
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
 
-    const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
+      const canvasContext = canvas.getContext('2d');
+      canvasContext.imageSmoothingEnabled = true;
 
-    const canvasContext = canvas.getContext('2d');
-    canvasContext.imageSmoothingEnabled = true;
+      const renderContext = {
+        canvasContext,
+        viewport,
+      };
+      await page.render(renderContext).promise;
 
-    viewport.width /= 2;
-    viewport.height /= 2;
-    const renderContext = {
-      canvasContext,
-      viewport,
-    };
-    await page.render(renderContext).promise;
+      const image = new fabric.Image(canvas as any);
 
-    const image = new fabric.Image(canvas as any);
-    const fabricImageScale = (1 / MAX_ZOOM_LEVEL) * DPI_SCALE;
-    image.scale(fabricImageScale); // TODO: AutoCount coords calculations are affected by this!
+      // we MUST set the size of image depending on DPI so annotations have the correct position
+      const DPI_SCALE = dpi / Config.DEFAULT_PDF_DPI;
 
-    return image;
+      // we created a image zoom_Level larger (see: page.getViewport({ scale: zoom_Level });)
+      // to have a unitary size we must divide it with MAX_ZOOM_LEVEL
+      const fabricImageScale = (1 / zoom_Level) * DPI_SCALE;
+      image.scale(fabricImageScale);
+
+      return image;
+    } catch (err) {
+      if (
+        typeof err?.message === 'string' &&
+        ['Worker was destroyed', 'Rendering cancelled'].some((allowedMessage) => err.message.startsWith(allowedMessage))
+      ) {
+        console.log('Load PDF cancelled.');
+        return undefined;
+      } else {
+        throw err;
+      }
+    }
+  }
+
+  private getMaxZoomLevel(page: PDFPageProxy) {
+    let zoom_Level = Config.MAX_ZOOM_LEVEL;
+
+    let viewport = page.getViewport({ scale: zoom_Level });
+
+    let height_Zoom_Level = zoom_Level;
+    let width_Zoom_Level = zoom_Level;
+
+    // calculates the new zoom, inversely proportional to dimensions
+    if (viewport.height * viewport.width > this.MAX_ZOOM_DIMENSION.height * this.MAX_ZOOM_DIMENSION.width) {
+      let height = viewport.height;
+      let width = viewport.width;
+
+      if (height > width) {
+        height = viewport.width;
+        width = viewport.height;
+      }
+
+      // MAX_ZOOM_DIMENSION.height ( 10800 )  ------- zoom_Level ( 5 )
+      // viewport.height          ( actual ) -------  x
+      // ---------------------------------------------------------------------
+      //                                 MAX_ZOOM_DIMENSION.height * zoom_Level
+      // => (inversely proportional) x = ---------------------------------------
+      //                                          viewport.height
+      height_Zoom_Level = (this.MAX_ZOOM_DIMENSION.height * zoom_Level) / height;
+      width_Zoom_Level = (this.MAX_ZOOM_DIMENSION.width * zoom_Level) / width;
+    }
+
+    zoom_Level = Math.min(height_Zoom_Level, width_Zoom_Level);
+
+    return zoom_Level;
   }
 }

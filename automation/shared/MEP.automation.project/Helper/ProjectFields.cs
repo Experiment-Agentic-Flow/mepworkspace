@@ -2,16 +2,16 @@ namespace MEP.automation.project.Helper
 {
   public class ProjectFields
   {
-    public string AccountId = null;
-    public string Address = null;
-    public string Description = null;
-    public string EndDate = null;
-    public string Estimator = null;
-    public string InternalId = null;
-    public string InviteEmail = null;    
-    public string ProjectManager = null;
-    public string Name = null;
-    public string StartDate = null;
-
+    public string AccountId { get; set; }
+    public string Address { get; set; }
+    public string Description { get; set; }
+    public string EndDate { get; set; }
+    public string Estimator { get; set; }
+    public string InternalId { get; set; }
+    public string InviteEmail { get; set; }
+    public string ProjectManager { get; set; }
+    public string Name { get; set; }
+    public string StartDate { get; set; }
+    public string ERPJobCode { get; set; }
   }
 }

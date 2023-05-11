@@ -3,7 +3,7 @@ import { WorkBreakdownTree } from  '@hcworkspace/hcui/wbs/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of, ReplaySubject } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
+import { StateService } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridNaMechanicalConfig } from './summary-grid-na-mechanical.config';
 

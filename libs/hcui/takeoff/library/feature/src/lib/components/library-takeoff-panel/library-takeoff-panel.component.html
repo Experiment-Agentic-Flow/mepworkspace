@@ -1,0 +1,18 @@
+<mep-takeoff-panel
+  id="libraryTakeoffPanel"
+  [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
+  (committed)="onTakeoffCommitted()"
+>
+  <div *mepFormTemplate="let form of 'details'">
+    <mep-library-takeoff-detail [takeoffForm]="form"></mep-library-takeoff-detail>
+
+    <div class="theme-form-group" *ngIf="isAutoFittingsEnabled">
+      <mep-takeoff-auto-fittings></mep-takeoff-auto-fittings>
+    </div>
+  </div>
+
+  <div *mepFormTemplate="let form of 'priceLaborDetails'">
+    <mep-takeoff-pricing [currency]="currency$ | async"></mep-takeoff-pricing>
+    <mep-takeoff-labor></mep-takeoff-labor>
+  </div>
+</mep-takeoff-panel>

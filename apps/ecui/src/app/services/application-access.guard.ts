@@ -4,7 +4,6 @@ import { UrlTree, CanActivate, Router } from '@angular/router';
 import { Observable, of, Subject, combineLatest } from 'rxjs';
 import { filter, switchMap, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
-import { FeatureFacade } from '@hcworkspace/ecui/twine-persist';
 import { ROUTE_PATHS } from '../app.constants';
 
 @Injectable({

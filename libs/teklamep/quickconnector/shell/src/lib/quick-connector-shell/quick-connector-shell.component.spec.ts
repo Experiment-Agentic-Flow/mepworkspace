@@ -32,6 +32,7 @@ describe('QuickConnectorShellComponent', () => {
     },
     Solutions: {
       solutions: [],
+      solutionsWithDescriptions: [],
       selectedSolution: undefined,
       showRetrievingSolutionsLoading: false,
     },

@@ -301,6 +301,7 @@
                   divHeight="47px"
                   [unitTextForNumber]="durationLogic.value === '1' || durationLogic.value === '' ? 'month' : 'months'"
                   [incrementalMaxValue]="incrementalMaxValue"
+                  (onClickMinusEvent)="clickMinusEvent()"
                 >
                 </plusminus-text-input>
               </div>

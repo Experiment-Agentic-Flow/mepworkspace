@@ -1176,4 +1176,47 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.lineItemToCreate).toBeUndefined();
     });
   });
+
+  describe('isEstimateItemReplaced & replaceEstimateLineItemSuccess', () => {
+    it('should set the replaceEstimateLineItem and isEstimateItemError on false when replaceEstimateLineItem()', () => {
+      const estimateId: string = 'estimateId';
+      const itemToReplace: EstimateLineItem = <any>{
+        estimateId: estimateId,
+        itemDescription: 'itemToReplace',
+      };
+      const selectedLineItem: EstimateLineItem = <any>{
+        estimateId: estimateId,
+        itemDescription: 'selectedLineItem',
+      };
+      const isReplaceAllEnabled: boolean = true;
+
+      const action = EstimateTakeoffActions.replaceEstimateLineItem({
+        estimateId,
+        itemToReplace,
+        selectedLineItem,
+        isReplaceAllEnabled,
+      });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result).toBeDefined();
+      expect(result.isEstimateItemReplaced).toBe(false);
+      expect(result.isEstimateItemError).toBe(false);
+    });
+
+    it('should clear properties when replaceEstimateLineItemSuccess()', () => {
+      const action = EstimateTakeoffActions.replaceEstimateLineItemSuccess();
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        selectedEstimateLineItem: <any>{},
+      };
+
+      const resultState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(resultState).toBeDefined();
+
+      expect(resultState.isEstimateItemReplaced).toBe(true);
+      expect(resultState.isEstimateItemError).toBe(false);
+      expect(resultState.selectedEstimateLineItem).toBeUndefined();
+    });
+  });
 });

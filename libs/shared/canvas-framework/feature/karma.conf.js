@@ -5,17 +5,11 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function(config) {
-  const baseConfig = getBaseKarmaConfig();
+  const baseConfig = getBaseKarmaConfig('shared/canvas-framework/feature');
   config.set({
     ...baseConfig,
-    junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: '../../../../testreports/shared-canvas-framework-feature',
-      outputFile: 'shared-canvas-framework-feature.xml'
-    },
     coverageReporter: {
       ...baseConfig.coverageReporter,
-      dir: join(__dirname, '../../../../testreports/shared-canvas-framework-feature/coverage'),
       check: {
         global: {
           statements: 98,

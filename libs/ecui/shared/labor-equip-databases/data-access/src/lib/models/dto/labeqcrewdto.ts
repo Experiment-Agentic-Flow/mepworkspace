@@ -29,7 +29,7 @@ export class MockLabEqCrewDto {
     crew.code = "CARP";
     crew.name = "Carpentry";
     let member = new CrewMember();
-    member.quantity = 1;
+    member.quantity = 2;
     member.tradeId = "t1"
     crew.crewMembers.push(member);
     member = new CrewMember();

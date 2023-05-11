@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
-import { EstimatesFacade, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { KeyboardEventKey, TitleBarItem, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import {
@@ -21,14 +21,15 @@ import { Store } from '@ngrx/store';
 //import { BnNgIdleService } from 'bn-ng-idle';
 import { Subject } from 'rxjs';
 import { watch } from 'rxjs-watcher';
-import { filter, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { filter, skip, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { AppState } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
-import { KnownAppWindow, MultiWindowService } from 'ngx-multi-window';
+import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
 import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import { LabEqRateTable } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 
 class FeatureMenuItem {
   text: string;
@@ -100,7 +101,10 @@ export class AppComponent implements OnInit {
   browserRefresh = 'browserRefresh';
   knownWindowsList: KnownAppWindow[];
   estimateId: string;
+  allEstimates: MEPEstimateDto[];
+  activeEstimate: MEPEstimateDto;
   disableApplication = false;
+  isTranslationLoaded = false;
 
   dropPanelLabelNavigateBack = "";
   dropPanelLabelNumberOfItems = "";
@@ -132,7 +136,7 @@ export class AppComponent implements OnInit {
   private saveAndClearTabMultiWindowService() {
     let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
     if (this.location.path().match(this.estimateURL) && this.multiWindowService.id === parentTabId) {
-      localStorage.setItem(this.estimateId + "-parentTabId", undefined);
+      this.resetParentTabId(this.estimateId );
     }
     this.multiWindowService.saveWindow();
     this.multiWindowService.clear();
@@ -156,7 +160,8 @@ export class AppComponent implements OnInit {
     //private stateService: StateService,
     private multiWindowService: MultiWindowService,
     private estimatesFacade: EstimatesFacade,
-    private userAppSettingManager: UserAppSettingManager
+    private userAppSettingManager: UserAppSettingManager,
+    private sharedUserSettingsFacade: SharedUserSettingsFacade
   ) {
     this.labEqDatabaseURL = "/labor/tables";
     this.labEqRateTableURL = "/labor/ratetable";
@@ -173,6 +178,15 @@ export class AppComponent implements OnInit {
       this.languageChanged(event)
     );
 
+    this.estimatesFacade.allEstimates$
+      .pipe(
+        filter((allEstimates) => !!allEstimates),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((allEstimates) => {
+        this.allEstimates = allEstimates;
+      });
+
     // Set default
     this.navigationFacade.setIsSidebarShown(false);
 
@@ -180,7 +194,19 @@ export class AppComponent implements OnInit {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
-      if (event.url === this.graphicalTakeoffURL || event.url === this.settingsURL || event.url === this.drawingsURL) {
+
+      if (event.url.includes(this.drawingsURL)) {
+        this.estimateId = event.url.split('=')[1];
+        this.activeEstimate = this.allEstimates.find((estimate) => estimate.id === this.estimateId);
+
+        // Reset titleBarItem
+        this.titleBarItem = undefined;
+        setTimeout(() => {
+          this.titleBarItem = { id: this.activeEstimate.id, name: this.activeEstimate.name };
+        }, 0);
+
+        this.showRightNavMenu = false;
+      } else if (event.url === this.graphicalTakeoffURL || event.url === this.settingsURL) {
         this.showRightNavMenu = false;
       } else {
         this.showRightNavMenu = true;
@@ -213,12 +239,16 @@ export class AppComponent implements OnInit {
     this.setTitleBarItem(titleBarItem);
   }    
 
-  titleBarItemNameChange(nameAndId: {id: string, name: string}) {
+  titleBarItemNameChange(nameAndId: {id: string, name: string}) : TitleBarItem{
+    this.titleBarItem = undefined;
     if (this.allTitleBarItems && nameAndId) {
       const me = this.allTitleBarItems.firstOrDefault((dto) => dto.id === nameAndId.id);
       if (me) {
         me.name = nameAndId.name;
       }
+      return me;
+    } else if(nameAndId) {
+      return nameAndId;
     }
   }
 
@@ -281,14 +311,18 @@ export class AppComponent implements OnInit {
       .pipe(filter((e) => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
+        this.isTranslationLoaded = true;
+        if (this.disableApplication) {
+          this.showAlert('app.alertMessage');
+        }
         FormatParse.translationLoaded(this.translation);
         this.loadMenuItems();
         document.title = this.translation.translate('appName');
       });
 
-    this.userAppSettingManager
-      .getSettings()
-      .pipe(take(1))
+    this.sharedUserSettingsFacade
+      .userSettings$
+      .pipe(skip(1))
       .subscribe((userDataModelValue) => {
         let selectedNavMenu = userDataModelValue.selectedNavMenu;
 
@@ -391,8 +425,11 @@ export class AppComponent implements OnInit {
       this.allTitleBarItems = allTitleBarItems;
     });
 
-    this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => {
-      this.titleBarItemNameChange(nameAndId);
+    this.titleBarService.titleBarItemName$.pipe(takeUntil(this.unsubscribe)).subscribe((nameAndId) => { 
+      let titleBarItem = this.titleBarItemNameChange(nameAndId);
+      setTimeout(() => {        
+        this.setTitleBarItem(titleBarItem);
+      }, 0);
     });
 
     this.titleBarService.titleBarItem$.pipe(takeUntil(this.unsubscribe)).subscribe((titleBarItem) => {
@@ -407,36 +444,117 @@ export class AppComponent implements OnInit {
 
     this.knownWindowsList = this.multiWindowService.getKnownWindows().filter((window) => window.id !== this.multiWindowService.id);
 
-    this.knownWindowsList = this.multiWindowService
-      .getKnownWindows()
-      .filter((window) => window.id !== this.multiWindowService.id);
-
     this.multiWindowService.onWindows().subscribe((knownWindows) => {
       this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
-      if (this.location.path().match(this.drawingsURL) || this.location.path().match(this.graphicalTakeoffURL)) {
-        let parentTabId = localStorage.getItem(this.estimateId + "-parentTabId");
+      if (this.isTakeoffPage()) {
+        if (!this.activeEstimate) {
+          if (this.location.path().includes(this.drawingsURL)) {
+            this.estimateId = this.location.path().split('=')[1];
+          }
+          this.activeEstimate = this.allEstimates.find((estimate) => estimate.id === this.estimateId);
+        }
+
+        let parentTabId = localStorage.getItem(this.activeEstimate.id + "-parentTabId");
         if (parentTabId === "undefined" && !this.disableApplication) {
           this.disableApplication = true;
-          let message = this.translation.translate('app.alertMessage');
-          alert(message);
+          if (this.isTranslationLoaded) {
+            this.showAlert('app.alertMessage');
+          }
         }
       } else if (this.location.path().match(this.estimateURL)) {
-        let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
-        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
-        if (childWindow.length <= 0 && drawingsMenu) {
-            drawingsMenu.selected = false;
-        }
-        else if(drawingsMenu) {
-          drawingsMenu.selected = true;
-        }
+          this.onLoadingEstimates();
+      } else if (this.location.path()){
+        this.resetParentTabId(this.getEstimateIdByWindowId());
       }
     });
+
+    // Listen estimate grid info name changes and update 2d takeoff page state and title bar
+    this.multiWindowService
+      .onMessage()
+      .pipe()
+      .subscribe((value: Message) => {
+        if (value.event === 'updateEstimate') {
+          let estimate: MEPEstimateDto = value.data.estimate;
+          if (this.activeEstimate.id === estimate.id) {
+            this.estimatesFacade.updateEstimate(estimate);
+            this.titleBarItem = { id: '', name: estimate.name };
+          }
+        }
+      });
+  }
+
+  private showAlert(key: string) {
+    let message = this.translation.translate(key);
+    alert(message);
+  }
+  
+  isTakeoffPage(): boolean {
+    if (
+      this.location.path().match(this.drawingsURL) ||
+      this.location.path().match(this.graphicalTakeoffURL) ||
+      this.location.path().match(this.settingsURL)
+    ){
+      return true;
+    }
+    return false;
+  }
+
+  onLoadingEstimates() {
+    let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
+    let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
+    if (childWindow.length <= 0 && drawingsMenu) {
+      if (drawingsMenu.selected) {
+        this.estimatesFacade.openingCanvasTab(false);
+        drawingsMenu.selected = false;
+      }
+    } else if (drawingsMenu && !drawingsMenu.selected) {
+      this.estimatesFacade.openingCanvasTab(false);
+      drawingsMenu.selected = true;
+    }
+
+    // For Estimate grid page
+    if (this.location.path().split(this.estimateOpenedURL)[1]?.isGuid()) {
+      let estimateId = this.getEstimateIdByWindowId();
+
+      // Handled multiple estimates opened scenarios
+      // For example, Estimates A and B are opened with 2d takeoff pages
+
+      // Switch Estimate B to A
+      if (this.estimateId && this.estimateId !== this.location.path().split(this.estimateOpenedURL)[1]) {
+        this.resetParentTabId(this.location.path().split(this.estimateOpenedURL)[1]);
+      }
+      // Switch Estimate A to B
+      else if (estimateId && this.estimateId !== estimateId) {
+        this.resetParentTabId(estimateId);
+      }
+    }
+    // For Estimates list page
+    else if (childWindow.length > 0) {
+      this.resetParentTabId(this.getEstimateIdByWindowId());
+    }
+  }
+  
+  getEstimateIdByWindowId(): string {
+    let estimateId: string;
+    Object.values(localStorage).forEach((value, index) => {
+      if (value === this.multiWindowService.id) {
+        let key = localStorage.key(index);
+        estimateId = key?.split('-parentTabId')[0];
+      }
+    });
+    return estimateId;
+  }
+
+  resetParentTabId(estimateId: string) {
+    if (estimateId) {
+      localStorage.setItem(estimateId + '-parentTabId', undefined);
+    }
   }
 
   setEstimateId(id: string) {
     this.estimateId = id;
-    if (this.location.path().match(this.drawingsURL)) {
-      this.multiWindowService.name = this.estimateId;
+    if (this.location.path().includes(this.drawingsURL)) {
+      this.multiWindowService.name = location.href.split('=')[1];
     }
   }
 
@@ -616,6 +734,7 @@ export class AppComponent implements OnInit {
           match.selected = true;
         }
         if (drawingsMenu) {
+          this.estimatesFacade.openingCanvasTab(true);
           drawingsMenu.selected = true;
         }
       } else {
@@ -629,7 +748,9 @@ export class AppComponent implements OnInit {
       userDataModelValue.selectedNavMenu = selectedNavMenu[1];
       this.userAppSettingManager.setSettingByKeys(userDataModelValue.selectedNavMenu, FieldPath.nameof<UserDataModelValue>("selectedNavMenu"));
     }
-    this.navigateTo(menuLink);
+    if (menuLink) {
+      this.navigateTo(menuLink);
+    }
   }
 
   deSelectAll() {
@@ -653,7 +774,7 @@ export class AppComponent implements OnInit {
     if (this.location.path().indexOf(this.estimateOpenedURL) > -1 && menuLink === this.drawingsURL) {
       this.navigateToDrawingsPage();
     } else {
-      this.router.navigate([menuLink]);
+      this.router.navigate([menuLink], menuLink === this.drawingsURL ? { queryParams: { estimateId: this.estimateId } } : {});
     }
   }
 
@@ -663,7 +784,7 @@ export class AppComponent implements OnInit {
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
       localStorage.setItem("estimateId", this.estimateId);
       localStorage.setItem(this.estimateId + "-parentTabId", this.multiWindowService.id);
-      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], {}));
+      const url = this.router.serializeUrl(this.router.createUrlTree(['/drawings'], { queryParams: { estimateId: this.estimateId } }));
       window.open(url, '_blank');
     }
   }

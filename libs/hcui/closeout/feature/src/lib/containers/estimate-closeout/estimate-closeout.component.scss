@@ -82,3 +82,7 @@
 .footer {
   position: absolute !important;
 }
+
+.hasBreadcrumbs {
+  height: calc(100% - 33px)!important;
+}

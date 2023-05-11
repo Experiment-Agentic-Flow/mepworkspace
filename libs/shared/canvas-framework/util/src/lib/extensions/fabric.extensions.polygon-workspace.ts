@@ -1,3 +1,4 @@
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { fabric } from 'fabric';
 import { PolygonWorkspace } from 'fabric/fabric-impl';
 
@@ -52,6 +53,7 @@ declare global {
     class PolygonWorkspace extends fabric.Polygon {
       readonly type: 'polygonWorkspace';
       readonly groupType: 'polygonWorkspace';
+      detailScale: Scale;
       label: string;
       fontSize: number;
       fontFamily: string;

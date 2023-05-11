@@ -35,7 +35,7 @@
               label="{{ tl('labeqratetable.customRateSidePanelLabels.name') }}"
               [textInput]="userRateColumnRow.nameLogic" [isCssMedium]="true" [isBubbleErrorToolTip]="true"
               placeHolder="" [maxLength]="userRateColumnRow.maxLengthName + 1" [escapeKeyReverts]="true"
-              [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" (editingComplete)="changedName()">
+              [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isEditingComplete]="true" (editingComplete)="changedName()">
             </text-input>
           </div>
         </div>
@@ -48,8 +48,8 @@
               <bs-check-box-combo-box [id]="sumto-baseRateList" icon="arrow_drop_down" iconSize="24px" fontSize="14px"
                 height="37px" width="100%" menuWidth="100%"
                 [placeholder]="tl('labEqRateTable.customRateSidePanelLabels.allBaseRateColumns')"
-                [cssBorderBottom]="'#EAEAEF'" [itemsSource]="allBaseRateColumnRows" [includeSelectAllOption]="tl('labEqRateTable.customRateSidePanelLabels.allBaseRateColumns')"
-                [checkedItemIds]="checkedBaseRateColumnIds">
+                [cssBorderBottom]="'#EAEAEF'" [itemsSource]="allBaseRateColumns" [includeSelectAllOption]="includeSelectAllOption"
+                [checkedItemIds]="checkedBaseRateColumnIds" (allOptionCheckBoxChanged)="allBaseRateColumnChanged($event)">
               </bs-check-box-combo-box>
             </div>
           </div>
@@ -85,7 +85,7 @@
         <div *ngIf="selectedType?.id == valueTypeIsPercent" class="row wizard-combo prevent-dragdrop mb-3"
           draggable="false">
           <div class="col">
-            <bs-combo-box #bsComboBoxRateColumns [id]="rateColumns" [itemsSource]="allColumns"
+            <bs-combo-box #bsComboBoxRateColumns [id]="rateColumns" [itemsSource]="allBaseRateAndCustomRateColumns"
               [selectedValue]="selectedRateColumn? selectedRateColumn.id : undefined"
               (onItem)="applyToRateColumnChanged($event)" height="37px" width="100%" menuWidth="100%"
               placeholder="{{ tl('labEqRateTable.customRateSidePanelLabels.chooseRateColumns') }}"

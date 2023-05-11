@@ -45,7 +45,6 @@ describe('ContextMenuComponent', () => {
 
   beforeEach(() => {
     stateService = {
-      enableCopyPasteAnnotations$: of(true),
       enableMergeSplitAnnotations$: of(true),
       enableAddersElevation$: of(true),
       enableMultiPageRuns$: of(true),
@@ -189,7 +188,6 @@ describe('ContextMenuComponent', () => {
             expect(item).not.toBeDefined();
             expect(canvasManager.undoInRun).not.toHaveBeenCalled();
           });
-  
         });
 
         describe('nextInDrawingCompareMenuItem', () => {
@@ -203,7 +201,7 @@ describe('ContextMenuComponent', () => {
             expect(item).toBeDefined();
             expect(item.text).toBe('en.canvas.contextMenu.next');
             expect(item.disabled).toBeFalse();
-            
+
             item.callback();
             expect(canvasManager.nextOnDrawingCompare).toHaveBeenCalledWith();
           });
@@ -532,11 +530,11 @@ describe('ContextMenuComponent', () => {
             [true, false].forEach((selectable) => {
               it(`should show ${locked ? 'Lock' : 'Unlock'} if the annotation is ${
                 selectable ? '' : 'not'
-              } selectable, ${locked ? 'locked' : 'unlocked'} and can toogle workspace`, () => {
+              } selectable, ${locked ? 'locked' : 'unlocked'} and can toggle lock`, () => {
                 selectedObject.selectable = selectable;
                 selectedObject.locked = locked;
 
-                (contextProcessor.canToggleLockWorkspace as any).and.returnValue(true);
+                (contextProcessor.canToggleLock as any).and.returnValue(true);
 
                 component.onShowing(e);
 
@@ -547,11 +545,7 @@ describe('ContextMenuComponent', () => {
 
                 item.callback();
 
-                expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(
-                  selectedObject,
-                  selectable ? 'back' : 'front'
-                );
-                expect(canvasManager.toggleAnnotationLock).toHaveBeenCalledWith(selectedObject);
+                expect(canvasManager.toggleLockAndSaveGroup).toHaveBeenCalledWith(selectedObject);
               });
             });
           });
@@ -639,6 +633,48 @@ describe('ContextMenuComponent', () => {
 
               expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
               expect(canvasManager.changeTool).not.toHaveBeenCalled();
+            });
+          });
+
+          describe('Include in/Exclude from Count', () => {
+            it('should show the "Include in Count" item if the selected object supports include in count and the count state is false', () => {
+              contextInfo.selectedObject.groupId = 'test-group-id';
+              contextInfo.selectedObject.id = 'test-id';
+              contextInfo.selectedObject.counted = false;
+              (contextProcessor.canToggleIncludeInCount as any).and.returnValue(true);
+
+              component.onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'includeInCountMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.includeInCount');
+
+              item.callback();
+              expect(canvasManager.updateObjectCountById).toHaveBeenCalledWith({
+                groupId: 'test-group-id',
+                id: 'test-id',
+                counted: true,
+              });
+            });
+
+            it('should show the "Exclude from Count" item if the selected object supports exclude from count and the count state is true', () => {
+              contextInfo.selectedObject.groupId = 'test-group-id';
+              contextInfo.selectedObject.id = 'test-id';
+              contextInfo.selectedObject.counted = true;
+              (contextProcessor.canToggleIncludeInCount as any).and.returnValue(true);
+
+              component.onShowing(e);
+
+              const item = component.items.find((x) => x.id === 'includeInCountMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.canvas.contextMenu.excludeFromCount');
+
+              item.callback();
+              expect(canvasManager.updateObjectCountById).toHaveBeenCalledWith({
+                groupId: 'test-group-id',
+                id: 'test-id',
+                counted: false,
+              });
             });
           });
 

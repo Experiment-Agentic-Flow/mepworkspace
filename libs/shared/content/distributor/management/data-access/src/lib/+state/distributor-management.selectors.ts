@@ -6,10 +6,10 @@ const getMyDistributorsState = createFeatureSelector<MyDistributorsState>(DISTRI
 
 const getMyDistributors = createSelector(getMyDistributorsState, (state) => state.myDistributors);
 const getApprovedDistributors = createSelector(getMyDistributors, (distributors) =>
-  distributors.filter((distributor) => distributor.status === DistributorStatus.Approved)
+  distributors.items.filter((distributor) => distributor.status === DistributorStatus.Approved)
 );
 
 export const myDistributorsQuery = {
   getMyDistributors,
-  getApprovedDistributors,
+  getApprovedDistributors
 };

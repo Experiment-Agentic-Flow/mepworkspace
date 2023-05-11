@@ -16,7 +16,7 @@ describe('AssembliesGridConfig', () => {
   });
 
   it('should provide the right columns to the grid', () => {
-    const dataFields = ['assetName', 'createdDate', 'createdBy', 'modifiedDate', 'modifiedBy'];
+    const dataFields = ['assetName', 'createdDate', 'modifiedDate'];
     const config = TestBed.inject(AssembliesGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

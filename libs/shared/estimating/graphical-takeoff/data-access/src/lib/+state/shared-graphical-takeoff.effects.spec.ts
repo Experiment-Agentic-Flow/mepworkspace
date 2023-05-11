@@ -1,0 +1,318 @@
+import { TestBed } from '@angular/core/testing';
+import * as StyleActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import * as LayerActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import {
+  DrawingsFacade,
+  GetDrawingsWithAnnotations,
+  SetDrawingHasAnnotations,
+  SetDrawingHasNoAnnotations,
+} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Action, Store } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+import { hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { from, NEVER, Observable, of } from 'rxjs';
+import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
+
+describe('SharedGraphicalTakeoffEffects', () => {
+  let actions: Observable<Action>;
+  let effects: SharedGraphicalTakeoffEffects;
+
+  let annotationsFacade: AnnotationsFacade;
+  let drawingsFacade: DrawingsFacade;
+
+  beforeEach(() => {
+    annotationsFacade = MockService(AnnotationsFacade, {
+      annotationsSaved$: NEVER,
+      annotationsDeleted$: NEVER,
+    });
+
+    drawingsFacade = MockService(DrawingsFacade, {
+      allDrawings$: NEVER,
+    });
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        SharedGraphicalTakeoffEffects,
+        provideMockActions(() => actions),
+        provideMockStore(),
+      ],
+    });
+  });
+
+  describe('init$', () => {
+    it('success', () => {
+      actions = hot('-a-|', { a: SharedGraphicalTakeoffActions.initSharedGraphicalTakeoff() });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+
+      expect(effects.init$).toBeObservable(
+        hot('-a-|', {
+          a: SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffSuccess({ sharedGraphicalTakeoff: [] }),
+        })
+      );
+    });
+  });
+
+  describe('migrateCompanyStyles$', () => {
+    it('should dispatch an action to migrate company styles when no job styles are present', () => {
+      actions = hot('-a-|', { a: StyleActions.loadJobStylesSuccess({ payload: [] }) });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+
+      expect(effects.migrateCompanyStyles$).toBeObservable(
+        hot('-a-|', {
+          a: SharedGraphicalTakeoffActions.migrateCompanyStyles(),
+        })
+      );
+    });
+  });
+
+  describe('copyCompanyStylesToJob$', () => {
+    it('should dispatch an action to copy company styles to job when styles migration started', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of(<any>{ id: 'job-id', industry: IndustryType.Electrical });
+
+      actions = hot('-a-|', { a: SharedGraphicalTakeoffActions.migrateCompanyStyles() });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+
+      expect(effects.copyCompanyStylesToJob$).toBeObservable(
+        hot('-a-|', {
+          a: StyleActions.copyCompanyStylesToJob({ jobId: 'job-id', industry: IndustryType.Electrical }),
+        })
+      );
+    });
+  });
+
+  describe('updateLayerStyles$', () => {
+    it('should dispatch an action to update layer styles when company styles have been successfully copied to job', () => {
+      const stylesMap = { 'old-style-id': 'new-style-id' };
+      const styles = <any>[{ id: '1', jobId: 'job-id' }];
+
+      actions = hot('-a-|', { a: StyleActions.copyCompanyStylesToJobSuccess({ styles, stylesMap }) });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+
+      expect(effects.updateLayerStyles$).toBeObservable(
+        hot('-a-|', {
+          a: LayerActions.bulkUpdateLayerNodesStyles({ stylesMap }),
+        })
+      );
+    });
+  });
+
+  describe('updateAnnotationStyles$', () => {
+    it('should dispatch an action to update annotation styles when company styles have been successfully copied to job', () => {
+      const jobId = 'job-id';
+      const stylesMap = { 'old-style-id': 'new-style-id' };
+      const styles = <any>[{ id: '1', jobId: jobId }];
+
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimateId$ = of(jobId);
+
+      actions = hot('-a-|', { a: StyleActions.copyCompanyStylesToJobSuccess({ styles, stylesMap }) });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+
+      expect(effects.updateAnnotationStyles$).toBeObservable(
+        hot('-a-|', {
+          a: AnnotationActions.updateAnnotationStyles({ jobId, stylesMap }),
+        })
+      );
+    });
+  });
+
+  describe('migrateCompanyStylesSuccess$', () => {
+    it('should dispatch an action to indicate migrate styles success when annotations and layers were successfully updated', () => {
+      actions = hot('-ab-|', {
+        a: AnnotationActions.updateAnnotationStylesSuccess({ updatedAnnotationGroupIds: [], stylesMap: {} }),
+        b: LayerActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: [] }),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+
+      expect(effects.migrateCompanyStylesSuccess$).toBeObservable(
+        hot('--a-|', {
+          a: SharedGraphicalTakeoffActions.migrateCompanyStylesSuccess(),
+        })
+      );
+    });
+  });
+
+  describe('migrateCompanyStylesFailure$', () => {
+    [
+      StyleActions.copyCompanyStylesToJobFailure,
+      LayerActions.bulkUpdateLayerNodesStylesFailure,
+      AnnotationActions.updateAnnotationStylesFailure,
+    ].forEach((action) =>
+      it(`should dispatch migrate company styles failure and display error toast when ${action.type}`, () => {
+        const toastService = TestBed.inject(MepToastService);
+        const errorSpy = spyOn(toastService, 'error');
+
+        actions = hot('-a-|', { a: action });
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+
+        expect(effects.migrateCompanyStylesFailure$).toBeObservable(
+          hot('-a-|', {
+            a: SharedGraphicalTakeoffActions.migrateCompanyStylesFailure(),
+          })
+        );
+        expect(errorSpy).toHaveBeenCalled();
+      })
+    );
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    let store: Store<any>;
+
+    beforeEach(() => {
+      store = TestBed.inject(Store);
+      spyOn(store, 'dispatch');
+    });
+
+    describe('updateDrawingHasAnnotationsOnAnnotationsSaved', () => {
+      it('should dispatch SetDrawingHasAnnotations when annotations are saved on a specific drawing', () => {
+        annotationsFacade.annotationsSaved$ = from([
+          null,
+          {
+            annotationGroupIds: ['test-groupId'],
+            drawingId: 'test-drawingId',
+            replacedAnnotationGroups: [],
+            correlationId: 'test-correlationId',
+          },
+        ]);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(store.dispatch).toHaveBeenCalledWith(new SetDrawingHasAnnotations('test-drawingId'));
+      });
+
+      it('should dispatch GetDrawingsWithAnnotations when annotations are saved, but drawing is not known', () => {
+        annotationsFacade.annotationsSaved$ = from([
+          null,
+          {
+            annotationGroupIds: ['test-groupId'],
+            drawingId: undefined,
+            replacedAnnotationGroups: [],
+            correlationId: 'test-correlationId',
+          },
+        ]);
+        drawingsFacade.allDrawings$ = of([
+          {
+            estimateId: 'test-estimateId',
+          },
+        ] as Drawing[]);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(store.dispatch).toHaveBeenCalledWith(new GetDrawingsWithAnnotations('test-estimateId'));
+      });
+
+      it('should not dispatch anything when annotations are saved, but drawing is not known and there are no drawings', () => {
+        annotationsFacade.annotationsSaved$ = from([
+          null,
+          {
+            annotationGroupIds: ['test-groupId'],
+            drawingId: undefined,
+            replacedAnnotationGroups: [],
+            correlationId: 'test-correlationId',
+          },
+        ]);
+        drawingsFacade.allDrawings$ = of([] as Drawing[]);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(store.dispatch).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('updateDrawingHasAnnotationsOnAnnotationsDeleted', () => {
+      it('should dispatch SetDrawingHasNoAnnotations when annotations are deleted on a specific drawing and it is emptied', () => {
+        annotationsFacade.annotationsDeleted$ = from([
+          null,
+          {
+            drawingId: 'test-drawingId',
+            drawingEmptied: true,
+            correlationId: 'test-correlationId',
+          },
+        ]);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(store.dispatch).toHaveBeenCalledWith(new SetDrawingHasNoAnnotations('test-drawingId'));
+      });
+
+      it('should not dispatch anything if annotations are deleted on a specific drawing, but drawing is not emptied', () => {
+        annotationsFacade.annotationsDeleted$ = from([
+          null,
+          {
+            drawingId: 'test-drawingId',
+            drawingEmptied: false,
+            correlationId: 'test-correlationId',
+          },
+        ]);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(store.dispatch).not.toHaveBeenCalled();
+      });
+
+      it('should dispatch GetDrawingsWithAnnotations when annotations are deleted, but drawing is not known', () => {
+        annotationsFacade.annotationsDeleted$ = from([
+          null,
+          {
+            drawingId: undefined,
+            drawingEmptied: false,
+            correlationId: 'test-correlationId',
+          },
+        ]);
+        drawingsFacade.allDrawings$ = of([
+          {
+            estimateId: 'test-estimateId',
+          },
+        ] as Drawing[]);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(store.dispatch).toHaveBeenCalledWith(new GetDrawingsWithAnnotations('test-estimateId'));
+      });
+
+      it('should not dispatch anything when annotations are deleted, but drawing is not known and there are no drawings', () => {
+        annotationsFacade.annotationsDeleted$ = from([
+          null,
+          {
+            drawingId: undefined,
+            drawingEmptied: false,
+            correlationId: 'test-correlationId',
+          },
+        ]);
+        drawingsFacade.allDrawings$ = of([] as Drawing[]);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(store.dispatch).not.toHaveBeenCalled();
+      });
+    });
+  });
+});

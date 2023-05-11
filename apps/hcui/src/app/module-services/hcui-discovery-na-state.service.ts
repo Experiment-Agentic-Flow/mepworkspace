@@ -2,7 +2,7 @@ import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { map } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/ctui/content-providers/feature';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class HcuiDiscoveryNAStateService extends StateService {

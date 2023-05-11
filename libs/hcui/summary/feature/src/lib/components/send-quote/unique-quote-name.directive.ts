@@ -1,9 +1,8 @@
 import { AsyncValidator, AbstractControl, NG_ASYNC_VALIDATORS } from '@angular/forms';
 import { Injectable, Directive, forwardRef, Input, OnDestroy } from '@angular/core';
 import { delay, filter, map, switchMap, takeWhile } from 'rxjs/operators';
-import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { EstimateLineItemSummaryService, SummaryFacade, StateService } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 
 @Directive({

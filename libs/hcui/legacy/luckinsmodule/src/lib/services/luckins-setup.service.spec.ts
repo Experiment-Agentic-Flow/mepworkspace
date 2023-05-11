@@ -3,7 +3,7 @@ import { LuckinsSetupService } from './luckins-setup.service';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { LuckinsHttpClientService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsHttpClientService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { LuckinsConfig } from '../config/luckins.config';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 

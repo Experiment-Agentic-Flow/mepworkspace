@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.settings.Pages;
 using MEP.automation.settings.TestData;
 using Newtonsoft.Json;
@@ -14,11 +15,13 @@ namespace MEP.automation.settings.Helper
 
     private WebDriverManager _webDriverManager;
     private SettingsStylesPage _settingsStylePage;
+    private WaitHelper _waitHelper;
 
     public SettingsStyleHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _settingsStylePage = new SettingsStylesPage(webDriverManager);
+      _waitHelper = new WaitHelper(webDriverManager);
     }
 
     public void DeleteCustomStyleIfOneExists()
@@ -51,11 +54,19 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickSettingsStyleTab();
       DeleteCustomStyleIfOneExists();
       _settingsStylePage.ClickCreateNewStyleButton();
+      // small sleep to let dialog render
+      _waitHelper.PowerNap("large");
       _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);
+      _waitHelper.PowerNap("medium");
       _settingsStylePage.ClickPointStyleDropdown();
+      // small sleep to allow dropdown to expand and symbol points to load / display
+      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
+      _waitHelper.PowerNap("medium");
       _settingsStylePage.ClickLinePatternDropdown();
+      _waitHelper.PowerNap("large");
       _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(customStyleProperties.linePattern);
+      _waitHelper.PowerNap("medium");
       _settingsStylePage.SendKeysPointSizeField(customStyleProperties.pointSize);
       _settingsStylePage.SendKeysStrokeWidthField(customStyleProperties.strokeWidth);
       _settingsStylePage.SendKeysPointTextField(customStyleProperties.pointText);
@@ -70,6 +81,7 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickPickFillColorSelector();
       _settingsStylePage.ClickPickFillColorBlue();
       _settingsStylePage.ClickCreateDefinedStyleButton();
+      _settingsStylePage.IsSettingsOverlayDisabledInvisible();
     }
 
     public void DeleteStyleByName()

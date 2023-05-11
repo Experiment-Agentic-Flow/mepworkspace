@@ -1,6 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Product } from '@hcworkspace/hcui/hcui-license/data-access';
 import { RegionsIndustriesConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Product } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: Do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -16,7 +17,6 @@ export interface IEnvironment {
   readonly productId: string;
   readonly aptrinsicKey: string;
   readonly productSKUs: Array<Product>;
-  readonly trialproductSKUs: Array<Product>;
   readonly trimbleConnectEnvironment: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
@@ -62,8 +62,10 @@ export interface IEnvironment {
   readonly ipServiceURI: string;
   readonly itemManagerFolderURI: string;
   readonly itemManagerPartURI: string;
+  readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
   readonly licenseURIv2: string;
+  readonly licenseURIv4: string;
   readonly lmpURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
@@ -71,6 +73,7 @@ export interface IEnvironment {
   readonly luckinsURIv2: string;
   readonly measurementReportURI: string;
   readonly mcaaWebLemURI: string;
+  readonly myTrimbleURI: string;
   readonly nodesolverURI: string;
   readonly organizerURI: string;
   readonly picklistURI: string;
@@ -102,41 +105,24 @@ export interface IEnvironment {
 }
 
 interface IEnvironmentFeatures {
-  copyPasteAnnotations: boolean;
   addersElevation: boolean;
   settings: boolean;
-  dimensionTool: boolean;
-  arrowTool: boolean;
-  highlighterTool: boolean;
-  rectangularWorkspaceTool: boolean;
-  showOnDrawing: boolean;
   drawingLegend: boolean;
-  polarModeSettings: boolean;
   symbolPoints: boolean;
-  polygonWorkspaceTool: boolean;
   manualCountTool: boolean;
   lengthTool: boolean;
-  styles: boolean;
-  annotationProperties: boolean;
-  drawingExport: boolean;
-  layers: boolean;
   autoCountTool: boolean;
+  automateTakeoffTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
-  canvasRendering: boolean;
-  drawingCompare: boolean;
-  keyboardShortcuts: boolean;
   multiPageRuns: boolean;
-  detachedWindows: boolean;
   debugTools: boolean;
-  selectionOutline: boolean;
-  pinnedViews: boolean;
-  linkedViews: boolean;
   craftTableAssemblyTakeoff: boolean;
-  detachedWindowSelect: boolean;
   measurementSummary: boolean;
   renderPDFOnCanvas: boolean;
   showBreadcrumbs: boolean;
+  useLicenseV4: LicenseV4Using;
+  organizeDrawings: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -154,7 +140,6 @@ export class IEnvironmentTest implements IEnvironment {
   productId = null;
   aptrinsicKey = null;
   productSKUs = null;
-  trialproductSKUs = null;
   trimbleConnectEnvironment = null;
   regionLocales = null;
   workbenchRegionsIndustriesConfig = null;
@@ -195,8 +180,10 @@ export class IEnvironmentTest implements IEnvironment {
   ipServiceURI = null;
   itemManagerFolderURI = null;
   itemManagerPartURI = null;
+  licenseFeatures = null;
   licenseURI = null;
   licenseURIv2 = null;
+  licenseURIv4 = null;
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;
@@ -204,6 +191,7 @@ export class IEnvironmentTest implements IEnvironment {
   luckinsURIv2 = null;
   measurementReportURI = null;
   mcaaWebLemURI = null;
+  myTrimbleURI = null;
   nodesolverURI = null;
   organizerURI = null;
   picklistURI = null;

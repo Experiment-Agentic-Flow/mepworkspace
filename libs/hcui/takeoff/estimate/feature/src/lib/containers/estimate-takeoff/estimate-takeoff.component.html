@@ -1,4 +1,4 @@
-<div class="estimate-takeoff" id="estimateTakeoff">
+<div class="estimate-takeoff" [class.hasBreadcrumbs]="hasBreadcrumbs$ | async" id="estimateTakeoffFeature">
   <div class="col-12">
     <mep-takeoff-toolbar
       (searchClicked)="onTakeoffToolbarSearch()"
@@ -8,13 +8,13 @@
       (hvacTakeoffClicked)="onTakeoffToolbarHvac()"
       (assembliesTakeoffClicked)="onTakeoffToolbarAssembliesTakeoff()"
       [(activeToolbarItem)]="activeToolbarItem"
-      [nextButtonText]="'estimateTakeoff.footer.nextSummary' | transloco"
+      [nextButtonText]="'estimateTakeoffFeature.footer.nextSummary' | transloco"
       [nextButtonRouterLink]="'/summary'"
       [showHvacTakeoff]="showHvacTakeoff$ | async"
       [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
     ></mep-takeoff-toolbar>
   </div>
-  <div class="col-12">
+  <div class="col-12 takeoff-container">
     <router-outlet></router-outlet>
   </div>
 </div>

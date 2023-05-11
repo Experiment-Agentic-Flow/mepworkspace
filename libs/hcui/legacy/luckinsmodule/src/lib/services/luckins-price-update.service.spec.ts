@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { LuckinsPriceUpdateService } from './luckins-price-update.service';
 import { LuckinsConfig } from '../config/luckins.config';
-import { LuckinsHttpClientService } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsHttpClientService } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { of, throwError } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 

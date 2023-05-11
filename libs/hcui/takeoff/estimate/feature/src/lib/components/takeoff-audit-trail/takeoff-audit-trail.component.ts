@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/takeoff/estimate/data-access';
 import { Observable } from 'rxjs';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { filter, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
 import cloneDeep from 'lodash/cloneDeep';
@@ -33,15 +33,16 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isReplaceTakeoffPanelOpen = false;
   duplicateItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
-  featureDevBreadcrumbs: boolean;
+  selectedEstimateId = null;
+  isAnnotationLinkClicked = false;
 
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean;
-  @Input() panelTopPosition = '39px';
 
   @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
   @Output() removeRow = new EventEmitter<any>();
   @Output() selectedItemId = new EventEmitter<string>();
+  @Output() onLinkAnnotationClicked = new EventEmitter<{ isOpen: boolean; lineItemId: string }>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
   constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
@@ -65,9 +66,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         };
         this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
       });
-    this.stateService.featureDevBreadcrumbs$
-      .pipe(take(1))
-      .subscribe((featureDevBreadcrumbs) => (this.featureDevBreadcrumbs = featureDevBreadcrumbs));
   }
 
   onRemoveRow(estimateLineItem) {
@@ -117,6 +115,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   onReplacementSuccess() {
     this.auditTrailGrid.clearRowSelection();
     this.refreshAuditTrail();
+  }
+
+  onAnnotationLinkClicked(linkSnackBarDetails: { isOpen: boolean; lineItemId: string }) {
+    this.onLinkAnnotationClicked.emit(linkSnackBarDetails);
   }
 
   refreshAuditTrail() {

@@ -4,12 +4,14 @@ import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AssembliesFeatureConfig } from '../config/assemblies-feature.config';
+import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Injectable()
 export class AssembliesGuard implements CanActivate {
   constructor(
     private router: Router,
     private stateService: StateService,
+    private assembliesHelper: AssembliesHelper,
     @Inject(AssembliesFeatureConfig) private assembliesFeatureConfig: AssembliesFeatureConfig
   ) {}
 
@@ -21,13 +23,15 @@ export class AssembliesGuard implements CanActivate {
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     return this.stateService.applicationSettings$.pipe(
       switchMap((companySettings) => {
-        const regions = this.assembliesFeatureConfig.regionsIndustriesConfig.regions;
-        const industries = this.assembliesFeatureConfig.regionsIndustriesConfig.industries;
-        const allIndustries = [industries, companySettings.selectedIndustries];
-        //checked if selectedIndustries contains the industries accepted by the application
-        const industriesResult = allIndustries.reduce((a, b) => a.filter((c) => b.includes(c)));
+        const regionsIndustriesConfig = this.assembliesFeatureConfig.regionsIndustriesConfig.regionsIndustries;
 
-        if (regions.some((x) => x === companySettings.region) && industriesResult.length > 0) {
+        if (
+          this.assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+            regionsIndustriesConfig,
+            companySettings.region,
+            companySettings.selectedIndustries
+          )
+        ) {
           return of(true);
         }
 

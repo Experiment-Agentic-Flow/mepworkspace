@@ -1,0 +1,16 @@
+<div class="projects-livecount-view-container">
+  <mep-projects
+    #projectsGrid
+    id="projectsGrid"
+    (rowDbClickEvent)="onChildGridRowDblClick($event)"
+    [additionalEmptyGridToolbarItems]="toolbarItems"
+    [additionalGridToolbarItems]="toolbarItems"
+  >
+    <mep-manage-project
+      manageProjectComponent
+      (close)="onCloseManageProjectPopup()"
+      [isPopUpVisible]="projectsGrid.isManageProjectPopUpVisible"
+      [isNewProject]="projectsGrid.isNewProject"
+    ></mep-manage-project>
+  </mep-projects>
+</div>

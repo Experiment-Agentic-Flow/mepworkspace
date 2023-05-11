@@ -5,7 +5,8 @@
   "takeoffPanel": {
     "takeoffItem": "Takeoff Item",
     "cancel": "Cancel",
-    "commit": "Commit"
+    "commit": "Commit",
+    "pricingAndLabor": "Pricing and Labour"
   },
   "takeoffMeasure": {
     "countBased": "Count Based",
@@ -13,9 +14,23 @@
     "itemIs": "Item is",
     "count": "Count",
     "length": "Length",
-    "countPlaceholder": "Enter Quantity",
-    "lengthPlaceholder": "Enter Quantity",
+    "countPlaceholder": "Enter Count",
+    "lengthPlaceholder": "Enter Length",
     "countRequired": "Quantity is required",
     "lengthRequired": "Quantity is required"
+  },
+  "takeoffPricing": {
+    "price": "Price",
+    "priceUnit": "Price Unit",
+    "totalPrice": "Total Price"
+  },
+  "takeoffLabor": {
+    "labor": "Labour",
+    "laborQuantity": "Labour Unit",
+    "totalLabor": "Total Labour",
+    "hrs": "Hrs"
+  },
+  "auditTrailAttachments": {
+    "title": "Attachments"
   }
 }

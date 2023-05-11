@@ -37,8 +37,9 @@ namespace ecui_e2e.Steps.Projects
     private ProjectsHelper _projectsHelper;
     private UnitsComboBoxPage _unitsComboBoxPage;
     private SpinnerContainerPage _spinnerContainerPage;
+    private RandomGeneratorHelper _randomGeneratorHelper;
     public ProjectCreationWizardStepDefinition(ProjectCreationWizardPage projectCreationWizardPage, Project project, Project projectExpected, UnitsComboBoxPage unitsComboBoxPage, SpinnerContainerPage spinnerContainerPage,
-          ProjectsHelper projectsHelper, MemoImageTab memoImageTab, WebDriverManager webDriverManager, ActionsHelper actionsHelper, NavigationMenuPage navigationMenuPage, ScenarioContext scenarioContext, BreadcrumbsPage breadcrumbsPage)
+          ProjectsHelper projectsHelper, MemoImageTab memoImageTab, WebDriverManager webDriverManager, ActionsHelper actionsHelper, NavigationMenuPage navigationMenuPage, ScenarioContext scenarioContext, BreadcrumbsPage breadcrumbsPage, RandomGeneratorHelper randomGeneratorHelper)
     {
       _projectCreationWizardPage = projectCreationWizardPage;
       _webDriverManager = webDriverManager;
@@ -52,6 +53,7 @@ namespace ecui_e2e.Steps.Projects
       _projectsHelper = projectsHelper;
       _unitsComboBoxPage = unitsComboBoxPage;
       _spinnerContainerPage = spinnerContainerPage;
+      _randomGeneratorHelper = randomGeneratorHelper;
     }
 
     [Given(@"project creation wizard is displayed")]
@@ -64,12 +66,10 @@ namespace ecui_e2e.Steps.Projects
       }
     }
 
-    [Given(@"entered the project name as ""([^""]*)"" for new project")]
-    public void GivenEnteredTheProjectNameAsForNewProject(string name)
+    [Given(@"the admin enters the name of the project as a ""([^""]*)"" name\.")]
+    public void GivenTheAdminEntersTheNameOfTheProjectAsAName_(string unique)
     {
-      _project.Name = name;
-      _projectCreationWizardPage.EnterProjectName(0, _project.Name);
-      _scenarioContext["projectName"] = _projectCreationWizardPage.GetProjectName();
+      _projectCreationWizardPage.EnterProjectName(0, _randomGeneratorHelper.RandomString(5));
     }
 
     [Given(@"click the next button")]
@@ -92,13 +92,6 @@ namespace ecui_e2e.Steps.Projects
       Assert.Equal(_scenarioContext["projectName"], _breadcrumbsPage.GetTextFrom1stBreadcrumb());
     }
     
-    [Given(@"the admin gives the project a ""([^""]*)"" name")]
-    public void GivenTheAdminGivesTheProjectAName(string unique)
-    {
-      _project.Name = unique;
-      _projectCreationWizardPage.EnterProjectName(0, _project.Name);
-    }
-
     [Given(@"an project image ""([^""]*)"" was uploaded")]
     public void GivenAnProjectImageWasUploaded(string filePath)
     {

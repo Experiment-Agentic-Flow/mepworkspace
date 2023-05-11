@@ -26,7 +26,8 @@ describe('Annotations Selectors', () => {
         showAnnotationDetailsPanel: true,
         isEstimatingFilteringEnabled: false,
         isMeasurementReportInProgress: false,
-        currentAdderOrElevationValue: 37.25
+        currentAdderOrElevationValue: 37.25,
+        isAutoAlignComplete: false,
       } as AnnotationsState,
     };
   });
@@ -35,12 +36,24 @@ describe('Annotations Selectors', () => {
     it('getAnnotationsSaved should return annotationsSaved', () => {
       const annotationsSaved: AnnotationsState['annotationsSaved'] = {
         annotationGroupIds: ['group1-id', 'group2-id'],
+        drawingId: 'test-drawingId',
         replacedAnnotationGroups: [],
         correlationId: 'correlation-id',
       };
       storeState.annotations.annotationsSaved = annotationsSaved;
       const result = annotationsQuery.getAnnotationsSaved(storeState);
       expect(result).toBe(annotationsSaved);
+    });
+
+    it('getAnnotationsSaved should return annotationsSaved', () => {
+      const annotationsDeleted: AnnotationsState['annotationsDeleted'] = {
+        drawingId: 'test-drawingId',
+        drawingEmptied: true,
+        correlationId: 'correlation-id',
+      };
+      storeState.annotations.annotationsDeleted = annotationsDeleted;
+      const result = annotationsQuery.getAnnotationsDeleted(storeState);
+      expect(result).toBe(annotationsDeleted);
     });
 
     it('getIsAnnotationGroupUpdatedSuccess() should return isAnnotationGroupUpdated value', () => {
@@ -1095,5 +1108,10 @@ describe('Annotations Selectors', () => {
       const result = annotationsQuery.getSelectedAnnotationSegmentDetails(storeState);
       expect(result).toBeUndefined();
     });
+  });
+
+  it('getIsAutoAlignComplete() should return getIsAutoAlignComplete value', () => {
+      const result = annotationsQuery.getIsAutoAlignComplete(storeState);
+      expect(result).toBe(false);
   });
 });

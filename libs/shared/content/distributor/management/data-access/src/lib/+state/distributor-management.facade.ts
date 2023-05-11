@@ -12,8 +12,8 @@ export class DistributorManagementFacade {
 
   constructor(private store: Store<DistributorManagementPartialState>) {}
 
-  loadMyDistributors() {
-    this.store.dispatch(DistributorManagementActions.loadMyDistributors());
+  loadMyDistributors(pageNumber = 1, pageSize= 100) {
+    this.store.dispatch(DistributorManagementActions.loadMyDistributors({ pageNumber, pageSize }));
   }
 
   distributorDeleted(relationshipId: string) {

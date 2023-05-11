@@ -8,7 +8,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CreateOrdersRequest, ErpSync, OrderStatusEnum, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
+import { CreateOrdersRequest, ErpSync, OrderStatusEnum, OrderSummaryResponse, Paginated, ProjectInfo } from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ProcurementProjectsStateService } from './procurement-projects-state.service';
@@ -28,7 +28,7 @@ describe('Service: ProjectsSharedStateService', () => {
     totalCost: 1,
     totalQuantity: 1,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
     id: 'id-2',
@@ -43,7 +43,7 @@ describe('Service: ProjectsSharedStateService', () => {
     totalCost: 2,
     totalQuantity: 2,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
     items: [mockOrderSummary1, mockOrderSummary2],
@@ -52,7 +52,12 @@ describe('Service: ProjectsSharedStateService', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 2
-  } as Paginated<OrderSummary>
+  } as Paginated<OrderSummaryResponse>
+
+  const mockProjectInfo = {
+    id: 'id-test',
+    name: 'name-test'
+  } as ProjectInfo
 
   beforeEach(() => {
     const LicenseFacadeStub = <any>{
@@ -149,13 +154,26 @@ describe('Service: ProjectsSharedStateService', () => {
   describe('myDistributors$', () => {
     it('should provide the myDistributors$', () => {
       const distributorManagementFacadeStub = TestBed.inject(DistributorManagementFacade);
-      const distributors = <any>[{ name: 'First Distributor', distributorId: '1' }];
+      const distributors = {
+        items : [
+          {
+            distributorId: '1',
+            distributorName: 'Distributor one',
+            status: 'ContractorRequested',
+          }
+        ],
+        itemCount: 1,
+        totalPages: 1,
+        totalItems: 1,
+        pageNumber: 1,
+        pageSize: 1
+      } as any;
 
       distributorManagementFacadeStub.myDistributors$ = of(distributors);
 
       const subject = TestBed.inject(ProcurementProjectsStateService);
       const emits = [];
-      subject.myDistributors$.subscribe((e) => emits.push(e));
+      subject.myDistributors$.subscribe((result) => emits.push(result.items));
       expect(emits[0].length).toEqual(1);
     });
 
@@ -233,8 +251,8 @@ describe('Service: ProjectsSharedStateService', () => {
             catalogNumber: 'catalog-number-1',
             componentId: 'component-id-1',
             currency: 'USD',
-            description: 'description-1',
-            manufacturer: 'manufacturer-1',
+            componentName: 'component-name-1',
+            manufacturerName: 'manufacturerName-1',
             quantity: 10,
             size: 'size-1',
             supplierId: 'supplier-id-1',
@@ -310,4 +328,30 @@ describe('Service: ProjectsSharedStateService', () => {
       expect(subject.isCreateBomEnabled$).toBeObservable(hot('a', { a: value}));
     }))
   })
+
+  describe('projectInfo$', () => {
+    it('should provide the projectInfo$', () => {
+      const ordersFacadeStub = TestBed.inject(OrdersFacade);
+      ordersFacadeStub.projectInfo$ = of(mockProjectInfo);
+
+      const emits = [];
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+
+      subject.projectInfo$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual(mockProjectInfo);
+    });
+
+    it('should provide undefined projectInfo$ when projectInfo is undefined', () => {
+      const ordersFacadeStub = TestBed.inject(OrdersFacade);
+      ordersFacadeStub.projectInfo$ = of(undefined);
+
+      const emits = [];
+      const subject = TestBed.inject(ProcurementProjectsStateService);
+
+      subject.projectInfo$.subscribe((e) => emits.push(e));
+
+      expect(emits[0]).toEqual(undefined);
+    });
+  });
 });

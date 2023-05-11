@@ -2,16 +2,19 @@ import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jasmine-marbles';
-import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { CtuiAssembliesStateService } from './ctui-assemblies-state.service';
 
 describe('CtuiAssembliesStateService', () => {
-  const licenseFacade = <any>{
-    featureFlagData$: of(),
-  };
+  let licenseFacade: LicenseFacade;
   beforeEach(() => {
+    licenseFacade = MockService(LicenseFacade);
+    spyOnAllFunctions(licenseFacade);
+    licenseFacade.featureFlagData$ = EMPTY;
+
     const customerFacadeStub = {
       get selectedCustomerId$() {
         return of('accountId');
@@ -30,7 +33,7 @@ describe('CtuiAssembliesStateService', () => {
         { provide: ContentProviderFactory, useValue: {} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: LicenseFacade, useValue: licenseFacade },
       ],
     });
   });
@@ -69,5 +72,4 @@ describe('CtuiAssembliesStateService', () => {
       })
     );
   });
-
 });

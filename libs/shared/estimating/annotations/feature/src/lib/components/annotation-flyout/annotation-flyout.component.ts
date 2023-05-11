@@ -1,8 +1,8 @@
 import { Component, OnDestroy } from '@angular/core';
+import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -21,6 +21,7 @@ export class AnnotationFlyoutComponent implements OnDestroy {
   countedLength: number = 0;
   annotationLengthUom: string;
   showFlyout$: Observable<boolean>;
+  canDisplayFlyoutForCurrentRunGroupType = false;
 
   private readonly unsubscribe$ = new Subject();
 
@@ -33,6 +34,8 @@ export class AnnotationFlyoutComponent implements OnDestroy {
 
     this.annotationsFacade.currentAnnotation$.pipe(takeUntil(this.unsubscribe$)).subscribe((currentAnnotation) => {
       this.currentRunAnnotationGroup = currentAnnotation;
+
+      this.setCanDisplayFlyoutForCurrentRunGroupType();
 
       if (this.currentRunAnnotationGroup) {
         const quantities = this.annotationQuantityProcessor.getGroupQuantities(this.currentRunAnnotationGroup, true);
@@ -53,12 +56,14 @@ export class AnnotationFlyoutComponent implements OnDestroy {
     this.unsubscribe$.next();
   }
 
-  canDisplay() {
-    return Boolean(
+  private setCanDisplayFlyoutForCurrentRunGroupType() {
+    this.canDisplayFlyoutForCurrentRunGroupType = Boolean(
       this.currentRunAnnotationGroup?.annotations?.length > 0 &&
-        [CANVAS_OBJECT_GROUP_TYPE.connectedLine.toString(), CANVAS_OBJECT_GROUP_TYPE.pointGroup.toString()].includes(
-          this.currentRunAnnotationGroup.annotations[0].groupType
-        )
+        [
+          CANVAS_OBJECT_GROUP_TYPE.connectedLine.toString(),
+          CANVAS_OBJECT_GROUP_TYPE.pointGroup.toString(),
+          CANVAS_OBJECT_GROUP_TYPE.searchResults.toString(),
+        ].includes(this.currentRunAnnotationGroup.annotations[0].groupType)
     );
   }
 }

@@ -1,56 +1,56 @@
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Injectable } from '@angular/core';
-import { Actions, ofType, createEffect } from '@ngrx/effects';
-import { Router } from '@angular/router';
-import { tap, filter, map, switchMap, withLatestFrom, mergeMap, catchError, take, skipUntil } from 'rxjs/operators';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
 import { of } from 'rxjs';
+import { catchError, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
+import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
-import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
-import * as AutomaticFittingsActions from '@hcworkspace/hcui/automatic-fittings/data-access';
 
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
-  TakeoffActionTypes,
+  BuildingDataSearchService,
+  UpdateFittingItemLaborViewModel,
+} from '@hcworkspace/hcui/content-provider/building-data/data-access';
+import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { CustomSizeAdded, PicklistsActionTypes } from '@hcworkspace/hcui/legacy/picklist/data-access';
+import {
   CollapseTicksheetPanel,
+  TakeoffActionTypes,
   TakeoffSetCustomSize,
 } from '@hcworkspace/hcui/legacy/takeoff/data-access';
-import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/legacy/picklist/data-access';
-import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
+import { PriceLaborPayload, PriceLaborService } from '@hcworkspace/hcui/shared/feature';
 import {
   ApplyPricingUpdateSuccess,
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
   SummaryActionTypes,
 } from '@hcworkspace/hcui/summary/data-access';
-import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade, RestLicenseService } from '@hcworkspace/hcui/hcui-license/data-access';
-import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import {
-  BuildingDataSearchService,
-  UpdateFittingItemLaborViewModel,
-} from '@hcworkspace/hcui/content-provider/building-data/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
-import { MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
-import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
-import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
-import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
-import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingsActionTypes, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -67,25 +67,9 @@ export class OrchestrationEffects {
     private buildingDataSearchService: BuildingDataSearchService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private licenseService: RestLicenseService,
     private wbsFacade: WbsFacade,
-    private layersStateService: SharedLayerStateService,
     private estimatesFacade: HcuiEstimatesFacade
   ) {}
-
-  updateLicenseAccessToken$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(MepAuthenticateActionTypes.TokenRefreshSuccess),
-        withLatestFrom(this.licenseFacade.license$),
-        skipUntil(this.licenseFacade.loaded$.pipe(filter((loaded) => !!loaded))),
-        switchMap(([action, _]) => {
-          const oldAccessToken = (action as TokenRefreshSuccess).payload.expiredToken.accessToken;
-          return this.licenseService.updateAccessToken(oldAccessToken);
-        })
-      ),
-    { dispatch: false }
-  );
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(() =>
     this.actions$.pipe(
@@ -268,11 +252,10 @@ export class OrchestrationEffects {
   selectOrCreateEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
-      withLatestFrom(this.layersStateService.featureLayers$),
-      filter(([action, layersFeature]) => layersFeature),
-      mergeMap((action) => [
+      mergeMap(() => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),
+        ItemManagerActions.clearSelectedFavorite(),
       ])
     )
   );
@@ -335,9 +318,13 @@ export class OrchestrationEffects {
       withLatestFrom(
         this.licenseFacade.featureAutomaticFittings$,
         this.licenseFacade.featureDevAddTakeoffSaga$,
-        this.annotationsFacade.currentAnnotation$
+        this.annotationsFacade.currentAnnotation$,
+        this.licenseFacade.featureDevRefactorTakeoff$
       ),
-      filter(([_, featureAutomaticFittings]) => featureAutomaticFittings === true),
+      filter(
+        ([_, featureAutomaticFittings,,, isDevTakeoffRefactor]) =>
+          featureAutomaticFittings === true && !isDevTakeoffRefactor
+      ),
       map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
         const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
         if (isAddTakeoffSagaEnabled) {
@@ -489,6 +476,79 @@ export class OrchestrationEffects {
           EstimateTakeoffActions.saveTakeoffBySagaError(),
           GraphicalTakeoffActions.saveAnnotationsFailure({ error: null }),
         ];
+      })
+    )
+  );
+
+  unlinkAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess),
+      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
+      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
+      map(([action, _]) => {
+        return AnnotationsActions.unlinkAnnotationSuccess({
+          unlinkTakeoffIds: [{ takeoffId: action.unlinkInformation.estimateLineItemId }],
+        });
+      })
+    )
+  );
+
+  unlinkLineItemAnnotationCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.unlinkAnnotationSuccess),
+      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
+      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
+      map(() => {
+        return TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted();
+      })
+    )
+  );
+
+  linkAnnotation$ = createEffect(() => 
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
+      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
+      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
+      map(() => {
+        //call linkAnnotationSuccess with empty annotation group object because the functionality is still in development
+        var annotationGroup: AnnotationGroup = <any>{};
+        return AnnotationsActions.linkAnnotationSuccess(annotationGroup);
+      })
+    )
+  );
+
+  linkAnnotationCompleted$ = createEffect(() => 
+    this.actions$.pipe(
+      ofType(AnnotationsActions.linkAnnotationSuccess),
+      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
+      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
+      map(() => {
+        return TakeoffOrchestratorActions.linkLineItemAnnotationCompleted();
+      })
+    )
+  );
+
+  deleteTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
+      withLatestFrom(this.licenseFacade.featureDeleteTakeoffSaga$),
+      filter(([_, isDeleteTakeoffEnabled]) => isDeleteTakeoffEnabled),
+      map(([action, _]) => {
+        if (action.deleteInformation.annotationGroupId != null) {
+          return AnnotationsActions.deleteTakeoffSuccess(action.deleteInformation.annotationGroupId);
+        }
+        return TakeoffOrchestratorActions.deleteTakeoffCompleted();
+      })
+    )
+  );
+
+  deleteTakeoffCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.deleteTakeoffSuccess),
+      withLatestFrom(this.licenseFacade.featureDeleteTakeoffSaga$),
+      filter(([_, isDeleteTakeoffEnabled]) => isDeleteTakeoffEnabled),
+      map(() => {
+        return TakeoffOrchestratorActions.deleteTakeoffCompleted();
       })
     )
   );

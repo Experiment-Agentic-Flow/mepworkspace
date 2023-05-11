@@ -89,7 +89,7 @@ import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/d
 import { DatabaseService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/databases.service";
 import { CrewService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
 import { RateTableService } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
-import { LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { LabEqAllData, LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 
 @Component({
   selector: 'twineworkspace-cost-library',
@@ -172,6 +172,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   costLibraries: CostLibraryDto[] = [];
   loadLibraries = true;
   selectedItem;
+  systemWbsTypes:WbsTypeVM[];
+  costTypes:CostTypeVM[];
+  labEqData: LabEqAllData;
 
   private unsubscribe = new Subject<void>();
 
@@ -361,6 +364,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           assemblies,
           labEqData,
         }) => {
+          this.labEqData = labEqData;
+          
           const labEqDatabases = labEqData.databases;
           //const labEqTrades = labEqData.trades;
           const labEqCrews = labEqData.crews;
@@ -401,7 +406,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           );
           this.selectedChipWbsHierarchies = this.library.wbsHierarchies.slice(); //.filter((wh) => !wh.wbsTypes[0].isJobCostCategory);
           this.setBreadcrumbs(this.library.name);
-
+          this.systemWbsTypes = systemWbsTypes;
+          this.costTypes = costTypes;
           if(this.assembliesContainerComponent) {
             this.assembliesContainerComponent.init(assemblies);
           }
@@ -412,46 +418,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this._chipWbsHierarchies = undefined;
           this._chipCostCenters = undefined;
           this.busy = false;
-
-          const wbsTypesForImport: WbsTypeVM[] = [];
-          systemWbsTypes.forEach((syswt) => {
-            if (this.library.wbsTypes.firstOrDefault((lwt) => lwt.wbsHierarchyId == syswt.wbsHierarchyId))
-              wbsTypesForImport.push(syswt);
-          });
-
-          // remove deleted costTypes for fieldname list
-          costTypes = costTypes.filter((ct) => !ct.isDeleted);
-
-          const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(
-            this.translation,
-            EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(),
-            costTypes,
-            wbsTypesForImport
-          );
-          const wbsLabel = this.translation.translate('fieldDisplayNames.displayCategory.wbsHeader');
-          const costItemDisplayCategories = this.categorizeEstimateItemFieldsForCostLibraryImport(
-            fieldInfos,
-            costTypes,
-            wbsTypesForImport,
-            wbsLabel
-          );
-
-          // build a list in the order the DisplayCats are, but just a fieldInfos
-          let orderedFieldInfos: FieldInfo[] = [];
-          costItemDisplayCategories.forEach((dc, index) => {
-            dc.members.forEach((mem) => {
-              let match = fieldInfos.firstOrDefault((fi) => fi.fieldName == mem[dc.memberKeyProperty]);
-              if (match) orderedFieldInfos.push(match);
-            });
-          });
-
-          const af = (this.costLibraryItemsImportOptions.availableFieldDisplayNames = []);
-          const afi = (this.costLibraryItemsImportOptions.availableFieldNames = []);
-
-          orderedFieldInfos.forEach((ofi) => {
-            af.push(ofi.fieldDisplayName);
-            afi.push(ofi.fieldName);
-          });
+          this.loadImportFields();
         }
       );
   }
@@ -1011,28 +978,30 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onCostCenterEditorFocusOut() {
-    if (!this.costCenterInput.hasError) {
+    if (!this.costCenterInput.hasError && !this.costCenterInput.hasValue) {
       this.chipPanelService.doneAdding.emit('panelCostCenters');
     }
   }
 
   // public for testing
   costCenterAdded(dto: CostCenterDto) {
-    const vm = CostCenterVM.fromDto(dto);
-    this.library.addCostCenter(vm);
-    // Required for update
-    this._chipCostCenters = undefined;
+    if (!this.costCenterInput.hasError) {
+      this.chipPanelService.doneAdding.emit('panelCostCenters');
+      const vm = CostCenterVM.fromDto(dto);
+      this.library.addCostCenter(vm);
+      // Required for update
+      this._chipCostCenters = undefined;
 
-    this.chipPanelService.chipAdded.emit({ panelId: 'panelCostCenters', vm: vm });
-    this.addingCostCenter = false;
+      this.chipPanelService.chipAdded.emit({ panelId: 'panelCostCenters', vm: vm });
+      this.addingCostCenter = false;
 
-    if (this.library.items) {
-      this.library.items.forEach((item) => CostTypeVM.costCenterAddToItemCosts(item.costs, vm, () => new CostVM()));
+      if (this.library.items) {
+        this.library.items.forEach((item) => CostTypeVM.costCenterAddToItemCosts(item.costs, vm, () => new CostVM()));
+      }
+
+      if (this.itemsContainerComponent) this.itemsContainerComponent.costCenterAdded(vm);
     }
-
-    if (this.itemsContainerComponent) this.itemsContainerComponent.costCenterAdded(vm);
   }
-
   onSelectCostCenter(selection: ChipSelection) {
     const newSelection: CostCenterVM[] = [];
     selection.selected.forEach((chipId) => {
@@ -1553,18 +1522,58 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   onKeyUpCostLibraryItemsImport(event: KeyboardEvent) {
     switch (event.key) {
-      case KeyboardEventKey.Enter:
-        const ops = (this.costLibraryItemsImportOptions = this.costLibraryItemsImportPopup.importOptions);
-        this.importItems(ops);
-        this.costLibraryItemsImportModal.hide();
-        break;
       case KeyboardEventKey.Escape:
         this.costLibraryItemsImportModal.hide();
         break;
     }
   }
+  
+  loadImportFields(){
+    const wbsTypesForImport: WbsTypeVM[] = [];
+    this.systemWbsTypes.forEach((syswt) => {
+      if (this.library.wbsTypes.firstOrDefault((lwt) => lwt.wbsHierarchyId == syswt.wbsHierarchyId))
+        wbsTypesForImport.push(syswt);
+    });
+
+    // remove deleted costTypes for fieldname list
+    this.costTypes = this.costTypes.filter((ct) => !ct.isDeleted);
+
+    const fieldInfos = EstimateFieldsLoader.getEstimateItemFieldInfos(
+      this.translation,
+      EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(),
+      this.costTypes,
+      wbsTypesForImport
+    );
+    const wbsLabel = this.translation.translate('fieldDisplayNames.displayCategory.wbsHeader');
+    const costItemDisplayCategories = this.categorizeEstimateItemFieldsForCostLibraryImport(
+      fieldInfos,
+      this.costTypes,
+      wbsTypesForImport,
+      wbsLabel
+    );
+
+    // build a list in the order the DisplayCats are, but just a fieldInfos
+    let orderedFieldInfos: FieldInfo[] = [];
+    costItemDisplayCategories.forEach((dc, index) => {
+      dc.members.forEach((mem) => {
+        let match = fieldInfos.firstOrDefault((fi) => fi.fieldName == mem[dc.memberKeyProperty]);
+        if (match) orderedFieldInfos.push(match);
+      });
+    });
+
+    const af = (this.costLibraryItemsImportOptions.availableFieldDisplayNames = []);
+    const afi = (this.costLibraryItemsImportOptions.availableFieldNames = []);
+
+    orderedFieldInfos.forEach((ofi) => {
+      af.push(ofi.fieldDisplayName);
+      afi.push(ofi.fieldName);  
+    });
+  }
 
   showCostLibraryItemsImportModal() {
+    // MEPTW-4557 Cleared the mapped field options
+    this.loadImportFields();
+    this.costLibraryItemsImportOptions.mappedFieldNames = [];
     this.costLibraryItemsImportModal.show();
   }
 

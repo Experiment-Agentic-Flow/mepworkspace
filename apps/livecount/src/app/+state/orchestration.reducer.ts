@@ -1,8 +1,6 @@
-import { loadStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import * as SymbolPointsAction from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as OrchestrationAction from './orchestration.actions';
-import * as SymbolPointsAction from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import * as LayersAction from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 
 export interface ActionWithFeatureFlag {
   flag: string;
@@ -30,16 +28,6 @@ export const initialState: OrchestrationState = {
     {
       flag: 'TruEst_LC_SymbolPoints',
       action: SymbolPointsAction.loadSelectedSymbolPointIds(),
-      isExecuted: false,
-    },
-    {
-      flag: 'TruEst_LC_Layers',
-      action: LayersAction.initializeLayersForest(),
-      isExecuted: false,
-    },
-    {
-      flag: 'TruEst_LC_Styles',
-      action: loadStyles(),
       isExecuted: false,
     },
   ],

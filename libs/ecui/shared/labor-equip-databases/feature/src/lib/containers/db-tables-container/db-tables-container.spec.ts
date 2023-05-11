@@ -331,6 +331,61 @@ describe(LabEqDatabaseTablesContainer.name, () => {
         expect(component.crewsTable.selectedRow).toBe(undefined);
         expect(component.rateTablesTable.selectedRow).toBe(undefined);
         expect(component.blendTable.selectedRow).toBe(undefined);
-    })
+    });
+
+    it('should validate DatabaseName onKey', ()=> {
+        component.databaseNameLogic.value = undefined;
+        expect(component.databaseNameLogic.errorCode).toBe('');
+
+        component.databaseNameLogic.value = 'Database Name';
+        expect(component.databaseNameLogic.validatorKey()).toBeTruthy();
+
+        component.databaseNameLogic.value = 'Just validating the database name weather it has eighty characters of length or not ';
+        expect(component.databaseNameLogic.validatorKey()).toBeFalsy();
+    });
+
+    it('should validate DatabaseName onBlur', ()=> {        
+        component.databaseNameLogic.value = '';
+        expect(component.databaseNameLogic.validatorBlur()).toBeFalsy();
+
+        let database = new LabEqDbDto();
+        database.id = '1';
+        database.name = 'DB 1'
+
+        let database2 = new LabEqDbDto();
+        database2.id = '2';
+        database2.name = 'DB 2'
+
+        component.databases = [database, database2];
+        component.database = database;
+
+        component.databaseNameLogic.value = 'Database Name';
+        expect(component.databaseNameLogic.validatorBlur()).toBeTruthy();
+
+        component.databaseNameLogic.value = 'Just validating the database name weather it has eighty characters of length or not ';
+        expect(component.databaseNameLogic.validatorBlur()).toBeFalsy();
+
+        component.databaseNameLogic.value = '1';
+        expect(component.databaseNameLogic.validatorBlur()).toBeFalsy();
+        expect(component.databaseNameLogic.errorCode).toBe('fieldMustBeMoreChars');
+
+        component.databaseNameLogic.value = 'db 1';
+        expect(component.databaseNameLogic.validatorBlur()).toBeTruthy();
+      
+        component.databaseNameLogic.value = 'DB 2';
+        expect(component.databaseNameLogic.validatorBlur()).toBeFalsy();
+
+    });
+
+    it('on database name changed', () => {
+        let database = new LabEqDbDto();
+        database.id = '1';
+        database.name = 'DB 1';
+        component.database = database;
+        const facadeStub = TestBed.inject(LabEqDbsFacade);
+        const spy = spyOn(facadeStub, 'updateLabEqDb');
+        component.onDatabaseNameChanged();
+        expect(spy).toHaveBeenCalledWith(database);
+    });
 
 });

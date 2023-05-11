@@ -1,7 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ContentDataService } from '../../services/content-data.service';
-import { LuckinsFittingViewModel } from '@hcworkspace/hcui/content-providers/luckins/data-access';
+import { LuckinsFittingViewModel } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 
 @Component({
   selector: 'mep-luckins-item-details',

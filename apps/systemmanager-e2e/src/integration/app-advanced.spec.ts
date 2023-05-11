@@ -10,8 +10,6 @@ test.describe('System Manager advanced tests', () => {
   let pageObject: AppPage;
   let accessToken: string;
 
-  const disabledButtonClass = 'ng-reflect-is-disabled';
-
   test.beforeAll(async ({ url, username, password }) => {
     pageObject = new AppPage(url, username, password);
     const requestResponse = await pageObject.getAccessToken();
@@ -45,8 +43,8 @@ test.describe('System Manager advanced tests', () => {
     const saveButton = await pageObject.getSaveButtonInputArea();
     const cancelButton = await pageObject.getCancelButtonInputArea();
 
-    await expect(saveButton).toHaveAttribute(disabledButtonClass, 'false');
-    await expect(cancelButton).toHaveAttribute(disabledButtonClass, 'false');
+    await expect(saveButton).toBeEnabled();
+    await expect(cancelButton).toBeEnabled();
   });
 
   test('Test should check while changing the system name the  `Delete` button is disabled ', async () => {
@@ -125,7 +123,7 @@ test.describe('System Manager advanced tests', () => {
 
     const codeInput = await pageObject.getSystemCodeInput();
 
-    await expect(codeInput).toHaveAttribute(disabledButtonClass, 'true');
+    await expect(codeInput).toBeDisabled();
   });
 
   test.afterEach(async () => {

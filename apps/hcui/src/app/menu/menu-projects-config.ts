@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { NO_PROJECT } from '@hcworkspace/hcui/estimates/feature';
+import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-import { MenuDefinition } from './menu-definition';
 import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
+import { MenuDefinition } from './menu-definition';
 
 @Injectable({
   providedIn: 'root',

@@ -1,6 +1,9 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 :host ::ng-deep #sharedTakeoffPanel {
+  .mep-spinner-background {
+    position: absolute;
+  }
   #sidePanel .title {
     font-size: 18px;
     color: $col_gray_8;
@@ -13,10 +16,13 @@
     height: 48px;
   }
 
+  #wbsSection {
+    margin-top: 16px;
+  }
+
   #closePanel {
     background-color: $col_gray_light;
     padding: 8px;
-    margin: 4px 0 0 0;
     font-size: 20px;
   }
 
@@ -38,13 +44,18 @@
   }
 }
 
-.form-group {
+.template-container {
   position: relative;
-  margin: 8px 16px 0px 16px;
-  &.theme-input-label {
-    margin-bottom: 4px;
-  }
-  input {
-    width: 100px;
-  }
+}
+
+.section-header{
+  font-weight: $font-weight-semi-bold;
+  height: 44px;
+  padding: 11px 0 0 8px;
+  background: $col_gray_half;
+  color: $col_gray_8;
+}
+
+.theme-form-grid-group {
+  margin: 0 10px;
 }

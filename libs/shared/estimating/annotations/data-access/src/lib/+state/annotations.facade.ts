@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
+import { StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
   AnnotationGroup,
@@ -30,6 +31,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
 export class AnnotationsFacade {
   annotationGroups$ = this.store.select(annotationsQuery.getAnnotationGroups);
   annotationsSaved$ = this.store.select(annotationsQuery.getAnnotationsSaved);
+  annotationsDeleted$ = this.store.select(annotationsQuery.getAnnotationsDeleted);
 
   /**
    * Emits when annotation groups are saved and quantities or linked/unlinked status changed.
@@ -153,6 +155,7 @@ export class AnnotationsFacade {
   isAnnotationDetailsPanelOpen$ = this.store.select(annotationsQuery.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(annotationsQuery.getIsEstimatingFilteringEnabled);
   isMeasurementReportInProgress$ = this.store.select(annotationsQuery.getIsMeasurementReportInProgress);
+  isAutoAlignComplete$ = this.store.select(annotationsQuery.getIsAutoAlignComplete);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -232,24 +235,20 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.updateAnnotationScale(drawingId, scaleMultiplierRatio));
   }
 
-  setSelectedAnnotationGroup(annotationGroupId: string) {
-    this.store.dispatch(AnnotationActions.setSelectedAnnotation(annotationGroupId));
+  setSelectedAnnotations(annotationGroupId: string, annotationIds: string[]) {
+    this.store.dispatch(AnnotationActions.setSelectedAnnotations(annotationGroupId, annotationIds));
   }
 
-  clearSelectedAnnotationGroup() {
-    this.store.dispatch(AnnotationActions.clearSelectedAnnotation());
+  clearSelectedAnnotations() {
+    this.store.dispatch(AnnotationActions.clearSelectedAnnotations());
   }
 
-  selectedAnnotationStyleChanged(styleId: string) {
-    this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
+  selectedAnnotationCompanyStyleChanged(styleId: string) {
+    this.store.dispatch(AnnotationActions.annotationCompanyStyleChanged(styleId));
   }
 
-  setSelectedAnnotationIds(annotationIds: string[]) {
-    this.store.dispatch(AnnotationActions.setSelectedAnnotationIds(annotationIds));
-  }
-
-  clearSelectedAnnotationIds() {
-    this.store.dispatch(AnnotationActions.clearSelectedAnnotationIds());
+  selectedAnnotationJobStyleChanged(styleId: string) {
+    this.store.dispatch(AnnotationActions.annotationJobStyleChanged(styleId));
   }
 
   includeInCount(counted: boolean) {

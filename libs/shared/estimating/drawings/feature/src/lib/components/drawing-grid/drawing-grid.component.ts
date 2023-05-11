@@ -1,26 +1,26 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Observable, combineLatest, BehaviorSubject, Subject } from 'rxjs';
-import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
-import { DrawingGridConfig } from './configuration/drawing-grid.config';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Router } from '@angular/router';
+import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../application-services/state.service';
-import { ScalesService } from '../../services/scales.service';
-import { Router } from '@angular/router';
-import { ConfirmationDialog } from '@hcworkspace/shared/legacy/ui';
-import { custom } from 'devextreme/ui/dialog';
-import ScrollView from 'devextreme/ui/scroll_view';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
+  MEPToolbarItem,
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
+import { TranslocoService } from '@ngneat/transloco';
+import { custom } from 'devextreme/ui/dialog';
+import ScrollView from 'devextreme/ui/scroll_view';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { ScalesService } from '../../services/scales.service';
 import { scopeName } from '../../transloco.scope';
+import { DrawingGridConfig } from './configuration/drawing-grid.config';
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -49,8 +49,9 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   noDigitalDrawingsSelected$ = new BehaviorSubject(true);
   isBusy$: Observable<boolean>;
   isDialogVisible = false;
-  drawingExportDisabled$: Observable<boolean>;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
+  enableOrganizeDrawings: boolean;
+  isAddDrawingsModalVisible = false;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -58,10 +59,12 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private confirmationDialog: ConfirmationDialog,
+    private dialogService: MepDialogService,
     private router: Router
   ) {
-    this.drawingExportDisabled$ = this.stateService.drawingExportDisabled$;
+    this.stateService.enableOrganizeDrawings$.subscribe((enableState) => {
+      this.enableOrganizeDrawings = enableState;
+    });
     this.configureGridOptions();
     this.stateService.userId$
       .pipe(
@@ -126,22 +129,19 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
           const oldScale = oldScales.find((x) => x.id === drawing?.scaleId);
           const orphanedScale = this.oldScales.find((x) => x.id === oldScale?.id);
           const scale = allScales.find((x) => x.id === drawing?.scaleId);
+
+          drawing = { ...drawing };
+
           if (!drawing.imagePath && !drawing.pngPath) {
-            // As part of HON-19335 the direct state change has been resolved
-            // This update should be moved into the reducer, but remains here as per last owner implementation
-            const updatedDrawing = { ...drawing };
-            updatedDrawing.createdDate = null;
-            drawing = updatedDrawing;
+            drawing.createdDate = null;
           }
+
           if (!drawing.scaleId || drawing.scaleId === NOT_SET_SCALE_ID) {
-            return {
-              ...drawing,
-              scaleId: this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected'),
-            };
-          }
-          if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID && !orphanedScale && oldScale && !scale) {
+            drawing.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
+          } else if (!drawing.scale && drawing.scaleId !== NOT_SET_SCALE_ID && !orphanedScale && oldScale && !scale) {
             this.oldScales.push(oldScale);
           }
+
           return drawing;
         });
 
@@ -219,7 +219,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.download'),
         templateCssClass: 'ticons ticons-file_download',
         iconOnly: true,
-        hideItem$: this.drawingExportDisabled$,
         itemClicked: () => this.download(),
       },
       {
@@ -229,11 +228,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         tooltipText: this.translocoService.translate('deleteButton'),
         itemClicked: (_) => this.deleteDrawings(),
       },
-      {
-        ...defaultCreateToolbarItem,
-        id: this.uploadButtonId,
-        text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing'),
-      },
+      this.getDrawingUploadToolbarItem(),
     ];
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
@@ -244,6 +239,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onContentReady = ({ component }) => this.setSortingOrderInState(component);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
   }
+
   setSortingOrderInState(component) {
     const state = component.state();
     const col = state.columns.find((c) => c.sortOrder);
@@ -394,7 +390,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
           .store()
           .load()
           .then((result) => {
-            const keys = result.filter((x) => x.hasAnnotations).map((data) => data.id);
+            const keys = (result as Drawing[]).filter((x) => x.hasAnnotations).map((data) => data.id);
             grid.selectRows(keys, false);
           });
         break;
@@ -472,7 +468,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         })
         .show();
     } else {
-      const deleteDialog = this.confirmationDialog.deleteConfirmation();
+      const deleteDialog = this.dialogService.deleteConfirmation();
       deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
         if (deleteConfirmed) {
           this.drawingsFacade.deleteDrawings(selectedDrawingIds);
@@ -549,5 +545,36 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     const selectedDigitalDrawingIds = selectedDigitalDrawings.map((drawing) => drawing.id);
 
     this.drawingsFacade.downloadDrawings(selectedDigitalDrawingIds, this.selectedEstimateName);
+  }
+
+  private getDrawingUploadToolbarItem(): MEPToolbarItem {
+    return this.enableOrganizeDrawings
+      ? // id and on click properties need to be reset when 'Add Drawing' button behavior is added
+        {
+          ...defaultCreateToolbarItem,
+          id: 'add-drawings-button',
+          text: this.translocoService.translate('drawingsFeature.newDrawingList.addDrawings'),
+          itemClicked: () => this.toggleAddDrawingModal(),
+        }
+      : {
+          ...defaultCreateToolbarItem,
+          id: this.uploadButtonId,
+          text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing'),
+        };
+  }
+
+  toggleAddDrawingModal() {
+    this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
+  }
+
+  onContentReady(event) {
+    const contentElement = event.component.content();
+    if (event.element.id === 'addDrawingsModalId') {
+      contentElement.style.padding = '16px 16px 0';
+
+      contentElement.onmousewheel = function (e) {
+        e.stopPropagation();
+      };
+    }
   }
 }

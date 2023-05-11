@@ -1,10 +1,15 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 #styles-container {
   height: calc(100vh - 150px);
   width: 100%;
   background-color: $col_white;
   padding: 5px 25px 25px;
+}
+
+.company-style-container,
+.job-style-container {
+  height: calc(100vh - 230px);
 }
 
 :host #styles-container {

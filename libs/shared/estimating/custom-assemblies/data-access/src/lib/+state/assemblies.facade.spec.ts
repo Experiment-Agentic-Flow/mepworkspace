@@ -1,18 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   Assembly,
   AssemblyFolder,
   AssemblyItem,
   FolderStatusMode,
   MeasureType,
+  SplitterConfig,
   TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
-
+import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
@@ -21,14 +21,19 @@ describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
     folders: [],
     assemblyItems: [],
-    selectedFolder: undefined,
+    selectedRootFolderId: undefined,
     selectedAssembly: undefined,
     error: null,
     saveFolderStatus: null,
     topazItems: [],
     isSpinnerVisible: false,
-    isAssemblyMoved: false,
     isCreatorInitialized: false,
+    isRootFoldersLoaded: false,
+    expandedFoldersKeys: [],
+    assemblies: [],
+    assembliesLoaded: false,
+    splitterConfigurations: [],
+    selectedFolders: {},
   };
 
   const router: Router = {
@@ -78,26 +83,14 @@ describe('AssembliesFacade', () => {
   });
 
   describe('createFolder', () => {
-    it('should dispatch a createFolder action with default addToState value if parameter not provided', () => {
+    it(`should dispatch a createFolder action`, () => {
       const subject = TestBed.inject(AssembliesFacade);
 
       subject.createFolder('folder', '1234');
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: true })
+        AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234' })
       );
-    });
-
-    [true, false].forEach((value) => {
-      it(`should dispatch a createFolder action with addToState value set to ${value} when provided`, () => {
-        const subject = TestBed.inject(AssembliesFacade);
-
-        subject.createFolder('folder', '1234', value);
-
-        expect(store.dispatch).toHaveBeenCalledWith(
-          AssembliesActions.createFolder({ newFolderName: 'folder', parentFolderId: '1234', addToState: value })
-        );
-      });
     });
   });
 
@@ -165,14 +158,16 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }));
   });
 
-
   it('selectedFolderChanged should dispatch a selectFolder action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const expectedAssemblyFolder = { id: '123456', path: 'Folder1' } as AssemblyFolder;
+    const rootFolderId = 'Electrical';
 
-    subject.selectedFolderChanged(expectedAssemblyFolder);
+    subject.selectedFolderChanged(expectedAssemblyFolder, rootFolderId);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.selectFolder({ folder: expectedAssemblyFolder }));
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.selectFolder({ selectedFolder: expectedAssemblyFolder, rootFolderId })
+    );
   });
 
   it('getError$ should return  error', () => {
@@ -244,11 +239,9 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const selectedAssembly: Assembly = {
       assetName: 'name',
-      createdBy: 'smb',
-      createdDate: new Date().toString(),
+      createdDate: new Date(),
       id: '1',
-      modifiedBy: 'smb',
-      modifiedDate: new Date().toString(),
+      modifiedDate: new Date(),
       path: 'path',
     };
 
@@ -365,22 +358,6 @@ describe('AssembliesFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-  [true, false].forEach((value) => {
-    it(`isAssemblyMovedSuccessfully$ should return isAssemblyMoved=${value}`, () => {
-      const expected = value;
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === assembliesQuery.getIsAssemblyMoved) {
-          return of(expected);
-        }
-      });
-      const subject = TestBed.inject(AssembliesFacade);
-
-      const emits = [];
-      subject.isAssemblyMovedSuccessfully$.subscribe((wasMoved) => emits.push(wasMoved));
-      expect(emits[0]).toEqual(expected);
-    });
-  });
-
   describe('updateAssemblyItems', () => {
     it(`should dispatch an action to update items `, () => {
       const subject = TestBed.inject(AssembliesFacade);
@@ -426,6 +403,156 @@ describe('AssembliesFacade', () => {
       subject.clearInMemoryDatabase();
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.clearInMemoryDatabase());
+    });
+  });
+
+  it('assemblies$ should return assemblies', () => {
+    const expectedAssemblies = [
+      { id: '422875', path: 'Folder', assetName: 'New Assembly' },
+      { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+    ];
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === assembliesQuery.getAllAssemblies) {
+        return of(expectedAssemblies);
+      }
+    });
+    const subject = TestBed.inject(AssembliesFacade);
+
+    const emits = [];
+    subject.assemblies$.subscribe((assemblies) => emits.push(assemblies));
+    expect(emits[0]).toEqual(expectedAssemblies);
+  });
+
+  it('loadAssemblies should dispatch a loadAssemblies action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedFolderId = '123456';
+
+    subject.loadAssemblies(expectedFolderId);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblies({ folderId: expectedFolderId }));
+  });
+
+  [true, false].forEach((value) => {
+    it('assembliesLoaded$ should return assemblies status state', () => {
+      const expectedValue = value;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === assembliesQuery.getAssembliesLoadedStatus) {
+          return of(expectedValue);
+        }
+      });
+
+      const subject = TestBed.inject(AssembliesFacade);
+
+      const emits = [];
+      subject.assembliesLoaded$.subscribe((assembliesLoaded) => emits.push(assembliesLoaded));
+      expect(emits[0]).toEqual(expectedValue);
+    });
+  });
+
+  describe('getRootFolders', () => {
+    it(`should dispatch an action to get root folders`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      subject.getRootFolders();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.getRootFolders());
+    });
+  });
+
+  describe('addExpandedFolderKey', () => {
+    it(`should dispatch an action to add expanded folder key `, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const folderKeyExpected = 'test1234';
+      subject.addExpandedFolderKey(folderKeyExpected);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.addExpandedFolderKey({ folderKey: folderKeyExpected })
+      );
+    });
+  });
+
+  describe('removeExpandedFolderKey', () => {
+    it(`should dispatch an action to remove expanded folder key `, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const folderKeyExpected = 'test1234';
+      subject.removeExpandedFolderKey(folderKeyExpected);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.removeExpandedFolderKey({ folderKey: folderKeyExpected })
+      );
+    });
+  });
+
+  it('expandedFoldersKeys$ should return expanded folders keys', () => {
+    const expectedFolders = ['1', '2', '3', '4'];
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === assembliesQuery.getExpandedFoldersKeys) {
+        return of(expectedFolders);
+      }
+    });
+    const subject = TestBed.inject(AssembliesFacade);
+
+    const emits = [];
+    subject.expandedFoldersKeys$.subscribe((foldersKeys) => emits.push(foldersKeys));
+    expect(emits[0]).toEqual(expectedFolders);
+  });
+
+  it('deleteAssembly should dispatch deleteAssembly action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedId = '123456';
+
+    subject.deleteAssembly(expectedId);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456' }));
+  });
+
+  it('setRootFolderId should dispatch setRootFolderId action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(AssembliesFacade);
+    const selectedFolderId = '123';
+
+    subject.setRootFolderId(selectedFolderId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.setRootFolderId({ folderId: selectedFolderId }));
+  });
+
+  it('duplicateAssembly should dispatch duplicateAssembly action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const expectedId = '123456';
+
+    subject.duplicateAssembly(expectedId);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.duplicateAssembly({ assemblyId: '123456' }));
+  });
+
+  describe('saveSplitterConfiguration', () => {
+    it('should dispatch saveSplitterConfiguration action', () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const config: SplitterConfig = {
+        name: 'AssemblyBuilder',
+        columns: [
+          {
+            size: 25,
+            minSize: 25,
+            rows: [],
+          },
+          {
+            size: 75,
+            minSize: 25,
+            rows: [
+              {
+                size: 50,
+                minSize: 25,
+              },
+              { size: 50, minSize: 25 },
+            ],
+          },
+        ],
+      };
+
+      subject.saveSplitterConfiguration(config);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.saveSplitterConfiguration({ config }));
     });
   });
 });

@@ -34,7 +34,7 @@
     [isReadOnly]="column.readOnly"
     [header]="column.label"
     [allowSorting]="false"
-    [allowDragging]="true"
+    [allowDragging]="isEstimateGrid? true : false"
     [width]="column.width"
     [wordWrap]="false"
   >
@@ -75,6 +75,7 @@
           {{ column?.label }}
         </div>
         <div
+          *ngIf="moreMenuVisible"
           [id]="column.fieldName + 'menu'"
           style="position: absolute; width: 20px; right: 8px;"
           class="centerVertical"

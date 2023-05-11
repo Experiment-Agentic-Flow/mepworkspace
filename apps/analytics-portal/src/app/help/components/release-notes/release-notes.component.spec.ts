@@ -107,22 +107,6 @@ class MockReleaseNoteService {
     return arr;
   }
 
-  get allReleaseNotesDistributor(): ReleaseNote[] {
-    const rn = [
-    ];
-    return rn;
-  }
-
-  get currentReleaseNotesDistributor(): ReleaseNote {
-    return this.allReleaseNotesDistributor[0];
-  }
-
-  get historicalReleaseNotesDistributor(): ReleaseNote[] {
-    const arr = this.allReleaseNotesDistributor;
-    arr.splice(0, 1);
-    return arr;
-  }
-
   get allReleaseNotesContractor(): ReleaseNote[] {
     const rn = [
     ];
@@ -206,14 +190,6 @@ describe('ReleaseNotesComponent', () => {
   it('should run #getReleaseNotes(), if there are no release notes for a role, the current release notes ahould be undefined - Contractor',
    async () => {
     component.releaseNotesService.releaseRole = 'CONTRACTOR';
-    component.getReleaseNotes();
-    expect(component.currentReleaseNotes).toEqual(undefined);
-    expect(component.historicalReleaseNotes).toEqual([]);
-  });
-
-  it('should run #getReleaseNotes(), if there are no release notes for a role, the current release notes ahould be undefined - Distributor',
-   async () => {
-    component.releaseNotesService.releaseRole = 'DISTRIBUTOR';
     component.getReleaseNotes();
     expect(component.currentReleaseNotes).toEqual(undefined);
     expect(component.historicalReleaseNotes).toEqual([]);

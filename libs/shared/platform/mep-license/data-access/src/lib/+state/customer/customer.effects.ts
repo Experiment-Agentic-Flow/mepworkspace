@@ -3,19 +3,21 @@ import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store/src/models';
 import { of } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { LicenseFacade } from '../license/license.facade';
 import { LicenseService } from './../../services/license.service';
 import * as CustomerActions from './customer.actions';
 
 @Injectable()
 export class CustomerEffects {
-  constructor(private actions$: Actions, private licenseService: LicenseService) {}
+  constructor(private actions$: Actions, private licenseService: LicenseService, private licenseFacade: LicenseFacade) {}
 
   loadCustomers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomerActions.LoadCustomers),
-      switchMap(() =>
-        this.licenseService.getCustomers().pipe(
+      withLatestFrom(this.licenseFacade.isEmsV4$),
+      switchMap(([_, isEmsV4]) =>
+        this.licenseService.getCustomers(isEmsV4).pipe(
           switchMap((customers) => {
             const actions: Action[] = [CustomerActions.LoadCustomersSuccess({ customers })];
             if (customers == null || customers.length === 0) {
@@ -34,8 +36,9 @@ export class CustomerEffects {
   loadCustomersToSelect$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomerActions.LoadCustomersToSelect),
-      switchMap(() =>
-        this.licenseService.getCustomers().pipe(
+      withLatestFrom(this.licenseFacade.isEmsV4$),
+      switchMap(([_, isEmsV4]) =>
+        this.licenseService.getCustomers(isEmsV4).pipe(
           map((customers) => {
             return CustomerActions.LoadCustomersToSelectSuccess({ customers });
           }),

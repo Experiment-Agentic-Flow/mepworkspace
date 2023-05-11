@@ -12,6 +12,7 @@
           [hasBottomPanel]="true"
           [drawingViewToolbarPosition]="drawingViewToolbarPosition"
           [takeoffIdToSelect]="selectedItemIdFromAuditTrail$"
+          [getlinkSnackBarDetails$]="linkSnackBarDetails$"
           (scaleChanged)="onScaleChanged($event)"
           (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
           (canvasCallback)="onCanvasCallback($event)"
@@ -23,12 +24,13 @@
         </mep-main-graphical-takeoff>
       </as-split-area>
       <as-split-area
+        id="takeoffBottomPanelSplit"
         [size]="bottomPanelSplitSize"
         [minSize]="defaultBottomPanelSplit"
         [maxSize]="defaultCanvasSplit"
       >
         <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
-          <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
+          <div id="takeoff-toolbar" *transloco="let t; read: 'graphicalTakeoffFeature'">
             <mep-takeoff-toolbar
               [showHvacTakeoff]="showHvacTakeoff$ | async"
               [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
@@ -46,13 +48,14 @@
               (activeToolbarItemChange)="onActiveToolbarItemChange()"
             ></mep-takeoff-toolbar>
           </div>
-          <div>
+          <div class="bottom-panel-container">
             <mep-takeoff-bottom-panel
               [activePanel]="activeBottomPanel"
               [annotationGroupId]="annotationGroupId"
               [isPanelOpen]="isBottomPanelOpen"
               [isQuantityReadOnly]="isQuantityReadOnly"
               (close)="closeBottomPanel()"
+              (linkAnnotationChanged)="onLinkChange($event)"
               (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
               (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
               (duplicateItemPanelOpenChangeFromAuditTrail)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
@@ -71,10 +74,10 @@
   </ng-container>
 
   <ng-container *ngIf="isDrawingCompareMode">
-    <mep-compare-drawings-base
+    <mep-compare-drawings
       (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
       (toggleSpinner)="onToggleSpinner($event)"
       [drawingCompareConfig]="drawingCompareConfig"
-    ></mep-compare-drawings-base>
+    ></mep-compare-drawings>
   </ng-container>
 </div>

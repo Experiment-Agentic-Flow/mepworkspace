@@ -24,9 +24,12 @@ import {
   SnackbarEntryMessageType,
   SnackbarService,
   TrackableChangeUpdate,
+  BsComponentModalComponent,
 } from '@hcworkspace/ecui/ui-common';
 import { RowHelperColors, RowHelper, FieldUtils, nameof } from '@hcworkspace/ecui/utils-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { ChooseCrewComponent, ChooseCrewResult, LabEqAllData } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -40,6 +43,8 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   // Mainly for test
   @ViewChild(TabsComponent) tabsComp: TabsComponent;
   @ViewChild('myFileInput') myFileInput: ElementRef;
+  @ViewChild('chooseCrewDialog') chooseCrewDialog: BsComponentModalComponent;
+  @ViewChild('chooseCrewComponent') chooseCrewComponent: ChooseCrewComponent;
   //@Input() isExpanded = false;
   @Input() library: LibraryDataVM;
   @Input() selectedChipWbsHierarchies: WbsHierarchy[];
@@ -53,6 +58,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   @Input() updated$: Observable<ItemUpdate<Item>>;
   @Input() selectedChipCostCenter: CostCenter[];
   @Input() imgSrc: string | ArrayBuffer;
+  @Input() labEqData: LabEqAllData;
 
   @Input("highlightRow") set setHighlightRow(item: Item) {
     if (item) {
@@ -71,6 +77,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   @Output() itemExpandedOrCollapsed = new EventEmitter<{ itemRow: ItemRow; isExpanded: boolean }>();
   @Output() imageTabClick = new EventEmitter<{ itemRow: ItemRow; isExpanded: boolean }>();
   @Output() itemsLoaded = new EventEmitter<{ showLoader: boolean; isImageUploaded: boolean }>();
+  @Output() reloadItem = new EventEmitter<ItemRow>();
   
   collapseChildWbsLists: Subject<any> = new Subject();
   backgroundColor = '#FFFFFF';
@@ -81,6 +88,8 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   imgSrcAvailable: string;
   //public imgSrc: string | ArrayBuffer;
   fileRemoved: boolean;
+  public chooseCrewResultSubject = new Subject<{id: string, result: ChooseCrewResult}>();
+  public chooseCrewResult$ = this.chooseCrewResultSubject.asObservable();
   private readonly _reader = new FileReader();
   accept = FileHelper.acceptImageExts;
   public menuItems: DropdownItem[] = [];
@@ -773,6 +782,34 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     if (this.imageTabClick) {
       this.imageTabClick.emit({ itemRow: this.itemRow, isExpanded: true });
     }
+  }
+
+  showCrewSelectionModal(id: string){
+    if (this.chooseCrewComponent && this.labEqData) {
+      this.chooseCrewComponent.id = id;
+      const laborDatabases = this.labEqData.databases.filter(db => db.type == LabEqType.Labor);
+      const laborRateTables = this.labEqData.rateTables.filter(rt => laborDatabases.firstOrDefault(db => db.id === rt.databaseId));
+      this.chooseCrewComponent.loadData(
+        laborDatabases,
+        this.labEqData.trades,
+        this.labEqData.crews,
+        laborRateTables,
+        this.labEqData.rateTableMembers);
+    }
+    this.chooseCrewDialog.show();
+  }
+
+  hideChooseCrew() {
+    this.chooseCrewDialog.hide();
+  }
+
+  assignChosenCrew(event: ChooseCrewResult){
+    this.chooseCrewResultSubject.next({id: this.chooseCrewComponent.id, result: event});
+    this.chooseCrewDialog.hide();
+  }
+
+  get chooseCrewDialogStyle(): { [key: string]: string } {
+    return { width: '800px', left: 'calc(50% - 400px)', height: '500px', top: 'calc(50% - 250px)' };
   }
 
   private updateItem(fieldName: string, newValue: any, trackableChangeUpdate: TrackableChangeUpdate) {

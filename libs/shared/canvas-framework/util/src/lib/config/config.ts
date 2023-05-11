@@ -1,5 +1,5 @@
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID } from '@hcworkspace/shared/canvas-framework/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 export default class Config {
   /**
@@ -10,7 +10,6 @@ export default class Config {
   static CANVAS_DIMENSIONS = { width: 0, height: 0, scale: 1, x: 0, y: 0 };
 
   static SCREEN_DPI = 96;
-  static DRAWING_DPI = 96;
   static DPCM = 37.795276;
   static CMMULTIPLIER = 2.54;
   static DECIMALS = 2;
@@ -19,6 +18,10 @@ export default class Config {
 
   static readonly PNG_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
   static readonly SVG_IMAGE_DPI = 96;
+  //see https://mozilla.github.io/pdf.js/examples/#:~:text=size%20in%20pixels%28-,72DPI,-%29%20and%20initial%20rotation
+  static readonly DEFAULT_PDF_DPI = 72;
+
+  static readonly MAX_ZOOM_LEVEL = 5;
 
   // The drawing used to load at the center of the canvas with the size 300 with 150,
   // see https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/7857/diff#libs/shared/canvas-framework/util/src/lib/canvas-manager.ts?f=855.

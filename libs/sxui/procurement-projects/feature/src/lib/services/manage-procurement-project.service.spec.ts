@@ -33,6 +33,7 @@ describe('ManageProcurementProjectService', () => {
     expect(service.projectForm.controls.projectManager).toBeDefined();
     expect(service.projectForm.controls.internalProjectId).toBeDefined();
     expect(service.projectForm.controls.accountProjectId).toBeDefined();
+    expect(service.projectForm.controls.erpJobCode).toBeDefined();
   });
 
   it('should get an undefined value if the projectForm was not created', () => {
@@ -67,6 +68,7 @@ describe('ManageProcurementProjectService', () => {
         internalProjectId: 'internalProjectId',
         accountProjectId: 'accountProjectId',
         suppliers: [],
+        erpJobCode: "erpJobCode"
       },
     } as any;
 
@@ -86,6 +88,7 @@ describe('ManageProcurementProjectService', () => {
         projectManager: 'projectManager',
         internalProjectId: 'internalProjectId',
         accountProjectId: 'accountProjectId',
+        erpJobCode: "erpJobCode"
       },
     } as any);
 
@@ -107,6 +110,7 @@ describe('ManageProcurementProjectService', () => {
         internalProjectId: '',
         accountProjectId: '',
         suppliers: [],
+        erpJobCode: ''
       },
     } as any;
 
@@ -126,6 +130,7 @@ describe('ManageProcurementProjectService', () => {
         projectManager: null,
         internalProjectId: null,
         accountProjectId: null,
+        erpJobCode: null
       } as any,
     } as any);
 

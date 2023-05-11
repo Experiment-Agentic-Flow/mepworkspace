@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { BsComponentModalComponent, CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
 import { DataType, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
 import { EstimateItemCommandExecuter } from './estimateitem-commandexecuter';
@@ -126,7 +126,7 @@ describe('EstimateItemCommandExecuter', () => {
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
 
-    const vrm = new EstimateViewRecManager(viewState, '1', translation, undoRedoStack);
+    const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.getViewRecs = () => recs;
     vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
     spyOn(vrm, 'calculateTotalsPage').and.callThrough();
@@ -167,7 +167,7 @@ describe('EstimateItemCommandExecuter', () => {
     const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
-    const vrm = new EstimateViewRecManager(viewState, '1', translation, undoRedoStack);
+    const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.getViewRecs = () => recs;
     vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
     vrm.calculateTotalsPage = () => { };
@@ -205,8 +205,13 @@ describe('EstimateItemCommandExecuter', () => {
     expect(subject.executeRepriceEstimateItem(2)).toBeTruthy();
 
     viewStateSpy.and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
-    expect(subject.queryRepriceEstimateItem(state, 2)).toBeTruthy();
+    state = new CommandState(true,undefined,true);
+    const viewInfo = new ViewInfo();
+    viewInfo.key = ViewInfoKeys.TotalsPage;
+    subject.viewState.setViewInfo(viewInfo);
+    expect(subject.queryRepriceEstimateItem(state, 2)).toBeFalsy();
     expect(viewStateSpy).toHaveBeenCalled();
+    expect(state.isHidden).toBeTruthy();
     
     row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
     selectedRowsSpy.and.returnValue([row]);
@@ -228,7 +233,7 @@ describe('EstimateItemCommandExecuter', () => {
     const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
-    const vrm = new EstimateViewRecManager(viewState, '1', translation, undoRedoStack);
+    const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.getViewRecs = () => recs;
     vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
     vrm.calculateTotalsPage = () => { };
@@ -264,8 +269,13 @@ describe('EstimateItemCommandExecuter', () => {
     expect(subject.executeRepriceCostLibraryItem(2)).toBeTruthy();
 
     viewStateSpy.and.returnValue({ isSingleRowSelection: false, isRowSelection: true } as any);
+    state = new CommandState(true,undefined,true);
+    const viewInfo = new ViewInfo();
+    viewInfo.key = ViewInfoKeys.TotalsPage;
+    subject.viewState.setViewInfo(viewInfo);
     expect(subject.queryRepriceCostLibraryItem(state, 2)).toBeTruthy();
     expect(viewStateSpy).toHaveBeenCalled();
+    expect(state.isHidden).toBeTruthy();
 
     row.dataItem = new EstimateItemGroupRow(new Estimate('1', 'est'), '2');
     selectedRowsSpy.and.returnValue([row]);
@@ -308,4 +318,12 @@ describe('EstimateItemCommandExecuter', () => {
 
     expect(spy).toHaveBeenCalled();
   })
+  it('should hide EstimateItemExplorer in totals view', () => {
+      const viewInfo = new ViewInfo();
+      viewInfo.key = ViewInfoKeys.TotalsPage;
+      const  state = new CommandState(undefined,undefined,true)
+      subject.viewState.setViewInfo(viewInfo);
+      expect(subject.queryEstimateItemExplorer(state, 2)).toBeFalsy();
+      expect(state.isHidden).toBeTruthy();
+  });
 });

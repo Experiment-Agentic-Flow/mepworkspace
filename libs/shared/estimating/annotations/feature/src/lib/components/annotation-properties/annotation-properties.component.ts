@@ -12,8 +12,6 @@ const { GROUP_TYPE } = AnnotationsConstants;
   styleUrls: ['./annotation-properties.component.scss'],
 })
 export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
-  @Input() panelHeight: string = null;
-  @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
   @Input() showPointText = false;
   @Input() showAddersElevation = false;

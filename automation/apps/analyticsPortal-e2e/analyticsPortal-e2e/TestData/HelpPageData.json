@@ -6,7 +6,16 @@
       "Release Notes",
       "Contact Information",
       "My Profile",
-      "Subscriptions",
+      "About",
+      "Terms of Service",
+      "Licensing"
+    ],
+    "ManufacturerBasic": [
+      "User Guide",
+      "Analytics Score Overview",
+      "Release Notes",
+      "Contact Information",
+      "My Profile",
       "About",
       "Terms of Service",
       "Licensing"
@@ -19,11 +28,9 @@
     "Internaluser": [
       "User Guide - Manufacturer",
       "Construction Analytics Overview - Contractor",
-      "User Guide - Distributor",
       "Analytics Score Overview",
       "Release Notes - Manufacturer",
       "Release Notes - Contractor",
-      "Release Notes - Distributor",
       "Contact Information",
       "Licensing"
     ]
@@ -35,7 +42,16 @@
       "See our recent and historical release notes. We are releasing new insights every 2 weeks.",
       "Reach out to our team if you have any questions or new requests.",
       "My user information",
-      "Select your user notification subscriptions here",
+      "Version information about Construction Analytics",
+      "Terms of Service for Construction Analytics",
+      "Manage your product licensing"
+    ],
+    "ManufacturerBasic": [
+      "Learn about our reports page by page!",
+      "Deep dive guide explaining exactly what is in our Trimble Analytics Score.",
+      "See our recent and historical release notes. We are releasing new insights every 2 weeks.",
+      "Reach out to our team if you have any questions or new requests.",
+      "My user information",
       "Version information about Construction Analytics",
       "Terms of Service for Construction Analytics",
       "Manage your product licensing"
@@ -48,9 +64,7 @@
     "Internaluser": [
       "Learn about our reports page by page!",
       "Learn about our reports page by page!",
-      "Learn about our reports page by page!",
       "Deep dive guide explaining exactly what is in our Trimble Analytics Score.",
-      "See our recent and historical release notes. We are releasing new insights every 2 weeks.",
       "See our recent and historical release notes. We are releasing new insights every 2 weeks.",
       "See our recent and historical release notes. We are releasing new insights every 2 weeks.",
       "Reach out to our team if you have any questions or new requests.",
@@ -66,6 +80,20 @@
       "https://www.facebook.com/TrimbleMEP/",
       "https://www.youtube.com/c/TrimbleMEP",
       "https://www.linkedin.com/showcase/trimble-mep"
+    ]
+  },
+  "HelpPagePDFs": {
+    "ManufacturerUserGuidePDF": [
+      "Construction Analytics\nManufacturer User Guide\nWhat is Construction Analytics?",
+      "8"
+    ],
+    "AnalyticsScoreOverviewPDF": [
+      "Score v2.0\nAn overview of the Construction Analytics \nManufacturer Score\nOverview",
+      "2"
+    ],
+    "ContractorOverviewPDF": [
+      "Construction Analytics\nfor Contractors\nT rimble’s Construction Analytics for \ncontractors",
+      "2"
     ]
   }
 }

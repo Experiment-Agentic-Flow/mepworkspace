@@ -106,22 +106,6 @@ describe('ContextProcessor', () => {
           expect(result).toEqual(null);
         });
 
-        it('should return the annotation if it is not selectable but is workspace', () => {
-          (testAnnotation as any).selectable = false;
-          (annotationObjectInfo.isWorkspace as jasmine.Spy).and.returnValue(true);
-
-          const result = contextProcessor.buildContextInfo(pointer);
-          expect(result.selectedObject).toEqual(testAnnotation);
-        });
-
-        it('should return null if the annotation is locked', () => {
-          (testAnnotation as any).selectable = true;
-          testAnnotation.locked = true;
-
-          const result = contextProcessor.buildContextInfo(pointer);
-          expect(result).toEqual(null);
-        });
-
         it('should return the annotation if it is locked and workspace', () => {
           (testAnnotation as any).selectable = true;
           testAnnotation.locked = true;
@@ -460,7 +444,7 @@ describe('ContextProcessor', () => {
     ].forEach((groupType) =>
       it(`should return true if group type is "${groupType}" and points added in the active run is greater than 1`, () => {
         ActiveCanvas.manualAlignStep = ManualAlignStep.step1;
-       
+
         const result = contextProcessor.nextDisabledInDrawingCompare({
           activeRun: true,
           runType: groupType,
@@ -473,7 +457,7 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.nextDisabledInDrawingCompare({
         activeRun: true,
         runType: GROUP_TYPE.pointGroupDrawingCompare,
-        runLength: 2
+        runLength: 2,
       } as ContextInfo);
 
       expect(result).toBe(false);
@@ -483,7 +467,7 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.nextDisabledInDrawingCompare({
         activeRun: true,
         runType: GROUP_TYPE.pointGroupDrawingCompare,
-        runLength: 1
+        runLength: 1,
       } as ContextInfo);
 
       expect(result).toBe(true);
@@ -526,7 +510,7 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.undoDisabled({
         activeRun: true,
         runType: GROUP_TYPE.pointGroupDrawingCompare,
-        runLength: 0
+        runLength: 0,
       } as ContextInfo);
 
       expect(result).toBe(true);
@@ -536,7 +520,7 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.undoDisabled({
         activeRun: true,
         runType: GROUP_TYPE.pointGroupDrawingCompare,
-        runLength: 1
+        runLength: 1,
       } as ContextInfo);
 
       expect(result).toBe(false);
@@ -590,18 +574,18 @@ describe('ContextProcessor', () => {
     });
   });
 
-  describe('canToggleLockWorkspace()', () => {
-    it('should return false if selected object is not workspace', () => {
-      (annotationObjectInfo.isWorkspace as jasmine.Spy).and.returnValue(false);
+  describe('canToggleLock()', () => {
+    it('should return false if selected object dose not support lock', () => {
+      (annotationObjectInfo.supportsLock as jasmine.Spy).and.returnValue(false);
 
-      const result = contextProcessor.canToggleLockWorkspace({ selectedObject: {} } as ContextInfo);
+      const result = contextProcessor.canToggleLock({ selectedObject: {} } as ContextInfo);
       expect(result).toBe(false);
     });
 
-    it('should return true if selected object is workspace', () => {
-      (annotationObjectInfo.isWorkspace as jasmine.Spy).and.returnValue(true);
+    it('should return true if selected object supports lock', () => {
+      (annotationObjectInfo.supportsLock as jasmine.Spy).and.returnValue(true);
 
-      const result = contextProcessor.canToggleLockWorkspace({ selectedObject: {} } as ContextInfo);
+      const result = contextProcessor.canToggleLock({ selectedObject: {} } as ContextInfo);
       expect(result).toBe(true);
     });
   });
@@ -687,7 +671,7 @@ describe('ContextProcessor', () => {
 
   describe('canSplit()', () => {
     it('should return false if active run is in progress', () => {
-      spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
+      (annotationObjectInfo.supportSplit as jasmine.Spy).and.returnValue(true);
       const contextInfo = { activeRun: true, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canSplit(contextInfo);
@@ -696,7 +680,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return false if is linking to estimating', () => {
-      spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
+      (annotationObjectInfo.supportSplit as jasmine.Spy).and.returnValue(true);
       const contextInfo = { isLinkToEstimatingStep: true, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canSplit(contextInfo);
@@ -705,7 +689,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return true if not active run and selected object supports merge', () => {
-      const supportSpy = spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
+      const supportSpy = (annotationObjectInfo.supportSplit as jasmine.Spy).and.returnValue(true);
       const contextInfo = {
         activeRun: false,
         selectedObject: { id: 'a1' },
@@ -722,7 +706,7 @@ describe('ContextProcessor', () => {
 
   describe('canMerge()', () => {
     it('should return false if active run is in progress', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
       const contextInfo = { activeRun: true, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canMerge(contextInfo);
@@ -731,7 +715,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return false if is linking to estimating', () => {
-      spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
       const contextInfo = { isLinkToEstimatingStep: true, selectedObject: { id: 'a1' } } as ContextInfo;
 
       const result = contextProcessor.canMerge(contextInfo);
@@ -740,7 +724,7 @@ describe('ContextProcessor', () => {
     });
 
     it('should return true if not active run and selected object supports merge', () => {
-      const supportSpy = spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      const supportSpy = (annotationObjectInfo.supportMerge as jasmine.Spy).and.returnValue(true);
       const contextInfo = {
         activeRun: false,
         selectedObject: { id: 'a1' },
@@ -951,6 +935,60 @@ describe('ContextProcessor', () => {
       const result = contextProcessor.canCancelLinkToEstimating({
         isLinkToEstimatingStep: false,
       } as ContextInfo);
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('canToggleIncludeInCount', () => {
+    it('should return true if can include in / exclude from count', () => {
+      const contextInfo = {
+        isLinkToEstimatingStep: false,
+        activeRun: false,
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+      (annotationObjectInfo.supportIncludeInCount as jasmine.Spy).and.returnValue(true);
+
+      const result = contextProcessor.canToggleIncludeInCount(contextInfo);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false if linking to estimating', () => {
+      const contextInfo = {
+        isLinkToEstimatingStep: true,
+        activeRun: false,
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+      (annotationObjectInfo.supportIncludeInCount as jasmine.Spy).and.returnValue(true);
+
+      const result = contextProcessor.canToggleIncludeInCount(contextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if is in active run', () => {
+      const contextInfo = {
+        isLinkToEstimatingStep: false,
+        activeRun: true,
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+      (annotationObjectInfo.supportIncludeInCount as jasmine.Spy).and.returnValue(true);
+
+      const result = contextProcessor.canToggleIncludeInCount(contextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if cannot support include in count', () => {
+      const contextInfo = {
+        isLinkToEstimatingStep: false,
+        activeRun: false,
+        selectedObject: { id: 'test-selected-object-id' },
+      } as ContextInfo;
+      (annotationObjectInfo.supportIncludeInCount as jasmine.Spy).and.returnValue(false);
+
+      const result = contextProcessor.canToggleIncludeInCount(contextInfo);
+
       expect(result).toBe(false);
     });
   });

@@ -5,7 +5,8 @@
   "takeoffPanel": {
     "takeoffItem": "Ajouter un article",
     "cancel": "Annuler",
-    "commit": "Valider"
+    "commit": "Valider",
+    "pricingAndLabor": "Prix et Main-d'œuvre"
   },
   "takeoffMeasure": {
     "countBased": "Coût",
@@ -13,9 +14,23 @@
     "itemIs": "L'article est basé sur",
     "count": "Nombre",
     "length": "Longueur",
-    "countPlaceholder": "Saisir la quantité",
-    "lengthPlaceholder": "Saisir la quantité",
+    "countPlaceholder": "Entrer un nombre",
+    "lengthPlaceholder": "Entrer une longueur",
     "countRequired": "La quantité est requise",
     "lengthRequired": "La quantité est requise"
+  },
+  "takeoffPricing": {
+    "price": "Prix",
+    "priceUnit": "Unité de prix",
+    "totalPrice": "Prix total"
+  },
+  "takeoffLabor": {
+    "labor": "Main d'œuvre",
+    "laborQuantity": "Unité de travail",
+    "totalLabor": "Total de la main d'œuvre",
+    "hrs": "hrs"
+  },
+  "auditTrailAttachments": {
+    "title": "Pièces jointes"
   }
 }

@@ -1,4 +1,11 @@
-//Values can be DefaultEnv/DevEnv/StgEnv/LocalEnv
 {
-  "ExecutionEnvironment": "DevEnv.json"
+  "ExecutionEnvironment": "appsettings.dev.json",
+  "UseAzureAppConfig": true,
+  "AzureAppConfigEnvironment": "dev",
+  "AzureAppConfigDomains": [
+    "Estimating"
+  ],
+  "AzureAppConfigNamespaces": [
+    "Workbench"
+  ]
 }

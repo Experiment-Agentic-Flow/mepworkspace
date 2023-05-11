@@ -13,7 +13,7 @@ export class AnnotationQuantityProcessor {
   constructor(private annotationSerializer: AnnotationSerializer, private annotationObjectInfo: AnnotationObjectInfo) {}
 
   getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false): Quantities {
-    if (this.annotationObjectInfo.isMultiPageRun(annotationGroup)) {
+        if (this.annotationObjectInfo.isValidMultiPageRun(annotationGroup)) {
       const multiPageQuantities = this.getGroupQuantitiesFromAllCounts(annotationGroup);
 
       if (!includePendingRun) {
@@ -182,7 +182,7 @@ export class AnnotationQuantityProcessor {
   }
 }
 
-interface Quantities {
+export interface Quantities {
   totalCount: number;
   countedCount: number;
   totalSegments: number;

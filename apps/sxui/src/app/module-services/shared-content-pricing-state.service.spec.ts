@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { SharedContentPricingStateService } from './shared-content-pricing-state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 
 describe('SharedContentPricingStateService', () => {
   beforeEach(() => {
@@ -25,6 +27,13 @@ describe('SharedContentPricingStateService', () => {
               featureFlagData$: EMPTY
             }),
         },
+        {
+          provide: SxuiProjectsFacade,
+          useFactory: () =>
+            MockService(SxuiProjectsFacade, {
+              selectedBom$: EMPTY
+            })
+        }
       ],
     });
   });
@@ -46,13 +55,16 @@ describe('SharedContentPricingStateService', () => {
   });
 
   it('should build the starting breadcrumb', () => {
+    let emits = [];
+
+    const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+    projectsFacade.selectedBom$ = new BehaviorSubject({ id: '1', name: 'bom-name-1' } as BomModel).asObservable();
+
     const subject = TestBed.inject(SharedContentPricingStateService);
+    subject.startingBreadcrumb$.subscribe((breadcrumb) => (emits = breadcrumb));
 
-    const emits = [];
-    subject.startingBreadcrumb$.subscribe((breadcrumb) => emits.push(breadcrumb));
-
-    expect(emits[0].length).toEqual(1);
-    expect(emits[0][0]).toEqual({ name: 'Bom', path: '/bom' });
+    expect(emits.length).toEqual(1);
+    expect(emits[0]).toEqual({ id: 'bom', name: 'Bom', path: '/bom/1' });
   });
 
   [true, false].forEach((testcase) => {

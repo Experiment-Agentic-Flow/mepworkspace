@@ -1,0 +1,32 @@
+{
+  "name": "shared-utilities-retry-strategy",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/utilities/retry-strategy/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/utilities/retry-strategy/**/*.ts",
+          "libs/shared/utilities/retry-strategy/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/utilities/retry-strategy/src/test.ts",
+        "tsConfig": "libs/shared/utilities/retry-strategy/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/utilities/retry-strategy/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-utilities-retry-strategy"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": []
+}

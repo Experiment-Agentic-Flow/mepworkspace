@@ -236,7 +236,7 @@ describe('EstimateTakeoffAssembliesEffects', () => {
 
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate')
-        .withArgs('estimateTakeoff.addItem.assemblyPriceLaborCalculationError')
+        .withArgs('estimateTakeoffFeature.addItem.assemblyPriceLaborCalculationError')
         .and.returnValue('Assembly Price Labor Calculation Error');
 
       const toastService = TestBed.inject(ToastService);

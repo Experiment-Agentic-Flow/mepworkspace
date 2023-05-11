@@ -16,8 +16,15 @@ export class MenuHomeConfig implements OnDestroy {
   constructor(private menuDefinition: MenuDefinition, private stateService: StateService) {
     this.getMenuItems();
     this.stateService.isDistributorPortalEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe((enabled) => {
-      if (enabled) {
-        this.menuTopItems.push(this.menuDefinition.contractorManagement());
+      const contractorManagement = this.menuDefinition.contractorManagement();
+      const jobAnalysis = this.menuDefinition.jobAnalysis();
+      const quotesAndOrders = this.menuDefinition.quotesAndOrders();
+      const priceFileProcessing = this.menuDefinition.priceFileProcessing();
+      if (enabled && this.menuDuplicateChecker(contractorManagement)) {
+        this.menuTopItems.push(contractorManagement);
+        this.menuTopItems.push(jobAnalysis);
+        this.menuTopItems.push(quotesAndOrders);
+        this.menuTopItems.push(priceFileProcessing);
       }
     });
   }
@@ -36,6 +43,11 @@ export class MenuHomeConfig implements OnDestroy {
 
     this.menuOptions$ = of(menuOptions);
   }
+
+  public menuDuplicateChecker = (obj: Menu) => {
+    const filteredArray = this.menuTopItems.filter((elm) => obj.id === elm.id);
+    return filteredArray.length === 0 ? true : false;
+  };
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

@@ -1,3 +1,4 @@
+using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
 using MEP.automation.core.Helpers;
@@ -37,6 +38,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
@@ -47,6 +49,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasKeyboardShortcutsHelper canvasKeyboardShortcutsHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      CanvasSetupHelper canvasSetupHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
@@ -56,6 +59,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasKeyboardShortcutsHelper = canvasKeyboardShortcutsHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
@@ -82,6 +86,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
           Assert.Equal(annotationPropertiesImperial3Segment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(annotationPropertiesImperialUnlinkedUncountedPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
           Assert.Equal(annotationPropertiesImperial3Segment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
           Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
           break;
 
@@ -89,6 +94,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
           Assert.Equal(annotationPropertiesMetric3Segment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(annotationPropertiesMetricUnlinkedUncountedPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
           Assert.Equal(annotationPropertiesMetric3Segment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
           Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
           break;
 
@@ -119,6 +125,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
           Assert.Equal(annotationPropertiesImperialUnlinkedUncountedSegment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(annotationPropertiesImperialUnlinkedUncountedSegment.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
           Assert.Equal(annotationPropertiesImperialUnlinkedUncountedSegment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
           Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
           break;
 
@@ -126,6 +133,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
           Assert.Equal(annotationPropertiesMetricUnlinkedUncountedSegment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(annotationPropertiesMetricUnlinkedUncountedSegment.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
           Assert.Equal(annotationPropertiesMetricUnlinkedUncountedSegment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
           Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
           break;
 
@@ -143,6 +151,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
         xy85CanvasCoordinates.yCoord,
       };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
       _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
@@ -155,6 +164,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
         xy85CanvasCoordinates.yCoord,
       };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
       _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
@@ -177,9 +187,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
         xy85CanvasCoordinates.yCoord,
       };
 
-      _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
       _canvasKeyboardShortcutsHelper.UncountDefaultShortcutKeyDown();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
@@ -200,6 +208,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
           Assert.Equal(annotationPropertiesImperialUnlinked3SegmentRunUncountedPoints.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(annotationPropertiesImperialUnlinked3SegmentRunUncountedPoints.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
           Assert.Equal(annotationPropertiesImperialUnlinked3SegmentRunUncountedPoints.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
           Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
           break;
 
@@ -207,6 +216,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
           Assert.Equal(annotationPropertiesMetricUnlinked3SegmentRunUncountedPoints.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
           Assert.Equal(annotationPropertiesMetricUnlinked3SegmentRunUncountedPoints.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
           Assert.Equal(annotationPropertiesMetricUnlinked3SegmentRunUncountedPoints.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+          _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
+          Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
           break;
 
         default:

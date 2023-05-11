@@ -1,7 +1,9 @@
+import { IndustryType } from './industry-type';
 import { LinePatternType } from './linePattern-type';
 
 export interface Style {
   id: string;
+  jobId?: string
   name: string;
   pointStyle: string;
   strokeWidth: number;
@@ -16,4 +18,5 @@ export interface Style {
   fillColor: string;
   opacity?: number;
   symbolPointId?: string;
+  industries?: IndustryType[]
 }

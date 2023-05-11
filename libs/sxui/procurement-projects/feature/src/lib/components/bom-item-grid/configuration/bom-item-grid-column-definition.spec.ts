@@ -95,7 +95,7 @@ describe('BomGridColumnDefinition', () => {
         expected: {
           dataField: 'supplierName',
           name: 'supplierName',
-          allowEditing: true,
+          allowEditing: false,
           allowGrouping: true,
           customGroupCellTemplate: {
             templateName: 'customBomGroupCellTemplate',
@@ -109,7 +109,7 @@ describe('BomGridColumnDefinition', () => {
           dataField: 'supplierPrice',
           name: 'supplierPrice',
           alignment: 'right',
-          allowEditing: true,
+          allowEditing: false,
           editorOptions: { format: '#0.00', step: 0, showClearButton: true },
           validationRules: [
             createRangeRule({
@@ -187,21 +187,31 @@ describe('BomGridColumnDefinition', () => {
 
   describe('Calculate Display Value', () => {
     [
-      { supplierName: 'valid-supplier-name', expectedDisplayValue: 'valid-supplier-name' },
-      { supplierName: '', expectedDisplayValue: null },
-      { supplierName: ' ', expectedDisplayValue: null },
-      { supplierName: null, expectedDisplayValue: null },
-      { supplierName: undefined, expectedDisplayValue: null },
+      { supplierId: '9b30a0d8-ec4c-46c0-85e1-15c3d82b9397' , supplierName: 'valid-supplier-name', expectedDisplayValue: 'valid-supplier-name', expectedCellValue: 'valid-supplier-name' },
+      { supplierId: '9b30a0d8-ec4c-46c0-85e1-15c3d82b9397' ,supplierName: '', expectedDisplayValue: null, expectedCellValue: '' },
+      { supplierId: '9b30a0d8-ec4c-46c0-85e1-15c3d82b9397' ,supplierName: ' ', expectedDisplayValue: null, expectedCellValue: ' ' },
+      { supplierId: '9b30a0d8-ec4c-46c0-85e1-15c3d82b9397' ,supplierName: null, expectedDisplayValue: null, expectedCellValue: null },
+      { supplierId: '9b30a0d8-ec4c-46c0-85e1-15c3d82b9397' ,supplierName: undefined, expectedDisplayValue: null, expectedCellValue: undefined },
+      { supplierId: null ,supplierName: "valid-name", expectedDisplayValue: null, expectedCellValue: null },
     ].forEach((testData) => {
       it('should calculate supplier column display value', () => {
         const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
 
-        expect(bomGridColumnDefinition.calculateSupplierNameValue({ supplierName: testData.supplierName })).toEqual(
+        expect(bomGridColumnDefinition.calculateSupplierNameValue({ supplierId: testData.supplierId, supplierName: testData.supplierName })).toEqual(
           testData.expectedDisplayValue
+        );
+      });
+
+      it('should calculate supplier cell value', () => {
+        const bomGridColumnDefinition = TestBed.inject(BomGridColumnDefinition);
+
+        expect(bomGridColumnDefinition.calculateSupplierNameCellValue({ supplierId: testData.supplierId, supplierName: testData.supplierName })).toEqual(
+          testData.expectedCellValue
         );
       });
     });
   });
+
 
   describe('Ordered Quantity', () => {
     it('should sum of each order line quantity in each bom line', () => {

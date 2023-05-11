@@ -1,0 +1,24 @@
+<mep-takeoff-panel
+  id="assemblyTakeoffPanel"
+  [title]="'assembliesTakeoffFeature.takeoffPanel.takeoffAssembly' | transloco"
+  (committed)="onTakeoffCommitted()"
+  [panelWidth]="574"
+>
+  <div *mepFormTemplate="let form of 'details'">
+    <mep-assembly-takeoff-detail [takeoffForm]="form"></mep-assembly-takeoff-detail>
+
+    <div id="assemblyItemsSection">
+      <mep-accordion
+        id="assemblyItemsAccordion"
+        [heading]="'assembliesTakeoffFeature.assemblyItems.header' | transloco"
+        [storageKey]="assemblyItemsStorageKey"
+      >
+        <ng-template #sectionContents>
+          <div class="assembly-items-container">
+            <mep-assembly-items></mep-assembly-items>
+          </div>
+        </ng-template>
+      </mep-accordion>
+    </div>
+  </div>
+</mep-takeoff-panel>

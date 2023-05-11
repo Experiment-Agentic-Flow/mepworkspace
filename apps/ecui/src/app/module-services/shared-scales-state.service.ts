@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { Region } from '@hcworkspace/data-models/estimate-models';
@@ -13,7 +13,7 @@ export class SharedScalesStateService extends StateService {
 
   constructor(applicationSettingsFacade: ApplicationSettingsFacade, mepAuthenticateFacade: MepAuthenticateFacade) {
     super();
-    this.region$ = applicationSettingsFacade.applicationSettings$.pipe(pluck('region'));
+    this.region$ = of('US');
     this.userId$ = mepAuthenticateFacade.userId$;
   }
 }

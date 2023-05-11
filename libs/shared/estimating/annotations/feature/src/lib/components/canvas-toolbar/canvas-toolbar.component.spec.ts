@@ -6,10 +6,10 @@ import { CanvasCommand, CANVAS_OBJECT_GROUP_TYPE, COMMAND } from '@hcworkspace/s
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
@@ -99,7 +99,6 @@ describe('CanvasToolbarComponent', () => {
     });
 
     stateService = MockService(StateService, {
-      featureLayers$: EMPTY,
       featureSaveOverlays$: of(false),
       selectedDrawing$: of(drawing),
       setActiveLayer: jasmine.createSpy('stateService.setActiveLayer'),
@@ -114,9 +113,6 @@ describe('CanvasToolbarComponent', () => {
     (toolsService.getModeTools as jasmine.Spy).and.returnValue([{ id: 'mode-tool' } as CanvasCommand]);
     (toolsService.getDrawingTools as jasmine.Spy).and.returnValue([{ id: 'drawing-tool' } as CanvasCommand]);
     (toolsService.getDebugTools as jasmine.Spy).and.returnValue([{ id: 'debug-tool' } as CanvasCommand]);
-    (toolsService.getLinkedTakeoffTools as jasmine.Spy).and.returnValue([
-      { id: 'linked-takeoff-tool' } as CanvasCommand,
-    ]);
     (toolsService.getShortcutTools as jasmine.Spy).and.returnValue([{ id: 'shortcut-tool' } as CanvasCommand]);
 
     await TestBed.configureTestingModule({
@@ -124,8 +120,8 @@ describe('CanvasToolbarComponent', () => {
       declarations: [
         CanvasToolbarComponent,
         MockComponent(ToolbarComponent),
-        MockComponent(DrawingRotationComponent),
         MockComponent(LayerSelectorComponent),
+        MockComponent(StyleSelectorComponent),
       ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
@@ -147,6 +143,10 @@ describe('CanvasToolbarComponent', () => {
     fixture.detectChanges();
   });
 
+  it('should create', () => {    
+    expect(component).toBeTruthy();
+  });
+
   it('should initialize tools', () => {
     expect(component.workspaceTools).toEqual([{ id: 'workspace-tool', enabled: true } as CanvasCommand]);
     expect(component.takeoffTools).toEqual([{ id: 'takeoff-tool' } as CanvasCommand]);
@@ -154,7 +154,6 @@ describe('CanvasToolbarComponent', () => {
     expect(component.modeTools).toEqual([{ id: 'mode-tool' } as CanvasCommand]);
     expect(component.drawingTools).toEqual([{ id: 'drawing-tool' } as CanvasCommand]);
     expect(component.debugTools).toEqual([{ id: 'debug-tool' } as CanvasCommand]);
-    expect(component.linkedTakeoffTools).toEqual([{ id: 'linked-takeoff-tool' } as CanvasCommand]);
     expect(component.shortcutTools).toEqual([{ id: 'shortcut-tool' } as CanvasCommand]);
   });
 
@@ -238,22 +237,6 @@ describe('CanvasToolbarComponent', () => {
     fixture.detectChanges();
 
     expect(layerSelectorComponent.openLayerSelector).toHaveBeenCalledTimes(1);
-  });
-
-  describe('featureLayers$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.featureLayers$ = of(value);
-        const results = [];
-        const fixture = TestBed.createComponent(CanvasToolbarComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.enableLayersFeature$.subscribe((res) => results.push(res));
-        expect(results[0]).toEqual(value);
-      })
-    );
   });
 
   describe('setActiveLayerAndStyle', () => {
@@ -414,6 +397,22 @@ describe('CanvasToolbarComponent', () => {
         component.ngOnChanges(changes);
 
         expect(toggleAutoCountTool.state).toEqual(testCase);
+      });
+    });
+
+    [true, false].forEach((testCase) => {
+      it(`should change state = ${testCase} of toggleAutomateTakeoffPanel tool when isAutomateTakeoffPanelOpen = ${testCase}`, () => {
+        const toggleAutomateTakeoffTool: CanvasCommand = { command: COMMAND.toggleAutomateTakeoffPanel } as CanvasCommand;
+
+        component.takeoffTools = [toggleAutomateTakeoffTool];
+
+        const changes: SimpleChanges = {
+          isAutomateTakeoffPanelOpen: new SimpleChange(false, testCase, false),
+        };
+
+        component.ngOnChanges(changes);
+
+        expect(toggleAutomateTakeoffTool.state).toEqual(testCase);
       });
     });
 

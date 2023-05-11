@@ -22,6 +22,7 @@ import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { of, throwError } from 'rxjs';
 import { WbsType as WbsTypeVM, Wbs as WbsVM, WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
+  BsComponentModalComponent,
   MoreKeys,
   TabComponent,
   TabsComponent,
@@ -32,9 +33,11 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { RowHelperColors, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { EventEmitter } from '@angular/core';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
+import { LabEqRateTableDto, LabEqType, LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { ChooseCrewComponent, ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
@@ -75,7 +78,8 @@ describe(ItemRowContainerComponent.name, () => {
       providers: [
         { provide: CostLibraryConfig, useValue: { costLibraryURI: 'http://service/costlibraries' } },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub }
+        { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
+        { provide: LaborEquipDatabasesConfig, useValue: { laborEquipDatabasesURI: "http://localhost:49792/laborequipdatabases" } },
       ]
     }).compileComponents();
   });
@@ -1087,6 +1091,70 @@ describe(ItemRowContainerComponent.name, () => {
     expect(comp.imgSrc).toEqual('');
   });
 
+  it("should show Crew Selection Modal on button click",()=>{
+
+    let db = {
+      id: "1", name: "labor", type: LabEqType.Labor, isDeleted: false, lastModified: new Date()
+    }
+    let rateTable = new LabEqRateTableDto();
+    rateTable.id = "rt1";
+    rateTable.databaseId = "1";
+    rateTable.name = "rt1";
+
+    comp.labEqData = {crews: [], databases: [db], rateTableMembers: [], rateTables: [rateTable], trades: []};
+    
+    const chooseCrewComponent = jasmine.createSpyObj('ChooseCrewComponent', ['state', 'showSelectedValues']);
+    const stateInit = jasmine.createSpy('state.init');
+    const stateLoad = jasmine.createSpy('state.loadData');
+    chooseCrewComponent.state.init = stateInit;
+    chooseCrewComponent.state.loadData = stateLoad;
+    chooseCrewComponent.loadData = ()=> {};
+    comp.chooseCrewComponent = chooseCrewComponent;
+    
+    let spy = spyOn(comp.chooseCrewComponent,'loadData');
+
+    comp.chooseCrewDialog = new BsComponentModalComponent();
+    let crewSpy = spyOn(comp.chooseCrewDialog,'show');
+    comp.showCrewSelectionModal('');
+    expect(crewSpy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
+
+  });
+
+  it("should get choose Crew Dialog Style",()=>{
+    expect(comp.chooseCrewDialogStyle).toEqual({ width: '800px', left: 'calc(50% - 400px)', height: '500px', top: 'calc(50% - 250px)' });
+  });
+
+  it("should hide Choose Crew",()=>{
+    comp.chooseCrewDialog = new BsComponentModalComponent();
+    let crewSpy = spyOn(comp.chooseCrewDialog,'hide');
+    comp.hideChooseCrew();
+    expect(crewSpy).toHaveBeenCalled();
+  });
+
+  it("should emit selected value on choose crew popup ok click",()=>{
+    let chooseCrewResult : ChooseCrewResult = {
+      databaseId: '1',
+      crewCode: 'crew',
+      rateTableName: 'rt1',
+      rateTableColumnName: 'rtc1',
+      rate: 5
+    };
+
+    let translocoService = TestBed.inject(TranslocoService);
+    comp.chooseCrewComponent = new ChooseCrewComponent(translocoService);
+    comp.chooseCrewComponent.id = '1';
+
+    comp.chooseCrewDialog = new BsComponentModalComponent();
+    let crewSpy = spyOn(comp.chooseCrewDialog,'hide');
+    let subjectSpy = spyOn(comp.chooseCrewResultSubject,'next');
+
+    comp.assignChosenCrew(chooseCrewResult);
+
+    expect(crewSpy).toHaveBeenCalled();
+    expect(subjectSpy).toHaveBeenCalledWith({id: '1', result: chooseCrewResult});
+
+  })
   afterAll(() => {
     comp.ngOnDestroy();
     TestBed.resetTestingModule();

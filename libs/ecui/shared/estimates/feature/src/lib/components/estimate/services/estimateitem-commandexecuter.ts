@@ -7,10 +7,12 @@ import {
   SnackbarEntryActionType,
   CommandExecuter,
   CommandState,
+  ViewInfoKeys,
 } from '@hcworkspace/ecui/ui-common';
 import {
   ChangeMethod,
   ChangeType,
+  FieldPath,
   FieldUtils,
 } from '@hcworkspace/ecui/utils-common';
 
@@ -36,6 +38,7 @@ import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-
 import { EstimateItemCommandNames } from "./estimateitem-commandnames";
 import { StateService } from '../../../application-services/state.service';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
+import { Pass, PassType, PassValue } from "../../../data/pass";
 
 export class EstimateItemCommandExecuter extends CommandExecuter {
     private readonly _modalAdapters: ModalAdapter[];
@@ -79,6 +82,11 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
       if (state) 
         state.isDisabled = !canOpen;
+        
+      const viewInfo = this.viewState.getViewInfo();
+      if (viewInfo.key === ViewInfoKeys.TotalsPage) {
+        state.isHidden = !canOpen;
+      }
 
       return canOpen;
     }
@@ -143,7 +151,14 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
         trackableChangeUpdate.fromValues
       );
       const fieldNamesFromChangesTo = vrm.getPropertyPathsFromObject(EstimateItem.typeId, trackableChangeUpdate.toValues);
-      const changedFieldNames = FieldUtils.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo);
+      const changedFieldNames = FieldPath.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo);
+
+      if (changedFieldNames.includes(EstimateItem.nameof("takeoffQuantity"))) {
+        const pass = estimateItemThatWasEdited.addEditPass(estimateItemBeforeEditing.takeoffQuantity, estimateItemBeforeEditing.takeoffUnit, estimateItemThatWasEdited.takeoffQuantity, estimateItemThatWasEdited.takeoffUnit);
+        const passKey = Pass.composePassNumberFieldName(pass.passNumber);
+        
+        trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass };
+      }
 
       const calculateTotalsPage = vrm.estimateItemFieldChangesEffectTotalsPage(
         estimateItemThatWasEdited,
@@ -196,6 +211,12 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
       if (state) 
         state.isDisabled = !canReprice;
+
+        const viewInfo = this.viewState.getViewInfo();
+        if (viewInfo.key === ViewInfoKeys.TotalsPage) {
+          state.isHidden = canReprice;
+          canReprice = false;
+        }
 
       return canReprice;
     }
@@ -299,6 +320,11 @@ export class EstimateItemCommandExecuter extends CommandExecuter {
 
       if (state) 
         state.isDisabled = !canReprice;
+
+        const viewInfo = this.viewState.getViewInfo();
+        if (viewInfo.key === ViewInfoKeys.TotalsPage) {
+          state.isHidden = canReprice;
+        }
 
       return canReprice;
     }

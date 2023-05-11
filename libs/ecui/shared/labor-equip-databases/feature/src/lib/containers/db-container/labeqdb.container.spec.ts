@@ -88,8 +88,10 @@ describe('LabEqDatabasesContainer', () => {
             name: 'test-item-name',
             code: 'item-code'
         }
+        const spy = spyOn(component, 'onEditItem');
         component.onCreateItem(item);
         expect(facadeStubSpy).toHaveBeenCalledWith(<LabEqDbDto>item);
+        expect(spy).toHaveBeenCalledWith(item);
     });
 
 

@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 #projectDetailsPanel {
   height: calc(100vh - 40px);
@@ -13,6 +13,9 @@
 
   .title {
     margin-top: 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .separator {
@@ -33,7 +36,7 @@
     word-break: break-all;
   }
 
-  #distibutorsTitle {
+  #distributorsTitle {
     color: $col_gray_8;
     font-family: $sans-serif;
     font-weight: $font-weight-semi-bold;
@@ -61,4 +64,15 @@
 
 .fx-flex-46{
   @include  fx-flex-width(46%);
+}
+
+.fx-flex-54{
+  @include  fx-flex-width(54%);
+
+  label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

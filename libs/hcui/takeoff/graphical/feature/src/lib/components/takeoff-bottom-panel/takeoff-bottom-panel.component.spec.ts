@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
-import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { LibraryTakeoffComponent } from '@hcworkspace/hcui/takeoff/library/feature';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 import {
   AssembliesTakeoffComponent,
   CustomItemsOverviewComponent,
@@ -15,48 +15,46 @@ import {
   TakeoffCommittedEventArgs,
   TakeoffSearchComponent,
 } from '@hcworkspace/takeoff/estimate/feature';
-import { MockComponent } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
+import { CustomItemsTakeoffComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 
-@Component({
-  selector: 'mep-slider-panel',
-  template: ` <ng-container>
-    <ng-template
-      *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
-      [ngTemplateOutlet]="contentTemplateRef"
-    ></ng-template>
-  </ng-container>`,
-  providers: [{ provide: SliderPanelComponent, useExisting: forwardRef(() => SliderPanelMockComponent) }],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent) {
-  @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
-}
 
 describe('GraphicalPanelBottomComponent', () => {
   let component: TakeoffBottomPanelComponent;
   let fixture: ComponentFixture<TakeoffBottomPanelComponent>;
 
-  const stateServiceStub: StateService = <any>{
-    selectedDrawing$: EMPTY,
-  };
-
   beforeEach(async () => {
+    const stateServiceStub: StateService = <any>{
+      featureAutomaticFittings$: of(),
+      selectedDrawing$: of(),
+      selectedEstimateId$: of(),
+      featureDevRefactorTakeoff$: of(false),
+      featureDevRefactorAssemblyTakeoff$: of(false),
+      featureDevRefactorCustomTakeoff$: of(false)
+    };
+
+    const sharedTakeoffFacade = MockService(SharedTakeoffFacade, { activeTakeoff$: of({} as any) });
+
     await TestBed.configureTestingModule({
       declarations: [
         TakeoffBottomPanelComponent,
-        SliderPanelMockComponent,
         MockComponent(TakeoffAuditTrailComponent),
         MockComponent(AssembliesTakeoffComponent),
         MockComponent(TakeoffSearchComponent),
         MockComponent(FavoritesTakeoffComponent),
         MockComponent(CustomItemsOverviewComponent),
         MockComponent(HvacTakeoffComponent),
+        MockComponent(LibraryTakeoffComponent),
+        MockComponent(CustomItemsTakeoffComponent),
       ],
-      providers: [{ provide: StateService, useValue: stateServiceStub }],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+      ],
     }).compileComponents();
   });
 
@@ -66,42 +64,83 @@ describe('GraphicalPanelBottomComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should open bottom panel as default', () => {
-    fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+  describe('Takeoff Refactor', () => {
+    describe('Library Takeoff', () => {
+      const queryLibraryTakeoffComponent = () => {
+        return fixture.debugElement.query(By.directive(LibraryTakeoffComponent)).injector.get(LibraryTakeoffComponent);
+      };
 
-    const sliderPanelComponent = fixture.debugElement
-      .query(By.directive(SliderPanelComponent))
-      .injector.get(SliderPanelComponent);
-    expect(sliderPanelComponent.isOpen).toBeTruthy();
-  });
+      const setupFixture = () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureDevRefactorTakeoff$ = of(true);
+        stateService.featureDevRefactorAssemblyTakeoff$ = of(true);
+        stateService.featureDevRefactorCustomTakeoff$ = of(false);
+        fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+        component = fixture.componentInstance;
+        component.activePanel = TakeoffBottomPanelType.Library;
+        fixture.detectChanges();
+      };
 
-  describe('Close Panel', () => {
-    beforeEach(() => {
-      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-    });
+      [{ autoFittingsEnabled: false }, { autoFittingsEnabled: true }].forEach((testCase) => {
+        it('should toggle automatic fittings on /off based on configuration', () => {
+          const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+          sharedTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
 
-    it('should emit an event when side panel close', () => {
-      spyOn(component.close, 'emit');
-      const sliderPanelComponent = fixture.debugElement
-        .query(By.directive(SliderPanelComponent))
-        .injector.get(SliderPanelComponent);
-      sliderPanelComponent.close.emit();
+          const stateService = TestBed.inject(StateService);
+          stateService.selectedDrawing$ = of('drawing-id');
+          stateService.selectedEstimateId$ = of('estimate-id');
 
-      expect(component.close.emit).toHaveBeenCalledWith(true);
-    });
+          stateService.featureAutomaticFittings$ = of(testCase.autoFittingsEnabled);
 
-    it('should hide bottom panel when click close button', () => {
-      const sliderPanelComponent = fixture.debugElement
-        .query(By.directive(SliderPanelComponent))
-        .injector.get(SliderPanelComponent);
-      sliderPanelComponent.close.emit();
-      fixture.detectChanges();
+          setupFixture();
 
-      expect(sliderPanelComponent.isOpen).toBeFalsy();
+          const libraryTakeoffComponent = queryLibraryTakeoffComponent();
+
+          expect(libraryTakeoffComponent.isAutoFittingsEnabled).toEqual(testCase.autoFittingsEnabled);
+        });
+      });
+
+      [
+        { measureType: ItemMeasureType.Count, expectedValue: false },
+        { measureType: ItemMeasureType.Length, expectedValue: true },
+      ].forEach((testCase) => {
+        it('should toggle automatic fittings on /off based on configuration', () => {
+          const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+          sharedTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as any);
+
+          const stateService = TestBed.inject(StateService);
+          stateService.selectedDrawing$ = of('drawing-id');
+          stateService.selectedEstimateId$ = of('estimate-id');
+          stateService.featureAutomaticFittings$ = of(true);
+
+          setupFixture();
+
+          const libraryTakeoffComponent = queryLibraryTakeoffComponent();
+
+          expect(libraryTakeoffComponent.isAutoFittingsEnabled).toEqual(testCase.expectedValue);
+        });
+      });
+
+      [
+        { drawingId: 'estimate-id', expectedValue: false },
+        { drawingId: 'drawing-id', expectedValue: true },
+      ].forEach((testCase) => {
+        it('should toggle automatic fittings on /off based on the selected drawing', () => {
+          const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+          sharedTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as any);
+
+          const stateService = TestBed.inject(StateService);
+          stateService.selectedDrawing$ = of(testCase.drawingId);
+          stateService.selectedEstimateId$ = of('estimate-id');
+          stateService.featureAutomaticFittings$ = of(true);
+
+          setupFixture();
+
+          const libraryTakeoffComponent = queryLibraryTakeoffComponent();
+
+          expect(libraryTakeoffComponent.isAutoFittingsEnabled).toEqual(testCase.expectedValue);
+        });
+      });
     });
   });
 
@@ -126,10 +165,6 @@ describe('GraphicalPanelBottomComponent', () => {
       fixture.detectChanges();
 
       expect(takeoffSearchComponent.annotationGroupId).toEqual('1');
-    });
-
-    it('should set takeoff item panel height', () => {
-      expect(takeoffSearchComponent.panelHeight).toEqual('100%');
     });
 
     it('should emit an event when the takeoff item component is ready', () => {
@@ -217,10 +252,6 @@ describe('GraphicalPanelBottomComponent', () => {
       fixture.detectChanges();
 
       expect(assembliesTakeoffComponent.annotationGroupId).toEqual('1');
-    });
-
-    it('should set assemblies takeoff item panel height', () => {
-      expect(assembliesTakeoffComponent.panelHeight).toEqual('100%');
     });
 
     it('should show automatic fittings toggle on takeoff item panel', () => {
@@ -322,10 +353,6 @@ describe('GraphicalPanelBottomComponent', () => {
       expect(favoritesTakeoffComponent.annotationGroupId).toEqual('1');
     });
 
-    it('should set favorites takeoff item panel height', () => {
-      expect(favoritesTakeoffComponent.panelHeight).toEqual('100%');
-    });
-
     it('should emit an event when the favorites takeoff item component open change', () => {
       spyOn(component.takeoffPanelOpenChange, 'emit');
 
@@ -416,10 +443,6 @@ describe('GraphicalPanelBottomComponent', () => {
       fixture.detectChanges();
 
       expect(customItemsOverviewComponent.annotationGroupId).toEqual('1');
-    });
-
-    it('should set custom item panel height', () => {
-      expect(customItemsOverviewComponent.panelHeight).toEqual('100%');
     });
 
     it('should emit an event when the cutom item component open change', () => {
@@ -519,12 +542,26 @@ describe('GraphicalPanelBottomComponent', () => {
       expect(component.duplicateItemPanelOpenChangeFromAuditTrail.emit).toHaveBeenCalled();
     });
 
-    it('should set duplicate top position on audit trail grid', () => {
-      expect(takeoffAuditTrailComponent.panelTopPosition).toEqual('39px');
-    });
-
     it('should set has graphical takeoff on audit trail grid', () => {
       expect(takeoffAuditTrailComponent.hasGraphicalTakeoff).toBeTruthy();
+    });
+
+    [
+      { isOpen: false, lineItemId: "12384"},
+      { isOpen: true, lineItemId: "987634"},
+    ].forEach((testCase) => {
+      it('should emit an event when annotation link snackbar open status is changed from audit trail', () => {
+        fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const linkAnnotationSpy = spyOn(component.linkAnnotationChanged, 'emit');
+        component.onLinkChange(testCase);
+
+        fixture.detectChanges();
+
+        expect(linkAnnotationSpy).toHaveBeenCalledOnceWith(testCase);
+      });
     });
   });
 
@@ -542,5 +579,25 @@ describe('GraphicalPanelBottomComponent', () => {
     fixture.detectChanges();
 
     expect(selectedItemIdSpy).toHaveBeenCalledWith(eventMock);
+  });
+
+  describe('onLinkChange', () => {
+    it('should emit linkAnnotationChanged event with the linkSnackBarDetails', () => {
+      const linkSnackBarDetailsMock = <any>{
+        isOpen: true,
+        lineItemId: "1235678"
+      };
+      
+      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const linkAnnotationClickSpy = spyOn(component.linkAnnotationChanged, 'emit');
+      component.onLinkChange(linkSnackBarDetailsMock);
+
+      fixture.detectChanges();
+
+      expect(linkAnnotationClickSpy).toHaveBeenCalledWith(linkSnackBarDetailsMock);
+    });
   });
 });

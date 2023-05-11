@@ -1,23 +1,54 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { hot } from 'jasmine-marbles/es6';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { of } from 'rxjs';
 import { SharedLayerStateService } from './shared-layer-state.service';
 
 describe('SharedLayerStateService', () => {
   const licenseFacadeStub = <any>{
-    featureFlagData$: of()
-  }
+    featureDevDiffLevelsStyles$: of(),
+  };
+
   const stylesFacadeStub = <any>{
-    styles$: of([])
-  }
+    companyStyles$: of([]),
+    jobStyles$: of([]),
+  };
 
   const annotationsFacadeStub = <any>{
     selectedAnnotationLayerId$: of(),
-    selectedAnnotationLayerChanged() {}
-  }
+    selectedAnnotationLayerChanged() {},
+  };
+
+  const JOB_STYLES_MOCK = [
+    {
+      id: 'job-style-id',
+      jobId: 'job-id',
+      name: 'Job Style',
+      pointStyle: '',
+      strokeWidth: 25,
+      highlighterWidth: 10,
+      linePattern: 'Solid',
+      pointSize: 15,
+      lineColor: '',
+      highlighterColor: '',
+    },
+  ];
+
+  const COMPANY_STYLES_MOCK = [
+    {
+      id: 'company-style-id',
+      jobId: null,
+      name: 'Company Style',
+      pointStyle: '',
+      strokeWidth: 25,
+      highlighterWidth: 10,
+      linePattern: 'Solid',
+      pointSize: 15,
+      lineColor: '',
+      highlighterColor: '',
+    },
+  ];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -35,17 +66,6 @@ describe('SharedLayerStateService', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('featureLayers$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Layers: value } });
-        const subject = TestBed.inject(SharedLayerStateService);
-        expect(subject.featureLayers$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   it('selectedAnnotationLayerId$ should provide selected annotation layer id', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.selectedAnnotationLayerId$ = of('layer-id');
@@ -56,7 +76,7 @@ describe('SharedLayerStateService', () => {
 
   it('should call selectedAnnotationLayerChanged on the annotationsFacade', () => {
     const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-    annotationsFacadeStub.selectedAnnotationLayerChanged = () => { };
+    annotationsFacadeStub.selectedAnnotationLayerChanged = () => {};
 
     const facadeSpy = spyOn(annotationsFacadeStub, 'selectedAnnotationLayerChanged');
     const subject = TestBed.inject(SharedLayerStateService);
@@ -66,4 +86,31 @@ describe('SharedLayerStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
+  it('should return job styles if style industry selection is enabled', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevDiffLevelsStyles$ = of(true);
+
+    const stylesFacade = TestBed.inject(StylesFacade);
+    stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
+    stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
+
+    const emits = [];
+    const subject = TestBed.inject(SharedLayerStateService);
+    subject.styles$.subscribe((e) => emits.push(e));
+    expect(emits[0]).toEqual(JOB_STYLES_MOCK);
+  });
+
+  it('should return company styles if style industry selection is not enabled', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevDiffLevelsStyles$ = of(false);
+
+    const stylesFacade = TestBed.inject(StylesFacade);
+    stylesFacade.companyStyles$ = of(<any>COMPANY_STYLES_MOCK);
+    stylesFacade.jobStyles$ = of(<any>JOB_STYLES_MOCK);
+
+    const emits = [];
+    const subject = TestBed.inject(SharedLayerStateService);
+    subject.styles$.subscribe((e) => emits.push(e));
+    expect(emits[0]).toEqual(COMPANY_STYLES_MOCK);
+  });
 });

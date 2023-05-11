@@ -1,7 +1,7 @@
 using hcui_e2e.Pages.Estimates;
+using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using MEP.automation.project.Pages;
-using OpenQA.Selenium;
 using System;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -9,11 +9,13 @@ using Xunit;
 namespace hcui_e2e.Steps.ProjectsSteps
 {
   [Binding]
-  public sealed class ProjectsFeatureSteps
+  public class ProjectsFeatureSteps
   {
     private ProjectHelper _projectHelper;
     private ProjectsPage _projectsPage;
     private EstimatesPage _estimatesPage;
+    private Spinners _spinner;
+
     public string CreateProjectName = "CreateProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string CancelCreateProjectName = "CancelCreateProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string OpenProjectName = "OpenProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
@@ -24,11 +26,13 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public string DeleteProjectName = "DeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     public string CancelDeleteProjectName = "CancelDeleteProject" + "_" + DateTime.Now.ToString("yyyyMMddHHmmssfff");
     int NoOfProjectsBeforeDeletion,NoOfProjectsAfterDeletion;
-    public ProjectsFeatureSteps(ProjectHelper projectHelper, ProjectsPage projectsPage, EstimatesPage estimatesPage)
+
+    public ProjectsFeatureSteps(ProjectHelper projectHelper, ProjectsPage projectsPage, EstimatesPage estimatesPage, Spinners spinner)
     {
       _projectHelper = projectHelper;
       _estimatesPage = estimatesPage;
       _projectsPage = projectsPage;
+      _spinner = spinner;
     }
 
     [When(@"the estimator clicks on Create Project button and enters Project Name and clicks on Create button")]
@@ -56,6 +60,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [Then(@"Project is not created")]
     public void ThenProjectIsNotCreated()
     {
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.IsProjectsPageVisible();
       bool value = _projectsPage.IsCreateProjectButtonDisplayed;
       Assert.True(value);
@@ -74,7 +79,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     public void ThenProjectIsOpenedAndEstimateOverviewPageIsDisplayedForTheProject()
     {
       _estimatesPage.IsEstimatesPageVisible();
-      bool value = _estimatesPage.IsCreateEstimateButtonDisplayed;
+      bool value = _estimatesPage.IsCreateEstimateButtonDisplayed();
       Assert.True(value);
       _projectHelper.NavigateToProjects();
       _projectHelper.DeleteAllProjects();
@@ -92,6 +97,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [Then(@"Updated project details are displayed in project overview page grid")]
     public void ThenUpdatedProjectDetailsAreDisplayedInProjectOverviewPageGrid()
     {
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.IsProjectsPageVisible();
       bool value = _projectsPage.IsProjectDisplayedInGrid(EditProjectName2);
       Assert.True(value);
@@ -110,6 +116,7 @@ namespace hcui_e2e.Steps.ProjectsSteps
     [Then(@"Updated project details are not displayed in project overview page grid")]
     public void ThenUpdatedProjectDetailsAreNotDisplayedInProjectOverviewPageGrid()
     {
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _projectsPage.IsProjectsPageVisible();
       bool value = _projectsPage.IsProjectDisplayedInGrid(CancelEditProjectName1);
       Assert.True(value);

@@ -1,9 +1,4 @@
 import { inject, TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
-import { ToolsService } from './tools.service';
-
 import {
   CanvasCommand,
   CANVAS_OBJECT_GROUP_TYPE,
@@ -12,6 +7,11 @@ import {
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { ToolsService } from './tools.service';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
 
 describe('ToolsService', () => {
@@ -20,25 +20,18 @@ describe('ToolsService', () => {
   let translocoService: TranslocoService;
 
   beforeEach(() => {
-    stateService = {
-      enableCopyPasteAnnotations$: of(true),
+    stateService = MockService(StateService, {
       enableMergeSplitAnnotations$: of(true),
-      enableArrowTool$: of(true),
       enableAreaTool$: of(true),
-      enableDrawingCompare$: of(true),
       enableManualCountTool$: of(true),
       enableLengthTool$: of(true),
       enableAutoCountTool$: of(true),
+      enableAutomateTakeoffTool$: of(true),
       enableAddersElevation$: of(true),
       enableMultiPageRuns$: of(true),
-      enableManualLinkedCountTool$: of(true),
-      enableManualLinkedLengthTool$: of(true),
       canvasSettings$: of(),
       polarSettings$: of(),
       enableLegend$: of(false),
-      enablePolarModeTool$: of(true),
-      enableStyles$: of(),
-      enableLayers$: of(),
       selectedOrDefaultStyle$: of(),
       showSegmentLength$: of(),
       showVerticalLength$: of(),
@@ -46,10 +39,8 @@ describe('ToolsService', () => {
       enableDebugTool$: of(),
       selectedDrawing$: of(),
       keyboardShortcuts$: of(),
-      enableLinkedViewTool$: of(),
       featureMeasurementSummary$: of(),
-      enableRenderPDFOnCanvas$: of(),
-    } as StateService;
+    });
 
     translocoService = {
       translate: (key) => `[${key}]`,
@@ -249,10 +240,7 @@ describe('ToolsService', () => {
   });
 
   describe('getNonTakeoffTools()', () => {
-    it('should return all non takeoff tools if all features are enabled', () => {
-      stateService.enableArrowTool$ = of(true);
-      stateService.enableLinkedViewTool$ = of(true);
-
+    it('should return all non takeoff tools', () => {
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
 
       expect(tools).toEqual([
@@ -269,9 +257,6 @@ describe('ToolsService', () => {
     });
 
     it('should only include tools that work on detached if requested', () => {
-      stateService.enableArrowTool$ = of(true);
-      stateService.enableLinkedViewTool$ = of(true);
-
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
 
       expect(tools).toEqual([
@@ -285,21 +270,9 @@ describe('ToolsService', () => {
       ]);
     });
 
-    it('should not include arrow if not enabled', () => {
-      stateService.enableArrowTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.arrow);
-    });
-
-    it('should not include linkedView if not enabled', () => {
-      stateService.enableLinkedViewTool$ = of(false);
-      const tools = TestBed.inject(ToolsService).getNonTakeoffTools();
-      expect(tools).not.toContain(toolsProvider.linkedView);
-    });
-
     it('should not include dimension and linkedView tools for detached window', () => {
-      stateService.enableLinkedViewTool$ = of(true);
       const tools = TestBed.inject(ToolsService).getNonTakeoffTools(true);
+
       expect(tools).not.toContain(toolsProvider.dimensionLine);
       expect(tools).not.toContain(toolsProvider.linkedView);
     });
@@ -318,6 +291,7 @@ describe('ToolsService', () => {
       stateService.enableManualCountTool$ = of(true);
       stateService.enableLengthTool$ = of(true);
       stateService.enableAutoCountTool$ = of(true);
+      stateService.enableAutomateTakeoffTool$ = of(true);
       stateService.enableAreaTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
@@ -327,6 +301,7 @@ describe('ToolsService', () => {
         toolsProvider.pointGroup,
         toolsProvider.connectedLine,
         toolsProvider.autoCount,
+        toolsProvider.automateTakeoff
       ]);
     });
 
@@ -334,15 +309,12 @@ describe('ToolsService', () => {
       stateService.enableManualCountTool$ = of(true);
       stateService.enableLengthTool$ = of(true);
       stateService.enableAutoCountTool$ = of(true);
+      stateService.enableAutomateTakeoffTool$ = of(true);
       stateService.enableAreaTool$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getTakeoffTools(true);
 
-      expect(tools).toEqual([
-        toolsProvider.area,
-        toolsProvider.pointGroup,
-        toolsProvider.connectedLine,
-      ]);
+      expect(tools).toEqual([toolsProvider.area, toolsProvider.pointGroup, toolsProvider.connectedLine]);
     });
 
     it('should not include manual count if not enabled', () => {
@@ -361,6 +333,12 @@ describe('ToolsService', () => {
       stateService.enableAutoCountTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getTakeoffTools();
       expect(tools).not.toContain(toolsProvider.autoCount);
+    });
+
+    it('should not include automate takeoff if not enabled', () => {
+      stateService.enableAutomateTakeoffTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getTakeoffTools();
+      expect(tools).not.toContain(toolsProvider.automateTakeoff);
     });
 
     it('should not include area if not enabled', () => {
@@ -397,18 +375,6 @@ describe('ToolsService', () => {
           ...toolsProvider.connectedLine.tool,
           isAddition: true,
           groupId: 'gid',
-          style: {
-            baseFill: 'base-fill',
-            baseStroke: 'base-stroke',
-            strokeWidth: 2,
-            linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
-            circleStyle: 'circle',
-            radius: 2,
-            layerId: 'default',
-            styleId: 'default',
-            pointText: 'point-text',
-            opacity: 0,
-          },
         },
       });
     });
@@ -439,18 +405,6 @@ describe('ToolsService', () => {
           ...toolsProvider.pointGroup.tool,
           isAddition: true,
           groupId: 'gid',
-          style: {
-            baseFill: 'base-fill',
-            baseStroke: 'base-stroke',
-            strokeWidth: 2,
-            linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
-            circleStyle: 'circle',
-            radius: 2,
-            layerId: 'default',
-            styleId: 'default',
-            pointText: 'point-text',
-            opacity: 0,
-          },
         },
       });
     });
@@ -483,18 +437,6 @@ describe('ToolsService', () => {
             ...toolsProvider.searchResults.tool,
             isAddition: true,
             groupId: 'gid',
-            style: {
-              baseFill: 'base-fill',
-              baseStroke: 'base-stroke',
-              strokeWidth: 2,
-              linePattern: { name: 'linePattern', strokeDashArray: [1, 2] },
-              circleStyle: 'circle',
-              radius: 2,
-              layerId: 'default',
-              styleId: 'default',
-              pointText: 'point-text',
-              opacity: 0,
-            },
           },
         });
       }
@@ -504,7 +446,6 @@ describe('ToolsService', () => {
   describe('getModeTools()', () => {
     it('should return all mode tools if all features are enabled', () => {
       stateService.enableLegend$ = of(true);
-      stateService.enablePolarModeTool$ = of(true);
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getModeTools();
@@ -520,7 +461,6 @@ describe('ToolsService', () => {
 
     it('should only include tools that work on detached if requested', () => {
       stateService.enableLegend$ = of(true);
-      stateService.enablePolarModeTool$ = of(true);
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getModeTools(true);
@@ -541,15 +481,6 @@ describe('ToolsService', () => {
       expect(tools).not.toContain(toolsProvider.legend);
     });
 
-    it('should not include polar tool if not enabled', () => {
-      stateService.enablePolarModeTool$ = of(false);
-
-      const tools = TestBed.inject(ToolsService).getModeTools();
-
-      expect(tools).not.toContain(toolsProvider.polar);
-      expect(tools).not.toContain(toolsProvider.togglePolarOverride);
-    });
-
     it('should not include toggle Adders/Elevations if not enabled', () => {
       stateService.enableAddersElevation$ = of(false);
 
@@ -562,7 +493,6 @@ describe('ToolsService', () => {
   describe('getShortcutTools()', () => {
     it('should return all mode tools if all features are enabled', () => {
       stateService.enableLegend$ = of(true);
-      stateService.enablePolarModeTool$ = of(true);
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getShortcutTools();
@@ -591,7 +521,6 @@ describe('ToolsService', () => {
 
     it('should only include tools that work on detached if requested', () => {
       stateService.enableLegend$ = of(true);
-      stateService.enablePolarModeTool$ = of(true);
       stateService.enableAddersElevation$ = of(true);
 
       const tools = TestBed.inject(ToolsService).getShortcutTools(true);
@@ -618,15 +547,6 @@ describe('ToolsService', () => {
       expect(tools).not.toContain(toolsProvider.legend);
     });
 
-    it('should not include polar tool if not enabled', () => {
-      stateService.enablePolarModeTool$ = of(false);
-
-      const tools = TestBed.inject(ToolsService).getShortcutTools();
-
-      expect(tools).not.toContain(toolsProvider.polar);
-      expect(tools).not.toContain(toolsProvider.togglePolarOverride);
-    });
-
     it('should not include toggle Adders/Elevations if not enabled', () => {
       stateService.enableAddersElevation$ = of(false);
 
@@ -637,17 +557,11 @@ describe('ToolsService', () => {
   });
 
   describe('getDrawingTools()', () => {
-    it('should include drawing compare tool', () => {
-      stateService.enableDrawingCompare$ = of(true);
+    it('should include drawing compare tool', () => {      
       const tools = TestBed.inject(ToolsService).getDrawingTools();
       expect(tools).toContain(toolsProvider.drawingCompare);
     });
 
-    it('should not include drawing compare tool', () => {
-      stateService.enableDrawingCompare$ = of(false);
-      const tools = TestBed.inject(ToolsService).getDrawingTools();
-      expect(tools).not.toContain(toolsProvider.drawingCompare);
-    });
 
     it('should include rename drawing tool', () => {
       const tools = TestBed.inject(ToolsService).getDrawingTools();
@@ -717,18 +631,6 @@ describe('ToolsService', () => {
       stateService.enableDebugTool$ = of(false);
       const tools = TestBed.inject(ToolsService).getDebugTools();
       expect(tools).not.toContain(toolsProvider.debugTool);
-    });
-
-    it('should include render pdf on canvas tool', () => {
-      stateService.enableRenderPDFOnCanvas$ = of(true);
-      const tools = TestBed.inject(ToolsService).getDebugTools();
-      expect(tools).toContain(toolsProvider.renderPDFOnCanvas);
-    });
-
-    it('should not include render pdf on canvas tool', () => {
-      stateService.enableRenderPDFOnCanvas$ = of(false);
-      const tools = TestBed.inject(ToolsService).getDebugTools();
-      expect(tools).not.toContain(toolsProvider.renderPDFOnCanvas);
     });
   });
 });

@@ -1,5 +1,6 @@
 {
   "welcome": "Bienvenue à",
+  "dateTimeFormat": "dd/MM/yyyy",
   "customer": {
     "customerSelected": "Client sélectionné",
     "changeSelectedCustomer": "Modifier le client sélectionné",
@@ -24,7 +25,11 @@
   "leftNavigation": {
     "projects": "Projets",
     "myOrders": "Mes commandes",
-    "mySuppliers": "Mes fournisseurs"
+    "mySuppliers": "Mes fournisseurs",
+    "contractorManagement": "Manage Contractors",
+    "jobAnalysis": "Job Analysis",
+    "quotesAndOrders":"Quotes & Orders",
+    "priceFileProcessing":"Price File Processing"
   },
   "yesDelete": "Oui, supprimer",
   "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
@@ -38,11 +43,6 @@
   },
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "Erreur lors du recalcul des valeurs des articles modifiés"
-  },
-  "region": {    
-    "mechanical": "CVS",
-    "electrical": "Électricité",
-    "hvac": "CVC"
   },
   "countries": {
     "AF": "Afghanistan",

@@ -18,7 +18,8 @@ export class AssemblyFavoritesSearchAdaper extends FavoritesSearchAdapter {
     return super.runSearchQuery(searchParams).pipe(
       map((searchResults) => ({
         data: searchResults.data.filter(
-          (searchResult: FavoriteItemViewModel) => searchResult.source !== Catalog.Assemblies
+          (searchResult: FavoriteItemViewModel) =>
+            searchResult.source !== Catalog.Assemblies && searchResult.source !== Catalog.AssemblyLibrary
         ),
       }))
     );

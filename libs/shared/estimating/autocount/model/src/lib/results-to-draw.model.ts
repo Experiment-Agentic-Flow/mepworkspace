@@ -5,4 +5,5 @@ export interface ResultsToDraw {
   searchId: string;
   matches: MatchExtended[];
   style?: Style;
+  layerId?: string;
 }

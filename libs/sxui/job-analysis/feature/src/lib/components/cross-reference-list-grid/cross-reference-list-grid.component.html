@@ -1,0 +1,8 @@
+<div class="alternate-items-list-wrapper" *transloco="let t; read: 'jobAnalysis.jobAnalysisListGrid'">
+  <div class="alternate-items-breadcrumb" *ngIf="breadcrumbList?.length">
+    <mep-breadcrumb id="alternateItemsBreadCrumbList" [breadcrumbList]="breadcrumbList"></mep-breadcrumb>
+  </div>
+  <div class="container-fluid">
+    <mep-alternate-list-grid [jobRequestDetailsData]="jobRequestDetailsData"></mep-alternate-list-grid>
+  </div>
+</div>

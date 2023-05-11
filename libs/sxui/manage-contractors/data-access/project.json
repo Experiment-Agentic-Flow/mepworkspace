@@ -1,4 +1,5 @@
 {
+  "name": "sxui-manage-contractors-data-access",
   "projectType": "library",
   "sourceRoot": "libs/sxui/manage-contractors/data-access/src",
   "prefix": "hcworkspace",
@@ -6,7 +7,10 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/sxui/manage-contractors/data-access/**/*.ts", "libs/sxui/manage-contractors/data-access/**/*.html"]
+        "lintFilePatterns": [
+          "libs/sxui/manage-contractors/data-access/**/*.ts",
+          "libs/sxui/manage-contractors/data-access/**/*.html"
+        ]
       }
     },
     "test": {

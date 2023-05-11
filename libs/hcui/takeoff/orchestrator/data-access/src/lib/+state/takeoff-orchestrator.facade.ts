@@ -6,6 +6,7 @@ import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer'
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -17,6 +18,10 @@ export const ngrxSignalr = {
   providedIn: 'root',
 })
 export class TakeoffOrchestratorFacade {
+  isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
+  isLinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
+  isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
+
   constructor(
     @Inject(TakeoffOrchestratorConfig) private takeoffOrchestratorConfig: TakeoffOrchestratorConfig,
     private store: Store<TakeoffOrchestratorPartialState>
@@ -38,6 +43,9 @@ export class TakeoffOrchestratorFacade {
     const signalRHub = ngrxSignalr.findHub(hub);
     signalRHub.off('CreateLineItemsAnnotationCompleted');
     signalRHub.off('CreateLineItemsAnnotationError');
+    signalRHub.off('UnlinkLineItemAnnotationCompleted');
+    signalRHub.off('LinkAnnotationCompleted');
+    signalRHub.off('DeleteTakeoffCompleted');
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
@@ -45,5 +53,17 @@ export class TakeoffOrchestratorFacade {
     this.store.dispatch(
       TakeoffOrchestratorActions.saveTakeoff({ lineItems: lineItems, annotationGroup: annotationGroup })
     );
+  }
+
+  unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string, annotationGroupId: string }) {
+    this.store.dispatch(TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem }));
+  }
+
+  linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; count: number; length: number, estimateId: string }) {
+    this.store.dispatch(TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem }));
+  }
+
+  startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
+    this.store.dispatch(TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: deleteItem }));
   }
 }

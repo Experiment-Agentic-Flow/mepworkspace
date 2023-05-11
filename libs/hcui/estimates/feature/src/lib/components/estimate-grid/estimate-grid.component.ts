@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ApplicationType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -20,7 +21,6 @@ import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { NO_PROJECT } from '../../models/estimate-constants';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 
 @Component({
@@ -80,7 +80,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
           this.stateService.selectedProjectId$,
           this.stateService.featureFlagData$
         ),
-        filter(([, , selectedProjectId]) => selectedProjectId !== undefined),
+        filter(
+          ([, , selectedProjectId, featureFlagData]) =>
+            (this.applicationId === ApplicationType.LiveCount && !featureFlagData.LC_TrimbleConnectProjects) ||
+            selectedProjectId !== undefined
+        ),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([allEstimates, loaded, projectId, ffData]) => {
@@ -94,8 +98,19 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
               allEstimates = allEstimates.filter((e: HcuiEstimate) => e.projectId === this.projectId);
               this.hideCreateEstimateButton$.next(false);
             }
+            if (!ffData.TruEst_DEV_ShowV1Estimates) {
+              allEstimates = allEstimates.filter((e: HcuiEstimate) => e.version != null && e.version != 1);
+            }
           }
           if (this.applicationId === ApplicationType.LiveCount) {
+            if (ffData.LC_TrimbleConnectProjects) {
+              if (this.projectId === NO_PROJECT) {
+                allEstimates = allEstimates.filter((e: HcuiEstimate) => !e.projectId);
+              } else {
+                allEstimates = allEstimates.filter((e: HcuiEstimate) => e.projectId === this.projectId);
+              }
+            }
+
             if (this.isCreateJobsFeatureEnabled) {
               this.hideCreateEstimateButton$.next(false);
             } else {
@@ -160,7 +175,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimate',
         tooltipText: 'Copy Job',
-        templateCssClass: 't-input-icon t-input-icon-new ticons ticons-file_copy action-icon icon-small',
+        templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon icon-small',
         iconOnly: true,
         itemClicked: (action: MEPToolbarItem) => {
           this.copyEstimate.emit(this.selectedRows?.value[0]);

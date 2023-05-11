@@ -10,5 +10,5 @@ export class DxPopoverTestDoubleComponent {
   @Input() target;
   @Input() position;
   @Input() visible;
-  @Input() closeOnOutsideClick;
+  @Input() hideOnOutsideClick;
 }

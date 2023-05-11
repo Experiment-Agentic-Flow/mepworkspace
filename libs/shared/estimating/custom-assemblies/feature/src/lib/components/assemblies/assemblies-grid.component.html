@@ -37,7 +37,7 @@
 
   <ng-template #noAssemblies>
     <mep-toolbar [toolbarItems]="toolbarItems" [toolbarHeight]="50"></mep-toolbar>
-    <div *ngIf="assembliesLoaded" id="noAssembliesContainer">
+    <div *ngIf="assembliesLoaded$ | async" id="noAssembliesContainer">
       <div id="noAssembliesCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
         <div class="no-assemblies-content">
           <div id="noAssembliesMessage">

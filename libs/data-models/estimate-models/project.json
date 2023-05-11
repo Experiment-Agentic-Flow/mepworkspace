@@ -1,5 +1,5 @@
 {
-  "name": "data-models-estimate-models",
+  "name": "estimate-models",
   "projectType": "library",
   "sourceRoot": "libs/data-models/estimate-models/src",
   "prefix": "hcworkspace",

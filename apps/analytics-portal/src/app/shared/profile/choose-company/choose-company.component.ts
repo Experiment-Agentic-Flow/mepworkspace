@@ -36,7 +36,6 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
   public childCustomers: CustomerViewModel[] = [];
   public roles: string[] = [];
   public contractorList: CustomerViewModel[] = [];
-  public distributorList: CustomerViewModel[] = [];
   public internalList: CustomerViewModel[] = [];
   public manufacturerList: CustomerViewModel[] = [];
   public parentCustomers: CustomerViewModel[] = [];
@@ -94,8 +93,7 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
     this.roles = [
       CustomerRole.internal,
       CustomerRole.manufacturer,
-      CustomerRole.contractor,
-      CustomerRole.distributor
+      CustomerRole.contractor
     ];
 
     // only one option
@@ -109,14 +107,13 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
 
     // get the list for each role
     const contractorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.contractor);
-    const distributorsObservable = this.customerService.getAllCustomersByRole(CustomerRole.distributor);
     const manufacturersObservable = this.customerService.getAllCustomersByRole(CustomerRole.manufacturer);
-    const joinObservable = forkJoin([contractorsObservable, distributorsObservable, manufacturersObservable])
+    const joinObservable = forkJoin([contractorsObservable, manufacturersObservable])
       .pipe(catchError(ErrorService.handleHttpErrorResponse));
 
     this.subscriptions.push(
       joinObservable.subscribe(result => {
-        this.initInternalUser(result[0], result[1], result[2]);
+        this.initInternalUser(result[0], result[1]);
       },
         async () => {
           this.errorService.navigateToErrorPage('An error was encountered while loading Customers');
@@ -128,18 +125,14 @@ export class ChooseCompanyComponent implements OnInit, OnDestroy {
  *Populate the form with all customer options
  *
  * @param contractorList List of all contractors.
- * @param distributorList List of all distributors.
  * @param manufacturerList List of all manufacturers.
  * @memberof ChooseCompanyComponent
  */
-public initInternalUser(contractorList: CustomerViewModel[], distributorList: CustomerViewModel[],
-    manufacturerList: CustomerViewModel[]): void {
+public initInternalUser(contractorList: CustomerViewModel[], manufacturerList: CustomerViewModel[]): void {
     this.contractorList = contractorList;
-    this.distributorList = distributorList;
     this.manufacturerList = manufacturerList;
 
     this.sortCustomerList(this.contractorList);
-    this.sortCustomerList(this.distributorList);
     this.sortCustomerList(this.manufacturerList);
 
     // Populate nameWithCount
@@ -147,9 +140,6 @@ public initInternalUser(contractorList: CustomerViewModel[], distributorList: Cu
       x.nameWithCount = this.getNameWithCount(x);
     });
     this.contractorList.forEach(x => {
-      x.nameWithCount = this.getNameWithCount(x);
-    });
-    this.distributorList.forEach(x => {
       x.nameWithCount = this.getNameWithCount(x);
     });
     this.manufacturerList.forEach(x => {
@@ -223,10 +213,6 @@ public initExternalUser(childCustomers: CustomerViewModel[]) {
     switch (selectedRole) {
       case CustomerRole.contractor:
         this.parentCustomers = this.contractorList;
-        break;
-
-      case CustomerRole.distributor:
-        this.parentCustomers = this.distributorList;
         break;
 
       case CustomerRole.internal:

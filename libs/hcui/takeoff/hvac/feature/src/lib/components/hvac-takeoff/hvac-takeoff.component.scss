@@ -1,20 +1,10 @@
-@import 'theme.scss';
+@import 'trimbleThemes/theme.scss';
 
 :host ::ng-deep #hvacSearchAndTakeoffContainer #hvacTakeoffSearch {
   #header-container {
     border-left: 1px solid $col_gray_2;
     border-right: 1px solid $col_gray_2;
     max-height: 48px;
-  }
-  #breadcrumb-container {
-    border-left: 1px solid $col_gray_2;
-    border-right: 1px solid $col_gray_2;
-    border-top: 1px solid $col_gray_2;
-    max-height: 32px;
-    #breadcrumb-panel-view {
-      max-height: 32px;
-      padding: 4px 6px 6px 8px;
-    }
   }
   #searchPanelView,
   #action-panel-view {

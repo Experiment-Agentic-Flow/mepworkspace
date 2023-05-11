@@ -5,6 +5,7 @@
   "performance": "Performance",
   "canvasSettings": {
     "userSettings": "Paramètres de l'utilisateur",
+    "companySettings": "Paramètres de la société",
     "verticalLength": "Longueur verticale",
     "elevation": "Élévation",
     "adder": "Additionneur",
@@ -37,11 +38,6 @@
     "noDataFound": "Aucune donnée trouvée",
     "symbolPointsUpdated": "Symboles mis à jour",
     "symbolPointsCouldNotBeUpdated": "Les Symboles n'ont pas pu être mis à jour"
-  },
-  "measurementUnits": {
-    "defaultMeasurementUnits": "Unités de mesure par défaut",
-    "metricMeasurementUnits": "Métrique (centimètres, mètres)",
-    "imperialMeasurementUnits": "Impériale (pieds, pouces)"
   },
   "performanceSettings": {
     "performance": "Performance",
@@ -91,7 +87,8 @@
     "restoreToDefaults": "Restaurer les valeurs par défaut",
     "duplicateKeyValidationMessage": "Le raccourci est déjà attribué",
     "reservedKeyValidationMessage": "Suppr, Entrée, et Barre d'espace sont des touches réservées",
-    "toggleAddersAndElevations": "Basculer les additionneurs ou l'élévation"
+    "toggleAddersAndElevations": "Basculer les additionneurs ou l'élévation",
+    "renameDrawing": "Renommer le dessin courant"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Sélection de la bordure",
@@ -101,5 +98,6 @@
     "strokeWidthPlaceholderText": "Entrer la largeur de trait",
     "strokeWidthRequired": "Une largeur de trait est requise",
     "strokeWidthValidation": "La largeur de trait doit être comprise entre 1 et 50"
-  }
+  },
+  "takeoff": "Métré 2D"
 }

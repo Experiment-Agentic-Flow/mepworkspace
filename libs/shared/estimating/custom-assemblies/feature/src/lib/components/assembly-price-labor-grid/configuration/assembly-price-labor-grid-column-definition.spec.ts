@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 import { AssemblyPriceLaborGridColumnDefinition } from './assembly-price-labor-grid-column-definition';
 
 describe('AssemblyPriceLaborGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         AssemblyPriceLaborGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -20,45 +21,72 @@ describe('AssemblyPriceLaborGridColumnDefinition', () => {
     expect(service).toBeTruthy();
   });
 
-  [
-    {
-      propertyName: 'price',
-      expected: {
-        alignment: 'right',
-        dataField: 'price',
-        caption: 'caption',
-        cssClass: 'read-only-cell',
-        allowResizing: false,
-        allowSorting: false,
-        allowReordering: false,
-        cellTemplate: 'precisionTwoCell',
-        width: '50%',
-      },
-    },
-    {
-      propertyName: 'labor',
-      expected: {
-        alignment: 'right',
-        dataField: 'labor',
-        caption: 'caption',
-        cssClass: 'read-only-cell',
-        allowResizing: false,
-        allowSorting: false,
-        allowReordering: false,
-        cellTemplate: 'precisionTwoCell',
-        width: '50%',
-      },
-    },
-  ].forEach((testData) => {
-    it(`should provide the ${testData.propertyName} column`, () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => 'caption' as any;
+  it(`should provide the labor column`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    const expected = {
+      alignment: 'right',
+      dataField: 'labor',
+      caption: 'caption',
+      cssClass: 'read-only-cell',
+      allowResizing: false,
+      allowSorting: false,
+      allowReordering: false,
+      cellTemplate: 'precisionTwoCell',
+      width: '50%',
+    };
+    transloco.translate = () => 'caption' as any;
 
-      const definitions = TestBed.inject(AssemblyPriceLaborGridColumnDefinition);
+    const definitions = TestBed.inject(AssemblyPriceLaborGridColumnDefinition);
 
-      Object.keys(testData.expected).forEach((key) => {
-        expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
-      });
+    Object.keys(expected).forEach((key) => {
+      expect(definitions['labor'][key]).toEqual(expected[key]);
     });
+  });
+
+  it(`should provide the price column, default locale`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    const expected = {
+      alignment: 'right',
+      dataField: 'price',
+      caption: 'caption ($)',
+      cssClass: 'read-only-cell',
+      allowResizing: false,
+      allowSorting: false,
+      allowReordering: false,
+      cellTemplate: 'precisionTwoCell',
+      width: '50%',
+    };
+    transloco.translate = () => 'caption' as any;
+
+    const definitions = TestBed.inject(AssemblyPriceLaborGridColumnDefinition);
+
+    Object.keys(expected).forEach((key) => {
+      expect(definitions['price'][key]).toEqual(expected[key]);
+    });
+  });
+
+  it(`should provide the price column, custom locale`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+    const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'getCurrencySymbol').and.returnValue('@');
+    const expected = {
+      alignment: 'right',
+      dataField: 'price',
+      caption: 'caption (@)',
+      cssClass: 'read-only-cell',
+      allowResizing: false,
+      allowSorting: false,
+      allowReordering: false,
+      cellTemplate: 'precisionTwoCell',
+      width: '50%',
+    };
+    transloco.translate = () => 'caption' as any;
+
+    const definitions = TestBed.inject(AssemblyPriceLaborGridColumnDefinition);
+
+    Object.keys(expected).forEach((key) => {
+      expect(definitions['price'][key]).toEqual(expected[key]);
+    });
+    expect(translocoLocaleServiceSpy).toHaveBeenCalled();
   });
 });

@@ -749,7 +749,7 @@ describe('EstimateLineItemService', () => {
     spyOn(toastService, 'error');
     translocoService.translate = jasmine
       .createSpy('translate')
-      .withArgs('estimateTakeoff.changeNotSavedMessage')
+      .withArgs('estimateTakeoffFeature.changeNotSavedMessage')
       .and.returnValue('changeNotSavedMessage');
 
     const getMockStore = (options: any) => {
@@ -837,8 +837,7 @@ describe('EstimateLineItemService', () => {
 
   [true, false].forEach((isReplaceAllEnabled) =>
     it('should replace the EstimateLineItem', () => {
-      const selectedLineItem: EstimateLineItem = {
-        id: '345667',
+      const selectedLineItem: EstimateLineItem = <any>{
         catalog: Catalog.Luckins,
         catalogNumber: '12345',
         discountMultiplier: 1,
@@ -867,7 +866,7 @@ describe('EstimateLineItemService', () => {
         itemToReplaceId: '123456',
         itemId: '2',
         estimateId: '888',
-        selectedLineItem: selectedLineItem,
+        substituteItem: selectedLineItem,
         sizeString: '2',
         isReplaceAllEnabled: isReplaceAllEnabled,
       };
@@ -883,11 +882,11 @@ describe('EstimateLineItemService', () => {
       const request = httpTestingController.expectOne(
         `${config.estimateLineItemURIV2}/estimatelineitem/records/replace`
       );
-      expect(request.request.body.substituteItem.id).toEqual(null);
+      expect(request.request.body.substituteItem.id).toBeUndefined();
       expect(request.request.method).toEqual('PUT');
       expect(request.request.body.estimateId).toEqual(requestData.estimateId);
       expect(request.request.body.itemToReplaceId).toEqual(requestData.itemToReplaceId);
-      expect(request.request.body.substituteItem).toEqual(requestData.selectedLineItem);
+      expect(request.request.body.substituteItem).toEqual(requestData.substituteItem);
       expect(request.request.body.sizeString).toEqual(requestData.sizeString);
       expect(request.request.body.itemId).toEqual(requestData.itemId);
     })

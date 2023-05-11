@@ -27,7 +27,10 @@ export class ChangeHistoryRowComponent {
           if (value.baseEntry) {
             // Since font weight 600 doesn't look obvious w/ size 10px, just use italic to make it stand out and consistent w/ to label.
             // It's better than using <u> or <em>
-            this.valuesHtml = `<i>${value.baseEntry.labelText}:</i>&nbsp;&nbsp;`;
+            this.valuesHtml = "";
+            if (value.baseEntry.isLabelEntry)
+              this.valuesHtml = `<i>${value.baseEntry.labelText}:</i>&nbsp;&nbsp;`;
+
             this.valuesHtml += value.baseEntry.fromValueText;
             if (value.baseEntry.isFromToEntry) {
               this.valuesHtml += `&nbsp;&nbsp;<i>${value.toText}</i>&nbsp;&nbsp;${value.baseEntry.toValueText}`;

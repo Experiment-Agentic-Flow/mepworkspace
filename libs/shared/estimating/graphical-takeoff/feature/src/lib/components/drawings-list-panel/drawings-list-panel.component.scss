@@ -1,0 +1,115 @@
+@import 'trimbleThemes/theme.scss';
+
+#drawing-list-panel {
+  margin: 8px;
+  height: 100%;
+  font-weight: 400;
+}
+
+.drawings-count {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.drawings-filter {
+  position: relative;
+  margin-bottom: 16px;
+
+  & div.theme-input-icon {
+    top: 7px;
+    left: 8px;
+    color: $col_gray_5;
+    font-size: 20px;
+  }
+
+  #txtSearch {
+    height: 32px;
+  }
+}
+
+#drawings-list-virtual-scroll {
+  height: calc(100% - 74px);
+
+  ::-webkit-scrollbar {
+    width: 1px;
+  }
+}
+
+cdk-virtual-scroll-viewport {
+  height: 100%;
+}
+
+:host ::ng-deep cdk-virtual-scroll-viewport {
+  .cdk-virtual-scroll-content-wrapper {
+    max-width: 100%;
+  }
+}
+
+.drawing-item-container {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #cbcdd6;
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+
+  &:hover:not(.active-drawing) {
+    background-color: $col_blue_pale_2;
+  }
+
+  &.active-drawing {
+    .drawing-name {
+      font-weight: 700 !important;
+      color: $col_blue_dark !important;
+    }
+  }
+
+  @mixin truncate-text {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  .drawing-item {
+    cursor: pointer;
+    min-width: 0;
+
+    .drawing-name {
+      @include truncate-text();
+      font-weight: 400;
+      font-size: 12px;
+    }
+
+    .scale-name {
+      @include truncate-text();
+      font-size: 10px;
+      font-weight: 600;
+
+      & .no-scale {
+        color: $col_red;
+      }
+    }
+
+    .drawing-status {
+      @include truncate-text();
+      font-size: 10px;
+      font-weight: 600;
+    }
+  }
+
+  .actions {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+
+    img {
+      height: 16px;
+      width: 16px;
+      vertical-align: inherit;
+    }
+
+    .open-newTab {
+      cursor: pointer;
+    }
+  }
+}

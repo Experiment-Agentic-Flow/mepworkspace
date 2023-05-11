@@ -72,7 +72,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'create-new-bom',
+        id: 'createNewBom',
         templateCssClass: 'theme-button-primary',
         text: this.translocoService.translate(`${this.bomListGridTranslationKey}.createNewBom`),
         itemClicked: () => {

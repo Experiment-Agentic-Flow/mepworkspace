@@ -126,6 +126,7 @@ namespace ecui_e2e.Steps.SystemLevelTables
     [Given(@"the first level of WBS hierarchy is defined")]
     public void GivenTheFirstLevelOfWBSHierarchyIsDefined()
     {
+      _wbsEditorPage.ClickAddLevel1Button();
       _wbsEditorPage.ClickWBSItemCodeFieldByIndex(0);
       _wbsEditorPage.EnterWBSItemCode(_randomGeneratorHelper.RandomString(5));
       _actionsHelper.HitTabKey();

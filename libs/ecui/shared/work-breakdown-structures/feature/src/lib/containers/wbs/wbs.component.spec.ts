@@ -28,12 +28,12 @@ import { WbsSettingsLevelComponent } from '../../components/wbs-settings/wbs-set
 import { WbsItemsContainerComponent } from '../../components/wbs-items-container/wbs-items-container.component';
 import { WbsItemRowComponent } from '../../components/wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
-//import { EstimateService, MEPEstimateDto } from '@twineworkspace/twineui/estimates/data-access';
+//import { EstimateService, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UiCommonModule, TextInputComponent, SidePanelComponent, BsComponentModalComponent, ImportOptions } from '@hcworkspace/ecui/ui-common';
 import { ActivatedRoute } from '@angular/router';
 import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
 import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
-import { KeyQuantityTypeDto, KeyQuantityType} from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { KeyQuantityTypeDto} from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 
@@ -809,76 +809,11 @@ describe('WbsComponent', () => {
 
   });
 
-  it('should assign KQT Name', () => {
-    const kqt1 = new KeyQuantityType();
-    kqt1.name =  "kqt1";
-    kqt1.id =  "1";
-
-    component.keyQuantityTypes = [kqt1];
-
-    const all: WbsDto[] = [];
-    let wbs1: WbsDto;
-    let wbs2: WbsDto;
-    let wbs3: WbsDto;
-    
-    component.wbsTypes = [
-      ({
-        id: '1',
-        parentWorkBreakDownTypeId: null,
-        name: 'Account Codes',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as unknown) as WbsTypeVM,
-      ({
-        id: '2',
-        parentWorkBreakDownTypeId: '1',
-        name: 'Account Codes',
-        lastModified: new Date(),
-        lastModifiedBy: 'user 1'
-      } as unknown) as WbsTypeVM
-    ];
-
-    wbs1 = {
-      id: '1',
-      libraryId: '1',
-      code: '0102',
-      name: undefined,
-      parentWorkBreakDownId: null,
-      workBreakDownTypeId: '2',
-      lastModified: new Date(),
-      lastModifiedBy: 'me',
-      keyQuantityType: '1'
-    } as WbsDto;
-    all.push(wbs1);
-
-    wbs2 = {
-      id: '2',
-      libraryId: '2',
-      code: '0103',
-      name: undefined,
-      parentWorkBreakDownId: '1',
-      workBreakDownTypeId: '2',
-      lastModified: new Date(),
-      lastModifiedBy: 'me',
-      keyQuantityType: '1'
-    } as WbsDto;
-    all.push(wbs2);
-
-    wbs3 = {
-      id: '2',
-      libraryId: '2',
-      code: '0103',
-      name: 'code',
-      parentWorkBreakDownId: '1',
-      workBreakDownTypeId: '2',
-      lastModified: new Date(),
-      lastModifiedBy: 'me',
-      keyQuantityType: ''
-    } as WbsDto;
-    all.push(wbs3);
-    component.wbsRows = component.formWbses(all.map(dto => Wbs.fromDto(dto, component.wbsTypes)));
-    expect(component.keyQuantityTypes.length).toBe(1);
-    expect(component.wbsRows[0].keyQuantityType).toBe('kqt1');
+  it('should disable level button', () => {
+    allWbseVM[0].codeLogic.errorCode = 'code has error';
+    component.allWbsRows[0] = allWbseVM[0];
+    component.addLevel();
+    expect(component.hasWbsError).toBe(true);
   });
 
   afterAll(() => {

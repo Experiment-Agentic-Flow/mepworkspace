@@ -1,18 +1,39 @@
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  // TODO - TODOs apply to all environments
+  ampURI: 'https://ecom-stg.trimblepaas.com/account',
+  applicationHome: '',
+  applicationId: 'csui',
+  applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
+  aptrinsicKey: '', //TODO - gainsight
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
-  consumerKey: '',  //TODO
-  hvacShopURI: '', // TODO http://localhost:35663/extendedprojects
-  loggerURI: '',
-  productId: '', //TODO
+  consumerKey: 'b020abc0-4d73-497c-bad5-9324dbe4e508',
+  hvacShopDataURI: '', // TODO - fill in the value when available
+  featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }], // TODO - what is the correct core feature(s)
+  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
+  licenseURIv4: '',
+  loggerURI: '', //TODO - not set in other places as well, what's the purpose?
+  logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
+  logRocketKey: 'nrtgow/csui',  // TODO - to be tested
+  productId: '54293f71-d243-4087-bce4-d12196da027f',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
-  // eslint-disable-next-line @typescript-eslint/naming-convention
-  showToasts: true,
+  regionLocales:  <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  showToasts: false,
+  termsCommonTag: 'MEP-COMMON', // TODO - copied from SXUI, is this the same?
+  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   tpaasUrl:
-    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20csui-preprod&response_type=code&redirect_uri=',
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Construction-Specifications-UI-preprod&response_type=code&redirect_uri=',
   type: 'dev',
+   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
+   features: {
+    showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off
+  }
 };

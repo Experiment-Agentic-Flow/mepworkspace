@@ -6,7 +6,7 @@ import { TextInputLogic, TextInputValidator } from 'libs/ecui/ui-common/src/lib/
 import { DropdownItem } from 'libs/ecui/ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { FieldFormat, FieldFormatBooleanMode, FieldFormatMode, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { FieldFormat, FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -23,6 +23,7 @@ export class ViewPopupComponent {
 
   @Input() id: string;
   @Input() projectId: string;
+  @Input() getCopyOfName: (name: string) => string;
   @Output() close = new EventEmitter<ViewOperationData>();
   
   private selectedViewType: ViewInfoType = ViewInfoType.User;
@@ -133,7 +134,8 @@ export class ViewPopupComponent {
       case MoreKeys.Duplicate:
         this.title = this.translate("titleDuplicate");
         this.placeholder = this.translate("viewName");
-        this.name.setInitialValue(`${view.name} (${this.translate("duplicate")})`);
+        const newName = this.getCopyOfName? this.getCopyOfName(view.name) : `${view.name} (${this.translate("duplicate")})`;
+        this.name.setInitialValue(newName);
         break;
       case MoreKeys.Delete:
         this.title = this.translate("titleDelete");
@@ -221,6 +223,10 @@ export class ViewPopupComponent {
       
       case MoreKeys.Duplicate:
         vpd.clone = this.cloneViewAndCopyValues(this.view, {name: this.name.value, type: this.selectedViewType});
+        // if moved from the special home into user, ItemTotalsByWbs views lose their status
+        if (vpd.clone.key == ViewInfoKeys.ItemTotalsByWbs)
+          vpd.clone.key = "";
+
         // Add it to the list
         this.views.push(vpd.clone);
         break;

@@ -1,0 +1,27 @@
+{
+  "name": "shared-user-interface-mep-tree",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/user-interface/mep-tree/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/user-interface/mep-tree/**/*.ts",
+          "libs/shared/user-interface/mep-tree/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/mep-tree/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/mep-tree/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/mep-tree/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-tree"]
+    }
+  },
+  "tags": []
+}

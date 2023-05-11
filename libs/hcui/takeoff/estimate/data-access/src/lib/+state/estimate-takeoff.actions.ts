@@ -198,6 +198,18 @@ export const initializeStateForSagaTakeoff = createAction('[EstimateTakeoff] Ini
 
 export const retryStateForSagaTakeoff = createAction('[EstimateTakeoff] Retry State For Saga Takeoff');
 
+export const replaceEstimateLineItem = createAction(
+  '[EstimateTakeoff] Replace Estimate Line Item',
+  props<{
+    estimateId: string;
+    itemToReplace: EstimateLineItem;
+    selectedLineItem: EstimateLineItem;
+    isReplaceAllEnabled: boolean;
+  }>()
+);
+
+export const replaceEstimateLineItemSuccess = createAction('[EstimateTakeoff] Replace Estimate Line Item Success');
+
 const estimateTakeoffActions = union({
   calculateAssemblyPriceLaborSuccess,
   calculateAssemblyPriceLaborFailed,
@@ -243,6 +255,8 @@ const estimateTakeoffActions = union({
   saveTakeoffBySagaError,
   initializeStateForSagaTakeoff,
   retryStateForSagaTakeoff,
+  replaceEstimateLineItem,
+  replaceEstimateLineItemSuccess
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

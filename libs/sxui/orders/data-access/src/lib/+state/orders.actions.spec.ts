@@ -89,6 +89,10 @@ describe('Orders Actions', () => {
     expect(OrdersActions.loadOrderSummariesByProjectIdFailure.type).toEqual('[Orders] Load Order Summaries By ProjectId Failure');
   });
 
+  it('should return load project info action', () => {
+    expect(OrdersActions.loadProjectInfo.type).toEqual('[Orders] Load Project Info');
+  });
+
   it('should return order selected action', () => {
     expect(OrdersActions.orderSelected.type).toEqual('[Orders] Order Selected');
   });
@@ -99,6 +103,14 @@ describe('Orders Actions', () => {
 
   it('should return delete orderline action', () => {
     expect(OrdersActions.deleteOrderLine.type).toEqual('[Orders] Delete Order Line');
+  });
+
+  it('should return delete orderline success action', () => {
+    expect(OrdersActions.deleteOrderLineSuccess.type).toEqual('[Orders] Delete Order Line Success');
+  });
+
+  it('should return delete orderline failure action', () => {
+    expect(OrdersActions.deleteOrderLineFailure.type).toEqual('[Orders] Delete Order Line Failure');
   });
 
   it('should return order line updated action', () => {
@@ -123,5 +135,9 @@ describe('Orders Actions', () => {
 
   it('should return Order Details Changed action', () => {
     expect(OrdersActions.orderDetailsChanged.type).toEqual('[Orders] Order Details Changed');
+  });
+
+  it('should return Order Lines Details Changed action', () => {
+    expect(OrdersActions.orderLinesDetailsChanged.type).toEqual('[Orders] Order Lines Details Changed');
   });
 });

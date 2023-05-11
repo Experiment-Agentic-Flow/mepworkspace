@@ -20,6 +20,7 @@
     "duplicateName": "Please enter a unique layer name",
     "defaultStyle": "Default Style",
     "selectStyle": "Select Style",
+    "removeDefaultStyle": "Remove Default Style",
     "create": "Create",
     "cancel": "Cancel",
     "save": "Save"

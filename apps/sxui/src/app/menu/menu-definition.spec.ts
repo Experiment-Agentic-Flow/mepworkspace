@@ -70,4 +70,46 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuContractorManagement');
   });
+
+  it(`should provide the Job Analysis menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.jobAnalysis();
+    expect(data.link).toEqual('/jobAnalysis');
+    expect(data.icon).toEqual('icon-job-analysis.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menujobAnalysis');
+  });
+
+  it(`should provide the quotes and orders menu item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.quotesAndOrders();
+    expect(data.link).toEqual('/quotesAndOrders');
+    expect(data.icon).toEqual('icon-quotes-and-orders.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuQuotesAndOrders');
+  });
+
+  it(`should provide the price file processing item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.priceFileProcessing();
+    expect(data.link).toEqual('/priceFileProcessing');
+    expect(data.icon).toEqual('icon-price-file-processing.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuPriceFileProcessing');
+  });
 });

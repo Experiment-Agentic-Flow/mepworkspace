@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
+import { CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { IObjectOptions } from 'fabric/fabric-impl';
+import Connection, { ConnectedObject } from '../core/connection';
 
 @Injectable({
   providedIn: 'root',
@@ -12,25 +14,37 @@ export class FabricExtensionsActiveSelection {
     addWithUpdate?: Function;
   } = {};
 
-  constructor(private toastService: ToastService, private translocoService: TranslocoService) {}
+  constructor(
+    private connection: Connection,
+    private toastService: ToastService,
+    private translocoService: TranslocoService
+  ) {}
 
   initializeExtension() {
-    if (this.base.initialize) { // already initialized
+    if (this.base.initialize) {
+      // already initialized
       return;
     }
 
     const base = this.base;
+    const connection = this.connection;
     const toastService = this.toastService;
     const translocoService = this.translocoService;
 
     this.tryRegister(initialize, 'initialize');
     this.tryRegister(addWithUpdate, 'addWithUpdate');
+    this.tryRegister(containsPoint, 'containsPoint');
 
     return;
 
     function initialize(objects: any[], options: IObjectOptions) {
       const objectsToSelect = filterObjectsToSelect(objects, options.canvas);
       options = initializeOptions(options);
+
+      if (objectsToSelect.some((obj) => obj.locked)) {
+        options.lockMovementX = true;
+        options.lockMovementY = true;
+      }
 
       base.initialize.call(this, objectsToSelect, options);
     }
@@ -104,6 +118,27 @@ export class FabricExtensionsActiveSelection {
       }
 
       base.addWithUpdate.call(this, object);
+    }
+
+    function containsPoint(point: fabric.Point) {
+      const canvas = this.canvas as fabric.AnnotationCanvas;
+      const selectedObjects = this._objects as fabric.Object[];
+
+      const containsSelectedObject = selectedObjects.some((obj) => {
+        const contains = canvas.searchPossibleTarget(obj, point);
+        return contains;
+      });
+      if (containsSelectedObject) {
+        return true;
+      }
+
+      const containsLineConnectedToSelectedObjects = canvas.getObjects(CANVAS_OBJECT_TYPE.line).some((line) => {
+        const isBetween =
+          line && connection.isLineFullyConnectedToObjects(line, selectedObjects as Partial<ConnectedObject>[]);
+        const contains = isBetween && canvas.searchPossibleTarget(line, point);
+        return contains;
+      });
+      return containsLineConnectedToSelectedObjects;
     }
   }
 

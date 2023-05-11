@@ -8,7 +8,6 @@ import { TotalsPageRowItem, TotalsPageRowItemType } from './totalspagerowitem';
 import { TotalsPageItem } from './totalspageitem';
 import { DataType } from '@hcworkspace/ecui/utils-common';
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { KeyQuantityType } from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
 
 describe('estimateViewRecManager', () => {
   let estimateViewRecManager: EstimateViewRecManager;
@@ -25,7 +24,7 @@ describe('estimateViewRecManager', () => {
         estimate = new Estimate("", "");//TranslocoHelper.setup();
     EstimateDataSource.buildMockEstimate(estimate, 10);
 
-    estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, new UndoRedoStack());
+    estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
     estimateViewRecManager.viewRecParent = estimate;
     estimateViewRecManager.estimate = estimate;
   });
@@ -142,16 +141,7 @@ describe('estimateViewRecManager', () => {
 
     fieldName = EstimateItem.nameof('wbsItemsByCode') + '.' + wbsType.code + '.name';
     estimateViewRecManager.fieldWasChanged(item, fieldName, undefined, ChangeMethod.CellEdit);
-        
-    fieldName = EstimateItem.nameof("keyQuantityType");
-    item.estimate = new Estimate('1','est');
-
-    const keyQuantityType = new KeyQuantityType();
-    keyQuantityType.id = "123";
-    keyQuantityType.name = "hello";
-    item.estimate.keyQuantityTypes.add(keyQuantityType);
-
-    expect(estimateViewRecManager.fieldWasChanged(item, fieldName, 'changed', ChangeMethod.CellEdit)).toBeTruthy();
+    //estimateViewRecManager.fieldWasChanged(item, fieldName, 'changed', ChangeMethod.CellEdit);
   });
 
   it('batchChange', () => {

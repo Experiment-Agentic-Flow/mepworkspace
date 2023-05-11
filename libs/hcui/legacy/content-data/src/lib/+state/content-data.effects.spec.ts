@@ -30,7 +30,7 @@ import {
   LuckinsFittingViewModel,
   LuckinsSearchResultsViewModel,
   LuckinsItemPriceViewModel,
-} from '@hcworkspace/hcui/content-providers/luckins/data-access';
+} from '@hcworkspace/hcui/content-provider/luckins/data-access';
 
 describe('ContentDataEffects', () => {
   let actions$: Observable<any>;

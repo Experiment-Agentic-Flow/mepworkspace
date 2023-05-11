@@ -1,0 +1,31 @@
+{
+  "name": "shared-user-interface-directives",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/user-interface/directives/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/user-interface/directives/**/*.ts",
+          "libs/shared/user-interface/directives/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/user-interface/directives/src/test.ts",
+        "tsConfig": "libs/shared/user-interface/directives/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/user-interface/directives/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-user-interface-directives"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  }
+}

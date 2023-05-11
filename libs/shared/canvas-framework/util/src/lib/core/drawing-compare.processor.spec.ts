@@ -235,7 +235,7 @@ describe('DrawingCompareProcessor', () => {
 
   describe('applyColorToImage()', () => {
     it('should apply a color to the provided image using fabric filter', () => {
-      const image = new fabric.Image();
+      const image = new fabric.Image('');
       image.setOptions({
         top: 75,
         left: 150,
@@ -258,7 +258,7 @@ describe('DrawingCompareProcessor', () => {
 
   describe('addImageToCanvas()', () => {
     it('should add image to the background canvas', () => {
-      const image = new fabric.Image();
+      const image = new fabric.Image('');
       image.setOptions({
         top: 75,
         left: 150,
@@ -331,18 +331,20 @@ describe('DrawingCompareProcessor', () => {
   describe('removeAllAnnotations()', () => {
     it(`should not remove annotations if name values do not match`, () => {
       const objects = <any>[{ opacity: 0.42, name: 'frodo' }, { opacity: 0.42 }, null];
-      ActiveCanvas.foregroundCanvas._objects = objects;
-      ( ActiveCanvas.foregroundCanvas.getObjects as jasmine.Spy).and.returnValue(objects);
-      ( ActiveCanvas.foregroundCanvas.remove as jasmine.Spy).and.callFake((obj: any) => {
+      ActiveCanvas.foregroundCanvas._objects = [...objects];
+      (ActiveCanvas.foregroundCanvas.getObjects as jasmine.Spy).and.returnValue([
+        ...ActiveCanvas.foregroundCanvas._objects,
+      ]);
+      (ActiveCanvas.foregroundCanvas.remove as jasmine.Spy).and.callFake((obj: any) => {
         const i = ActiveCanvas.foregroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.foregroundCanvas._objects.splice(i);
       });
 
       drawingCompareProcessor.removeAllAnnotations();
 
-      expect( ActiveCanvas.foregroundCanvas.getObjects).toHaveBeenCalled();
-      expect( ActiveCanvas.foregroundCanvas.remove).not.toHaveBeenCalled();
-      expect( ActiveCanvas.foregroundCanvas._objects.length).toBe(3);
+      expect(ActiveCanvas.foregroundCanvas.getObjects).toHaveBeenCalled();
+      expect(ActiveCanvas.foregroundCanvas.remove).not.toHaveBeenCalled();
+      expect(ActiveCanvas.foregroundCanvas._objects.length).toBe(3);
     });
 
     it('should remove all annotations that were added during manual alignment', () => {
@@ -350,26 +352,30 @@ describe('DrawingCompareProcessor', () => {
         { opacity: 1, name: ManualAlignStep.step1 },
         { opacity: 1, name: ManualAlignStep.step2 },
       ];
-      ActiveCanvas.foregroundCanvas._objects = objects;
-      ( ActiveCanvas.foregroundCanvas.getObjects as jasmine.Spy).and.returnValue(objects);
-      ( ActiveCanvas.foregroundCanvas.remove as jasmine.Spy).and.callFake((obj: any) => {
+      ActiveCanvas.foregroundCanvas._objects = [...objects];
+      (ActiveCanvas.foregroundCanvas.getObjects as jasmine.Spy).and.returnValue([
+        ...ActiveCanvas.foregroundCanvas._objects,
+      ]);
+      (ActiveCanvas.foregroundCanvas.remove as jasmine.Spy).and.callFake((obj: any) => {
         const i = ActiveCanvas.foregroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.foregroundCanvas._objects.splice(i);
       });
 
       drawingCompareProcessor.removeAllAnnotations();
 
-      expect( ActiveCanvas.foregroundCanvas.getObjects).toHaveBeenCalled();
-      expect( ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalled();
-      expect( ActiveCanvas.foregroundCanvas._objects.length).toBe(0);
+      expect(ActiveCanvas.foregroundCanvas.getObjects).toHaveBeenCalled();
+      expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalled();
+      expect(ActiveCanvas.foregroundCanvas._objects.length).toBe(0);
     });
   });
 
   describe('removeAllImages()', () => {
     it(`should not remove images if name values do not match`, () => {
       const objects = <any>[{ opacity: 0.42, name: 'frodo' }, { opacity: 0.42 }, null];
-      ActiveCanvas.backgroundCanvas._objects = objects;
-      (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue(objects);
+      ActiveCanvas.backgroundCanvas._objects = [...objects];
+      (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([
+        ...ActiveCanvas.backgroundCanvas._objects,
+      ]);
       (ActiveCanvas.backgroundCanvas.remove as jasmine.Spy).and.callFake((obj: any) => {
         const i = ActiveCanvas.backgroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.backgroundCanvas._objects.splice(i);
@@ -382,14 +388,16 @@ describe('DrawingCompareProcessor', () => {
       expect(ActiveCanvas.backgroundCanvas._objects.length).toBe(3);
     });
 
-    it('should remove all images that were added during manual alignment', () => {
-      const objects = <any>[
-        { opacity: 0.65, name: ImageName.revised },
-        { opacity: 0, name: ImageName.revisedNoTransformations },
-        { opacity: 1, name: ImageName.original },
-      ];
-      ActiveCanvas.backgroundCanvas._objects = objects;
-      (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue(objects);
+    it('should remove and dispose of all images that were added during manual alignment', () => {
+      const objects = [
+        { opacity: 0.65, name: ImageName.revised, dispose: jasmine.createSpy('dispose') as any },
+        { opacity: 0, name: ImageName.revisedNoTransformations, dispose: jasmine.createSpy('dispose') as any },
+        { opacity: 1, name: ImageName.original, dispose: jasmine.createSpy('dispose') as any },
+      ] as fabric.Image[];
+      ActiveCanvas.backgroundCanvas._objects = [...objects];
+      (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([
+        ...ActiveCanvas.backgroundCanvas._objects,
+      ]);
       (ActiveCanvas.backgroundCanvas.remove as jasmine.Spy).and.callFake((obj: any) => {
         const i = ActiveCanvas.backgroundCanvas._objects.findIndex((canvasObj) => canvasObj === obj);
         ActiveCanvas.backgroundCanvas._objects.splice(i);
@@ -398,7 +406,12 @@ describe('DrawingCompareProcessor', () => {
       drawingCompareProcessor.removeAllImages();
 
       expect(ActiveCanvas.backgroundCanvas.getObjects).toHaveBeenCalled();
-      expect(ActiveCanvas.backgroundCanvas.remove).toHaveBeenCalled();
+      expect(ActiveCanvas.backgroundCanvas.remove).toHaveBeenCalledWith(objects[0]);
+      expect(ActiveCanvas.backgroundCanvas.remove).toHaveBeenCalledWith(objects[1]);
+      expect(ActiveCanvas.backgroundCanvas.remove).toHaveBeenCalledWith(objects[2]);
+      expect(objects[0].dispose).toHaveBeenCalled();
+      expect(objects[1].dispose).toHaveBeenCalled();
+      expect(objects[2].dispose).toHaveBeenCalled();
       expect(ActiveCanvas.backgroundCanvas._objects.length).toBe(0);
     });
   });
@@ -431,7 +444,7 @@ describe('DrawingCompareProcessor', () => {
 
   describe('resetRevisedImage()', () => {
     it('should return a cloned version of the revised image with transformations removed', () => {
-      const revisedImage = new fabric.Image();
+      const revisedImage = new fabric.Image(undefined);
       revisedImage.setOptions({
         top: 0,
         left: 0,

@@ -1,4 +1,4 @@
-<div class="w-100 h-100 dialog flex" [id]="id" tabindex="-1" (keydown)="onKeyDown($event)">
+<div class="w-100 h-100 dialog flex" [id]="id" tabindex="-1" (keydown)="onKeyDown($event)" *transloco="let tl;">
   <div class="row title-bar justify-content-between">
     <div class="col">{{importOptions.title}}</div>
     <div class="col text-right" style="cursor: pointer;">
@@ -32,9 +32,13 @@
     [mapToListLabel]="importOptions.mapToListLabel"
     [mappedLabel]="importOptions.mappedLabel"
     [availableListLabel]="importOptions.availableListLabel"
+    (selectedListItem)="onValidateSelectedListItem()"
   ></list-manager>
 
   <div id="{{id}}-buttons" class="row justify-content-end" style="margin-top: 16px;">
+    <div *ngIf="showWarningMessage" class="mx-auto alert alert-danger alert-dismissible fade show">
+        <strong>{{ tl('importOptions.codeFieldMandatory') }}</strong>
+    </div>
     <div class="col-auto pr-4" style="display:inline-block; position: relative;">
       <primary-button [text]="cancelText" (onButton)="onCancel()" isButtonMedium="true" isColorChanged="true"
         width="77px" height="32px" borderRadius="2px" [id]="id + '-cancel'">

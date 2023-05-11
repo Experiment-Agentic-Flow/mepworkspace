@@ -1,7 +1,7 @@
 /* DEV TODO: Uncomment when needed
 import { Component, ViewChild } from '@angular/core';
 import { TextInputLogic } from 'libs/ui-common/src/lib/components/textinput/logic/TextInputLogic';
-import { UnitService } from '@twineworkspace/twineui/units/data-access';
+import { UnitService } from '@twineworkspace/ecui/shared/units/data-access';
 import { UnitSearchProvider, SuggestionSelection } from 'libs/ui-common/src/lib/components/autoComplete/SearchProviders';
 import { FieldUtils } from '@twineworkspace/utils-common';
 import { WjAutoComplete, WjComboBox } from '@grapecity/wijmo.angular2.input';

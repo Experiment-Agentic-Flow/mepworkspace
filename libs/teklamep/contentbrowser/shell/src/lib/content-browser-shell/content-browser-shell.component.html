@@ -1,12 +1,14 @@
 <ng-container *transloco="let t">
   <div
+    id ="shell-container"
     class="shell-container"
     [style.grid-template-rows]="showSearchBar ? '150px 18px minmax(0, 1fr) 24px' : '18px minmax(0, 1fr) 24px'"
     [style.grid-template-areas]="showSearchBar ? gridAreaSearchBar : gridArea"
   >
-    <div class="search-bar-container" *ngIf="showSearchBar">
-      <div class="search-bar-area">
+    <div id="search-bar-container" *ngIf="showSearchBar">
+      <div id="search-bar-area">
         <mep-search-bar
+          id ="search-bar"
           [letterCountForSearch]="3"
           (selectedValue)="selectSearchOption($event)"
           [getSuggestionsFunction]="search"
@@ -14,7 +16,7 @@
         ></mep-search-bar>
       </div>
     </div>
-    <div class="navbar-area">
+    <div id ="navbar-area">
       <mep-navbar-selector
         class="navbar-selector"
         [breadcrumbs]="breadCrumbs"
@@ -25,8 +27,9 @@
     <div class="router-area">
       <router-outlet></router-outlet>
     </div>
-    <div class="app-buttons-area">
+    <div id="app-buttons-area">
       <hcworkspace-ok-cancel-buttons
+        id="app-buttons"
         [primaryButtonTextName]="t(primaryButtonTextName)"
         [secondaryButtonTextName]="t('close')"
         [primaryButtonEnableState]="isPrimaryButtonEnabled"
@@ -39,5 +42,5 @@
       ></hcworkspace-ok-cancel-buttons>
     </div>
   </div>
-  <mep-insights-reconsider [consent]="consent"></mep-insights-reconsider>
+  <mep-insights-reconsider id="app-user-consent" [consent]="consent"></mep-insights-reconsider>
 </ng-container>

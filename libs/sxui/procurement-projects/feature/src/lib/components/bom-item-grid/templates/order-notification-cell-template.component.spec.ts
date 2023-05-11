@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
@@ -32,7 +32,9 @@ describe('OrderNotificationCellTemplateComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const bomBreadcrumbsServiceStub = MockService(BomBreadcrumbsService, {
-        breadcrumbs$: EMPTY,
+        projectBreadCrumbs$: EMPTY,
+        myOrdersBreadCrumbs$: EMPTY,
+        orderListBreadCrumbs$: EMPTY
       });
 
       TestBed.configureTestingModule({
@@ -86,7 +88,7 @@ describe('OrderNotificationCellTemplateComponent', () => {
 
   it('should navigate to orders page with orderIds when click no of orders on the bomline', fakeAsync(() => {
     const bomBreadcrumbsService = TestBed.inject(BomBreadcrumbsService);
-    bomBreadcrumbsService.breadcrumbs$ = of([{ name: 'selected-bom', path: '/bom' }]);
+    bomBreadcrumbsService.projectBreadCrumbs$ = of([{ id: 'test-id', name: 'selected-bom', path: '/bom' }]);
     const router = TestBed.inject(Router);
     const navigateSpyOn = spyOn(router, 'navigate');
 
@@ -101,8 +103,10 @@ describe('OrderNotificationCellTemplateComponent', () => {
     expect(navigateSpyOn.calls.all()[0].args[1]).toEqual({
       queryParams: { orderIds: ['1', '2'] },
       state: {
-        breadCrumbs: [{ name: 'selected-bom', path: '/bom' }],
+        breadCrumbs: [{ id: 'test-id', name: 'selected-bom', path: '/bom' }],
       },
     });
+
+    flush();
   }));
 });

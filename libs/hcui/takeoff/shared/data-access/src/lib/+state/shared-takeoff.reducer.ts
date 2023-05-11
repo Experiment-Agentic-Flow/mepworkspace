@@ -1,91 +1,61 @@
-import { createReducer, on } from '@ngrx/store';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
-import {
-  takeoffDetailsLoaded,
-  startTakeoff,
-  takeoffCountCleared,
-  takeoffLengthCleared,
-  measureTypeSelected,
-  takeoffPanelClosed,
-  takeoffCountUpdated,
-  takeoffLengthUpdated,
-  cancelTakeoff,
-} from './shared-takeoff.actions';
+import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/shared/model';
+import { Action, ActionReducer, combineReducers, createFeatureSelector, createReducer, INIT, on } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
+import * as SharedTakeoffAction from './shared-takeoff.actions';
+import { takeoffDetailReducer } from './takeoff-detail/takeoff-detail.reducer';
+import { takeoffLaborReducer, TakeoffLaborState } from './takeoff-labor/takeoff-labor.reducer';
+import { takeoffMeasureReducer, TakeoffMeasureState } from './takeoff-measure/takeoff-measure.reducer';
+import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
+import { takeoffPanelReducer, TakeoffPanelState } from './takeoff-panel/takeoff-panel.reducer';
+import { takeoffPricingReducer, TakeoffPricingState } from './takeoff-pricing/takeoff-pricing.reducer';
 
 export const SHARED_TAKEOFF_FEATURE_KEY = 'sharedTakeoff';
-
-export interface SharedTakeoffState {
-  activeTakeoff: ActiveTakeoff | undefined;
-  isTakeoffQuantityReadOnly: boolean;
-  isTakeoffPanelOpen: boolean;
-}
-
-export const initialState: SharedTakeoffState = {
-  activeTakeoff: undefined,
-  isTakeoffQuantityReadOnly: false,
-  isTakeoffPanelOpen: false,
-};
+export const getSharedTakeoffState = createFeatureSelector<SharedTakeoffState>(SHARED_TAKEOFF_FEATURE_KEY);
 
 export interface SharedTakeoffPartialState {
   readonly [SHARED_TAKEOFF_FEATURE_KEY]: SharedTakeoffState;
 }
 
-export const sharedTakeoffReducer = createReducer(
-  initialState,
-  on(takeoffDetailsLoaded, (state, action) => ({
+export interface TakeoffIdState {
+  value: string;
+}
+
+export const takeoffIdReducer = createReducer(
+  { value: undefined },
+  on(SharedTakeoffAction.takeoffContentLoading, (state) => ({
     ...state,
-    activeTakeoff: { ...state.activeTakeoff, ...action.takeoff },
-  })),
-  on(takeoffPanelClosed, cancelTakeoff, (state) => ({
-    ...state,
-    activeTakeoff: undefined,
-    isTakeoffQuantityReadOnly: false,
-    isTakeoffPanelOpen: false,
-  })),
-  on(startTakeoff, (state, action) => ({
-    ...state,
-    activeTakeoff: {
-      count: null,
-      length: null,
-      measureType: action.measureType,
-      catalog: action.catalog,
-      description: action.description,
-      itemType: action.itemType,
-      id: Guid.create().toString(),
-      itemId: action.itemId,
-      manufacturer: action.manufacturer,
-    },
-    isTakeoffPanelOpen: true,
-  })),
-  on(takeoffCountCleared, (state) => ({
-    ...state,
-    activeTakeoff: { ...state.activeTakeoff, count: null },
-    isTakeoffQuantityReadOnly: false,
-  })),
-  on(takeoffLengthCleared, (state) => ({
-    ...state,
-    activeTakeoff: { ...state.activeTakeoff, length: null },
-    isTakeoffQuantityReadOnly: false,
-  })),
-  on(takeoffCountUpdated, (state, action) => ({
-    ...state,
-    activeTakeoff: { ...state.activeTakeoff, count: action.count },
-  })),
-  on(takeoffLengthUpdated, (state, action) => ({
-    ...state,
-    activeTakeoff: { ...state.activeTakeoff, length: action.length },
-  })),
-  on(measureTypeSelected, (state, action) => {
-    return {
-      ...state,
-      activeTakeoff: {
-        ...state.activeTakeoff,
-        measureType: action.measureType,
-        count: null,
-        length: null,
-      },
-      isTakeoffQuantityReadOnly: false,
-    };
-  })
+    value: Guid.create().toString(),
+  }))
 );
+
+export interface SharedTakeoffState {
+  id: TakeoffIdState;
+  detail: TakeoffDetail;
+  labor: TakeoffLaborState;
+  measure: TakeoffMeasureState;
+  pricing: TakeoffPricingState;
+  takeoffPanel: TakeoffPanelState;
+}
+
+export const sharedTakeoffReducer = combineReducers<SharedTakeoffState>({
+  id: takeoffIdReducer,
+  detail: takeoffDetailReducer,
+  labor: takeoffLaborReducer,
+  measure: takeoffMeasureReducer,
+  pricing: takeoffPricingReducer,
+  takeoffPanel: takeoffPanelReducer,
+});
+
+const clearStateActionTypes = [
+  TakeoffPanelAction.takeoffPanelDestroyed.type,
+  SharedTakeoffAction.takeoffCommitSuccess.type,
+  TakeoffPanelAction.takeoffPanelCancelled.type,
+] as string[];
+export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
+  return (state: T, action: Action) => {
+    if (clearStateActionTypes.includes(action?.type)) {
+      return reducer(undefined, { type: INIT });
+    }
+    return reducer(state, action);
+  };
+};

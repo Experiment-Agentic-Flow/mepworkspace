@@ -1,15 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingsDataAccessConfig } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { hot } from 'jasmine-marbles';
-import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 describe('SharedDrawingsStateService', () => {
+  let projectsFacade: ProjectsFacade;
+
   const mepAuthenticateFacadeStub = <any>{
     userId$: of(),
     token$: of(),
@@ -24,15 +28,17 @@ describe('SharedDrawingsStateService', () => {
     selectPhysicalDrawing() {},
   };
 
-  const mockDrawingConfig = <any>{
-    drawingsConvertURI: 'test-url',
-  };
-
   const licenseFacadeStub = <any>{
     featureFlagData$: of(),
   };
 
   beforeEach(() => {
+    projectsFacade = MockService(ProjectsFacade, {
+      selectedProject$: EMPTY,
+      getProject: () => {},
+    });
+    spyOnAllFunctions(projectsFacade);
+
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
@@ -40,8 +46,8 @@ describe('SharedDrawingsStateService', () => {
         { provide: AnnotationsFacade, useValue: {} },
         { provide: GraphicalTakeoffFacade, useValue: {} },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ProjectsFacade, useValue: projectsFacade },
       ],
     });
   });
@@ -166,6 +172,17 @@ describe('SharedDrawingsStateService', () => {
     expect(emits[0]).toEqual('Estimate Id 1');
   });
 
+  describe('setProjectOnEstimateRoute', () => {
+    [null, 'set-project'].forEach((value) => {
+      it(`should return ${value} if ${value ? 'has' : 'has NOT'} redirect route to set project page`, () => {
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        subject.setProjectOnEstimateRoute = value;
+
+        expect(subject.setProjectOnEstimateRoute).toEqual(value);
+      });
+    });
+  });
+
   it('should saveEstimate', () => {
     const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
@@ -205,39 +222,6 @@ describe('SharedDrawingsStateService', () => {
     expect(selectPhysicalDrawingSpy).toHaveBeenCalledWith(drawingId);
   });
 
-  describe('isometricScale$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableDetachedWindows$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DetachedWindows: value } });
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.enableDetachedWindows$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('drawingExportDisabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingExport: value } });
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.drawingExportDisabled$).toBeObservable(hot('a', { a: !value }));
-      })
-    );
-  });
-
   describe('featureServerlessConversion$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -247,5 +231,30 @@ describe('SharedDrawingsStateService', () => {
         expect(subject.featureServerlessConversion$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  describe('enableOrganizeDrawings$', () => {
+    [true, false].forEach((featureFlagValue) =>
+      it(`should provide (${featureFlagValue}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_OrganizeDrawings: featureFlagValue } });
+        environment.features.organizeDrawings = false;
+
+        const subject = TestBed.inject(SharedDrawingsStateService);
+
+        expect(subject.enableOrganizeDrawings$).toBeObservable(hot('a', { a: featureFlagValue }));
+      })
+    );
+  });
+
+  describe('getProject()', () => {
+    it('should get and select the project', () => {
+      const projectId = 'projectId';
+      const subject = TestBed.inject(SharedDrawingsStateService);
+
+      subject.getProject(projectId);
+
+      expect(projectsFacade.getProject).toHaveBeenCalledOnceWith(projectId);
+    });
   });
 });

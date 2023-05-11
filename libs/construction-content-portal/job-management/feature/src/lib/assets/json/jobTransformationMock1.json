@@ -1,0 +1,136 @@
+[
+  {
+    "id": 1,
+    "derivedHeaderName": "Attribute Name 1",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 1",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": " ",
+    "derivedUomValue":" "
+  },
+  {
+    "id": 2,
+    "derivedHeaderName": "Attribute Name2",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value2",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM2",
+    "derivedUomValue":"AMP,A ,W"
+  },
+  {
+    "id": 3,
+    "derivedHeaderName": "Attribute Name 3",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 3",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM 3",
+    "derivedUomValue":"AMP,A ,W"
+  },
+  {
+    "id": 4,
+    "derivedHeaderName": "Attribute Name 4",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 4",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM 4",
+    "derivedUomValue":"AMP,A ,W"
+  },
+  {
+    "id": 5,
+    "derivedHeaderName": "Attribute Name 5",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 5",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM 5",
+    "derivedUomValue":"AMP,A ,W"
+  },
+  {
+    "id": 6,
+    "derivedHeaderName": "Attribute Name 6",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 6",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM 6",
+    "derivedUomValue":"AMP,A ,W"
+  },
+  {
+    "id": 7,
+    "derivedHeaderName": "Attribute Name 7",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 7",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM 7",
+    "derivedUomValue":"AMP,A ,W"
+  },
+  {
+    "id": 8,
+    "derivedHeaderName": "Attribute Name 8",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 8",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM 8",
+    "derivedUomValue":"AMP,A ,W"
+  },
+  {
+    "id": 9,
+    "derivedHeaderName": "Attribute Name 9",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 9",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM 9",
+    "derivedUomValue":"AMP,A ,W"
+  },
+  {
+    "id": 10,
+    "derivedHeaderName": "Attribute Name 10",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 10",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM 10",
+    "derivedUomValue":"AMP,A ,W"
+  },{
+    "id": 11,
+    "derivedHeaderName": "Attribute Name 11",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 11",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM 11",
+    "derivedUomValue":"AMP,A ,W"
+  },
+  {
+    "id": 12,
+    "derivedHeaderName": "Attribute Name 12",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 12",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM 12",
+    "derivedUomValue":"AMP,A ,W"
+  },
+  {
+    "id": 13,
+    "derivedHeaderName": "Attribute Name 13",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 13",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM 13",
+    "derivedUomValue":"AMP,A ,W"
+  },
+  {
+    "id": 14,
+    "derivedHeaderName": "Attribute Name 14",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 14",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM 14",
+    "derivedUomValue":"AMP,A ,W"
+  },
+  {
+    "id": 15,
+    "derivedHeaderName": "Attribute Name 15",
+    "derivedHeaderValue": "ANSI Code,Amperage Rating",
+    "derivedValueName": "Attribute Value 15",
+    "derivedSampleValue":"HID LightingSignify Electronics1.15/0.4",
+    "derivedUomName": "Attribute UOM 15",
+    "derivedUomValue":"AMP,A ,W"
+  }
+]

@@ -1,5 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
-import { Feature } from '@hcworkspace/shared/platform/mep-license/model';
+import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
@@ -17,6 +17,7 @@ export interface IEnvironment {
   readonly featureFlagURI: string;
   readonly licenseFeatures: Array<Feature>;
   readonly licenseURI: string;
+  readonly licenseURIv4: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
   readonly logRocketKey: string;
@@ -50,6 +51,7 @@ export class IEnvironmentTest implements IEnvironment {
   featureFlagURI = null;
   licenseFeatures = null;
   licenseURI = null;
+  licenseURIv4 = null;
   loggerURI = null;
   logoutUrl = null;
   logRocketKey = null;
@@ -68,4 +70,5 @@ export class IEnvironmentTest implements IEnvironment {
 
 interface IEnvironmentFeatures {
   showBreadcrumbs: boolean;
+  useLicenseV4: LicenseV4Using
 }

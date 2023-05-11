@@ -111,7 +111,9 @@ describe('ToolbarBase', () => {
       getDrawingTools: jasmine.createSpy('getDrawingTools').and.returnValue(drawingTools),
     });
 
-    stateService = MockService(StateService);
+    stateService = MockService(StateService, {
+      featureSaveOverlays$: EMPTY,
+    });
 
     toolbarBase = new TestToolbarBase(activeCanvasService, toolsService, false, stateService.featureSaveOverlays$);
   });

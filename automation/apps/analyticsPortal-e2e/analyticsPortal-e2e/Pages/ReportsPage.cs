@@ -1,48 +1,60 @@
 using MEP.automation.core;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Support.UI;
-using System;
 
 namespace analyticsPortal_e2e.Pages
 {
   class ReportsPage : BasePageModel
   {
     private WebDriverManager _webDriverManager;
-    private WebDriverWait _webDriverWait;
+    
     public ReportsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-      _webDriverManager = webDriverManager;
-      _webDriverWait = new WebDriverWait(_webDriverManager.WebDriver, TimeSpan.FromMilliseconds(Times.MINUTE));
     }
 
-    //  REPORTS page elements
-    private By _byDefaultTitlePBI = By.CssSelector("h2#defaultTitle");
-    private By _byTrimbleReportPBI = By.CssSelector("explore-canvas div.displayArea");
+    #region By Locators
+
     private By _byLoadingDataModal = By.CssSelector("div.modal-progress");
-    private By _byReportsTitleElement = By.CssSelector("div.modus-toolbar");
-    private By _byReportPageTitle = By.XPath("//h4[text()='Reports']");
-    private By _byPCardCaption = By.CssSelector("p.card-caption");
+    private By _byReportPageTitle = By.CssSelector("div.modus-toolbar > h4");
+    private By _byTextElementLoadingDataModal = By.CssSelector("p.card-caption");
     private By _byInternalComponentsReport = By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to Trimble Compone']");
     private By _byContractorSysqueReport = By.CssSelector("a > span[ng-reflect-tooltip$= 'SysQue Data']");
-    private By _byAdsReport = By.CssSelector("span[ng-reflect-tooltip= 'Search to Ads']");
+    private By _bySysqueTab = By.Id("reports-tab-sysque");                    // Contractor user report tabs
+    private By _byMepcontentTab = By.Id("reports-tab-mepContent");
+    private By _byFabshopTab = By.Id("reports-tab-fabShop");
+    private By _byTabContentHealthReport = By.CssSelector("a.nav-link.active > span[ng-reflect-tooltip = 'Quality of your content data a']");
+    private By _byContentHealthTab = By.Id("reports-tab-contentHealth");      // Manufacturer user report tabs
+    private By _byAdsTab = By.Id("reports-tab-ads");
+    private By _byItemSearchTab = By.Id("reports-tab-itemSearch");
+    private By _byDownloadsTab = By.Id("reports-tab-downloads");
+    private By _byEstimatesTab = By.Id("reports-tab-estimates");
+    private By _byQuotesTab = By.Id("reports-tab-quotes");
+    private By _byModelsTab = By.Id("reports-tab-models");
+    private By _byTrimbleConstructionContentTab = By.Id("reports-tab-trimbleConstructionContent");     // Internal user report tabs
+    private By _byTrimbleComponentsTab = By.Id("reports-tab-trimbleComponents");
+    private By _byAccountUtilityTab = By.Id("reports-tab-accountUtility");
+    private By _bySiteAnalyticsTab = By.Id("reports-tab-siteAnalytics");
+    private By _byLoginDataTab = By.Id("reports-tab-loginData");
+    private By _bySysqueActivityTab = By.Id("reports-tab-sysqueActivity");
+    private By _byRawContributionTab = By.Id("reports-tab-rawContribution");
+    private By _byManufacturerGapAnalysisTab = By.Id("reports-tab-manufacturersGap");
+    private By _byManufacturerSegmentTab = By.Id("reports-tab-manufacturerSegmentation");
+    private By _byQBRTab = By.Id("reports-tab-qbr");
+    private By _byActiveTab = By.CssSelector("li > a[aria-selected='true'] > span[id^=\"reports-tab\"]");
+    private By _byTabName = By.CssSelector("li > a > span[id^=\"reports-tab\"]");
+    private By _byactive = By.CssSelector("li > a.nav-link.active > span.tab-title");
 
-    private IWebElement loadingDataLogo => WebDriver.FindElement(_byPCardCaption);
-    private IWebElement trimbleLoadingDataModal => WebDriver.FindElement(By.CssSelector("div.modal-progress"));
-    private IWebElement trimbleReportPBI => WebDriver.FindElement(By.CssSelector("explore-canvas div.displayArea"));
-    private string defaultTitlePBI => WebDriver.FindElement(By.CssSelector("h2#defaultTitle")).Text;   // Internal user
-    private IWebElement accountUtilityReport => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to Account Utility']"));      // Internal user                               // Mfg user
-    private IWebElement itemSearchReport => WebDriver.FindElement(By.CssSelector("span[ng-reflect-tooltip= 'Search for Trade Service Item ']"));       // Mfg user   
-    private IWebElement contractorMepContentReport => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip= 'Click to go to MEPcontent Data']"));  // Contractor user
-    private IWebElement reportsTabName => WebDriver.FindElement(By.CssSelector("a > span[ng-reflect-tooltip='Click to go to ']'"));
+    #endregion
 
-
-    // Methods to access Elements
-    public void WaitForLoadingDataModalToBeVisible() => ActionsHelper.IsElementTextPresent(loadingDataLogo, "Loading data...");
-    public bool WaitForLoadingDataModalToOpen() => ActionsHelper.IsElementVisible(_byLoadingDataModal, 9000);
-    public bool WaitForLoadingDataModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingDataModal);
-    public bool WaitForReportsPageTitleToDisplay() => ActionsHelper.IsElementDisplayed(_byReportPageTitle, 5000);
-    public void WaitForReportsTitleToDisplay() => WaitHelper.WaitUntilElementIsVisible(_byReportsTitleElement, 9000);
+    #region Methods
+    public bool ActiveTabIsDisplayed() => ActionsHelper.IsElementDisplayed(_byactive);
+    public bool IsTabDisplayed(string tab) => ActionsHelper.IsElementTextPresent(_byActiveTab, tab.ToUpper());
+    public string TextOnActiveTab() => ActionsHelper.ReturnText(_byActiveTab);
+    public void ClickReportTab(string tabName) => ActionsHelper.Click(By.Id(tabName));
+    public void ClickTOSButton() => ActionsHelper.Click(_byLoginDataTab);
+    public void WaitForLoadingDataModalToBeVisible() => ActionsHelper.IsElementTextPresent(_byTextElementLoadingDataModal, "Loading data...");
+    public void WaitForLoadingDataModalToClose() => ActionsHelper.IsElementInvisible(_byLoadingDataModal);
+    public void WaitForReportsPageTitleToDisplay() => ActionsHelper.IsElementDisplayed(_byReportPageTitle);
 
     public bool IsTrimbleComponentsReportsTabDisplayed()        // Internal user
     {
@@ -50,7 +62,7 @@ namespace analyticsPortal_e2e.Pages
 
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(_byInternalComponentsReport);
+        isDisplayed = ActionsHelper.IsElementDisplayed(_byTrimbleConstructionContentTab);  // _byInternalComponentsReport
       }
       catch
       {
@@ -66,7 +78,7 @@ namespace analyticsPortal_e2e.Pages
       bool combinedResult;
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(_byContractorSysqueReport);
+        isDisplayed = ActionsHelper.IsElementDisplayed(_bySysqueTab);     // _byContractorSysqueReport
       }
       catch
       {
@@ -86,14 +98,14 @@ namespace analyticsPortal_e2e.Pages
       return combinedResult;
     }
 
-    public bool IsAdsTabDisplayed()       // Manufacturer User
+    public bool IsContentHealthTabDisplayed()       // Manufacturer, ManufacturerBasic User
     {
       bool isDisplayed;
       bool isLoadingDataModalClosed;
       bool combinedResult;
       try
       {
-        isDisplayed = ActionsHelper.IsElementDisplayed(_byAdsReport);
+        isDisplayed = ActionsHelper.IsElementDisplayed(_byContentHealthTab);
       }
       catch
       {
@@ -112,6 +124,8 @@ namespace analyticsPortal_e2e.Pages
       combinedResult = (isDisplayed && isLoadingDataModalClosed);
       return combinedResult;
     }
+
+    #endregion
 
   }
 }

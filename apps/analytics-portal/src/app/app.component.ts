@@ -114,12 +114,6 @@ export class AppComponent implements OnInit, OnDestroy {
     );
 
     setInterval(() => {
-      if (this.isAuthenticated) {
-        this.stateService.refreshNotifications();
-      }
-    }, 10 * 60 * 1000);
-
-    setInterval(() => {
       const now = moment(new Date());
       if (now.isAfter(this.stateService.tokenTimeout) && this.stateService.idToken !== null) {
         this.identityService.logout();

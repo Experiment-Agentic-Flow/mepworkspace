@@ -1,130 +1,97 @@
 using MEP.automation.core;
-using MEP.automation.core.Values;
+using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace hcui_e2e.Pages.Estimates
 {
-  public class CreateEstimateDataModel
-  {
-    public string BidDateTime { get; set; }
-    public Dictionary<string, string> Status { get; set; }
-    public Dictionary<string, string> ContentLanguage { get; set; }
-    public Dictionary<string, string> LaborUnits { get; set; }
-    public Dictionary<string, string> MeasurementUnits { get; set; }
-    public Dictionary<string, string> ProjectsOptions { get; set; }
-  }
-
   public class EstimatePopUpPage : BasePageModel
   {
     public EstimatePopUpPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
 
+    #region By Elements
+
+    private By _byBidDateCombobox = By.CssSelector("#submitDate .dx-texteditor-input");
+    private By _byCancelButton = By.Id("btnCancelNewEstimate");
+    private By _byContentLanguageDropdown = By.Id("estimateContentLanguage");
+    private By _byContentLanguageOption = By.CssSelector("div[class^='ng-option']");
+    private By _byCreateButton = By.Id("btnCreateNewEstimate");
+    private By _byEstimateId = By.Id("estimateId");
     private By _byEstimateName = By.Id("estimateName");
-    private By _byEstimatePopupContent = By.CssSelector(".dx-overlay-content.dx-popup-normal.dx-resizable.dx-popup-flex-height");
+    private By _byLaborUnitsCombobox = By.CssSelector("div[class^='ng-option']");
+    private By _byLaborUnitsDropdown = By.Id("laborUnits");
+    private By _byProjectsOptions = By.CssSelector("div[class^='ng-option']");
+    private By _byRadioButtons = By.CssSelector(".theme-radio-label");
+    private By _bySelectCreateNewProjectOption = By.Id("btnCreateNewProjectOption");
+    private By _bySelectProjectDropdown = By.Id("estimateProjects");
+    private By _byStatusCombobox = By.CssSelector("div[class^='ng-option']");
+    private By _byStatusDropdown = By.Id("estimateStatus");
 
-    //Elements
-    private IWebElement _estimateName => WebDriver.FindElement(_byEstimateName);
-    private IWebElement _estimateId => WebDriver.FindElement(By.Id("estimateId"));
-    private IWebElement _bidDateCombobox => WebDriver.FindElement(By.CssSelector(".dx-datebox")).FindElement(By.CssSelector(".dx-texteditor-input-container")).FindElement(By.TagName("input"));
-    private IWebElement _statusDropdown => WebDriver.FindElement(By.Id("estimateStatus"));
-    private IWebElement _laborUnitsDropdown => WebDriver.FindElement(By.Id("laborUnits"));
-    private IWebElement _contentLanguageDropdown => WebDriver.FindElement(By.Id("estimateContentLanguage"));
-    private IReadOnlyCollection<IWebElement> _contentLanguageOption => WebDriver.FindElements(By.CssSelector("div[class^='ng-option']"));
-    private IReadOnlyCollection<IWebElement> _laborUnitsCombobox => WebDriver.FindElements(By.CssSelector("div[class^='ng-option']"));
-    private IReadOnlyCollection<IWebElement> _radioButtons => WebDriver.FindElements(By.CssSelector(".theme-radio-label"));
-    private IReadOnlyCollection<IWebElement> _statusCombobox => WebDriver.FindElements(By.CssSelector("div[class^='ng-option']"));
-    private IWebElement _createButton => WebDriver.FindElement(By.Id("btnCreateNewEstimate"));
-    private IWebElement _cancelButton => WebDriver.FindElement(By.Id("btnCancelNewEstimate"));
-    private IWebElement _createEstimatePopUpTitle => WebDriver.FindElement(By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
-    private IWebElement _selectProjectDropdown => WebDriver.FindElement(By.Id("estimateProjects"));
-    public IWebElement _selectCreateNewProjectOption => WebDriver.FindElement(By.Id("btnCreateNewProjectOption"));
-    private IReadOnlyCollection<IWebElement> _projectsOptions => WebDriver.FindElements(By.CssSelector("div[class^='ng-option']"));
-    private IWebElement _estimatePopupContent => WebDriver.FindElement(_byEstimatePopupContent);
+    #endregion
 
-    //Methods
-    public bool IsCreateEstimatePopUpDisplayed()
-    {
-      ActionsHelper.MoveToElement(_createEstimatePopUpTitle, By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
-      return ActionsHelper.IsElementDisplayed(_createEstimatePopUpTitle);
-    }
-    public string GetCreateEstimatePopUpTitle()
-    {
-      return ActionsHelper.ReturnText(_createEstimatePopUpTitle, By.CssSelector("div.dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title"));
-    }
-    public void EnterEstimateName(string estimateName)
-    {
-      WaitHelper.WaitUntilElementExists(_byEstimatePopupContent);
-      WaitHelper.WaitUntilElementExists(_byEstimateName);
-      WaitHelper.WaitUntilElementToBeClickable(_estimateName);
-      ActionsHelper.ClearAndSendKeys(_estimateName, estimateName);
-    }
+    #region Methods
+
+    public void ClickCancelButton() => ActionsHelper.Click(_byCancelButton);
+
+    public void ClickContentLanguageDropdown() => ActionsHelper.Click(_byContentLanguageDropdown);
+
+    public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
+
+    public void ClickLaborUnitsDropdown() => ActionsHelper.Click(_byLaborUnitsDropdown);
+
+    public void ClickSaveButton() => ActionsHelper.Click(_byCreateButton);
+
+    public void ClickSelectProjectDropdown() => ActionsHelper.Click(_bySelectProjectDropdown);
+
+    public void ClickStatusDropdown() => ActionsHelper.Click(_byStatusDropdown);
+
+    public void EnterDataInSubmitByDateTimeTextbox(string estimateDueDate) => ActionsHelper.SendKeys(_byBidDateCombobox, estimateDueDate);
+
     public void EnterEstimateId(string estimateId)
     {
-      ActionsHelper.ClearAndSendKeys(_estimateId, estimateId);
+      ActionsHelper.Clear(_byEstimateId);
+      ActionsHelper.SendKeys(_byEstimateId, estimateId);
     }
-    public void EnterDataInSubmitByDateTimeTextbox(string estimateDueDate)
+
+    public void EnterEstimateName(string estimateName)
     {
-      ActionsHelper.SendKeys(_bidDateCombobox, estimateDueDate);
+      ActionsHelper.Clear(_byEstimateName);
+      ActionsHelper.SendKeys(_byEstimateName, estimateName);
     }
-    public void ClickStatusDropdown()
-    {
-      ActionsHelper.Click(_statusDropdown);
-    }
-    public void ClickContentLanguageDropdown()
-    {
-      ActionsHelper.Click(_contentLanguageDropdown);
-    }
-    public void ClickLaborUnitsDropdown()
-    {
-      ActionsHelper.Click(_laborUnitsDropdown);
-    }
-    public void ClickSelectProjectDropdown()
-    {
-      ActionsHelper.Click(_selectProjectDropdown);
-    }
-    public void ClickCreateButton()
-    {
-      ActionsHelper.Click(_createButton);
-    }
-    public void ClickSaveButton()
-    {
-      ActionsHelper.Click(_createButton);
-    }
-    public void ClickCancelButton()
-    {
-      ActionsHelper.Click(_cancelButton);
-    }
-    public void SelectStatus(string status)
-    {
-      ClickStatusDropdown();
-      ActionsHelper.ClickSpecificRecord(_statusCombobox, status);
-    }
+
     public void SelectContentLanguage(string contentLanguage)
     {
       ClickContentLanguageDropdown();
-      ActionsHelper.ClickSpecificRecord(_contentLanguageOption, contentLanguage);
+      ActionsHelper.ClickOnEqualText(_byContentLanguageOption, contentLanguage);
     }
-    public void SelectLaborUnits(string laborUnits)
-    {
-      ClickLaborUnitsDropdown();
-      ActionsHelper.ClickSpecificRecord(_laborUnitsCombobox, laborUnits);
-    }
-    public void SelectMeasurementUnits(string measurementUnits)
-    {
-      ActionsHelper.ClickSpecificRecord(_radioButtons, measurementUnits);
-    }
-    public void SelectProject(string projectname)
-    {
-      ClickSelectProjectDropdown();
-      ActionsHelper.ClickSpecificRecord(_projectsOptions, projectname);
-    }
+
     public void SelectCreatNewProject()
     {
       ClickSelectProjectDropdown();
-      ActionsHelper.Click(_selectCreateNewProjectOption);
+      ActionsHelper.Click(_bySelectCreateNewProjectOption);
+    }    
+
+    public void SelectLaborUnits(string laborUnits)
+    {
+      ClickLaborUnitsDropdown();
+      ActionsHelper.ClickOnEqualText(_byLaborUnitsCombobox, laborUnits);
     }
+
+    public void SelectMeasurementUnits(string measurementUnits) => ActionsHelper.ClickOnEqualText(_byRadioButtons, measurementUnits);
+
+    public void SelectProject(string projectname)
+    {
+      ClickSelectProjectDropdown();
+      ActionsHelper.ClickOnEqualText(_byProjectsOptions, projectname);
+    }
+
+    public void SelectStatus(string status)
+    {
+      ClickStatusDropdown();
+      ActionsHelper.ClickOnEqualText(_byStatusCombobox, status);
+    }
+
+    #endregion
   }
 }

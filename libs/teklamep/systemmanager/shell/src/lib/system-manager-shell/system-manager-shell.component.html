@@ -2,6 +2,7 @@
   <div class="container">
     <div class="discipline-list-area">
       <hcworkspace-single-option-list
+        id="discipline-list"
         [label]="t('filters.discipline')"
         [objects]="disciplineList"
         [sortingProperty]="sortListsProperty"
@@ -15,6 +16,7 @@
     </div>
     <div class="system-type-list-area">
       <hcworkspace-single-option-list
+        id="system-type-list"
         [label]="t('systemType')"
         [objects]="systemTypeList"
         [sortingProperty]="sortListsProperty"
@@ -28,6 +30,7 @@
     </div>
     <div class="system-name-code-list-area">
       <hcworkspace-single-option-list
+        id="system-name-list"
         [allItemsDisabled]="systemNameCodeListDisabled"
         [label]="t('systemNameCode')"
         [objects]="systemNameAndCodeList"
@@ -42,6 +45,7 @@
     </div>
     <div class="input-area">
       <hcworkspace-user-defined-sys-props
+        id="user-defined-properties"
         [buttonsRemoved]="userInputButtonsVisible"
         [inputFieldsDisabled]="userInputFieldsDisabled"
         [inputsBorderEnabled]="userInputBorderEnabled"
@@ -54,8 +58,9 @@
         (cancelChanges)="cancelUserChanges($event)"
       ></hcworkspace-user-defined-sys-props>
     </div>
-    <div class="action-buttons-area">
+    <div id="action-buttons-area">
       <hcworkspace-button
+        id="new-button"
         [label]="t('new')"
         [isPrimary]="false"
         class="new-button"
@@ -63,19 +68,21 @@
         [isDisabled]="newButtonDisabled"
       ></hcworkspace-button>
       <hcworkspace-button
+        id="delete-button"
         [label]="t('delete')"
         [isPrimary]="false"
         [isDisabled]="deleteButtonDisabled || deleteButtonOnEditDisabled"
         (click)="deleteButtonClicked()"
       ></hcworkspace-button>
     </div>
-    <div class="app-buttons-area">
-      <hcworkspace-button [label]="t('close')" [isPrimary]="false" (click)="closeWindow()"></hcworkspace-button>
+    <div id="buttons-area" class="app-buttons-area">
+      <hcworkspace-button id="close-button" [label]="t('close')" [isPrimary]="false" (click)="closeWindow()"></hcworkspace-button>
     </div>
-    <mep-insights-reconsider [consent]="consent"></mep-insights-reconsider>
+    <mep-insights-reconsider id="user-consent" [consent]="consent"></mep-insights-reconsider>
   </div>
 
   <hcworkspace-warning-message-box
+    id="delete-warning-message"
     *ngIf="isDeleteWarningVisible"
     [title]="t('deleteWarning.title')"
     [warningText]="t('deleteWarning.message', { item: itemToDelete })"
@@ -85,6 +92,7 @@
   ></hcworkspace-warning-message-box>
 
   <hcworkspace-warning-message-box
+    id="close-warning-message"
     *ngIf="isCancelWarningVisible"
     [title]="t('discardChanges.title')"
     [warningText]="t('discardChanges.message')"
@@ -93,4 +101,4 @@
     (confirmationClick)="cancelWarningConfirmation($event)"
   ></hcworkspace-warning-message-box>
 </ng-container>
-<hcworkspace-message-alert></hcworkspace-message-alert>
+<hcworkspace-message-alert id="systemanager-warning-alert"></hcworkspace-message-alert>

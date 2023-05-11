@@ -142,6 +142,33 @@ const routes: Routes = [
     },
   },
   {
+    path: 'jobAnalysis',
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    loadChildren: () => import('@hcworkspace/sxui/job-analysis/feature').then((m) => m.SxuiJobAnalysisFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menujobAnalysis'],
+    },
+  },
+  {
+    path: 'quotesAndOrders',
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    loadChildren: () => import('@hcworkspace/sxui/quotes-and-orders/feature').then((m) => m.SxuiQuotesAndOrdersFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuQuotesAndOrders'],
+    },
+  },
+  {
+    path: 'priceFileProcessing',
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    loadChildren: () => import('@hcworkspace/sxui/price-file-processing/feature').then((m) => m.SxuiPriceFileProcessingFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuPriceFileProcessing'],
+    },
+  },
+  {
     path: 'apiError',
     loadChildren: () =>
       import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),

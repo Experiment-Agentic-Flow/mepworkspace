@@ -10,7 +10,7 @@ import { CostType } from './CostType'
 import { CostCenter } from './CostCenter'
 import { WbsLink } from './WbsLink'
 import { ViewRecParent } from '@hcworkspace/ecui/ui-common'
-import { FieldInfo, RepositoryByCode, RepositoryByName, TwineException } from '@hcworkspace/ecui/utils-common';
+import { Enumerable, FieldInfo, RepositoryByCode, RepositoryByName, TwineException } from '@hcworkspace/ecui/utils-common';
 import { RepositoryById, RepositoryByKey, RepositoryByKeys } from  "@hcworkspace/ecui/utils-common";
 
 import { TypeId } from './TypeId';
@@ -37,6 +37,9 @@ export class EstimateBase extends TwineRec {
     //isCostLibrary: boolean;
     connectId: string;
     thumbnailId: string;
+    // May not needed since MEPEstimateDto has it
+    projectId: string;
+
 }
 
 export class EstInfo {
@@ -116,11 +119,22 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     public showTotalsPageDashesWhileRecalculating = true;
     public showGrossColumnDashesWhileRecalculating = true;
-    // May not needed since MEPEstimateDto has it
-    projectId: string;
 
     // this controls this feature
     public assemblyHeadersHaveProdUnit: boolean = true;
+
+    public toDto(): object {
+      const dto = {} as EstimateBase;
+      dto.id = this.id;
+      dto.name = this.name;
+      dto.projectId = this.projectId;
+      dto.createdOn = this.createdOn;
+      dto.lastModifiedOn = this.lastModifiedOn;
+      dto.lastModifiedBy = this.lastModifiedBy;
+
+      return dto;
+    }
+
 
     public getFieldInfosByTypeId(typeId: string): FieldInfo[] {
       const result = this.fieldInfoListsByTypeId.getById(typeId);
@@ -319,32 +333,39 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     }
 
     public getNextEstimateItemOrder(): number {
-        if (this._estimateItemNextOrder === undefined) {
-            let maxOrder = 0;
-            const items = this.estimateItems.getAll();
+        
+        if (this._estimateItemNextOrder === undefined || this._estimateItemNextOrder < 0)
+          this.setNextEstimateItemOrder(this.estimateItems);
 
-            items.forEach(ei => { if (ei.order > maxOrder) maxOrder = ei.order + 1 });
-            this._estimateItemNextOrder = maxOrder + 1;
-        }
+        // catch fractional order and round up
+        if (Math.floor(this._estimateItemNextOrder) < this._estimateItemNextOrder)
+          this._estimateItemNextOrder = Math.floor(this._estimateItemNextOrder) + 1;
+
+        // the value in this._estimateItemNextOrder is the next value to give to an item, not the value last given to an item
+        let returnValue = this._estimateItemNextOrder;
 
         this._estimateItemNextOrder++;
 
-        return this._estimateItemNextOrder;
+        return returnValue;
     }
 
-    public setNextEstimateItemOrder(estimateItems: EstimateItem[]): void {
-        if (this._estimateItemNextOrder === undefined) {
-            let maxOrder = Undefined.toZero(this._estimateItemNextOrder);
-            estimateItems.forEach(ei => { if (ei.order > maxOrder) maxOrder = ei.order + 1 });
+    public setNextEstimateItemOrder(estimateItems: Enumerable<EstimateItem>): void {
+        if (this._estimateItemNextOrder === undefined || this._estimateItemNextOrder < 0) {
+            let maxOrder = 0;
+            estimateItems.forEach(ei => { 
+              if (ei.order > maxOrder) 
+                maxOrder = ei.order; 
+            });
+
             this._estimateItemNextOrder = maxOrder + 1;
         }
     }
 
-    public repairEstimateItemsOrder(items: EstimateItem[]): EstimateItem[] {
+    public repairEstimateItemsOrder(items: Enumerable<EstimateItem>): EstimateItem[] {
 
         const repaired: EstimateItem[] = [];
         items.forEach(ei => {
-            if (ei.order === 0) {
+            if ( ! ei.order) {
                 ei.order = this.getNextEstimateItemOrder();
                 repaired.push(ei);
             }
@@ -519,8 +540,9 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     // }
 
 
-    public fromDto(mepEstimateDto: MEPEstimateDto) {
+    public fromMepEstimateDto(mepEstimateDto: MEPEstimateDto) {
         if (mepEstimateDto) {
+            this.name = mepEstimateDto.name;
             this.projectId = mepEstimateDto.projectId;
             if (mepEstimateDto.customPayload) {
                 const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);
@@ -533,16 +555,20 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         }
     }
 
-    public toDto(mepEstimateDto: MEPEstimateDto) {
-        if (mepEstimateDto && mepEstimateDto.customPayload) {
-            const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);
+    public toMepEstimateDto(mepEstimateDto: MEPEstimateDto) {
+        if (mepEstimateDto) {
+            mepEstimateDto.name = this.name;
+            mepEstimateDto.projectId = this.projectId;
+            if (mepEstimateDto.customPayload) {
+                const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);
 
-            payload.projectSize = this.info.projectSize;
-            payload.projectUnit = this.info.projectUnit;
-            payload.attributeWbsTypeIds = this.info.attributeWbsTypeIds;
-            payload.alternateWbsTypeIds = this.info.alternateWbsTypeIds;
-            payload.alternateBaseEstimateName = this.info.alternateBaseEstimateName;
-            mepEstimateDto.customPayload = payload.toString();
+                payload.projectSize = this.info.projectSize;
+                payload.projectUnit = this.info.projectUnit;
+                payload.attributeWbsTypeIds = this.info.attributeWbsTypeIds;
+                payload.alternateWbsTypeIds = this.info.alternateWbsTypeIds;
+                payload.alternateBaseEstimateName = this.info.alternateBaseEstimateName;
+                mepEstimateDto.customPayload = payload.toString();
+            }
         }
     }
 
@@ -1188,6 +1214,7 @@ export interface LabEqCrewOrFleet {
 }
 
 export interface LabEqRateTableBaseColumn {
+  id: string;
   name: string;
 }
 

@@ -1,10 +1,9 @@
 using analyticsPortal_e2e.Helper;
-using analyticsPortal_e2e.Pages;
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
 using Xunit.Abstractions;
@@ -20,16 +19,16 @@ namespace analyticsPortal_e2e.Steps
     private WebDriverManager _webDriverManager;
     private readonly ModusNavHelper _modusNavHelper;
     private readonly DataHelper _dataHelper;
-    private readonly UICommonPage _uICommonPage;
     string testRole;
     string nextPage;
     List<bool> pageLoaded;
+    private WaitHelper _waitHelper;
 
     public VisitEachPageSteps(WebDriverManager webDriverManager, ScenarioContext scenarioContext, ITestOutputHelper output)
     {
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
-      _uICommonPage = new UICommonPage(_webDriverManager);
+      _waitHelper = new WaitHelper(_webDriverManager);
       _dataHelper = new DataHelper(output);
       _modusNavHelper = new ModusNavHelper(_webDriverManager, output);
       _output = output;
@@ -53,21 +52,13 @@ namespace analyticsPortal_e2e.Steps
       pageLoaded.Add(_modusNavHelper.VerifyPageLoaded(defaultpage));
     }
 
-    [Then(@"Assert that default page is displayed")]
-    public void ThenAssertThatDefaultPageIsDisplayed()
-    {
-      string defaultpage = _dataHelper.GetDataSetting(testRole, "DefaultPage");       // verify 'testRole' has landed on the specified page
-      bool result = _modusNavHelper.VerifyPageLoaded(defaultpage);                 
-      Assert.True(result);
-    }
-
     [When(@"User navigates to (.*) page in CA")]
     public void WhenUserNavigatesToNextPageInCA(string next) 
     {
       nextPage = next;
       string targetPage = _dataHelper.GetDataSetting(testRole, nextPage + "Page");    // read setting for 'next' page for specified 'testRole'  
-      Thread.Sleep(1000);
       _modusNavHelper.NavigateToPage(targetPage);
+      _waitHelper.PowerNap("large");
       pageLoaded.Add(_modusNavHelper.VerifyPageLoaded(targetPage));
     }
 
@@ -76,7 +67,7 @@ namespace analyticsPortal_e2e.Steps
     {
       string targetPage = _dataHelper.GetDataSetting(testRole, nextPage + "Page");
       bool result = _modusNavHelper.VerifyPageLoaded(targetPage);                         // verify 'testRole' has landed on the specified page
-      _output.WriteLine("  ---- Asserting CORRECT page displayed.  targetpage= " + targetPage);
+      _output.WriteLine(" --- Assert each page visited= {0},  Page= {1}", result, targetPage);
       Assert.True(result);
     }
 

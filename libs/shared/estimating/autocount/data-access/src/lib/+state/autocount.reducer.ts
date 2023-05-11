@@ -1,4 +1,4 @@
-import { Match, MatchExtended, SearchResult, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import { Match, MatchExtended, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import {
@@ -9,10 +9,12 @@ import {
   deletePatternSubSearchFailure,
   loadSearches,
   loadSearchesSuccess,
+  patchSearchSuccess,
   setSelectedSearchId,
   setTranslationLoaded,
   updateCountsSuccess,
   updateSelectedMatches,
+  updateSubSearchSuccess,
 } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
@@ -217,6 +219,48 @@ const reducer = createReducer(
       activeDrawingSearches: updatedSearchResults,
       isCountedUpdated: true,
     };
+    return state;
+  }),
+  on(patchSearchSuccess, (state, action) => {
+    let updatedSearchResults = cloneDeep(state.activeDrawingSearches);
+    const searchResult = updatedSearchResults.find((searchResult) => searchResult.searchId === action.searchId);
+
+    if (searchResult) {
+      action.searchPatchOptions.forEach((patchSearch) => {
+        if (patchSearch.op === 'replace') {
+          const propertyName = patchSearch.path.replace('/', '');
+          searchResult[propertyName] = patchSearch.value;
+        }
+      });
+    }
+
+    state = {
+      ...state,
+      activeDrawingSearches: updatedSearchResults,
+    };
+
+    return state;
+  }),
+  on(updateSubSearchSuccess, (state, action) => {
+    let updatedSearchResults: SearchResult[] = cloneDeep(state.activeDrawingSearches);
+    const searchResult = updatedSearchResults.find(
+      (searchResult) => searchResult.searchId === action.subSearchModel.searchId
+    );
+
+    if (searchResult) {
+      searchResult.subSearches.forEach((subSearch) => {
+        if (subSearch.searchId === action.subSearchModel.subSearchId) {
+          subSearch.layerId = action.subSearchModel.layerId;
+          subSearch.styleId = action.subSearchModel.styleId;
+        }
+      });
+    }
+
+    state = {
+      ...state,
+      activeDrawingSearches: updatedSearchResults,
+    };
+
     return state;
   })
 );

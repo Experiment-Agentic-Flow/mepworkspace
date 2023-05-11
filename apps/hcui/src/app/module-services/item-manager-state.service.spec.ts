@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/hcui/hcui-license/data-access';
 import { hot } from 'jasmine-marbles';
 import { ItemManagerStateService } from './item-manager-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
@@ -7,11 +6,15 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { of, EMPTY } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade } from '@hcworkspace/hcui/hcui-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { AssembliesHelper } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { MockService } from 'ng-mocks';
+import { ContentViewTypeService } from '../services/content-view-type.service';
 
 describe('ItemManagerStateService', () => {
+  let assembliesHelper: AssembliesHelper;
   const mepAuthenticateFacadeStub = <any>{ token$: EMPTY };
 
   const licenseFacade = {
@@ -34,7 +37,14 @@ describe('ItemManagerStateService', () => {
     selectedCustomer$: of(),
   };
 
+  const contentViewTypeService = MockService(ContentViewTypeService, {
+    viewType$: EMPTY,
+  });
+
   beforeEach(() => {
+    assembliesHelper = MockService(AssembliesHelper);
+    spyOnAllFunctions(assembliesHelper);
+
     TestBed.configureTestingModule({
       providers: [
         ItemManagerStateService,
@@ -44,6 +54,8 @@ describe('ItemManagerStateService', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacade },
+        { provide: AssembliesHelper, useValue: assembliesHelper },
+        { provide: ContentViewTypeService, useFactory: () => contentViewTypeService },
       ],
     });
   });
@@ -92,12 +104,44 @@ describe('ItemManagerStateService', () => {
 
   describe('accessCraftTableEnabled$', () => {
     [
-      { featureFlag: true, feature: 'FEA-MEP-CRAFTTABLE', expected: true },
-      { featureFlag: false, feature: 'FEA-MEP-CRAFTTABLE', expected: false },
-      { featureFlag: true, feature: 'FEA-MEP-CORE', expected: false },
-      { featureFlag: false, feature: 'FEA-MEP-CORE', expected: false },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        checkRegionWithIndustries: true,
+        accessCraftTableEnabled: true,
+      },
+      {
+        featureFlag: true,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        checkRegionWithIndustries: false,
+        accessCraftTableEnabled: false,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        checkRegionWithIndustries: true,
+        accessCraftTableEnabled: false,
+      },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-CRAFTTABLE',
+        checkRegionWithIndustries: false,
+        accessCraftTableEnabled: false,
+      },
+      { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
+      { featureFlag: true, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: false, accessCraftTableEnabled: false },
+      { featureFlag: false, feature: 'FEA-MEP-OTHER', checkRegionWithIndustries: true, accessCraftTableEnabled: false },
+      {
+        featureFlag: false,
+        feature: 'FEA-MEP-OTHER',
+        checkRegionWithIndustries: false,
+        accessCraftTableEnabled: false,
+      },
     ].forEach((testCase) =>
-      it(`should be ${testCase.expected} based on feature flag ${testCase.featureFlag} and feature ${testCase.feature}`, (done) => {
+      it(`should provide value ${testCase.accessCraftTableEnabled} for accessCraftTable when
+        feature flag is ${testCase.featureFlag},
+        feature is ${testCase.feature} and
+        checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, (done) => {
         const trimbleLicense = {
           features: [testCase.feature],
         } as TrimbleLicense;
@@ -105,9 +149,13 @@ describe('ItemManagerStateService', () => {
         licenseFacade.featureFlagData$ = of({ TruEst_AccessCraftTable: testCase.featureFlag } as FeatureToggleData);
         licenseFacade.license$ = of(trimbleLicense);
 
+        (assembliesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
+          testCase.checkRegionWithIndustries
+        );
+
         const subject = TestBed.inject(ItemManagerStateService);
         subject.accessCraftTableEnabled$.subscribe((result) => {
-          expect(result).toBe(testCase.expected);
+          expect(result).toBe(testCase.accessCraftTableEnabled);
           done();
         });
       })

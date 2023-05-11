@@ -13,8 +13,8 @@ module.exports = function (config) {
         emitWarning: false,
         global: {
           statements: 94,
-          branches: 84,
-          functions: 96,
+          branches: 91,
+          functions: 97,
           lines: 94,
         },
       },

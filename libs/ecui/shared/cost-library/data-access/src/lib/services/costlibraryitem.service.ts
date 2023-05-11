@@ -17,7 +17,7 @@ export class CostLibraryItemService extends CrudService {
     @Inject(CostLibraryConfig) public env: CostLibraryConfig,
     private readonly sanitizer: DomSanitizer
   ) {
-    // It's defined in twineui\src\assets\environment.*.js, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
+    // It's defined in apps\ecui\src\environments\environment.ts, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
     // items is from the prefix of controller name, ItemsController
     super(env.costLibraryURI, 'items', http);
   }
@@ -27,22 +27,12 @@ export class CostLibraryItemService extends CrudService {
   }
 
   uploadImageAndUpdateDomain(file: FormData): Observable<string> {
-    this.headers = new HttpHeaders({ 'Accept-Language': localStorage.getItem('languageId') });
-    this.headers.append('Content-Type', 'multipart/form-data');
-    this.headers.append('responseType', 'text');
-    return this.client.post(this.getApiUri('UploadImageAndUpdateDomain'), file, {
-      headers: this.headers,
-      responseType: 'text',
-    });
+    return this.postForm<string>('UploadImageAndUpdateDomain', file);
   }
 
   uploadImage(file: FormData): Observable<string> {
-    this.headers = new HttpHeaders({ 'Accept-Language': localStorage.getItem('languageId') });
-    this.headers.append('Content-Type', 'multipart/form-data');
-    this.headers.append('responseType', 'text');
-    return this.client.post(this.getApiUri('UploadImage'), file, { headers: this.headers, responseType: 'text' });
+    return this.postForm<string>('UploadImage', file);
   }
-
   deleteImage(fileDetails: FormData): Observable<boolean> {
     console.log(fileDetails);
     this.headers = new HttpHeaders({ 'Accept-Language': localStorage.getItem('languageId') });

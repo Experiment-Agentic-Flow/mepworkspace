@@ -14,7 +14,8 @@ import {
   BaseModalData,
   SnackbarEntryActionType,
   BsComboBoxComponent,
-  MoreKeys
+  MoreKeys,
+  SnackbarEntryMessageType
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { EditingCostTypeRow } from '../../editing-cost-type-row';
@@ -31,7 +32,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       this.costType = value;
     }
   }
-
   @Input('allCostTypes') set setAllCostTypes(value: EditingCostTypeRow[]) {
     if (value) {
       this.allCostTypes = value;
@@ -42,6 +42,8 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       this.costType.divCostTypeRow = value;
     }
   }
+
+  @Output() duplicate = new EventEmitter<string>();
 
   @ViewChild('textCostCategory')
   set setTextCostCategory(value: TextInputComponent) {
@@ -187,7 +189,15 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
               this.costTypesFacade.createCostType(costTypeDto);
             }
-          });
+          },
+          error => {
+            if (error) {
+              this.newRowDelete.emit(this.costType);
+              this._snackbarService.show('cost-types', SnackbarEntryMessageType.Error, this.translation.translate('costTypes.validationError'), SnackbarEntryActionType.None);
+              return;
+            }
+          }
+        );
     
       }
     } else {
@@ -376,16 +386,13 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     }
 
     if (key === MoreKeys.Duplicate) {
-      this.duplicateCostType(this.costType);
+      // Let parent do it
+      this.duplicate.emit(this.costType.costType.id);
     }
   }
 
   deleteCostType() {
     this.costTypesFacade.deleteCostType(this.costType.costType.id);
-  }
-
-  duplicateCostType(costType: EditingCostTypeRow) {
-    this.costTypesFacade.duplicateCostType(costType.costType.id);
   }
 
   get isDisabled(): boolean {

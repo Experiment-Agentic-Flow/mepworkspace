@@ -1,4 +1,3 @@
-import { ChangeType } from "@hcworkspace/ecui/utils-common";
 
 export class ChangeHistoryRow {
   // Local time; convert if server uses different format
@@ -11,7 +10,8 @@ export class ChangeHistoryRow {
   // The ID of object the change is related to. 
   // Could be the object for EstimateItem which may include its Estimate; if not, parent ID is needed
   objectId: string;
-  changeType: ChangeType;
+  changeType: string;
+  changeMethod: string;
 
   expandedSections: ChangeHistoryRowSection[] = [];
 
@@ -51,8 +51,9 @@ export class ChangeHistoryRowEntry {
             this.isFromToEntry = true;
         }
 
-        this.valuesHtml = "&bullet;&nbsp;";
+        this.valuesHtml = "";
         if (this.isLabelEntry) {
+          this.valuesHtml = "&bullet;&nbsp;";
           // Ditto on <i>
           this.valuesHtml += `<i>${this.labelText}:</i>&nbsp;&nbsp;`;
         }

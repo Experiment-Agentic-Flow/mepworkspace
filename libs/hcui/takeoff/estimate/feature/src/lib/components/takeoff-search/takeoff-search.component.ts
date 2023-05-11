@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
@@ -23,8 +23,6 @@ import {
 export class TakeoffSearchComponent implements OnInit {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
-  @Input() panelHeight = 'calc(100vh - 86px)';
-  @Input() panelTopPosition = '39px';
   @Input() showAutomaticFittings = false;
   @Input() isQuantityReadOnly: boolean;
 
@@ -39,7 +37,6 @@ export class TakeoffSearchComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
   selectedLineItem$: Observable<EstimateLineItem>;
-
   constructor(
     private stateService: StateService,
     private translocoService: TranslocoService,
@@ -48,29 +45,22 @@ export class TakeoffSearchComponent implements OnInit {
   ) {}
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemAdded$.subscribe((item) => {
-      this.takeoffContentService.prepareContentForTakeoff(item.data.id, item.providerKey as Catalog);
+    options.api.events.searchItemsAdded$.subscribe((item) => {
+      this.takeoffContentService.prepareContentForTakeoff(item.data[0].id, item.providerKey as Catalog);
       this.showAddTakeoffPanel$.next(true);
       this.takeoffPanelOpenChange.emit(true);
     });
   }
 
   ngOnInit() {
-    this.contentSearchOptions.actions.addSearchItem.text =
-      this.translocoService.translateObject('takeoff.addTakeoffButton');
+    this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
+      'estimateTakeoffFeature.addTakeoffButton'
+    );
     this.stateService.libraryContentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
 
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
-    this.stateService.featureDevBreadcrumbs$
-      .pipe(
-        take(1),
-        filter((featureDevBreadcrumbs) => featureDevBreadcrumbs)
-      )
-      .subscribe(() => {
-        this.panelHeight = 'calc(100vh - 119px)';
-      });
   }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {

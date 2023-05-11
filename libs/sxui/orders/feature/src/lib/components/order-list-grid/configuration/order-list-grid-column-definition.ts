@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from "@angular/core";
 import { OrderStatusCellTemplateComponent } from '../templates/order-status-cell-template.components';
 import { OrderProjectNameCellTemplateComponent } from '../templates/order-project-name-cell-template.component';
+import { OrderErpSyncStatusCellTemplateComponent } from '../templates/order-erp-sync-status-cell-template.component';
 
 @Injectable()
 export class OrderListGridColumnDefinition {
@@ -18,15 +19,11 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.po#`),
       dataField: 'number',
       name: 'number',
-      sortOrder: 'asc',
       minWidth: 50,
       allowSearch: true,
       customCellTemplate: {
         templateName: 'purchaseOrderTemplate',
         component: PurchaseOrderCellTemplateComponent
-      },
-      calculateSortValue: (rowData) => {
-        rowData.number.replace(/\D/g, '')
       }
     });
   }
@@ -107,6 +104,20 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOfItems`),
       dataField: 'totalQuantity',
       name: 'totalOfItems'
+    });
+  }
+
+  get erpSyncStatus() {
+    return createColumnOptions({
+      allowResizing: true,
+      caption: this.translocoService.translate(`${this.translationBaseSelector}.erpSyncStatus`),
+      dataField: 'erpSyncStatus',
+      name: 'erpSyncStatus',
+      customCellTemplate : {
+        templateName: 'erpSyncStatusTemplate',
+        component: OrderErpSyncStatusCellTemplateComponent
+      },
+      allowSearch: true
     });
   }
 

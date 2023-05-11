@@ -29,8 +29,7 @@ const applicationSettingsReducer = createReducer(
   })),
   on(ApplicationSettingsActions.loadApplicationSettingsSuccess, (state, { applicationSettings }) => {
     const updatedApplicationSettings = { ...applicationSettings };
-    const selectedIndustries = getSelectedIndustries(applicationSettings);
-    updatedApplicationSettings.selectedIndustries = selectedIndustries;
+
     return {
       ...state,
       applicationSettings: updatedApplicationSettings,
@@ -68,20 +67,15 @@ const applicationSettingsReducer = createReducer(
     isApplicationSettingsPending: false,
     error: null,
   })),
-  on(
-    ApplicationSettingsActions.saveApplicationSettingsSuccess,
-    ApplicationSettingsActions.saveDefaultMeasurementUnitsSuccess,
-    (state, { applicationSettings }) => {
-      const updatedApplicationSettings = { ...applicationSettings };
-      const selectedIndustries = getSelectedIndustries(applicationSettings);
-      updatedApplicationSettings.selectedIndustries = selectedIndustries;
-      return {
-        ...state,
-        applicationSettings: updatedApplicationSettings,
-        isApplicationSettingsPending: false,
-      };
-    }
-  ),
+  on(ApplicationSettingsActions.saveApplicationSettingsSuccess, (state, { applicationSettings }) => {
+    const updatedApplicationSettings = { ...applicationSettings };
+
+    return {
+      ...state,
+      applicationSettings: updatedApplicationSettings,
+      isApplicationSettingsPending: false,
+    };
+  }),
   on(ApplicationSettingsActions.updateApplicationSettingsLoading, (state, { isApplicationSettingsPending }) => ({
     ...state,
     isApplicationSettingsPending: isApplicationSettingsPending,
@@ -90,13 +84,4 @@ const applicationSettingsReducer = createReducer(
 
 export function reducer(state: ApplicationSettingsState | undefined, action: Action) {
   return applicationSettingsReducer(state, action);
-}
-
-function getSelectedIndustries(applicationSettings) {
-  // Set selectedIndustries to the current industry if not already set
-  if (!applicationSettings.selectedIndustries || applicationSettings.selectedIndustries.length < 1) {
-    return [applicationSettings.industry];
-  }
-
-  return applicationSettings.selectedIndustries;
 }

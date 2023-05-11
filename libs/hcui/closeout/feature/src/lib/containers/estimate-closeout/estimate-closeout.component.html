@@ -1,4 +1,4 @@
-<div class="h-100 closeout-wrapper">
+<div class="h-100 closeout-wrapper" [ngClass]="{'hasBreadcrumbs' : (featureDevBreadcrumbsEnabled$ | async)}">
   <div [mepSpinner]="isBusy$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre" class="container-fluid h-100"
     *transloco="let t; read: 'closeout.header'">
     <div class="row flex-x1-nowrap white-bg footer-margin-bottom closeout-container" id="estimateCloseout">
@@ -10,7 +10,7 @@
 
   <div class="footer" *transloco="let t; read: 'closeout'">
     <div class="footer-export" *ngIf="isOnFinalPricing">
-      <button class="t-button outlined --small" type="button" id="exportButton" (click)="exportEstimate()">
+      <button class="t-button outlined" type="button" id="exportButton" (click)="exportEstimate()">
         {{ t('finalPricingTab.estimateExportButton') }}
       </button>
     </div>

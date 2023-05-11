@@ -240,7 +240,7 @@ declare global {
        * @param pointer x,y object of point coordinates we want to check.
        * @return true if target contains pointer, false otherwise
        */
-      searchPossibleTarget(this: AnnotationCanvas, possibleTarget: fabric.Object, pointer: { x: number; y: number });
+      searchPossibleTarget(this: AnnotationCanvas, possibleTarget: fabric.Object, pointer: { x: number; y: number }): boolean;
       cancelRequestedRender(this: AnnotationCanvas, force?: boolean);
       /**
        * Updates canvas' viewport transform with given zoom value and absolute pan coords.

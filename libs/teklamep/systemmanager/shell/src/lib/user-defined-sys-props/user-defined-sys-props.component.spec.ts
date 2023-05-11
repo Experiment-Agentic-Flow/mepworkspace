@@ -228,7 +228,7 @@ describe('UserDefinedSysPropsComponent IT', () => {
     systemCode.nativeElement.dispatchEvent(new Event('input'));
 
     // trigger the save
-    const button = fixture.debugElement.query(By.css('.save-button'));
+    const button = fixture.debugElement.query(By.css('#save-button'));
     button.nativeElement.dispatchEvent(new Event('click'));
 
     const cancelButton = getButton('en.cancel');
@@ -261,7 +261,7 @@ describe('UserDefinedSysPropsComponent IT', () => {
     expect(buttons.length).toBe(2);
 
     // trigger the click
-    const button = fixture.debugElement.query(By.css('.cancel-button'));
+    const button = fixture.debugElement.query(By.css('#cancel-button'));
     button.nativeElement.dispatchEvent(new Event('click'));
 
     fixture.detectChanges();

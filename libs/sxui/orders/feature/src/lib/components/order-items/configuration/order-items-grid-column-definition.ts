@@ -20,11 +20,11 @@ export class OrderItemsGridColumnDefinitions {
     });
   }
 
-  get description() {
+  get componentName() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.itemDescription`),
-      dataField: 'description',
-      name: 'description',
+      dataField: 'componentName',
+      name: 'componentName',
     });
   }
 
@@ -36,12 +36,12 @@ export class OrderItemsGridColumnDefinitions {
     });
   }
 
-  get totalPrice() {
+  get totalCost() {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.price`),
-      dataField: 'totalPrice',
+      dataField: 'totalCost',
       alignment: 'right',
-      name: 'totalPrice',
+      name: 'totalCost',
       cellTemplate: 'precisionTwoCell',
     });
   }

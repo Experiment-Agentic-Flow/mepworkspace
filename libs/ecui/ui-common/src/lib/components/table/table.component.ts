@@ -10,7 +10,6 @@ import { MoreKeys } from '../more-menu/more-menu.component';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
 import { BreadcrumbItem, EmptyStateData, FindState, TextInputComponent, TextInputLogic } from "@hcworkspace/ecui/ui-common";
-//import { ToolbarHelper } from "@hcworkspace/ecui/shared/estimates/feature";
 
 export enum ButtonTypes {
   None = "None",
@@ -344,7 +343,7 @@ export class TableComponent implements OnInit {
        event.stopPropagation();
     }
     if (!this.isDisabledRow(rowIndex)) {
-       this.rowDoubleClick.emit({row: row});
+       this.rowDoubleClick.emit({row: row });
     }
   }
 
@@ -553,7 +552,11 @@ export class TableComponent implements OnInit {
     let placeholder = "";
     if (this.translation && this.columnInfos) {
       let columnInfo = this.columnInfos[columnIndex];
-      placeholder = this.translation.translate("enterFieldDisplayNamePlaceholder", columnInfo);
+      if (columnInfo.placeholder == undefined)
+        placeholder = this.translation.translate("enterFieldDisplayNamePlaceholder", columnInfo);
+      else 
+        placeholder = columnInfo.placeholder;
+        
     }
     return placeholder;
   }

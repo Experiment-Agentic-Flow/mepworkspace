@@ -25,6 +25,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
     CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
     CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
     CanvasCoordinates xy500CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[13];
+    CanvasCoordinates xy550CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[14];
     CanvasCoordinates xy700CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[16];
 
     //Annotation Properties Data - Imperial
@@ -173,7 +174,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
     public void WhenTheEstimatorCopyAndPastesThePolygonWorkspaceOnDifferentDrawing()
     {
       int[] xyCoords = {
-        xy500CanvasCoordinates.xCoord,
+        xy550CanvasCoordinates.yCoord,
         xy500CanvasCoordinates.yCoord,
       };
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");

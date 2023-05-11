@@ -1,5 +1,6 @@
 {
   "welcome": "Willkommen zu",
+  "dateTimeFormat": "dd.MM.yyyy",
   "customer": {
     "customerSelected": "Ausgewählter Kunde",
     "changeSelectedCustomer": "Ausgewählten Kunden ändern",
@@ -24,7 +25,11 @@
   "leftNavigation": {
     "projects": "Projekte",
     "myOrders": "Meine Bestellungen",
-    "mySuppliers": "Meine Lieferanten"
+    "mySuppliers": "Meine Lieferanten",
+    "contractorManagement": "Manage Contractors",
+    "jobAnalysis": "Job Analysis",
+    "quotesAndOrders":"Quotes & Orders",
+    "priceFileProcessing":"Price File Processing"
   },
   "yesDelete": "Ja, löschen",
   "permanentlyDeleteItem": "Artikel endgültig löschen?",
@@ -38,11 +43,6 @@
   },
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "Neuberechnung der bearbeiteten Artikelwerte fehlgeschlagen"
-  },
-  "region": {
-    "mechanical": "Gebäudetechnik",
-    "electrical": "Elektro",
-    "hvac": "HLK"
   },
   "countries": {
     "AF": "Afghanistan",

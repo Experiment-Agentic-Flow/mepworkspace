@@ -70,8 +70,8 @@ Scenario: Add items to Favorites List
 
 Scenario: Delete items from  Favorites List
   Given the estimator for <regionIndustry> has logged in
-  And the estimator adds items to a Favorites List
-  When the estimator deletes items from a Favorites List
+  When the estimator adds items to a Favorites List
+  And the estimator deletes items from a Favorites List
   Then the items are deleted from the Favorites List
 
    Examples:

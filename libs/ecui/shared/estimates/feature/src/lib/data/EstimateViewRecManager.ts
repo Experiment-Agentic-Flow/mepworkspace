@@ -1,3 +1,4 @@
+import { Injectable, EventEmitter } from '@angular/core';
 import { iif, Subject, Subscription } from 'rxjs';
 import { Estimate } from './Estimate';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from './EstimateItem';
@@ -36,6 +37,8 @@ import { TranslocoService } from '@ngneat/transloco';
 //import { environment } from 'apps/ecui/src/environments/environment';
 import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
+import { Pass, PassType, PassValue } from "./pass";
+import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 
 export class EstimateViewRecManager implements ViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any;
@@ -90,7 +93,8 @@ export class EstimateViewRecManager implements ViewRecManager {
     public viewState: ViewState,
     public viewRecTypeId: string,
     public translation: TranslocoService,
-    public undoRedoStack: UndoRedoStack
+    public takeoffCalculatorService: TakeoffCalculatorService,
+    public undoRedoStack: UndoRedoStack    
   ) {
     this.inActiveEstimateItemStyle = new CssStyleOverride();
     this.inActiveEstimateItemStyle.fontStyle = "italic";
@@ -500,11 +504,6 @@ export class EstimateViewRecManager implements ViewRecManager {
         const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues, 2);
         fieldNamesFromChanges.forEach(fieldName => changedFieldNames.push(fieldName));
       } else {
-        const keyQuantityTypeField = fieldName === EstimateItem.nameof("keyQuantityType"); 
-        if(keyQuantityTypeField){
-          newValue = entity.estimate.keyQuantityTypes.find(item=> item.id === newValue)?.id;
-        }
-
         const oldValue = entity.getFieldValue(fieldName);
         const oldTotal = entity.total ?? 0;
 
@@ -517,6 +516,7 @@ export class EstimateViewRecManager implements ViewRecManager {
               calculateTotalsPage = true;
             }
         } else {
+            const quantityField = fieldName === EstimateItem.nameof("takeoffQuantity") || fieldName === EstimateItem.nameof("takeoffQuantityAdjusted");          
             const cict = entity.getCostItemAndTypeFromFieldName(fieldName);
 
             entity.setFieldValue(fieldName, newValue);
@@ -533,12 +533,17 @@ export class EstimateViewRecManager implements ViewRecManager {
                 delete trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")][cict.costType.code];
               if (Object.keys(trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")]).length == 0)
                 delete trackableChangeUpdate.fromValues[EstimateItem.nameof("costItemsByCode")];
+            } else if (quantityField) {
+              const pass = entity.addEditPass(oldValue, entity.takeoffUnit, newValue, entity.takeoffUnit);
+              const passKey = Pass.composePassNumberFieldName(pass.passNumber);
+      
+              trackableChangeUpdate.toValues[EstimateItem.nameof("passesByNumber")] = { [passKey]: pass};
             }
 
             trackableChangeUpdate.changeMethod = changeMethod;
             const fieldNamesFromChangesFrom = this.getPropertyPathsFromObject(entity.typeId, trackableChangeUpdate.fromValues);
             const fieldNamesFromChangesTo = this.getPropertyPathsFromObject(entity.typeId, trackableChangeUpdate.toValues);
-            FieldUtils.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo).forEach((elem) => changedFieldNames.push(elem));
+            FieldPath.combinePathArrays(fieldNamesFromChangesFrom, fieldNamesFromChangesTo).forEach((elem) => changedFieldNames.push(elem));
 
             changedFieldNames.push(fieldName);
 
@@ -754,6 +759,11 @@ export class EstimateViewRecManager implements ViewRecManager {
     return { viewRecs: entities, fieldName: fieldName };
   }
 
+  public isPassChangeMethod(changeMethod: ChangeMethod) {
+    return changeMethod === ChangeMethod.AddQuantity || changeMethod === ChangeMethod.SubtractQuantity || changeMethod === ChangeMethod.UpdateQuantity || 
+      changeMethod === ChangeMethod.ReplacePass || changeMethod === ChangeMethod.RemovePass;
+  }
+
   public doUndoRedoFieldChange(uc: UndoableChangeField, isRedo: boolean, uiContext: object): boolean {
     const estimate = this.viewRecParent as Estimate;
     const valuesObject = isRedo ? uc.toValues : uc.fromValues;
@@ -794,13 +804,30 @@ export class EstimateViewRecManager implements ViewRecManager {
           }
         }
       } else {
+        const isQtyField = uc.baseChangeFieldName === EstimateItem.nameof("takeoffQuantity");
         const fieldNames = FieldPath.getPropertyPathsFromObject(valuesObject);
         const fieldNamesOther = FieldPath.getPropertyPathsFromObject(otherValuesObject);
-        fieldNamesFromChanges = FieldUtils.combinePathArrays(fieldNames, fieldNamesOther);
-        fieldNamesFromChanges.forEach(fieldName => {
+        fieldNamesFromChanges = FieldPath.combinePathArrays(fieldNames, fieldNamesOther);
+        if (isQtyField && this.isPassChangeMethod(uc.changeMethod)) {
+          const passesByNumberKey = EstimateItem.nameof("passesByNumber");
+          let passFieldNames = fieldNamesFromChanges.filter(fn => fn.startsWith(passesByNumberKey + "."));
+          let nonPassFieldNames = fieldNamesFromChanges.filter(fn => ! fn.startsWith(passesByNumberKey + "."));
+          passFieldNames = passFieldNames.map(fn => FieldPath.getPartialObjectPath(fn, 2));
+          fieldNamesFromChanges = FieldPath.combinePathArrays(nonPassFieldNames, passFieldNames);
+        }  
+
+        FieldPath.sortPropertyPaths(fieldNamesFromChanges).forEach(fieldName => {
           let value = FieldPath.getValueFromPropertyPath(valuesObject, fieldName);
+          if (value === undefined) {
+            value = estimateItem.getDefaultValueByFieldName(fieldName);
+          }
+
           estimateItem.setFieldValue(fieldName, value);
         });
+
+        if (isQtyField && this.isPassChangeMethod(uc.changeMethod) && this.takeoffCalculatorService) {
+          this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.PassesChanged, new PassesChange(estimateItem.id, estimateItem.passesByNumber));              
+        }
 
         if (this.uiContextActiveComponent.component instanceof SpreadsheetComponent) {
           this.viewState.setSelectionByRowIdAndFieldName(estimateItem.id, uc.baseChangeFieldName);
@@ -1098,3 +1125,11 @@ export class EstimateViewRecManager implements ViewRecManager {
     }
   }
 }
+
+@Injectable({ providedIn: "root" })
+export class EstimateItemNotifier {
+  itemsUpdated = new EventEmitter<string[]>();
+  itemsDeleted = new EventEmitter<EstimateItem[]>();  
+}
+
+

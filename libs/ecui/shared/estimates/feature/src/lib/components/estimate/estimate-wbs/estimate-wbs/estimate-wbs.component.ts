@@ -12,11 +12,13 @@ import { SnackbarService } from 'libs/ecui/ui-common/src/lib/components/snackbar
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/ecui/ui-common/src/lib/components/snackbar/snackbar-entry';
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
 import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { ChangeMethod, WbsHierarchyNotifier, WbsTypeNotifier } from '@hcworkspace/ecui/ui-common';
+import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
 import { Estimate } from '../../../../data/Estimate';
 import { EstimateDataAccess } from '../../../../services/EstimateDataAccess';
 import { WbsHierarchy } from '../../../../data/WbsHierarchy';
+import { WbsType } from '../../../../data/WbsType';
 import { EstimateChangeHelper } from '../../helpers/EstimateChangeHelper';
+import { WbsTypeNotifier, WbsHierarchyNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 
 @Component({
   selector: 'twineworkspace-estimate-wbs',
@@ -94,6 +96,39 @@ export class EstimateWbsComponent implements OnInit, OnDestroy {
     //     }*/
     //   }
     // });
+
+    this.systemWbsesFacade.getUpdated$
+    .pipe(
+      filter((updatedWbsType) => !!updatedWbsType),
+      takeUntil(this.unsubscribe)
+    )
+    .subscribe((updatedWbsType) => {
+      let wbsTypeId = updatedWbsType.id;
+      let oldWbsName = "";
+      let newWbsName = "";
+      this.estimate.wbsHierarchies.forEach((wbsHierarchy) => {
+        if (wbsHierarchy.id === updatedWbsType.id) { // Wbs type header name update
+          oldWbsName = wbsHierarchy.name;
+          newWbsName = updatedWbsType.name;
+          
+          wbsHierarchy.name = updatedWbsType.name;
+        } else if (
+          updatedWbsType.parentWorkBreakDownTypeId &&
+          updatedWbsType.rootWorkBreakDownTypeId === wbsHierarchy.id // Wbs hierarchy's Wbs type name update
+        ) {
+          wbsHierarchy.wbsTypes.forEach((wbsType) => {
+            if (wbsType.id === updatedWbsType.id) {
+              oldWbsName = wbsType.name;
+              newWbsName = updatedWbsType.name;
+    
+              wbsType.name = updatedWbsType.name;
+            }
+          });
+        }
+      });
+
+      this.wbsTypeNotifier.itemsUpdated.emit({ wbsTypeId: wbsTypeId, changeType: ChangeType.Update,  fieldName: WbsType.nameof("name"), oldValue: oldWbsName, newValue: newWbsName});
+    });
 
     this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {

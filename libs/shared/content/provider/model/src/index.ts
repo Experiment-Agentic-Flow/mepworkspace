@@ -7,3 +7,5 @@ export * from './lib/models/length-count-assembly-detail.model';
 export * from './lib/models/search-response.model';
 export * from './lib/models/trade-service-data.model';
 export * from './lib/models/classifications-response.model';
+export * from './lib/models/pricing-data.model';
+export * from './lib/models/labor-data.model';

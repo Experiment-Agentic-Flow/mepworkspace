@@ -1,17 +1,17 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';
-import { ContractorsListGridColumnDefinition } from './configuration/contractors-list-grid-column-definition';
-import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
-
 import { ContractorsListGridComponent } from './contractors-list-grid.component';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
-import { By } from '@angular/platform-browser';
-import { DxDrawerModule, DxPopupModule, DxTemplateModule } from 'devextreme-angular';
+import {
+  DxDrawerModule,
+  DxDropDownBoxModule,
+  DxPopupModule,
+  DxTemplateModule,
+} from 'devextreme-angular';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
 
 describe('ContractorsListGridComponent', () => {
@@ -26,25 +26,6 @@ describe('ContractorsListGridComponent', () => {
       dataSource: [],
     });
 
-    const gridConfigFactoryStub = MockService(ContractorsListGridConfig, {
-      getGridOptions: () => mockGridOptions(),
-    });
-
-    const gridColumnDefinitionStub = MockService(ContractorsListGridColumnDefinition, {
-      supplier: {
-        columns: [{ dataField: 'branch' }, { dataField: 'address' }],
-      },
-      contractor: {
-        columns: [{ dataField: 'contractorName' }, { dataField: 'user' }, { dataField: 'companyAddress' }],
-      },
-      relationship: {
-        columns: [{ dataField: 'status' }, { dataField: 'statusDate' }, { dataField: 'priceColumn' }],
-      },
-      actionHeader: {
-        columns: [{ dataField: 'actions' }],
-      },
-    });
-
     const manageContractorsTranslocoLoadServiceStub = MockService(ManageContractorsTranslocoLoadService, {
       isTranslationLoaded$: of(true),
     });
@@ -54,15 +35,15 @@ describe('ContractorsListGridComponent', () => {
       closeAssignPopUp: () => {},
       openUploadPopUp: () => {},
       closeUploadPopUp: () => {},
+      openEditPopUp: () => {},
+      closeEditPopUp: () => {},
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, DxTemplateModule, DxDrawerModule, DxPopupModule],
+      imports: [TranslocoTestingModule, DxTemplateModule, DxDrawerModule, DxPopupModule, DxDropDownBoxModule],
       declarations: [ContractorsListGridComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ContractorsListGridColumnDefinition, useFactory: () => gridColumnDefinitionStub },
-        { provide: ContractorsListGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: ManageContractorsTranslocoLoadService, useFactory: () => manageContractorsTranslocoLoadServiceStub },
         { provide: ManageContractorsFacade, useFactory: () => manageContractorsFacadeStub },
       ],
@@ -75,33 +56,6 @@ describe('ContractorsListGridComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  describe('Grid Configuration', () => {
-    it('should set the height to 100%', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.height).toEqual('100%');
-    });
-
-    it('should set the width t0 100%', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.width).toEqual('100%');
-    });
-
-    it('should set the editing mode to cell', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.editing!.mode).toEqual('cell');
-    });
-
-    it('should set the scrolling accordingly', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.scrolling!.showScrollbar).toEqual('onHover');
-    });
-
-    it('should set the "No Data" message when there is no data available', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataText).toEqual('en.manageContractors.contractorsListGrid.noData');
-    });
   });
 
   describe('Cell click', () => {
@@ -157,12 +111,44 @@ describe('ContractorsListGridComponent', () => {
     });
   });
 
-  describe('onUploadPopUpClose', () => {
-    it(`should close upload popup`, () => {
+  describe('getDisabledStatus', () => {
+    it('should get disabled status', () => {
       const fixture = TestBed.createComponent(ContractorsListGridComponent);
       const component = fixture.componentInstance;
-
-      component.onUploadPopUpClose();
+      const value1 = new Date('2018-04-30T02:15:12.356Z');
+      const value2 = new Date('2018-04-30T02:15:12.356Z');
+      spyOn(component, 'onSortingMethod').and.callThrough();
+      const result = component.onSortingMethod(value1, value2);
+      console.log(result);
     });
+  });
+
+  describe('onSortingMethod', () => {
+    const cases = [
+      {
+        value1: new Date('2018-04-30T02:15:12.356Z'),
+        value2: new Date('2018-04-30T02:15:12.356Z'),
+        expected: 0
+      },
+      {
+        value1: new Date('2018-04-30T02:15:12.356Z'),
+        value2: new Date('2018-04-30T02:16:12.356Z'),
+        expected: 1
+      },
+      {
+        value1: new Date('2018-04-30T02:16:12.356Z'),
+        value2: new Date('2018-04-30T02:15:12.356Z'),
+        expected: -1
+      }
+    ];
+    cases.forEach((testData) => {
+    it(`should sort date`, () => {
+      const fixture = TestBed.createComponent(ContractorsListGridComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'onSortingMethod').and.callThrough();
+      const result = component.onSortingMethod(testData.value1, testData.value2);
+      expect(result).toEqual(testData.expected);
+    });
+  })
   });
 });

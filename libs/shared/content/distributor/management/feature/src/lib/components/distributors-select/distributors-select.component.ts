@@ -1,11 +1,11 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { skip, take } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { DistributorsSelectGridColumnDefinition } from './configuration/distributors-select-grid-column-defenition';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { Distributor, DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
@@ -25,7 +25,7 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private gridConfig: DistributorsSelectGridConfig,
-    private distributorManagementFacade: DistributorManagementFacade
+    private distributorManagementFacade: DistributorManagementFacade,
   ) {}
 
   ngOnInit(): void {
@@ -36,11 +36,31 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
   private setupDataSource() {
     this.gridOptions.dataSource = new DataSource(
       new CustomStore({
-        load: () => this.distributorManagementFacade.approvedDistributors$.pipe(skip(1), take(1)).toPromise(),
+        load: this.loadApprovedDistributors
       })
     );
-    this.distributorManagementFacade.loadMyDistributors();
-  }
+  };
+
+  loadApprovedDistributors = (loadOptions): Promise<{ data: MyDistributor[], totalCount: number }> => {
+    const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
+    const pageSize = loadOptions['take'];
+
+    this.distributorManagementFacade.loadMyDistributors(pageNumber, pageSize);
+
+    return new Promise((resolve, reject) => {
+      this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe))
+        .subscribe((response) => {
+          if(response) {
+            let approvedDistributors = response.items.filter((distributor) => distributor.status === DistributorStatus.Approved);
+            resolve({data: approvedDistributors, totalCount: response.totalItems})
+          }
+        }
+      ),
+      (error) => {
+        reject({data: [], totalCount: 0})
+      }
+    });
+  };
 
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
@@ -61,6 +81,11 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
       message: this.translocoService.translateObject('distributorManagement.distributorsGrid.noDataInfographicMessage'),
       showOnlyOnInitialLoad: false,
     };
+    options.remoteOperations = true;
+    options.scrolling.rowRenderingMode = 'virtual';
+    options.scrolling.mode = 'standard';
+    options.paging.pageSize = 100;
+
     return options;
   }
 

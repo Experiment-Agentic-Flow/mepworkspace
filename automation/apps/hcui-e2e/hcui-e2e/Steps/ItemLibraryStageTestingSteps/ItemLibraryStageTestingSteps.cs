@@ -1,0 +1,58 @@
+using hcui_e2e.Helpers.ItemLibrary;
+using hcui_e2e.Pages.ItemLibrary;
+using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.IO;
+using TechTalk.SpecFlow;
+using Xunit;
+
+namespace hcui_e2e.Steps.ItemLibraryStageTestingSteps
+{
+  [Binding]
+  public sealed class ItemLibraryStageTestingSteps
+  {
+    private ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
+    private ItemLibraryHelper _itemLibraryHelper;
+    private ItemLibraryPage _itemLibraryPage;
+    private string _noItemFound = "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.";
+
+    public ItemLibraryStageTestingSteps(ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
+    {
+      _itemLibraryHelper = itemLibraryHelper;
+      _itemLibraryPage = itemLibraryPage;
+    }
+
+    [When(@"there are no existing folders or item lists")]
+    public void WhenThereAreNoExistingFoldersOrItemLists()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+    [Then(@"a graphic is displayed stating that there are no folders or item lists")]
+    public void ThenAGraphicIsDisplayedStatingThatThereAreNoFoldersOrItemLists()
+    {
+      Assert.Equal(_itemLibraryPage.NoItemsMessageValue(), _noItemFound);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+    [When(@"the estimator cancels an attempt to create a new Item List")]
+    public void WhenTheEstimatorCancelsAnAttemptToCreateANewItemList()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CancelAddNewItemList(_itemLibrary.ItemListName);
+    }
+
+    [Then(@"the item is not displayed in the list")]
+    public void ThenTheItemIsNotDisplayedInTheList()
+    {
+      Assert.Equal(_itemLibraryPage.NoItemsMessageValue(), _noItemFound);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+  }
+}
+

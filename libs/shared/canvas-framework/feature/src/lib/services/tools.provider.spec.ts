@@ -56,6 +56,13 @@ describe('ToolsProvider', () => {
     });
   });
 
+  describe('automateTakeoff', () => {
+    it('should define COMMAND.toggleAutomateTakeoffPanel', () => {
+      const canvasCommand = toolsProvider.automateTakeoff;
+      expect(canvasCommand.command).toEqual(COMMAND.toggleAutomateTakeoffPanel);
+    });
+  });
+
   describe('pointText', () => {
     it('should define COMMAND.togglePointText', () => {
       const canvasCommand = toolsProvider.pointText;
@@ -101,22 +108,6 @@ describe('ToolsProvider', () => {
         enabled: true,
         active: false,
       });
-    });
-  });
-
-  describe('linkedPointGroup', () => {
-    it('should use existing pointGroup tool and draw annotations', () => {
-      const canvasCommand = toolsProvider.linkedPointGroup;
-      expect(canvasCommand.command).toEqual(COMMAND.drawAnnotation);
-      expect(canvasCommand.tool.name).toEqual(CANVAS_OBJECT_GROUP_TYPE.pointGroup);
-    });
-  });
-
-  describe('linkedConnectedLine', () => {
-    it('should use existing connectedLine tool and draw annotations', () => {
-      const canvasCommand = toolsProvider.linkedConnectedLine;
-      expect(canvasCommand.command).toEqual(COMMAND.drawAnnotation);
-      expect(canvasCommand.tool.name).toEqual(CANVAS_OBJECT_GROUP_TYPE.connectedLine);
     });
   });
 
@@ -242,18 +233,6 @@ describe('ToolsProvider', () => {
       expect(canvasCommand.enabled).toEqual(true);
       expect(canvasCommand.active).toEqual(false);
       expect(canvasCommand.state).toEqual(false);
-    });
-  });
-
-  describe('render PDF on canvas', () => {
-    it('should define COMMAND.renderPDFOnCanvas', () => {
-      const canvasCommand = toolsProvider.renderPDFOnCanvas;
-      expect(canvasCommand.id).toEqual('renderPDFOnCanvas');
-      expect(canvasCommand.type).toEqual(TOOL_TYPE.toggle);
-      expect(canvasCommand.command).toEqual(COMMAND.renderPDFOnCanvas);
-      expect(canvasCommand.category).toEqual(TOOL_CATEGORY.debug);
-      expect(canvasCommand.enabled).toEqual(true);
-      expect(canvasCommand.active).toEqual(false);
     });
   });
 

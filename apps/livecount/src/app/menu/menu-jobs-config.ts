@@ -1,51 +1,63 @@
 import { Injectable } from '@angular/core';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, of } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Observable, combineLatest } from 'rxjs';
+import { map, take } from 'rxjs/operators';
 import { MenuDefinition } from './menu-definition';
 
 @Injectable({
   providedIn: 'root',
 })
-export class MenuJobsConfig  {
-  private alive = true;
-
+export class MenuJobsConfig {
   constructor(
+    private estimatesFacade: EstimatesFacade,
+    private licenseFacade: LicenseFacade,
     private menuDefinition: MenuDefinition,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade
+    private mepAuthenticateFacade: MepAuthenticateFacade
   ) {}
 
   public getMenuItems(): Observable<MenuOptions> {
-    let isStandaloneBrowserApp = false;
-    
-    this.mepAuthenticateFacade.hasIdToken$.pipe(take(1)).subscribe((hasIdToken) => {
-      isStandaloneBrowserApp = hasIdToken;
-    });
+    return combineLatest([
+      this.mepAuthenticateFacade.hasIdToken$.pipe(take(1)),
+      this.licenseFacade.featureFlagData$.pipe(take(1)),
+      this.estimatesFacade.selectedEstimateId$.pipe(take(1)),
+    ]).pipe(
+      map(([isStandaloneBrowserApp, featureFlagData, selectedEstimateId]) => {
+        const isProjectsFeatureEnabled = featureFlagData?.LC_TrimbleConnectProjects;
+        const isOrganizeDrawingsFeatureEnabled = featureFlagData?.TruEst_LC_OrganizeDrawings;
 
-    let isProjectsFeatureEnabled = false;
-    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe((data) => {
-      isProjectsFeatureEnabled = data.LC_TrimbleConnectProjects;
-    });
+        const menuTopItems: Menu[] = [];
+        if (isStandaloneBrowserApp) {
+          if (isProjectsFeatureEnabled) {
+            menuTopItems.push(this.menuDefinition.projects(), this.menuDefinition.separator());
+          }
 
-    let menuTopItems: Menu[] = [];
-    if (isStandaloneBrowserApp && isProjectsFeatureEnabled) {
-      menuTopItems = menuTopItems.concat(this.menuDefinition.projects(), this.menuDefinition.separator());
-    }
-    if (isStandaloneBrowserApp) {
-      menuTopItems = menuTopItems.concat(this.menuDefinition.jobs(), this.menuDefinition.separator());
-    }
-    menuTopItems = menuTopItems.concat(this.menuDefinition.drawings(), this.menuDefinition.graphicalTakeoff());
+          menuTopItems.push(this.menuDefinition.jobs());
+        }
 
-    const menuBottomItems: Menu[] = [];
-    menuBottomItems.push(this.menuDefinition.settings());
+        if (isOrganizeDrawingsFeatureEnabled) {
+          menuTopItems.push(this.menuDefinition.attachments());
+        }
 
-    const menuOptions: MenuOptions = {
-      menuTop: menuTopItems,
-      menuBottom: menuBottomItems,
-    };
-    return of(menuOptions);
+        if (selectedEstimateId) {
+          if (menuTopItems.length > 0) {
+            menuTopItems.push(this.menuDefinition.separator());
+          }
+          menuTopItems.push(this.menuDefinition.drawings(), this.menuDefinition.graphicalTakeoff());
+        }
+
+        const menuBottomItems: Menu[] = [];
+        menuBottomItems.push(this.menuDefinition.settings());
+
+        const menuOptions: MenuOptions = {
+          menuTop: menuTopItems,
+          menuBottom: menuBottomItems,
+        };
+
+        return menuOptions;
+      })
+    );
   }
 }

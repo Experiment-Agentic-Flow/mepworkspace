@@ -1,42 +1,82 @@
 <div class="job-management-grid" *transloco="let t; read: translationBaseSelector">
-  <div class="job-management-header d-flex">
-    <h3 class="job-management-header-name">{{ t('title') }}</h3>
-    <div class="job-management-header-search-filter">
-      <div class="form-group">
-        <input class="form-control" id="Input1" placeholder="Search..." />
-      </div>
-    </div>
-    <div class="job-management-header-btns ml-auto">
-      <button type="button" class="btn btn-primary">{{ t('save') }}</button>
-      <button type="submit" (click)="onJobImportDialogOpen()" class="btn btn-primary">{{ t('createJob') }}</button>
-    </div>
-  </div>
 
   <dx-tree-list
-    id="jobs"
-    cssClass="jobs"
-    [dataSource]="jobs"
-    [rootValue]="-1"
-    keyExpr="ID"
-    parentIdExpr="Head_ID"
-    [autoExpandAll]="false"
+    id="jobSummaryTreeList"
+    [dataSource]="jobsDataSource"
+    itemsExpr="propertyGroups"
+    dataStructure="tree"
+    [autoExpandAll]="expanded"
+    [(expandedRowKeys)]="expandedRowKeys"
     [showRowLines]="true"
     [showBorders]="true"
+    [hoverStateEnabled]="true"
+    [wordWrapEnabled]="true"
+    [columnMinWidth]="180"
+    (onContentReady)="onContentReady($event)"
   >
-    <dxo-header-filter [visible]="true" [allowSearch]="true"></dxo-header-filter>
-    <dxo-scrolling mode="standard"></dxo-scrolling>
-    <dxo-paging [enabled]="true" [pageSize]="10"> </dxo-paging>
-    <dxo-pager [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20]" [showInfo]="true"> </dxo-pager>
+    <dxo-header-filter [visible]="true" [texts]="{ok: t('apply')}" [allowSearch]="true"></dxo-header-filter>
+    <dxo-scrolling mode="infinite"></dxo-scrolling>
+    <dxo-search-panel [visible]="true" [width]="230"></dxo-search-panel>
+    <dxo-toolbar>
+      <dxi-item location="before"><div class="job-management-header-name">{{ t('title') }}</div></dxi-item>
+      <dxi-item location="before" name="searchPanel"></dxi-item>
+      <dxi-item>
+        <dx-button
+          id="clearFilterBtn"
+          class="clear-filter-btn"
+          [text]="t('clearFilter')"
+          (click)="clearFilters()"
+          [disabled]="!disableExpandBtn">
+        </dx-button>
+      </dxi-item>
+      <dxi-item>
+          <dx-button
+            id="expandAllBtn"
+            class="expand-collapse-btn"
+            [text]="expanded ? t('collapseAll') : t('expandAll')"
+            (click)="expandCollapse()"
+            [disabled]="disableExpandBtn">
+          </dx-button>
+      </dxi-item>
+      <dxi-item>
+          <dx-button
+            id="summarySaveBtn"
+            class="save-btn"
+            stylingMode="contained"
+            type="default"
+            text="{{t('save')}}"
+          >
+          </dx-button>
+      </dxi-item>
+      <dxi-item>
+        <dx-button
+          id="summaryCreateBtn"
+          class="create-btn"
+          stylingMode="contained"
+          type="default"
+          text="{{t('createJob')}}"
+          (click)="onJobImportDialogOpen()"
+       >
+        </dx-button>
+      </dxi-item>
+  </dxo-toolbar>
 
-    <dxi-column dataField="parentName" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate"></dxi-column>
+    <dxi-column dataField="name" dataType="text" caption="{{t('jobName')}}" cellTemplate="jobNameCellTemplate" [minWidth]="220">
+      <dxo-header-filter [dataSource]="jobHeaderFilter"  [groupInterval]=jobHeaderInterval></dxo-header-filter>
+    </dxi-column>
+    <dxi-column dataField="priceEffectiveDate" dataType="date" [allowSorting]="false"></dxi-column>
     <dxi-column dataField="mfrName" caption="{{t('mfrName')}}"></dxi-column>
     <dxi-column dataField="status" caption="{{t('status')}}"></dxi-column>
-    <dxi-column dataField="priority" caption="{{t('priority')}}" cellTemplate="priorityCellTemplate"></dxi-column>
+    <dxi-column dataField="priority" caption="{{t('priority')}}" cellTemplate="priorityCellTemplate" [width]="150"></dxi-column>
     <dxi-column dataField="assignee" caption="{{t('assignee')}}" cellTemplate="assigneeCellTemplate"></dxi-column>
-    <dxi-column dataField="lastUpdated" caption="{{t('uploadedDate')}}" dataType="date"></dxi-column>
+    <dxi-column dataField="lastUpdated" caption="{{t('uploadedDate')}}" dataType="date" [width]="180"></dxi-column>
+    <dxi-column dataField="action" caption="{{t('actions')}}" [allowSorting]="false" [allowHeaderFiltering]="false" cellTemplate="actionsTemplate"></dxi-column>
 
     <div *dxTemplate="let cell of 'jobNameCellTemplate'">
-      {{cell.data.name}}
+      <div
+        [ngClass]="statusCheck(cell.data.status) ? 'header-name-click' : 'header-name-default'"
+        (click)="onJobNameClick(cell.data)">{{cell.data.name}}
+      </div>
     </div>
 
     <div *dxTemplate="let cell of 'assigneeCellTemplate'">
@@ -44,6 +84,7 @@
         id="assignee"
         [appendTo]="'body'"
         bindLabel="name"
+        bindValue="name"
         [items]="assigneeList"
         [(ngModel)]="cell.data.assignee"
         [multiple]="false"
@@ -67,37 +108,62 @@
       >
       </ng-select>
     </div>
+    <mep-job-management-actions-cell-template></mep-job-management-actions-cell-template>
   </dx-tree-list>
-</div>
 
-
-<dx-popup
-  [position]="'top'"
-  [width]="660"
-  [height]="'auto'"
-  [dragEnabled]="false"
-  [maxHeight]="600"
-  [showTitle]="true"
-  [title]="'Create Job'"
-  [visible]="isJobImportDialogVisible$ | async"
-  (onHiding)="onJobImportDialogClose()"
+  <!-- Job Import Dialog -->
+  <dx-popup
+    [position]="'top'"
+    [width]="660"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [maxHeight]="'80%'"
+    [showTitle]="true"
+    [title]="t('createJob')"
+    [visible]="isJobImportDialogVisible$ | async"
+    [showCloseButton]="false"
   >
-  <dx-scroll-view width="100%" height="100%">
+  <dx-scroll-view class="scroll-view">
     <mep-job-import *ngIf="isJobImportDialogVisible$ | async"></mep-job-import>
   </dx-scroll-view>
-</dx-popup>
+  </dx-popup>
 
-<dx-popup
-  [position]="'top'"
-  [width]="400"
-  [height]="'auto'"
-  [dragEnabled]="false"
-  [showTitle]="true"
-  [title]="'Create New Manufacturer'"
-  [visible]="isAddNewMfrDialogVisible$ | async"
-  (onHiding)="onAddNewMfrDialogClose()"
+  <!-- Add New Manufacturer Dailog -->
+  <dx-popup
+    [position]="'top'"
+    [width]="450"
+    [height]="'auto'"
+    [maxHeight]="'80%'"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('createMfr')"
+    [visible]="isAddNewMfrDialogVisible$ | async"
+    [showCloseButton]="false"
+    >
+    <dx-scroll-view class="scroll-view">
+      <mep-add-new-manufacturer *ngIf="isAddNewMfrDialogVisible$ | async"></mep-add-new-manufacturer>
+    </dx-scroll-view>
+  </dx-popup>
+
+  <!-- Configuration exists confirmation Dialog -->
+  <dx-popup
+    [width]="360"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="t('configExists')"
+    [visible]="isConfigExistsFlag"
+    (onHiding)="onConfigExistsDialogClose()"
   >
-  <dx-scroll-view width="100%" height="100%">
-    <mep-add-new-manufacturer *ngIf="isAddNewMfrDialogVisible$ | async"></mep-add-new-manufacturer>
+  <dx-scroll-view class="scroll-view">
+    <div class="config-exist-dialog">
+      <div>{{t('configExistsText')}}</div>
+      <div class="config-exist-dialog-footer">
+          <dx-button (click)="onConfigExistsDialogClose()" class="no-btn" stylingMode="outlined" type="default" text="{{t('no')}}"></dx-button>
+          <dx-button (click)="onConfigExistsDialogOpen()" class="yes-btn" stylingMode="contained" type="default" text="{{t('yes')}}"></dx-button>
+      </div>
+    </div>
   </dx-scroll-view>
-</dx-popup>
+  </dx-popup>
+
+</div>

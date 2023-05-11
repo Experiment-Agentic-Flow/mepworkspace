@@ -1,4 +1,5 @@
 {
+  "name": "shared-estimating-graphical-takeoff-feature",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/graphical-takeoff/feature/src",

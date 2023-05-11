@@ -1,19 +1,52 @@
 import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { BehaviorSubject, EMPTY } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { DistributorManagementConfig, DistributorManagementFacade, DistributorManagementService } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { DistributorsSelectComponent } from './distributors-select.component';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
-import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorStatus, MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 import DataSource from 'devextreme/data/data_source';
+import { HttpErrorResponse } from '@angular/common/http';
 
 describe('DistributorsSelectComponent', () => {
   let component: DistributorsSelectComponent;
   let fixture: ComponentFixture<DistributorsSelectComponent>;
+  const config: DistributorManagementConfig = <any>{};
+  const mockApprovedDistributor = [
+    {
+      distributorId: '1',
+      name: 'example1',
+      status: DistributorStatus.Approved
+    },
+    {
+      distributorId: '2',
+      name: 'example2',
+      status: DistributorStatus.Approved
+    },
+    {
+      distributorId: '3',
+      name: 'example3',
+      status: DistributorStatus.Approved
+    },
+    {
+      distributorId: '4',
+      name: 'example4',
+      status: DistributorStatus.Approved
+    },
+  ] as MyDistributor[];
+
+  const mockResponse = {
+    items : mockApprovedDistributor,
+    itemCount: 4,
+    totalPages: 1,
+    totalItems: 4,
+    pageNumber: 1,
+    pageSize: 1
+  } as any;
 
   beforeEach(
     waitForAsync(() => {
@@ -28,9 +61,9 @@ describe('DistributorsSelectComponent', () => {
         },
       });
 
-      const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
-        approvedDistributors$: EMPTY,
-        loadMyDistributors() {}
+      const distributorManagementFacade = MockService(DistributorManagementFacade, {
+        loadMyDistributors: () => EMPTY,
+        myDistributors$: EMPTY
       });
 
       TestBed.configureTestingModule({
@@ -41,8 +74,9 @@ describe('DistributorsSelectComponent', () => {
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: DistributorManagementConfig, useFactory: () => config },
           { provide: DistributorsSelectGridConfig, useFactory: () => gridConfigStub },
-          { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub }
+          { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacade }
         ],
       }).compileComponents();
 
@@ -69,22 +103,56 @@ describe('DistributorsSelectComponent', () => {
     });
 
     it('should load approved distributor connections', (done) => {
-      const approvedDistributorsSubject = new BehaviorSubject([]);
+      const fixture = TestBed.createComponent(DistributorsSelectComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      spyOn(distributorManagementFacade, 'loadMyDistributors').withArgs(1, 20).and.returnValue();
+      distributorManagementFacade.myDistributors$ = of(mockResponse);
+
       const approvedDistributors = <any>[
         { distributorId: '1', name: 'example1', status: DistributorStatus.Approved },
         { distributorId: '2', name: 'example2', status: DistributorStatus.Approved },
         { distributorId: '3', name: 'example3', status: DistributorStatus.Approved },
         { distributorId: '4', name: 'example4', status: DistributorStatus.Approved },
       ];
-      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      distributorManagementFacade.approvedDistributors$ = approvedDistributorsSubject.asObservable();
+
+      component.loadApprovedDistributors({skip: 0, take: 20} as any)
+        .then((result) => {
+          expect(result).toEqual({
+            data: mockApprovedDistributor,
+            totalCount: 4,
+          });
+        });
 
       fixture.detectChanges();
       (component.gridOptions.dataSource  as DataSource).load().then(() =>{
         expect((component.gridOptions.dataSource as DataSource).items()).toEqual(approvedDistributors);
         done();
       });
-      approvedDistributorsSubject.next(approvedDistributors);
+    });
+
+    it('should empty list and set total count to 0 on error', () => {
+      const fixture = TestBed.createComponent(DistributorsSelectComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      spyOn(distributorManagementFacade, 'loadMyDistributors').and.returnValue();
+      distributorManagementFacade.myDistributors$ = of(null);
+
+      component
+        .loadApprovedDistributors({
+          skip: 40,
+          take: 20,
+        } as any)
+        .then(function (result) {
+          expect(result).toEqual({
+            data: [],
+            totalCount: 0,
+          } as any);
+        });
     });
 
     describe('configuration', () => {

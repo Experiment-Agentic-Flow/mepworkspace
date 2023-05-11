@@ -1,0 +1,7 @@
+<div
+  id="itemCatalogNumber"
+  *transloco="let t; read: 'sharedEstimatingUserInterfaceContent.itemCatalogNumber'"
+>
+  <label class="theme-input-label" data-test-label="itemCatalogNumber">{{ t('catalogNumber') }}</label>
+  <div class="theme-info-text" data-test-info-text="itemCatalogNumber">{{ catalogNumber || '--' }}</div>
+</div>

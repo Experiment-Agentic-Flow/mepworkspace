@@ -1,0 +1,110 @@
+<div class="drawingCompareSidePanelContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
+  <mep-slider-panel
+    id="drawingCompareSlider"
+    [canTrapFocus]="false"
+    [panelHeight]="'calc(100% - 103px)'"
+    [panelTopPosition]="'103px'"
+    [panelWidth]="382"
+    direction="right"
+    [isOpen]="isOpen"
+    [showCloseBtn]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    (close)="onPanelClosed()"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="drawingComparePanelHeaderTitle">{{ t('title') }}</h2>
+    </ng-template>
+
+    <ng-template #panelContent>
+      <mep-saved-overlays
+        #savedOverlays
+        *ngIf="(overlaysForDrawing$ | async)?.length > 0"
+        id="savedOverlaysList"
+        [overlaysForDrawing]="overlaysForDrawing$ | async"
+        (showOverlayClicked)="onShowOverlayClicked($event)"
+        (selectedItemChanged)="onSelectedItemChanged($event)"
+      ></mep-saved-overlays>
+
+      <mep-overlay-settings *ngIf="currentOverlay"
+        #overlaySettings
+        [activeDrawingName]="activeDrawingName"
+        [overlayDrawingName]="overlayDrawingName"
+      > </mep-overlay-settings>
+
+      <div id="noSavedOverlays" *ngIf="(overlaysForDrawing$ | async)?.length < 1">
+        <mep-infographic
+          id="noSavedOverlaysInfographic"
+          [title]="t('noSavedOverlays')"
+          [message]="t('noSavedOverlaysPrompt')"
+          imageSrc="assets/estimation/images/no-overlays.svg"
+          [imageHeight]="120"
+        >
+          <ng-template #buttonTemplate>
+            <div class="no-saved-overlays-btn">
+              <button
+                id="compareDrawingsButtonInfoGraphic"
+                class="theme-button-primary"
+                (click)="onCompareDrawingsButtonClicked()"
+              >
+                {{ t('compareDrawings') }}
+              </button>
+            </div>
+          </ng-template>
+        </mep-infographic>
+
+        <div class="center-contents">
+          <button
+            id="exportOverlayButtonNoOverlays"
+            class="t-button secondary-color overlay-buttons centre-button"
+            mepEllipsify
+            (click)="onExportOverlayClicked()"
+            [hidden]="(allOverlaysForEstimate$ | async)?.length < 1"
+          >
+            <span>{{ t('exportOverlay') }}</span>
+          </button>
+        </div>
+      </div>
+    </ng-template>
+
+    <ng-template #panelFooter>
+      <div class="buttonRow" *ngIf="(overlaysForDrawing$ | async)?.length > 0">
+        <button
+          id="deleteOverlayButton"
+          [disabled]="!selectedItem"
+          class="t-button secondary-color t-input-icon ticons ticons-trash_outline action-icon icon-large"
+          title="{{ t('selectOverlayToDelete') }}"
+          (click)="onDeleteClicked()"
+        ></button>
+
+        <div class="text-buttons">
+          <button
+            id="exportOverlayButton"
+            class="t-button secondary-color overlay-buttons"
+            mepEllipsify
+            (click)="onExportOverlayClicked()"
+          >
+            <span>{{ t('exportOverlay') }}</span>
+          </button>
+
+          <button
+            id="compareDrawingsButton"
+            class="t-button primary-button overlay-buttons"
+            mepEllipsify
+            (click)="onCompareDrawingsButtonClicked()"
+          >
+            <span>{{ t('compareDrawings') }}</span>
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </mep-slider-panel>
+</div>
+
+<div id="exportOverlaysDialogContainer" *transloco="let d; read: 'sharedAnnotations.exportOverlays'">
+  <mep-export-overlay-popup
+    [overlays]="allOverlaysForEstimate$ | async"
+    [isOpen]="isExportOverlayPopupOpen"
+    (closeClicked)="onCloseExportOverlayClicked()"
+  ></mep-export-overlay-popup>
+</div>

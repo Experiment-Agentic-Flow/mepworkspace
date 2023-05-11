@@ -1,5 +1,4 @@
 using analyticsPortal_e2e.TestData;
-using Dynamitey.DynamicObjects;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -36,6 +35,13 @@ namespace analyticsPortal_e2e.Helper
       return helpdata;
     }
 
+    public ReportsDataRoot ReadReportsData()
+    {
+      var jsondata = File.ReadAllText(@"TestData/ReportsPageData.json");
+      ReportsDataRoot reportsdata = JsonConvert.DeserializeObject<ReportsDataRoot>(jsondata);
+      return reportsdata;
+    }
+
     public List<string> GetHelpData(string role)
     {
       List<string> result;
@@ -44,6 +50,7 @@ namespace analyticsPortal_e2e.Helper
       switch (role)
       {
         case "Manufacturer":
+        case "ManufacturerBasic":
           result = hdata.HelpPageTitles.Manufacturer;
           break;
         case "Contractor":
@@ -68,6 +75,7 @@ namespace analyticsPortal_e2e.Helper
       switch (role)
       {
         case "Manufacturer":
+        case "ManufacturerBasic":
           result2 = hdata2.HelpPageText.Manufacturer;
           break;
         case "Contractor":
@@ -100,6 +108,55 @@ namespace analyticsPortal_e2e.Helper
           break;
       }
       return result3;
+    }
+
+    public List<string> GetHelpPDFdata(string pdfTitle)
+    {
+      List<string> result;
+      HelpDataRoot pdfData = ReadHelpData();
+
+      switch (pdfTitle)
+      {
+        case "ManufacturerUserGuidePDF":
+          result = pdfData.HelpPagePDFs.ManufacturerUserGuidePDF;
+          break;
+        case "ContractorOverviewPDF":
+          result = pdfData.HelpPagePDFs.ContractorOverviewPDF;
+          break;
+        case "AnalyticsScoreOverviewPDF":
+          result = pdfData.HelpPagePDFs.AnalyticsScoreOverviewPDF;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid");
+          result = new List<string>();
+          break;
+      }
+      return result;
+    }
+
+    public List<string> GetReportsData(string role)
+    {
+      List<string> result;
+      ReportsDataRoot rdata = ReadReportsData();
+
+      switch (role)
+      {
+        case "Manufacturer":
+        case "ManufacturerBasic":
+          result = rdata.ReportsPageTabs.Manufacturer;
+          break;
+        case "Contractor":
+          result = rdata.ReportsPageTabs.Contractor;
+          break;
+        case "InternalUser":
+          result = rdata.ReportsPageTabs.Internaluser;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid request for Reports data");
+          result = new List<string>();
+          break;
+      }
+      return result;
     }
   }
 }

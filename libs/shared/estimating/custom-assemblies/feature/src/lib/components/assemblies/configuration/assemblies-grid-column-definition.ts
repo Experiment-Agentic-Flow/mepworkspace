@@ -12,7 +12,7 @@ export class AssembliesGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
-    width: '50%',
+    width: '33%',
   });
 
   creationDate = createColumnOptions({
@@ -24,17 +24,7 @@ export class AssembliesGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
-    visible: false,
-  });
-
-  createdBy = createColumnOptions({
-    dataField: 'createdBy',
-    caption: this.translocoService.translate('assemblies.assembliesGrid.createdBy'),
-    cssClass: 'read-only-cell',
-    allowSorting: false,
-    allowSearch: false,
-    allowFiltering: false,
-    visible: false,
+    width: '33%',
   });
 
   modificationDate = createColumnOptions({
@@ -46,16 +36,7 @@ export class AssembliesGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
-    width: '50%',
+    width: '33%',
   });
 
-  modifiedBy = createColumnOptions({
-    dataField: 'modifiedBy',
-    caption: this.translocoService.translate('assemblies.assembliesGrid.modifiedBy'),
-    cssClass: 'read-only-cell',
-    allowSorting: false,
-    allowSearch: false,
-    allowFiltering: false,
-    visible: false,
-  });
 }

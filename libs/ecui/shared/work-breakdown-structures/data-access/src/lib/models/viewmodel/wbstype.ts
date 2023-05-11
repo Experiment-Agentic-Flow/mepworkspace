@@ -1,7 +1,6 @@
 import { Wbs as WbsVM } from './wbs';
 import { WbsTypeDto, WbsTypeClients } from '../dto/wbstype';
 import { WbsHierarchy } from './wbshierarchy';
-//import { WbsTypeEntity } from '@twineworkspace/twineui/cost-library/data-access';
 
 export class WbsType {
   id: string;

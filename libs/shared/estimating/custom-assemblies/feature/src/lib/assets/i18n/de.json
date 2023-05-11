@@ -2,9 +2,7 @@
   "assembliesGrid": {
     "description": "Beschreibung der Baugruppe",
     "creationDate": "Datum der Erstellung",
-    "createdBy": "Erstellt von",
     "modificationDate": "Datum der Änderung",
-    "modifiedBy": "Geändert von",
     "selectFolder": "Ordner auswählen",
     "selectFolderDescription": "Wählen Sie einen Ordner auf der linken Seite aus, um Ihre Baugruppen zu sehen",
     "createInitialFolder": "Ersten Ordner erstellen",
@@ -63,7 +61,7 @@
     "nameLabel": "Baugruppenname",
     "namePlaceholder": "Name eingeben",
     "priceLaborLabel": "Preise und Arbeitskosten",
-    "assemblyUnitPrice": "Preis pro Baugruppe Einheit ($)",
+    "assemblyUnitPrice": "Preis pro Baugruppe Einheit",
     "assemblyUnitLabor": "Arbeitskosten pro Baugruppe Einheit (h)"
   },
   "assembliesFoldersTree": {
@@ -92,7 +90,12 @@
     "createNewFolderSuccess": "Neuer Ordner wurde erfolgreich erstellt",
     "createNewFolderFailure": "Neuer Ordner wurde nicht hinzugefügt",
     "invalidFolderName": "Sie haben einen ungültigen Namen eingegeben",
-    "uniqueFolderNameRequired": "Eindeutiger Ordnername erforderlich"
+    "uniqueFolderNameRequired": "Eindeutiger Ordnername erforderlich",
+    "closeButtonTooltip": "Schliessen"
+  },
+  "assembliesIndustryToolbar": {
+    "electrical": "Elektro",
+    "mechanical": "Gebäudetechnik"
   },
   "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
   "deleteConfirmButtonText": "Löschen",

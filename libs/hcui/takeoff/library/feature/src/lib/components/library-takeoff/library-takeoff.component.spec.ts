@@ -1,29 +1,40 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { LibraryTakeoffComponent } from './library-takeoff.component';
-import { EMPTY, of } from 'rxjs';
-import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
-import { MockComponent, MockService } from 'ng-mocks';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { LibraryTakeoffFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { featureScopeName } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of, Subject } from 'rxjs';
+import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
+import { LibraryTakeoffPanelComponent } from '../library-takeoff-panel/library-takeoff-panel.component';
+import { LibraryTakeoffComponent } from './library-takeoff.component';
 
 describe('LibraryTakeoffComponent', () => {
+
   beforeEach(waitForAsync(() => {
     const stateServiceStub = MockService(HcuiTakeoffLibraryFeatureStateService, {
       searchProviderConfigs$: EMPTY,
     });
-  
-    const sharedTakeoffFacade = MockService(SharedTakeoffFacade);
+
+    const libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [LibraryTakeoffComponent, MockComponent(ContentSearchComponent)],
+      declarations: [LibraryTakeoffComponent, MockComponent(ContentSearchComponent), MockComponent(LibraryTakeoffPanelComponent)],
       providers: [
         { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateServiceStub },
-        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
+        { provide: LibraryTakeoffFacade, useFactory: () => libraryTakeoffFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: featureScopeName,
+          },
+          multi: true,
+        },
       ],
     }).compileComponents();
   }));
@@ -31,6 +42,7 @@ describe('LibraryTakeoffComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(LibraryTakeoffComponent);
     const component = fixture.componentInstance;
+
     expect(component).toBeTruthy();
   });
 
@@ -50,38 +62,24 @@ describe('LibraryTakeoffComponent', () => {
     });
 
     it('should configure the search add button text for takeoff', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translateObject = jasmine
-        .createSpy('')
-        .and.returnValue('')
-        .withArgs('takeoff.addTakeoffButton')
-        .and.returnValue('translated-takeoff-button');
-
       const fixture = TestBed.createComponent(LibraryTakeoffComponent);
-      fixture.detectChanges();
 
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual(
-        'translated-takeoff-button'
-      );
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.text).toEqual('sharedTakeoffFeatureEn.takeoff.addTakeoffButton');
     });
   });
 
   describe('onContentSearchReady', () => {
-    it('should call takeoffStarted when a search item is added', () => {
-      const sharedTakeoffFacade: SharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
-      spyOn(sharedTakeoffFacade, 'takeoffStarted');
+    it('should call takeoffContentSelected when a search item is added', () => {
+      const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+      spyOn(libraryTakeoffFacade, 'takeoffContentSelected');
       const options = {
         api: {
           events: {
-            searchItemAdded$: of({
-              data: {
-                catalog: Catalog.Topaz,
-                itemDescription: '',
-                itemId: '',
-                itemType: '',
-                manufacturerName: '',
-                measureType: ItemMeasureType.Count,
-              },
+            searchItemsAdded$: of({
+              providerKey: Catalog.Topaz,
+              data: [{
+                id: 'item-id',
+              }],
             }),
           },
         },
@@ -90,7 +88,21 @@ describe('LibraryTakeoffComponent', () => {
       const fixture = TestBed.createComponent(LibraryTakeoffComponent);
       fixture.componentInstance.onContentSearchReady(<any>options);
 
-      expect(sharedTakeoffFacade.takeoffStarted).toHaveBeenCalled();
+      expect(libraryTakeoffFacade.takeoffContentSelected).toHaveBeenCalledWith(Catalog.Topaz, 'item-id');
+    });
+  });
+
+  describe('Auto Fittings', () => {
+    it('should configure the takeoff panel with the automatic fittings enabled state', () => {
+      const fixture = TestBed.createComponent(LibraryTakeoffComponent);
+      fixture.componentInstance.isAutoFittingsEnabled = true;
+      fixture.detectChanges();
+
+      const panelComponent = fixture.debugElement
+      .query(By.directive(LibraryTakeoffPanelComponent))
+      .injector.get(LibraryTakeoffPanelComponent);
+
+      expect(panelComponent.isAutoFittingsEnabled).toBeTrue();
     });
   });
 });

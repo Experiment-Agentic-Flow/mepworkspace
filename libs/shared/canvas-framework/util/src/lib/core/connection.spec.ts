@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
-import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
+import Connection, { ConnectedObject, ObjectConnection, ObjectConnectionIds } from './connection';
 
 describe('Connection', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -94,9 +94,7 @@ describe('Connection', () => {
 
   describe('bindConnectedObjects', () => {
     beforeEach(() => {
-      spyOn(connection, 'connect').and.callFake((obj) => {
-        obj.updateConnections = jasmine.createSpy('obj.updateConnections');
-      });
+      spyOn(connection, 'connect');
     });
 
     it('should connect circle to line by lineId', () => {
@@ -114,7 +112,6 @@ describe('Connection', () => {
 
       expect((connection.connect as jasmine.Spy).calls.count()).toBe(1);
       expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
-      expect(circle.updateConnections).toHaveBeenCalledWith(true);
     });
 
     it('should not attempt to connect if line is not found by lineId', () => {
@@ -251,6 +248,112 @@ describe('Connection', () => {
       connection.connect(objects[0], connections);
 
       expect(line.set).toHaveBeenCalledWith({ x2: 15, y2: 20 });
+    });
+  });
+
+  describe('isLineFullyConnectedToObjects', () => {
+    it('should return true if given objects include both "start" and "end" connections for given line', () => {
+      const line: ObjectConnection['line'] = { id: 'line' };
+      const objects: Partial<ConnectedObject>[] = [
+        { connections: [{ line, attach: 'start' }] },
+        { connections: [{ line, attach: 'end' }] },
+      ];
+
+      const result = connection.isLineFullyConnectedToObjects(line, objects);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false if given objects include "start", but not "end" connections for given line', () => {
+      const line: ObjectConnection['line'] = { id: 'line' };
+      const objects: Partial<ConnectedObject>[] = [
+        { connections: [{ line, attach: 'start' }] },
+      ];
+
+      const result = connection.isLineFullyConnectedToObjects(line, objects);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if given objects include "end", but not "start" connections for given line', () => {
+      const line: ObjectConnection['line'] = { id: 'line' };
+      const objects: Partial<ConnectedObject>[] = [
+        { connections: [{ line, attach: 'end' }] },
+      ];
+
+      const result = connection.isLineFullyConnectedToObjects(line, objects);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if given objects do not include connections for given line', () => {
+      const line: ObjectConnection['line'] = { id: 'line' };
+      const objects: Partial<ConnectedObject>[] = [
+        { connections: [{ line, attach: 'start' }] },
+        { connections: [{ line, attach: 'end' }] },
+      ];
+
+      const result = connection.isLineFullyConnectedToObjects({ id: 'different-line' }, objects);
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('isLineConnectedToObject', () => {
+    it('should return true if object is connected to line with attachment "start"', () => {
+      const line: ObjectConnection['line'] = { id: 'line' };
+      const obj: Partial<ConnectedObject> = { connections: [{ line, attach: 'start' }] };
+
+      const result = connection.isLineConnectedToObject(line, obj, 'start');
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true if object is connected to line with attachment "end"', () => {
+      const line: ObjectConnection['line'] = { id: 'line' };
+      const obj: Partial<ConnectedObject> = { connections: [{ line, attach: 'end' }] };
+
+      const result = connection.isLineConnectedToObject(line, obj, 'end');
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false if object is connected to line with attachment "start" but "end" is checked', () => {
+      const line: ObjectConnection['line'] = { id: 'line' };
+      const obj: Partial<ConnectedObject> = { connections: [{ line, attach: 'start' }] };
+
+      const result = connection.isLineConnectedToObject(line, obj, 'end');
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if object is connected to line with attachment "end" but "start" is checked', () => {
+      const line: ObjectConnection['line'] = { id: 'line' };
+      const obj: Partial<ConnectedObject> = { connections: [{ line, attach: 'end' }] };
+
+      const result = connection.isLineConnectedToObject(line, obj, 'start');
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if object is not connected to line', () => {
+      const line: ObjectConnection['line'] = { id: 'line' };
+      const obj: Partial<ConnectedObject> = { connections: [{ line, attach: 'start' }] };
+
+      const result = connection.isLineConnectedToObject({ id: 'different-line' }, obj, 'start');
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if object does not have connections', () => {
+      const line: ObjectConnection['line'] = { id: 'line' };
+      const obj: Partial<ConnectedObject> = {
+        /* no connections */
+      };
+
+      const result = connection.isLineConnectedToObject(line, obj, 'start');
+
+      expect(result).toBe(false);
     });
   });
 });

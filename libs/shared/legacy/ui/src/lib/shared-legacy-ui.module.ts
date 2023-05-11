@@ -3,17 +3,15 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { DxListModule, DxSelectBoxModule, DxPopupModule, DxSwitchModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { SpinnerDirective } from './components/notifications/spinner.directive';
 import { CountrySelectComponent } from './components/country-select/country-select.component';
 import { AddressComponent } from './components/inputs/address/address.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { ClearButtonDirective } from './components/directives/clear-button.directive';
-import { CustomDialogComponent } from './components/custom-dialog/custom-dialog.component';
 import { DialogModule } from '@ngneat/dialog';
 import { UniqueItemNameDirective } from './components/directives/unique-item-name.directive';
 import { EmailInputComponent } from './components/email-input/email-input.component';
-import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
+import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 
 @NgModule({
   imports: [
@@ -24,7 +22,7 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
     DxSelectBoxModule,
     TranslocoModule,
     NgSelectModule,
-    NgOptionHighlightModule,
+    SharedUserInterfaceDirectivesModule,
     DxPopupModule,
     DialogModule.forRoot(),
     DxSwitchModule,
@@ -34,22 +32,16 @@ import { ToggleButtonComponent } from './components/toggle-button/toggle-button.
     CountrySelectComponent,
     ClearButtonDirective,
     AddressComponent,
-    CustomDialogComponent,
     UniqueItemNameDirective,
     EmailInputComponent,
-
-    ToggleButtonComponent,
   ],
   declarations: [
     SpinnerDirective,
     CountrySelectComponent,
     ClearButtonDirective,
     AddressComponent,
-    CustomDialogComponent,
     UniqueItemNameDirective,
     EmailInputComponent,
-
-    ToggleButtonComponent,
   ],
 })
-export class SharedLegacyUiModule {}
+export class SharedLegacyUiModule { }

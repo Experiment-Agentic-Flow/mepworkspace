@@ -1,5 +1,5 @@
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { createAction, props } from '@ngrx/store';
-import { ApplicationSettings, MeasurementUnits } from '@hcworkspace/shared/application-settings/model';
 
 export const loadApplicationSettings = createAction('[ApplicationSettings] Load ApplicationSettings');
 
@@ -42,19 +42,4 @@ export const updateApplicationSettingsLoading = createAction(
 
 export const selectRegionForApplicationSettings = createAction(
   '[ApplicationSettings] Select Region For ApplicationSettings'
-);
-
-export const setDefaultIndustrySettings = createAction(
-  '[ApplicationSettings] Set Default IndustrySettings',
-  props<{ applicationSettings: ApplicationSettings }>()
-);
-
-export const setDefaultMeasurementUnits = createAction(
-  '[ApplicationSettings] Set Default Measurement Units',
-  props<{ measurementUnits: MeasurementUnits }>()
-);
-
-export const saveDefaultMeasurementUnitsSuccess = createAction(
-  '[ApplicationSettings] Save Default Measurement Units Success',
-  props<{ applicationSettings: ApplicationSettings }>()
 );

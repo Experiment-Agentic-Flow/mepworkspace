@@ -114,6 +114,33 @@ export class AnnotationObjectInfo {
     }
   }
 
+  supportsLock(obj: { groupType: string }) {
+    if (!obj?.groupType) {
+      return false;
+    }
+
+    switch (obj.groupType) {
+      case GROUP_TYPE.areaAnnotation:
+      case GROUP_TYPE.arrow:
+      case GROUP_TYPE.circle:
+      case GROUP_TYPE.connectedLine:
+      case GROUP_TYPE.connectedPolygon:
+      case GROUP_TYPE.dimensionLine:
+      case GROUP_TYPE.highlighter:
+      case GROUP_TYPE.highlighterLine:
+      case GROUP_TYPE.linkedView:
+      case GROUP_TYPE.pointGroup:
+      case GROUP_TYPE.polygonWorkspace:
+      case GROUP_TYPE.rectangle:
+      case GROUP_TYPE.rectangleWorkspace:
+      case GROUP_TYPE.searchResults:
+      case GROUP_TYPE.stickyNote:
+        return true;
+      default:
+        return false;
+    }
+  }
+
   static supportAddToRun(obj) {
     if (!obj || !obj.groupType) {
       return false;
@@ -140,7 +167,7 @@ export class AnnotationObjectInfo {
     return !obj.isIsometric && isLine;
   }
 
-  static supportSplit(obj, group, subGroup) {
+  supportSplit(obj, group, subGroup) {
     if (!obj || !obj.groupType || !Array.isArray(group)) {
       return false;
     }
@@ -165,7 +192,7 @@ export class AnnotationObjectInfo {
     }
   }
 
-  static supportMerge(group) {
+  supportMerge(group) {
     if (!Array.isArray(group) || group.length < 1) {
       return false;
     }
@@ -182,6 +209,17 @@ export class AnnotationObjectInfo {
     ];
 
     return group.every((obj) => obj && allowedTypes.includes(obj.groupType.toLowerCase()));
+  }
+
+  supportIncludeInCount(obj: Annotation) {
+    const allowedTypes = [
+      AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase(),
+      AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase(),
+      AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase(),
+    ];
+    return Boolean(
+      obj && obj.type !== AnnotationsConstants.TYPE.line && allowedTypes.includes(obj.groupType?.toLowerCase())
+    );
   }
 
   /**
@@ -210,7 +248,7 @@ export class AnnotationObjectInfo {
     return { left, top };
   }
 
-  static haveMultipageLink(objects) {
+  haveMultipageLink(objects) {
     return (
       Array.isArray(objects) &&
       objects.some((obj) => {
@@ -218,5 +256,12 @@ export class AnnotationObjectInfo {
         return linkId && linkId !== 'PENDING';
       })
     );
+  }
+
+  isValidMultiPageRun(obj: AnnotationGroup) {
+    // if multi page run is cancelled, annotation groups and annotation have leftover multilink properties
+    // in this case, we should treat the annotation group and its annotations as non-multipage ones
+
+    return this.isMultiPageRun(obj) && this.haveMultipageLink(obj.annotations);
   }
 }

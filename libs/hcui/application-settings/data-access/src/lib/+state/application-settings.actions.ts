@@ -1,8 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
-export const loadApplicationSettings = createAction('[ApplicationSettings] Load ApplicationSettings');
-
 export const saveApplicationWbsForest = createAction(
   '[HCUI ApplicationSettings] Save Application Wbs Forest',
   props<{ applicationSettings: ApplicationSettings }>()

@@ -1,47 +1,52 @@
-Feature: Show Orders Card	
+Feature: Orders
+Basic CRUD for orders
 
-@ignore
-Scenario: Check Order Card Visibility When New Project Created	
+@Orders
+Scenario: Create Order
 Given the <user> has logged in
-When the user creates a project	
-Then the order card is visible	
-And the title of card matches "Orders"	
-And correct icon is displayed
+When the user creates an order
+Then the order is created
+
 Examples:
       | user           |
       | ProjectOwner   |
-      | ProjectOwner2  |
 
-@ignore
-Scenario: Check Order Card Visibility When Existing Project Selected	
+@Orders
+Scenario: Submit Manual Order
 Given the <user> has logged in
-When the user selects a project	
-Then the order card is visible	
-And the title of card matches "Orders"	
-And correct icon is displayed
+When the user submits an order
+Then the order is submitted
+
 Examples:
       | user           |
       | ProjectOwner   |
-      | ProjectOwner2  |
 
-@ignore	
-Scenario: Resize Screen	
+@Orders
+Scenario: Submit Digital Order
 Given the <user> has logged in
-When the user creates a project
-And the user resizes the screen	
-Then the order card and the BOM card are still visible
+When the user submits a digital order
+Then the digital order is submitted
+
 Examples:
       | user           |
       | ProjectOwner   |
-      | ProjectOwner2  |
 
-@ignore	
-Scenario: Verify Card Translation	
+@Ignore
+Scenario: Delete Order
 Given the <user> has logged in
-When the user creates a project	
-And the user selects a new language	
-Then the order card title matches the given language
+When the user deletes an order
+Then the order is deleted
+
 Examples:
       | user           |
       | ProjectOwner   |
-      | ProjectOwner2  |
+
+@Orders
+Scenario: Edit Order
+Given the <user> has logged in
+When the user edits an order
+Then the order is edited
+
+Examples:
+      | user           |
+      | ProjectOwner   |

@@ -2,7 +2,7 @@
   <div id="trigger" [ngStyle]="{'background-color': systemColor }"
     [ngClass]="{ 'trigger-border' : systemColor == null }"></div>
 </div>
-<dx-popup [height]="133" [width]="200" [(visible)]="isPopupVisible" [closeOnOutsideClick]="true" [shading]="false"
+<dx-popup [height]="133" [width]="200" [(visible)]="isPopupVisible" [hideOnOutsideClick]="true" [shading]="false"
   [showCloseButton]="false" [showTitle]="false"
   (onContentReady)="onContentReady($event)"
 >

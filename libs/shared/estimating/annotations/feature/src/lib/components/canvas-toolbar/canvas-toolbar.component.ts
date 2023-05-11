@@ -42,6 +42,7 @@ export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnCha
   @Input() disabled = false;
 
   @Input() isAutoCountResultsEnabled: boolean;
+  @Input() isAutomateTakeoffPanelOpen: boolean;
   @Input() isDebugToolsEnabled: boolean;
   @Input() isRenameDrawingEnabled: boolean;
 
@@ -52,11 +53,6 @@ export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnCha
   workspaceTools: CanvasCommand[];
   drawingTools: CanvasCommand[];
   debugTools: CanvasCommand[];
-  linkedTakeoffTools: CanvasCommand[];
-
-  enableStylesFeature$ = this.stateService.featureStyles$;
-  enableLayersFeature$ = this.stateService.featureLayers$;
-
   takeoffEditingDisabled = false;
 
   constructor(
@@ -71,7 +67,6 @@ export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnCha
     this.workspaceTools = this.toolsService.getWorkspaceTools();
     this.drawingTools = this.toolsService.getDrawingTools();
     this.debugTools = this.toolsService.getDebugTools();
-    this.linkedTakeoffTools = this.toolsService.getLinkedTakeoffTools();
   }
 
   ngOnDestroy(): void {
@@ -126,6 +121,14 @@ export class CanvasToolbarComponent extends ToolbarBase implements OnInit, OnCha
       this.takeoffTools.forEach((tool) => {
         if (tool.command === COMMAND.toggleAutoCountResults) {
           tool.state = changes.isAutoCountResultsEnabled.currentValue;
+        }
+      });
+    }
+
+    if (changes.isAutomateTakeoffPanelOpen) {
+      this.takeoffTools.forEach((tool) => {
+        if (tool.command === COMMAND.toggleAutomateTakeoffPanel) {
+          tool.state = changes.isAutomateTakeoffPanelOpen.currentValue;
         }
       });
     }

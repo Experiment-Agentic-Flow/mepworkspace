@@ -27,7 +27,7 @@
         </div>
 
         <button
-          class="btn btn-delete --small"
+          class="btn btn-delete"
           type="button"
           id="btnRemoveSystemTop"
           [disabled]="systemUsed"
@@ -67,12 +67,12 @@
         <div class="validation-div">
           <dx-validation-summary id="summary"></dx-validation-summary>
         </div>
-        <button class="btn btn-secondary --small" itemType="button" id="btnCancelSystem" (click)="onCancel($event)">
+        <button class="btn btn-secondary" itemType="button" id="btnCancelSystem" (click)="onCancel($event)">
           {{ t('cancel') }}
         </button>
 
         <dx-button
-          class="btn btn-primary --small"
+          class="btn btn-primary"
           itemtype="default"
           id="btnSaveSystem"
           (onClick)="onSaveSystem($event)"

@@ -7,15 +7,21 @@ import {
   OrderEmailRequestModel,
   OrderLineViewModel,
   CreateOrderResponse,
-  OrderSummary,
+  OrderSummaryResponse,
   OrderViewModel,
   Paginated,
-  SaveOrderRequest,
-  SendOrderRequest
+  SendOrderRequest,
+  OrderResponse,
+  OrderLineResponse,
+  UpdateOrderRequest,
+  UpdateOrderLinesRequest,
+  UpdateOrderLineView,
+  BatchResponse
 } from '@hcworkspace/sxui/orders/model';
 import { OrdersDataAccessConfig } from '../config/orders-data-access.config';
 
 const defaultVersion = "v1";
+const secondVersion = "v2";
 
 @Injectable({
   providedIn: 'root',
@@ -24,42 +30,73 @@ export class OrderService {
   constructor(private httpClient: HttpClient, private config: OrdersDataAccessConfig) {}
 
   createOrders(createOrdersRequest: CreateOrdersRequest): Observable<CreateOrderResponse> {
-    return this.httpClient.post<CreateOrderResponse>(`${this.config.procurementOrderURI}/v2/orders`, createOrdersRequest);
+    return this.httpClient.post<CreateOrderResponse>(`${this.config.procurementOrderURI}/${secondVersion}/orders`, createOrdersRequest);
+  }
+
+  getOrderById(id: string): Observable<OrderResponse> {
+    return this.httpClient.get<OrderResponse>(`${this.config.procurementOrderURI}/${secondVersion}/orders/${id}`);
+  }
+
+  getOrderSummaries(pageNumber = 1, pageSize = 100, projectId = ''): Observable<Paginated<OrderSummaryResponse>> {
+    const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString(), ProjectId: projectId };
+    const searchParams = new URLSearchParams(paramsObj);
+
+    const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/summaries?${searchParams.toString()}`;
+    return this.httpClient.get<Paginated<OrderSummaryResponse>>(url);
+  }
+
+  getOrderLinesByOrderId(orderId: string, pageNumber = 1, pageSize = 100): Observable<Paginated<OrderLineResponse>> {
+    const paramsObj = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString(), OrderId: orderId, };
+    const searchParams = new URLSearchParams(paramsObj);
+
+    const url = `${this.config.procurementOrderURI}/${secondVersion}/orderLines?${searchParams.toString()}`;
+    return this.httpClient.get<Paginated<OrderLineResponse>>(url);
   }
 
   deleteOrder(id: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/${id}`);
   }
 
-  getOrderById(id: string): Observable<OrderViewModel> {
-    return this.httpClient.get<OrderViewModel>(`${this.config.procurementOrderURI}/${defaultVersion}/order/${id}`);
+  deleteOrderLine(orderLine: string) {
+    const url = `${this.config.procurementOrderURI}/${secondVersion}/orderLines/${orderLine}`;
+
+    return this.httpClient.delete(url, { observe: 'response' });
   }
 
-  getOrderSummaries(pageNumber = 1, pageSize = 100, projectId = ''): Observable<Paginated<OrderSummary>> {
-    const queryParams: string[] = [];
-    queryParams.push(`pageNumber=${pageNumber}`);
-    queryParams.push(`pageSize=${pageSize}`);
-    queryParams.push(`projectId=${projectId}`);
+  updateOrder(orderResponse: OrderResponse) {
+    const updateOrderRequest = {
+      status: orderResponse.status.value,
+      isEmailToSupplier: orderResponse.isEmailToSupplier,
+      contactEmails: orderResponse.contactEmails,
+      requiredByDate: orderResponse.requiredByDate ? orderResponse.requiredByDate.toLocaleString() : undefined,
+      shipping: this.allPropertiesAreNull(orderResponse.delivery) ? null : orderResponse.delivery,
+      billing: this.allPropertiesAreNull(orderResponse.billing) ? null : orderResponse.billing,
+      internalNotes: orderResponse.internalNotes,
+      erpSync: {
+        erpJobCode: orderResponse.erpSync.erpJobCode,
+        glCode: orderResponse.erpSync.glCode,
+        vendorCode: orderResponse.erpSync.vendorCode
+      }
+    } as UpdateOrderRequest;
 
-    const url = `${this.config.procurementOrderURI}/v2/orders/summaries?${queryParams.join('&')}`;
-    return this.httpClient.get<Paginated<OrderSummary>>(url);
+    const url = `${this.config.procurementOrderURI}/${secondVersion}/orders/${orderResponse.id}`;
+
+    return this.httpClient.put(url, updateOrderRequest, { observe: 'response' });
   }
 
-  getOrderLinesByOrderId(orderId: string): Observable<OrderLineViewModel[]> {
-    return this.httpClient.get<OrderLineViewModel[]>(
-      `${this.config.procurementOrderURI}/${defaultVersion}/orderline/getorderlinesbyorderid/${orderId}`
-    );
+  updateOrderLine(orderId: string, orderLineResponse: Paginated<OrderLineResponse>): Observable<BatchResponse> {
+    const items = this.mapOrderLines(orderLineResponse.items);
+    const updateOrderLineRequest = {
+      orderId: orderId,
+      items: items
+    } as UpdateOrderLinesRequest;
+
+    const url = `${this.config.procurementOrderURI}/${secondVersion}/orderLines`;
+
+    return this.httpClient.put<BatchResponse>(url, updateOrderLineRequest);
   }
 
-  saveOrder(order: OrderViewModel, orderLines: OrderLineViewModel[]): Observable<boolean> {
-    const saveOrderRequest = {
-      order,
-      orderLines,
-    } as SaveOrderRequest;
-    return this.httpClient.post<boolean>(`${this.config.procurementOrderURI}/${defaultVersion}/order/saveorder`, saveOrderRequest);
-  }
-
-  sendOrder(order: OrderViewModel, orderLines: OrderLineViewModel[], emailRequest: OrderEmailRequestModel) {
+  sendOrder(order: OrderResponse, orderLines: OrderLineResponse[], emailRequest: OrderEmailRequestModel) {
     const sendOrderRequest = {
       order,
       orderLines,
@@ -75,5 +112,26 @@ export class OrderService {
       quantity: newQuantity,
     };
     return this.httpClient.post<number>(`${this.config.procurementOrderURI}/${defaultVersion}/orderline/calculatetotalprice`, request);
+  }
+
+  private mapOrderLines(orderLines: OrderLineResponse[]): UpdateOrderLineView[] {
+    let updateOrderLine: UpdateOrderLineView[] = [];
+
+    orderLines.forEach((item) => {
+      let orderLine: UpdateOrderLineView = {
+        orderLineId: item.id,
+        quantity: item.quantity,
+        totalCost: item.totalCost,
+        costCode: item.costCode
+      }
+
+      updateOrderLine.push(orderLine);
+    });
+
+    return updateOrderLine;
+  }
+
+  private allPropertiesAreNull(obj: any): boolean {
+    return Object.values(obj).every((val) => val === null || val === "" || val === undefined);
   }
 }

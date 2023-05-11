@@ -1,4 +1,4 @@
-<div *ngIf="enableAnnotationPropertiesFeature$ | async">
+<div>
   <div id="annotation-section" *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
     <div id="annotation-header">
       <h3 id="annotation-title">{{ t('annotationProperties') }}</h3>
@@ -60,21 +60,21 @@
           {{ annotationCount.counted }} {{ t('of') }} {{ annotationCount.totalCount }}
         </span>
       </div>
-      <div *ngIf="canDisplayAreaAndPerimeter()">
-        <div class="annotation-details" *ngIf="annotationGroupDetails.annotations[0].area">
+      <div *ngIf="canDisplayAreaAndPerimeter">
+        <div class="annotation-details" *ngIf="annotationGroupDetails?.annotations[0]?.area">
           <label>{{ t('area') }}: </label>
           <span class="annotation-detail-value">
             {{ annotationGroupDetails.annotations[0].area.toFixed(2) }} {{ annotationLengthUom }}</span
           >
         </div>
-        <div class="annotation-details" *ngIf="annotationGroupDetails.annotations[0].length">
+        <div class="annotation-details" *ngIf="annotationGroupDetails?.annotations[0]?.length">
           <label>{{ t('perimeter') }}: </label>
           <span class="annotation-detail-value">
             {{ annotationGroupDetails.annotations[0].length.toFixed(2) }} {{ annotationLengthUom }}</span
           >
         </div>
       </div>
-      <div class="annotation-details" *ngIf="annotationSegmentsCount.totalCount > 0">
+      <div class="annotation-details" *ngIf="annotationSegmentsCount?.totalCount > 0">
         <label>{{ t('totalSegments') }}: </label>
         <span class="annotation-detail-value">
           {{ annotationSegmentsCount.countedSegments }} {{ t('of') }} {{ annotationSegmentsCount.totalCount }}

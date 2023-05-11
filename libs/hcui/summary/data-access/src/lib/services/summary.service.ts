@@ -1,13 +1,13 @@
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { SummaryDataAccessConfig } from '../config/summary.config';
 import { CompositeObjectPutModel } from '../models/composite-object-put-model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CompositeObjectGetModel } from '../models/composite-object-get-model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MantaEmailRequestModel } from '../models/send-quote.model';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
+import { SummaryDataAccessConfig } from '../config/summary.config';
 
 @Injectable({
   providedIn: 'root',

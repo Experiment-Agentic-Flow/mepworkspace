@@ -37,7 +37,6 @@ describe('Drawings Selectors', () => {
   beforeEach(() => {
     const stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.isometricScale$ = of(false);
 
     TestBed.configureTestingModule({
       providers: [{ provide: StateService, useFactory: () => stateService }],
@@ -67,6 +66,7 @@ describe('Drawings Selectors', () => {
         activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         drawingsListFilterText: '',
         drawingOverlayList: [],
+        isDownloadDrawingOverlayInProgress: false,
       },
       busy: false,
     };
@@ -94,6 +94,42 @@ describe('Drawings Selectors', () => {
       const results = drawingsQuery.getAllDrawings(storeState);
       expect(results.length).toBe(3);
       expect(results).toEqual([{ scale: 'drawing-3' }, { scale: 'drawing-2' }, { scale: 'drawing-1' }] as any);
+    });
+
+    it('should place the "No drawing" drawing at the start of the list-sort by order', () => {
+      const drawings = [
+        { scale: 'drawing-1', order: 1, name: 'Drawing Page 10' },
+        { scale: 'drawing-1', order: 2, name: 'Drawing Page 2' },
+        { scale: 'drawing-1', order: 3, name: 'Drawing Page 1' },
+        { scale: 'noDrawing', order: 1000000, name: 'No Drawing' },
+      ];
+      storeState = {
+        drawings: {
+          ...storeState.drawings,
+          drawingsList: drawings,
+          activeSort: { sortBy: 'order', sortOrder: 'asc' },
+        },
+      };
+      const results = drawingsQuery.getAllDrawings(storeState);
+      expect(results[0].name).toEqual("No Drawing");
+    });
+
+    it('should place the "No drawing" drawing at the start of the list-sort by scale', () => {
+      const drawings = [
+        { scale: 'drawing-1', order: 1, name: 'Drawing Page 10' },
+        { scale: 'drawing-1', order: 2, name: 'Drawing Page 2' },
+        { scale: 'drawing-1', order: 3, name: 'Drawing Page 1' },
+        { scale: 'noDrawing', order: 1000000, name: 'No Drawing' },
+      ];
+      storeState = {
+        drawings: {
+          ...storeState.drawings,
+          drawingsList: drawings,
+          activeSort: { sortBy: 'scale', sortOrder: 'asc' },
+        },
+      };
+      const results = drawingsQuery.getAllDrawings(storeState);
+      expect(results[0].name).toEqual("No Drawing");
     });
 
     it('should return list of drawings as asc order when sortOrder is asc', () => {
@@ -156,6 +192,17 @@ describe('Drawings Selectors', () => {
 
   it("getDrawingsLoaded() should return the current 'loaded' status", () => {
     const result = drawingsQuery.getDrawingsLoaded(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it("getIsDownloadDrawingOverlayInProgress() should return the current 'loaded' status", () => {
+    storeState = {
+      drawings: {
+        isDownloadDrawingOverlayInProgress: true,
+      },
+    };
+    const result = drawingsQuery.getIsDownloadDrawingOverlayInProgress(storeState);
 
     expect(result).toBe(true);
   });
@@ -446,11 +493,11 @@ describe('Drawings Selectors', () => {
 
   describe('getDrawingOverlayList', () => {
     it('should return the drawingOverlayList from state', () => {
-      storeState.drawings.drawingOverlayList = [{ name: "Test"} as DrawingOverlay];
+      storeState.drawings.drawingOverlayList = [{ name: 'Test' } as DrawingOverlay];
 
       const result = drawingsQuery.getDrawingOverlayList(storeState);
 
-      expect(result).toEqual([{ name: "Test"} as DrawingOverlay]);
+      expect(result).toEqual([{ name: 'Test' } as DrawingOverlay]);
     });
   });
 });

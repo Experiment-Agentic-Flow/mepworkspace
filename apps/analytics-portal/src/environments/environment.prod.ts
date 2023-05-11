@@ -84,12 +84,12 @@ export const environment = {
 
   homeReportIds: {
     manufacturer: {
+      engagementTrends: '57e17f22-102c-480b-a0d9-3fa61798f474',
       ads: '9403cca0-1b9f-441c-9a0d-ea5b19337ac4',
       downloads: '37a92d11-0d22-4397-9f51-0cf1152b0b37',
       quotes: '0c53c512-836c-450b-9ea1-31f23a5ffb98',
-      score: '98d9378e-2d10-4725-8e89-743ead57de1e',
       search: 'f626ca68-c4ba-4cf6-b535-c07e816246e6',
-      engagementTrends: '57e17f22-102c-480b-a0d9-3fa61798f474'
+      models: '413c679d-5cdc-4424-9663-40df7ed399b1'
     }
   },
 
@@ -109,6 +109,7 @@ export const environment = {
       fabShop: 'b9d40ee5-a2c2-4d93-8680-23ed69e95554'
     },
     internal: {
+      trimbleConstructionContent: '7feb83fc-9384-433b-88f8-d7ebe79810cf',
       trimbleComponents: 'b6ad9f4b-76f5-48f8-9721-f0b0d8ab2004',
       accountUtility: 'fcb4e11c-e0dc-4a46-8d5e-5ddb54034c63',
       siteAnalytics: 'f01366fc-5829-41dd-bf39-49a2c8f73dc6',
@@ -116,6 +117,7 @@ export const environment = {
       sysqueActivity: 'f87eb65c-adb2-441b-ac2b-b81c4263a100',
       rawContribution: 'fafc0d8d-ec5e-42e1-a9d3-a80619cdacbc',
       manufacturersGap: '8303ef0a-867b-411f-b388-9154cfe4b7c9',
+      manufacturerSegmentation: '131e6558-77a0-4c24-be70-f698fac5a3d2',
       qbr: 'dbd115d6-b100-4d31-8c9c-054a6ad19f60'
     }
   }

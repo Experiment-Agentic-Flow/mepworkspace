@@ -2,14 +2,24 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { Assembly, AssemblyFolder, AssemblyItem, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import {
+  Assembly,
+  AssemblyFolder,
+  AssemblyItem,
+  SplitterConfig,
+  TopazItem,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { defaultDialogOptions, MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import {
+  defaultDialogOptions,
+  MEPDialogOptions,
+  MepDialogService,
+} from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Web3DViewer } from '@technology/web3d';
-import { Item } from '@trimble-creator/creator-craft-table';
+import { Item } from '@trimble-creator/assembly';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, Subject } from 'rxjs';
 
@@ -31,13 +41,38 @@ describe('AssemblyBuilderComponent', () => {
   };
 
   beforeEach(async () => {
+    const defaultAssemblyBuilderConfig: SplitterConfig = {
+      name: 'AssemblyBuilder',
+      columns: [
+        {
+          size: 25,
+          minSize: 25,
+          rows: [],
+        },
+        {
+          size: 75,
+          minSize: 25,
+          rows: [
+            {
+              size: 50,
+              minSize: 25,
+            },
+            { size: 50, minSize: 25 },
+          ],
+        },
+      ],
+    };
+
     assembliesFacade = MockService(AssembliesFacade);
     spyOnAllFunctions(assembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
     assembliesFacade.isSpinnerVisible$ = of();
     assembliesFacade.selectedAssembly$ = of({ id: '', path: '' } as Assembly);
     assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
+    assembliesFacade.rootFolders$ = of([]);
+    assembliesFacade.selectedRootFolderId$ = of();
     assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
+    assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
 
     stateService = MockService(StateService, {
       selectedCustomerId$: EMPTY,
@@ -150,6 +185,8 @@ describe('AssemblyBuilderComponent', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const expectedAssemblyFolder = { id: '123456', path: 'assemblies/Sewerage_0/Pipe_0' } as AssemblyFolder;
       assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
+      assembliesFacade.selectedRootFolderId$ = of('rootId');
+      assembliesFacade.rootFolders$ = of([]);
 
       initComponent();
       spyOn(component, 'setupBreadCrumb');
@@ -169,30 +206,33 @@ describe('AssemblyBuilderComponent', () => {
     it('setupBreadCrumb() should set up the folder breadcrumb for current selectedFolderPath', () => {
       stateService.selectedCustomerId$ = of('1589441609285550');
 
-      const expectedAssemblyFolder = {
+      const selectedFolder = {
         id: '123456',
         path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical/Sewerage_0/Wire_0',
+        parentId: '1',
       } as AssemblyFolder;
-      assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
+      const rootFolders = [
+        {
+          id: '1',
+          path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical',
+          folderName: 'Electrical',
+        },
+        {
+          id: '2',
+          path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical/Mechanical',
+          parentId: 'Mechanical',
+        },
+      ] as AssemblyFolder[];
+      assembliesFacade.selectedFolder$ = of(selectedFolder);
+      assembliesFacade.selectedRootFolderId$ = of('1');
+      assembliesFacade.rootFolders$ = of(rootFolders);
 
       initComponent();
 
+      expect(component.assembliesHiddenIndustryFolder).toBe('Electrical');
+      expect(component.breadCrumbs[0].name).toBe('Sewerage_0');
+      expect(component.breadCrumbs[1].name).toBe('Wire_0');
       expect(component.breadCrumbs.length).toEqual(2);
-    });
-
-    it('setupBreadCrumb() empty filtered out folder', () => {
-      stateService.selectedCustomerId$ = of('1589441609285550');
-
-      const expectedAssemblyFolder = {
-        id: '123456',
-        path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical',
-      } as AssemblyFolder;
-      assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
-
-      initComponent();
-
-      expect(component.breadCrumbs.length).toEqual(1);
-      expect(component.breadCrumbs[0].name).toEqual('');
     });
 
     it('should initiate viewer', () => {
@@ -439,9 +479,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(canDeactivate).toBeTrue();
     });
 
-    it('should not create another dialog if one already exists', fakeAsync((
-      done
-    ) => {
+    it('should not create another dialog if one already exists', fakeAsync((done) => {
       assetManagerService.assemblyIsSaved$ = of(false);
       const dialogSpy = spyOn(mepDialogService, 'customDialog');
       initComponent();
@@ -532,11 +570,80 @@ describe('AssemblyBuilderComponent', () => {
       component.onChangeAssemblyName('name');
 
       const result$ = component.canDeactivate() as Observable<boolean>;
-     
+
       result$.subscribe((result) => {
         expect(result).toBeFalse();
         done();
       });
     }));
+  });
+
+  describe('onDragEnd', () => {
+    it('should call save splitter configuration from assemblies facade when COLUMN size was changed', () => {
+      const e = {
+        gutterNum: 1,
+        sizes: [66, 33],
+      };
+      const expected: SplitterConfig = {
+        name: 'AssemblyBuilder',
+        columns: [
+          {
+            size: 66,
+            minSize: 25,
+            rows: [],
+          },
+          {
+            size: 33,
+            minSize: 25,
+            rows: [
+              {
+                size: 50,
+                minSize: 25,
+              },
+              { size: 50, minSize: 25 },
+            ],
+          },
+        ],
+      };
+
+      initComponent();
+      component.onDragEnd(-1, e);
+
+      expect(assembliesFacade.saveSplitterConfiguration).toHaveBeenCalledWith(expected);
+    });
+
+    it('should call save splitter configuration from assemblies facade when ROW size was changed', () => {
+      const e = {
+        gutterNum: 1,
+        sizes: [66, 33],
+      };
+      const expected: SplitterConfig = {
+        name: 'AssemblyBuilder',
+        columns: [
+          {
+            size: 25,
+            minSize: 25,
+            rows: [],
+          },
+          {
+            size: 75,
+            minSize: 25,
+            rows: [
+              {
+                size: 66,
+                minSize: 25,
+              },
+              { size: 33, minSize: 25 },
+            ],
+          },
+        ],
+      };
+
+      initComponent();
+      component.onDragEnd(1, e);
+
+      expect(assembliesFacade.saveSplitterConfiguration).toHaveBeenCalledWith(expected);
+    });
+
   });
 });

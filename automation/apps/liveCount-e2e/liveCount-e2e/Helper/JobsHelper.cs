@@ -1,6 +1,8 @@
 using MEP.automation.core;
 using liveCount_e2e.Pages.Jobs;
 using System;
+using MEP.automation.core.Helpers;
+using OpenQA.Selenium;
 
 namespace liveCount_e2e.Helper
 {
@@ -9,6 +11,7 @@ namespace liveCount_e2e.Helper
     private CreateJobPopUpPage _createJobPopUpPage;
     private DeleteJobPopUpPage _deleteJobPopUpPage;
     private JobsPage _jobsPage;
+    private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
 
     static Guid id = Guid.NewGuid();
@@ -19,6 +22,7 @@ namespace liveCount_e2e.Helper
       _createJobPopUpPage = new CreateJobPopUpPage(webDriverManager);
       _deleteJobPopUpPage = new DeleteJobPopUpPage(webDriverManager);
       _jobsPage = new JobsPage(webDriverManager);
+      _waitHelper = new WaitHelper(webDriverManager);
       _webDriverManager = webDriverManager;
     }
 
@@ -30,7 +34,15 @@ namespace liveCount_e2e.Helper
     public void CreateJob(string unitOfMeasure)
     {
       _jobsPage.IsCreateJobButtonDisplayed();
-      _jobsPage.ClickCreateJobButton();
+      try
+      {
+        _jobsPage.ClickCreateJobButton();
+      }
+      catch (StaleElementReferenceException)
+      {
+
+        _jobsPage.ClickCreateJobButton();
+      }
       _createJobPopUpPage.SendKeysJobName(JobName);
       _createJobPopUpPage.SelectMeasurementUnit(unitOfMeasure);
       _createJobPopUpPage.ClickCreateButton();
@@ -56,6 +68,7 @@ namespace liveCount_e2e.Helper
 
     public void DeleteAllJobs()
     {
+      _waitHelper.PowerNap("medium");
       var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
 
       if (firstJobDisplayed == true)
@@ -66,6 +79,7 @@ namespace liveCount_e2e.Helper
         for (var i = 0; i < count; i++)
         {
           _jobsPage.ClickFirstJobDisplayed();
+          _waitHelper.PowerNap();
           _jobsPage.ClickDeleteJobButton();
           _deleteJobPopUpPage.ClickConfirmJobDelete();
           _jobsPage.WaitForCountOfJobsToBe(internalCount--);

@@ -6,15 +6,25 @@ import { async, ComponentFixture, TestBed, tick } from '@angular/core/testing';
 
 import { CreateBomComponent } from './create-bom.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { BomConfig, CreateBomSignalrBuilderService, CreateBomSignalRReceiverService } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { HubConnection, HubConnectionBuilder, IHubProtocol, ILogger, LogLevel } from '@microsoft/signalr';
+import { BehaviorSubject, of } from 'rxjs';
+import { MockService } from 'ng-mocks';
 
 describe('CreateBomComponent', () => {
   let component: CreateBomComponent;
   let fixture: ComponentFixture<CreateBomComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
+  const pricingRequestIdSubject = new BehaviorSubject(undefined);
+  let hubConnectionOnSpy: jasmine.Spy<(methodName: string, newMethod: (...args: any[]) => void) => void>;
 
   const dialogRefStub = {
     close() {}
   };
+
+  const signalRServiceStub = MockService(CreateBomSignalRReceiverService, {
+    createBomRequest: new BehaviorSubject<string>('aaaa'),
+  });
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -22,7 +32,10 @@ describe('CreateBomComponent', () => {
       declarations: [ CreateBomComponent ],
       providers: [
         { provide: DialogRef, useFactory: () => dialogRefStub },
-        { provide: FormBuilder, useFactory: () => formBuilder},
+        { provide: FormBuilder, useFactory: () => formBuilder},{
+          provide: CreateBomSignalRReceiverService,
+          useFactory: () => signalRServiceStub,
+        },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ]
     })
@@ -41,7 +54,7 @@ describe('CreateBomComponent', () => {
 
   it('should close dialog when the user cancels form', () => {
     const dialogRefSpy = spyOn(dialogRefStub, 'close');
-    fixture.debugElement.nativeElement.querySelector('#cancel-button').click();
+    fixture.debugElement.nativeElement.querySelector('#cancelButton').click();
 
     fixture.detectChanges();
 

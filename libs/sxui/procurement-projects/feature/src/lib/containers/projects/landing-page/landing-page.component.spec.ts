@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { ProcurementProject } from '@hcworkspace/sxui/procurement-projects/model';
+import { ProcurementProject, CardModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService, MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -13,7 +13,7 @@ import { ManageProcurementProjectComponent } from '../../../components/manage-pr
 import { ProjectDetailsComponent } from '../../../components/project-details/project-details.component';
 import { LandingPageComponent } from './landing-page.component';
 import { StateService } from '../../../application-services/state.service';
-import { OrderStatusEnum, OrderSummary, Paginated } from '@hcworkspace/sxui/orders/model';
+import { OrderStatusEnum, OrderSummaryResponse, Paginated } from '@hcworkspace/sxui/orders/model';
 
 describe('LandingPageComponent', () => {
   let component: LandingPageComponent;
@@ -35,6 +35,7 @@ describe('LandingPageComponent', () => {
       internalProjectId: 'internalProjectId',
       accountProjectId: 'accountProjectId',
       suppliers: [],
+      erpJobCode: 'erpJobCode'
     },
   };
 
@@ -51,7 +52,7 @@ describe('LandingPageComponent', () => {
     totalCost: 1,
     totalQuantity: 1,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
     id: 'id-2',
@@ -66,7 +67,7 @@ describe('LandingPageComponent', () => {
     totalCost: 2,
     totalQuantity: 2,
     status: OrderStatusEnum.Draft
-  } as OrderSummary;
+  } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
     items: [mockOrderSummary1, mockOrderSummary2],
@@ -75,7 +76,7 @@ describe('LandingPageComponent', () => {
     totalItems: 2,
     pageNumber: 1,
     pageSize: 2
-  } as Paginated<OrderSummary>
+  } as Paginated<OrderSummaryResponse>
 
   beforeEach(
     waitForAsync(() => {
@@ -274,12 +275,30 @@ describe('LandingPageComponent', () => {
 
     it('should create bomsCard component', () => {
       expect(component.bomsCardModel).toBeTruthy();
-      expect(component.bomsCardModel).toEqual({ title: "procurementProjects.boms", image: "bom", totalsText: "" })
+      expect(component.bomsCardModel).toEqual(
+        {
+          id: "bomCard",
+          titleId: "bomCardTitle",
+          title: "procurementProjects.boms",
+          imageId: 'bomCardImage',
+          image: "bom",
+          totalId: "bomTotal",
+          totalsText: ""
+        } as CardModel);
     });
 
     it('should create ordersCard component', () => {
       expect(component.ordersCardModel).toBeTruthy();
-      expect(component.ordersCardModel).toEqual({ title: "procurementProjects.orders", image: "orders", totalsText: "" })
+      expect(component.ordersCardModel).toEqual(
+        {
+          id: "orderCard",
+          titleId: "orderCardTitle",
+          title: "procurementProjects.orders",
+          imageId: "orderCardImage",
+          image: "orders",
+          totalId: "orderTotal",
+          totalsText: ""
+        } as CardModel);
     });
   });
 
@@ -366,6 +385,7 @@ describe('LandingPageComponent', () => {
           internalProjectId: '',
           accountProjectId: '',
           suppliers: [],
+          erpJobCode: ''
         },
       };
 

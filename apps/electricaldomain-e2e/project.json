@@ -1,0 +1,30 @@
+{
+  "name": "electricaldomain-e2e",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "targets": {
+    "e2e": {
+      "executor": "@angular-devkit/build-angular:protractor",
+      "options": {
+        "protractorConfig": "apps/electricaldomain-e2e/protractor.conf.js"
+      },
+      "configurations": {
+        "production": {
+          "devServerTarget": "electricaldomain:serve:production"
+        },
+        "development": {
+          "devServerTarget": "electricaldomain:serve:development"
+        }
+      },
+      "defaultConfiguration": "development"
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["apps/electricaldomain-e2e//**/*.ts", "apps/electricaldomain-e2e//**/*.html"]
+      }
+    }
+  },
+  "implicitDependencies": ["electricaldomain"],
+  "tags": []
+}

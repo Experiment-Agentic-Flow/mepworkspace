@@ -153,7 +153,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
     (component.gridOptions.dataSource as DataSource)
       .store()
       .load()
-      .then((rows) => items.push(...rows));
+      .then((rows) => items.push(...(rows as EstimateLineItem[])));
 
     expect(items).toEqual(inputAssemblyItems);
   });
@@ -389,17 +389,15 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       ] as any;
       fixture.detectChanges();
 
-      const calculateTotalQuantity = component.gridOptions.columns.find(
-        (c) => c.dataField === 'quantity'
-      ).calculateCellValue;
+      const quantityColumn = component.gridOptions.columns.find((c) => c.dataField === 'quantity');
 
       const rowTotals = [];
       (component.gridOptions.dataSource as DataSource)
         .store()
         .load()
         .then((rows) => {
-          rows.forEach((assemblyItemRow) => {
-            rowTotals.push(calculateTotalQuantity(assemblyItemRow));
+          (rows as EstimateLineItem[]).forEach((assemblyItemRow) => {
+            rowTotals.push(quantityColumn.calculateCellValue(assemblyItemRow));
             expect(calculateTotalSpy).toHaveBeenCalledWith(
               assemblyItemRow,
               component.lengthQuantity,
@@ -437,17 +435,15 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       ] as any;
       fixture.detectChanges();
 
-      const calculateTotalQuantity = component.gridOptions.columns.find(
-        (c) => c.dataField === 'quantity'
-      ).calculateCellValue;
+      const quantityColumn = component.gridOptions.columns.find((c) => c.dataField === 'quantity');
 
       const rowTotals = [];
       (component.gridOptions.dataSource as DataSource)
         .store()
         .load()
         .then((rows) => {
-          rows.forEach((assemblyItemRow) => {
-            rowTotals.push(calculateTotalQuantity(assemblyItemRow));
+          (rows as EstimateLineItem[]).forEach((assemblyItemRow) => {
+            rowTotals.push(quantityColumn.calculateCellValue(assemblyItemRow));
           });
         });
 
@@ -604,7 +600,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       (component.gridOptions.dataSource as DataSource)
         .store()
         .load()
-        .then((rows) => items.push(...rows));
+        .then((rows) => items.push(...(rows as EstimateLineItem[])));
 
       expect(items).toEqual(newAssemblyItems);
     });
@@ -651,7 +647,7 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       (component.gridOptions.dataSource as DataSource)
         .store()
         .load()
-        .then((rows) => items.push(...rows));
+        .then((rows) => items.push(...(rows as EstimateLineItem[])));
 
       expect(items).toEqual(assemblyItems);
     });
@@ -795,8 +791,8 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const component = fixture.componentInstance;
       component.assemblyItems = [{ id: '1' }, { id: '2' }] as any;
 
-      const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-      spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
       component.mepGrid = {
         dxGrid: {
@@ -821,8 +817,8 @@ describe('AssemblyLengthCountDetailsComponent', () => {
       const component = fixture.componentInstance;
       component.assemblyItems = [{ id: '1' }, { id: '2' }] as any;
 
-      const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-      spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
       component.mepGrid = {
         dxGrid: {
           instance: {
@@ -902,8 +898,8 @@ describe('AssemblyLengthCountDetailsComponent', () => {
 
         const spyDeleteItemClicked = spyOn(component.deleteItemClicked, 'emit');
 
-        const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-        spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+        const dialogService: MepDialogService = TestBed.inject(MepDialogService);
+        spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
         component.mepGrid = {
           dxGrid: {

@@ -25,7 +25,7 @@ import { DiscoverySearchAdapter } from './discovery-search.adapter';
 describe('DiscoverySearchAdapter', () => {
   let searchOptions: DiscoverySearchFilter;
   let contentFilters: DiscoveryPropertyFilter[];
-  
+
   beforeEach(() => {
     contentFilters = [];
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
@@ -52,7 +52,8 @@ describe('DiscoverySearchAdapter', () => {
       providers: [
         {
           provide: DiscoverySearchAdapter,
-          useFactory: () => new DiscoverySearchAdapter(discoverySearchServiceStub, toastServiceStub, contentFilters),
+          useFactory: () =>
+            new DiscoverySearchAdapter(discoverySearchServiceStub, toastServiceStub, contentFilters, []),
         },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
@@ -328,38 +329,47 @@ describe('DiscoverySearchAdapter', () => {
 
       it('should perorm a search using the specified category filters that have a value', () => {
         const searchService = TestBed.inject(DiscoverySearchService);
-        const searchSpy = spyOn(searchService, 'search').and.returnValue(of({ items: []} as any));
-        const subject = TestBed.inject(DiscoverySearchAdapter)
+        const searchSpy = spyOn(searchService, 'search').and.returnValue(of({ items: [] } as any));
+        const subject = TestBed.inject(DiscoverySearchAdapter);
 
         subject
           .runPagedSearchQuery(<PagedSearchParams>{
             pageNumber: 1,
             pageSize: 100,
             searchTerm: '',
-            filters: [{ filterKey: 'manufacturer', filterValue: ['3M'] }, { filterKey: 'componantGroup', filterValue: null }]
+            filters: [
+              { filterKey: 'manufacturer', filterValue: ['3M'] },
+              { filterKey: 'componantGroup', filterValue: null },
+            ],
           })
           .subscribe();
 
-          expect(searchSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), 
-          jasmine.objectContaining({ filters: [{ property: 'manufacturer', values: ['3M'] }] }));
+        expect(searchSpy).toHaveBeenCalledWith(
+          jasmine.anything(),
+          jasmine.anything(),
+          jasmine.objectContaining({ filters: [{ property: 'manufacturer', values: ['3M'] }] })
+        );
       });
 
       it('should a search using the specified category filters', () => {
         const searchService = TestBed.inject(DiscoverySearchService);
-        const searchSpy = spyOn(searchService, 'search').and.returnValue(of({ items: []} as any));
-        const subject = TestBed.inject(DiscoverySearchAdapter)
+        const searchSpy = spyOn(searchService, 'search').and.returnValue(of({ items: [] } as any));
+        const subject = TestBed.inject(DiscoverySearchAdapter);
 
         subject
           .runPagedSearchQuery(<PagedSearchParams>{
             pageNumber: 1,
             pageSize: 100,
             searchTerm: '',
-            filters: [{ filterKey: 'manufacturer', filterValue: ['3M'] }]
+            filters: [{ filterKey: 'manufacturer', filterValue: ['3M'] }],
           })
           .subscribe();
 
-          expect(searchSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), 
-          jasmine.objectContaining({ filters: [{ property: 'manufacturer', values: ['3M'] }] }));
+        expect(searchSpy).toHaveBeenCalledWith(
+          jasmine.anything(),
+          jasmine.anything(),
+          jasmine.objectContaining({ filters: [{ property: 'manufacturer', values: ['3M'] }] })
+        );
       });
 
       describe('Catch Error', () => {
@@ -425,10 +435,10 @@ describe('DiscoverySearchAdapter', () => {
     describe('loadResultFilters', () => {
       it('should load result filters', () => {
         const subject = TestBed.inject(DiscoverySearchAdapter);
-        subject.resultFilterFields = [
-          { fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' },
-          { fieldKey: 'productClass', fieldDescription: 'Item Type' },
-          { fieldKey: 'componentName', fieldDescription: 'Size' },
+        subject.resultFilters = [
+          { filterProperty: 'manufacturerName', filterHeading: 'Manufacturer' },
+          { filterProperty: 'productClass', filterHeading: 'Item Type' },
+          { filterProperty: 'componentName', filterHeading: 'Size' },
         ];
         const searchOptions = {
           filters: [],
@@ -482,7 +492,7 @@ describe('DiscoverySearchAdapter', () => {
 
       it('should handle the size returned result filter items', () => {
         const subject = TestBed.inject(DiscoverySearchAdapter);
-        subject.resultFilterFields = [{ fieldKey: 'componentName', fieldDescription: 'Size' }];
+        subject.resultFilters = [{ filterProperty: 'componentName', filterHeading: 'Size' }];
         const searchOptions = {
           filters: [],
           search: {
@@ -518,10 +528,10 @@ describe('DiscoverySearchAdapter', () => {
 
       it('should sort returned result filter items', () => {
         const subject = TestBed.inject(DiscoverySearchAdapter);
-        subject.resultFilterFields = [
-          { fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' },
-          { fieldKey: 'productClass', fieldDescription: 'Item Type' },
-          { fieldKey: 'componentName', fieldDescription: 'Size' },
+        subject.resultFilters = [
+          { filterProperty: 'manufacturerName', filterHeading: 'Manufacturer' },
+          { filterProperty: 'productClass', filterHeading: 'Item Type' },
+          { filterProperty: 'componentName', filterHeading: 'Size' },
         ];
         const searchOptions = {
           filters: [],
@@ -585,13 +595,74 @@ describe('DiscoverySearchAdapter', () => {
         expect(emits[0]).toEqual('Result filter fields are required.');
       });
 
+      it('should load result filters for drilldown search', () => {
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+        subject.resultFilters = [
+          { filterProperty: 'manufacturerName', filterHeading: 'Manufacturer' },
+          { filterProperty: 'productClass', filterHeading: 'Item Type' },
+          { filterProperty: 'componentName', filterHeading: 'Size' },
+        ];
+        const searchOptions = {
+          filters: [{ property: 'productClass', values: ['product-class-1'] }],
+          search: {
+            mode: 'end',
+            text: '',
+          },
+        } as DiscoverySearchFilter;
+        const resultFilterResponse = {
+          items: [
+            {
+              identifier: 'manufacturerName',
+              item: { valueCounts: [{ value: 'manufacturer1' }, { value: 'manufacturer2' }] },
+            },
+            {
+              identifier: 'productClass',
+              item: { valueCounts: [{ value: 'item-type-1' }, { value: 'item-type-2' }] },
+            },
+            {
+              identifier: 'componentName',
+              item: { valueCounts: [{ value: 'size-1' }, { value: 'size-2' }] },
+            },
+          ],
+        } as DiscoveryResultFilterResponse;
+        const discoverySearchService = TestBed.inject(DiscoverySearchService);
+        spyOn(discoverySearchService, 'getResultFilters')
+          .withArgs(['manufacturerName', 'productClass', 'componentName'], searchOptions)
+          .and.returnValue(of(resultFilterResponse));
+
+        const emits = [];
+        subject
+          .loadResultFilters('', [
+            { filterKey: 'productClass', filterValue: ['product-class-1'] } as SearchFilterCategory,
+          ])
+          .subscribe((result) => emits.push(result));
+
+        expect(emits[0]).toEqual([
+          {
+            filterKey: 'manufacturerName',
+            filterTitle: 'Manufacturer',
+            filterItems: ['manufacturer1', 'manufacturer2'],
+          },
+          {
+            filterKey: 'productClass',
+            filterTitle: 'Item Type',
+            filterItems: ['item-type-1', 'item-type-2'],
+          },
+          {
+            filterKey: 'componentName',
+            filterTitle: 'Size',
+            filterItems: ['size-1', 'size-2'],
+          },
+        ] as Array<ResultFilterCategory>);
+      });
+
       describe('Catch Error', () => {
         it('should show error toast when error status code is 400', () => {
           const toastService = TestBed.inject(MepToastService);
           const errorToastSpyOn = spyOn(toastService, 'error');
           const error = { status: 400, error: { errors: { '': ['error'] } } };
           const subject = TestBed.inject(DiscoverySearchAdapter);
-          subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
+          subject.resultFilters = [{ filterProperty: 'manufacturerName', filterHeading: 'Manufacturer' }];
           const searchOptions = {
             filters: [],
             search: {
@@ -619,7 +690,7 @@ describe('DiscoverySearchAdapter', () => {
           const errorToastSpyOn = spyOn(toastService, 'error');
           const error = { status: 500 };
           const subject = TestBed.inject(DiscoverySearchAdapter);
-          subject.resultFilterFields = [{ fieldKey: 'manufacturerName', fieldDescription: 'Manufacturer' }];
+          subject.resultFilters = [{ filterProperty: 'manufacturerName', filterHeading: 'Manufacturer' }];
           const searchOptions = {
             filters: [],
             search: {
@@ -653,7 +724,7 @@ describe('DiscoverySearchAdapter', () => {
 
     describe('loadFilterCategories', () => {
       [
-        //{ key: ProductClassification.manufacturerName, heading: 'Manufacturer' },
+        { key: ProductClassification.manufacturerName, heading: 'Manufacturer' },
         { key: ProductClassification.componentGroup, heading: 'Component Group' },
       ].forEach((testCase) => {
         it(`should provide the top level category: ${testCase.key}`, () => {
@@ -688,21 +759,40 @@ describe('DiscoverySearchAdapter', () => {
         subject.loadFilterSubCategories(ProductClassification.manufacturerName, null, []).subscribe();
 
         // Assert
-        expect(classificationSpy).toHaveBeenCalledWith(ProductClassification.manufacturerName, jasmine.anything());
+        expect(classificationSpy).toHaveBeenCalledWith(
+          ProductClassification.manufacturerName,
+          jasmine.anything(),
+          jasmine.anything()
+        );
+      });
+
+      it('should load classification values with a default page size of 1000', () => {
+        const searchService = TestBed.inject(DiscoverySearchService);
+        const classificationSpy = spyOn(searchService, 'componentClassifications').and.returnValue(
+          of({ classifications: { items: [] } } as any)
+        );
+
+        const subject = TestBed.inject(DiscoverySearchAdapter);
+
+        // Act
+        subject.loadFilterSubCategories(ProductClassification.manufacturerName, null, []).subscribe();
+
+        // Assert
+        expect(classificationSpy).toHaveBeenCalledWith(jasmine.anything(), 1000, jasmine.anything());
       });
 
       [
         {
           classification: ProductClassification.manufacturerName,
-          expectedClassfication: ProductClassification.componentGroup
+          expectedClassfication: ProductClassification.componentGroup,
         },
         {
           classification: ProductClassification.componentGroup,
-          expectedClassfication: ProductClassification.productClass
+          expectedClassfication: ProductClassification.productClass,
         },
         {
           classification: ProductClassification.productClass,
-          expectedClassfication: ProductClassification.productType
+          expectedClassfication: ProductClassification.productType,
         },
       ].forEach((testCase) => {
         it('should load classification values for the current category that has a category filter value', () => {
@@ -717,7 +807,7 @@ describe('DiscoverySearchAdapter', () => {
           subject.loadFilterSubCategories(testCase.classification, ['value'], []).subscribe();
 
           // Assert
-          expect(classificationSpy).toHaveBeenCalledWith(testCase.expectedClassfication, jasmine.anything());
+          expect(classificationSpy).toHaveBeenCalledWith(testCase.expectedClassfication, jasmine.anything(), jasmine.anything());
         });
       });
 
@@ -732,20 +822,20 @@ describe('DiscoverySearchAdapter', () => {
           { filterKey: ProductClassification.manufacturerName, filterValue: ['ABB'] },
           { filterKey: ProductClassification.componentGroup, filterValue: ['Hangers'] },
         ] as any;
-        
+
         // Act
         subject.loadFilterSubCategories(ProductClassification.productClass, ['Clips'], previouslySelected).subscribe();
 
         // Assert
-        expect(classificationSpy).toHaveBeenCalledWith(jasmine.anything(), {
+        expect(classificationSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), {
           filters: [
             { property: ProductClassification.manufacturerName, values: ['ABB'] },
             { property: ProductClassification.componentGroup, values: ['Hangers'] },
-            { property: ProductClassification.productClass, values: ['Clips'] }
+            { property: ProductClassification.productClass, values: ['Clips'] },
           ],
         });
       });
-      
+
       it('should map the loaded classification values into search categories', () => {
         const searchService = TestBed.inject(DiscoverySearchService);
         spyOn(searchService, 'componentClassifications').and.returnValue(
@@ -768,14 +858,14 @@ describe('DiscoverySearchAdapter', () => {
               filterHeading: '3M',
               filterKey: ProductClassification.manufacturerName,
               filterValue: ['3M'],
-              hasChildren: true
+              hasChildren: true,
             },
             {
               id: jasmine.any(String),
               filterHeading: 'ABB',
               filterKey: ProductClassification.manufacturerName,
               filterValue: ['ABB'],
-              hasChildren: true
+              hasChildren: true,
             },
           ])
         );
@@ -784,7 +874,10 @@ describe('DiscoverySearchAdapter', () => {
       it('should mark the mapped classifcation values as not having children when the classification is "productType" ', () => {
         const searchService = TestBed.inject(DiscoverySearchService);
         spyOn(searchService, 'componentClassifications').and.returnValue(
-          of({ classifyBy: ProductClassification.productType, classifications: { items: ['Cable Snap', 'Push-On'] } } as any)
+          of({
+            classifyBy: ProductClassification.productType,
+            classifications: { items: ['Cable Snap', 'Push-On'] },
+          } as any)
         );
 
         const subject = TestBed.inject(DiscoverySearchAdapter);
@@ -796,7 +889,7 @@ describe('DiscoverySearchAdapter', () => {
           .subscribe((categories) => (result = categories));
 
         // Assert
-        expect(result.every(r => r.hasChildren)).toBeFalse();
+        expect(result.every((r) => r.hasChildren)).toBeFalse();
       });
     });
   });
