@@ -23,7 +23,6 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import {
   AdderElevationPaneComponent,
   AnnotationFiltersService,
-  CanvasToolbarComponent,
   CreateWorkspacePopupComponent,
   DrawingViewToolbarComponent,
   ScalesService,
@@ -76,6 +75,7 @@ import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
+import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -90,7 +90,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
   @ViewChild('drawingTab') drawingTab: DrawingTabComponent;
   @ViewChild('adderElevationPane') adderElevationPane: AdderElevationPaneComponent;
-  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
+  @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
 
@@ -206,7 +206,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() drawingViewToolbarPosition = 'center';
-  @Input() getlinkSnackBarDetails$: Observable<{isOpen: boolean; lineItemId: string}>;
+  @Input() getlinkSnackBarDetails$: Observable<{ isOpen: boolean; lineItemId: string }>;
 
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
@@ -343,8 +343,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.unsubscribe),
         filter(
-          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully]) =>
-            featureLinkUnlinkAnnotation && isLinkedSuccessfully)
+          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully]) => featureLinkUnlinkAnnotation && isLinkedSuccessfully
+        )
       )
       .subscribe(() => {
         this.onToggleSpinner(false);
@@ -820,7 +820,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
     if (!this.isScaleSet) {
       setTimeout(() => {
-        this.canvasToolbar.openScaleSelector();
+        this.mainToolbar.openScaleSelector();
       }, 5);
     }
 
@@ -1057,7 +1057,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.pendingWorkspaceCalibration = null;
     } else {
       setTimeout(() => {
-        this.canvasToolbar.openScaleSelector();
+        this.mainToolbar.openScaleSelector();
       }, 5);
     }
 
@@ -1525,13 +1525,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onAnnotationLinkBtnClicked() {
     this.onToggleSpinner(true);
-    
+
     this.stateService.linkLineItemAnnotation({
       estimateLineItemId: this.lineItemId,
       annotationGroupId: this.selectedAnnotationGroup.id,
       estimateId: this.selectedAnnotationGroup.estimateId,
       count: 10,
-      length: 0
+      length: 0,
     });
   }
 
@@ -1570,11 +1570,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private openStyleSelector() {
-    this.canvasToolbar.openStyleSelector();
+    this.mainToolbar.openStyleSelector();
   }
 
   private openLayerSelector() {
-    this.canvasToolbar.openLayerSelector();
+    this.mainToolbar.openLayerSelector();
   }
 
   toggleAdderMode(state: boolean): void {

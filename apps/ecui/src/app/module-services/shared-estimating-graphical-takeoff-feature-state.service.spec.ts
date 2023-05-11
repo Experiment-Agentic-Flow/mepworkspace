@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
@@ -8,6 +9,7 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -15,7 +17,6 @@ import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   beforeEach(() => {
@@ -32,6 +33,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
     const layersFacade = MockService(LayersFacade);
     spyOnAllFunctions(layersFacade);
+
+    const stylesFacade = MockService(StylesFacade);
+    spyOnAllFunctions(stylesFacade);
 
     const licenseFacade = MockService(LicenseFacade, {
       featureFlagData$: of(),
@@ -56,6 +60,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         { provide: DrawingsFacade, useValue: drawingFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LayersFacade, useValue: layersFacade },
+        { provide: StylesFacade, useValue: stylesFacade },
         { provide: LicenseFacade, useValue: licenseFacade },
         {
           provide: SharedGraphicalTakeoffSettingsStateService,
@@ -389,7 +394,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     it('should call downloadMultipleDrawingOverlays from DrawingsFacade', () => {
       const overlaysMock = [
         { name: 'Test Overlay', estimateId: 'estimateId' },
-        { name: 'Test Overlay 2', estimateId: 'estimateId' }
+        { name: 'Test Overlay 2', estimateId: 'estimateId' },
       ] as DrawingOverlay[];
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);

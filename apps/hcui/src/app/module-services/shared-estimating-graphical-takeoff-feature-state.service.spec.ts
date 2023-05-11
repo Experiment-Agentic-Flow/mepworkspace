@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
@@ -10,6 +11,7 @@ import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -17,7 +19,6 @@ import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   beforeEach(() => {
@@ -34,6 +35,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
     const layersFacade = MockService(LayersFacade);
     spyOnAllFunctions(layersFacade);
+
+    const stylesFacade = MockService(StylesFacade);
+    spyOnAllFunctions(stylesFacade);
 
     const licenseFacade = MockService(LicenseFacade, {
       featureFlagData$: of(),
@@ -58,6 +62,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         { provide: DrawingsFacade, useValue: drawingFacade },
         { provide: HcuiEstimatesFacade, useValue: estimatesFacade },
         { provide: LayersFacade, useValue: layersFacade },
+        { provide: StylesFacade, useValue: stylesFacade },
         { provide: LicenseFacade, useValue: licenseFacade },
         {
           provide: SharedGraphicalTakeoffSettingsStateService,
@@ -418,7 +423,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     it('should set isLinkedSuccessfully$', () => {
       const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
       spyOnProperty(takeoffOrchestratorFacade, 'isLinkedSuccessfully$').and.returnValue(of(testcase));
-      const subject: SharedEstimatingGraphicalTakeoffFeatureStateService = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+      const subject: SharedEstimatingGraphicalTakeoffFeatureStateService = TestBed.inject(
+        SharedEstimatingGraphicalTakeoffFeatureStateService
+      );
 
       const emit = [];
       subject.isLinkedSuccessfully$.subscribe((result) => emit.push(result));
@@ -435,10 +442,12 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       estimateId: 'estId1',
       annotationGroupId: 'annotationGroupId1',
       count: 3,
-      length: 0
+      length: 0,
     };
 
-    const service: SharedEstimatingGraphicalTakeoffFeatureStateService = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+    const service: SharedEstimatingGraphicalTakeoffFeatureStateService = TestBed.inject(
+      SharedEstimatingGraphicalTakeoffFeatureStateService
+    );
     service.linkLineItemAnnotation(linkInformation);
 
     expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
