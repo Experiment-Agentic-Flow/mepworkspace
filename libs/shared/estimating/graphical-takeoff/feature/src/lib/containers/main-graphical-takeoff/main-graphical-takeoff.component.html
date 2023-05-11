@@ -7,6 +7,7 @@
     [isDisabled]="isActiveTakeoff"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
+    [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre"
   >
   </mep-drawing-tab>
 </div>

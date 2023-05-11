@@ -103,6 +103,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   scales$: Observable<Scale[]>;
   layers: LayerNode[];
   styleLevel: StyleLevel;
+
+  isSpinnerVisible: boolean;
   isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
   drawingChanged = false;
   isActiveTakeoff: boolean;
@@ -191,7 +193,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
@@ -205,7 +206,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() drawingViewToolbarPosition = 'center';
-  @Input() isLinkSnackBarVisible$: BehaviorSubject<boolean>;
+  @Input() getlinkSnackBarDetails$: Observable<{isOpen: boolean; lineItemId: string}>;
 
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
@@ -216,7 +217,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   public annotationUsers: AnnotationUser[] = [];
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
-
+  selectedAnnotationGroup: AnnotationGroup = null;
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
@@ -256,6 +257,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
   isAutoCountSearchPopupShown: boolean;
+  lineItemId: string;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -328,12 +330,24 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.defaultUserSettings = this.getDefaultUserSettings();
 
-    this.isLinkSnackBarVisible$
-      ?.pipe(
+    this.getlinkSnackBarDetails$?.pipe(takeUntil(this.unsubscribe)).subscribe((linkSnackBarDetails) => {
+      this.lineItemId = linkSnackBarDetails.lineItemId;
+      this.snackbarService.toggleAnnotationLink(linkSnackBarDetails.isOpen);
+    });
+
+    this.annotationsFacade.selectedAnnotationGroup$.subscribe((selectedAnnotationGroup) => {
+      this.selectedAnnotationGroup = selectedAnnotationGroup;
+    });
+
+    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isLinkedSuccessfully$])
+      .pipe(
         takeUntil(this.unsubscribe),
+        filter(
+          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully]) =>
+            featureLinkUnlinkAnnotation && isLinkedSuccessfully)
       )
-      .subscribe((isVisible) => {
-        this.snackbarService.toggleAnnotationLink(isVisible);
+      .subscribe(() => {
+        this.onToggleSpinner(false);
       });
   }
 
@@ -1510,6 +1524,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onAnnotationLinkBtnClicked() {
+    this.onToggleSpinner(true);
+    
+    this.stateService.linkLineItemAnnotation({
+      estimateLineItemId: this.lineItemId,
+      annotationGroupId: this.selectedAnnotationGroup.id,
+      estimateId: this.selectedAnnotationGroup.estimateId,
+      count: 10,
+      length: 0
+    });
   }
 
   onAnnotationLinkActivated(): void {
@@ -1845,5 +1868,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onShown() {
     this.isAutoCountSearchPopupShown = true;
+  }
+
+  onToggleSpinner(value: boolean) {
+    this.isSpinnerVisible = value;
   }
 }
