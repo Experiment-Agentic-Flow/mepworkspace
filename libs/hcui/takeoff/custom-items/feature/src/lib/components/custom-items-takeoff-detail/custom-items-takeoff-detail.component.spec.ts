@@ -72,6 +72,16 @@ describe('CustomItemsTakeoffDetailComponent', () => {
   });
 
   describe('catalogNumber', () => {
+    it('should have catalog component configured', () => {
+      initComponent();
+
+      const catalogComponent = fixture.debugElement
+        .query(By.directive(ItemCatalogNumberComponent))
+        .injector.get(ItemCatalogNumberComponent);
+
+      expect(catalogComponent).toBeTruthy();
+    });
+
     it('should set catalogNumber with value from sharedTakeoffFacade', () => {
       const takeoffDetail: ActiveTakeoff = {
         catalog: Catalog.Custom,
@@ -90,9 +100,7 @@ describe('CustomItemsTakeoffDetailComponent', () => {
     it('should configure size to be readonly', () => {
       initComponent();
 
-      const sizeComponent = fixture.debugElement
-        .query(By.directive(ItemSizeComponent))
-        .injector.get(ItemSizeComponent);
+      const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent)).injector.get(ItemSizeComponent);
 
       expect(sizeComponent.isEditable).toBeFalse();
     });
