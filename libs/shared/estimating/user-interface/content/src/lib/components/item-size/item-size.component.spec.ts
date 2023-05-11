@@ -273,10 +273,10 @@ describe('ItemSizeComponent', () => {
     it('should display the size value', () => {
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = false;
-      fixture.componentInstance.sizeString = '1x2x5';
+      fixture.componentInstance.selectedSize = '1x2x5';
       fixture.detectChanges();
 
-      const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemSize']`))
+      const textElement = fixture.debugElement.query(By.css(`[data-test-readonly-info-text='itemSize']`))
         .nativeElement as HTMLDivElement;
 
       expect(textElement.textContent.trim()).toEqual('1x2x5');
@@ -287,7 +287,7 @@ describe('ItemSizeComponent', () => {
       fixture.componentInstance.isEditable = false;
       fixture.detectChanges();
 
-      const textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemSize']`))
+      const textElement = fixture.debugElement.query(By.css(`[data-test-readonly-info-text='itemSize']`))
         .nativeElement as HTMLDivElement;
 
       expect(textElement.textContent.trim()).toEqual('--');

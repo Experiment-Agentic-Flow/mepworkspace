@@ -13,7 +13,6 @@ describe('CustomItemsTakeoffFacade', () => {
   const initialState: CustomItemsTakeoffState = {
     contentCatalog: undefined,
     contentSize: undefined,
-    measureType: undefined,
     isDisplayTakeoffCustomItemPanel: false,
     isDisplayCreateCustomItemPanel: false,
   };
