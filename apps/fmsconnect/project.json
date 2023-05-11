@@ -109,10 +109,10 @@
         },
         "dev": {
           "fileReplacements": [
-            // {
-            //   "replace": "apps/fmsconnect/src/environments/environment.ts",
-            //   "with": "apps/fmsconnect/src/environments/environment.dev.ts"
-            // }
+            {
+              "replace": "apps/fmsconnect/src/environments/environment.ts",
+              "with": "apps/fmsconnect/src/environments/environment.dev.ts"
+            }
           ],
           "index": {
             "input": "apps/fmsconnect/src/index/dev/index.dev.html",

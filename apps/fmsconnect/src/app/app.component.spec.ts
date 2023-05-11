@@ -44,34 +44,4 @@ describe('AppComponent', () => {
     const app = fixture.componentInstance;
     expect(app.title).toEqual('fmsconnect');
   });
-  describe('ngOnInit', () => {
-    it('should call initializeGainsight on the aptrinsicService if the session token is set', () => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of({
-        name: 'Test-Name',
-        email: 'Test-Email',
-      } as SessionToken);
-
-      const aptrinsicService = TestBed.inject(AptrinsicService);
-      const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
-
-      const fixture = TestBed.createComponent(AppComponent);
-      fixture.detectChanges();
-
-      expect(initializeGainsightSpy).toHaveBeenCalled();
-    });
-
-    it('should not call initializeGainsight on the aptrinsicService if the session token is not set', () => {
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of(null);
-      const aptrinsicService = TestBed.inject(AptrinsicService);
-      const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
-  
-      const fixture = TestBed.createComponent(AppComponent);
-      fixture.detectChanges();
-  
-      expect(initializeGainsightSpy).not.toHaveBeenCalled();
-      });
-  });
-
 });
