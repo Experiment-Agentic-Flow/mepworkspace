@@ -2,15 +2,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { cold } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { DrawingViewCanvasToolbarComponent } from './drawing-view-canvas-toolbar.component';
+import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-takeoff-toolbar.component';
 
-describe('DrawingViewCanvasToolbarComponent', () => {
-  let component: DrawingViewCanvasToolbarComponent;
-  let fixture: ComponentFixture<DrawingViewCanvasToolbarComponent>;
+describe('DetachedGraphicalTakeoffToolbarComponent', () => {
+  let component: DetachedGraphicalTakeoffToolbarComponent;
+  let fixture: ComponentFixture<DetachedGraphicalTakeoffToolbarComponent>;
   let stateService: StateService;
   let toolsService: ToolsService;
 
@@ -27,7 +26,7 @@ describe('DrawingViewCanvasToolbarComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [DrawingViewCanvasToolbarComponent, MockComponent(ToolbarComponent)],
+      declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(ToolbarComponent)],
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: ToolsService, useValue: toolsService },
@@ -36,7 +35,7 @@ describe('DrawingViewCanvasToolbarComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(DrawingViewCanvasToolbarComponent);
+    fixture = TestBed.createComponent(DetachedGraphicalTakeoffToolbarComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

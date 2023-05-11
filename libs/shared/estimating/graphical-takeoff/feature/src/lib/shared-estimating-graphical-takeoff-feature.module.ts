@@ -22,7 +22,7 @@ import { DxListModule, DxPopupModule } from 'devextreme-angular';
 import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
-import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
+import { DetachedGraphicalTakeoffToolbarComponent } from './components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 import { ExportOverlayPopupComponent } from './components/export-overlay-popup/export-overlay-popup.component';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
@@ -65,7 +65,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   declarations: [
     MainGraphicalTakeoffComponent,
     DetachedGraphicalTakeoffComponent,
-    DrawingViewCanvasToolbarComponent,
+    DetachedGraphicalTakeoffToolbarComponent,
     FiltersAndViewsPanelComponent,
     DrawingsListPanelComponent,
     CompareDrawingsComponent,
