@@ -23,11 +23,9 @@ export class EditClassificationComponent implements OnInit {
   }
 
   public cellPrepared(e) {
-    if (e.rowType === "data") {
-      if (e.data.isGroup) {
-        e.cellElement.style.cssText = "border: none";
-        e.cellElement.style.borderBottom = "1px solid #ddd";
-      }
+    if (e.rowType === "data" && e.data.isGroup) {
+      e.cellElement.style.cssText = "border: none";
+      e.cellElement.style.borderBottom = "1px solid #ddd";
     }
   }
 

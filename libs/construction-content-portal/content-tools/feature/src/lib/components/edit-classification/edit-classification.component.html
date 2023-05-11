@@ -7,7 +7,7 @@
     id="editClassificationGrid"
     [dataSource]="editClassificationDataSource"
     keyExpr="id"
-    parentIdExpr="Head_ID"
+    parentIdExpr="headId"
     [showRowLines]="true"
     [showBorders]="true"
     [hoverStateEnabled]="true"
@@ -39,8 +39,7 @@
     </div>
 
     <div *dxTemplate="let cell of 'moveTemplate'">
-      <div *ngIf="(cell.data.isGroup || !cell.data.Head_ID) else name">
-        <div></div>
+      <div *ngIf="(cell.data.isGroup || !cell.data.headId) else name">
       </div>
       <ng-template #name>
         <dx-button
@@ -58,7 +57,6 @@
 
     <div *dxTemplate="let cell of 'statusTemplate'">
       <div *ngIf="cell.data.isGroup else name">
-        <div></div>
       </div>
       <ng-template #name>
         <mep-chip
