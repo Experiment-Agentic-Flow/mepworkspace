@@ -4,7 +4,6 @@ import { CanvasComponent } from './components/canvas/canvas.component';
 import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
-import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
 import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
 import {
   DxDataGridModule,
@@ -51,7 +50,6 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
     ToolbarComponent,
     ContextMenuComponent,
     HoverPanelComponent,
-    NotificationPanelComponent,
     SvgObjectsComponent,
     PointStyleViewerComponent
   ],
@@ -60,7 +58,6 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
     ToolbarComponent,
     ContextMenuComponent,
     HoverPanelComponent,
-    NotificationPanelComponent,
     SvgObjectsComponent,
     PointStyleViewerComponent
   ],

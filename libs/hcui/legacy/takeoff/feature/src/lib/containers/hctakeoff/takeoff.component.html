@@ -120,14 +120,6 @@
 >
 </mep-hover-panel>
 
-<mep-notification-panel
-  [display]="displayNotificationPanel"
-  [position]="notificationPanelPosition"
-  [message]="notificationMessage"
-  (notificationPanelEvent)="onNotificationPanelEvent($event)"
->
-</mep-notification-panel>
-
 <!-- Edit Scale -->
 <div
   *ngIf="activeDrawing?.scaleId && activeDrawing?.scaleId != 'Not Set' && editActiveScale"
