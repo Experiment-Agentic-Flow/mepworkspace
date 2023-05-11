@@ -27,8 +27,8 @@ export const customItemsTakeoffReducer = createReducer(
   on(CustomItemsTakeoffAction.contentSelected, (state, action) => ({
     ...state,
     contentCatalog: action.content.catalog,
-    isDisplayTakeoffCustomItemPanel: true,
     contentSize: action.content.sizeString,
+    isDisplayTakeoffCustomItemPanel: true,
   })),
 
   on(CustomItemsTakeoffAction.createCustomItem, (state, action) => ({
