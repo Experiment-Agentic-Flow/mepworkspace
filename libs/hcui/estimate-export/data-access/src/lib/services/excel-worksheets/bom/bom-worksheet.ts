@@ -17,8 +17,8 @@ export class BomWorksheet {
   ) { }
   
   export(workbook: Workbook, bomList: Bom[], estimate: Estimate): Worksheet {
-    const worksheet: Worksheet = workbook.getWorksheet(this.translocoService.translate('estimateExport.bom.bomSheet'));
-    
+    const worksheet: Worksheet = workbook.getWorksheet('BOM');
+       
     //get BOM information for estimate export
     const bomData = this.getBomData(bomList, estimate);
 
@@ -143,6 +143,7 @@ export class BomWorksheet {
       worksheet.spliceColumns(columnNumber - index, 1);
     });
 
+    worksheet.name = this.translocoService.translate('estimateExport.bom.bomSheet');
     return worksheet;
   }
 
