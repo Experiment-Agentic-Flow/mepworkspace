@@ -12,6 +12,8 @@ const getMetals = createSelector(getHvacStandardsState, (state: HvacStandardsSta
 
 const getStandards = createSelector(getHvacStandardsState, (state: HvacStandardsState) => state.standards);
 
+const getDimensions = createSelector(getHvacStandardsState, (state: HvacStandardsState) => state.dimensions);
+
 const getSelectedMaterialId = createSelector(
   getHvacStandardsState,
   (state: HvacStandardsState) => state.selectedMaterialId
@@ -22,11 +24,18 @@ const getSelectedStandardId = createSelector(
   (state: HvacStandardsState) => state.selectedStandardId
 );
 
+const getSelectedPressureClassId = createSelector(
+  getHvacStandardsState,
+  (state: HvacStandardsState) => state.selectedPressureClassId
+);
+
 export const hvacStandardsQuery = {
   getGauges,
   getMetals,
   getStandards,
+  getDimensions,
   getSelectedMaterialId,
   getSelectedShopId,
   getSelectedStandardId,
+  getSelectedPressureClassId,
 };

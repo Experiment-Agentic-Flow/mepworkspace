@@ -36,7 +36,16 @@
       "general": {
         "standardMaterialLabel": "Standard Material"
       }
+    },
+    "pressureClass": {
+      "description": "If dimension (dim) value is not shown in the table, then the next greater dimension value is applied.",
+      "dimension": "Dimension",
+      "gauge": "Gauge"
     }
+  },
+  "dimensions": {
+    "loadDimensionsError": "Failed to load dimensions.",
+    "editDimensionError": "Failed to edit dimensions."
   },
   "underConstruction" : {
     "title": "Site Under Construction",
