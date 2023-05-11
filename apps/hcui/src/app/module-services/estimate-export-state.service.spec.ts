@@ -6,6 +6,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EMPTY, of } from 'rxjs';
 import { EstimateLineItemSummaryService, SummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('EstimateExportStateService', () => {
   const closeoutFacadeStub = <any>{
@@ -24,6 +25,9 @@ describe('EstimateExportStateService', () => {
       return;
     },
   };
+  const licenseFacadeStub = <any>{
+    featureImproveFinalPricing$: of(false)
+  }
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -39,6 +43,7 @@ describe('EstimateExportStateService', () => {
         },
         { provide: SummaryService, useFactory: () => summaryServiceStub },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     })
   );

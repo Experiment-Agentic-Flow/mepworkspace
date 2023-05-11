@@ -15,9 +15,8 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
     private Spinners _spinner;
     private AssemblyBuilderPage _assemblybuilderpage;
 
-    AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
-    
- 
+    private AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
+
     public AssemblyBuilderHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, Spinners spinner, AssemblyBuilderPage assemblybuilderpage) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
@@ -34,9 +33,11 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
     public void AddItem(string itemName)
     {
       _assemblybuilderpage.SearchItem(itemName);
-      _assemblybuilderpage.WaitUntilContentSearchSpinnerIsNotVisible();
+      _spinner.WaitUntilContentSearchSpinnerToBeVisible();
+      _spinner.WaitForContentSearchSpinnerToBeInvisible();
       _assemblybuilderpage.SelectItemByDescription(_assemblyBuilderData.catalogNumber);
       _assemblybuilderpage.ClickAddItem();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
@@ -61,7 +62,6 @@ namespace ctui_e2e.Helpers.AssemblyBuilder
       _assemblybuilderpage.ClickAssemblyItem();
       _assemblybuilderpage.ClickDeleteItemButton();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-
     }
 
     public void EditAssemblyName(string assemblyNameEdited)
