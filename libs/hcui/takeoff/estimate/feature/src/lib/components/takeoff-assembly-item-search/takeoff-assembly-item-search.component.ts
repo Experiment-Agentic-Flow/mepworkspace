@@ -159,7 +159,7 @@ export class TakeoffAssemblyItemSearchComponent implements OnInit, OnDestroy {
 
   getContentProvider(addedItem: any, contentProviders: ContentProvider[]): ContentProvider {
     if (addedItem.providerKey === this.FAVORITES_PROVIDER_KEY) {
-      return contentProviders.find((provider) => provider.providerKey === addedItem.data.source);
+      return contentProviders.find((provider) => provider.providerKey === addedItem.data[0].source);
     } else {
       return contentProviders.find((provider) => provider.providerKey === addedItem.providerKey);
     }

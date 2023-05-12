@@ -676,9 +676,9 @@ describe('TakeoffAssemblyItemSearchComponent', () => {
         const contentProvider: any = fixture.componentInstance.getContentProvider(
           {
             providerKey: 'favorites',
-            data: {
+            data: [{
               source: sourceCatalog,
-            },
+            }],
           },
           <any>contentProviders
         );
