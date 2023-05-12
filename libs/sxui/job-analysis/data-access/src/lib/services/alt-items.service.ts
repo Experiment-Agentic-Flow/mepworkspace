@@ -32,13 +32,14 @@ export class AltItemsService {
       const id = this.getRandomInt(100, 200);
       const price = this.getRandomInt(100, 200);
       const resUpc = this.getRandomInt(100000, 200000);
-
+      const size = this.getRandomInt(1, 4);
       testData.push({
         id,
         resUpc,
         description: `description-${pageNumber}-${i + 1}`,
         resManufacturer: `manufacturer-${pageNumber}-${i + 1}`,
         resManufacturerCatalogCode: `EMTELB1-1/2X30-${pageNumber}-${i + 1}`,
+        size: `${size}"`,
         price: `${price}`,
       } as AltItem);
     }

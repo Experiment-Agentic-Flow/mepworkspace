@@ -29,6 +29,10 @@ export class ColumnFactory {
         caption: this.translocoService.translate(`${this.baseTranslationSelector}.description`),
       }),
       createColumnOptions({
+        dataField: 'size',
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.size`),
+      }),
+      createColumnOptions({
         dataField: 'price',
         caption: this.translocoService.translate(`${this.baseTranslationSelector}.price`),
         customCellTemplate: {
