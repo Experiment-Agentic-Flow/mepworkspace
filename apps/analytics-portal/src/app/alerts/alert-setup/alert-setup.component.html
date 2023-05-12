@@ -1,4 +1,4 @@
-<h1 *ngIf="alert" id="alertsSetupTitle">{{alert.name ? alert.name : "Alerts Setup"}}</h1>
+<h1 *ngIf="alert" id="alertSetupTitle">{{alert.name ? alert.name : "Alerts Setup"}}</h1>
 <p *ngIf="alert.name" id="alertSetupDescription">Currently editing alert.</p>
 <p *ngIf="!alert.name" id="alertSetupDescription">Create and manage alerts to receive an email notification for product-related activity.</p>
 <hr class="divider">
@@ -94,21 +94,21 @@
 
 <div id="step-2" *ngIf="step===2">
   <p class="info-text">Notification Filters <span class="step-text" id="alertSetupStep"><em>Step 2 of 4</em></span></p>
-    <p class="info-text" *ngIf="adSelection">Which advertisement(s) do you want to include in each notification report?</p>
+    <p class="info-text" id="alertSetupAdsDescription" *ngIf="adSelection">Which advertisement(s) do you want to include in each notification report?</p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(3)">
             <div class="form-border shadow-sm">
-              <div class="ads-page" *ngIf="adSelection">
-                <p *ngIf="noAds">No active ads found for this company.</p>
-                <div class="ad-container" *ngFor="let ad of adList">
+              <div class="ads-page" id="alertSetupAdsPage" *ngIf="adSelection">
+                <p *ngIf="noAds" id="alertSetupAdNoneFound">No active ads found for this company.</p>
+                <div class="ad-container" *ngFor="let ad of adList; let i = index">
                     <div class="form-group">
                         <div style="display: flex; margin: 0px; width: 100%;">
-                            <input class="form-control" type="checkbox" [value]="ad.id" [checked]="this.alertForm.value.selectedAds.indexOf(ad.id) > -1" (change)="onCheckChange($event)">
-                            <p class="description-text">{{ad.description}}</p>
+                            <input class="form-control" [id]="'alertSetupAdsCheckbox'+i" type="checkbox" [value]="ad.id" [checked]="this.alertForm.value.selectedAds.indexOf(ad.id) > -1" (change)="onCheckChange($event)">
+                            <p class="description-text" [id]="'alertSetupAdsDescription'+i">{{ad.description}}</p>
                             <div style="flex-grow: 1;"></div>
                             <p>{{ad.webPageName}}</p>
                         </div>
-                        <img src="{{ad.adImageUri}}" (error)="ad.adImageUri = '../../../assets/images/Blocker-Image.png'" class="ad-image shadow-sm" alt="Ad-Image">
+                        <img src="{{ad.adImageUri}}" (error)="ad.adImageUri = '../../../assets/images/Blocker-Image.png'" class="ad-image shadow-sm" [id]="'alertSetupAdDescription' + i" alt="Ad-Image">
                     </div>
                 </div>
               </div>
