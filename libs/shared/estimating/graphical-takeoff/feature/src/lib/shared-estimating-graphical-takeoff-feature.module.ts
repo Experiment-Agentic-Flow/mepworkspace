@@ -2,7 +2,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
+import { HoverPanelComponent, SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -80,6 +80,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DrawingsListPanelComponent,
     CanvasToolbarComponent,
     CanvasNavigationToolbarComponent,
+    HoverPanelComponent,
     CompareDrawingsComponent,
     DrawingCompareSidePanelComponent,
     SavedOverlaysComponent,

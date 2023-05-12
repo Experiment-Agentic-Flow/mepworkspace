@@ -18,7 +18,6 @@ import {
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { CanvasComponent } from './components/canvas/canvas.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
-import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { PointStyleViewerComponent } from './components/point-style-viewer/point-style-viewer.component';
 import { ToolsService } from './services/tools.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
@@ -43,13 +42,11 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   declarations: [
     CanvasComponent,
     ContextMenuComponent,
-    HoverPanelComponent,
     PointStyleViewerComponent
   ],
   exports: [
     CanvasComponent,
     ContextMenuComponent,
-    HoverPanelComponent,
     PointStyleViewerComponent
   ],
   providers:[
