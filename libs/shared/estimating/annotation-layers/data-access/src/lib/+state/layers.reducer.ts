@@ -94,12 +94,8 @@ const layersReducer = createReducer(
     nodesLoaded: false,
   })),
   on(LayersActions.loadLayerNodesSuccess, (state, action) => {
-    const allLayerNodes =
-      action.layerNodes.findIndex(
-        (layer) => layer.nodeName.toLocaleLowerCase() === defaultLayerNode.nodeName.toLocaleLowerCase()
-      ) === -1
-        ? [defaultLayerNode, ...action.layerNodes]
-        : [...action.layerNodes];
+    const allLayerNodes = composeAllLayerNodes(action.layerNodes, defaultLayerNode);
+
     return {
       ...state,
       activeLayerId:
@@ -109,9 +105,11 @@ const layersReducer = createReducer(
     };
   }),
   on(LayersActions.bulkUpdateLayerNodesStylesSuccess, (state, action) => {
+    const allLayerNodes = composeAllLayerNodes(action.layerNodes, defaultLayerNode);
+
     return {
       ...state,
-      layers: [...action.layerNodes],
+      layers: allLayerNodes,
     };
   }),
   on(LayersActions.loadLayerNodesFailure, (state, action) => ({
@@ -226,6 +224,17 @@ const layersReducer = createReducer(
     };
   })
 );
+
+function composeAllLayerNodes(layerNodes: LayerNode[], defaultLayerNode: LayerNode) {
+  const lowerCaseNodeName = defaultLayerNode.nodeName.toLocaleLowerCase();
+  const foundIndex = layerNodes.findIndex((layer) => layer.nodeName.toLocaleLowerCase() === lowerCaseNodeName);
+
+  if (foundIndex === -1) {
+    return [defaultLayerNode, ...layerNodes];
+  }
+
+  return [...layerNodes];
+}
 
 export function reducer(state: LayersState | undefined, action: Action) {
   return layersReducer(state, action);
