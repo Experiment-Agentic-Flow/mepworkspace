@@ -1,13 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { ToolStyle } from '@hcworkspace/shared/canvas-framework/model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -30,10 +24,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     const sharedGraphicalTakeoffSettingsStateService = <any>{
       userSettings$: of(''),
     };
-    const stylesFacadeStub = {};
-    const layersFacadeStub = {
-      activeLayerId$: of(),
-    };
     drawingFacade = {
       selectedDrawing$: of(),
       previousDrawing() {},
@@ -51,8 +41,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useFactory: () => sharedGraphicalTakeoffSettingsStateService,
         },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
-        { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacade },
       ],
     });
@@ -69,7 +57,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
- 
+
   describe('enableManualCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -92,7 +80,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
- 
+
   describe('enableAutoCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -234,150 +222,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('test-group-id', 'test-takeoff-id');
   });
 
-  describe('selectedOrDefaultStyle$', () => {
-    it('should return selected style and layer based on activeStyleId and layerId feature flags', () => {
-      const style = {
-        id: '1',
-        name: 'style1',
-        pointStyle: 'arrow',
-        strokeWidth: 1,
-        highlighterWidth: 2,
-        linePattern: LinePatternType.DashDot,
-        pointSize: 3,
-        lineColor: 'blue',
-        highlighterColor: 'yellow',
-        pointText: 'text1',
-        transparency: 0.5,
-        pointColor: 'green',
-        fillColor: 'red',
-        opacity: 1,
-        symbolPointId: 'id1',
-      };
-
-      const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
-      spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
-        baseFill: 'red',
-        baseStroke: 'blue',
-        strokeWidth: 1,
-        baseVertexStroke: 'green',
-        highlighterColor: 'yellow',
-        highlighterWidth: 2,
-        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-        styleId: '1',
-        circleStyle: 'arrow',
-        radius: 3,
-        transparency: 0.5,
-        pointText: 'text1',
-        opacity: 1,
-        symbolPointId: 'id1',
-      });
-
-      const layersFacadeStub = TestBed.inject(LayersFacade);
-      layersFacadeStub.activeLayerId$ = of('layerId-1');
-
-      const stylesFacadeStub = TestBed.inject(StylesFacade);
-      stylesFacadeStub.activeStyle$ = of(style);
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
-
-      const sharedAnnotationStateService = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-
-      const emits: Partial<ToolStyle>[] = [];
-      sharedAnnotationStateService.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
-
-      expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
-      expect(emits[0]).toEqual({
-        baseFill: 'red',
-        baseStroke: 'blue',
-        strokeWidth: 1,
-        baseVertexStroke: 'green',
-        highlighterColor: 'yellow',
-        highlighterWidth: 2,
-        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-        styleId: '1',
-        circleStyle: 'arrow',
-        radius: 3,
-        transparency: 0.5,
-        pointText: 'text1',
-        opacity: 1,
-        symbolPointId: 'id1',
-        layerId: 'layerId-1',
-      });
-    });
-
-    it('should return selected style', () => {
-      const style = {
-        id: '1',
-        name: 'style1',
-        pointStyle: 'arrow',
-        strokeWidth: 1,
-        highlighterWidth: 2,
-        linePattern: LinePatternType.DashDot,
-        pointSize: 3,
-        lineColor: 'blue',
-        highlighterColor: 'yellow',
-        pointText: 'text1',
-        transparency: 0.5,
-        pointColor: 'green',
-        fillColor: 'red',
-        opacity: 1,
-        symbolPointId: 'id1',
-      };
-
-      const canvasStyleMapper = TestBed.inject(CanvasStyleMapper);
-      spyOn(canvasStyleMapper, 'mapToCanvasProperties').and.returnValue({
-        baseFill: 'red',
-        baseStroke: 'blue',
-        strokeWidth: 1,
-        baseVertexStroke: 'green',
-        highlighterColor: 'yellow',
-        highlighterWidth: 2,
-        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-        styleId: '1',
-        circleStyle: 'arrow',
-        radius: 3,
-        transparency: 0.5,
-        pointText: 'text1',
-        opacity: 1,
-        symbolPointId: 'id1',
-      });
-
-      const layersFacadeStub = TestBed.inject(LayersFacade);
-      layersFacadeStub.activeLayerId$ = of('layerId-1');
-
-      const stylesFacadeStub = TestBed.inject(StylesFacade);
-      stylesFacadeStub.activeStyle$ = of(style);
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
-
-      const sharedAnnotationStateService = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-
-      const emits: Partial<ToolStyle>[] = [];
-      sharedAnnotationStateService.selectedOrDefaultStyle$.subscribe((e) => emits.push(e));
-
-      expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(style);
-      expect(emits[0]).toEqual({
-        baseFill: 'red',
-        baseStroke: 'blue',
-        strokeWidth: 1,
-        baseVertexStroke: 'green',
-        highlighterColor: 'yellow',
-        highlighterWidth: 2,
-        linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
-        styleId: '1',
-        circleStyle: 'arrow',
-        radius: 3,
-        transparency: 0.5,
-        pointText: 'text1',
-        opacity: 1,
-        symbolPointId: 'id1',
-        layerId: 'layerId-1',
-      });
-    });
-  });
-
   describe('canvasSettings$', () => {
     it(`should provide value default value`, () => {
       const value = <any>{ canvasSettings: {} };
@@ -395,17 +239,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MeasurementSummary: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.featureMeasurementSummary$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableRenderPDFOnCanvas$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_RenderPdfOnCanvas: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableRenderPDFOnCanvas$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

@@ -1,31 +1,31 @@
 import { Component, Input, SimpleChange } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import {
-  CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   COMMAND,
+  CanvasCallback,
+  CanvasCommand,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
+import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   PointTexts,
   PolarSettings,
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
-import { EMPTY, NEVER, of, Subject } from 'rxjs';
+import { EMPTY, NEVER, Subject, of } from 'rxjs';
+import { AnnotationClipboard } from '../../../../../../../canvas-framework/feature/src/lib/services/annotation.clipboard';
+import { LegendProcessor } from '../../../../../../../canvas-framework/feature/src/lib/services/legend.processor';
+import { ToolsService } from '../../../../../../../canvas-framework/feature/src/lib/services/tools.service';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/annotation.clipboard';
-import { LegendProcessor } from '../../services/legend.processor';
-import { ToolsService } from '../../services/tools.service';
 import { CanvasComponent } from './canvas.component';
 
 describe('CanvasComponent', () => {
@@ -724,8 +724,8 @@ describe('CanvasComponent', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.legend,
       name: CANVAS_CALLBACK_NAME.toggleLegend,
-      data: ''
-    }
+      data: '',
+    };
     component.callbackDelegate(callback);
     expect(legendProcessor.toggleLegend).toHaveBeenCalled();
   });

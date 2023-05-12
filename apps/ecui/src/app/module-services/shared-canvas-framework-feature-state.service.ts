@@ -1,21 +1,11 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
-import {
-  CanvasSettings,
-  PolarSettings,
-  SegmentLengths,
-  defaultData,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, combineLatest, of } from 'rxjs';
-import { map, pluck } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
@@ -29,27 +19,18 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableAutoCountTool$: Observable<boolean>;
   enableAutomateTakeoffTool$: Observable<boolean>;
   enableAreaTool$: Observable<boolean>;
-  polarSettings$: Observable<PolarSettings>;
   enableLegend$: Observable<boolean>;
-  selectedOrDefaultStyle$: Observable<CanvasStyle>;
   enableAddersElevation$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
-  showSegmentLength$: Observable<boolean>;
-  showVerticalLength$: Observable<string>;
   enableMultiPageRuns$: Observable<boolean>;
-  showPointText$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
   enableDebugTool$: Observable<boolean>;
   featureMeasurementSummary$: Observable<boolean>;
-  enableRenderPDFOnCanvas$: Observable<boolean>;
 
   constructor(
-    private licenseFacade: LicenseFacade,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private stylesFacade: StylesFacade,
-    private layersFacade: LayersFacade,
     private drawingsFacade: DrawingsFacade,
-    private canvasStyleMapper: CanvasStyleMapper
+    private licenseFacade: LicenseFacade,
+    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService
   ) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -88,38 +69,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings ?? (defaultData.canvasSettings as CanvasSettings))
     );
-    this.polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
-
-    this.showSegmentLength$ = combineLatest([
-      this.canvasSettings$.pipe(pluck('showSegmentLength')),
-      this.drawingsFacade.selectedDrawing$.pipe(pluck('scale', 'scaleType')),
-    ]).pipe(
-      map(([selectedSegmentLength, scaleType]) => {
-        return selectedSegmentLength === SegmentLengths.showWhenSelected && scaleType !== ScaleType.NoScale;
-      })
-    );
-    this.showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
-    this.showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
-
-    this.selectedOrDefaultStyle$ = combineLatest([
-      this.stylesFacade.activeStyle$,
-      this.layersFacade.activeLayerId$,
-    ]).pipe(
-      map(([style, layerId]) => {
-        const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
-        return {
-          ...canvasStyle,
-          layerId,
-        };
-      })
-    );
-
     this.featureMeasurementSummary$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MeasurementSummary || environmentFeatures.measurementSummary)
-    );
-
-    this.enableRenderPDFOnCanvas$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_RenderPdfOnCanvas || environmentFeatures.renderPDFOnCanvas)
     );
   }
 

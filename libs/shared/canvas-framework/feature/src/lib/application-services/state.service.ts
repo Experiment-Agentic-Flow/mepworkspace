@@ -1,6 +1,5 @@
-import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -16,11 +15,7 @@ export abstract class StateService {
 
   abstract enableAreaTool$: Observable<boolean>;
 
-  abstract polarSettings$: Observable<PolarSettings>;
-
   abstract enableLegend$: Observable<boolean>;
-
-  abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
 
   abstract enableAddersElevation$: Observable<boolean>;
 
@@ -28,13 +23,9 @@ export abstract class StateService {
 
   abstract canvasSettings$: Observable<CanvasSettings>;
 
-  abstract showSegmentLength$: Observable<boolean>;
-  abstract showVerticalLength$: Observable<string>;
-  abstract showPointText$: Observable<string>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract enableDebugTool$: Observable<boolean>;
   abstract featureMeasurementSummary$: Observable<boolean>;
-  abstract enableRenderPDFOnCanvas$: Observable<boolean>;
 
   abstract saveLegend(drawingId: string, legend: Legend): void;
   abstract selectNextDrawing(): void;
