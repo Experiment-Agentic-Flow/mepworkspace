@@ -812,4 +812,14 @@ describe('LayersEffects', () => {
       expect(emittedAction).toEqual(LayersActions.bulkUpdateLayerNodesStylesFailure({ error }));
     }));
   });
+
+  describe('bulkUpdateLayerNodesStylesSuccess$', () => {
+    it('should dispatch an action to load layer nodes', () => {
+      actions = hot('-a-|', { a: LayersActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: [] }) });
+      const expected = hot('-a-|', {
+        a: LayersActions.loadLayerNodes(),
+      });
+      expect(effects.bulkUpdateLayerNodesStylesSuccess$).toBeObservable(expected);
+    });
+  });
 });
