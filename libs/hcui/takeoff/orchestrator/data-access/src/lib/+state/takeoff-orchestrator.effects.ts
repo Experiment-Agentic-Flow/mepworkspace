@@ -96,7 +96,7 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
-        const onLinkAnnotationSuccess$ = hub.on<boolean>('LinkAnnotationCompleted').pipe(
+        const onLinkAnnotationSuccess$ = hub.on<boolean>('LinkLineItemAnnotationCompleted').pipe(
           map((linkResultInformation) => {
             this.toastService.success(
               this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.successLink')
