@@ -772,7 +772,6 @@ describe('LayersEffects', () => {
       expect(layerEffects.bulkUpdateLayerNodesStyles$).toBeObservable(
         hot('-a-|', { a: LayersActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: updatedNodes }) })
       );
-      //  expect(service.bulkUpdateNodes).toHaveBeenCalledWith(updatedNodes, forestId, treeId);
     }));
 
     it('should dispatch bulkUpdateLayerNodesStylesFailure on update node failure', fakeAsync(() => {
