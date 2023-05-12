@@ -1254,7 +1254,7 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should return linkAnnotationCompleted on linkAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+  it('should return linkLineItemAnnotationCompleted on linkAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
 
@@ -1266,7 +1266,7 @@ describe('Orchestration effects', () => {
 
     const effect = TestBed.inject(OrchestrationEffects);
 
-    expect(effect.linkAnnotationCompleted$).toBeObservable(
+    expect(effect.linkLineItemAnnotationCompleted$).toBeObservable(
       hot('a', {
         a: TakeoffOrchestratorActions.linkLineItemAnnotationCompleted(),
       })
