@@ -1,9 +1,14 @@
+import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import {
+  CanvasSettings,
+  KeyboardShortcuts,
+  PolarSettings,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -21,6 +26,7 @@ export abstract class StateService {
   abstract drawingOverlays$: Observable<DrawingOverlay[]>;
   abstract drawingsListFilterText$: Observable<string>;
   abstract enableAddersElevation$: Observable<boolean>;
+  abstract enableRenderPDFOnCanvas$: Observable<boolean>;
   abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
@@ -29,11 +35,16 @@ export abstract class StateService {
   abstract isLinkedSuccessfully$: Observable<boolean>;
   abstract isStylesIndustrySelectionEnabled$: Observable<boolean>;
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
+  abstract polarSettings$: Observable<PolarSettings>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
+  abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
   abstract selectedSearchId$: Observable<string>;
   abstract selectedSubJob$: Observable<SubJob>;
+  abstract showPointText$: Observable<string>;
+  abstract showSegmentLength$: Observable<boolean>;
+  abstract showVerticalLength$: Observable<string>;
 
   abstract canDeleteLinkedAnnotations();
   abstract deleteDrawingOverlay(drawingOverlayId: string);

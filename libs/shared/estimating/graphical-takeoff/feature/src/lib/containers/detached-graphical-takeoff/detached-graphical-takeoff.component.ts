@@ -1,6 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { CanvasComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCallback, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, DetachedMessage } from '@hcworkspace/shared/estimating/annotations/model';
@@ -15,6 +14,7 @@ import { Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
+import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
 

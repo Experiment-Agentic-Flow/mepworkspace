@@ -2,7 +2,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { HoverPanelComponent, SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
+import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -23,8 +23,10 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxListModule, DxPopupModule } from 'devextreme-angular';
+import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
+import { CanvasComponent } from './components/canvas/canvas.component';
 import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
@@ -32,6 +34,7 @@ import { DetachedGraphicalTakeoffToolbarComponent } from './components/detached-
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 import { ExportOverlayPopupComponent } from './components/export-overlay-popup/export-overlay-popup.component';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
+import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import { OverlaySettingsComponent } from './components/overlay-settings/overlay-settings.component';
 import { SaveOverlayModalComponent } from './components/save-overlay-modal/save-overlay-modal.component';
@@ -67,11 +70,13 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     AngularSvgIconModule.forRoot(),
+    NgxResizeObserverModule,
     SharedUserInterfaceMepInfographicModule,
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceDirectivesModule,
   ],
   declarations: [
+    CanvasComponent,
     MainGraphicalTakeoffComponent,
     MainGraphicalTakeoffToolbarComponent,
     DetachedGraphicalTakeoffComponent,

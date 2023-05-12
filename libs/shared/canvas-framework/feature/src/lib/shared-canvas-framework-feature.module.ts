@@ -15,8 +15,6 @@ import {
   DxTooltipModule,
   DxTreeViewModule
 } from 'devextreme-angular';
-import { NgxResizeObserverModule } from 'ngx-resize-observer';
-import { CanvasComponent } from './components/canvas/canvas.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { PointStyleViewerComponent } from './components/point-style-viewer/point-style-viewer.component';
 import { ToolsService } from './services/tools.service';
@@ -36,16 +34,13 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DxTooltipModule,
     DxContextMenuModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot(),
-    NgxResizeObserverModule
+    TranslocoLocaleModule.forRoot()
   ],
   declarations: [
-    CanvasComponent,
     ContextMenuComponent,
     PointStyleViewerComponent
   ],
   exports: [
-    CanvasComponent,
     ContextMenuComponent,
     PointStyleViewerComponent
   ],
