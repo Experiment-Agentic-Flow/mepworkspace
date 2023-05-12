@@ -59,7 +59,6 @@ import {
   AnnotationObjectInfo,
   AnnotationsConstants,
   AnnotationSerializer,
-  Quantities,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutocountRepeatSearchComponent,
