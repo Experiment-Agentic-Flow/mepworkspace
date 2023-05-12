@@ -28,6 +28,7 @@ describe('LayersOrganizerService', () => {
     createNode() {},
     deleteNode() {},
     updateNode() {},
+    changeset() {},
   };
 
   const logsFacade: LogsFacade = <any>{
@@ -141,6 +142,53 @@ describe('LayersOrganizerService', () => {
       fields: 'metadata',
       top: 500,
     });
+  }));
+
+  it('bulkUpdateNodes should update all nodes based on forest and tree id', fakeAsync(() => {
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    const nodesRequests = <any>[
+      {
+        id: 'node-id',
+        deleted: false,
+        name: 'node-name',
+        metadata: { styleReferenceId: 'style-id' },
+      },
+    ];
+    const nodes = [
+      <LayerNode>{
+        forestId: 'forest-id',
+        treeId: 'tree-id',
+        nodeName: 'node-name',
+        id: 'node-id',
+        deleted: false,
+        metadata: { styleReferenceId: 'style-id' },
+      },
+    ];
+    const expectedServiceResponse: TC.ServiceResponse<TC.OrgChangesetResponseInline> = <any>{
+      data: { items: nodes },
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'changeset').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const results = [];
+    service.bulkUpdateNodes(nodes, 'forest-id', 'tree-id').subscribe((serviceResponse) => {
+      results.push(serviceResponse);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+    expect(orgClientSpy).toHaveBeenCalledWith(
+      'forest-id',
+      'tree-id',
+      <any>{
+        nodes: nodesRequests,
+      },
+      { fields: 'metadata' }
+    );
   }));
 
   it('createNode should create a new node using a layerNode as parameter', fakeAsync(() => {

@@ -18,6 +18,9 @@
       "@hcworkspace/construction-content-portal/content-enhancement-request/feature": [
         "libs/construction-content-portal/content-enhancement-request/feature/src/index.ts"
       ],
+      "@hcworkspace/construction-content-portal/content-enhancement-request/model": [
+        "libs/construction-content-portal/content-enhancement-request/model/src/index.ts"
+      ],
       "@hcworkspace/construction-content-portal/content-tools/feature": [
         "libs/construction-content-portal/content-tools/feature/src/index.ts"
       ],
