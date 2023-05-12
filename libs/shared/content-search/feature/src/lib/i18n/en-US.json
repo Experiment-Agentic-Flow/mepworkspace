@@ -2,7 +2,8 @@
   "actionPanel": {
     "addSearchItem": "Add Item",
     "createNewItem": "Create new item",
-    "filterIconTooltip": "Filter Results"
+    "filterIconTooltip": "Filter Results",
+    "itemSelected": "Item(s) Selected"
   },
   "defaultComponents": {
     "searchBar": {

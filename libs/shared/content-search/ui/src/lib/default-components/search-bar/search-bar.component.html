@@ -1,5 +1,5 @@
 <div id="search-bar-view" *transloco="let t; read: 'contentSearch.defaultComponents.searchBar'">
-  <div class="search-provider-container">
+  <div *ngIf="!hideProviderDropdown" class="search-provider-container">
     <ng-select
       id="content-sources"
       [clearable]="false"
