@@ -13,9 +13,6 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -67,8 +64,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
   selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
-  featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
-  isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
   setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
   swapDrawings = (originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) =>
     this.drawingsFacade.swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
@@ -80,9 +75,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   setDrawingsListFilterText = (filteredText: string) => {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
   };
-  linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string; count: number; length: number; }) {
-    this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
-  };
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -91,9 +83,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private estimatesFacade: HcuiEstimatesFacade,
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private annotationQuantityProcessor: AnnotationQuantityProcessor
+    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService
   ) {
     super();
   }
@@ -102,9 +92,5 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
-  }
-
-  getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false): Quantities {
-    return this.annotationQuantityProcessor.getGroupQuantities(annotationGroup, includePendingRun);
   }
 }
