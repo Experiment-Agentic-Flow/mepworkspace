@@ -44,8 +44,7 @@ export const takeoffRoutes: Route[] = [
     ReactiveFormsModule,
     AngularSplitModule
   ],
-  declarations: [TakeoffManagerOverviewComponent, TakeoffItemGridComponent, ItemTypeCellTemplateComponent, TakeoffPanelComponent, AddTakeoffItemDetailsComponent],
-  declarations: [TakeoffManagerOverviewComponent, TakeoffItemGridComponent, ItemTypeCellTemplateComponent, TakeoffContainerComponent],
+  declarations: [TakeoffManagerOverviewComponent, TakeoffItemGridComponent, ItemTypeCellTemplateComponent, TakeoffContainerComponent, TakeoffPanelComponent, AddTakeoffItemDetailsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
