@@ -23,11 +23,11 @@
       </div>
     </dx-tooltip>
     <div
-      *ngIf="searchResults?.enableMultiSelect"
+      *ngIf="showSelectedItemsCount"
       id="selectedFilterCategories"
       class="selected-filter-categories"
     >
-      {{selectedFilterCategoriesCount}} {{t('itemSelected')}}      
+      {{selectedSearchResultsCount}} {{t('itemSelected')}}
     </div>
     <div id="add-search-item-container">
       <button
