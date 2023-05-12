@@ -3,7 +3,6 @@ import { ResultFilterFacade, SearchFacade, SearchProviderFacade } from '@hcworks
 import { Subject } from 'rxjs';
 import { map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ActionsOptions } from './action-panel.options';
-import { SearchResultOptions } from '../results-panel/results-panel.options';
 
 @Component({
   selector: 'mep-content-search-action-panel',
@@ -12,7 +11,7 @@ import { SearchResultOptions } from '../results-panel/results-panel.options';
 })
 export class ActionPanelComponent implements OnInit, OnDestroy {
   @Input() options: ActionsOptions = new ActionsOptions();
-  @Input() searchResults: SearchResultOptions = new SearchResultOptions();
+  @Input() showSelectedItemsCount = false;
 
   @Output() addItem = new EventEmitter<any>();
   @Output() createItem = new EventEmitter<any>();
@@ -24,7 +23,7 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
   isFilterIconVisible = false;
   isResultFilteringActive = false;
   isResultFilterApplied = false;
-  selectedFilterCategoriesCount: number;
+  selectedSearchResultsCount: number;
 
   constructor(
     private searchFacade: SearchFacade,
@@ -38,8 +37,8 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
     );
 
     this.searchFacade.selectedSearchResults$.pipe(takeUntil(this.unsubscribe))
-    .subscribe((selectedFilterCategories) => {
-      this.selectedFilterCategoriesCount = selectedFilterCategories?.length
+    .subscribe((selectedSearchResults) => {
+      this.selectedSearchResultsCount = selectedSearchResults?.length
     });
 
     this.searchFacade.searchResults$

@@ -381,11 +381,7 @@ describe('ActionPanelComponent', () => {
     it('should display the selected filter categories count when configured to be shown', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       const subject = fixture.componentInstance;
-      fixture.componentInstance.searchResults = {
-        enableColumnFilter : true,
-        pageSize : null,
-        enableMultiSelect : true
-      };
+      fixture.componentInstance.showSelectedItemsCount = true;
 
       fixture.detectChanges();
 
@@ -396,12 +392,8 @@ describe('ActionPanelComponent', () => {
 
     it('should not display the selected filter categories count when configured not to be shown', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
-      
-      fixture.componentInstance.searchResults = {
-        enableColumnFilter : true,
-        pageSize : null,
-        enableMultiSelect : false
-      };
+
+      fixture.componentInstance.showSelectedItemsCount = false;
 
       fixture.detectChanges();
 
