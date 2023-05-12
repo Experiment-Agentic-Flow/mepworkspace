@@ -1,12 +1,10 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
 import { fetch } from '@nrwl/angular';
 import { of } from 'rxjs';
 import { catchError, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import * as SupplyActions from './supply.actions';
-import * as SupplySelectors from './supply.selectors';
 import {ApplyResponse, SupplyEntity} from './supply.models';
 import { isThreePhase } from '../../../../../common/data-access/src/lib/common.functions';
 import * as SupplyFeature from './supply.reducer';
@@ -42,7 +40,7 @@ this.actions$.pipe(
     action => {
       return this.supplyService.getSupplyOptionsWithCurrentState(action.projectId, action.supplyId, action.viewSupply).pipe(
         map(
-          (response: SupplyEntity) => SupplyActions.updateSupplyOptionsSuccess({supply: response}),
+          (response: SupplyEntity) => SupplyActions.updateSupplyOptionsSuccess({supply: response})
         ),
         catchError((error) => of(SupplyActions.updateSupplyOptionsFailure({error}))
       )
