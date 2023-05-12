@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { select, Store, Action } from '@ngrx/store';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 import * as SupplyActions from './supply.actions';
 import * as SupplyFeature from './supply.reducer';
@@ -31,5 +32,10 @@ export class SupplyFacade {
    */
   init() {
     this.store.dispatch(SupplyActions.initPage());
+  }
+
+  static isThreePhase(phase: Phase): boolean {
+    // Phase correspondence: SingleA -> 1, SingleB -> 2, SingleC -> 3, Three -> 4. Thus, if phase is 4 then it is three phase.
+    return Phase[phase] === "Three";
   }
 }

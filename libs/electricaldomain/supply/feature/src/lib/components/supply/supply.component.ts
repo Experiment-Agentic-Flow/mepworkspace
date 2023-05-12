@@ -97,14 +97,9 @@ export class SupplyComponent implements OnInit {
   isFormValid(): boolean {
     var isFormValid = this.isValidPhase && this.isValidFrequency && this.isValid1pVoltage && this.isValidSystemEarthing;
 
-    if(SupplyComponent.isThreePhase(this.supply.phase!)){
+    if(SupplyFacade.isThreePhase(this.supply.phase!)){
       isFormValid = isFormValid && this.isValid3pVoltage;
     }
     return isFormValid;
-  }
-
-  static isThreePhase(phase: Phase): boolean {
-    // Phase correspondence: SingleA -> 1, SingleB -> 2, SingleC -> 3, Three -> 4. Thus, if phase is 4 then it is three phase.
-    return Phase[phase] === "Three";
   }
 }
