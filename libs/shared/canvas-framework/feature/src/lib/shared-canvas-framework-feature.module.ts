@@ -20,7 +20,6 @@ import { CanvasComponent } from './components/canvas/canvas.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { PointStyleViewerComponent } from './components/point-style-viewer/point-style-viewer.component';
-import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
 import { ToolsService } from './services/tools.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 @NgModule({
@@ -45,14 +44,12 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     CanvasComponent,
     ContextMenuComponent,
     HoverPanelComponent,
-    SvgObjectsComponent,
     PointStyleViewerComponent
   ],
   exports: [
     CanvasComponent,
     ContextMenuComponent,
     HoverPanelComponent,
-    SvgObjectsComponent,
     PointStyleViewerComponent
   ],
   providers:[

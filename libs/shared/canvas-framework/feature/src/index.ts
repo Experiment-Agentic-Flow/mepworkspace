@@ -2,7 +2,6 @@ export * from './lib/application-services/state.service';
 export * from './lib/components/canvas/canvas.component';
 export * from './lib/components/context-menu/context-menu.component';
 export * from './lib/components/hover-panel/hover-panel.component';
-export * from './lib/components/svg-objects/svg-objects.component';
 export * from './lib/services/export.processor';
 export * from './lib/services/legend.processor';
 export * from './lib/services/tools.provider';
