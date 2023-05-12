@@ -1,31 +1,28 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CanvasComponent } from './components/canvas/canvas.component';
-import { ToolbarComponent } from './components/toolbar/toolbar.component';
-import { ContextMenuComponent } from './components/context-menu/context-menu.component';
-import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
-import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
+import { NgModule } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
-  DxDataGridModule,
+  DxButtonModule,
   DxColorBoxModule,
+  DxContextMenuModule,
+  DxDataGridModule,
+  DxDropDownBoxModule,
+  DxPopupModule,
   DxSelectBoxModule,
   DxTextBoxModule,
-  DxPopupModule,
-  DxButtonModule,
-  DxDropDownBoxModule,
-  DxTreeViewModule,
   DxTooltipModule,
-  DxContextMenuModule
+  DxTreeViewModule
 } from 'devextreme-angular';
-import { AngularSvgIconModule } from 'angular-svg-icon';
-import { FormsModule } from '@angular/forms';
-import { ToolsService } from './services/tools.service';
-import { TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
+import { CanvasComponent } from './components/canvas/canvas.component';
+import { ContextMenuComponent } from './components/context-menu/context-menu.component';
+import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { PointStyleViewerComponent } from './components/point-style-viewer/point-style-viewer.component';
+import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
+import { ToolsService } from './services/tools.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
 @NgModule({
   imports: [
     CommonModule,
@@ -42,12 +39,10 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
     DxContextMenuModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
-    AngularSvgIconModule.forRoot(),
     NgxResizeObserverModule
   ],
   declarations: [
     CanvasComponent,
-    ToolbarComponent,
     ContextMenuComponent,
     HoverPanelComponent,
     SvgObjectsComponent,
@@ -55,7 +50,6 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
   ],
   exports: [
     CanvasComponent,
-    ToolbarComponent,
     ContextMenuComponent,
     HoverPanelComponent,
     SvgObjectsComponent,

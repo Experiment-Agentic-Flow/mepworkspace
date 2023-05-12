@@ -39,7 +39,6 @@ import {
   CanvasAlertComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
-  DrawingViewToolbarComponent,
   LinkTakeoffComponent,
   QuantityPopupComponent,
   RenameDrawingComponent,
@@ -114,6 +113,7 @@ import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snac
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
+import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -396,7 +396,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(DebugToolsPanelComponent),
         MockComponent(DrawingCompareSidePanelComponent),
         MockComponent(DrawingTabComponent),
-        MockComponent(DrawingViewToolbarComponent),
+        MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(HoverPanelComponent),
         MockComponent(LinkTakeoffComponent),
         MockComponent(MainGraphicalTakeoffToolbarComponent),

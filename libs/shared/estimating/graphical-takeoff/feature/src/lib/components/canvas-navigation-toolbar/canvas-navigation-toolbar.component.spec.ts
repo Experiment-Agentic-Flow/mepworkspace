@@ -1,24 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { BehaviorSubject, EMPTY } from 'rxjs';
+import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
+import { CanvasNavigationToolbarComponent } from './canvas-navigation-toolbar.component';
 
-import { DrawingViewToolbarComponent } from './drawing-view-toolbar.component';
-
-describe('DrawingViewToolbarComponent', () => {
-  let component: DrawingViewToolbarComponent;
-  let fixture: ComponentFixture<DrawingViewToolbarComponent>;
+describe('CanvasNavigationToolbarComponent', () => {
+  let component: CanvasNavigationToolbarComponent;
+  let fixture: ComponentFixture<CanvasNavigationToolbarComponent>;
   let activeCanvasService: ActiveCanvasService;
-  let stateService: StateService;
 
   beforeEach(async () => {
     activeCanvasService = MockService(ActiveCanvasService, {
@@ -32,29 +29,23 @@ describe('DrawingViewToolbarComponent', () => {
     });
     spyOnAllFunctions(activeCanvasService);
 
-    stateService = MockService(StateService, {
-      featureFlagData$: of({} as FeatureToggleData),
-    });
-    spyOnAllFunctions(stateService);
-
     await TestBed.configureTestingModule({
       imports: [FeatureToggleModule, TranslocoTestingModule, MockModule(AngularSvgIconModule.forRoot())],
       declarations: [
-        DrawingViewToolbarComponent,
-        MockComponent(ToolbarComponent),
+        CanvasNavigationToolbarComponent,
+        MockComponent(CanvasToolbarComponent),
         MockComponent(DrawingRotationComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: ToolsService, useValue: MockService(ToolsService) },
-        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(DrawingViewToolbarComponent);
+    fixture = TestBed.createComponent(CanvasNavigationToolbarComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
@@ -73,10 +64,6 @@ describe('DrawingViewToolbarComponent', () => {
 
       createComponent();
 
-      const featureFlagData: any = [];
-      component.featureFlagData$.subscribe((result) => featureFlagData.push(result));
-
-      expect(featureFlagData[0]).toEqual({});
       expect(navigationToolsSpy).toHaveBeenCalled();
       expect(component.navigationTools).toEqual([{ name: 'test' } as CanvasCommand]);
     });

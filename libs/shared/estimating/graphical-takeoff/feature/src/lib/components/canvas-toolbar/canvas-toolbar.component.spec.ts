@@ -1,23 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { COMMAND, CanvasCommand, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
-import { KeyboardShortcuts, KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Hotkey, HotkeyModule, HotkeysService } from 'angular2-hotkeys';
 import { DxTooltipModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { LegendProcessor } from '../../services/legend.processor';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
-import { ToolbarComponent } from './toolbar.component';
+import { CanvasToolbarComponent } from './canvas-toolbar.component';
 
-describe('ToolbarComponent', () => {
-  let component: ToolbarComponent;
-  let fixture: ComponentFixture<ToolbarComponent>;
+describe('CanvasToolbarComponent', () => {
+  let component: CanvasToolbarComponent;
+  let fixture: ComponentFixture<CanvasToolbarComponent>;
   let activeCanvasService: ActiveCanvasService;
   let hotkeysService: HotkeysService;
-  let legendProcessor: LegendProcessor;
   let stateService: StateService;
   let toolHotkeyService: ToolHotkeyService;
   let selectTool;
@@ -49,19 +47,15 @@ describe('ToolbarComponent', () => {
     stateService.keyboardShortcuts$ = NEVER;
     stateService.selectedDrawing$ = NEVER;
 
-    legendProcessor = MockService(LegendProcessor);
-    spyOnAllFunctions(legendProcessor);
-
     toolHotkeyService = MockService(ToolHotkeyService);
     spyOnAllFunctions(toolHotkeyService);
 
     await TestBed.configureTestingModule({
-      declarations: [ToolbarComponent],
+      declarations: [CanvasToolbarComponent],
       imports: [TranslocoTestingModule, DxTooltipModule, HotkeyModule],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: HotkeysService, useValue: hotkeysService },
-        { provide: LegendProcessor, useValue: legendProcessor },
         { provide: StateService, useValue: stateService },
         { provide: ToolHotkeyService, useValue: toolHotkeyService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -70,7 +64,7 @@ describe('ToolbarComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ToolbarComponent);
+    fixture = TestBed.createComponent(CanvasToolbarComponent);
     component = fixture.componentInstance;
     component.tools = [
       {

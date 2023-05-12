@@ -4,7 +4,7 @@ import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
-export abstract class ToolbarBase {
+export abstract class GraphicalTakeoffToolbar {
   takeoffTools: CanvasCommand[];
   nonTakeoffTools: CanvasCommand[];
   modeTools: CanvasCommand[];
