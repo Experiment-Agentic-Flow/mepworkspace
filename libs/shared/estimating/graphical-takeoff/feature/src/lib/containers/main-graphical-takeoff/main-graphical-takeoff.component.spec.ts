@@ -59,6 +59,7 @@ import {
   AnnotationObjectInfo,
   AnnotationsConstants,
   AnnotationSerializer,
+  Quantities,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutocountRepeatSearchComponent,
@@ -264,11 +265,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       getDrawingOverlays() {},
       linkLineItemAnnotation(value) {},
       get featureLinkUnlinkAnnotation$() {
-        return of(false)
+        return of(false);
       },
       get isLinkedSuccessfully$() {
-        return of(false)
-      }
+        return of(false);
+      },
+      getGroupQuantities(): Quantities {
+        return;
+      },
     });
 
     canvasStateService = <any>{
@@ -5409,10 +5413,15 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('onAnnotationLinkBtnClicked', () => {
     it('should show the spinner when link button is clicked', () => {
+      let groupQuantities: Quantities = <any>{
+        countedCount: 3,
+        countedLength: 3.5,
+      };
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'getGroupQuantities').and.returnValue(groupQuantities);
       const selectedAnnotationGroup = <any>{
         id: 'annotationGroupId',
         estimateId: 'estimateId',
-        annotations: []
       };
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
@@ -5457,24 +5466,20 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked', () => {
+      let groupQuantities: Quantities = <any>{
+        countedCount: 3,
+        countedLength: 3.5,
+      };
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'getGroupQuantities').and.returnValue(groupQuantities);
       const selectedAnnotationGroup = <any>{
         id: 'annotationGroupId',
         estimateId: 'estimateId',
-        annotations: [
-          { type: 'circle' },
-          { type: 'line', length: 1.5 },
-          { type: 'circle' },
-          { type: 'line', length: 3.5 },
-          { type: 'circle' },
-        ],
       };
-
-      let expectedCount = 3;
-      let expectedLength = 5;
 
       const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       const component = fixture.componentInstance;
-      component.getlinkSnackBarDetails$ = of({isOpen: true, lineItemId: 'estimateLineItemId'});
+      component.getlinkSnackBarDetails$ = of({ isOpen: true, lineItemId: 'estimateLineItemId' });
 
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
@@ -5483,14 +5488,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
       component.onAnnotationLinkBtnClicked();
 
-      expect(linkLineItemAnnotationSpy).toHaveBeenCalledOnceWith(
-        {
-          estimateLineItemId: 'estimateLineItemId',
-          annotationGroupId: selectedAnnotationGroup.id,
-          estimateId: selectedAnnotationGroup.estimateId,
-          count: expectedCount,
-          length: expectedLength
-        })
+      expect(linkLineItemAnnotationSpy).toHaveBeenCalledOnceWith({
+        estimateLineItemId: 'estimateLineItemId',
+        annotationGroupId: selectedAnnotationGroup.id,
+        estimateId: selectedAnnotationGroup.estimateId,
+        count: groupQuantities.countedCount,
+        length: groupQuantities.countedLength,
+      });
     });
   });
 
