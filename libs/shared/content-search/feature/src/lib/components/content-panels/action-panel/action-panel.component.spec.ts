@@ -376,4 +376,38 @@ describe('ActionPanelComponent', () => {
       expect(fixture.componentInstance.isFilterTooltipVisible).toBeFalsy();
     });
   });
+
+  describe('Create Selected Filter Categories Count ', () => {
+    it('should display the selected filter categories count when configured to be shown', () => {
+      const fixture = TestBed.createComponent(ActionPanelComponent);
+      const subject = fixture.componentInstance;
+      fixture.componentInstance.searchResults = {
+        enableColumnFilter : true,
+        pageSize : null,
+        enableMultiSelect : true
+      };
+
+      fixture.detectChanges();
+
+      const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#selectedFilterCategories'));
+
+      expect(createSelecteCategoriesCount).toBeTruthy();
+    });
+
+    it('should not display the selected filter categories count when configured not to be shown', () => {
+      const fixture = TestBed.createComponent(ActionPanelComponent);
+      
+      fixture.componentInstance.searchResults = {
+        enableColumnFilter : true,
+        pageSize : null,
+        enableMultiSelect : false
+      };
+
+      fixture.detectChanges();
+
+      const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#selectedFilterCategories'));
+
+      expect(createSelecteCategoriesCount).toBeFalsy();
+    });
+  });
 });
