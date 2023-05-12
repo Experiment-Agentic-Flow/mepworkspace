@@ -219,7 +219,7 @@
     </ng-template>
   </mep-slider-panel>
 
-  <mep-drawing-view-toolbar
+  <mep-canvas-navigation-toolbar
     id="sidePanelToolbar"
     [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
@@ -231,7 +231,7 @@
     (filterSelected)="onFilterSelected($event)"
     (viewsSelected)="onViewsSelected($event)"
     (drawingsSelected)="onDrawingsSelected($event)"
-  ></mep-drawing-view-toolbar>
+  ></mep-canvas-navigation-toolbar>
 
   <div id="annotation-flyout-container" [class]="(isAnnotationPropertiesOpen$ | async) ? 'properties-panel-open' : ''">
     <mep-annotation-flyout></mep-annotation-flyout>

@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-takeoff-toolbar.component';
 
 describe('DetachedGraphicalTakeoffToolbarComponent', () => {
@@ -26,7 +27,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(ToolbarComponent)],
+      declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(CanvasToolbarComponent)],
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: ToolsService, useValue: toolsService },

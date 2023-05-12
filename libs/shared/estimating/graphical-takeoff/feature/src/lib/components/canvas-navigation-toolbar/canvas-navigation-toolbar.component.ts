@@ -1,17 +1,16 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-drawing-view-toolbar',
-  templateUrl: './drawing-view-toolbar.component.html',
-  styleUrls: ['./drawing-view-toolbar.component.scss'],
+  selector: 'mep-canvas-navigation-toolbar',
+  templateUrl: './canvas-navigation-toolbar.component.html',
+  styleUrls: ['./canvas-navigation-toolbar.component.scss'],
 })
-export class DrawingViewToolbarComponent implements OnInit, OnDestroy {
+export class CanvasNavigationToolbarComponent implements OnInit, OnDestroy {
   @Input() canRotate;
   @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
   @Input() disabled = false;
@@ -30,14 +29,12 @@ export class DrawingViewToolbarComponent implements OnInit, OnDestroy {
   filterActive = false;
   viewsActive = false;
   drawingsActive = false;
-  featureFlagData$ = this.stateService.featureFlagData$;
 
   private readonly unsubscribe$ = new Subject();
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
-    private toolsService: ToolsService,
-    private stateService: StateService
+    private toolsService: ToolsService
   ) {
     this.navigationTools = this.toolsService.getNavigationTools();
   }

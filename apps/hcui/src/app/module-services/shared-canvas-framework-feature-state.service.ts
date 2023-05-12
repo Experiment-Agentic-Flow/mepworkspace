@@ -9,13 +9,12 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
-  defaultData,
-  KeyboardShortcuts,
   PolarSettings,
   SegmentLengths,
+  defaultData,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { combineLatest, Observable, of } from 'rxjs';
+import { Observable, combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -41,7 +40,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   showPointText$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
   enableDebugTool$: Observable<boolean>;
-  keyboardShortcuts$: Observable<KeyboardShortcuts>;
   featureMeasurementSummary$: Observable<boolean>;
   enableRenderPDFOnCanvas$: Observable<boolean>;
 
@@ -114,9 +112,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       })
     );
 
-    this.keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-      map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
-    );
     this.featureMeasurementSummary$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MeasurementSummary || environmentFeatures.measurementSummary)
     );

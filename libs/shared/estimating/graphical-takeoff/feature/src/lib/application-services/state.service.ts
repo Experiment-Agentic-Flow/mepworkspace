@@ -3,7 +3,7 @@ import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimat
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasSettings, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -28,6 +28,7 @@ export abstract class StateService {
   abstract isDrawingsLoaded$: Observable<boolean>;
   abstract isLinkedSuccessfully$: Observable<boolean>;
   abstract isStylesIndustrySelectionEnabled$: Observable<boolean>;
+  abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;

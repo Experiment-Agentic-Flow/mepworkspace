@@ -4,15 +4,15 @@ import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-take
 import { TranslocoService } from '@ngneat/transloco';
 import { ExtendedKeyboardEvent, Hotkey, HotkeysService } from 'angular2-hotkeys';
 import { take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'canvas-toolbar',
-  templateUrl: './toolbar.component.html',
-  styleUrls: ['./toolbar.component.scss'],
+  selector: 'mep-canvas-toolbar',
+  templateUrl: './canvas-toolbar.component.html',
+  styleUrls: ['./canvas-toolbar.component.scss'],
 })
-export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
+export class CanvasToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() tools: Array<CanvasCommand>;
   @Input() filter: TOOL_CATEGORY = null;
   @Input() readOnly: boolean;
@@ -25,7 +25,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     private hotkeysService: HotkeysService,
     private stateService: StateService,
     private toolHotkeyService: ToolHotkeyService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit() {
@@ -72,13 +72,13 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
         binding,
         (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
           const e: ExtendedKeyboardEvent = event;
-            e.returnValue = false; // Prevent bubbling
+          e.returnValue = false; // Prevent bubbling
 
-            if (tool.enabled && !this.readOnly) {
-              this.activateTool(tool);
-            }
+          if (tool.enabled && !this.readOnly) {
+            this.activateTool(tool);
+          }
 
-            return e;
+          return e;
         },
         undefined,
         tool.name

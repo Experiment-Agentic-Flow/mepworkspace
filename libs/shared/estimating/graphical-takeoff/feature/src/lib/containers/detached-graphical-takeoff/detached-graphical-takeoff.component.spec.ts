@@ -10,7 +10,6 @@ import {
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingViewToolbarComponent } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -24,6 +23,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from '../../components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { FiltersAndViewsPanelComponent } from '../../components/filters-and-views-panel/filters-and-views-panel.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
@@ -93,7 +93,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       declarations: [
         DetachedGraphicalTakeoffComponent,
         MockComponent(CanvasComponent),
-        MockComponent(DrawingViewToolbarComponent),
+        MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(DetachedGraphicalTakeoffToolbarComponent),
         MockComponent(FiltersAndViewsPanelComponent),
         MockComponent(DrawingTabComponent),

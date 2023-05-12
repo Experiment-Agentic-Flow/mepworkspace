@@ -1,7 +1,7 @@
 import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { LegendProcessor, ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { LegendProcessor, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CANVAS_OBJECT_GROUP_TYPE, COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -18,6 +18,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
+import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
 
 describe('MainGraphicalTakeoffToolbarComponent', () => {
@@ -119,7 +120,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       imports: [FormsModule, NgSelectModule],
       declarations: [
         MainGraphicalTakeoffToolbarComponent,
-        MockComponent(ToolbarComponent),
+        MockComponent(CanvasToolbarComponent),
         MockComponent(LayerSelectorComponent),
         MockComponent(StyleSelectorComponent),
       ],

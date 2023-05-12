@@ -8,13 +8,6 @@
 >
   <div class="row flex-x1-nowrap h-100">
     <div>
-      <!-- Pending command queue -->
-      <div *ngIf="pendingCommands?.length > 1" class="card shadow fixed-top-right">
-        <div class="card-body p-2">
-          <canvas-toolbar [tools]="pendingCommands" [readOnly]="true" (toolSelectedEvent)="onToolSelected($event)">
-          </canvas-toolbar>
-        </div>
-      </div>
       <!-- z-index: 300011 one less than nav.row.fixed-top-->
       <div
         class="card takeoff-panel-navigation"
@@ -192,12 +185,6 @@
       <div class="inner-container grey-border-right" style="padding-right: 0">
         <div class="control-section-title">{{ t('navigate') }}</div>
         <div class="control-section-navigate">
-          <canvas-toolbar
-            [tools]="tools"
-            [filter]="TOOL_CATEGORY.views"
-            (toolSelectedEvent)="onToolSelected($event)"
-          >
-          </canvas-toolbar>
           <mep-drawing-rotation
             [activeDrawing]="activeDrawing"
             (rotationChangedEvent)="onRotationChangedEvent($event)"
@@ -211,13 +198,6 @@
     <div class="control-section">
       <div class="inner-container grey-border-right">
         <div class="control-section-title">{{ t('annotate') }}</div>
-        <canvas-toolbar
-          [readOnly]="runActive$ | async"
-          [tools]="tools"
-          [filter]="TOOL_CATEGORY.annotations"
-          (toolSelectedEvent)="onToolSelected($event)"
-        >
-        </canvas-toolbar>
       </div>
     </div>
   </div>

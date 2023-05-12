@@ -28,7 +28,7 @@
   </mep-filters-and-views-panel>
 
   <div id="takeoffMasterContainer" [ngClass]="{ 'dynamic-height': displayCanvasToolbar }">
-    <mep-drawing-view-toolbar
+    <mep-canvas-navigation-toolbar
       id="sidePanelToolbar"
       [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen }"
       [activeDrawing]="activeDrawing"
@@ -38,7 +38,7 @@
       [detachedMode]="true"
       (viewsSelected)="onViewsSelected($event)"
       (drawingsSelected)="onDrawingsSelected($event)"
-    ></mep-drawing-view-toolbar>
+    ></mep-canvas-navigation-toolbar>
 
     <mep-canvas
       id="canvas"

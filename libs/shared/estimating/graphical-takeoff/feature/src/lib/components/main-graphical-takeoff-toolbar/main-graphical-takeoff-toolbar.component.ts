@@ -9,8 +9,8 @@ import {
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import { ToolbarBase, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, CANVAS_OBJECT_GROUP_TYPE, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CANVAS_OBJECT_GROUP_TYPE, COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
@@ -20,13 +20,17 @@ import { LegendProcessor } from 'libs/shared/canvas-framework/feature/src/lib/se
 import { takeUntil } from 'rxjs/operators';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
+import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
 
 @Component({
   selector: 'mep-main-graphical-takeoff-toolbar',
   templateUrl: './main-graphical-takeoff-toolbar.component.html',
   styleUrls: ['./main-graphical-takeoff-toolbar.component.scss'],
 })
-export class MainGraphicalTakeoffToolbarComponent extends ToolbarBase implements OnInit, OnChanges, OnDestroy {
+export class MainGraphicalTakeoffToolbarComponent
+  extends GraphicalTakeoffToolbar
+  implements OnInit, OnChanges, OnDestroy
+{
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
   @ViewChild('styleSelector') styleSelector: StyleSelectorComponent;
   @ViewChild('layerSelector') layerSelector: LayerSelectorComponent;

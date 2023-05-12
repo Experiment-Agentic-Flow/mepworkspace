@@ -1,10 +1,6 @@
 import { CanvasStyle } from '@hcworkspace/shared/canvas-framework/model';
 import { Drawing, Legend } from '@hcworkspace/shared/estimating/drawings/model';
-import {
-  CanvasSettings,
-  KeyboardShortcuts,
-  PolarSettings,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -31,8 +27,6 @@ export abstract class StateService {
   abstract enableMultiPageRuns$: Observable<boolean>;
 
   abstract canvasSettings$: Observable<CanvasSettings>;
-
-  abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
 
   abstract showSegmentLength$: Observable<boolean>;
   abstract showVerticalLength$: Observable<string>;

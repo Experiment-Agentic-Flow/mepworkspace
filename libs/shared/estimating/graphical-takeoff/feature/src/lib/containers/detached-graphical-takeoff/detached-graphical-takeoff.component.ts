@@ -11,12 +11,12 @@ import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
+import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasCallbackHandler } from '../../services/canvas-callback.handler';
-import { DrawingViewToolbarComponent } from '@hcworkspace/shared/estimating/annotations/feature';
+import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
 
 @Component({
   selector: 'mep-drawing-viewer',
@@ -25,7 +25,7 @@ import { DrawingViewToolbarComponent } from '@hcworkspace/shared/estimating/anno
 })
 export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
-  @ViewChild(DrawingViewToolbarComponent) drawingViewToolbarComponent: DrawingViewToolbarComponent;
+  @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
   activeDrawing: Drawing = null;

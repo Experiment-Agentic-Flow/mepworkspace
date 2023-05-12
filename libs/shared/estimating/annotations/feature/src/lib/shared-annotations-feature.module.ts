@@ -44,7 +44,6 @@ import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pa
 import { CanvasAlertComponent } from './components/canvas-alert/canvas-alert.component';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DebugToolsPanelComponent } from './components/debug-tools-panel/debug-tools-panel.component';
-import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { LinkTakeoffComponent } from './components/link-takeoff/link-takeoff.component';
 import { QuantityPopupComponent } from './components/quantity-popup/quantity-popup.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
@@ -89,7 +88,6 @@ import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/ren
     CanvasAlertComponent,
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
-    DrawingViewToolbarComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
     AnnotationStyleComponent,
@@ -120,7 +118,6 @@ import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/ren
     DebugToolsPanelComponent,
     AnnotationFlyoutComponent,
     QuantityPopupComponent,
-    DrawingViewToolbarComponent,
     ScaleChangeNotificationPopUpComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
