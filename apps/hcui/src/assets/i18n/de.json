@@ -586,6 +586,9 @@
     "annotationSplitToast": {
       "toastContent": "Wählen Sie den Abschnitt, der mit dem Kostenvoranschlag verknüpft bleiben soll",
       "cancelButton": "Abbrechen"
+    },
+    "styles": {
+      "companyStylesMigrationFailed": "Stile konnten nicht eingerichtet werden"
     }
   },
   "estimateTakeoff": {

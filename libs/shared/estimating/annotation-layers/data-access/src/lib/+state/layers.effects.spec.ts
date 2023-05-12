@@ -7,7 +7,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { EMPTY, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import * as TC from 'trimble-connect-sdk';
 import { LayersStateService } from '../application-services/layers-state.service';
 import { LayersConfig } from '../config/layersConfig';
@@ -40,13 +40,32 @@ describe('LayersEffects', () => {
     createTreeWithRetry() {},
     deleteNode() {},
     editNode() {},
+    bulkUpdateNodes() {},
   };
 
   const logsFacadeStub = <any>{
     saveLog() {},
   };
 
+  const LAYERS_MOCK: LayerNode[] = [
+    {
+      id: 'layer-1',
+      forestId: 'forest-id',
+      nodeName: 'node-name',
+      treeId: 'tree-id',
+      metadata: <LayerMetadata>{ styleReferenceId: 'style-1' },
+    },
+    {
+      id: 'layer-2',
+      forestId: 'forest-id',
+      nodeName: 'node-name',
+      treeId: 'tree-id',
+      metadata: <LayerMetadata>{ styleReferenceId: 'style-2' },
+    },
+  ];
+
   const layersFacade: LayersFacade = <any>{
+    layers$: of(LAYERS_MOCK),
     activeForestId$: of('active-forest-id'),
     activeTreeId$: of('active-tree-id'),
     selectedLayerId$: of('active-layer-id'),
@@ -70,7 +89,7 @@ describe('LayersEffects', () => {
       ],
     });
 
-    effects = TestBed.get(LayersEffects);
+    effects = TestBed.inject(LayersEffects);
   });
 
   it('should be created', () => {
@@ -99,9 +118,8 @@ describe('LayersEffects', () => {
   describe('initializeEstimateTreeSuccess$', () => {
     it('should work', fakeAsync(() => {
       actions = hot('-a-|', { a: LayersActions.initializeEstimateTreeSuccess({ treeId: 'treeId' }) });
-      const forestId = 'active-forest-id';
       const expected = hot('-a-|', {
-        a: LayersActions.checkAndCreateLayersTree({ forestId: forestId, treeId: 'treeId' }),
+        a: LayersActions.checkAndCreateLayersTree({ forestId: 'active-forest-id', treeId: 'treeId' }),
       });
       expect(effects.initializeEstimateTreeSuccess$).toBeObservable(expected);
     }));
@@ -712,6 +730,87 @@ describe('LayersEffects', () => {
       expect(effects.editStyleForLayer$).toBeObservable(
         hot('a', { a: LayersActions.setLayerStyleFailure({ error: 'failed' }) })
       );
+    }));
+  });
+
+  describe('bulkUpdateLayerNodesStyles$', () => {
+    it('should dispatch bulkUpdateLayerNodesStylesSuccess', fakeAsync(() => {
+      const stylesMap = {
+        'style-1': 'new-style-1',
+        'style-2': 'new-style-2',
+      };
+      const updatedNodes: LayerNode[] = [
+        {
+          id: 'layer-1',
+          forestId: 'forest-id',
+          nodeName: 'node-name',
+          treeId: 'tree-id',
+          metadata: <LayerMetadata>{ styleReferenceId: 'new-style-1' },
+        },
+        {
+          id: 'layer-2',
+          forestId: 'forest-id',
+          nodeName: 'node-name',
+          treeId: 'tree-id',
+          metadata: <LayerMetadata>{ styleReferenceId: 'new-style-2' },
+        },
+      ];
+
+      const serviceResponse: TC.ServiceResponse<TC.OrgChangesetResponseInline> = <any>{
+        data: {
+          items: updatedNodes,
+        },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
+      };
+
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      spyOn(service, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+      const layerEffects = TestBed.inject(LayersEffects);
+
+      actions = hot('-a-|', { a: LayersActions.bulkUpdateLayerNodesStyles({ stylesMap }) });
+
+      expect(layerEffects.bulkUpdateLayerNodesStyles$).toBeObservable(
+        hot('-a-|', { a: LayersActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: updatedNodes }) })
+      );
+      //  expect(service.bulkUpdateNodes).toHaveBeenCalledWith(updatedNodes, forestId, treeId);
+    }));
+
+    it('should dispatch bulkUpdateLayerNodesStylesFailure on update node failure', fakeAsync(() => {
+      const serviceResponse: TC.ServiceResponse<TC.OrgChangesetResponseInline> = <any>{
+        response: <any>{ ok: false, status: 500, statusText: 'failure' },
+      };
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      spyOn(service, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+
+      actions = hot('a', {
+        a: LayersActions.bulkUpdateLayerNodesStyles({ stylesMap: {} }),
+      });
+
+      expect(effects.bulkUpdateLayerNodesStyles$).toBeObservable(
+        hot('a', { a: LayersActions.bulkUpdateLayerNodesStylesFailure({ error: 'failure' }) })
+      );
+    }));
+
+    it('should dispatch bulkUpdateLayerNodesStylesFailure on API error', fakeAsync(() => {
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions = actionsSubject.asObservable();
+
+      const error = new Error('failure');
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      spyOn(service, 'bulkUpdateNodes').and.callFake(() => {
+        return throwError(error);
+      });
+
+      const layerEffects = TestBed.inject(LayersEffects);
+      let emittedAction;
+      layerEffects.bulkUpdateLayerNodesStyles$.subscribe((action) => {
+        emittedAction = action;
+      });
+
+      actionsSubject.next(LayersActions.bulkUpdateLayerNodesStyles({ stylesMap: {} }));
+      tick(2000);
+
+      expect(emittedAction).toEqual(LayersActions.bulkUpdateLayerNodesStylesFailure({ error }));
     }));
   });
 });
