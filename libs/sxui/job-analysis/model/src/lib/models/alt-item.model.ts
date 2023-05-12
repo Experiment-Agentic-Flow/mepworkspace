@@ -4,6 +4,7 @@ export class AltItem {
   resManufacturer!: string;
   resManufacturerCatalogCode!: string;
   description!: string;
+  size?: string;
   price!: string;
   uom?: string;
   parentRequestManufacturer?: string;
