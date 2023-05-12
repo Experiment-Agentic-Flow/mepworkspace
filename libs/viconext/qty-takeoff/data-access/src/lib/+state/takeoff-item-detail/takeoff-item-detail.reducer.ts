@@ -1,18 +1,13 @@
 import { createReducer, on } from '@ngrx/store';
 import * as TakeoffAction from '../takeoff.actions';
 
-export interface TakeoffDetailState { }
+export interface TakeoffItemDetailsState { }
 
-export const initialDetailState: TakeoffDetailState = {
-  itemId: undefined,
+export const initialDetailState: TakeoffItemDetailsState = {
   description: undefined,
   itemType: undefined
 };
 
-export const takeoffDetailReducer = createReducer<TakeoffDetailState>(
+export const takeoffItemDetailReducer = createReducer<TakeoffItemDetailsState>(
   initialDetailState,
-  on(TakeoffAction.takeoffContentLoading, (state, action) => ({
-    ...initialDetailState,
-    itemId: action.itemId,
-  }))
 );

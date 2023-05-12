@@ -1,4 +1,6 @@
 export * from './lib/+state/takeoff-panel/takeoff-panel.facade';
 export * from './lib/viconext-qty-takeoff-data-access.module';
+export * from './lib/+state/takeoff-item-detail/takeoff-item-detail.facade';
+export * from './lib/+state/takeoff.facade';
 
 

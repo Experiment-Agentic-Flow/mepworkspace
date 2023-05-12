@@ -7,6 +7,8 @@ export const takeoffPanelCancelled = createAction('[Shared Takeoff Panel] Takeof
 
 export const takeoffPanelCommitted = createAction('[Shared Takeoff Panel] Takeoff Panel Committed');
 
+export const takeoffPanelOpened = createAction('[Shared Takeoff Panel] Takeoff Panel opened');
+
 export const takeoffPanelClosed = createAction('[Shared Takeoff Panel] Takeoff Panel Closed');
 
 export const takeoffPanelDestroyed = createAction('[Shared Takeoff Panel] Takeoff Panel Destroyed');

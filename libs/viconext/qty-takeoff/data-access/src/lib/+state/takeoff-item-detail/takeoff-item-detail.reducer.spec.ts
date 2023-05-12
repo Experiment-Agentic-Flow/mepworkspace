@@ -14,7 +14,6 @@ describe('TakeoffDetailReducer', () => {
       const action = {} as any;
 
       const result = takeoffDetailReducer(state, action);
-
       expect(result).toBe(state);
     });
   });

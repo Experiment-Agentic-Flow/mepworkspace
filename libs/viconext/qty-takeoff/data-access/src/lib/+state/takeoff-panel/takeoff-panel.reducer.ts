@@ -14,6 +14,10 @@ export const initialPanelState: TakeoffPanelState = {
 
 export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
   initialPanelState,
+  on(TakeoffPanelAction.takeoffPanelOpened, (state) => ({
+    ...state,
+    isTakeoffPanelOpen: true,
+  })),
   on(TakeoffPanelAction.takeoffPanelCancelled, TakeoffPanelAction.takeoffPanelClosed, (state) => ({
     ...state,
     isTakeoffPanelOpen: false,
@@ -22,11 +26,6 @@ export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
   on(TakeoffPanelAction.takeoffPanelCommitted, (state) => ({
     ...state,
     isTakeoffPanelBusy: true,
-  })),
-  on(TakeoffAction.takeoffContentLoading, (state) => ({
-    ...state,
-    isTakeoffPanelBusy: true,
-    isTakeoffPanelOpen: true,
   })),
   on(TakeoffAction.takeoffCommitFailure, (state) => ({
     ...state,
