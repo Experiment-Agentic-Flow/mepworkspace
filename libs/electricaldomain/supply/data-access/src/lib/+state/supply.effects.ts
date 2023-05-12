@@ -128,7 +128,12 @@ this.actions$.pipe(
   withLatestFrom(this.supplyFacade.fetchedSupply$),
   switchMap(
     ([[[action, projectId], supplyId], supply]) => {
-      return [SupplyActions.update3PhaseVoltage({voltage: supply!.nominalSinglePhaseVoltage!})];
+      if(SupplyFacade.isThreePhase(supply!.phase!)){
+        return [SupplyActions.update3PhaseVoltage({voltage: supply!.nominalSinglePhaseVoltage!})];
+      }
+      else{
+        return [SupplyActions.updateSupplyOptions({projectId: projectId!, supplyId: supplyId!, viewSupply: supply!})];
+      }
     }
   )
 )
