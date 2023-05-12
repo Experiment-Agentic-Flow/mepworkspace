@@ -283,10 +283,10 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="notification-end-date">When did you want to stop receiving email notifications?</label>
+                    <label for="alertSetupInputEndDate">When did you want to stop receiving email notifications?</label>
                     <div *ngIf="adjustedDate"><label class="text-danger">Existing date ({{formatDate(this.alert.notificationEndDate)}}) is no longer valid and will be changed.</label></div>
                     <input type="text"
-                        id="notification-end-date alertSetupInputEndDate"
+                        id="alertSetupInputEndDate"
                         placeholder="Datepicker"
                         class="form-control"
                         name="notificationEndDate"
@@ -297,9 +297,9 @@
                         [minDate]="this.minDate">
                 </div>
                 <div class="form-group">
-                    <label for="email-sharing">Who should receive notifications?</label>
+                    <label for="alertSetupSelectEmailSharing">Who should receive notifications?</label>
                     <ng-select
-                        id="email-sharing-select alertSetupSelectEmailSharing"
+                        id="alertSetupSelectEmailSharing"
                         formControlName="alertsEmailSharing"
                         [items]="emails"
                         [multiple]="true"
@@ -384,11 +384,11 @@
 
 
                 <div class="form-group" *ngIf="triggerIsCount">
-                    <label for="start-date">What date range should be included in the notification?</label>
+                    <label for="alertSetupDateRange">What date range should be included in the notification?</label>
                     <input type="text"
                         placeholder="Daterange picker"
                         class="form-control  summary-input"
-                        id="start-date"
+                        id="alertSetupDateRange"
                         name="start"
                         formControlName="start"
                         bsDaterangepicker
@@ -403,14 +403,14 @@
                     </div>
                 </div>
                 <div class="form-group" *ngIf="searchSelection">
-                  <label for="catalog-numbers-selection">States Selected</label>
+                  <label for="alertSetupSummaryStates">States Selected</label>
                   <div>
-                      <div><input class="form-control summary-input" id="states-selection summary-input alertSetupSummaryStates" value="{{statesSelected}}" [disabled]="true">
+                      <div><input class="form-control summary-input" id="alertSetupSummaryStates" value="{{statesSelected}}" [disabled]="true">
                   </div>
                   </div>
-                  <label for="catalog-numbers-selection">Counties Selected</label>
+                  <label for="alertSetupSummaryCounties">Counties Selected</label>
                   <div>
-                      <div><input class="form-control summary-input" id="states-selection summary-input alertSetupSummaryCounties" value="{{countiesSelected}}" [disabled]="true">
+                      <div><input class="form-control summary-input" id="alertSetupSummaryCounties" value="{{countiesSelected}}" [disabled]="true">
                   </div>
                   </div>
                   <label for="alertSetupSummaryCatalogs">Number of Catalog Numbers Selected</label>
@@ -428,7 +428,7 @@
                 <div class="form-group">
                     <label for="alertSetupSummaryEndDate">When did you want to stop receiving email notifications?</label>
                     <input type="text"
-                        id="notification-end-date alertSetupSummaryEndDate"
+                        id="alertSetupSummaryEndDate"
                         placeholder="n/a"
                         class="form-control summary-input"
                         name="notificationEndDate"
