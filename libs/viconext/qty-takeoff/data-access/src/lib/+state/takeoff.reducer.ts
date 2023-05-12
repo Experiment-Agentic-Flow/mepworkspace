@@ -3,8 +3,9 @@ import { Guid } from 'guid-typescript';
 import * as TakeoffAction from './takeoff.actions';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 import { takeoffPanelReducer, TakeoffPanelState } from './takeoff-panel/takeoff-panel.reducer';
+import { takeoffItemDetailReducer, TakeoffItemDetailsState } from './takeoff-item-detail/takeoff-item-detail.reducer';
 
-export const TAKEOFF_FEATURE_KEY = 'Takeoff';
+export const TAKEOFF_FEATURE_KEY = 'Qty-Takeoff';
 export const getTakeoffState = createFeatureSelector<TakeoffState>(TAKEOFF_FEATURE_KEY);
 
 export interface TakeoffPartialState {
@@ -17,17 +18,21 @@ export interface TakeoffIdState {
 
 export const takeoffIdReducer = createReducer(
   { value: undefined },
-  on(TakeoffAction.takeoffContentLoading, (state) => ({
+  on(TakeoffAction.commitTakeoff, (state) => ({
     ...state,
     value: Guid.create().toString(),
   }))
 );
 
 export interface TakeoffState {
+  id: TakeoffIdState;
+  TakeoffItemDetails: TakeoffItemDetailsState;
   takeoffPanel: TakeoffPanelState;
 }
 
 export const takeoffReducer = combineReducers<TakeoffState>({
+  id: takeoffIdReducer,
+  TakeoffItemDetails: takeoffItemDetailReducer,
   takeoffPanel: takeoffPanelReducer,
 });
 

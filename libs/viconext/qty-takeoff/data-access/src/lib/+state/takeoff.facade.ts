@@ -5,6 +5,9 @@ import { Observable } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 import * as TakeoffAction from './takeoff.actions';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
+import { TakeoffState } from './takeoff.reducer';
+import * as TakeoffQuery from './takeoff.selectors';
+import { TakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 
 /**
  * Ngrx facade provides access to takeoff feature state
@@ -14,20 +17,22 @@ import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 export class TakeoffFacade {
   takeoffStarted$: Observable<void>;
   takeoffFinished$: Observable<void>;
+  takeoffItem$: Observable<TakeoffItem>;
 
   constructor(private store: Store<any>, private actions$: Actions) {
+    this.takeoffItem$ = this.store.select(TakeoffQuery.getTakeoff);
 
     this.takeoffFinished$ = this.actions$.pipe(
-      ofType(TakeoffPanelAction.takeoffPanelCancelled, TakeoffPanelAction.takeoffPanelClosed, SharedTakeoffAction.takeoffCommitSuccess)
+      ofType(TakeoffPanelAction.takeoffPanelCancelled, TakeoffPanelAction.takeoffPanelClosed, TakeoffAction.takeoffCommitSuccess)
     );
   }
 
-  updateTakeoffCount(quantity: number) {
-    this.store.dispatch(TakeoffAction.updateTakeoffCount({ quantity }));
+  updateTakeoffCount(value: string) {
+    this.store.dispatch(TakeoffAction.updateTakeoffItemDescription({ value }));
   }
 
-  updateTakeoffLength(quantity: number) {
-    this.store.dispatch(TakeoffAction.updateTakeoffLength({ quantity }));
+  updateTakeoffLength(value: string) {
+    this.store.dispatch(TakeoffAction.updateTakeoffItemType({ value }));
   }
 
   cancelTakeoff() {
@@ -36,5 +41,9 @@ export class TakeoffFacade {
 
   commitTakeoff() {
     this.store.dispatch(TakeoffAction.commitTakeoff());
+  }
+
+  onAddTakeoffButtonClick(){
+    this.store.dispatch(TakeoffAction.addTakeoffButtonClick());
   }
 }

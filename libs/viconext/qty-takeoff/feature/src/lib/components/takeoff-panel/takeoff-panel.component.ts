@@ -13,7 +13,7 @@ import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { TakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
-
+import { Store } from '@ngrx/store';
 //import { TakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 
 @Component({
@@ -27,14 +27,14 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @Input() title: string = '';
   @Input() isOpen: boolean;
 
-  @Output() committed = new EventEmitter<void>();
+  @Output() committedAddTakeoff = new EventEmitter<void>();
 
   private unsubscribe$ = new Subject();
 
   isPanelBusy$: Observable<boolean>
   takeoffPanelForm: FormGroup;
 
-  constructor(formBuilder: FormBuilder, private takeoffPanelFacade: TakeoffPanelFacade) {
+  constructor(formBuilder: FormBuilder, private takeoffPanelFacade: TakeoffPanelFacade, private store: Store) {
     this.takeoffPanelForm = formBuilder.group({});
     this.isPanelBusy$ = this.takeoffPanelFacade.isTakeoffPanelBusy$;
   }
@@ -74,11 +74,19 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       });
   }
 
+  onDescriptionChange(value: string){
+    console.log("onDescriptionChange", value);
+  }
+
+  onItemTypeChange(value){
+    console.log("onItemTypeChange", value);
+
+  }
+
   onFormSubmit() {
     if (this.takeoffPanelForm.valid) {
       this.takeoffPanelFacade.takeoffPanelCommitted();
-      this.committed.emit();
-
+      this.committedAddTakeoff.emit();
     }
   }
 
