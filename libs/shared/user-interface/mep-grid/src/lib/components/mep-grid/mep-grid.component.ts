@@ -6,6 +6,7 @@ import {
   ElementRef,
   EventEmitter,
   HostListener,
+  Injectable,
   Input,
   OnDestroy,
   OnInit,
@@ -31,6 +32,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import CustomStore from 'devextreme/data/custom_store';
 import { GroupingSelectionModel } from '../grouping-selection/grouping-selection.model';
+import { InitializedEvent as DataGridInitializedEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-grid',
@@ -64,8 +66,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private customCellTemplateComponents = [];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
+  helper;
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService) {}
+  constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService, observerService: ObserverService) {
+    this.helper = observerService.getInstance();
+  }
 
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
@@ -84,6 +89,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     this.performFilterRowTranslations();
+  }
+
+  onDataGridInitialized({ component, element }: DataGridInitializedEvent) {
+    if (!element || !component) return;
+    this.helper.subscribe(component, element, component.updateDimensions, 0, 0);
   }
 
   ngAfterViewInit() {
@@ -436,4 +446,105 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnDestroy(): void {
     this.destroyed$.next();
   }
+}
+
+export class ObserverHelper {
+  private __resizeObserver: ResizeObserver;
+  private __resizeCallbacks: Map<Element, Map<Element, Function>>;
+
+  constructor() {
+    this.__resizeCallbacks = new Map();
+    this.__resizeObserver = new ResizeObserver((entries) => {
+      entries.forEach((entry) => {
+        const listeners = this.__resizeCallbacks.get(entry.target);
+        listeners &&
+          listeners.forEach((resizeCallback) => resizeCallback(entry));
+      });
+    });
+  }
+  isSizeChanged = (value1: number, value2: number, delta: number) => {
+    return !value1 || Math.abs(value2 - value1) > delta;
+  };
+  debounce = (func: Function, timeout: number) => {
+    let timer: number;
+    return (...args: any) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        func.apply(this, args);
+      }, timeout);
+    };
+  };
+  resizeCallback =
+    (component: any, delta = 1, resizeAction: Function) =>
+    (container: ResizeObserverEntry) => {
+      let { width, height } = container.contentRect;
+      if (
+        this.isSizeChanged(component.__observableWidth, width, delta) ||
+        this.isSizeChanged(component.__observableHeight, height, delta)
+      ) {
+        component.__observableHeight = height;
+        component.__observableWidth = width;
+        if (width === 0 || height === 0) return;
+        resizeAction && resizeAction.apply(component);
+      }
+    };
+  subscribe(
+    component: any,
+    element: Element | null,
+    resizeAction: Function,
+    delta: number,
+    delay: number
+  ) {
+    if (!resizeAction || !element) {
+      console.error('Subscription failed. No reisze callback or element passed');
+      return;
+    }
+    let listeners = this.__resizeCallbacks.get(element);
+    if (!listeners) {
+      this.__resizeObserver.observe(element);
+      listeners = new Map<Element, Function>();
+    }
+    const newResizeCallback = this.resizeCallback(
+      component,
+      delta,
+      resizeAction
+    );
+    listeners.set(
+      component.element(),
+      delay ? this.debounce(newResizeCallback, delay) : newResizeCallback
+    );
+    this.__resizeCallbacks.set(element, listeners);
+    component.on('disposing', ({ component }: any) => {
+      this.unsubscribe(element, component.element());
+    });
+  }
+  unsubscribe(key1: Element, key2: Element) {
+    let listeners = this.__resizeCallbacks.get(key1);
+    if (!listeners) {
+      console.error('Unsubscribe failed');
+      return;
+    }
+    listeners.delete(key2);
+    if (listeners.size === 0) {
+      this.__resizeCallbacks.delete(key1);
+      this.__resizeObserver.unobserve(key1);
+    } else {
+      this.__resizeCallbacks.set(key1, listeners);
+    }
+  }
+  disconnect() {
+    this.__resizeCallbacks.clear();
+    this.__resizeObserver.disconnect();
+  }
+}
+
+const observerHelper = new ObserverHelper();
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ObserverService {
+   getInstance() {
+      return observerHelper;
+   }
 }
