@@ -14,6 +14,8 @@ import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -90,7 +92,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService
+    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor
   ) {
     super();
   }
@@ -99,5 +102,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
+  }
+
+  getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false): Quantities {
+    return this.annotationQuantityProcessor.getGroupQuantities(annotationGroup, includePendingRun);
   }
 }

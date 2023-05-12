@@ -1525,22 +1525,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onAnnotationLinkBtnClicked() {
     this.onToggleSpinner(true);
-    let count = 0;
-    let length = 0;
-    this.selectedAnnotationGroup.annotations.forEach((annotation) => {
-      if (annotation.type === 'circle') {
-        count++;
-      } else if (annotation.type === 'line') {
-        length += annotation.length;
-      }
-    });
+
+    let groupQuantities = this.stateService.getGroupQuantities(this.selectedAnnotationGroup, false);
 
     this.stateService.linkLineItemAnnotation({
       estimateLineItemId: this.lineItemId,
       annotationGroupId: this.selectedAnnotationGroup.id,
       estimateId: this.selectedAnnotationGroup.estimateId,
-      count: count,
-      length: length
+      count: groupQuantities.countedCount,
+      length: groupQuantities.countedLength
     });
   }
 

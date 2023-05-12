@@ -18,6 +18,8 @@ import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   beforeEach(() => {
@@ -442,5 +444,42 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     service.linkLineItemAnnotation(linkInformation);
 
     expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
+  });
+
+  describe('getGroupQuantities()', () => {
+    [true, false].forEach((includePendingRun) => {
+      it('should call getGroupQuantities on the AnnotationQuantityProcessor', () => {
+        const annotationQuantityProcessor: AnnotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
+        spyOn(annotationQuantityProcessor, 'getGroupQuantities');
+        const annotationGroup: AnnotationGroup = <any>{
+          annotations: [{ id: 'id' }],
+        };
+
+        const service: SharedEstimatingGraphicalTakeoffFeatureStateService = TestBed.inject(
+          SharedEstimatingGraphicalTakeoffFeatureStateService
+        );
+        service.getGroupQuantities(annotationGroup, includePendingRun);
+
+        expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledOnceWith(
+          annotationGroup,
+          includePendingRun
+        );
+      });
+    });
+
+    it('should call getGroupQuantities on the AnnotationQuantityProcessor with the default value for includePendingRun', () => {
+      const annotationQuantityProcessor: AnnotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
+      spyOn(annotationQuantityProcessor, 'getGroupQuantities');
+      const annotationGroup: AnnotationGroup = <any>{
+        annotations: [{ id: 'id' }],
+      };
+
+      const service: SharedEstimatingGraphicalTakeoffFeatureStateService = TestBed.inject(
+        SharedEstimatingGraphicalTakeoffFeatureStateService
+      );
+      service.getGroupQuantities(annotationGroup);
+
+      expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledOnceWith(annotationGroup, false);
+    });
   });
 });
