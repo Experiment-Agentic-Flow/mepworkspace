@@ -1,9 +1,9 @@
-<h1 *ngIf="alert">{{alert.name ? alert.name : "Alerts Setup"}}</h1>
-<p *ngIf="alert.name">Currently editing alert.</p>
-<p *ngIf="!alert.name">Create and manage alerts to receive an email notification for product-related activity.</p>
+<h1 *ngIf="alert" id="alertsSetupTitle">{{alert.name ? alert.name : "Alerts Setup"}}</h1>
+<p *ngIf="alert.name" id="alertSetupDescription">Currently editing alert.</p>
+<p *ngIf="!alert.name" id="alertSetupDescription">Create and manage alerts to receive an email notification for product-related activity.</p>
 <hr class="divider">
 <div id="step-1" *ngIf="step===1">
-    <p class="info-text">Details <span class="step-text"><em>Step 1 of 4</em></span></p>
+    <p class="info-text">Details <span class="step-text" id="alertSetupStep1"><em>Step 1 of 4</em></span></p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(2)" ngNativeValidate>
             <div class="form-border shadow-sm">
@@ -85,14 +85,15 @@
               this.alertForm.value.triggerSelection === '' ||
               this.alertForm.value.start === null ||
               (this.alertForm.value.triggerSelection === 'COUNT' && this.alertForm.value.triggerCount === null) ||
-              !validDateRange || this.alertForm.value.triggerCount > 9999" type="submit">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
+              !validDateRange || this.alertForm.value.triggerCount > 9999" type="submit"
+              id="alertSetupNext1">Next</button>
+            <button class="btn btn-outline-dark next-button" id="alertSetupCancel1" (click)="cancel()">Cancel</button>
         </form>
     </div>
 </div>
 
 <div id="step-2" *ngIf="step===2">
-  <p class="info-text">Notification Filters <span class="step-text"><em>Step 2 of 4</em></span></p>
+  <p class="info-text">Notification Filters <span class="step-text" id="alertSetupStep"><em>Step 2 of 4</em></span></p>
     <p class="info-text" *ngIf="adSelection">Which advertisement(s) do you want to include in each notification report?</p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(3)">
@@ -114,7 +115,7 @@
                 <div class="searches-page" *ngIf="searchSelection">
                   <div class="form-group">
                     <p style="margin-bottom:0">Regional Filters</p>
-                    <label for="region-state" class="regional"> State(s)</label>
+                    <label for="region-state" class="regional" id="alertSetupLabelState"> State(s)</label>
                     <div class="regional">
                       <ng-select
                           formControlName="states"
@@ -128,7 +129,9 @@
                           (add)="selectState($event)"
                           (remove)="removeState($event)">
                           <ng-template ng-multi-label-tmp let-items="items" let-clear="clear" *ngIf="!regionalSelectAll">
-                            <div class="ng-value" *ngFor="let item of items | slice:0:10">
+                            <div
+                            id="alertSetupInputState"
+                            class="ng-value" *ngFor="let item of items | slice:0:10">
                                 <span class="ng-value-label">{{item.stateName}}</span>
                                 <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
                             </div>
@@ -152,7 +155,7 @@
                           </ng-template>
                       </ng-select>
                     </div>
-                    <label for="region-county" class="regional"> County(ies)</label>
+                    <label for="region-county" class="regional" id="alertSetupLabelCounties"> County(ies)</label>
                     <div *ngIf="missingCountyMessage" class="regional">
                       <label class="text-danger">
                         Select at least one county per state.
@@ -174,7 +177,7 @@
                           (add)="invalidRegions(true)"
                           notFoundText="Select more states to see county options">
                           <ng-template ng-multi-label-tmp let-items="items" let-clear="clear" *ngIf="!regionalSelectAll">
-                            <div class="ng-value" *ngFor="let item of items | slice:0:10">
+                            <div id="alertSetupInputCounties" class="ng-value" *ngFor="let item of items | slice:0:10">
                                 <span class="ng-value-label">{{formatCountyCard(item)}}</span>
                                 <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
                             </div>
@@ -203,7 +206,7 @@
                       </ng-select>
                       <p></p>
                     </div>
-                      <label for="catalog-number"> Product Category(ies) and Catalog Number(s)</label>
+                      <label for="catalog-number" id="alertSetupLabelCatalogs"> Product Category(ies) and Catalog Number(s)</label>
                       <div>
                         <ng-select
                             formControlName="catalogNumbers"
@@ -224,8 +227,8 @@
                             (remove)="removeCatalog()">
                             <ng-template ng-multi-label-tmp let-items="items" let-clear="clear" *ngIf="!largeSelectAll">
                               <div class="ng-value" *ngFor="let item of items | slice:0:10">
-                                  <span class="ng-value-label">{{item.catalogKey}}</span>
-                                  <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                                  <span class="ng-value-label" id="alertSetupCardCatalog">{{item.catalogKey}}</span>
+                                  <span class="ng-value-icon right" (click)="clear(item)" id="alertSetupClearCardCatalog" aria-hidden="true">×</span>
                               </div>
                               <div class="ng-value" *ngIf="items.length > 10">
                                   <span class="ng-value-label">{{items.length - 10}} more...</span>
@@ -238,7 +241,7 @@
                             </ng-template>
                             <ng-template ng-header-tmp>
                               <div>
-                                <button class="btn btn-link" type="button" (click)="selectAllCatalogs()"> Select All </button>
+                                <button class="btn btn-link" type="button" id="alertSetupClearAllCatalogs" (click)="selectAllCatalogs()"> Select All </button>
                               </div>
                             </ng-template>
                             <ng-template ng-optgroup-tmp let-item="item" let-item$="item$" let-index="index" *ngIf="!largeSelectAll">
@@ -259,22 +262,22 @@
                   </div>
                 </div>
             </div>
-            <button class="btn btn-outline-dark next-button" (click)="cancel()">Cancel</button>
-            <button class="btn btn-primary next-button" [disabled]="disableFilterSelection()" type="submit">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(1)" type="submit">Back</button>
+            <button class="btn btn-outline-dark next-button" id="alertSetupCancel2" (click)="cancel()">Cancel</button>
+            <button class="btn btn-primary next-button" id="alertSetupNext2" [disabled]="disableFilterSelection()" type="submit">Next</button>
+            <button class="btn btn-outline-dark next-button" id="alertSetupBack2" (click)="proceedToNextStep(1)" type="submit">Back</button>
         </form>
     </div>
 </div>
 
 <div id="step-3" *ngIf="step===3">
-    <p class="info-text">Details <span class="step-text"><em>Step 3 of 4</em></span></p>
+    <p class="info-text">Details <span class="step-text" id="alertSetupStep"><em>Step 3 of 4</em></span></p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="proceedToNextStep(4)">
             <div class="form-border shadow-sm">
               <div class="searches-page">
                 <div class="form-group">
                     <label for="trigger-name">What is the name of this alert?</label>
-                    <div><input class="form-control" id="trigger-name" placeholder="Name" name="alertName"
+                    <div><input id="alertSetupInputName" class="form-control" id="trigger-name" placeholder="Name" name="alertName"
                             formControlName="alertName" maxlength="100">
                     </div>
                 </div>
@@ -283,7 +286,7 @@
                     <label for="notification-end-date">When did you want to stop receiving email notifications?</label>
                     <div *ngIf="adjustedDate"><label class="text-danger">Existing date ({{formatDate(this.alert.notificationEndDate)}}) is no longer valid and will be changed.</label></div>
                     <input type="text"
-                        id="notification-end-date"
+                        id="notification-end-date alertSetupInputEndDate"
                         placeholder="Datepicker"
                         class="form-control"
                         name="notificationEndDate"
@@ -296,7 +299,7 @@
                 <div class="form-group">
                     <label for="email-sharing">Who should receive notifications?</label>
                     <ng-select
-                        id="email-sharing-select"
+                        id="email-sharing-select alertSetupSelectEmailSharing"
                         formControlName="alertsEmailSharing"
                         [items]="emails"
                         [multiple]="true"
@@ -310,17 +313,17 @@
                 </div>
               </div>
             </div>
-            <button class="btn btn-outline-dark next-button" (click)="cancel()" type="submit">Cancel</button>
-            <button class="btn btn-primary next-button" type="submit"
+            <button class="btn btn-outline-dark next-button" id="alertSetupBack3" (click)="cancel()" type="submit">Cancel</button>
+            <button class="btn btn-primary next-button" type="submit" id="alertSetupNext3"
             [disabled]="this.alertForm.value.alertName === null || this.alertForm.value.alertName === '' ||
             this.alertForm.value.notificationEndDate === null || this.validEmailList === false">Next</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(2)" type="submit">Back</button>
+            <button class="btn btn-outline-dark next-button" id="alertSetupNext3" (click)="proceedToNextStep(2)" type="submit">Back</button>
         </form>
     </div>
 </div>
 
 <div id="step-4" *ngIf="step===4">
-    <p class="info-text">Summary <span class="step-text"><em>Step 4 of 4</em></span></p>
+    <p class="info-text" id="alertSetupSummaryTitle">Summary <span class="step-text"><em id="alertSetupStep">Step 4 of 4</em></span></p>
     <div class="form-container">
         <form [formGroup]="alertForm" class="setup-form" (ngSubmit)="submit(true)">
             <div class="form-border shadow-sm">
@@ -340,7 +343,7 @@
                     </div>
 
                     <div>
-                      <input class="item-search-count" type="radio" value="SEARCH" name="monitorSelection"
+                      <input id="alertSetupSummaryMonitorSearch" class="item-search-count" type="radio" value="SEARCH" name="monitorSelection"
                           formControlName="monitorSelection">
                       <label for="item-search-count" class="radio-label item-search-count-label">Item Search Count</label>
                   </div>
@@ -402,12 +405,12 @@
                 <div class="form-group" *ngIf="searchSelection">
                   <label for="catalog-numbers-selection">States Selected</label>
                   <div>
-                      <div><input class="form-control summary-input" id="states-selection summary-input" value="{{statesSelected}}" [disabled]="true">
+                      <div><input class="form-control summary-input" id="states-selection summary-input alertSetupSummaryStates" value="{{statesSelected}}" [disabled]="true">
                   </div>
                   </div>
                   <label for="catalog-numbers-selection">Counties Selected</label>
                   <div>
-                      <div><input class="form-control summary-input" id="states-selection summary-input" value="{{countiesSelected}}" [disabled]="true">
+                      <div><input class="form-control summary-input" id="states-selection summary-input alertSetupSummaryCounties" value="{{countiesSelected}}" [disabled]="true">
                   </div>
                   </div>
                   <label for="catalog-numbers-selection">Number of Catalog Numbers Selected</label>
@@ -418,14 +421,14 @@
                 </div>
                 <div class="form-group">
                     <label for="trigger-name">What is the name of this alert?</label>
-                    <div><input class="form-control summary-input" id="trigger-name" placeholder="Name" name="alertName"
+                    <div><input class="alertSetupSummaryName" class="form-control summary-input" id="trigger-name" placeholder="Name" name="alertName"
                             formControlName="alertName">
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="notification-end-date">When did you want to stop receiving email notifications?</label>
                     <input type="text"
-                        id="notification-end-date"
+                        id="notification-end-date alertSetupSummaryEndDate"
                         placeholder="n/a"
                         class="form-control summary-input"
                         name="notificationEndDate"
@@ -451,9 +454,9 @@
 
               </div>
             </div>
-            <button class="btn btn-outline-dark next-button" (click)="cancel()" type="button">Cancel</button>
-            <button class="btn btn-primary next-button" type="submit">{{alert.name ? "Save" : "Submit"}}</button>
-            <button class="btn btn-outline-dark next-button" (click)="proceedToNextStep(3)" type="button">Back</button>
+            <button class="btn btn-outline-dark next-button" id="alertSetupCancel4" (click)="cancel()" type="button">Cancel</button>
+            <button class="btn btn-primary next-button" id="alertSetupBack4" type="submit">{{alert.name ? "Save" : "Submit"}}</button>
+            <button class="btn btn-outline-dark next-button" id="alertSetupSubmit" (click)="proceedToNextStep(3)" type="button">Back</button>
         </form>
     </div>
 </div>
