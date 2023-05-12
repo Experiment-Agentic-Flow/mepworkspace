@@ -72,6 +72,7 @@ describe('GraphicalTakeoffComponent', () => {
       featureDevBreadcrumbs$: of(false),
       featureDevRefactorTakeoff$: of(false),
       featureDevRefactorAssemblyTakeoff$: of(false),
+      featureDevRefactorCustomTakeoff$:of(false),
       isDeleteTakeoffSagaEnabled$: of(false),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
@@ -2238,16 +2239,22 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.onLinkChange(isOpen);
+      const linkSnackBarDetailsMock = <any>{
+        isOpen: isOpen,
+        lineItemId: "1235678"
+      };
+
+      component.onLinkChange(linkSnackBarDetailsMock);
 
       fixture.detectChanges();
 
       const results = [];
-      component.isLinkSnackBarOpen$.subscribe((result) => {
+      component.linkSnackBarDetails$.subscribe((result) => {
         results.push(result);
       });
 
-      expect(results[0]).toBe(isOpen);
+      expect(results[0].isOpen).toBe(isOpen);
+      expect(results[0].lineItemId).toEqual(linkSnackBarDetailsMock.lineItemId);
     });
   });
 });

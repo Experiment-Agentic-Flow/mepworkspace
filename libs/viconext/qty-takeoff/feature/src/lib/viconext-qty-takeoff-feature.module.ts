@@ -16,11 +16,13 @@ import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { DxDropDownBoxModule, DxListModule} from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AngularSplitModule } from 'angular-split';
+import { TakeoffContainerComponent } from './containers/takeoff-container/takeoff-container.component';
 
 export const takeoffRoutes: Route[] = [
   {
     path: '',
-    component: TakeoffManagerOverviewComponent,
+    component: TakeoffContainerComponent,
   },
 ];
 
@@ -40,8 +42,10 @@ export const takeoffRoutes: Route[] = [
     NgSelectModule,
     FormsModule,
     ReactiveFormsModule,
+    AngularSplitModule
   ],
   declarations: [TakeoffManagerOverviewComponent, TakeoffItemGridComponent, ItemTypeCellTemplateComponent, TakeoffPanelComponent, AddTakeoffItemDetailsComponent],
+  declarations: [TakeoffManagerOverviewComponent, TakeoffItemGridComponent, ItemTypeCellTemplateComponent, TakeoffContainerComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
