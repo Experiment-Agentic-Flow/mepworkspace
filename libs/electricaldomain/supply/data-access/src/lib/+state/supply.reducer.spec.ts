@@ -96,5 +96,6 @@ function createSupplyState(projectId: string, supplyId: string) : SupplyState{
     projectId: projectId,
     supplyEntity : createSupplyEntity(projectId, supplyId),
     loaded : false,
+    refreshed: false
   }
 }
