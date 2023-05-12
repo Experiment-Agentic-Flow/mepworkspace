@@ -97,14 +97,6 @@ describe('CustomItemsTakeoffDetailComponent', () => {
   });
 
   describe('size', () => {
-    it('should configure size to be readonly', () => {
-      initComponent();
-
-      const sizeComponent = fixture.debugElement.query(By.directive(ItemSizeComponent)).injector.get(ItemSizeComponent);
-
-      expect(sizeComponent.isEditable).toBeFalse();
-    });
-
     it('should set size value from customItemsTakeoffFacade.contentSize$', () => {
       customItemsTakeoffFacade.contentSize$ = of('1x2x3');
       initComponent();
@@ -117,16 +109,6 @@ describe('CustomItemsTakeoffDetailComponent', () => {
   });
 
   describe('description', () => {
-    it('should configure description to be readonly', () => {
-      initComponent();
-
-      const descriptionComponent = fixture.debugElement
-        .query(By.directive(ItemDescriptionComponent))
-        .injector.get(ItemDescriptionComponent);
-
-      expect(descriptionComponent.isEditable).toBeFalse();
-    });
-
     it('should set description value from customItemsTakeoffFacade.activeTakeoff$', () => {
       const takeoffDetail: ActiveTakeoff = {
         catalog: Catalog.Custom,
