@@ -3,6 +3,7 @@ import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply}
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { accessTokenConstant, NumberOptions, Phase, SelectionOptions, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { isThreePhase } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -97,7 +98,7 @@ export class SupplyComponent implements OnInit {
   isFormValid(): boolean {
     var isFormValid = this.isValidPhase && this.isValidFrequency && this.isValid1pVoltage && this.isValidSystemEarthing;
 
-    if(SupplyFacade.isThreePhase(this.supply.phase!)){
+    if(isThreePhase(this.supply.phase!)){
       isFormValid = isFormValid && this.isValid3pVoltage;
     }
     return isFormValid;

@@ -8,6 +8,7 @@ import { catchError, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operator
 import * as SupplyActions from './supply.actions';
 import * as SupplySelectors from './supply.selectors';
 import {ApplyResponse, SupplyEntity} from './supply.models';
+import { isThreePhase } from '../../../../../common/data-access/src/lib/common.functions';
 import * as SupplyFeature from './supply.reducer';
 import { SupplyService } from './supply.services';
 import { SupplyFacade } from './supply.facade';
@@ -128,7 +129,7 @@ this.actions$.pipe(
   withLatestFrom(this.supplyFacade.fetchedSupply$),
   switchMap(
     ([[[action, projectId], supplyId], supply]) => {
-      if(SupplyFacade.isThreePhase(supply!.phase!)){
+      if(isThreePhase(supply!.phase!)){
         return [SupplyActions.update3PhaseVoltage({voltage: supply!.nominalSinglePhaseVoltage!})];
       }
       else{
