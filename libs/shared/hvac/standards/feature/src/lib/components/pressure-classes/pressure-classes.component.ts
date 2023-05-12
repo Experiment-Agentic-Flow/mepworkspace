@@ -1,0 +1,122 @@
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
+import { takeUntil } from 'rxjs/operators';
+import { PressureClassesGridConfig } from './configuration/pressure-classes-grid-config';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Dimension, Shape, UpdateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { PressureClassesGridColumnDefinition } from './configuration/pressure-classes-grid-column-definition';
+
+@Component({
+  selector: 'mep-hvac-standards-pressure-classes',
+  templateUrl: './pressure-classes.component.html',
+  styleUrls: ['./pressure-classes.component.scss'],
+  providers: [PressureClassesGridConfig, PressureClassesGridColumnDefinition]
+})
+export class PressureClassesComponent implements OnInit, OnDestroy {
+  @ViewChild('mepGrid') dimensionsGrid: MEPGridComponent;
+  private readonly unsubscribe$ = new Subject();
+  gridOptions: MEPGridOptions;
+  isSpinnerVisible$ = new BehaviorSubject(false);
+  selectedPressureClassId: string;
+  dimensions: Dimension[];
+  focusedCell: { row: number, column: number };
+  gauges = Array(41).fill(0).map((_, i) => (i)); // used to get gauges for 0..40
+
+  constructor(
+    private readonly hvacStandardsFacade: HvacStandardsFacade,
+    private readonly gridConfig: PressureClassesGridConfig
+  ) {
+  }
+
+  ngOnInit(): void {
+    this.selectedPressureClassId = null;
+    this.setupGridOptions();
+
+    this.hvacStandardsFacade.selectedPressureClassId$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((selectedPressureClassId) => {
+        if (selectedPressureClassId) {
+          // Show the spinner only if a pressureClass is selected
+          this.isSpinnerVisible$.next(true);
+          this.selectedPressureClassId = selectedPressureClassId;
+          this.hvacStandardsFacade.loadDimensions(selectedPressureClassId, Shape.Rectangular);
+        }
+      });
+
+    this.hvacStandardsFacade.dimensions$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((dimensions) => {
+        if (dimensions) {
+          this.gridOptions.columns.find(column => column.name === 'gauge').lookup.dataSource = this.gauges;
+
+          // TODO - add validation so there cannot be duplicate dimensions
+          this.dimensions = dimensions.map(dimension => {
+            // set the dimension's gauge to the 0th in the list if a valid one isn't already selected
+            dimension.gauge = this.gauges.find(gauge => gauge === dimension.gauge) ?? this.gauges[0];
+            return dimension;
+          }).sort((a, b) => a.dimension - b.dimension);
+
+          this.gridOptions.dataSource = this.dimensions;
+        }
+      });
+  }
+
+  private setupGridOptions(): void {
+    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions['editing'].mode = 'cell';
+    this.gridOptions.wordWrapEnabled = true;
+    this.gridOptions['scrolling'].showScrollbar = 'onHover';
+    this.gridOptions.dataSource = null;
+    this.gridOptions.showBorders = false;
+    this.gridOptions.hoverStateEnabled = false;
+    this.gridOptions.showColumnLines = true;
+    this.gridOptions.showRowLines = true;
+    this.gridOptions.repaintChangesOnly = true;
+    this.gridOptions.keyExpr = 'dimensionId';
+    this.gridOptions.selection.showRowSelector = true;
+    this.gridOptions.onSaved = (event) => this.onSaved(event);
+    this.gridOptions.onContentReady = (event) => this.onContentReady(event);
+    this.gridOptions.onFocusedCellChanged = (event) => this.onFocusedCellChanged(event);
+  }
+
+  onFocusedCellChanged(event): void {
+    this.focusedCell = { row: event.rowIndex, column: event.columnIndex };
+  }
+
+  onSaved(event): void {
+    const data = event?.changes?.[0]?.data;
+    if (data) {
+      const dimension = this.dimensions.find(dimension => dimension.dimensionId === data.dimensionId);
+
+      if (data.gauges) {
+        dimension.gauge = event.changes[0].data.gauges;
+      }
+
+      const updateDimensionRequest: UpdateDimensionRequest = {
+        dimension: dimension.dimension,
+        gauge: dimension.gauge
+      };
+
+      this.hvacStandardsFacade.editDimension(dimension.dimensionId, updateDimensionRequest);
+    }
+  }
+
+  setFocusedCell(): void {
+    // this is used to re-select the focused cell after dropdown edit
+    if (this.focusedCell?.row !== undefined) {
+      this.dimensionsGrid.dxGrid.instance.getCellElement(this.focusedCell.row, this.focusedCell.column).focus();
+    }
+  }
+
+  onContentReady(event): void {
+    if (this.gridOptions.dataSource?.[0].pressureClassId === this.selectedPressureClassId) {
+      this.setFocusedCell();
+      this.isSpinnerVisible$.next(false);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
+}

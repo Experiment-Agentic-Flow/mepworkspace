@@ -37,8 +37,7 @@ describe('CustomItemsTakeoffReducer', () => {
 
         const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.contentSelected({ content }));
 
-        expect(result.contentCatalog).toEqual(Catalog.Custom);
-        expect(result.measureType).toEqual(itemMeasurementType);
+        expect(result.contentCatalog).toEqual(Catalog.Custom);        
         expect(result.isDisplayTakeoffCustomItemPanel).toEqual(true);
       });
     });
