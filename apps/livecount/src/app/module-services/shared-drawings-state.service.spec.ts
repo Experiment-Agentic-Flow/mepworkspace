@@ -4,7 +4,6 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -44,7 +43,6 @@ describe('SharedDrawingsStateService', () => {
         SharedDrawingsStateService,
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: AnnotationsFacade, useValue: {} },
-        { provide: GraphicalTakeoffFacade, useValue: {} },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ProjectsFacade, useValue: projectsFacade },
@@ -124,18 +122,6 @@ describe('SharedDrawingsStateService', () => {
     subject.updateAnnotationsScale('ScaleId', scaleMultiplierRatio);
 
     expect(updateAnnotationsScaleSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
-  });
-
-  it('Should call annotationsFacade.updateEstimateItemsScale ', () => {
-    const graphicalTakeoffFacadeStub = TestBed.inject(GraphicalTakeoffFacade) as GraphicalTakeoffFacade;
-    graphicalTakeoffFacadeStub.updateScale = () => {};
-
-    const updateEstimateItmesSpy = spyOn(graphicalTakeoffFacadeStub, 'updateScale');
-    const subject = TestBed.inject(SharedDrawingsStateService);
-    const scaleMultiplierRatio = 2.3333;
-    subject.updateEstimateItemsScale('ScaleId', scaleMultiplierRatio);
-
-    expect(updateEstimateItmesSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
   });
 
   it('should clear auth session when we call clearSession()', () => {
