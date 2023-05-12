@@ -30,25 +30,23 @@ export class BomWorksheet {
     const itemDescriptionValues = [bomData.itemDescription.translatedHeader, ...bomData.itemDescription.values];
     worksheet.getColumn('A').values = itemDescriptionValues;
     itemDescriptionValues.forEach((entry) => {
-      columnWidth = bomData.itemDescription.translatedHeader.length;
       columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('A').width = columnWidth + additionalWidth;
-      columnWidth = additionalWidth;
     });
+    worksheet.getColumn('A').width = columnWidth + additionalWidth;
 
     const quantityValues = [bomData.quantity.translatedHeader, ...bomData.quantity.values];
     worksheet.getColumn('B').values = quantityValues;
-    worksheet.getColumn('B').width = bomData.quantity.translatedHeader.length;
+    worksheet.getColumn('B').width = bomData.quantity.translatedHeader.length + additionalWidth;
 
     const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
     const totalPriceColumnIndex = 'C';
     worksheet.getColumn(totalPriceColumnIndex).values = totalPriceValues;
-    worksheet.getColumn(totalPriceColumnIndex).width = bomData.totalPrice.translatedHeader.length;
+    worksheet.getColumn(totalPriceColumnIndex).width = bomData.totalPrice.translatedHeader.length + additionalWidth;
 
     const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalLabor.values];
     const totalLaborColumnIndex = 'D';
     worksheet.getColumn(totalLaborColumnIndex).values = totalLaborValues;
-    worksheet.getColumn(totalLaborColumnIndex).width = bomData.totalLabor.translatedHeader.length;
+    worksheet.getColumn(totalLaborColumnIndex).width = bomData.totalLabor.translatedHeader.length + additionalWidth;
 
     columnsToDelete.forEach((columnNumber, index) => {
       worksheet.spliceColumns(columnNumber - index, 1);
