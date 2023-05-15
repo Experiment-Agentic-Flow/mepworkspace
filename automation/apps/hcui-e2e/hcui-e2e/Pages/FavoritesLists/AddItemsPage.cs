@@ -22,12 +22,13 @@ namespace hcui_e2e.Pages.Takeoff
     private By _byContentSearchInput = By.Id("contentSearchInput");
     private By _byContentSources = By.Id("content-sources");
     private By _byFirstItemListFolder = By.ClassName("dx-treelist-text-content");
-    private By _byItemDescription = By.CssSelector("[data-test-field='description']");
+    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
+    private By _byAssemblyDescription = By.CssSelector("[data-test-field='name']");
     private By _byNgOptionLabel = By.ClassName("ng-option-label");
     private By _byToastMessage = By.Id("toastSuccess");
     private By _byUSCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
 
-    #endregion
+    #endregion By locators
 
     #region Methods
 
@@ -43,7 +44,7 @@ namespace hcui_e2e.Pages.Takeoff
 
     public void ClickListAt(string catalogNumberText) => ActionsHelper.ClickOnEqualText(_byCatalogueNumber, catalogNumberText);
 
-    public void ClickItemAt(string itemDescriptionText) => ActionsHelper.ClickOnEqualText(_byItemDescription, itemDescriptionText);
+    public void ClickItemAt(string assemblyDescriptionText) => ActionsHelper.ClickOnEqualText(_byAssemblyDescription, assemblyDescriptionText);
 
     public void ClickSearchButton() => ActionsHelper.Click(_byBtnSearch);
 
@@ -62,7 +63,11 @@ namespace hcui_e2e.Pages.Takeoff
     public void WaitForCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogueNumber);
 
     public void WaitForItemDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
+
+    public void WaitForAssemblyDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAssemblyDescription);
+
     public void WaitForContentSearchInputToBeClickable() => WaitHelper.WaitUntilElementIsClickable(_byContentSearchInput);
+
     public void WaitForContentSourcesToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byContentSources);
 
     public void WaitForToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byToastMessage);
@@ -71,6 +76,6 @@ namespace hcui_e2e.Pages.Takeoff
 
     public void WaitForUSCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byUSCatalogNumber);
 
-    #endregion
+    #endregion Methods
   }
 }
