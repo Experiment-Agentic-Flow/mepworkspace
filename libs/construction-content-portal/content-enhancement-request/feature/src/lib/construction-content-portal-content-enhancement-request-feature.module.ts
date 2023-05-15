@@ -5,7 +5,26 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ContentLifecycleRequestComponent } from './components/content-lifecycle-request/content-lifecycle-request.component';
 import { Route, RouterModule } from '@angular/router';
-
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  DxTooltipModule,
+  DxTreeListModule,
+  DxTemplateModule,
+  DxButtonModule,
+  DxPopoverModule,
+  DxPopupModule,
+  DxScrollViewModule,
+  DxSelectBoxModule,
+  DxTextBoxModule,
+  DxDateBoxModule,
+  DxTextAreaModule,
+  DxDataGridModule,
+  DxAccordionModule,
+  DxDropDownButtonModule,
+  DxRadioGroupModule
+} from 'devextreme-angular';
 export const contentEnhancementRequestFeatureRoutes: Route[] = [
   {
     path: 'contentLifeCycleRequest',
@@ -22,7 +41,22 @@ export const contentEnhancementRequestFeatureRoutes: Route[] = [
     CommonModule,
     RouterModule.forChild(contentEnhancementRequestFeatureRoutes),
     TranslocoModule,
-    TranslocoLocaleModule,
+    TranslocoLocaleModule,  
+    DxTooltipModule,
+    DxTreeListModule,
+    DxTemplateModule,
+    DxButtonModule,
+    DxPopoverModule,
+    DxPopupModule,
+    DxScrollViewModule,
+    DxSelectBoxModule,
+    DxTextBoxModule,
+    DxDateBoxModule,
+    DxTextAreaModule,
+    DxDataGridModule,
+    DxAccordionModule,
+    DxDropDownButtonModule,
+    DxRadioGroupModule
   ],
   declarations: [
     ContentLifecycleRequestComponent
