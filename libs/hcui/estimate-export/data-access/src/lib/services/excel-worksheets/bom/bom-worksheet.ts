@@ -10,15 +10,11 @@ import { Injectable } from '@angular/core';
 
 @Injectable()
 export class BomWorksheet {
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
-  constructor(
-    private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService,
-  ) { }
-  
   export(workbook: Workbook, bomList: Bom[], estimate: Estimate): Worksheet {
     const worksheet: Worksheet = workbook.getWorksheet('BOM');
-       
+
     //get BOM information for estimate export
     const bomData = this.getBomData(bomList, estimate);
 
@@ -29,115 +25,28 @@ export class BomWorksheet {
     if (bomData.itemType.removableColumnForRegion.includes(estimate.region)) {
       //Using the "itemType" column index in order to add it to the delete array.
       columnsToDelete.push(1);
-    } else {
-      const itemTypeValues = [bomData.itemType.translatedHeader, ...bomData.itemType.values];
-      worksheet.getColumn('A').values = itemTypeValues;
-      itemTypeValues.forEach((entry) => {
-        columnWidth = bomData.itemType.translatedHeader.length;
-        columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('A').width = columnWidth + additionalWidth;
-        columnWidth = additionalWidth;
-      });
     }
-
-    const catalogNumberValues = [bomData.catalogNumber.translatedHeader, ...bomData.catalogNumber.values];
-    worksheet.getColumn('B').values = catalogNumberValues;
-    catalogNumberValues.forEach((entry) => {
-      columnWidth = bomData.catalogNumber.translatedHeader.length;
-      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('B').width = columnWidth + additionalWidth;
-      columnWidth = additionalWidth;
-    });
-
+    
     const itemDescriptionValues = [bomData.itemDescription.translatedHeader, ...bomData.itemDescription.values];
-    worksheet.getColumn('C').values = itemDescriptionValues;
+    worksheet.getColumn('A').values = itemDescriptionValues;
     itemDescriptionValues.forEach((entry) => {
-      columnWidth = bomData.itemDescription.translatedHeader.length;
       columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('C').width = columnWidth + additionalWidth;
-      columnWidth = additionalWidth;
     });
-
-    if (bomData.size.removableColumnForRegion.includes(estimate.region)) {
-      //Using the "size" column index in order to add it to the delete array.
-      columnsToDelete.push(4);
-    } else {
-      const sizeValues = [bomData.size.translatedHeader, ...bomData.size.values];
-      worksheet.getColumn('D').values = sizeValues;
-      sizeValues.forEach((entry) => {
-        columnWidth = bomData.size.translatedHeader.length;
-        columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('D').width = columnWidth + additionalWidth;
-        columnWidth = additionalWidth;
-      });
-    }
-
-    const manufacturerValues = [bomData.manufacturer.translatedHeader, ...bomData.manufacturer.values];
-    worksheet.getColumn('E').values = manufacturerValues;
-    manufacturerValues.forEach((entry) => {
-      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('E').width = columnWidth + additionalWidth;
-      columnWidth = additionalWidth;
-    });
-
-    const vendorValues = [bomData.vendor.translatedHeader, ...bomData.vendor.values];
-    worksheet.getColumn('F').values = vendorValues;
-    vendorValues.forEach((entry) => {
-      columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('F').width = columnWidth + additionalWidth;
-      columnWidth = additionalWidth;
-    });
+    worksheet.getColumn('A').width = columnWidth + additionalWidth;
 
     const quantityValues = [bomData.quantity.translatedHeader, ...bomData.quantity.values];
-    worksheet.getColumn('G').values = quantityValues;
-    worksheet.getColumn('G').width = bomData.quantity.translatedHeader.length;
-
-    const priceValues = [bomData.price.translatedHeader, ...bomData.price.values];
-    worksheet.getColumn('H').values = priceValues;
-    worksheet.getColumn('H').width = bomData.price.translatedHeader.length;
-
-    const discountMultiplierValues = [
-      bomData.discountMultiplier.translatedHeader,
-      ...bomData.discountMultiplier.values,
-    ];
-    worksheet.getColumn('I').values = discountMultiplierValues;
-    worksheet.getColumn('I').width = bomData.discountMultiplier.translatedHeader.length;
-
-    const netPriceValues = [bomData.netPrice.translatedHeader, ...bomData.netPrice.values];
-    worksheet.getColumn('J').values = netPriceValues;
-    worksheet.getColumn('J').width = bomData.netPrice.translatedHeader.length;
-
-    const laborValues = [bomData.labor.translatedHeader, ...bomData.labor.values];
-    worksheet.getColumn('K').values = laborValues;
-    worksheet.getColumn('K').width = bomData.labor.translatedHeader.length;
-
-      const priceUnitValues = [bomData.priceUnit.translatedHeader, ...bomData.priceUnit.values];
-      worksheet.getColumn('L').values = priceUnitValues;
-      priceUnitValues.forEach((entry) => {
-        columnWidth = bomData.priceUnit.translatedHeader.length;
-        columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('L').width = columnWidth + additionalWidth;
-        columnWidth = additionalWidth;
-      });
-
-      const laborUnitValues = [bomData.laborUnit.translatedHeader, ...bomData.laborUnit.values];
-      worksheet.getColumn('M').values = laborUnitValues;
-      laborUnitValues.forEach((entry) => {
-        columnWidth = bomData.laborUnit.translatedHeader.length;
-        columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-        worksheet.getColumn('M').width = columnWidth + additionalWidth;
-        columnWidth = additionalWidth;
-      });
+    worksheet.getColumn('B').values = quantityValues;
+    worksheet.getColumn('B').width = bomData.quantity.translatedHeader.length + additionalWidth;
 
     const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
-    const totalPriceColumnIndex = 'N';
+    const totalPriceColumnIndex = 'C';
     worksheet.getColumn(totalPriceColumnIndex).values = totalPriceValues;
-    worksheet.getColumn(totalPriceColumnIndex).width = bomData.totalPrice.translatedHeader.length;
+    worksheet.getColumn(totalPriceColumnIndex).width = bomData.totalPrice.translatedHeader.length + additionalWidth;
 
     const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalLabor.values];
-    const totalLaborColumnIndex = 'O';
+    const totalLaborColumnIndex = 'D';
     worksheet.getColumn(totalLaborColumnIndex).values = totalLaborValues;
-    worksheet.getColumn(totalLaborColumnIndex).width = bomData.totalLabor.translatedHeader.length;
+    worksheet.getColumn(totalLaborColumnIndex).width = bomData.totalLabor.translatedHeader.length + additionalWidth;
 
     columnsToDelete.forEach((columnNumber, index) => {
       worksheet.spliceColumns(columnNumber - index, 1);
@@ -260,5 +169,4 @@ export class BomWorksheet {
     };
     return data;
   }
-
 }
