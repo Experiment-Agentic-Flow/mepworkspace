@@ -12,8 +12,3 @@ export const getIsTakeoffPanelOpen = createSelector(
   getTakeoffPanelState,
   (state: TakeoffPanelState) => state.isTakeoffPanelOpen
 );
-
-export const getIsTakeoffPanelBusy = createSelector(
-  getTakeoffPanelState,
-  (state: TakeoffPanelState) => state.isTakeoffPanelBusy
-);

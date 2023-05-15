@@ -31,48 +31,4 @@ describe('TakeoffPanelReducer', () => {
       expect(result.isTakeoffPanelOpen).toBeFalse();
     });
   });
-
-  describe('takeoffPanelCommitted', () => {
-    it('should busy the panel', () => {
-      state.isTakeoffPanelBusy = false;
-
-      const result = takeoffPanelReducer(state, TakeoffPanelAction.takeoffPanelCommitted());
-
-      expect(result.isTakeoffPanelBusy).toBeTrue();
-    });
-  });
-
-  describe('takeoffContentLoading', () => {
-    it('should open the panel and show as busy', () => {
-      const result = takeoffPanelReducer(state, TakeoffAction.takeoffContentLoading({} as any));
-
-      expect(result.isTakeoffPanelBusy).toBeTrue();
-      expect(result.isTakeoffPanelOpen).toBeTrue();
-    });
-  });
-
-  describe('takeoffCommitFailure', () => {
-    it('should unbusy the panel', () => {
-      state.isTakeoffPanelBusy = true
-      const result = takeoffPanelReducer(state, TakeoffAction.takeoffCommitFailure());
-
-      expect(result.isTakeoffPanelBusy).toBeFalse();
-    });
-
-    it('should keep the panel open', () => {
-      state.isTakeoffPanelOpen = true
-      const result = takeoffPanelReducer(state, TakeoffAction.takeoffCommitFailure());
-
-      expect(result.isTakeoffPanelOpen).toBeTrue();
-    });
-  });
-
-  // describe('takeoffDetailsLoaded', () => {
-  //   it('should busy the panel', () => {
-  //     state.isTakeoffPanelBusy = true
-  //     const result = takeoffPanelReducer(state, TakeoffAction.takeoffDetailsLoaded({} as any));
-
-  //     expect(result.isTakeoffPanelBusy).toBeFalse();
-  //   });
-  // });
 });

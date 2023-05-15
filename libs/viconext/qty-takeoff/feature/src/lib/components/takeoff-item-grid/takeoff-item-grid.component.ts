@@ -39,8 +39,10 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
 
     const keys = Object.keys(changes);
-    if (keys.includes("takeoffItems"))
+
+    if (keys.includes("takeoffItems")){
       this.refreshGrid();
+    }
   }
 
   loadCellLookupData = (cell) => {
@@ -71,6 +73,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges {
   }
 
   refreshGrid() {
-    this.mepGrid.dxGrid.instance?.refresh();
+    console.log("refresh", this.mepGrid.dxGrid);
+    this.mepGrid.dxGrid?.instance?.refresh();
   }
 }

@@ -15,5 +15,3 @@ export const cancelTakeoff = createAction('[Takeoff] Cancel Takeoff');
 export const takeoffCommitSuccess = createAction('[Takeoff] Takeoff Commit Success');
 
 export const takeoffCommitFailure = createAction('[Takeoff] Takeoff Commit Failure');
-
-export const addTakeoffButtonClick = createAction('[Takeoff] Add New Takeoff Button Cliked');

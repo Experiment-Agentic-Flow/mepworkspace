@@ -18,13 +18,4 @@ describe('TakeoffDetailReducer', () => {
     });
   });
 
-  describe('takeoffContentLoading', () => {
-    it('should set the catalog from where the content originates and the itemId', () => {
-      const result = takeoffDetailReducer(state, TakeoffAction.takeoffContentLoading({ catalog: 'catalog', itemId: 'item-id' }));
-
-      expect(result.catalog).toBe('catalog');
-      expect(result.itemId).toBe('item-id');
-    });
-  });
-
 });

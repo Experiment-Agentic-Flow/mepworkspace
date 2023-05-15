@@ -12,3 +12,13 @@ export const getTakeoffItemDetails = createSelector(getTakeoffItemDetialsState, 
     const { ...itemDetail } = state
     return itemDetail as TakeoffItemDetails;
 });
+
+export const getIsItemDescriptionUniqueError = createSelector(
+  getTakeoffItemDetialsState,
+  (state: TakeoffItemDetailsState) => state.isItemDescriptionUniqueError
+);
+
+export const getItemDescription = createSelector(
+  getTakeoffItemDetialsState,
+  (state: TakeoffItemDetailsState) => state.itemDescription
+);

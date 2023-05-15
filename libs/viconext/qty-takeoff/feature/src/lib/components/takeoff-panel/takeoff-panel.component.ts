@@ -25,24 +25,22 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @ViewChild(FormGroupDirective) formGroupRef!: FormGroupDirective;
   @Input() panelWidth: string = '382';
   @Input() title: string = '';
-  @Input() isOpen: boolean;
 
   @Output() committedAddTakeoff = new EventEmitter<void>();
 
   private unsubscribe$ = new Subject();
+  isOpen: boolean;
 
   isPanelBusy$: Observable<boolean>
   takeoffPanelForm: FormGroup;
 
   constructor(formBuilder: FormBuilder, private takeoffPanelFacade: TakeoffPanelFacade, private store: Store) {
     this.takeoffPanelForm = formBuilder.group({});
-    this.isPanelBusy$ = this.takeoffPanelFacade.isTakeoffPanelBusy$;
+    //this.isPanelBusy$ = this.takeoffPanelFacade.isTakeoffPanelBusy$;
   }
 
   ngOnInit(): void {
-    console.log("takeoff panel", this.isOpen);
-    //this.toggleVisibilityOnOpenChange();
-
+    this.toggleVisibilityOnOpenChange();
     this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.formGroupRef.onSubmit({} as Event);
     });
@@ -72,15 +70,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       .subscribe((isOpen) => {
         this.isOpen = isOpen;
       });
-  }
-
-  onDescriptionChange(value: string){
-    console.log("onDescriptionChange", value);
-  }
-
-  onItemTypeChange(value){
-    console.log("onItemTypeChange", value);
-
   }
 
   onFormSubmit() {

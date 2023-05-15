@@ -13,14 +13,13 @@ import * as TakeoffItemDetailQuery from './takeoff-item-detail.selectors';
  */
 @Injectable({ providedIn: 'any' })
 export class TakeoffItemDetailsFacade {
-  takeoffItemDetails$: Observable<TakeoffItemDetails>;
-  updateTakeoffItemDescription$: Observable<{ value: string }>;
-  updateTakeoffItemType$: Observable<{ value: string }>;
+  takeoffItemDetails$= this.store.select(TakeoffItemDetailQuery.getTakeoffItemDetails);
+  updatedTakeoffItemDescription$ = this.store.select(TakeoffItemDetailQuery.getItemDescription);
+  updatedTakeoffItemType$: Observable<{ value: string }>;
+  isItemDescriptionUniqueError$ = this.store.select(TakeoffItemDetailQuery.getIsItemDescriptionUniqueError);
 
   constructor(private store: Store<any>, actions$: Actions) {
-    this.takeoffItemDetails$ = this.store.select(TakeoffItemDetailQuery.getTakeoffItemDetails);
-    this.updateTakeoffItemDescription$ = actions$.pipe(ofType(TakeoffAction.updateTakeoffItemDescription));
-    this.updateTakeoffItemType$ = actions$.pipe(ofType(TakeoffAction.updateTakeoffItemType));
+    this.updatedTakeoffItemType$ = actions$.pipe(ofType(TakeoffAction.updateTakeoffItemType));
   }
 
   descriptionUpdated(value: string) {
@@ -29,5 +28,9 @@ export class TakeoffItemDetailsFacade {
 
   itemTypeUpdated(value: string) {
     this.store.dispatch(TakeoffItemDetailsAction.takeoffItemTypeUpdated({ value }));
+  }
+
+  setIsLineItemDescriptionUniqueError(isError: boolean) {
+    this.store.dispatch(TakeoffItemDetailsAction.setIsItemDescriptionUniqueError({ isError }));
   }
 }

@@ -8,6 +8,6 @@ import { clearFeatureState, takeoffReducer, TAKEOFF_FEATURE_KEY } from './+state
   imports: [
     CommonModule,
     StoreModule.forFeature(TAKEOFF_FEATURE_KEY, takeoffReducer, { metaReducers: [clearFeatureState] }),
-  ],
+  ]
 })
 export class ViconextQtyTakeoffDataAccessModule {}

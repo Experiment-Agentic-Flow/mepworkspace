@@ -1,49 +1,29 @@
 <ng-container *transloco="let t; read: 'qtyTakeoffFeature.addTakeoff.addTakeoffPanel'">
-  <mep-slider-panel
-    id="sharedTakeoffPanel"
-    [canTrapFocus]="true" 
-    [panelHeight]="'calc(100% - 40px)'"
-    [panelTopPosition]="'40px'"
-    [panelWidth]="panelWidth"
-    direction="right"
-    [isOpen]="isOpen"
-    [showCloseBtn]="true"
-    [isFooterHidden]="false"
-    [isHeaderHidden]="false"
-    [showMepBusy]="isOpen && isPanelBusy$ | async"
-    mepBusySize="medium"
-    (close)="onPanelCloseClicked()"
-  >
+  <mep-slider-panel id="sharedTakeoffPanel" [canTrapFocus]="true" [panelHeight]="'calc(100% - 40px)'"
+    [panelTopPosition]="'40px'" [panelWidth]="panelWidth" direction="right" [isOpen]="isOpen" [showCloseBtn]="true"
+    [isFooterHidden]="false" [isHeaderHidden]="false" [showMepBusy]="isOpen && isPanelBusy$ | async"
+    mepBusySize="medium" (close)="onPanelCloseClicked()">
     <ng-template #headerTitleTemplate>
       <h2 class="title" id="headerTitle">{{ t('panelHeader') }}</h2>
     </ng-template>
 
     <ng-template #panelContent *ngIf="isOpen">
-      <form autocomplete="off" id="takeoffPanelForm" [formGroup]="takeoffPanelForm" (ngSubmit)="onFormSubmit($event)">
+      <form autocomplete="off" id="takeoffPanelForm" [formGroup]="takeoffPanelForm">
         <div id="detailsSection">
-          <mep-add-takeoff-item-details id="takeoffAddCustomItem" [takeoffItemForm]="takeoffPanelForm" [isOpen]="isOpen" 
-            (descriptionChanged)="onDescriptionChange($event)" (itemTypeChanged)="onItemTypeChange($event)"></mep-add-takeoff-item-details>
-        <div class="panel-bottom-spacing"></div>
+          <mep-add-takeoff-item-details id="takeoffAddCustomItem" [takeoffItemForm]="takeoffPanelForm"
+            [isOpen]="isOpen"></mep-add-takeoff-item-details>
+          <div class="panel-bottom-spacing"></div>
         </div>
       </form>
     </ng-template>
 
     <ng-template #panelFooter>
-      <button
-        id="cancelButton"
-        type="button"
-        class="theme-button-secondary cancel-button"
-        (click)="onCancelButtonClicked()"
-      >
+      <button id="cancelButton" type="button" class="theme-button-secondary cancel-button"
+        (click)="onCancelButtonClicked()">
         {{ t('cancel') }}
       </button>
-      <button
-        id="submitButton"
-        type="submit"
-        class="theme-button-primary submit-button"
-        [disabled]="!takeoffPanelForm.valid"
-        form="takeoffPanelForm"
-      >
+      <button id="submitButton" type="submit" class="theme-button-primary submit-button"
+        [disabled]="!takeoffPanelForm.valid" form="takeoffPanelForm" (click)="onFormSubmit($event)">
         {{ t('addTakeoff') }}
       </button>
     </ng-template>

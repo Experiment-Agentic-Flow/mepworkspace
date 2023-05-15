@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
 import { TakeoffFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { TakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 import mockTakeoffItems from '../../assets/mock-data/takeoff-items.json';
+import { TakeoffItemDetailsFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 
 @Component({
   selector: 'mep-takeoff-manager-overview',
@@ -12,30 +13,34 @@ import mockTakeoffItems from '../../assets/mock-data/takeoff-items.json';
 })
 export class TakeoffManagerOverviewComponent {
 
-  isAddTakeoffItemSliderOpened = false;
-  private unsubscribe$ = new Subject();
   newlyAddedTakeoffItem: TakeoffItem;
   takeoffItems: TakeoffItem[];
+  isAddTakeoffItemSliderOpened = false;
+  private unsubscribe$ = new Subject();
 
-  constructor(private takeoffFacade: TakeoffFacade) {}
+  constructor(private takeoffFacade: TakeoffFacade,  private takeoffItemDetailsFacade: TakeoffItemDetailsFacade) { }
 
-  ngOnInit(): void { 
+  ngOnInit(): void {
     this.takeoffItems = mockTakeoffItems;
-   }
-
-
-  onAddTakeoffButtonClicked(){
-    this.isAddTakeoffItemSliderOpened = true;
-    this.takeoffFacade.onAddTakeoffButtonClick();
-    console.log("on add click", this.isAddTakeoffItemSliderOpened);
+    this.takeoffItemDetailsFacade.updatedTakeoffItemDescription$.pipe(takeUntil(this.unsubscribe$)).subscribe((newTakeoffItemDesc) => {
+      if(newTakeoffItemDesc){
+        let itemWithDesc = this.takeoffItems.find(item => item.itemDescription.toLowerCase() === newTakeoffItemDesc.toLowerCase());
+        this.takeoffItemDetailsFacade.setIsLineItemDescriptionUniqueError(itemWithDesc? true: false);
+      }
+    });
   }
 
-  
-  onTakeoffPanelAddTakeoff(){
+  onAddTakeoffButtonClicked() {
+    this.isAddTakeoffItemSliderOpened = true;
+    this.takeoffFacade.onAddTakeoffButtonClick();
+  }
+
+  onTakeoffPanelAddTakeoff() {
     this.takeoffFacade.commitTakeoff();
-    this.takeoffFacade.takeoffItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((newTakeoffItem)=>{
+    this.takeoffFacade.takeoffItem$.pipe(take(1)).subscribe((newTakeoffItem) => {
       this.newlyAddedTakeoffItem = newTakeoffItem;
       this.takeoffItems.push(this.newlyAddedTakeoffItem);
+      this.takeoffFacade.commitSuccess();
     });
   }
 }
