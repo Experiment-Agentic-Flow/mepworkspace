@@ -1,14 +1,14 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
+import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 
 @Component({
   selector: 'mep-saved-overlays',
   templateUrl: './saved-overlays.component.html',
   styleUrls: ['./saved-overlays.component.scss'],
 })
-export class SavedOverlaysComponent {
-  @Input() overlaysForDrawing: any[];
-
+export class SavedOverlaysComponent implements OnChanges {
+  @Input() overlaysForDrawing: DrawingOverlay[];
   @Output() selectedItemChanged = new EventEmitter();
   @Output() compareDrawingClicked = new EventEmitter();
   @Output() deleteClicked = new EventEmitter();
@@ -30,15 +30,24 @@ export class SavedOverlaysComponent {
     })
   }
 
-  useAsBackgroundClicked(e, itemId) {
-    this.toggleInProgress = false;
-    if (this.currentOverlay && this.currentOverlay !== e.component) {
-      this.currentOverlay.option('value', false);
+  ngOnChanges(changes: SimpleChanges) {
+    const keys = Object.keys(changes);
+    if (keys.includes("overlaysForDrawing")) {
+      if (this.currentOverlay) {
+      }
     }
-    this.currentOverlay = e.component;
+  }
 
-    // Only emit when it's the actual item that was clicked, not when the toggle is changed programatically
-    if (itemId && itemId === this.lastItemClicked) {
+  onToggleValueChanged(e, itemId) {
+    const valueWasChangedByUser = (itemId && itemId === this.lastItemClicked);
+    
+    this.toggleInProgress = false;
+    if (valueWasChangedByUser) {
+      if (this.currentOverlay && this.currentOverlay !== e.component) {
+        this.currentOverlay.option('value', false);
+      }
+      this.currentOverlay = e.component;
+
       this.showOverlayClicked.emit({ show: e.value, overlayId: itemId });
     }
   }

@@ -30,6 +30,11 @@
         #overlaySettings
         [activeDrawingName]="activeDrawingName"
         [overlayDrawingName]="overlayDrawingName"
+        [activeDrawingColor]="currentOverlay.initialDrawingColor"
+        [overlayDrawingColor]="currentOverlay.revisedDrawingColor"
+        [activeDrawingTransparency]="currentOverlay.initialDrawingTransparency"
+        [overlayDrawingTransparency]="currentOverlay.revisedDrawingTransparency"
+        (changedOverlaySettings)="onChangedOverlaySettings($event)"
       > </mep-overlay-settings>
 
       <div id="noSavedOverlays" *ngIf="(overlaysForDrawing$ | async)?.length < 1">

@@ -19,6 +19,7 @@ import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxListModule, DxPopupModule } from 'devextreme-angular';
+import { ColorPickerModule } from 'ngx-color-picker';
 import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
@@ -40,6 +41,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   imports: [
     CommonModule,
     ScrollingModule,
+    ColorPickerModule,
     FormsModule,
     ReactiveFormsModule,
     DxPopupModule,
