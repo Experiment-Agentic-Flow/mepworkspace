@@ -101,6 +101,8 @@ import {
   UpdateCustomerForDrawingsOfEstimateSuccess,
   UploadDrawing,
   UploadDrawingSuccess,
+  UpdateDrawingOverlay,
+  UpdateDrawingOverlayError,
   DownloadDrawingOverlay,
   DownloadDrawingOverlaySuccess,
   DownloadDrawingOverlayError,
@@ -1685,6 +1687,33 @@ describe('DrawingsEffects', () => {
       actions$ = hot('a', { a: new ReplaceDrawingOverlay(mockOverlay) });
 
       expect(subject.replaceDrawingOverlay$).toBeObservable(hot('a', { a: new ReplaceDrawingOverlayError(expected) }));
+    });
+  });
+
+  describe('updateDrawingOverlay$', () => {
+    it('should call updateDrawingOverlay()', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      const saveSpy = spyOn(drawingService, 'updateDrawingOverlay').and.returnValue(cold('a|', {}));
+      actions$ = hot('a', { a: new UpdateDrawingOverlay(mockOverlay) });
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.updateDrawingOverlay$.subscribe();
+      getTestScheduler().flush();
+
+      expect(saveSpy).toHaveBeenCalledWith(mockOverlay);
+      expect(subject.updateDrawingOverlay$).toBeObservable(hot('-'));
+    });
+
+    it('should handle errors by returning a UpdateDrawingOverlayError action and notify the user', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
+      const expected = 'error saving drawing scales';
+      drawingService.updateDrawingOverlay = () => throwError(expected);
+
+      actions$ = hot('a', { a: new UpdateDrawingOverlay(mockOverlay) });
+
+      expect(subject.updateDrawingOverlay$).toBeObservable(hot('a', { a: new UpdateDrawingOverlayError(expected) }));
     });
   });
 
