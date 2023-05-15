@@ -21,6 +21,7 @@ export class AddAlternateItemComponent implements OnInit {
   ngOnInit(): void {
     this.contentSearchOptions.actions.addSearchItem.text = 'Add';
     this.contentSearchOptions.searchResults.enableMultiSelect = true;
+    this.contentSearchOptions.search.hideProviderDropdown = true;
     this.searchConfigFactory.getSearchConfig().subscribe((searchConfig) => {
       this.contentSearchOptions.providers = [searchConfig];
     })
