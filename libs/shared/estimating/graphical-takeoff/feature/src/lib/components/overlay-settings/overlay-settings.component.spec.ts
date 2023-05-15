@@ -56,7 +56,7 @@ describe('OverlaySettingsComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         spyOn(canvasManager, 'hideImage');
         component.resetInProgress = false;
-        const isOverlayImage = false;
+        const isOverlayImage = 0;
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -71,7 +71,7 @@ describe('OverlaySettingsComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         spyOn(canvasManager, 'showImage');
         component.resetInProgress = false;
-        const isOverlayImage = false;
+        const isOverlayImage = 0;
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -79,14 +79,14 @@ describe('OverlaySettingsComponent', () => {
 
         expect(component.activeImageToggle).toEqual('active');
         expect(component.overlayImageToggle).toBeNull();
-        expect(canvasManager.showImage).toHaveBeenCalledWith(false);
+        expect(canvasManager.showImage).toHaveBeenCalledWith(false, 1);
       });
 
       it('should not call show or hide or set the activeImageToggle if a reset in progress', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         spyOn(canvasManager, 'showImage');
         component.resetInProgress = true;
-        const isOverlayImage = false;
+        const isOverlayImage = 0;
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -103,7 +103,7 @@ describe('OverlaySettingsComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         spyOn(canvasManager, 'hideImage');
         component.resetInProgress = false;
-        const isOverlayImage = true;
+        const isOverlayImage = 1;
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -118,7 +118,7 @@ describe('OverlaySettingsComponent', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         spyOn(canvasManager, 'showImage');
         component.resetInProgress = false;
-        const isOverlayImage = true;
+        const isOverlayImage = 1;
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -126,14 +126,14 @@ describe('OverlaySettingsComponent', () => {
 
         expect(component.overlayImageToggle).toEqual('overlay');
         expect(component.activeImageToggle).toBeNull();
-        expect(canvasManager.showImage).toHaveBeenCalledWith(true);
+        expect(canvasManager.showImage).toHaveBeenCalledWith(true, 1);
       });
 
       it('should not call show or hide or set the overlayImageToggle if a reset in progress', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         spyOn(canvasManager, 'showImage');
         component.resetInProgress = true;
-        const isOverlayImage = true;
+        const isOverlayImage = 1;
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -166,7 +166,7 @@ describe('OverlaySettingsComponent', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       spyOn(canvasManager, 'hideImage');
       component.resetInProgress = false;
-      const isOverlayImage = false;
+      const isOverlayImage = 0;
       component.activeImageToggle = null;
       component.overlayImageToggle = null;
 

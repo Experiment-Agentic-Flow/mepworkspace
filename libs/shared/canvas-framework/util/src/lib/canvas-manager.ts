@@ -1962,23 +1962,6 @@ export class CanvasManager {
     this.activeOverlayColorSubject$.next(null);
   }
 
-  async setOverlayImageColorOpacity(
-    overlayColor: string,
-    activeColor: string,
-    overlayOpacity: number,
-    activeOpacity: number) {
-    ActiveCanvas.applyOverlayImageOptions(
-      undefined,
-      0,
-      overlayColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
-      overlayOpacity
-    );
-
-    this.activeOverlayColorSubject$.next(activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
-    ActiveCanvas.requestRenderAll();
-  }
-
-
   drawPaths(paths: any) {
     for (var obj in paths) {
       if (paths.hasOwnProperty(obj)) {
@@ -2275,40 +2258,11 @@ export class CanvasManager {
   }
  
   hideImage(isOverlayImage: boolean) {
-    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-   
-    if (isOverlayImage) {
-      overlayImage.opacity = 0;
-    } else {
-      backgroundImage.opacity = 0;
-    }
-    
-    ActiveCanvas.requestRenderAll();
+    this.changeImageOpacity(isOverlayImage, 0);
   }
 
-  showImage(isOverlayImage: boolean, withOpacity?: number) {
-    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-  
-    if (typeof withOpacity === 'number') {
-      if (isOverlayImage){
-        overlayImage.opacity = withOpacity;
-      } else {
-        backgroundImage.opacity = withOpacity;
-      }
-    } else {
-      //If only one image is visible, make the image full opacity
-      //Make sure that when both images are showing, the overlayed image is a little transparent
-      if (isOverlayImage){
-        overlayImage.opacity = backgroundImage.opacity === 1 ? 0.65 : 1;
-      } else{
-        backgroundImage.opacity = 1;
-        overlayImage.opacity = overlayImage.opacity === 1 ? 0.65 : overlayImage.opacity;
-      }
-    }
-
-    ActiveCanvas.requestRenderAll();
+  showImage(isOverlayImage: boolean, withOpacity) {
+    this.changeImageOpacity(isOverlayImage, withOpacity);
   }
 
   changeImageOpacity(isOverlayImage: boolean, opacity: number) {
@@ -2316,7 +2270,7 @@ export class CanvasManager {
     if (image) {
       image.opacity = opacity;
     } else {
-      console.log("changeImageOpacity: No image!")
+      console.log("CanvasManager.changeImageOpacity: No image!")
     }
 
     ActiveCanvas.requestRenderAll();
@@ -2328,7 +2282,7 @@ export class CanvasManager {
     if (image) {
       ActiveCanvas.applyColorToImage(image, color);
     } else {
-      console.log("changeImageColor: No image!")
+      console.log("CanvasManager.changeImageColor: No image!")
     }
 
     ActiveCanvas.requestRenderAll();

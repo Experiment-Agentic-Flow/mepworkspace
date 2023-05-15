@@ -5062,7 +5062,7 @@ describe('CanvasManager', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      canvasManager.showImage(true)
+      canvasManager.showImage(true, 1)
 
       expect(backgroundImage.opacity).toEqual(1);
       expect(overlayImage.opacity).toEqual(0.65);
@@ -5092,7 +5092,7 @@ describe('CanvasManager', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      canvasManager.showImage(true)
+      canvasManager.showImage(true, 1)
 
       expect(backgroundImage.opacity).toEqual(0);
       expect(overlayImage.opacity).toEqual(1);
@@ -5122,7 +5122,7 @@ describe('CanvasManager', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      canvasManager.showImage(false)
+      canvasManager.showImage(false, 1)
 
       expect(backgroundImage.opacity).toEqual(1);
       expect(overlayImage.opacity).toEqual(0.65);
@@ -5152,7 +5152,7 @@ describe('CanvasManager', () => {
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
-      canvasManager.showImage(false)
+      canvasManager.showImage(false, 1)
 
       expect(backgroundImage.opacity).toEqual(1);
       expect(overlayImage.opacity).toEqual(0);

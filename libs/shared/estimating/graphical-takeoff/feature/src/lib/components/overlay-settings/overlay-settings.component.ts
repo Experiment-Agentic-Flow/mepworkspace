@@ -76,7 +76,7 @@ export class OverlaySettingsComponent implements OnChanges {
     return transparency && transparency <= 100 && transparency >= 0 ? (100 - transparency) / 100 : 1;
   }
 
-  onToggleImage(event, index: number ) {
+  onToggleImage(event, index: number) {
     const isOverlayImage = index === 1;
     const hide = !!event.value;
 
