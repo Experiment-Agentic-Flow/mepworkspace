@@ -53,7 +53,7 @@ export class SupplyPhaseConductorSizingComponent implements OnInit {
 
     this.phaseConductorSizingMode = event.value;
 
-    //console.log("Called the \"setPhaseConductorSizingMode\" action");
+    console.log("Called the \"setPhaseConductorSizingMode\" action");
     this.store.dispatch(setPhaseConductorSizingMode({phaseConductorSizingMode: this.phaseConductorSizingMode!}));
 
     this.isValidPhaseConductorSizingMode = this.isPhaseConductorSizingModePresentInPhaseConductorSizingModeOptions();
