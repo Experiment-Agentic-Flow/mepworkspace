@@ -4946,7 +4946,7 @@ describe('CanvasManager', () => {
   });
 
   describe('hideImage()', () => {
-    it('should set the Opactiy on the overlay image to 0 and the background image to 1 when the overlay image is the one to be hidden and the background image is currently visible', () => {
+    it('should set the Opactiy on the overlay image to 0 when the overlay image is the one to be hidden', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -4971,42 +4971,13 @@ describe('CanvasManager', () => {
 
       canvasManager.hideImage(true)
 
-      expect(backgroundImage.opacity).toEqual(1);
+      expect(backgroundImage.opacity).toEqual(0.5);
       expect(overlayImage.opacity).toEqual(0);
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
-    it('should set the Opactiy on the overlay image to 0 and the background image to 0 when the overlay image is the one to be hidden and the background image is currently hidden', () => {
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'center',
-        originY: 'center',
-        opacity: 0
-      } as fabric.Image;
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-
-      const overlayImage = {
-        left: 200,
-        top: 150,
-        width: 2048,
-        height: 4096,
-        originX: 'center',
-        originY: 'center',  
-        opacity: 0.65     
-      } as fabric.Image;
-      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
-
-      canvasManager.hideImage(true)
-
-      expect(backgroundImage.opacity).toEqual(0);
-      expect(overlayImage.opacity).toEqual(0);
-      expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
-    });
-
-    it('should set the Opactiy on the overlay image to 1 and the background image to 0 when the active image is the one to be hidden and the overlay image is currently visible', () => {
+    
+    it('should set the Opactiy on the background image to 0 when the active image is the one to be hidden', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -5032,7 +5003,7 @@ describe('CanvasManager', () => {
       canvasManager.hideImage(false)
 
       expect(backgroundImage.opacity).toEqual(0);
-      expect(overlayImage.opacity).toEqual(1);
+      expect(overlayImage.opacity).toEqual( 0.65);
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 

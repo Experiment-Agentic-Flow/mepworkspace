@@ -1927,7 +1927,8 @@ export class CanvasManager {
     invertOverlayMatrix: boolean;
     overlayColor?: string;
     activeColor?: string;
-  }) {
+    overlayOpacity?: number;
+    activeOpacity?: number;  }) {
     const overlayMatrix = options.invertOverlayMatrix
       ? ActiveCanvas.invertTransformMatrix(options.overlayMatrix)
       : options.overlayMatrix;
@@ -1938,7 +1939,7 @@ export class CanvasManager {
     await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, { crossOrigin: 'anonymous' });
 
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    activeImage.opacity = 1;
+    activeImage.opacity = options.activeOpacity ?? 1;
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
 
@@ -1946,7 +1947,7 @@ export class CanvasManager {
       overlayMatrix,
       0,
       options.overlayColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
-      0.65
+      options.overlayOpacity ?? 0.65
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
@@ -1960,6 +1961,23 @@ export class CanvasManager {
     }
     this.activeOverlayColorSubject$.next(null);
   }
+
+  async setOverlayImageColorOpacity(
+    overlayColor: string,
+    activeColor: string,
+    overlayOpacity: number,
+    activeOpacity: number) {
+    ActiveCanvas.applyOverlayImageOptions(
+      undefined,
+      0,
+      overlayColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
+      overlayOpacity
+    );
+
+    this.activeOverlayColorSubject$.next(activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    ActiveCanvas.requestRenderAll();
+  }
+
 
   drawPaths(paths: any) {
     for (var obj in paths) {
@@ -2260,33 +2278,59 @@ export class CanvasManager {
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
    
-    //set which ever is the visible image to full opacity
-    if (isOverlayImage){
+    if (isOverlayImage) {
       overlayImage.opacity = 0;
-      backgroundImage.opacity = backgroundImage.opacity === 0 ? 0 : 1;
-    }
-    else{
-      overlayImage.opacity = overlayImage.opacity === 0 ? 0 : 1;
+    } else {
       backgroundImage.opacity = 0;
     }
     
     ActiveCanvas.requestRenderAll();
   }
 
-  showImage(isOverlayImage: boolean) {
+  showImage(isOverlayImage: boolean, withOpacity?: number) {
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    
-    //If only one image is visible, make the image full opacity
-    //Make sure that when both images are showing, the overlayed image is a little transparent
-    if (isOverlayImage){
-      overlayImage.opacity = backgroundImage.opacity === 1 ? 0.65 : 1;
+  
+    if (typeof withOpacity === 'number') {
+      if (isOverlayImage){
+        overlayImage.opacity = withOpacity;
+      } else {
+        backgroundImage.opacity = withOpacity;
+      }
+    } else {
+      //If only one image is visible, make the image full opacity
+      //Make sure that when both images are showing, the overlayed image is a little transparent
+      if (isOverlayImage){
+        overlayImage.opacity = backgroundImage.opacity === 1 ? 0.65 : 1;
+      } else{
+        backgroundImage.opacity = 1;
+        overlayImage.opacity = overlayImage.opacity === 1 ? 0.65 : overlayImage.opacity;
+      }
     }
-    else{
-      backgroundImage.opacity = 1;
-      overlayImage.opacity = overlayImage.opacity === 1 ? 0.65 : overlayImage.opacity;
+
+    ActiveCanvas.requestRenderAll();
+  }
+
+  changeImageOpacity(isOverlayImage: boolean, opacity: number) {
+    const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
+    if (image) {
+      image.opacity = opacity;
+    } else {
+      console.log("changeImageOpacity: No image!")
     }
- 
+
+    ActiveCanvas.requestRenderAll();
+  }
+
+  changeImageColor(isOverlayImage: boolean, color: string) {
+    const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
+
+    if (image) {
+      ActiveCanvas.applyColorToImage(image, color);
+    } else {
+      console.log("changeImageColor: No image!")
+    }
+
     ActiveCanvas.requestRenderAll();
   }
 }

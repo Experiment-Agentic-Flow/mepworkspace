@@ -260,9 +260,9 @@ export default class ActiveCanvas {
     }
   }
 
-  static applyBackgroundImageOptions(transformMatrix: TransformMatrix, angle: number) {
+  static applyBackgroundImageOptions(transformMatrix: TransformMatrix, angle: number, opacity: number = 1) {
     const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    this.applyImageOptions(image, transformMatrix, angle);
+    this.applyImageOptions(image, transformMatrix, angle, opacity);
   }
 
   static applyImageOptions(image: fabric.Image, transformMatrix: TransformMatrix, angle: number, opacity: number = 1) {
