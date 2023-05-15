@@ -8,7 +8,6 @@ export type DataInput<T> = {
 };
 
 export class PortalConfigurationManager {
-  
   private _inputObjectName = 'inputDataBoundObject';
 
   public getConfig<T extends PortalConfigBase>(dataInput: DataInput<T>): T {
@@ -24,7 +23,7 @@ export class PortalConfigurationManager {
 
     Object.keys(dataInput).forEach((key) => {
       const value = this.getProperty(key, dataInput[key]);
-      console.log(key + ":" + value);
+      console.log(key + ':' + value);
       result[key] = value;
     });
 
@@ -48,7 +47,5 @@ export class PortalConfigurationManager {
 export interface PortalConfigBase {
   accessToken: string;
   consent: string;
-  discipline: string;
-  category: string;
   featureFlags: Record<string, boolean>;
 }

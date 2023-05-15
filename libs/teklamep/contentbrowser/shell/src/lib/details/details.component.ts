@@ -76,7 +76,7 @@ export class DetailsComponent implements OnInit, OnDestroy {
     this.setFilterProperties();
     this.setViewCreationEmitter();
     const sub = this.contentBrowserFacade.editEntity$
-      .pipe(filter((item) => item.componentId))
+      .pipe(filter((item) => item?.componentId))
       .subscribe((editEntity) => {
         this.firstTimeEdit = true;
         this.editProduct = editEntity;
