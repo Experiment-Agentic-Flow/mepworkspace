@@ -40,7 +40,7 @@ describe('LayersEffects', () => {
     createTreeWithRetry() {},
     deleteNode() {},
     editNode() {},
-    bulkUpdateNodes() {},
+    bulkUpdateNodes(layers, forestId, treeId) {},
   };
 
   const logsFacadeStub = <any>{
@@ -739,7 +739,39 @@ describe('LayersEffects', () => {
         'style-1': 'new-style-1',
         'style-2': 'new-style-2',
       };
-      const updatedNodes: LayerNode[] = [
+      const layerNodes: LayerNode[] = [
+        {
+          id: 'layer-1',
+          forestId: 'forest-id',
+          nodeName: 'node-name',
+          treeId: 'tree-id',
+          metadata: <LayerMetadata>{ styleReferenceId: 'style-1' },
+        },
+        {
+          id: 'layer-2',
+          forestId: 'forest-id',
+          nodeName: 'node-name',
+          treeId: 'tree-id',
+          metadata: <LayerMetadata>{ styleReferenceId: 'style-2' },
+        },
+        {
+          id: 'layer-3',
+          forestId: 'forest-id',
+          nodeName: 'node-name',
+          treeId: 'tree-id',
+          metadata: <LayerMetadata>{ styleReferenceId: null },
+        },
+        {
+          id: 'default',
+          forestId: 'forest-id',
+          nodeName: 'node-name',
+          treeId: 'tree-id',
+          metadata: <LayerMetadata>{ styleReferenceId: null },
+        },
+      ];
+      layersFacade.layers$ = of(layerNodes);
+
+      const expectedLayerNodesToBeUpdated: LayerNode[] = [
         {
           id: 'layer-1',
           forestId: 'forest-id',
@@ -756,21 +788,23 @@ describe('LayersEffects', () => {
         },
       ];
 
-      const serviceResponse: TC.ServiceResponse<TC.OrgChangesetResponseInline> = <any>{
-        data: {
-          items: updatedNodes,
-        },
-        response: <any>{ ok: true, status: 200, statusText: 'OK' },
-      };
-
       var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+      spyOn(service, 'bulkUpdateNodes').and.callFake((updatedLayerNodes, forestId, treeId) => {
+        return of(<any>{
+          data: {
+            items: updatedLayerNodes,
+          },
+          response: <any>{ ok: true, status: 200, statusText: 'OK' },
+        });
+      });
+
+      actions = hot('a', { a: LayersActions.bulkUpdateLayerNodesStyles({ stylesMap }) });
+
       const layerEffects = TestBed.inject(LayersEffects);
-
-      actions = hot('-a-|', { a: LayersActions.bulkUpdateLayerNodesStyles({ stylesMap }) });
-
       expect(layerEffects.bulkUpdateLayerNodesStyles$).toBeObservable(
-        hot('-a-|', { a: LayersActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: updatedNodes }) })
+        hot('a', {
+          a: LayersActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: expectedLayerNodesToBeUpdated }),
+        })
       );
     }));
 
