@@ -381,11 +381,11 @@ describe('ActionPanelComponent', () => {
     it('should display the selected filter categories count when configured to be shown', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       const subject = fixture.componentInstance;
-      fixture.componentInstance.showSelectedItemsCount = true;
+      fixture.componentInstance.showSelectedSearchResultsCount = true;
 
       fixture.detectChanges();
 
-      const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#showSelectedItemsCount'));
+      const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#showSelectedSearchResultsCount'));
 
       expect(createSelecteCategoriesCount).toBeTruthy();
     });
@@ -393,11 +393,11 @@ describe('ActionPanelComponent', () => {
     it('should not display the selected filter categories count when configured not to be shown', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
 
-      fixture.componentInstance.showSelectedItemsCount = false;
+      fixture.componentInstance.showSelectedSearchResultsCount = false;
 
       fixture.detectChanges();
 
-      const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#showSelectedItemsCount'));
+      const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#showSelectedSearchResultsCount'));
 
       expect(createSelecteCategoriesCount).toBeFalsy();
     });
