@@ -11,9 +11,6 @@ describe('DesktopAccessTokenGuard', () => {
     setToken: (token: string) => {},
     sessionToken$: of(),
   };
-  const fmsconnectFacade = {
-    setTokenConfig: ({accessToken:string}) => {}
-  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -24,10 +21,6 @@ describe('DesktopAccessTokenGuard', () => {
           provide: MepAuthenticateFacade, 
           useFactory: () => mepAuthenticateFacade 
         },
-        {
-          provide: FmsconnectFacade, 
-          useFactory: () => fmsconnectFacade 
-        }
       ],
     });
     guard = TestBed.inject(DesktopAccessTokenGuard);
@@ -58,12 +51,10 @@ describe('DesktopAccessTokenGuard', () => {
       }
       mepAuthenticateFacade.sessionToken$ = of({ accessToken: null } as any);
       const setSpyOnMepAuthenticateFacade = spyOn(mepAuthenticateFacade, 'setToken');
-      const setSpyOnFmsconnectFacade = spyOn(fmsconnectFacade, 'setTokenConfig');
 
       let result = guard.canActivate({ queryParams: { accesstoken: accessToken } } as any);
 
       expect(setSpyOnMepAuthenticateFacade).toHaveBeenCalledWith(sessionToken);
-      expect(setSpyOnFmsconnectFacade).toHaveBeenCalledWith(tokenConfig);
       expect(guard.window.location.href).toEqual('http://localhost/currentUrl');
       expect(result).toBeTruthy();
     });
@@ -73,9 +64,6 @@ describe('DesktopAccessTokenGuard', () => {
       const setSpyOnMepAuthenticateFacade = spyOn(mepAuthenticateFacade, 'setToken');
 
       let result = guard.canActivate({ queryParams: { accesstoken: accessToken } } as any);
-      const setSpyOnFmsconnectFacade = spyOn(fmsconnectFacade, 'setTokenConfig');
-
-      expect(setSpyOnFmsconnectFacade).not.toHaveBeenCalled();
       expect(setSpyOnMepAuthenticateFacade).not.toHaveBeenCalled();
       expect(guard.window.location.href).toEqual('http://localhost/currentUrl');
       expect(result).toBeTruthy();
