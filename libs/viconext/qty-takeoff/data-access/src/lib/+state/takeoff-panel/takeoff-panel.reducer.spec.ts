@@ -22,12 +22,10 @@ describe('TakeoffPanelReducer', () => {
 
   describe('takeoffPanelCancelled', () => {
     it('should reset the panel state', () => {
-      state.isTakeoffPanelBusy = true;
       state.isTakeoffPanelOpen = true;
 
       const result = takeoffPanelReducer(state, TakeoffPanelAction.takeoffPanelCancelled());
 
-      expect(result.isTakeoffPanelBusy).toBeFalse();
       expect(result.isTakeoffPanelOpen).toBeFalse();
     });
   });

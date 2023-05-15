@@ -30,7 +30,7 @@ export class TakeoffItemDetailsFacade {
     this.store.dispatch(TakeoffItemDetailsAction.takeoffItemTypeUpdated({ value }));
   }
 
-  setIsLineItemDescriptionUniqueError(isError: boolean) {
+  setIsItemDescriptionUniqueError(isError: boolean) {
     this.store.dispatch(TakeoffItemDetailsAction.setIsItemDescriptionUniqueError({ isError }));
   }
 }

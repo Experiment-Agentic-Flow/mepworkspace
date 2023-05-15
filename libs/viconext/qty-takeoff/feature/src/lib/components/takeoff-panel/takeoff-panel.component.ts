@@ -14,6 +14,8 @@ import { TakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-acces
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
+import { ItemType } from '@hcworkspace/viconext/qty-takeoff/model';
+import { filterCategoriesAutoSelected } from 'libs/shared/content-search/data-access/src/lib/+state/filters/search-filter.actions';
 //import { TakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 
 @Component({
@@ -33,10 +35,12 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   isPanelBusy$: Observable<boolean>
   takeoffPanelForm: FormGroup;
+  description: string;
+  itemType: ItemType;
+  isFormSubmitted = false;
 
   constructor(formBuilder: FormBuilder, private takeoffPanelFacade: TakeoffPanelFacade, private store: Store) {
     this.takeoffPanelForm = formBuilder.group({});
-    //this.isPanelBusy$ = this.takeoffPanelFacade.isTakeoffPanelBusy$;
   }
 
   ngOnInit(): void {
@@ -50,13 +54,15 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     });
   }
 
-  onPanelCloseClicked() {
+  onPanelCloseClick() {
     this.takeoffPanelFacade.takeoffPanelClosed();
     this.isOpen = false;
+    this.isFormSubmitted = false;
   }
 
-  onCancelButtonClicked() {
+  onCancelButtonClick() {
     this.handlePanelCancelled();
+    this.isFormSubmitted = false;
   }
 
   private handlePanelCancelled() {
@@ -73,9 +79,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   onFormSubmit() {
+    this.isFormSubmitted = true;
     if (this.takeoffPanelForm.valid) {
       this.takeoffPanelFacade.takeoffPanelCommitted();
       this.committedAddTakeoff.emit();
+      this.isFormSubmitted = false;
     }
   }
 

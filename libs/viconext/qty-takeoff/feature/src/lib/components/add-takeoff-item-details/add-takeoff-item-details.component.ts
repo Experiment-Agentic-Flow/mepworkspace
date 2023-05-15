@@ -3,10 +3,12 @@ import {
   Component,
   EventEmitter,
   Input,
+  OnChanges,
   OnDestroy,
   OnInit,
   Output,
   QueryList,
+  SimpleChanges,
   ViewChild,
   ViewChildren,
 } from '@angular/core';
@@ -26,17 +28,24 @@ import { takeLast, takeUntil } from 'rxjs/operators';
   templateUrl: './add-takeoff-item-details.component.html',
   styleUrls: ['./add-takeoff-item-details.component.scss'],
 })
-export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
+export class AddTakeoffItemDetailsComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('itemDetails') itemDetails;
 
   @Input() takeoffItemForm: FormGroup;
   @Input() showBusy = false;
   @Input() isOpen: boolean;
+  @Input() isFormSubmitted: boolean;
+
+  descriptionChanged = new EventEmitter<string>();
+  itemTypeChanged = new EventEmitter<ItemType>();
 
   dataSource: DataSource;
   selectedItemType: ItemType;
   itemTypes: ItemType[];
   isItemDescriptionUniqueError = false;
+  descriptionRequiredError = false;
+  itemTypeRequiredError = false;
+  showError = false;
 
   readonly itemDetailsForm = this.formBuilder.group(
     {
@@ -72,6 +81,14 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
 
   }
 
+  ngOnChanges(changes: SimpleChanges){
+    const keys = Object.keys(changes);
+    if (keys.includes("isFormSubmitted")){
+      this.showError = this.isFormSubmitted;
+    }
+
+  }
+
   ngOnDestroy() {
     this.unsubscribe.next();
   }
@@ -84,14 +101,16 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
     return this.itemDetailsForm.get('itemType') || null;
   }
 
-  onDescriptionChanged($event) {
-    let description = $event.target.value;
+  onDescriptionChange(event) {
+    let description = event.target.value;
     this.takeoffItemDetailsFacade.descriptionUpdated(description);
+    this.descriptionChanged.emit(description);
   }
 
-  onItemTypeChanged(selectedId: string ) {
+  onItemTypeChange(selectedId: string ) {
     this.selectedItemType = this.itemTypes.find(item => item.id == selectedId);
     this.takeoffItemDetailsFacade.itemTypeUpdated(this.selectedItemType.name);
+    this.itemTypeChanged.emit(this.selectedItemType);
   }
 
 }
