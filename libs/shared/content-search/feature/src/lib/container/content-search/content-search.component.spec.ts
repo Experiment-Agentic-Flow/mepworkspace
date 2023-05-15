@@ -337,7 +337,7 @@ describe('ContentSearchComponent', () => {
       const actionPanelComponent = testFixture.debugElement
         .query(By.directive(ActionPanelComponent))
         .injector.get(ActionPanelComponent);
-      expect(actionPanelComponent.showSelectedItemsCount).toEqual(configuredOptions.searchResults.enableMultiSelect);
+      expect(actionPanelComponent.showSelectedSearchResultsCount).toEqual(configuredOptions.searchResults.enableMultiSelect);
     });
   });
 

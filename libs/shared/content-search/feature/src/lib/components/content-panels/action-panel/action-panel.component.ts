@@ -11,7 +11,7 @@ import { ActionsOptions } from './action-panel.options';
 })
 export class ActionPanelComponent implements OnInit, OnDestroy {
   @Input() options: ActionsOptions = new ActionsOptions();
-  @Input() showSelectedItemsCount = false;
+  @Input() showSelectedSearchResultsCount = false;
 
   @Output() addItem = new EventEmitter<any>();
   @Output() createItem = new EventEmitter<any>();
