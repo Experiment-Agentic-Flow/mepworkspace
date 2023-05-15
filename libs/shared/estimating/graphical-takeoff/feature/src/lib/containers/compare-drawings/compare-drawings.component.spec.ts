@@ -275,7 +275,7 @@ describe('CompareDrawingsComponent', () => {
         expect(component.currentMatrix).toEqual(returnedMatrix);
       });
 
-      it('should set the current matrix to null if the matrix in state is a blank object', () => {
+      it('should set the current matrix to default (no transformation) if the matrix in state is a blank object', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
         spyOn(canvasManager, 'loadDrawingsForCompare');
@@ -293,8 +293,8 @@ describe('CompareDrawingsComponent', () => {
 
         component.ngOnInit();
 
-        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, null);
-        expect(component.currentMatrix).toBeNull();
+        expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, { a: 1, b: -0, c: -0, d: 1, tx: 0, ty: 0 });
+        expect(component.currentMatrix).toEqual({ a: 1, b: -0, c: -0, d: 1, tx: 0, ty: 0 });
       });
 
       it('should display a snackbar for automatic alignment success', () => {

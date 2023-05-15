@@ -46,4 +46,7 @@ export abstract class StateService {
   abstract updateCounts(drawingUrl: string, counts: Count[]);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
+  abstract linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string; count: number; length: number; });
+  abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
+  abstract isLinkedSuccessfully$: Observable<boolean>;
 }

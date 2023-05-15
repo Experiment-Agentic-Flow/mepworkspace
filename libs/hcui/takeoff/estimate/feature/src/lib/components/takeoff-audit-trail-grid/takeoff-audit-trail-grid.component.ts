@@ -80,7 +80,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
-  @Output() linkAnnotationClicked = new EventEmitter<boolean>();
+  @Output() linkAnnotationClicked = new EventEmitter<{ isOpen: boolean; lineItemId: string }>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -334,22 +334,24 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.prepareGridToolBar();
 
-    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isUnlinkedSuccessfully$])
+    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isUnlinkedSuccessfully$, this.stateService.isLinkedSuccessfully$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully]) =>
-            featureLinkUnlinkAnnotation && isUnlinkedSuccessfully
+          ([featureLinkUnlinkAnnotation, isUnlinkedSuccessfully, isLinkedSuccessfully]) =>
+            featureLinkUnlinkAnnotation && (isUnlinkedSuccessfully || isLinkedSuccessfully)
         )
       )
-      .subscribe(() => {
+      .subscribe(([, isUnlinkedSuccessfully]) => {
         this.onToggleSpinner(false);
         this.refreshGrid();
-        const unlinkedLineItem: EstimateLineItem = {
-          ...this.selectedRows.value[0],
-          annotationGroupId: null,
-        };
-        this.selectedRows.next([unlinkedLineItem]);
+        if(isUnlinkedSuccessfully) {
+          const unlinkedLineItem: EstimateLineItem = {
+            ...this.selectedRows.value[0],
+            annotationGroupId: null,
+          };
+          this.selectedRows.next([unlinkedLineItem]);
+        }
       });
 
     combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$, this.stateService.isDeleteTakeoffSuccessfully$])
@@ -460,7 +462,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   linkAnnotation() {
-    this.linkAnnotationClicked.emit(true);
+    var linkSnackBarDetails = {
+      isOpen: true,
+      lineItemId: this.selectedRows.value[0].id
+    }
+    this.linkAnnotationClicked.emit(linkSnackBarDetails);
   }
 
   openAttachmentsPanel() {
