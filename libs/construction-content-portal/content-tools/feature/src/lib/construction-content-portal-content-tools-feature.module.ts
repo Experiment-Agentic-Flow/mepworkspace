@@ -71,7 +71,7 @@ export const contentToolsFeatureRoutes: Route[] = [
     component: EditClassificationComponent,
     data : {
       menuType: "Home",
-      menuItemIds: ['menuSearchEditComponent']
+      menuItemIds: ['menuSearchEditClassification']
     }
   }
 ];
