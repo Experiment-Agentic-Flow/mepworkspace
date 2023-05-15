@@ -1,4 +1,4 @@
-import { Component, Input, Output, OnInit, EventEmitter } from '@angular/core';
+import { Component, Input, Output, OnChanges, SimpleChanges, EventEmitter } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({
@@ -6,9 +6,9 @@ import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
   templateUrl: './overlay-settings.component.html',
   styleUrls: ['./overlay-settings.component.scss'],
 })
-export class OverlaySettingsComponent implements OnInit, OnChanges {
+export class OverlaySettingsComponent implements OnChanges {
   readonly activeTransparencyDefault = 0;
-  readonly overlayTransparencyDefault = 35;
+  readonly overlayTransparencyDefault = 35; // equivalent to the default 0.65 opacity
   readonly activeColorDefault = '#A10000';
   readonly overlayColorDefault = '#012394';
 
@@ -58,9 +58,6 @@ export class OverlaySettingsComponent implements OnInit, OnChanges {
 
   constructor(private canvasManager: CanvasManager){}
 
-  ngOnInit() {
-    //this.loadEntries();
-  }
 
   ngOnChanges(changes: SimpleChanges) {
     this.loadEntries();
