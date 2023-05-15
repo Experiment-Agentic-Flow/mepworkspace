@@ -31,6 +31,9 @@ import { gainsightConfig } from './module-configs/gainsight.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { ViconextQtyTakeoffFeatureModule } from '@hcworkspace/viconext/qty-takeoff/feature';
+import { ViconextQtyTakeoffDataAccessModule } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { StoreRouterConnectingModule } from '@ngrx/router-store';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 @NgModule({
   declarations: [
@@ -51,10 +54,15 @@ import { ViconextQtyTakeoffFeatureModule } from '@hcworkspace/viconext/qty-takeo
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([LoginOrchestrationEffects,MepAuthenticateEffects]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
+    // intercept routes in store
+    StoreRouterConnectingModule.forRoot(),
+    // initilize DevTools -> Redux
+    !env.environment.production ? StoreDevtoolsModule.instrument() : [],
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     ViconextQtyTakeoffFeatureModule,
+    ViconextQtyTakeoffDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     TranslocoRootModule,
@@ -78,4 +86,4 @@ import { ViconextQtyTakeoffFeatureModule } from '@hcworkspace/viconext/qty-takeo
   ],
   bootstrap: [AppComponent]
 })
-export class AppModule {}
+export class AppModule { }

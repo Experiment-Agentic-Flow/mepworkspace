@@ -1,13 +1,20 @@
 import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ngrx/store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
+import * as fromRouter from '@ngrx/router-store';
 
 import {
   MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-export interface AppState {}
+import { TAKEOFF_FEATURE_KEY } from 'libs/viconext/qty-takeoff/data-access/src/lib/+state/takeoff.reducer';
 
-export const reducers: ActionReducerMap<AppState> = {};
+export interface AppState {
+  router: fromRouter.RouterReducerState;
+}
+
+export const reducers: ActionReducerMap<AppState> = {
+  router: fromRouter.routerReducer,
+};
 
 // Ngrx Store Resets after browser refresh, How to make the application preserve the state?
 // https://stackoverflow.com/questions/45587050/ngrx-store-resets-after-browser-refresh-how-to-make-the-application-preserve-t
@@ -26,6 +33,7 @@ export class Storage implements Action {
 
 const keys = [
   MEP_AUTHENTICATE_FEATURE_KEY,
+  TAKEOFF_FEATURE_KEY
 ];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {

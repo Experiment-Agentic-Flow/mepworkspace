@@ -27,14 +27,6 @@ export class TakeoffFacade {
     );
   }
 
-  updateTakeoffCount(value: string) {
-    this.store.dispatch(TakeoffAction.updateTakeoffItemDescription({ value }));
-  }
-
-  updateTakeoffLength(value: string) {
-    this.store.dispatch(TakeoffAction.updateTakeoffItemType({ value }));
-  }
-
   cancelTakeoff() {
     this.store.dispatch(TakeoffAction.cancelTakeoff());
   }
@@ -44,6 +36,10 @@ export class TakeoffFacade {
   }
 
   onAddTakeoffButtonClick(){
-    this.store.dispatch(TakeoffAction.addTakeoffButtonClick());
+    this.store.dispatch(TakeoffPanelAction.takeoffPanelOpened());
+  }
+
+  commitSuccess(){
+    this.store.dispatch(TakeoffAction.takeoffCommitSuccess());
   }
 }

@@ -5,7 +5,7 @@ import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 import { takeoffPanelReducer, TakeoffPanelState } from './takeoff-panel/takeoff-panel.reducer';
 import { takeoffItemDetailReducer, TakeoffItemDetailsState } from './takeoff-item-detail/takeoff-item-detail.reducer';
 
-export const TAKEOFF_FEATURE_KEY = 'Qty-Takeoff';
+export const TAKEOFF_FEATURE_KEY = 'Takeoff';
 export const getTakeoffState = createFeatureSelector<TakeoffState>(TAKEOFF_FEATURE_KEY);
 
 export interface TakeoffPartialState {
@@ -40,6 +40,7 @@ const clearStateActionTypes = [
   TakeoffPanelAction.takeoffPanelDestroyed.type,
   TakeoffAction.takeoffCommitSuccess.type,
   TakeoffPanelAction.takeoffPanelCancelled.type,
+  TakeoffPanelAction.takeoffPanelClosed.type,
 ] as string[];
 export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
   return (state: T, action: Action) => {

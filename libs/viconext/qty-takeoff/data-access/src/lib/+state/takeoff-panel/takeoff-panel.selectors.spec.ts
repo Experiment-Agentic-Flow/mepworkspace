@@ -22,14 +22,4 @@ describe('Takeoff Panel Selectors', () => {
       expect(result).toEqual(true);
     });
   });
-
-  describe('getIsTakeoffPanelBusy', () => {
-    it('should return the current state value', () => {
-      panelState.isTakeoffPanelBusy = true;
-
-      const result = TakeoffPanelQuery.getIsTakeoffPanelBusy(storeState);
-
-      expect(result).toEqual(true);
-    });
-  });
 });

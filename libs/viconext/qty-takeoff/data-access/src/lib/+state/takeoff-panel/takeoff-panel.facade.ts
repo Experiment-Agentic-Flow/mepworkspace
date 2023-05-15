@@ -13,14 +13,13 @@ import * as TakeoffPanelQuery from './takeoff-panel.selectors';
  */
 @Injectable({ providedIn: 'any' })
 export class TakeoffPanelFacade {
-  isTakeoffPanelBusy$: Observable<boolean>;
+  //isTakeoffPanelBusy$: Observable<boolean>;
   isTakeoffPanelOpen$: Observable<boolean>;
 
   commitTakeoff$: Observable<void>;
   cancelTakeoff$: Observable<void>;
 
   constructor(private store: Store<any>, private actions$: Actions) {
-    this.isTakeoffPanelBusy$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelBusy);
     this.isTakeoffPanelOpen$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelOpen);
 
     this.commitTakeoff$ = this.actions$.pipe(ofType(TakeoffAction.commitTakeoff));

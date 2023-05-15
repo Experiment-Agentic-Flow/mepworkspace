@@ -1,4 +1,4 @@
 export interface TakeoffItemDetails {
-  description: string;
+  itemDescription: string;
   itemType: string;
 }

@@ -6,3 +6,8 @@ export const takeoffItemTypeUpdated = createAction(
   '[Takeoff Measure] Item Type Updated',
   props<{ value: string }>()
 );
+
+export const setIsItemDescriptionUniqueError = createAction(
+  '[EstimateTakeoff] Set Item Description Unique Error',
+  props<{ isError: boolean }>()
+);

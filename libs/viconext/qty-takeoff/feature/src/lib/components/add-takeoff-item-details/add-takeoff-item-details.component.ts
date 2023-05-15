@@ -19,6 +19,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 import { TakeoffItemDetailsFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import defaultItemTypes from '../../assets/default-data/item-types.json';
+import { takeLast, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-add-takeoff-item-details',
@@ -32,17 +33,15 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   @Input() showBusy = false;
   @Input() isOpen: boolean;
 
-  @Output() descriptionChanged = new EventEmitter();
-  @Output() itemTypeChanged = new EventEmitter();
-
   dataSource: DataSource;
   selectedItemType: ItemType;
   itemTypes: ItemType[];
+  isItemDescriptionUniqueError = false;
 
   readonly itemDetailsForm = this.formBuilder.group(
     {
-      description: new FormControl<string>(''),
-      itemType: new FormControl()
+      description: new FormControl<string>('', [Validators.required]),
+      itemType: new FormControl('',  [Validators.required])
     }
   );
   
@@ -56,11 +55,7 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private takeoffItemDetailsFacade: TakeoffItemDetailsFacade
   ) {
-    // defaultItemTypes.map(
-    //   (itemType) => (itemType.name = this.translocoService.translate(`qtyTakeoffFeature.itemTypes.${itemType.name}`))
-    // );
-
-    this.itemTypes = defaultItemTypes;
+    this.itemTypes = defaultItemTypes;    
    }
 
   ngOnInit() {
@@ -71,6 +66,10 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
       }),
     });
     this.takeoffItemForm.addControl(this.formControlName, this.itemDetailsForm, this.withoutEmit);
+    this.takeoffItemDetailsFacade.isItemDescriptionUniqueError$.pipe(takeUntil(this.unsubscribe)).subscribe((isError) => {
+      this.isItemDescriptionUniqueError = isError;
+    });
+
   }
 
   ngOnDestroy() {
@@ -81,19 +80,18 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
     return this.itemDetailsForm.get('description') || null;
   }
 
-  onDescriptionChanged($event) {
-    console.log("desc", $event);
-    this.takeoffItemDetailsFacade.descriptionUpdated($event);
+  public get itemType() {
+    return this.itemDetailsForm.get('itemType') || null;
+  }
 
-    this.descriptionChanged.emit($event);
+  onDescriptionChanged($event) {
+    let description = $event.target.value;
+    this.takeoffItemDetailsFacade.descriptionUpdated(description);
   }
 
   onItemTypeChanged(selectedId: string ) {
-    console.log("item type change", selectedId);
     this.selectedItemType = this.itemTypes.find(item => item.id == selectedId);
-    this.takeoffItemDetailsFacade.itemTypeUpdated(this.selectedItemType.id);
-
-    this.itemTypeChanged.emit(this.selectedItemType);
+    this.takeoffItemDetailsFacade.itemTypeUpdated(this.selectedItemType.name);
   }
 
 }
