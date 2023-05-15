@@ -53,8 +53,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   private unsubscribe$ = new Subject();
 
   orderLines: OrderLineResponse[];
-  syncDateTime: Date;
-  isOrderSync = false;
+  syncDateTime: string;
   isDigitalAndChangesPending: boolean;
   erpStatusDisplay = '';
   erpStatusColor = '';
@@ -64,7 +63,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   readonly translationBaseSelector = 'orders.orderItems';
   readonly completedColor = '#006638';
-  readonly pendingColor = '#217cbb';
+  readonly inProgressColor = '#217cbb';
   readonly failedColor = '#da212c';
 
   gridOptions: MEPGridOptions;
@@ -74,8 +73,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   orderTotalQuantity$ = this.calculateOrderTotal(this.ordersColumnsDefinitions.quantity.dataField);
   isGridInitialized$ = new BehaviorSubject(false);
   isAcceptAllChangesEnabled$: Observable<boolean>;
-  defaultDate = '0001-01-01T00:00:00.0000000Z'; // this constant will be deteled when the new PUT endpoint will be implemented in order
-                                                // to save on database the status of erpSync
 
   constructor(
     private gridConfig: OrderItemsGridConfig,
@@ -117,24 +114,16 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         this.setGridColumnVisibility(order);
         this.setGridColumnCaption(order);
         this.mepGrid.dxGrid.instance.endUpdate();
-      });
 
-    combineLatest([this.ordersFacade.order$])
-    .pipe(
-      filter(([order]) => !!order),
-      takeUntil(this.unsubscribe$)
-    )
-    .subscribe(([order]) => {
-      if(order.erpSync.status !== undefined){
-        this.initializeERPStatus(order);
-      }
-    });
+        if(order.erpSync.status !== undefined){
+          this.initializeERPStatus(order);
+        }
+      });
   }
 
   ngOnChanges(): void {
     if(this.order) {
       this.setupDatasource();
-      this.isOrderSynchronized();
       this.setVisibilityOfSyncButton();
     }
   }
@@ -220,15 +209,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  isOrderSynchronized(): void {
-    if(this.order.erpSync.syncDateTime && this.order.erpSync.syncDateTime.toString() !== this.defaultDate) {
-      this.isOrderSync = true;
-      this.syncDateTime = this.order.erpSync.syncDateTime;
-    } else {
-      this.syncDateTime = undefined;
-    }
-  }
-
   onSelectionChanged = (event) => {
     this.selectedRows$.next(event.selectedRowsData);
   };
@@ -312,9 +292,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
         if (orderLines.id === event.oldData.id) {
           orderLines.costCode = event.newData.costCode;
         }
-
-        this.ordersFacade.orderLines$ = of({ items: this.orderLines } as Paginated<OrderLineResponse>)
       });
+
+      this.ordersFacade.orderLinesDetailsChanged(this.orderLines);
     }
   };
 
@@ -350,6 +330,14 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteItem',
+        hideItem$: this.ordersFacade.order$.pipe(
+          filter((order) => !!order),
+          map(
+            (order) =>
+              (order.isDigital && (order.status.value === OrderStatusEnum.Resubmitted ||
+              order.status.value === OrderStatusEnum.ChangesPending ||  order.status.value === OrderStatusEnum.Submitted))
+          )
+        ),
         disableItem$: this.selectedRows$.asObservable().pipe(map((selectedRows) => !(selectedRows.length > 0))),
         tooltipText$: this.selectedRows$
           .asObservable()
@@ -367,22 +355,16 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     ];
   }
 
-  initializeERPStatus(order: OrderResponse){   
-    switch (order.erpSync.status.value) {
+  initializeERPStatus(order: OrderResponse){
+    switch (order.erpSync?.status?.value) {
       case ProgressStatusEnum.Completed:
-        this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedCompleted`);
-        this.erpStatusColor = this.completedColor;
-        this.erpDateDisplay = true;
+        this.setupCompletedChip(order.erpSync.syncDateTime);
         break;
-      case ProgressStatusEnum.Pending:
-        this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedSubmitted`);
-        this.erpStatusColor = this.pendingColor;
+      case ProgressStatusEnum.InProgress:
+        this.setupInProgressChip();
         break;
       case ProgressStatusEnum.Failed:
-        this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedFailed`);
-        this.erpStatusColor = this.failedColor;
-        this.erpStatusFailed = true;
-        this.erpStatusTooltip = order.erpSync.status.reason;
+        this.setupFailedChip(order.erpSync.status.reason);
         break;
       default:
         break;
@@ -419,8 +401,6 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   syncOrderEvent = (event: boolean) => {
-    this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedSubmitted`);
-    this.erpStatusColor = this.pendingColor;
     this.synOrderButtonClicked.emit(event);
   };
 
@@ -454,17 +434,11 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           this.ordersFacade.syncOrder(this.order, this.orderLines);
 
           this.ordersFacade.isSyncOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
-            this.syncDateTime = this.order.erpSync.syncDateTime;
-            this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedSubmitted`);
-            this.erpStatusColor = this.pendingColor;
+            this.setupInProgressChip();
           });
 
           this.ordersFacade.isSyncOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
             const orderNumber = this.order.number;
-            this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedFailed`);
-            this.erpStatusColor = this.failedColor;
-            this.erpStatusFailed = true;
-            this.erpStatusTooltip = this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber });
 
             this.toastService.error(
               this.translocoService.translate(`${this.translationBaseSelector}.syncFailed`, { orderNumber })
@@ -557,9 +531,9 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.isSendToERPEnabled$ = combineLatest([
       this.stateService.isSendToERPEnabled$,
       this.ordersFacade.order$.pipe(map((order) => {
-        return order?.erpSync.syncDateTime && order?.erpSync.syncDateTime.toString() !== this.defaultDate ? true : false;
+        return order.erpSync.status?.value === ProgressStatusEnum.Failed || !order.erpSync.status?.value;
       })),
-    ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && !orderHasSynced));
+    ]).pipe(map(([sendEnabled, orderHasSynced]) => sendEnabled && orderHasSynced));
   }
 
   private setVisibilityOfAcceptAllChangesButton() {
@@ -620,6 +594,25 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
           addOrRemoveReadOnlyCSS(isEditable, column.cssClass)
         );
       });
+  }
+
+  private setupInProgressChip() {
+    this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedSubmitted`);
+    this.erpStatusColor = this.inProgressColor;
+  }
+
+  private setupFailedChip(reason: string) {
+    this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedFailed`);
+    this.erpStatusColor = this.failedColor;
+    this.erpStatusFailed = true;
+    this.erpStatusTooltip = reason;
+  }
+
+  private setupCompletedChip(dateTime: Date) {
+    this.erpStatusDisplay = this.translocoService.translate(`${this.translationBaseSelector}.erpSyncedCompleted`);
+    this.erpStatusColor = this.completedColor;
+    this.erpDateDisplay = true;
+    this.syncDateTime = dateTime.toLocaleString();
   }
 
   setGridColumnVisibility(order: OrderResponse) {

@@ -16,7 +16,7 @@ import {
   UtilsService,
 } from '@hcworkspace/teklamep/elementselector/util';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
+import { switchMap, map, withLatestFrom, catchError} from 'rxjs/operators';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 
 import { FiltersService } from '../filters/filters.service';
@@ -118,7 +118,7 @@ export class ElementSelectorEffects {
     this.actions$.pipe(
       ofType(actions.loadShapesSuccess),
       withLatestFrom(this.store$.select((store) => store.filters)),
-      switchMap(([action, store]) =>
+      switchMap(([action, store, ]) =>
         this.filtersService.loadCategories(store.discipline, store.shape).pipe(
           map((categoriesQueryResult) => {
             let newFittingValue = categoriesQueryResult.defaultFitting;
@@ -304,7 +304,7 @@ export class ElementSelectorEffects {
               })
             )
           )
-      ),
+          ),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
   );

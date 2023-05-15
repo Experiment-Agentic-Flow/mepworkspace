@@ -3,7 +3,7 @@
     {
       "id": "4232132321",
       "branch": "Trade Service Dispatch1",
-      "requestType": "Quotes",
+      "requestType": "Quote",
       "requested": "2020-04-30T02:15:12.356Z",
       "contractor": "Contractor Name",
       "requestedBy": "user1",
@@ -21,7 +21,7 @@
     {
       "id": "4232132322",
       "branch": "Trade Service Dispatch2",
-      "requestType": "Quotes",
+      "requestType": "Quote",
       "requested": "2017-05-17T02:15:12.356Z",
       "contractor": "Contractor Name1",
       "requestedBy": "user2",
@@ -39,7 +39,7 @@
     {
       "id": "4232132323",
       "branch": "Trade Service Dispatch3",
-      "requestType": "Quotes",
+      "requestType": "Quote",
       "requested": "2022-12-01T02:15:12.356Z",
       "contractor": "Contractor Name2",
       "requestedBy": "user3",
@@ -57,7 +57,7 @@
     {
       "id": "4232132324",
       "branch": "Trade Service Dispatch4",
-      "requestType": "Quotes",
+      "requestType": "Quote",
       "requested": "2022-11-13T02:15:12.356Z",
       "contractor": "Contractor Name3",
       "requestedBy": "user4",
@@ -75,7 +75,7 @@
     {
       "id": "4232132325",
       "branch": "Trade Service Dispatch5",
-      "requestType": "Quotes",
+      "requestType": "Quote",
       "requested": "2011-04-18T02:15:12.356Z",
       "contractor": "Contractor Name4",
       "requestedBy": "user5",
@@ -93,7 +93,7 @@
     {
       "id": "4232132326",
       "branch": "Trade Service Dispatch6",
-      "requestType": "Quotes",
+      "requestType": "Quote",
       "requested": "2010-11-14T02:15:12.356Z",
       "contractor": "Contractor Name5",
       "requestedBy": "user6",
@@ -111,7 +111,7 @@
     {
       "id": "4232132327",
       "branch": "Trade Service Dispatch7",
-      "requestType": "Quotes",
+      "requestType": "Quote",
       "requested": "2012-09-13T02:15:12.356Z",
       "contractor": "Contractor Name6",
       "requestedBy": "user7",
@@ -129,7 +129,7 @@
     {
       "id": "4232132328",
       "branch": "Trade Service Dispatch8",
-      "requestType": "Quotes",
+      "requestType": "Quote",
       "requested": "2019-10-30T02:15:12.356Z",
       "contractor": "Contractor Name7",
       "requestedBy": "user8",
@@ -183,6 +183,7 @@
   ],
   "priceRequestDetailMockData": [
     {
+      "jobId": "4232132321",
       "id": 1001,
       "qty": 2314,
       "reqUpc": 119,
@@ -289,6 +290,7 @@
       ]
     },
     {
+      "jobId": "4232132322",
       "id": 1002,
       "qty": 2315,
       "reqUpc": 113,
@@ -416,6 +418,7 @@
       ]
     },
     {
+      "jobId": "4232132323",
       "id": 1003,
       "qty": 2316,
       "reqUpc": 105,
@@ -437,6 +440,7 @@
       "altItems": []
     },
     {
+      "jobId": "4232132324",
       "id": 1004,
       "qty": 2317,
       "reqUpc": 110,
@@ -480,6 +484,7 @@
       ]
     },
     {
+      "jobId": "4232132325",
       "id": 1005,
       "qty": 2318,
       "reqUpc": 111,
@@ -501,6 +506,7 @@
       "altItems": []
     },
     {
+      "jobId": "4232132326",
       "id": 1006,
       "qty": 2319,
       "reqUpc": 119,
@@ -565,6 +571,7 @@
       ]
     },
     {
+      "jobId": "4232132327",
       "id": 1007,
       "qty": 2320,
       "reqUpc": 113,
@@ -586,6 +593,7 @@
       "altItems": []
     },
     {
+      "jobId": "4232132328",
       "id": 1008,
       "qty": 2321,
       "reqUpc": 150,
@@ -776,6 +784,7 @@
       ]
     },
     {
+      "jobId": "4232132329",
       "id": 1009,
       "qty": 2316,
       "reqUpc": 105,
@@ -797,6 +806,7 @@
       "altItems": []
     },
     {
+      "jobId": "4232132330",
       "id": 1010,
       "qty": 2316,
       "reqUpc": 105,
@@ -818,6 +828,7 @@
       "altItems": []
     },
     {
+      "jobId": "4232132331",
       "id": 1011,
       "qty": 2316,
       "reqUpc": 105,

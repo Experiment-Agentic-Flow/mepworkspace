@@ -1,0 +1,65 @@
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { SubContractorsSection } from './sub-contractors-section';
+
+describe('SubContractorsSection', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
+      providers: [
+        SubContractorsSection,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        TranslocoService,
+      ],
+    });
+  });
+
+  describe('getData', () => {
+    it('should return all sub contractor related data', () => {
+      const subContractorsSection = TestBed.inject(SubContractorsSection);
+      const closeOutState = <any>{
+        labor: {
+          totalHours: 10,
+        },
+        breakdown: {
+          totalLaborHours: 15,
+          unfactoredLaborHours: 5,
+        },
+        finalPricing: <any>{
+          footerProjectTotal: 215.65,
+          footerTax: 0.15,
+          footerOverhead: 0.2357,
+          footerMarkup: 0.58968,
+          subContractorsPricing: {
+            total: 20.15,
+            subtotal: 15.0,
+            adjustment: 0.115,
+            tax: 0.2001,
+            overhead: 0.23789,
+            markup: 0.198745,
+
+          },
+        },
+      };
+      const estimate = <any>{
+        estimateid: '123456',
+        currency: Currency.USD,
+        name: 'Test estimate',
+        contentLanguage: 'english',
+        dueDate: new Date(),
+      };
+
+      const subContractorsData = subContractorsSection.getData(closeOutState, estimate);
+
+      expect(subContractorsData).toEqual(<any>{
+        subContractors: { translatedHeader: 'en.estimateExport.finalPricing.subContractors' },
+        subContractors_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):' },
+        subContractors_subtotal: { cellValue: '15.00', translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):' },
+        subContractors_adjustment: { cellValue: '11.5%', translatedHeader: 'en.estimateExport.finalPricing.adjustment (%):' }
+      });
+    });
+  });
+});

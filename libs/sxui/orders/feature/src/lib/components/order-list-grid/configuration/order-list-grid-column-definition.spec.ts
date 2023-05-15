@@ -88,6 +88,15 @@ describe('OrderListGridColumnDefinition', () => {
         }
       },
       {
+        propertyName: 'erpSyncStatus',
+        expectec: {
+          dataField: 'erpSyncStatus',
+          name: 'erpSyncStatus',
+          allowResizing: true,
+          allowSearch: true
+        }
+      },
+      {
         propertyName: 'status',
         expectec: {
           dataField: 'status',

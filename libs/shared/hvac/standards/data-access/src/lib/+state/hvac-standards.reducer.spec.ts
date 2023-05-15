@@ -5,12 +5,27 @@ import {
   initialState,
 } from './hvac-standards.reducer';
 import * as hvacStandardsActions from './hvac-standards.actions';
-import { Gauge, Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Dimension, Gauge, Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacStandards Reducer', () => {
   const gauges: Gauge[] = [
     { 'gaugeId': 'gauge1Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber1', 'cost': 1.00, 'weight': 1.00, },
     { 'gaugeId': 'gauge2Id', 'metalId': 'metalId', 'gaugeNumber': 'gaugeNumber2', 'cost': 2.00, 'weight': 2.00, },
+  ];
+
+  const defaultStandards: Standard[] = [
+    { standardId: 'standardId1', name: 'Standard 1', pressureClasses: [{ name: 'pressureClass 1', pressureClassId: 'pressureClassId1' }] },
+    { standardId: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' }] },
+  ];
+
+  const defaultMetals: Metal[] = [
+    { metalId: 'metalId1', name: 'Metal 1' },
+    { metalId: 'metalId2', name: 'Metal 2' },
+  ];
+
+  const defaultDimensions: Dimension[] = [
+    { dimensionId: 'dimensionId1', dimension: 10, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+    { dimensionId: 'dimensionId2', dimension: 12, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' }
   ];
 
   it('should set selectedShopId on shopSelectedSuccess', () => {
@@ -25,10 +40,7 @@ describe('HvacStandards Reducer', () => {
   it('should edit metal on editMetalSuccess', () => {
     const previousState: HvacStandardsState = <any>{
       termsOfService: null,
-      metals: [
-        { metalId: 'metalId1', name: 'Metal 1' },
-        { metalId: 'metalId2', name: 'Metal 2' },
-      ],
+      metals: defaultMetals,
     };
 
     const metal = { metalId: 'metalId1', name: 'Metal 1 Edited' };
@@ -42,27 +54,62 @@ describe('HvacStandards Reducer', () => {
     expect(result.metals.length).toEqual(2);
   });
 
+  it('should edit dimension on editDimensionSuccess', () => {
+    const previousState: HvacStandardsState = <any>{
+      termsOfService: null,
+      dimensions: defaultDimensions,
+    };
+
+    const dimension = { ...defaultDimensions[0], dimension: 1 };
+
+    const action = hvacStandardsActions.editDimensionSuccess({ payload: dimension });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    // the state order is not necessarily preserved, so finding them by index won't work
+    expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId1').dimension).toEqual(1);
+    expect(result.dimensions.find((m) => m.dimensionId == 'dimensionId2').dimension).toEqual(12);
+    expect(result.dimensions.length).toEqual(2);
+  });
+
+  it('should add standard on createStandardSuccess', () => {
+    const previousState: HvacStandardsState = <any>{
+      termsOfService: null,
+      standards: defaultStandards,
+    };
+
+    const standard: Standard = { standardId: 'standardId3', name: 'Standard 3', pressureClasses: [{ name: 'pressureClass 3', pressureClassId: 'pressureClassId3' }] };
+
+    const action = hvacStandardsActions.createStandardSuccess({ standard: standard });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    // the state order is not necessarily preserved, so finding them by index won't work
+    expect(result.standards.length).toEqual(3);
+    const newStandard = result.standards.find((m) => m.standardId == 'standardId3');
+    expect(newStandard.name).toEqual('Standard 3');
+    expect(newStandard.pressureClasses[0]).toEqual({ name: 'pressureClass 3', pressureClassId: 'pressureClassId3' });
+
+    // The new standard should be selected as well
+    expect(result.selectedStandardId).toEqual(standard.standardId);
+  });
+
   it('should edit standard on editStandardSuccess', () => {
     const previousState: HvacStandardsState = <any>{
       termsOfService: null,
-      standards: [
-        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
-        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
-      ],
+      standards: defaultStandards,
     };
 
-    const standard = { standardId: 'standardId1', name: 'Standard 1 Edited', metalId: 'MetalId1 Edited', metalName: 'Metal 1 Edited' };
+    const standard: Standard = { standardId: 'standardId1', name: 'Standard 1 Edited', pressureClasses: [{ name: 'pressureClass 1 Edited', pressureClassId: 'pressureClassId' }] };
 
     const action = hvacStandardsActions.editStandardSuccess({ payload: standard });
     const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
     // the state order is not necessarily preserved, so finding them by index won't work
-    expect(result.standards.find((m) => m.standardId == 'standardId1').name).toEqual('Standard 1 Edited');
-    expect(result.standards.find((m) => m.standardId == 'standardId1').metalId).toEqual('MetalId1 Edited');
-    expect(result.standards.find((m) => m.standardId == 'standardId1').metalName).toEqual('Metal 1 Edited');
-    expect(result.standards.find((m) => m.standardId == 'standardId2').name).toEqual('Standard 2');
-    expect(result.standards.find((m) => m.standardId == 'standardId2').metalId).toEqual('MetalId2');
-    expect(result.standards.find((m) => m.standardId == 'standardId2').metalName).toEqual('Metal 2');
+    const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
+    const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+    expect(standard1.name).toEqual('Standard 1 Edited');
+    expect(standard1.pressureClasses[0]).toEqual({ name: 'pressureClass 1 Edited', pressureClassId: 'pressureClassId' });
+    expect(standard2.name).toEqual('Standard 2');
+    expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' });
     expect(result.standards.length).toEqual(2);
   });
 
@@ -76,57 +123,89 @@ describe('HvacStandards Reducer', () => {
     expect(result.gauges).toEqual(gauges);
   });
 
+  it('should set dimensions on loadDimensionsSuccess', () => {
+    const previousState: HvacStandardsState = <any>{};
+
+    const action = hvacStandardsActions.loadDimensionsSuccess({ dimensions: defaultDimensions });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    expect(result.dimensions[0].dimensionId).toEqual('dimensionId1');
+    expect(result.dimensions).toEqual(defaultDimensions);
+  });
+
   it('should set metals on loadMetalsSuccess', () => {
     const previousState: HvacStandardsState = <any>{};
 
-    const metals: Metal[] = [
-      { metalId: 'metalId1', name: 'Metal 1' },
-      { metalId: 'metalId2', name: 'Metal 2' },
-    ];
-
-    const action = hvacStandardsActions.loadMetalsSuccess({ metals });
+    const action = hvacStandardsActions.loadMetalsSuccess({ metals: defaultMetals });
     const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
     expect(result.metals[0].name).toEqual('Metal 1');
-    expect(result.metals).toEqual(metals);
+    expect(result.metals).toEqual(defaultMetals);
   });
 
   it('should set standards on loadStandardsSuccess', () => {
     const previousState: HvacStandardsState = <any>{};
 
-    const standards: Standard[] = [
-      { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
-      { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
-    ];
-
-    const action = hvacStandardsActions.loadStandardsSuccess({ standards });
+    const action = hvacStandardsActions.loadStandardsSuccess({ standards: defaultStandards });
     const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
     expect(result.standards[0].name).toEqual('Standard 1');
-    expect(result.standards).toEqual(standards);
+    expect(result.standards).toEqual(defaultStandards);
   });
 
   it('should load standard on loadStandardSuccess', () => {
     const previousState: HvacStandardsState = <any>{
       termsOfService: null,
-      standards: [
-        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1' },
-        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2' },
-      ],
+      standards: defaultStandards,
     };
 
-    const standard = { standardId: 'standardId1', name: 'Standard 1 Loaded', metalId: 'MetalId1 Loaded', metalName: 'Metal 1 Loaded' };
+    const standard: Standard = { standardId: 'standardId1', name: 'Standard 1 Loaded', pressureClasses: [{ name: 'pressureClass 1 Loaded', pressureClassId: 'pressureClassId1' }] };
 
     const action = hvacStandardsActions.loadStandardSuccess({ standard: standard });
     const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
     // the state order is not necessarily preserved, so finding them by index won't work
-    expect(result.standards.find((m) => m.standardId == 'standardId1').name).toEqual('Standard 1 Loaded');
-    expect(result.standards.find((m) => m.standardId == 'standardId1').metalId).toEqual('MetalId1 Loaded');
-    expect(result.standards.find((m) => m.standardId == 'standardId1').metalName).toEqual('Metal 1 Loaded');
-    expect(result.standards.find((m) => m.standardId == 'standardId2').name).toEqual('Standard 2');
-    expect(result.standards.find((m) => m.standardId == 'standardId2').metalId).toEqual('MetalId2');
-    expect(result.standards.find((m) => m.standardId == 'standardId2').metalName).toEqual('Metal 2');
+    const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
+    const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+
+    expect(standard1.name).toEqual('Standard 1 Loaded');
+    expect(standard1.pressureClasses[0]).toEqual({ name: 'pressureClass 1 Loaded', pressureClassId: 'pressureClassId1' });
+    expect(standard2.name).toEqual('Standard 2');
+    expect(standard2.pressureClasses[0]).toEqual({ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' });
+    expect(result.standards.length).toEqual(2);
+  });
+
+  it('should delete standard on deleteStandardSuccess', () => {
+    const previousState: HvacStandardsState = <any>{
+      termsOfService: null,
+      standards: defaultStandards,
+    };
+
+    const standardId = 'standardId1';
+
+    const action = hvacStandardsActions.deleteStandardSuccess({ standardId });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    // the state order is not necessarily preserved, so finding them by index won't work
+    const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+    expect(standard2.name).toEqual('Standard 2');
+    expect(result.standards.length).toEqual(1);
+  });
+
+  it('should reset state on deleteStandardFailure', () => {
+    const previousState: HvacStandardsState = <any>{
+      termsOfService: null,
+      standards: defaultStandards,
+    };
+
+    const action = hvacStandardsActions.deleteStandardFailure();
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    // the state order is not necessarily preserved, so finding them by index won't work
+    const standard1 = result.standards.find((m) => m.standardId == 'standardId1');
+    const standard2 = result.standards.find((m) => m.standardId == 'standardId2');
+    expect(standard1.name).toEqual('Standard 1');
+    expect(standard2.name).toEqual('Standard 2');
     expect(result.standards.length).toEqual(2);
   });
 
@@ -167,6 +246,33 @@ describe('HvacStandards Reducer', () => {
     const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
 
     expect(result.selectedStandardId).toEqual(selectedStandardId);
+  });
+
+  it('should set selectedPressureClassId to null on setSelectedStandard', () => {
+    const previousState: HvacStandardsState = <any>{
+      selectedStandardId: null,
+      selectedPressureClassId: 'pressureClassId1'
+    };
+
+    const selectedStandardId = 'selectedStandardId';
+
+    const action = hvacStandardsActions.setSelectedStandard({ standardId: selectedStandardId });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    expect(result.selectedPressureClassId).toEqual(null);
+  });
+
+  it('should set selectedPressureClassId on setSelectedPressureClass', () => {
+    const previousState: HvacStandardsState = <any>{
+      selectedPressureClassId: null,
+    };
+
+    const selectedPressureClassId = 'selectedPressureClassId';
+
+    const action = hvacStandardsActions.setSelectedPressureClass({ pressureClassId: selectedPressureClassId });
+    const result: HvacStandardsState = hvacStandardsReducer(previousState, action);
+
+    expect(result.selectedPressureClassId).toEqual(selectedPressureClassId);
   });
 
   it('should return the previous state', () => {

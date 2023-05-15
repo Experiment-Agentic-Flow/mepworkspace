@@ -1,5 +1,6 @@
 using ctui_e2e.Helpers.AssemblyBuilder;
 using ctui_e2e.Pages.Assemblies;
+using ctui_e2e.Pages.AssemblyBuilder;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -13,14 +14,16 @@ namespace ctui_e2e.Helpers.Assemblies
     private WaitHelper _waitHelper;
     private Spinners _spinner;
     private AssembliesPage _assembliesPage;
+    private AssemblyBuilderPage _assemblyBuilderPage;
     private AssemblyBuilderHelper _assemblyBuilderHelper;
 
-    public AssembliesHelper(WebDriverManager webDriverManager, Spinners spinner, AssembliesPage assembliesPage, AssemblyBuilderHelper assemblyBuilderHelper) : base(webDriverManager)
+    public AssembliesHelper(WebDriverManager webDriverManager, Spinners spinner, AssembliesPage assembliesPage, AssemblyBuilderPage assemblyBuilderPage, AssemblyBuilderHelper assemblyBuilderHelper) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = new WaitHelper(_webDriverManager);
       _spinner = spinner;
       _assembliesPage = assembliesPage;
+      _assemblyBuilderPage = assemblyBuilderPage;
       _assemblyBuilderHelper = assemblyBuilderHelper;
     }
 
@@ -66,16 +69,23 @@ namespace ctui_e2e.Helpers.Assemblies
     public void CancelEditingFolder(string folderNameEdited)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.ClickEditButton();
+      _assembliesPage.ClickEditFolderButton();
       _assembliesPage.ClearInput();
       _assembliesPage.InsertNameFolder(folderNameEdited);
       _assembliesPage.ClickCancelCreateFolder();
+    }
+
+    public void ClickCloseAssemblyAndDeleteFolders()
+    {
+      _assemblyBuilderPage.ClickCloseAssembly();
+      DeleteAllFolders();
     }
 
     public void CollapseFolder()
     {
       _waitHelper.PowerNap("large");
       _assembliesPage.ClickArrowToCollapseFolder();
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
@@ -102,6 +112,7 @@ namespace ctui_e2e.Helpers.Assemblies
         _waitHelper.PowerNap("large");
       }
     }
+
     public void DeleteFolder()
     {
       _assembliesPage.ClickDeleteButton();
@@ -112,23 +123,11 @@ namespace ctui_e2e.Helpers.Assemblies
     public void EditFolder(string folderNameEdited)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.ClickEditButton();
+      _assembliesPage.ClickEditFolderButton();
       _assembliesPage.ClearInput();
       _assembliesPage.InsertNameFolder(folderNameEdited);
       _assembliesPage.ClickCreateFolder();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
-    public void FolderIsPresent(string folderName, int index)
-    {
-      _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
-      Assert.Equal(folderName, _assembliesPage.ReturnTextForFolderName(index));
-    }
-
-    public void FolderIsNotPresent(string folderName, int index)
-    {
-      _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
-      Assert.NotEqual(folderName, _assembliesPage.ReturnTextForFolderName(index));
     }
 
     public string GetUrl()
@@ -149,15 +148,21 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
     }
 
-    public void NoDataInFolderStructure(string noData)
-    {
-      Assert.Equal(noData, _assembliesPage.ReturnTextForNoDataMessage());
-    }
-
     public void OpenAssembly()
     {
       _assembliesPage.DoubleClickAssemblyDescription();
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void OpenAssemblyClickingEditButton()
+    {
+      _assembliesPage.ClickEditAssemblyButton();
+      _spinner.WaitForTinyBlueSpinnerToBeVisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 

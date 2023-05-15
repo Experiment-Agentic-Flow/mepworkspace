@@ -3,14 +3,14 @@
     <div class="projectAtributes">
       <div class="fx-layout-row fx-flex-fill fx-layout-align-none">
         <div class="fx-flex-90">
-          <h2 id="projectName" class="title" title="{{ projectDetails.name }}">{{ projectDetails.name }}</h2>
+          <h2 id="projectDetailsName" class="title" title="{{ projectDetails.name }}">{{ projectDetails.name }}</h2>
         </div>
         <div class="fx-flex">
           <div class="editProjectDetailsButtonContainer">
             <button
               id="editProjectDetailsButton"
               type="button"
-              class="t-input-icon t-input-icon-new ticons ticons-edit action-icon"
+              class="theme-input-icon ticons ticons-edit action-icon"
               (click)="onEditClicked()"
             ></button>
             <dx-tooltip
@@ -103,7 +103,7 @@
     </div>
     <div class="separator"></div>
     <div>
-      <div id="distibutorsTitle">{{ t('projectDetails.suppliers') }}</div>
+      <div id="distributorsTitle">{{ t('projectDetails.suppliers') }}</div>
       <mep-sxui-project-distributors-grid></mep-sxui-project-distributors-grid>
     </div>
   </div>

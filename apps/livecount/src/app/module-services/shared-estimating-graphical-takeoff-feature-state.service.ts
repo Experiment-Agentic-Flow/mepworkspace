@@ -13,6 +13,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { NEVER } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -23,6 +24,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allDrawings$ = this.drawingsFacade.allDrawings$;
   allLayers$ = this.layersFacade.layers$;
   allScales$ = this.drawingsFacade.allScales$;
+  autoRenameDrawingEnabled$ = this.licenseFacade.featureDevAutoRenameDrawing$;
   canDeleteLinkedAnnotations = () => false;
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
@@ -63,6 +65,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
   selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
+  featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
+  isLinkedSuccessfully$ = NEVER;
   setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
   swapDrawings = (originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) =>
     this.drawingsFacade.swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
@@ -74,6 +78,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   setDrawingsListFilterText = (filteredText: string) => {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
   };
+  linkLineItemAnnotation(_linkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string; count: number; length: number; }) {
+    throw new Error('Method not implemented.');
+  }
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

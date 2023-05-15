@@ -17,6 +17,9 @@ describe('MenuProjectsConfig', () => {
     jobs() {
       return <Menu>{ id: 'menuJobs' };
     },
+    attachments() {
+      return <Menu>{ id: 'menuDocumentManager', link: '/attachments' };
+    },
     settings() {
       return <Menu>{ id: 'menuSettings' };
     },
@@ -27,7 +30,7 @@ describe('MenuProjectsConfig', () => {
       return <Menu>{ isSeparator: true };
     },
   };
-  
+
   beforeEach(() => {
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
       hasIdToken$: EMPTY,
@@ -52,7 +55,7 @@ describe('MenuProjectsConfig', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should get the Home menu with Projects and Jobs when LiveCount is in browser mode and feature flag for projects is on', () => {
+  it('should get the Home menu with Projects and Jobs when LiveCount is in browser mode and feature flag for Projects is on', () => {
     const subject = TestBed.inject(MenuProjectsConfig);
     const emissions = [];
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
@@ -67,33 +70,44 @@ describe('MenuProjectsConfig', () => {
 
     expect(emissions[0].menuTop.length).toEqual(3);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
+    expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].id).toEqual('menuJobs');
   });
 
-  [
-    [false, true],
-    [true, false],
-    [false, false],
-  ].forEach((values) =>
-    it(`should get the home menu with only Jobs when LiveCount is ${
-      values[0] ? '' : 'not'
-    } in browser mode and feature flag for projects is ${values[1]}`, () => {
-      const subject = TestBed.inject(MenuProjectsConfig);
-      const emissions = [];
-      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.hasIdToken$ = of(values[0]);
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ LC_TrimbleConnectProjects: values[1] } as FeatureToggleData);
+  it('should get the Home menu with Jobs and Document Manager when LiveCount is in browser mode and feature flag for Organize Drawings is on', () => {
+    const subject = TestBed.inject(MenuProjectsConfig);
+    const emissions = [];
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.hasIdToken$ = of(true);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of({ TruEst_LC_OrganizeDrawings: true } as FeatureToggleData);
 
-      const menuOptions = subject.getMenuItems();
-      menuOptions.subscribe((v) => {
-        emissions.push(v);
-      });
+    const menuOptions = subject.getMenuItems();
+    menuOptions.subscribe((v) => {
+      emissions.push(v);
+    });
 
-      expect(emissions[0].menuTop.length).toEqual(1);
-      expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
-    })
-  );
+    expect(emissions[0].menuTop.length).toEqual(2);
+    expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
+    expect(emissions[0].menuTop[1].id).toEqual('menuDocumentManager');
+  });
+
+  it(`should get the Home menu with only Jobs when LiveCount is in browser mode and feature flags for Projects and Document Manager are not set`, () => {
+    const subject = TestBed.inject(MenuProjectsConfig);
+    const emissions = [];
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.hasIdToken$ = of(true);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of({} as FeatureToggleData);
+
+    const menuOptions = subject.getMenuItems();
+    menuOptions.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    expect(emissions[0].menuTop.length).toEqual(1);
+    expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
+  });
 
   it('should get the home menu with settings', () => {
     const subject = TestBed.inject(MenuProjectsConfig);

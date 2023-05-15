@@ -21,7 +21,7 @@ export class TakeoffCalculatorState {
     public errorArgs: string[];
     public isAssemblyHeader: boolean;
     public assemblyMemberCalculationResults: FormulaResult[] = [];
-
+    public assemblyHeaderError: string;
     //private _errorMessage: string;
     //private _warningMessage: string;
     //public unitByCodeRepository: RepositoryByKey<UnitWithCode>;
@@ -193,7 +193,7 @@ export class TakeoffCalculatorState {
             if (mem.message)
                 errorMessage += mem.message;
         });
-
+        
         return errorMessage;
     }
 
@@ -222,6 +222,7 @@ export class TakeoffCalculatorState {
             memberResults.forEach(member => member.value = 0);
             this._primaryErrorMessage = "";
             this._memberErrorMessages = [];
+            this.assemblyHeaderError = '';
 
             this.formulaEngineManager.evaluateFormulas(formulas, variables, values, getUnitByKey).subscribe(results => {
                 this.status = TakeoffCalculatorStatus.None;
@@ -232,15 +233,17 @@ export class TakeoffCalculatorState {
 
                     if (result?.errors?.length)
                         this._primaryErrorMessage = result.errors.map(e => e.message).join("\r\n\r\n");
+                        this.assemblyHeaderError = this._primaryErrorMessage;
 
                     for (let index = 0; index < memberResults.length; ++index) {
                         const memberResult = memberResults[index];
-
+                        
                         result = results[index + 1];
                         if (result?.errors?.length) {
                             //if (errorMessage) {
                                 const memberName = memberResult.name;
                                 //let memberName = this.takeoffCalculatorEstimateItem.childItems[index].description
+                                this._memberErrorMessages = [];
                                 this._memberErrorMessages.push({id: memberResult.id, label: memberName, message: result.errors.map(e => e.message).join("\r\n\r\n")})
                             //}
                         }

@@ -2676,6 +2676,191 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('unlinkAnnotationSuccess', () => {
+    let state: AnnotationsState;
+
+    beforeEach(() => {
+      state = {
+        annotationGroups: [
+          {
+            id: 'groupId1',
+            estimateLineItemId: 'takeoffId1',
+            annotations: [
+              { groupId: 'groupId1', takeoffId: 'takeoffId1' },
+              { groupId: 'groupId1', takeoffId: 'takeoffId1' },
+            ],
+          },
+          {
+            id: 'groupId2',
+            estimateLineItemId: 'takeoffId2',
+            annotations: [
+              { groupId: 'groupId2', takeoffId: 'takeoffId2' },
+              { groupId: 'groupId2', takeoffId: 'takeoffId2' },
+            ],
+          },
+          {
+            id: 'groupId3',
+            estimateLineItemId: 'takeoffId2',
+            annotations: [
+              { groupId: 'groupId3', takeoffId: 'takeoffId2' },
+              { groupId: 'groupId3', takeoffId: 'takeoffId2' },
+            ],
+          },
+        ],
+      } as AnnotationsState;
+    });
+
+    it('should reset takeoffId annotations for takeoffId and groupId', () => {
+      const unlinkTakeoffIds: UnlinkTakeoffId[] = [
+        {
+          takeoffId: 'takeoffId2',
+          groupId: 'groupId2',
+        },
+      ];
+
+      const payload = {
+        unlinkTakeoffIds,
+      };
+
+      const result = annotationsReducer(state, annotationsActions.unlinkAnnotationSuccess(payload));
+
+      expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
+      expect(result.annotationGroups[1].estimateLineItemId).toEqual(null);
+      result.annotationGroups[1].annotations.forEach((annotation) => {
+        expect(annotation.takeoffId).toEqual(null);
+      });
+      expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
+    });
+
+    it('should reset takeoffId annotations for takeoffId and multiPageId', () => {
+      state.annotationGroups[0].multiPageId = null;
+      state.annotationGroups[1].multiPageId = 'multiPageId';
+      state.annotationGroups[2].multiPageId = 'multiPageId';
+
+      const unlinkTakeoffIds: UnlinkTakeoffId[] = [
+        {
+          takeoffId: 'takeoffId2',
+          groupId: 'multiPageId',
+        },
+      ];
+      const payload = {
+        unlinkTakeoffIds,
+      };
+      const result = annotationsReducer(state, annotationsActions.unlinkAnnotationSuccess(payload));
+
+      expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
+      expect(result.annotationGroups[1].estimateLineItemId).toEqual(null);
+      result.annotationGroups[1].annotations.forEach((annotation) => {
+        expect(annotation.takeoffId).toEqual(null);
+      });
+      expect(result.annotationGroups[2].estimateLineItemId).toEqual(null);
+      result.annotationGroups[2].annotations.forEach((annotation) => {
+        expect(annotation.takeoffId).toEqual(null);
+      });
+    });
+
+    it('should reset takeoffId annotations for takeoffId', () => {
+      const unlinkTakeoffIds: UnlinkTakeoffId[] = [
+        {
+          takeoffId: 'takeoffId2',
+        },
+      ];
+
+      const payload = {
+        unlinkTakeoffIds,
+      };
+
+      const result = annotationsReducer(state, annotationsActions.unlinkAnnotationSuccess(payload));
+
+      expect(result.annotationGroups[0]).toEqual(state.annotationGroups[0]);
+      expect(result.annotationGroups[1].estimateLineItemId).toEqual(null);
+      result.annotationGroups[1].annotations.forEach((annotation) => {
+        expect(annotation.takeoffId).toEqual(null);
+      });
+      expect(result.annotationGroups[2].estimateLineItemId).toEqual(null);
+      result.annotationGroups[2].annotations.forEach((annotation) => {
+        expect(annotation.takeoffId).toEqual(null);
+      });
+    });
+  });
+
+  describe('linkAnnotationSuccess', () => {
+    it('should update the annotationGroups with linkedAnnotationGroup on linkAnnotationSuccess', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            measureType: 'count',
+          },
+          {
+            id: '222',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+            measureType: 'count',
+          },
+        ]
+      };
+      const linkedAnnotationGroup: AnnotationGroup = {
+        id: '111',
+        annotations: [],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: '999',
+        measureType: 'count',
+      };
+
+      const action = annotationsActions.linkAnnotationSuccess(linkedAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.annotationGroups).toContain(linkedAnnotationGroup);
+    });
+
+    // this test should be removed after the service side implementation (returning the linked annotation group) will be done
+    it('should not update the state if the linked annotation group does not have estimateLineItemId set on linkAnnotationSuccess', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            measureType: 'count',
+          },
+          {
+            id: '222',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+            measureType: 'count',
+          },
+        ]
+      };
+      const linkedAnnotationGroup: AnnotationGroup = {
+        id: '111',
+        annotations: [],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: undefined,
+        measureType: 'count',
+      };
+
+      const action = annotationsActions.linkAnnotationSuccess(linkedAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.annotationGroups).toEqual(state.annotationGroups);
+    });
+  });
+
   /** Freezes given object and nested objects (useful in testing immutability). */
   function deepFreeze<T>(obj: T) {
     Object.values(obj).forEach((value) => Object.isFrozen(value) || deepFreeze(value));

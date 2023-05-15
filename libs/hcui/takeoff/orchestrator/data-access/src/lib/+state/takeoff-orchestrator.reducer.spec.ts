@@ -29,9 +29,11 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result.takeoffErrorInformation).toBe(takeoffErrorInformation);
   });
 
-  it('should set unlinkInformation when unlinkAnnotationSuccess()', () => {
-    const unlinkInformation = { success: true };
-    const action = TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({ unlinkInformation: unlinkInformation });
+  it('should set unlinkInformation when unlinkLineItemAnnotationSuccess()', () => {
+    const unlinkInformation = { success: true, estimateLineItemId: 'estimateLineItemId' };
+    const action = TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess({
+      unlinkInformation: unlinkInformation,
+    });
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
@@ -39,8 +41,8 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result.unlinkInformation).toBe(unlinkInformation);
   });
 
-  it('should set unlinkInformation with undefined when unlinkAnnotationCompleted()', () => {
-    const action = TakeoffOrchestratorActions.unlinkAnnotationCompleted();
+  it('should set unlinkInformation with undefined when unlinkLineItemAnnotationCompleted()', () => {
+    const action = TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted();
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
@@ -65,5 +67,24 @@ describe('TakeoffOrchestrator Reducer', () => {
 
     expect(result).toBeDefined();
     expect(result.deleteTakeoffInformation).toBe(undefined);
+  });
+
+  it('should set linkInformation when linkLineItemAnnotationSuccess()', () => {
+    const linkInformation = { success: true };
+    const action = TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: linkInformation });
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.linkInformation).toBe(linkInformation);
+  });
+
+  it('should set linkInformation with undefined when linkLineItemAnnotationCompleted()', () => {
+    const action = TakeoffOrchestratorActions.linkLineItemAnnotationCompleted();
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.linkInformation).toBe(undefined);
   });
 });

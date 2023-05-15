@@ -27,7 +27,16 @@
     "myOrders": "My Orders",
     "mySuppliers": "My Suppliers",
     "jobManagement": "Job Management",
-    "schemaManagement": "Schema Management"
+    "schemaManagement": "Schema Management",
+    "contentTools": "Content Tools",
+    "contentLifecycle": "Content Lifecycle",
+    "manufacturer": "Manufacturer",
+    "propertyValue": "Property Value",
+    "propertyHeader": "Property Header",
+    "editComponent": "Edit Component",
+    "editClassification": "Edit Classification",
+    "enhancementRequests": "Enhancement Requests",
+    "changeSummary": "Change Summary"
   },
   "yesDelete": "Yes, Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",

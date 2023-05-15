@@ -20,7 +20,8 @@ namespace hcui_e2e.Features.Estimate
     private WaitHelper _waitHelper;
 
     public string cancelCreateEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-    public string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");    
+    // needs to be static so it can be used in EstimateFeatureSteps
+    public static string createEstimateName = "CreateEstimateName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");    
     public string estimateId = "estimateId" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     public string projectName = "ProjectName" + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 

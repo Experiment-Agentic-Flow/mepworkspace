@@ -38,6 +38,7 @@ export abstract class StateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedSearchId$: Observable<string>;
   abstract selectedSubJob$: Observable<SubJob>;
+  abstract autoRenameDrawingEnabled$: Observable<boolean>;
   abstract setDrawingsListFilterText(filteredText: string);
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract setSelectedSearchId(searchId: string);
@@ -45,4 +46,7 @@ export abstract class StateService {
   abstract updateCounts(drawingUrl: string, counts: Count[]);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
+  abstract linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string; count: number; length: number; });
+  abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
+  abstract isLinkedSuccessfully$: Observable<boolean>;
 }

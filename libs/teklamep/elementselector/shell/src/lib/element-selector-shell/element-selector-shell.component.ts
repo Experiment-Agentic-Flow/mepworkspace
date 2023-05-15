@@ -130,6 +130,20 @@ export class ElementSelectorShellComponent implements OnInit {
   }
 
   /**
+   * Initializes when layout changes
+   */
+  initializeWhenLayoutChange() {
+    this.storeFilters.dispatch(fromESShellAction.resetAll());
+    this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
+
+    if (UserConfig.ClearCache) {
+      this.cacheService.clearCache();
+    }
+    this.setPrimaryButtonText();
+    this.initialize();
+  }
+
+  /**
    * Show the modal for collecting data and store the consent
    */
   private setupDataSharing() {
