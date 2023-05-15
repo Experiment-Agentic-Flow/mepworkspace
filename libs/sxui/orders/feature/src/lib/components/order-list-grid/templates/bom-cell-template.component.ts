@@ -12,9 +12,10 @@ import { StateService } from '../../../application-services/state.service';
       *dxTemplate="let cell of 'bomTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
-      class="text-wrap"
     >
-      <a (click)="getProjectInfo(cell.data)" routerLink="/bom/{{ cell.data.bomId }}">{{ cell.data.bomName }} </a>
+      <a (click)="getProjectInfo(cell.data)" routerLink="/bom/{{ cell.data.bomId }}">
+        {{ cell.data.bomName }}
+      </a>
 
       <div>
         <dx-tooltip
@@ -32,10 +33,11 @@ import { StateService } from '../../../application-services/state.service';
   `,
   styles: [
     `
-      .text-wrap {
+      a {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        display: block;
       }
 
       .multiline {
