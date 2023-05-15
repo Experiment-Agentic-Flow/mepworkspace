@@ -47,6 +47,7 @@ import {
   DeleteDrawingOverlay,
   SaveAndSwapDrawingOverlay,
   ReplaceDrawingOverlay,
+  UpdateDrawingOverlay,
   DownloadDrawingOverlay,
   DownloadMultipleDrawingOverlays,
 } from './drawings.actions';
@@ -728,6 +729,19 @@ describe('DrawingsFacade', () => {
       subject.replaceDrawingOverlay(mockOverlay);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new ReplaceDrawingOverlay({ name: "Test "} as DrawingOverlay));
+    })
+  });
+
+  describe('updateDrawingOverlay', ()=>{
+    it('should dispatch a UpdateDrawingOverlay action',()=>{
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const mockOverlay = { name: "Test "} as DrawingOverlay;
+
+      subject.updateDrawingOverlay(mockOverlay);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new UpdateDrawingOverlay({ name: "Test "} as DrawingOverlay));
     })
   });
 

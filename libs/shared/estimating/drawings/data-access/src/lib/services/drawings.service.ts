@@ -188,6 +188,10 @@ export class DrawingsService {
     return this.httpClient.post<DrawingOverlay>(`${this.drawingsConfig.drawingsURI}/overlay/replace`, overlay);
   }
 
+  updateDrawingOverlay(overlay: DrawingOverlay) {
+    return this.httpClient.post<DrawingOverlay>(`${this.drawingsConfig.drawingsURI}/overlay/update`, overlay);
+  }
+
   swapDrawingOverlay(overlay: DrawingOverlay) {
     return this.httpClient.patch<DrawingOverlay[]>(`${this.drawingsConfig.drawingsURI}/overlay/swap`, {
       initialDrawingId: overlay.initialDrawingId,

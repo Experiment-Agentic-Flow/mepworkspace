@@ -117,6 +117,9 @@ import {
   ReplaceDrawingOverlay,
   ReplaceDrawingOverlaySuccess,
   ReplaceDrawingOverlayError,
+  UpdateDrawingOverlay,
+  UpdateDrawingOverlaySuccess,
+  UpdateDrawingOverlayError,  
   DownloadDrawingOverlay,
   DownloadDrawingOverlaySuccess,
   DownloadDrawingOverlayError,
@@ -660,6 +663,25 @@ export class DrawingsEffects implements OnInitEffects {
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
             return of(new ReplaceDrawingOverlayError(err));
+          })
+        );
+      })
+    )
+  );
+
+  // this is similar to replaceDrawingOverlay$ but is for updating properties like color and transparencey, so no snackbar
+  // on success, and the service just finds the overlay by id and updates it (writes over it)
+  updateDrawingOverlay$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<UpdateDrawingOverlay>(DrawingsActionTypes.UpdateDrawingOverlay),
+      switchMap((action) => {
+        return this.drawingService.updateDrawingOverlay(action.overlay).pipe(
+          map((data) => {
+            return new UpdateDrawingOverlaySuccess(data);
+          }),
+          catchError((err) => {
+            this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+            return of(new UpdateDrawingOverlayError(err));
           })
         );
       })

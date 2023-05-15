@@ -138,6 +138,10 @@ export enum DrawingsActionTypes {
   ReplaceDrawingOverlaySuccess = '[Drawings] Replace Drawing Overlay Success',
   ReplaceDrawingOverlayError = '[Drawings] Replace Drawing Overlay Error',
 
+  UpdateDrawingOverlay = '[Drawings] Update Drawing Overlay',
+  UpdateDrawingOverlaySuccess = '[Drawings] Update Drawing Overlay Success',
+  UpdateDrawingOverlayError = '[Drawings] Update Drawing Overlay Error',
+
   SaveAndSwapDrawingOverlay = '[Drawings] Copy Annotations Save Drawing Overlay',
   SaveAndSwapDrawingOverlaySuccess = '[Drawings] Copy Annotations Save Drawing Overlay Success',
   SaveAndSwapDrawingOverlayError = '[Drawings] Copy Annotations Save Drawing Overlay Error',
@@ -642,6 +646,21 @@ export class ReplaceDrawingOverlayError implements Action {
   constructor(public error) {}
 }
 
+export class UpdateDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.UpdateDrawingOverlay;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class UpdateDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.UpdateDrawingOverlaySuccess;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class UpdateDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.UpdateDrawingOverlayError;
+  constructor(public error) {}
+}
+
 export class SaveAndSwapDrawingOverlay implements Action {
   readonly type = DrawingsActionTypes.SaveAndSwapDrawingOverlay;
   constructor(public overlay: DrawingOverlay) {}
@@ -812,6 +831,9 @@ export type DrawingsAction =
   | ReplaceDrawingOverlay
   | ReplaceDrawingOverlaySuccess
   | ReplaceDrawingOverlayError
+  | UpdateDrawingOverlay
+  | UpdateDrawingOverlaySuccess
+  | UpdateDrawingOverlayError
   | SaveAndSwapDrawingOverlay
   | SaveAndSwapDrawingOverlaySuccess
   | SaveAndSwapDrawingOverlayError

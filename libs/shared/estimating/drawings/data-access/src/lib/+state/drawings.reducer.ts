@@ -728,6 +728,24 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+    case DrawingsActionTypes.UpdateDrawingOverlaySuccess: {
+      const overlayList = [...state.drawingOverlayList];
+      const id = action.overlay.id;
+      
+      // put the new one back in the same spot (so order does not change)
+      for (let index = 0; index < overlayList.length; ++index) {
+        if (overlayList[index].id === id) {
+          overlayList[index] = action.overlay;
+          break;
+        }
+      } 
+
+      state = {
+        ...state,
+        drawingOverlayList: overlayList
+      };
+      break;
+    }
     case DrawingsActionTypes.GetDrawingOverlaysSuccess: {
       state = {
         ...state,
