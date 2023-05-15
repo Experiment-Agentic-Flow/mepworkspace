@@ -93,7 +93,9 @@ describe('EstimateExportService', () => {
     });
   });
   describe('getExcelTemplate()', () => {
-    it('should get the Excel template from the assets folder', () => {
+    it('should get the old Excel template from the assets folder if improveFinalPricing is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureImproveFinalPricing$ = of(false);
       const estimateExportService = TestBed.inject(EstimateExportService);
       estimateExportService.getExcelTemplate().subscribe();
 
@@ -101,6 +103,18 @@ describe('EstimateExportService', () => {
       const req = httpTestingController.expectOne('/assets/excel_templates/EstimateExportTemplate.xlsx');
       expect(req.request.method).toEqual('GET');
       expect(req.request.url).toEqual('/assets/excel_templates/EstimateExportTemplate.xlsx');
+    });
+
+    it('should get the new Excel template from the assets folder if improveFinalPricing is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureImproveFinalPricing$ = of(true);
+      const estimateExportService = TestBed.inject(EstimateExportService);
+      estimateExportService.getExcelTemplate().subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne('/assets/excel_templates/EstimateExportTemplateNew.xlsx');
+      expect(req.request.method).toEqual('GET');
+      expect(req.request.url).toEqual('/assets/excel_templates/EstimateExportTemplateNew.xlsx');
     });
   });
 

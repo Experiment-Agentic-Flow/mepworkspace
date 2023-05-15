@@ -6,7 +6,7 @@
     <mep-item-catalog-number [catalogNumber]="takeoffDetail.catalogNumber"></mep-item-catalog-number>
   </div>
   <div class="theme-form-group">
-    <mep-item-size formControlName="size" [sizes]="availableSizes$ | async"></mep-item-size>
+    <mep-item-size formControlName="size" [sizes]="availableSizes$ | async" [isEditable]="true"></mep-item-size>
     <div *ngIf="takeoffForm.controls.size?.errors?.required && takeoffForm.controls.size?.touched">
       <label class="theme-input-error-message">
         {{ 'sharedTakeoffFeature.takeoffPanel.sizeRequired' | transloco }}
