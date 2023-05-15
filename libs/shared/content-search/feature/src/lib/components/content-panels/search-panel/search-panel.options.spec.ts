@@ -21,4 +21,19 @@ describe('SearchOptions', () => {
 
     expect(subject.searchTerm).toEqual('search-term');
   });
+
+  const cases: any = [true,false];
+  
+  cases.forEach((data) => {
+    it('should provide true for hideProviderDropdown has been set to true', () => {
+      const subject = new SearchOptions();
+      subject.hideProviderDropdown = data;
+
+      if(data) {
+        expect(subject.hideProviderDropdown).toBeTrue();
+      } else {        
+        expect(subject.hideProviderDropdown).toBeFalse();
+      }
+    });
+  })
 });
