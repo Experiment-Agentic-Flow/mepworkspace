@@ -228,7 +228,7 @@ export class LayersEffects {
       switchMap(([action, forestId, treeId, layers]) => {
         const stylesMap = action.stylesMap;
         const updatedNodes = layers
-          .filter((layer) => layer.metadata?.styleReferenceId)
+          .filter((layer) => !!layer.metadata?.styleReferenceId)
           .map((layer) => {
             const styleReferenceId = layer.metadata?.styleReferenceId;
             const newStyleId = stylesMap[styleReferenceId];
