@@ -22,8 +22,9 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { DxListModule, DxPopupModule } from 'devextreme-angular';
+import { DxContextMenuModule, DxListModule, DxPopupModule } from 'devextreme-angular';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
+import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
 import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { CanvasComponent } from './components/canvas/canvas.component';
@@ -53,6 +54,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     ReactiveFormsModule,
     DxPopupModule,
     DxListModule,
+    DxContextMenuModule,
     NgSelectModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
@@ -77,6 +79,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   ],
   declarations: [
     CanvasComponent,
+    CanvasContextMenuComponent,
     MainGraphicalTakeoffComponent,
     MainGraphicalTakeoffToolbarComponent,
     DetachedGraphicalTakeoffComponent,

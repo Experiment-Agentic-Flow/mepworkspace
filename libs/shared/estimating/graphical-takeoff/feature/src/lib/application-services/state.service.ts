@@ -26,6 +26,8 @@ export abstract class StateService {
   abstract drawingOverlays$: Observable<DrawingOverlay[]>;
   abstract drawingsListFilterText$: Observable<string>;
   abstract enableAddersElevation$: Observable<boolean>;
+  abstract enableMergeSplitAnnotations$: Observable<boolean>;
+  abstract enableMultiPageRuns$: Observable<boolean>;
   abstract enableRenderPDFOnCanvas$: Observable<boolean>;
   abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
@@ -51,6 +53,7 @@ export abstract class StateService {
   abstract downloadDrawingOverlay(overlay: DrawingOverlay);
   abstract downloadMultipleDrawingOverlays(overlays: DrawingOverlay[]);
   abstract getDrawingOverlays(estimateId: string);
+  abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
   abstract linkLineItemAnnotation(linkItem: {
     estimateLineItemId: string;
     annotationGroupId: string;

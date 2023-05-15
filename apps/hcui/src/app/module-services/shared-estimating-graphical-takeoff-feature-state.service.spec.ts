@@ -452,4 +452,11 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
     expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
   });
+
+  it('linkAnnotationGroup should throw', () => {
+    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+    expect(() => {
+      subject.linkAnnotationGroup();
+    }).toThrow();
+  });
 });

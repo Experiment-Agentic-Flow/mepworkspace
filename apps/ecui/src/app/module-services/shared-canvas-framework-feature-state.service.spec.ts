@@ -38,17 +38,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     });
   });
 
-  describe('enableMergeSplitAnnotations$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.mergeSplit = false;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MergeSplitAnnotations: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableMergeSplitAnnotations$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableManualCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -59,6 +48,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+
   describe('enableLengthTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -69,6 +59,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+
   describe('enableAutoCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -78,6 +69,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+
   describe('enableAreaTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -88,6 +80,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+
   describe('enableLegend$', () => {
     [true].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -97,22 +90,13 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+
   describe('enableAddersElevation$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-  describe('enableMultiPageRuns$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.multiPageRuns = false;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -151,13 +135,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     subject.selectNextSelectedDrawing();
 
     expect(facadeSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('linkAnnotationGroup should throw', () => {
-    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-    expect(() => {
-      subject.linkAnnotationGroup();
-    }).toThrow();
   });
 
   describe('featureMeasurementSummary$', () => {

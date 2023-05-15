@@ -46,18 +46,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     });
   });
 
-  describe('enableMergeSplitAnnotations$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        environment.features.mergeSplit = false;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MergeSplitAnnotations: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableMergeSplitAnnotations$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableManualCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -69,6 +57,7 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+
   describe('enableLengthTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -114,17 +103,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     );
   });
 
-  describe('enableMultiPageRuns$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.multiPageRuns = false;
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
-        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-        expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
   describe('enableDebugTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -214,12 +192,6 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
     subject.selectNextSelectedDrawing();
 
     expect(facadeSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it('linkAnnotationGroup should use annotationsFacade', () => {
-    const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
-    subject.linkAnnotationGroup('test-group-id', 'test-takeoff-id');
-    expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('test-group-id', 'test-takeoff-id');
   });
 
   describe('canvasSettings$', () => {
