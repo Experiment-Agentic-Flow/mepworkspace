@@ -345,7 +345,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         this.drawingCompareConfig.originalDrawing.imagePath || this.drawingCompareConfig.originalDrawing.pngPath,
       initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
       initialDrawingColor: '#A10000',
-      initialDrawingTransparency: 1,
+      initialDrawingTransparency: 0,  // this is 1.0 opacity
       revisedDrawingId: this.drawingCompareConfig.revisedDrawing.id,
       revisedDrawingPath:
         this.drawingCompareConfig.revisedDrawing.imagePath || this.drawingCompareConfig.revisedDrawing.pngPath,
