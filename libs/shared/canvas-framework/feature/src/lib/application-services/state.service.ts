@@ -3,8 +3,6 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract enableMergeSplitAnnotations$: Observable<boolean>;
-
   abstract enableManualCountTool$: Observable<boolean>;
 
   abstract enableLengthTool$: Observable<boolean>;
@@ -19,8 +17,6 @@ export abstract class StateService {
 
   abstract enableAddersElevation$: Observable<boolean>;
 
-  abstract enableMultiPageRuns$: Observable<boolean>;
-
   abstract canvasSettings$: Observable<CanvasSettings>;
 
   abstract selectedDrawing$: Observable<Drawing>;
@@ -32,5 +28,4 @@ export abstract class StateService {
   abstract selectPreviousDrawing(): void;
   abstract selectPreviouslySelectedDrawing(): void;
   abstract selectNextSelectedDrawing(): void;
-  abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
 }

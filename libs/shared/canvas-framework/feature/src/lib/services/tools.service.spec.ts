@@ -21,14 +21,12 @@ describe('ToolsService', () => {
 
   beforeEach(() => {
     stateService = MockService(StateService, {
-      enableMergeSplitAnnotations$: of(true),
       enableAreaTool$: of(true),
       enableManualCountTool$: of(true),
       enableLengthTool$: of(true),
       enableAutoCountTool$: of(true),
       enableAutomateTakeoffTool$: of(true),
       enableAddersElevation$: of(true),
-      enableMultiPageRuns$: of(true),
       canvasSettings$: of(),
       enableLegend$: of(false),
       enableDebugTool$: of(),

@@ -6,19 +6,18 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   DxButtonModule,
   DxColorBoxModule,
-  DxContextMenuModule,
   DxDataGridModule,
   DxDropDownBoxModule,
   DxPopupModule,
   DxSelectBoxModule,
   DxTextBoxModule,
   DxTooltipModule,
-  DxTreeViewModule
+  DxTreeViewModule,
 } from 'devextreme-angular';
-import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { PointStyleViewerComponent } from './components/point-style-viewer/point-style-viewer.component';
 import { ToolsService } from './services/tools.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -32,28 +31,21 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DxDropDownBoxModule,
     DxTreeViewModule,
     DxTooltipModule,
-    DxContextMenuModule,
     TranslocoModule,
-    TranslocoLocaleModule.forRoot()
+    TranslocoLocaleModule.forRoot(),
   ],
-  declarations: [
-    ContextMenuComponent,
-    PointStyleViewerComponent
-  ],
-  exports: [
-    ContextMenuComponent,
-    PointStyleViewerComponent
-  ],
-  providers:[
+  declarations: [PointStyleViewerComponent],
+  exports: [PointStyleViewerComponent],
+  providers: [
     ToolsService,
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {
         scope: featureScopeName,
-        loader: featureScopeLoader
+        loader: featureScopeLoader,
       },
-      multi: true
-    }
-  ]
+      multi: true,
+    },
+  ],
 })
 export class SharedCanvasFrameworkFeatureModule {}

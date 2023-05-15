@@ -1,5 +1,4 @@
 import { Component, Input, OnDestroy } from '@angular/core';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   ActiveCanvasService,
   AnnotationAddPointProcessor,
@@ -11,20 +10,21 @@ import {
   CursorEventsProcessor,
   KeyboardEventsHandler,
 } from '@hcworkspace/shared/canvas-framework/util';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
+import { AnnotationClipboard } from '../../../../../../../canvas-framework/feature/src/lib/services/annotation.clipboard';
+import { ToolsService } from '../../../../../../../canvas-framework/feature/src/lib/services/tools.service';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationClipboard } from '../../services/annotation.clipboard';
-import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-canvas-context-menu',
-  templateUrl: './context-menu.component.html',
-  styleUrls: ['./context-menu.component.scss'],
+  templateUrl: './canvas-context-menu.component.html',
+  styleUrls: ['./canvas-context-menu.component.scss'],
 })
-export class ContextMenuComponent implements OnDestroy {
+export class CanvasContextMenuComponent implements OnDestroy {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
   @Input() adderElevationPaneOpen: boolean;

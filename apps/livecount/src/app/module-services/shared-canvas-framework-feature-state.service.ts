@@ -14,7 +14,6 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
   providedIn: 'root',
 })
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
-  enableMergeSplitAnnotations$: Observable<boolean>;
   enableManualCountTool$: Observable<boolean>;
   enableLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
@@ -23,7 +22,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableLegend$: Observable<boolean>;
   enableAddersElevation$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
-  enableMultiPageRuns$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
   enableDebugTool$: Observable<boolean>;
   featureMeasurementSummary$: Observable<boolean>;
@@ -39,9 +37,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     const environmentFeatures = environment.features;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
 
-    this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
-    );
     this.enableManualCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
     );
@@ -62,9 +57,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
-    );
-    this.enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_MultiPageRuns || environmentFeatures.multiPageRuns)
     );
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings ?? (defaultData.canvasSettings as CanvasSettings))
@@ -97,9 +89,5 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
   selectNextSelectedDrawing(): void {
     this.drawingsFacade.selectNextSelectedDrawing();
-  }
-
-  linkAnnotationGroup(groupId: string, takeoffId: string): void {
-    this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
   }
 }

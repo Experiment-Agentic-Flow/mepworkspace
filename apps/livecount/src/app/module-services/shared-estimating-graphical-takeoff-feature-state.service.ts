@@ -43,6 +43,12 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
+  enableMergeSplitAnnotations$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
+  );
+  enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
+  );
   enableRenderPDFOnCanvas$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_RenderPdfOnCanvas));
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
@@ -137,7 +143,11 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     super();
   }
 
-  public setScaleOnDrawing(scale: Scale, activeDrawing: Drawing): void {
+  linkAnnotationGroup(groupId: string, takeoffId: string): void {
+    this.annotationsFacade.linkAnnotationGroup(groupId, takeoffId);
+  }
+
+  setScaleOnDrawing(scale: Scale, activeDrawing: Drawing): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }

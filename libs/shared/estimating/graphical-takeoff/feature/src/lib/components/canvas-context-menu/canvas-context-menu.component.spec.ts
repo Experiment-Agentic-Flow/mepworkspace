@@ -1,32 +1,33 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { StateService, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
+  ActiveCanvasService,
+  AnnotationAddPointProcessor,
+  AnnotationDeleteProcessor,
+  AnnotationSplitProcessor,
   CanvasManager,
   ContextInfo,
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
-  AnnotationDeleteProcessor,
-  AnnotationSplitProcessor,
-  AnnotationAddPointProcessor,
-  ActiveCanvasService,
   NextTakeoff,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { AnnotationClipboard } from '../../services/annotation.clipboard';
-import { ContextMenuComponent } from './context-menu.component';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { AnnotationClipboard } from '../../../../../../../canvas-framework/feature/src/lib/services/annotation.clipboard';
+import { StateService } from '../../application-services/state.service';
+import { CanvasContextMenuComponent } from './canvas-context-menu.component';
 
-describe('ContextMenuComponent', () => {
-  let component: ContextMenuComponent;
-  let fixture: ComponentFixture<ContextMenuComponent>;
+describe('CanvasContextMenuComponent', () => {
+  let component: CanvasContextMenuComponent;
+  let fixture: ComponentFixture<CanvasContextMenuComponent>;
 
   const BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   const BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
@@ -85,7 +86,7 @@ describe('ContextMenuComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [
-        ContextMenuComponent,
+        CanvasContextMenuComponent,
         DxTemplateTestDoubleDirective,
         DxContextMenuDoubleComponent,
         DxPopupTestDoubleComponent,
@@ -107,7 +108,7 @@ describe('ContextMenuComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ContextMenuComponent);
+    fixture = TestBed.createComponent(CanvasContextMenuComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -323,7 +324,7 @@ describe('ContextMenuComponent', () => {
             beforeEach(() => {
               const stateServiceStub = TestBed.inject(StateService);
               stateServiceStub.canvasSettings$ = of(<any>{ verticalLength: 'Elevation' });
-              fixture = TestBed.createComponent(ContextMenuComponent);
+              fixture = TestBed.createComponent(CanvasContextMenuComponent);
               component = fixture.componentInstance;
               fixture.detectChanges();
             });
@@ -389,7 +390,7 @@ describe('ContextMenuComponent', () => {
               scale: { id: '123', scaleType: ScaleType.NoScale },
             });
 
-            fixture = TestBed.createComponent(ContextMenuComponent);
+            fixture = TestBed.createComponent(CanvasContextMenuComponent);
             component = fixture.componentInstance;
             fixture.detectChanges();
 
@@ -399,7 +400,7 @@ describe('ContextMenuComponent', () => {
             const stateServiceStub = TestBed.inject(StateService);
             stateServiceStub.selectedDrawing$ = of(<any>undefined);
 
-            fixture = TestBed.createComponent(ContextMenuComponent);
+            fixture = TestBed.createComponent(CanvasContextMenuComponent);
             component = fixture.componentInstance;
             fixture.detectChanges();
             expect(component.isIsometric).toBeFalsy();
@@ -408,7 +409,7 @@ describe('ContextMenuComponent', () => {
             const stateServiceStub = TestBed.inject(StateService);
             stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '123', scale: undefined });
 
-            fixture = TestBed.createComponent(ContextMenuComponent);
+            fixture = TestBed.createComponent(CanvasContextMenuComponent);
             component = fixture.componentInstance;
             fixture.detectChanges();
             expect(component.isIsometric).toBeFalsy();
@@ -580,7 +581,7 @@ describe('ContextMenuComponent', () => {
                 scale: { id: '123', scaleType: ScaleType.NoScale },
               });
 
-              fixture = TestBed.createComponent(ContextMenuComponent);
+              fixture = TestBed.createComponent(CanvasContextMenuComponent);
               component = fixture.componentInstance;
               fixture.detectChanges();
 
@@ -600,7 +601,7 @@ describe('ContextMenuComponent', () => {
               const stateServiceStub = TestBed.inject(StateService);
               stateServiceStub.selectedDrawing$ = of(<any>undefined);
 
-              fixture = TestBed.createComponent(ContextMenuComponent);
+              fixture = TestBed.createComponent(CanvasContextMenuComponent);
               component = fixture.componentInstance;
               fixture.detectChanges();
 
@@ -739,7 +740,7 @@ describe('ContextMenuComponent', () => {
             it('should NOT show the "Split" item if the feature flag is not enabled', () => {
               const stateServiceStub = TestBed.inject(StateService);
               stateServiceStub.enableMergeSplitAnnotations$ = of(false);
-              const fixture = TestBed.createComponent(ContextMenuComponent);
+              const fixture = TestBed.createComponent(CanvasContextMenuComponent);
               const component = fixture.componentInstance;
               (contextProcessor.canSplit as any).and.returnValue(true);
 
@@ -787,7 +788,7 @@ describe('ContextMenuComponent', () => {
             it('should NOT show the "Merge" item if the feature flag is not enabled', () => {
               const stateServiceStub = TestBed.inject(StateService);
               stateServiceStub.enableMergeSplitAnnotations$ = of(false);
-              const fixture = TestBed.createComponent(ContextMenuComponent);
+              const fixture = TestBed.createComponent(CanvasContextMenuComponent);
               const component = fixture.componentInstance;
               (contextProcessor.canMerge as any).and.returnValue(true);
 

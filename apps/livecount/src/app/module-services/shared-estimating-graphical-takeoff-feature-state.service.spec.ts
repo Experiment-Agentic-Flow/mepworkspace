@@ -20,8 +20,12 @@ import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-es
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
+  let annotationsFacade: AnnotationsFacade;
+
   beforeEach(() => {
-    const annotationsFacade = MockService(AnnotationsFacade);
+    annotationsFacade = MockService(AnnotationsFacade);
+    spyOnAllFunctions(annotationsFacade);
+
     const autocountFacade = MockService(AutocountFacade);
     const drawingFacade = MockService(DrawingsFacade, {
       activeDrawingScale$: of(),
@@ -59,7 +63,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
-        }
+        },
       ],
     });
   });
@@ -240,9 +244,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   });
 
   it('Should call update and updateCurrentAdderOrElevationValue drawing through the annotations facade', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-    spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
-
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
     service.updateCurrentAdderOrElevationValue(123);
@@ -251,7 +252,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   });
 
   it('should set currentAdderOrElevationValue$ with the currentAdderOrElevationValue$ from the AnnotationsFacade', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.currentAdderOrElevationValue$ = of(456);
 
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
@@ -384,7 +384,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     it('should call downloadMultipleDrawingOverlays from DrawingsFacade', () => {
       const overlaysMock = [
         { name: 'Test Overlay', estimateId: 'estimateId' },
-        { name: 'Test Overlay 2', estimateId: 'estimateId' }
+        { name: 'Test Overlay 2', estimateId: 'estimateId' },
       ] as DrawingOverlay[];
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -405,5 +405,11 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         expect(subject.isDownloadDrawingOverlayInProgress$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  it('linkAnnotationGroup should use annotationsFacade', () => {
+    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+    subject.linkAnnotationGroup('test-group-id', 'test-takeoff-id');
+    expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('test-group-id', 'test-takeoff-id');
   });
 });
