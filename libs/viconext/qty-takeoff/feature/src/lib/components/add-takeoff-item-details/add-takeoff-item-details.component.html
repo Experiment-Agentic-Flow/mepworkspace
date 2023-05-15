@@ -1,36 +1,36 @@
-      <form [formGroup]="itemDetailsForm" id="itemDetailsForm" autocomplete="off"
-        [class.submitted]="isSubmitted">
-        <div id="item-catalog-description" *transloco="let t; read: 'qtyTakeoffFeature.addTakeoff.addTakeoffPanel'">
-          <div class="form-group" [formGroup]="itemDetailsForm">
-            <label for="txtItemDescription">{{ t('itemDescription') }}<span class="item-required-mark">&nbsp;*</span></label>
-            <div class="input-container">
-              <input #txtItemDescription id="txtItemDescription" class="theme-input input-with-clear" name="description"
-                formControlName="description" [placeholder]="t('itemDescriptionPlaceHolder')" maxlength="100" type="search"
-                title="{{ description.value }}" [class.invalid]="(description.errors && isSubmitted) || (isItemDescriptionUniqueError && !isSubmitted)"
-                mepClearButton trim="blur" (change)="onDescriptionChanged($event)"/>
-            </div>
-            <div class="theme-input-error-message"
-              *ngIf="description.errors && isSubmitted && description.errors.required">
-              Item Description Required
-            </div>
-            <div class="theme-input-error-message" *ngIf="isItemDescriptionUniqueError && !isSubmitted">
-              Item Description Must Be Unique
-            </div>
-          </div>
+<form [formGroup]="itemDetailsForm" id="itemDetailsForm" autocomplete="off" [class.submitted]="isSubmitted">
+  <div id="item-catalog-description" *transloco="let t; read: 'qtyTakeoffFeature'">
+    <div class="form-group" [formGroup]="itemDetailsForm">
+      <label for="txtItemDescription">{{ t('addTakeoff.addTakeoffPanel.itemDescription') }}<span
+          class="item-required-mark">&nbsp;*</span></label>
+      <div class="input-container">
+        <input #txtItemDescription id="txtItemDescription" class="theme-input input-with-clear" name="description"
+          formControlName="description" [placeholder]="t('addTakeoff.addTakeoffPanel.itemDescriptionPlaceHolder')"
+          maxlength="100" type="search" title="{{ description.value }}"
+          [class.invalid]="(description.errors && isFormSubmitted) || (isItemDescriptionUniqueError && !isFormSubmitted)"
+          mepClearButton trim="blur" (change)="onDescriptionChange($event)" />
+      </div>
+      <div class="theme-input-error-message" *ngIf="(description.errors && isFormSubmitted)">
+        {{ t('validations.itemDescription.isRequired') }}
+      </div>
+      <div class="theme-input-error-message" *ngIf="isItemDescriptionUniqueError && isFormSubmitted">
+        {{ t('validations.itemDescription.mustBeUnique') }}
+      </div>
+    </div>
 
-          <!--Item type-->
-          <div class="form-group" [formGroup]="itemDetailsForm">
-            <label for="txtItemType">{{ t('itemType') }}</label>
-            <ng-select id="itemTypeSelect" formControlName="itemType" [clearable]="false" [searchable]="false" bindLabel="{{ t('itemTypePlaceHolder') }}"
-              (change)="onItemTypeChanged($event)" >
-              <ng-option *ngFor="let type of itemTypes" [value]="type.id">
-                {{type.name}}
-              </ng-option>
-            </ng-select>
-            <div class="theme-input-error-message"
-              *ngIf="itemType.errors && isSubmitted && itemType.errors.required">
-              Item Type Required
-            </div>
-          </div>
-        </div>
-      </form>
+    <!--Item type-->
+    <div class="form-group" [formGroup]="itemDetailsForm">
+      <label for="txtItemType">{{ t('addTakeoff.addTakeoffPanel.itemType') }}</label>
+      <ng-select id="itemTypeSelect" formControlName="itemType" [clearable]="false" [searchable]="false"
+        bindLabel="{{ t('addTakeoff.addTakeoffPanel.itemTypePlaceHolder') }}" bindValue="value"
+        (change)="onItemTypeChange($event)">
+        <ng-option *ngFor="let type of itemTypes" [value]="type.id">
+          {{type.name}}
+        </ng-option>
+      </ng-select>
+      <div class="theme-input-error-message" *ngIf="(itemType.errors && isFormSubmitted)">
+        {{ t('validations.itemType.isRequired') }}
+      </div>
+    </div>
+  </div>
+</form>

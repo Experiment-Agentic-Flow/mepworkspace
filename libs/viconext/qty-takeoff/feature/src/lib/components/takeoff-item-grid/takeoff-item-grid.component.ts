@@ -39,7 +39,6 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
 
     const keys = Object.keys(changes);
-
     if (keys.includes("takeoffItems")){
       this.refreshGrid();
     }

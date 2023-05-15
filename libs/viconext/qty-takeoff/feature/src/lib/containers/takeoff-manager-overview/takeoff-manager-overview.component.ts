@@ -25,7 +25,7 @@ export class TakeoffManagerOverviewComponent {
     this.takeoffItemDetailsFacade.updatedTakeoffItemDescription$.pipe(takeUntil(this.unsubscribe$)).subscribe((newTakeoffItemDesc) => {
       if(newTakeoffItemDesc){
         let itemWithDesc = this.takeoffItems.find(item => item.itemDescription.toLowerCase() === newTakeoffItemDesc.toLowerCase());
-        this.takeoffItemDetailsFacade.setIsLineItemDescriptionUniqueError(itemWithDesc? true: false);
+        this.takeoffItemDetailsFacade.setIsItemDescriptionUniqueError(itemWithDesc? true: false);
       }
     });
   }
