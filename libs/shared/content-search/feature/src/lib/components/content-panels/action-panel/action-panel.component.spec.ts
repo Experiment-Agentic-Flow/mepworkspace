@@ -385,7 +385,7 @@ describe('ActionPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#selectedFilterCategories'));
+      const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#showSelectedItemsCount'));
 
       expect(createSelecteCategoriesCount).toBeTruthy();
     });
@@ -397,7 +397,7 @@ describe('ActionPanelComponent', () => {
 
       fixture.detectChanges();
 
-      const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#selectedFilterCategories'));
+      const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#showSelectedItemsCount'));
 
       expect(createSelecteCategoriesCount).toBeFalsy();
     });
