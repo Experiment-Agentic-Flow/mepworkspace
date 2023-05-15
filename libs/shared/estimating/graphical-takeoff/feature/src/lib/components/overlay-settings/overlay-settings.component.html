@@ -1,24 +1,49 @@
 <div id="overlaySettingsContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
   <h3 class="subtitle" id="overlaySettingsHeaderSubtitle">{{ t('overlaySettings') }}</h3>
-  <div class="settings-container">
-    <div class="drawing-names" id="activeDrawingNameHeader">{{ activeDrawingName }}</div>
-    <div id="hideHeader">Hide</div>
-    <div class="hide-toggle-container">
-      <mep-toggle-button 
-        class="drawing-hide-toggle"
-        (valueChanged)="onToggleImage($event, false)"
-      > </mep-toggle-button>
+  <div *ngFor="let entry of entries; let ix = index">
+    <div class="settings-container">
+      <div class="drawing-names">{{ ix === 1 ? overlayDrawingName : activeDrawingName }}</div>
+      <div id="hideHeader">{{ t('hide') }}</div>
+      <div class="hide-toggle-container">
+        <mep-toggle-button 
+          class="drawing-hide-toggle"
+          (valueChanged)="onToggleImage($event, ix)"
+        > </mep-toggle-button>
+      </div>
     </div>
-  </div>
 
-  <div class="settings-container">
-    <div class="drawing-names" id="overlayDrawingNameHeader">{{ overlayDrawingName }}</div>
-    <div id="hideHeader">Hide</div>
-    <div class="hide-toggle-container">
-      <mep-toggle-button 
-        class="drawing-hide-toggle"
-        (valueChanged)="onToggleImage($event, true)" 
-      > </mep-toggle-button>
+    <div class="row">
+      <div class="col-md-8">
+          <label class="theme-input-label">{{ t('transparency') }}</label>
+        <input
+          type="range"
+          class="theme-input p-0"
+          (change)="onTransparencyChange($event, ix)"
+          [(value)]="entry.transparency"
+          [disabled]="entry.isDisabled"
+          min="0"
+          max="80"
+        />
+      </div>
+      <div class="col-md-1 transparency-value label-font">
+        <span>{{ entry.transparency }}%</span>
+      </div>
+
+      <div class="col-md-3 pick-color">
+        <span>{{ t('color') }}</span>
+        <input
+          type="text"
+          class="colorPicker color-picker-box"
+          readonly
+          [disabled]="entry.isDisabled"
+          [cpPosition]="'bottom-left'"
+          [cpPresetColors]="presetColors"
+          [colorPicker]="entry.color"
+          [value]="entry.color"
+          [style.background]="entry.color"
+          (colorPickerChange)="onColorPickerChanged($event, ix)"
+        />
+      </div>
     </div>
   </div>
 </div>

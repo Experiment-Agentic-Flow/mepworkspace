@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, OnInit, EventEmitter } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({
@@ -6,33 +6,127 @@ import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
   templateUrl: './overlay-settings.component.html',
   styleUrls: ['./overlay-settings.component.scss'],
 })
-export class OverlaySettingsComponent {
+export class OverlaySettingsComponent implements OnInit, OnChanges {
+  readonly activeTransparencyDefault = 0;
+  readonly overlayTransparencyDefault = 35;
+  readonly activeColorDefault = '#A10000';
+  readonly overlayColorDefault = '#012394';
 
   @Input() activeDrawingName: string;
   @Input() overlayDrawingName: string;
+
+  @Input() activeDrawingColor: string;
+  @Input() overlayDrawingColor: string;
+
+  @Input() activeDrawingTransparency: number;
+  @Input() overlayDrawingTransparency: number;
+
+  @Output() changedOverlaySettings = new EventEmitter<{ isOverlayImage: boolean, color?: string, transparency?: number }>();
 
   activeImageToggle;
   overlayImageToggle;
   resetInProgress = false;
 
+  entries: { transparency: number, color: string, isDisabled: boolean }[] = [
+    { transparency: this.activeTransparencyDefault, color: this.activeColorDefault, isDisabled: false },
+    { transparency: this.overlayTransparencyDefault, color: this.overlayColorDefault, isDisabled: false }
+  ];
+
+  presetColors = [
+    '#000',
+    '#434343',
+    '#666',
+    '#999',
+    '#b7b7b7',
+    '#ccc',
+    '#d9d9d9',
+    '#efefef',
+    '#f3f3f3',
+    '#fff',
+    '#980000',
+    '#f00',
+    '#f90',
+    '#ff0',
+    '#0f0',
+    '#0ff',
+    '#4a86e8',
+    '#00f',
+    '#90f',
+    '#f0f',
+  ];
+
+
   constructor(private canvasManager: CanvasManager){}
 
-  onToggleImage(e, isOverlayImage ) {
+  ngOnInit() {
+    //this.loadEntries();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    this.loadEntries();
+  }
+
+  loadEntries() {    
+    this.entries[0].color = this.activeDrawingColor ?? this.activeColorDefault;
+    this.entries[1].color = this.overlayDrawingColor ?? this.overlayColorDefault;
+
+    this.entries[0].transparency = this.activeDrawingTransparency ?? this.activeTransparencyDefault;
+    this.entries[1].transparency =  this.overlayDrawingTransparency ?? this.overlayTransparencyDefault;
+  }
+
+  // if we prefer to deal with opacity in the canvas...
+  transparencyToOpacity(transparency: number): number {
+    return transparency && transparency <= 100 && transparency >= 0 ? (100 - transparency) / 100 : 1;
+  }
+
+  onToggleImage(event, index: number ) {
+    const isOverlayImage = index === 1;
+    const hide = !!event.value;
+
     if (!this.resetInProgress){
-      if (e.value){
+      this.entries[index].isDisabled = hide;
+
+      if (hide) {
         this.canvasManager.hideImage(isOverlayImage);
-      }
-      else{
-        this.canvasManager.showImage(isOverlayImage);
+      } else {
+        const opacity = this.transparencyToOpacity(this.entries[index].transparency);
+        this.canvasManager.showImage(isOverlayImage, opacity);
       }
 
       if (isOverlayImage){
-        this.overlayImageToggle = e.component;
-      }else{
-        this.activeImageToggle = e.component;
+        this.overlayImageToggle = event.component;
+      } else {
+        this.activeImageToggle = event.component;
       }
     }
   }
+
+  onTransparencyChange(event, index: number) {
+    const isOverlayImage = index === 1;
+    const value = event.target.value;
+    const newTransparency = typeof value === "number" ? value : parseFloat(value);
+
+    this.entries[index].transparency = newTransparency;
+    const opacity = this.transparencyToOpacity(newTransparency);
+    
+    // update image immediately
+    this.canvasManager.changeImageOpacity(isOverlayImage, opacity);
+
+    // emit result so parent can save the change somewhere
+    this.changedOverlaySettings.emit({isOverlayImage: isOverlayImage, transparency: newTransparency});
+  }
+
+  onColorPickerChanged(newColor: string, index: number) {
+    const isOverlayImage = index === 1;
+
+    this.entries[index].color = newColor;
+
+    // update image immediately
+    this.canvasManager.changeImageColor(isOverlayImage, newColor);
+
+    // emit result so parent can save the change somewhere
+    this.changedOverlaySettings.emit({isOverlayImage: isOverlayImage, color: newColor});
+  }  
 
   resetSettings(){
     this.resetInProgress = true;

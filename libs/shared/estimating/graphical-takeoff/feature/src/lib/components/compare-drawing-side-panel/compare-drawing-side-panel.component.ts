@@ -59,12 +59,26 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     this.overlaysForDrawing$ = combineLatest([this.stateService.drawingOverlays$, this.stateService.selectedDrawing$]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
-        this.activeDrawing = selectedDrawing;
-        this.savedOverlaysComponent?.deselectAll();
+        let drawingId: string;
+        
+        console.log("selectedDrawing: " + selectedDrawing?.id);
+        console.log("savedOverlays: " + savedOverlays.map(sol => sol.name).join(","));
+        if (selectedDrawing) {
+          drawingId = selectedDrawing.id;
+          this.activeDrawing = selectedDrawing;
+        } else if (this.currentOverlay) {
+          drawingId = this.currentOverlay.initialDrawingId;
+        }
+
+        if ( ! this.currentOverlay)
+          this.savedOverlaysComponent?.deselectAll();
+
         this.overlaysForDrawing = savedOverlays.filter(
           (overlay) =>
-            overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id
+            overlay?.initialDrawingId === drawingId || overlay?.revisedDrawingId === drawingId
         );
+
+        console.log("overlaysForDrawing: " + this.overlaysForDrawing.map(sol => sol.name).join(","));
         return this.overlaysForDrawing;
       })
     );
@@ -114,6 +128,35 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     this.isExportOverlayPopupOpen = false;
   }
 
+  onChangedOverlaySettings(event: { isOverlayImage: boolean; color?: string, transparency?: number }) {
+    if (this.currentOverlay && event) {
+      const newOverlay = { } as DrawingOverlay;
+
+      this.currentOverlay = this.currentOverlay as DrawingOverlay;
+      Object.assign(newOverlay, this.currentOverlay);
+      const index = this.overlaysForDrawing.indexOf(this.currentOverlay);
+      if (index >= 0) {
+        this.overlaysForDrawing = this.overlaysForDrawing.splice(index, 1);
+        this.overlaysForDrawing.push(newOverlay);
+        this.currentOverlay = newOverlay;
+      }
+
+      if (event.isOverlayImage) {
+        if (event.color != undefined)
+          this.currentOverlay.revisedDrawingColor = event.color;
+        if (event.transparency != undefined)
+          this.currentOverlay.revisedDrawingTransparency = event.transparency;
+      } else {
+        if (event.color != undefined)
+          this.currentOverlay.initialDrawingColor = event.color;
+        if (event.transparency != undefined)
+          this.currentOverlay.revisedDrawingTransparency = event.transparency;
+      }
+
+      this.stateService.updateDrawingOverlay(this.currentOverlay);      
+      //this.currentOverlayChange.emit(this.currentOverlay);
+    }
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
@@ -144,6 +187,13 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       this.overlayDrawingName = this.getDrawingName(drawingOverlay.revisedDrawingId);
     }
 
+    let overlayOpacity: number;
+    let activeOpacity: number;
+    if (typeof drawingOverlay.revisedDrawingTransparency === 'number')
+      overlayOpacity = this.transparencyToOpacity(drawingOverlay.revisedDrawingTransparency);
+    if (typeof drawingOverlay.initialDrawingTransparency === 'number')
+      activeOpacity = this.transparencyToOpacity(drawingOverlay.initialDrawingTransparency);
+
     this.canvasManager
       .setOverlayImage({
         overlayDrawingPath,
@@ -151,10 +201,16 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
         invertOverlayMatrix,
         overlayColor: drawingOverlay.revisedDrawingColor,
         activeColor: drawingOverlay.initialDrawingColor,
+        overlayOpacity: overlayOpacity,
+        activeOpacity: activeOpacity,
       })
       .catch(() => {
         console.error('Setting overlay image on canvas failed.');
       });
+  }
+
+  private transparencyToOpacity(transparency: number): number {
+    return transparency && transparency <= 100 && transparency >= 0 ? (100 - transparency) / 100 : 1;
   }
 
   private getDrawingName(drawingId): string {
