@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HvacShopDataService } from './hvac-shop-data.service';
 import { HvacStandardsConfig } from '../config/hvac-standards.config';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Gauge, Metal, UpdateMetalRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Shop, Standard, UpdateStandardRequest, CreateStandardRequest, Shape, Dimension, PressureClass, UpdateDimensionRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('HvacShopDataService', () => {
   const config: HvacStandardsConfig = <any>{};
@@ -37,7 +37,7 @@ describe('HvacShopDataService', () => {
     it('should get the shops', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
-      const testShops : Shop[] = [
+      const testShops: Shop[] = [
         { 'shopId': 'testShop1', 'name': 'Test Shop 1' },
         { 'shopId': 'testShop2', 'name': 'Test Shop 2' }
       ];
@@ -83,7 +83,7 @@ describe('HvacShopDataService', () => {
       const testShop = 'testShop';
       const getShopIdSpy = spyOn(service, 'getMockShopId').and.returnValue(testShop);
       const emissions = [];
-      service.createShop({name: 'DummyCompanyName'}).subscribe((e) => emissions.push(e));
+      service.createShop({ name: 'DummyCompanyName' }).subscribe((e) => emissions.push(e));
 
       // account for the delay
       tick(1501);
@@ -119,10 +119,10 @@ describe('HvacShopDataService', () => {
     it('should create a new standard', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
 
-      const createStandardRequest : CreateStandardRequest = {
+      const createStandardRequest: CreateStandardRequest = {
         name: "New Dummy Standard"
       };
-      
+
       const emissions = [];
       service.createStandard(createStandardRequest).subscribe((e) => emissions.push(e));
 
@@ -137,8 +137,8 @@ describe('HvacShopDataService', () => {
     it('should return an edited metal', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       const metalId = 'z16'
-      const request : UpdateMetalRequest = { name: 'New metal name', };
-      const expectedMetal: Metal = {metalId: metalId, name: request.name }
+      const request: UpdateMetalRequest = { name: 'New metal name', };
+      const expectedMetal: Metal = { metalId: metalId, name: request.name }
 
       const emissions = [];
       service.editMetal(metalId, request).subscribe((e) => emissions.push(e));
@@ -151,14 +151,41 @@ describe('HvacShopDataService', () => {
     }));
   });
 
+  describe('editDimension', () => {
+    it('should return an edited dimension', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      let idCount = 0;
+      spyOn(service, 'getUuid').and.callFake(() => {
+        return `${idCount++}`;
+      });
+      service.dimensions = service.createMockDimensions();
+      const dimensionId = '0';
+      const dimension = 0;
+      const gauge = 10;
+      const shape = Object.values(Shape)[Shape.Rectangular];
+      const pressureClassId = '9d1b2222-79f3-42a9-ae2f-7b5ce0654705';
+      const request: UpdateDimensionRequest = { dimension, gauge };
+      const expectedDimension: Dimension = { dimensionId, dimension, gauge, shape, pressureClassId }
+
+      const emissions = [];
+      service.editDimension(dimensionId, request).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(emissions[0]).toEqual(expectedDimension);
+      expect(service.dimensions.find(m => m.dimensionId == dimensionId)).toEqual(expectedDimension);
+    }));
+  });
+
   describe('editStandard', () => {
     it('should return an edited standard', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       const name = 'New standard name';
       const standardId = 'zs46';
-      const pressureClasses = [{name: '2" W.G. (Mock)'}];
-      const request : UpdateStandardRequest = {name: name,  pressureClasses: pressureClasses};
-      const editedStandard = {name: name, standardId: standardId, pressureClasses: pressureClasses};
+      const pressureClasses = [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId' }];
+      const request: UpdateStandardRequest = { name: name, pressureClasses: pressureClasses };
+      const editedStandard = { name: name, standardId: standardId, pressureClasses: pressureClasses };
       const emissions = [];
 
       service.editStandard(standardId, request).subscribe((e) => emissions.push(e));
@@ -191,10 +218,10 @@ describe('HvacShopDataService', () => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
       const testMetals: Metal[] = [
-        { "metalId": "Aluminum", "name": "Aluminum (Mock)"},
-        { "metalId": "GalvanizedSteel", "name": "Galvanized Steel (Mock)"},
-        { "metalId": "StainlessSteel", "name": "Stainless Steel (Mock)"},
-        { "metalId": "Titanium", "name": "Titanium (Mock)"},
+        { "metalId": "Aluminum", "name": "Aluminum (Mock)" },
+        { "metalId": "GalvanizedSteel", "name": "Galvanized Steel (Mock)" },
+        { "metalId": "StainlessSteel", "name": "Stainless Steel (Mock)" },
+        { "metalId": "Titanium", "name": "Titanium (Mock)" },
       ];
       const getMetalsSpy = spyOn(service, 'getMockMetals').and.returnValue(testMetals);
       const emissions = [];
@@ -238,6 +265,44 @@ describe('HvacShopDataService', () => {
     }));
   });
 
+  describe('getDimensions', () => {
+    it('should get the dimensions by the metal id', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      // mock the results so that we can test what we get back
+      const testDimensions: Dimension[] = [
+        { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+        { dimensionId: 'dimensionId2', dimension: 2, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+      ];
+      const getDimensionsSpy = spyOn(service, 'getMockDimensions').and.returnValue(testDimensions);
+      const emissions = [];
+      service.getDimensions('pressureClassId1', Shape.Rectangular).subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(getDimensionsSpy).toHaveBeenCalledTimes(1);
+      expect(emissions[0]).toEqual(testDimensions);
+    }));
+  });
+
+  describe('getPressureClass', () => {
+    it('should get the pressureClasss by the metal id', fakeAsync(() => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      // mock the results so that we can test what we get back
+      const testPressureClass: PressureClass = { pressureClassId: 'pressureClassId1', name: 'pressureClass 1', standardId: 'standardId1' };
+
+      const getPressureClassSpy = spyOn(service, 'getMockPressureClass').and.returnValue(testPressureClass);
+      const emissions = [];
+      service.getPressureClass('pressureClassId1').subscribe((e) => emissions.push(e));
+
+      // account for the delay
+      tick(1501);
+
+      expect(getPressureClassSpy).toHaveBeenCalledTimes(1);
+      expect(emissions[0]).toEqual(testPressureClass);
+    }));
+  });
+
   describe('getMockGauges', () => {
     it('should get gauges', () => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
@@ -251,8 +316,8 @@ describe('HvacShopDataService', () => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
       const testStandards: Standard[] = [
-        { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)",pressureClasses: [{name: '2" W.G. (Mock)'}]},
-        { "standardId": "GalvanizedSteel SMACNA", "name": "Galvanized Steel SMACNA (Mock)", pressureClasses: [{name: '2" W.G. (Mock)'}]},
+        { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", pressureClasses: [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId 1' }] },
+        { "standardId": "GalvanizedSteel SMACNA", "name": "Galvanized Steel SMACNA (Mock)", pressureClasses: [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId 2' }] },
       ];
       const getStandardsSpy = spyOn(service, 'getMockStandards').and.returnValue(testStandards);
       const emissions = [];
@@ -270,7 +335,7 @@ describe('HvacShopDataService', () => {
     it('should get a single standard', fakeAsync(() => {
       const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
       // mock the results so that we can test what we get back
-      const testStandard: Standard = { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", pressureClasses: [{name: '2" W.G. (Mock)'}]};
+      const testStandard: Standard = { "standardId": "Aluminum SMACNA", "name": "Aluminum SMACNA (Mock)", pressureClasses: [{ name: '2" W.G. (Mock)', pressureClassId: 'pressureClassId' }] };
       const getStandardSpy = spyOn(service, 'getMockStandard').and.returnValue(testStandard);
       const emissions = [];
       service.getStandard(null).subscribe((e) => emissions.push(e));
@@ -289,7 +354,7 @@ describe('HvacShopDataService', () => {
       const standards = service.getMockStandards();
       expect(standards[0].standardId).toBe("Aluminum SMACNA Low Pressure");
       expect(standards[0].name).toBe("Aluminum SMACNA Low Pressure (Mock)");
-      expect(standards.length).toBe(37);
+      expect(standards.length).toEqual(service.standards.length);
     });
   });
 
@@ -299,6 +364,28 @@ describe('HvacShopDataService', () => {
       const standard = service.getMockStandard('Aluminum SMACNA Low Pressure');
       expect(standard.standardId).toBe('Aluminum SMACNA Low Pressure');
       expect(standard.name).toBe('Aluminum SMACNA Low Pressure (Mock)');
+    });
+  });
+
+  describe('getMockDimensions', () => {
+    it('should get dimensions', () => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      spyOn(service, 'getUuid').and.returnValue('dimensionId');
+      service.dimensions = service.createMockDimensions();
+      const dimensions = service.getMockDimensions('9d1b2222-79f3-42a9-ae2f-7b5ce0654705', Shape.Rectangular);
+      expect(dimensions[0].dimensionId).toBe('dimensionId');
+      expect(dimensions[0].dimension.toString()).toBe('8');
+      expect(dimensions[0].gauge.toString()).toBe('16');
+      expect(dimensions.length).toBe(18);
+    });
+  });
+
+  describe('getMockPressureClass', () => {
+    it('should get a single pressure class', () => {
+      const service: HvacShopDataService = TestBed.inject(HvacShopDataService);
+      const pressureClass = service.getMockPressureClass('9d1b2222-79f3-42a9-ae2f-7b5ce0654705');
+      expect(pressureClass.standardId).toBe('Aluminum SMACNA Low Pressure');
+      expect(pressureClass.name).toBe('.5" W.G. (Mock)');
     });
   });
 });

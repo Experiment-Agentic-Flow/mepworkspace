@@ -75,6 +75,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   featureDevRefactorCustomTakeoff$: Observable<boolean>;
+  isLinkedSuccessfully$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -186,6 +187,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.featureDevRefactorCustomTakeoff$ = this.licenseFacade.featureDevRefactorCustomTakeoff$;
+    this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

@@ -1,3 +1,4 @@
+using ctui_e2e.Helpers;
 using ctui_e2e.Helpers.Assemblies;
 using ctui_e2e.Pages.Assemblies;
 using ctui_e2e.TestData.AssembliesData;
@@ -10,23 +11,27 @@ using TechTalk.SpecFlow;
 namespace ctui_e2e.Steps.DragAndDropSteps
 {
   [Binding]
-  public  class MoveAssemblySteps
+  public class MoveAssemblySteps
   {
     private WebDriverManager _webDriverManager;
     private AssembliesHelper _assembliesHelper;
     private AssembliesPage _assembliesPage;
+    private AssertHelper _assertHelper;
     private AssembliesData _assembliesDataNames;
     private AssemblyBuilderData _assemblyBuilderDataNames;
 
-    AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
-    public MoveAssemblySteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssembliesPage assembliesPage, AssembliesData assembliesDataNames, AssemblyBuilderData assemblyBuilderDataNames)
+    private AssemblyBuilderData _assemblyBuilderData = JsonConvert.DeserializeObject<AssemblyBuilderData>(File.ReadAllText(@"../../../TestData/AssemblyBuilder/AssemblyBuilderData.json"));
+
+    public MoveAssemblySteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssembliesPage assembliesPage, AssertHelper assertHelper, AssembliesData assembliesDataNames, AssemblyBuilderData assemblyBuilderDataNames)
     {
       _webDriverManager = webDriverManager;
       _assembliesHelper = assembliesHelper;
       _assembliesPage = assembliesPage;
+      _assertHelper = assertHelper;
       _assembliesDataNames = assembliesDataNames;
       _assemblyBuilderDataNames = assemblyBuilderDataNames;
     }
+
     [Given(@"the estimator adds an unique folder")]
     public void GivenTheEstimatorAddsAnUniqueFolder()
     {
@@ -55,9 +60,8 @@ namespace ctui_e2e.Steps.DragAndDropSteps
     public void ThenTheAssemblyIsPresentInTheDestinationFolder()
     {
       _assembliesHelper.SelectFolder(1);
-      _assembliesHelper.AssemblyIsPresent(_assemblyBuilderDataNames.assemblyName);
+      _assertHelper.AssertHelper_AssembliesGrid(_assemblyBuilderDataNames.assemblyName);
       _assembliesHelper.DeleteAllFolders();
     }
-
   }
 }

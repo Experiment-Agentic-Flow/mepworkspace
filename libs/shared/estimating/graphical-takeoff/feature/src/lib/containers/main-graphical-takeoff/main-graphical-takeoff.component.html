@@ -7,6 +7,7 @@
     [isDisabled]="isActiveTakeoff"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
+    [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre"
   >
   </mep-drawing-tab>
 </div>
@@ -28,7 +29,7 @@
     [isDebugToolsEnabled]="isDebugToolsPanelOpen"
     [isRenameDrawingEnabled]="showRenameCurrentDrawingForm"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
-    [mepSpinner]="isMeasurementReportInProgress$ | async"
+    [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
     mepSpinnerSize="large"
   >
   </mep-canvas-toolbar>
@@ -419,7 +420,7 @@
 <dx-popup
   *ngIf="isStylePopupVisible$ | async"
   [width]="450"
-  [height]="630"
+  [height]="'auto'"
   [showTitle]="true"
   title="Create Style"
   [dragEnabled]="false"

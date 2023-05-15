@@ -39,7 +39,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
     private readonly translocoService: TranslocoService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.hvacStandardsFacade.setSelectedMaterial(undefined);
@@ -57,7 +57,7 @@ export class MaterialsComponent implements OnInit, OnDestroy {
 
           this.materialsDataSource = metals.sort((a, b) => a.name.localeCompare(b.name));
           if (selectedMaterialId && this.selectedMaterialItem) {
-            this.selectedMaterialItem.name = metals.find((m) => m.metalId == this.selectedMaterialItem.metalId).name;
+            this.selectedMaterialItem.name = metals.find((metal) => metal.metalId === this.selectedMaterialItem.metalId).name;
             // TreeView doesn't show the existing selected record without this timeout
             setTimeout(() => {
               this.mepTree.treeView.instance.selectItem(selectedMaterialId);
