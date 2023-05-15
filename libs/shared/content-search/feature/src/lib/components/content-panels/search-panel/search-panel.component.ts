@@ -52,7 +52,7 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
     this.searchProviderFacade.selectedSearchProvider$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((selectedProvider) => (component.selectedSearchProviderId = selectedProvider.id));
-      component.hideProviderDropdown = this.options?.hideProviderDropdown;
+      component.hideProviderDropdown = this.options.hideProviderDropdown;
   }
 
   bindComponentOutputs(component: ISearchPanelComponent) {

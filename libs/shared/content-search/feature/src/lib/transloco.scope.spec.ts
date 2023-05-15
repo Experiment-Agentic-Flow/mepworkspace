@@ -15,7 +15,7 @@ describe('Content search transloco scope', () => {
             addSearchItem: 'Add Item',
             createNewItem: 'Create new item',
             filterIconTooltip: 'Filter Results',
-            itemSelected: "Item(s) Selected"
+            itemsSelected: "Item(s) Selected"
           },
           defaultComponents: {
             searchBar: {
@@ -56,7 +56,7 @@ describe('Content search transloco scope', () => {
             addSearchItem: 'Add Item',
             createNewItem: 'Create new item',
             filterIconTooltip: 'Filter Results',
-            itemSelected: "Item(s) Selected"
+            itemsSelected: "Item(s) Selected"
           },
           defaultComponents: {
             searchBar: {
@@ -97,7 +97,7 @@ describe('Content search transloco scope', () => {
             addSearchItem: 'Artikel hinzufügen',
             createNewItem: 'Neuen Artikel anlegen',
             filterIconTooltip: 'Ergebnisse filtern',
-            itemSelected: "Artikel ausgewählt"
+            itemsSelected: "Artikel ausgewählt"
           },
           defaultComponents: {
             searchBar: {
@@ -138,7 +138,7 @@ describe('Content search transloco scope', () => {
             addSearchItem: "Ajouter l'article",
             createNewItem: 'Créer un nouvel article',
             filterIconTooltip: 'Filtrer les résultats',
-            itemSelected: "Article(s) sélectionné(s)"
+            itemsSelected: "Article(s) sélectionné(s)"
           },
           defaultComponents: {
             searchBar: {
