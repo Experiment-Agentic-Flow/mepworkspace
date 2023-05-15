@@ -17,6 +17,7 @@ export class SearchBarComponent implements ISearchPanelComponent {
 
   searchProviders = new Array<{ id: string; name: string }>();
   selectedSearchProviderId = '';
+  hideProviderDropdown = false;
 
   constructor() {}
 

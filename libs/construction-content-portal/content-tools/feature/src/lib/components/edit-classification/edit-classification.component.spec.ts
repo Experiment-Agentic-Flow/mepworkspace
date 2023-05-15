@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
-
+import mockData from '../../assets/json/edit-classification.json';
 import { EditClassificationComponent } from './edit-classification.component';
 
 describe('EditClassificationComponent', () => {
@@ -106,4 +106,38 @@ describe('EditClassificationComponent', () => {
     expect(component.onSubmitMoveRequest).toHaveBeenCalled();
   });
 
+  it('should open the popup for new group request', () => {
+    let event = {
+      data: {
+        name: "Add New Property Type",
+        type: "Property Type"
+      }
+    }
+    spyOn(component, 'onAddNewGroup').and.callThrough();
+    component.onAddNewGroup(event);
+    expect(component.addNewPopupFlag).toBeTruthy();
+  });
+
+  it('should submit the new group request', () => {
+    component.newGroupObj = {
+      id: 23,
+      headId: 22,
+      name: "Property Group",
+      isGroup: false,
+      type: "Property Group",
+      count: "",
+      status: ApprovalStatusEnum.PendingApproval
+    }
+    component.editClassificationDataSource = mockData;
+    spyOn(component, 'onSubmitAddNewRequest').and.callThrough();
+    component.onSubmitAddNewRequest();
+    expect(component.onSubmitAddNewRequest).toHaveBeenCalled();
+    expect(component.addNewPopupFlag).toBeFalsy();
+  });
+
+  it('should open the popup for new group request', () => {
+    spyOn(component, 'onaddNewDialogClose').and.callThrough();
+    component.onaddNewDialogClose();
+    expect(component.addNewPopupFlag).toBeFalsy();
+  });
 });
