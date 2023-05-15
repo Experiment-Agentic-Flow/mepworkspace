@@ -10,8 +10,8 @@ import { MatRadioModule, MAT_RADIO_DEFAULT_OPTIONS } from '@angular/material/rad
 import { SupplyPhaseComponent } from './components/supply-phase/supply-phase.component';
 import { SupplyFrequencyComponent } from './components/supply-frequency/supply-frequency.component';
 import { SupplyVoltageComponent } from './components/supply-voltage/supply-voltage.component';
-import { SupplySystemComponent } from './components/supply-system/supply-system.component';
 import { SupplyPhaseConductorSizingComponent } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
+import { SupplySystemComponent } from './components/supply-system/supply-system.component';
 
 export const supplyRoutes: Route[] = [
   {
@@ -38,8 +38,8 @@ export const supplyRoutes: Route[] = [
     SupplyPhaseComponent,
     SupplyFrequencyComponent,
     SupplyVoltageComponent,
-    SupplySystemComponent,
     SupplyPhaseConductorSizingComponent,
+    SupplySystemComponent,
   ],
   exports: [SupplyComponent],
   providers: [
