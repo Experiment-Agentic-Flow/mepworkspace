@@ -22,6 +22,13 @@
         <p>{{ t('filterIconTooltip') }}</p>
       </div>
     </dx-tooltip>
+    <div
+      *ngIf="showSelectedSearchResultsCount"
+      id="showSelectedSearchResultsCount"
+      class="show-selected-search-results-count"
+    >
+      {{selectedSearchResultsCount}} {{ t('itemSelected') }}
+    </div>
     <div id="add-search-item-container">
       <button
         type="button"
