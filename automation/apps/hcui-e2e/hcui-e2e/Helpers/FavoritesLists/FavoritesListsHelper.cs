@@ -358,7 +358,7 @@ namespace hcui_e2e.Helpers.FavoritesLists
       WaitForAllThreeSpinnersToBeInvisible();
      _addItemsPage.EnterItemSearchText(searchItem.SearchKey);
       _addItemsPage.ClickSearchButton();
-     _addItemsPage.WaitForItemDescriptionToBeVisible();
+     _addItemsPage.WaitForAssemblyDescriptionToBeVisible();
       WaitForAllThreeSpinnersToBeInvisible();
       _addItemsPage.ClickItemAt(searchItem.SearchKey);
       WaitForAllThreeSpinnersToBeInvisible();
