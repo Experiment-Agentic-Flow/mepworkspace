@@ -49,7 +49,7 @@ export class PriceRequestListGridComponent implements OnInit {
       },
     ]
     localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
-    this.router.navigate(['/jobAnalysis/priceRequestDetail'], {
+    this.router.navigate(['/jobAnalysis/priceRequestDetails'], {
       state: {
         breadCrumbs: breadCrumbs,
       },

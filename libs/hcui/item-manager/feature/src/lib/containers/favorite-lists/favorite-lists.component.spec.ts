@@ -259,7 +259,7 @@ describe('FavoriteListsComponent', () => {
 
       component.ngOnInit();
 
-      expect(component.industryList).toEqual([{ industry: 'Electrical', localisedIndustry: 'region.electrical' }]);
+      expect(component.industryList).toEqual([{ industry: 'Electrical', localisedIndustry: 'itemManagerFeature.region.electrical' }]);
     });
 
     it('should create array of industries matching selected company ones (multiple)', () => {
@@ -273,13 +273,13 @@ describe('FavoriteListsComponent', () => {
       component.ngOnInit();
 
       expect(component.industryList).toEqual([
-        { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
-        { industry: 'Electrical', localisedIndustry: 'region.electrical' },
+        { industry: 'Mechanical', localisedIndustry: 'itemManagerFeature.region.mechanical' },
+        { industry: 'Electrical', localisedIndustry: 'itemManagerFeature.region.electrical' },
       ]);
       expect(component.allIndustriesList).toEqual([
-        { industry: 'Mechanical', localisedIndustry: 'region.mechanical' },
-        { industry: 'Electrical', localisedIndustry: 'region.electrical' },
-        { industry: 'HVAC', localisedIndustry: 'region.hvac' },
+        { industry: 'Mechanical', localisedIndustry: 'itemManagerFeature.region.mechanical' },
+        { industry: 'Electrical', localisedIndustry: 'itemManagerFeature.region.electrical' },
+        { industry: 'HVAC', localisedIndustry: 'itemManagerFeature.region.hvac' },
       ]);
     });
 
@@ -329,7 +329,7 @@ describe('FavoriteListsComponent', () => {
       fixture.detectChanges();
 
       expect(component.isDataLoaded).toBe(true);
-      expect(component.gridOptions.dataSource).toEqual(<any>[{ id: '12346', industry: 'region.electrical' }]);
+      expect(component.gridOptions.dataSource).toEqual(<any>[{ id: '12346', industry: 'itemManagerFeature.region.electrical' }]);
     });
 
     it('should set gridOptions datasource to include seed lists with matching companyRegion', () => {
@@ -353,7 +353,7 @@ describe('FavoriteListsComponent', () => {
 
       expect(component.isDataLoaded).toBe(true);
       expect(component.gridOptions.dataSource).toEqual(<any>[
-        { id: '12346', industry: 'region.electrical', region: 'UK', isSeedData: true },
+        { id: '12346', industry: 'itemManagerFeature.region.electrical', region: 'UK', isSeedData: true },
       ]);
     });
 
@@ -491,7 +491,7 @@ describe('FavoriteListsComponent', () => {
       expect(component.modalParameters.industry.label).toEqual('itemManagerFeature.itemManager.industry');
       expect(component.modalParameters.industry.value).toEqual({
         industry: 'Electrical',
-        localisedIndustry: 'region.electrical',
+        localisedIndustry: 'itemManagerFeature.region.electrical',
       });
       expect(component.modalParameters.cancel).toEqual('cancel');
       expect(component.modalParameters.submit).toEqual('create');

@@ -63,6 +63,23 @@ describe('QuotesAndOrdersDetailComponent', () => {
       },
     },
   ];
+
+  const orderDetailsTableMockData = [
+    {
+      manufacturer: 'Ideal industries -1',
+      catalogNumber: '30-651',
+      upc: '30212121651',
+      description: 'Yel Wing Nut-1',
+      requestQty: '10',
+      requestUom: 'M',
+      requestPrice: 100.79,
+      responseQty: 10,
+      responseUom: 'M',
+      responsePrice: 100.79,
+      availableDate: '',
+      distributorUpc: '',
+    },
+  ];
   const basePath = '/assets/images/';
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -123,7 +140,7 @@ describe('QuotesAndOrdersDetailComponent', () => {
       fixture = TestBed.createComponent(QuotesAndOrdersDetailsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.orderOrQuoteDetails = quotesAndOrdersSummaryMockData[0]
+      component.orderOrQuoteDetails = quotesAndOrdersSummaryMockData[0];
       spyOn(component, 'getDetailsViewTitle').and.callThrough();
       const result = component.getDetailsViewTitle();
       expect(result).toEqual(detailsTitle);
@@ -134,7 +151,7 @@ describe('QuotesAndOrdersDetailComponent', () => {
       component = fixture.componentInstance;
       let detailsTitle = transloco.translate('quotesAndOrders.quotesAndOrdersListGrid.quoteDetails');
       fixture.detectChanges();
-      component.orderOrQuoteDetails = quotesAndOrdersSummaryMockData[1]
+      component.orderOrQuoteDetails = quotesAndOrdersSummaryMockData[1];
       spyOn(component, 'getDetailsViewTitle').and.callThrough();
       const result = component.getDetailsViewTitle();
       expect(result).toEqual(detailsTitle);
@@ -168,20 +185,20 @@ describe('QuotesAndOrdersDetailComponent', () => {
       });
     });
   });
-  
+
   describe('getContractorNotesLength', () => {
     it('should get contractor notes length', () => {
       fixture = TestBed.createComponent(QuotesAndOrdersDetailsComponent);
       component = fixture.componentInstance;
       component.orderOrQuoteDetails = quotesAndOrdersSummaryMockData[0];
-      let expectedText = `${quotesAndOrdersSummaryMockData[0]?.contractorDetails.notes.length}/500`
+      let expectedText = `${quotesAndOrdersSummaryMockData[0]?.contractorDetails.notes.length}/500`;
       fixture.detectChanges();
       spyOn(component, 'getContractorNotesLength').and.callThrough();
       const result = component.getContractorNotesLength();
-      expect(result).toEqual(expectedText)
+      expect(result).toEqual(expectedText);
     });
-  })
-  
+  });
+
   describe('getTranslatedValue', () => {
     it(`should return correct translated data `, () => {
       const fixture = TestBed.createComponent(QuotesAndOrdersDetailsComponent);
@@ -196,13 +213,13 @@ describe('QuotesAndOrdersDetailComponent', () => {
   describe('onButtonClick', () => {
     let dialogConfirmation: Subject<boolean>;
     let dialogService: MepDialogService;
-    const typesMockData = ['respond', 'decline', 'respondWithChanges'];
+    const typesMockData = ['approve', 'respond', 'decline', 'respondWithChanges'];
 
     beforeEach(() => {
       dialogConfirmation = new Subject<boolean>();
       dialogService = TestBed.inject(MepDialogService);
       spyOn(dialogService, 'customDialog').and.returnValue({
-        afterClosed$: dialogConfirmation.asObservable(),
+        afterClosed$: of(true),
       });
     });
 
@@ -236,6 +253,50 @@ describe('QuotesAndOrdersDetailComponent', () => {
         dialogMinHeight: defaultDialogOptions.dialogMinHeight,
         dialogWidth: defaultDialogOptions.dialogWidth,
       } as MEPDialogOptions);
+    });
+  });
+
+  describe('getOrderTotal', () => {
+    it(`should return correct order total `, () => {
+      const fixture = TestBed.createComponent(QuotesAndOrdersDetailsComponent);
+      const component = fixture.componentInstance;
+      component.subTotal = 100;
+      component.shipping = 2;
+      component.handling = 1;
+      component.tax = 3;
+      fixture.detectChanges();
+      spyOn(component, 'getOrderTotal').and.callThrough();
+      const result = component.getOrderTotal();
+      expect(result).toEqual(106);
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    it(`should get the subtotal of column response price `, () => {
+      const fixture = TestBed.createComponent(QuotesAndOrdersDetailsComponent);
+      const component = fixture.componentInstance;
+      const event = {
+        component: {
+          getTotalSummaryValue: () => {
+            return 106;
+          },
+        },
+      };
+      fixture.detectChanges();
+      spyOn(component, 'onCellPrepared').and.callThrough();
+      component.onCellPrepared(event);
+      expect(component.subTotal).toEqual(106);
+    });
+  });
+
+  describe('assignDatasource', () => {
+    it(`should call the method assignDatasource`, () => {
+      const fixture = TestBed.createComponent(QuotesAndOrdersDetailsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const assignDatasourceSpy = spyOn(component, 'assignDatasource').and.callThrough();
+      component.assignDatasource(orderDetailsTableMockData);
+      expect(assignDatasourceSpy).toHaveBeenCalled();
     });
   });
 });

@@ -1,13 +1,25 @@
-import { Gauge, Metal, UpdateMetalRequest, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { Gauge, Metal, UpdateMetalRequest, Standard, UpdateStandardRequest, CreateStandardRequest, PressureClass, Dimension, UpdateDimensionRequest, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { createAction, props } from '@ngrx/store';
 
 export const createShop = createAction(
   '[HvacStandards] Create Shop',
   props<{ shopName: string }>()
 );
+export const createStandard = createAction(
+  '[HvacStandards] Create Standard',
+  props<{ createStandardRequest: CreateStandardRequest }>()
+);
+export const createStandardSuccess = createAction(
+  '[HvacStandards] Create Standard Success',
+  props<{ standard: Standard }>()
+);
+export const createStandardFailure = createAction(
+  '[HvacStandards] Create Standard Failure',
+  props<{ payload: any }>()
+);
 export const editMetal = createAction(
   '[HvacStandards] Edit Metal',
-  props<{ payload: {metalId: string, request: UpdateMetalRequest} }>()
+  props<{ payload: { metalId: string, request: UpdateMetalRequest } }>()
 );
 export const editMetalSuccess = createAction(
   '[HvacStandards] Edit Metal Success',
@@ -19,7 +31,7 @@ export const editMetalFailure = createAction(
 );
 export const editStandard = createAction(
   '[HvacStandards] Edit Standard',
-  props<{ payload: {standardId: string, request: UpdateStandardRequest} }>()
+  props<{ payload: { standardId: string, request: UpdateStandardRequest } }>()
 );
 export const editStandardSuccess = createAction(
   '[HvacStandards] Edit Standard Success',
@@ -53,15 +65,15 @@ export const loadMetalsFailure = createAction(
 );
 export const setGauges = createAction(
   '[HvacStandards] Set Gauges',
-  props<({gauges: Gauge[] })>()
+  props<({ gauges: Gauge[] })>()
 );
 export const setSelectedMaterial = createAction(
   '[HvacStandards] Set Selected Material',
-  props<({materialId: string })>()
+  props<({ materialId: string })>()
 );
 export const setSelectedStandard = createAction(
   '[HvacStandards] Set Selected Standard',
-  props<({standardId: string })>()
+  props<({ standardId: string })>()
 );
 export const shopSelectedSuccess = createAction(
   '[HvacStandards] Shop Selected Success',
@@ -92,4 +104,42 @@ export const loadStandardSuccess = createAction(
 );
 export const loadStandardFailure = createAction(
   '[HvacStandards] Load Standard Failure'
+);
+export const deleteStandard = createAction(
+  '[HvacStandards] Delete Standard',
+  props<{ standardId: string }>()
+);
+export const deleteStandardSuccess = createAction(
+  '[HvacStandards] Delete Standard Success',
+  props<{ standardId: string }>()
+);
+export const deleteStandardFailure = createAction(
+  '[HvacStandards] Delete Standard Failure'
+);
+export const setSelectedPressureClass = createAction(
+  '[HvacStandards] Set Selected Pressure Class',
+  props<({ pressureClassId: string })>()
+);
+export const loadDimensions = createAction(
+  '[HvacStandards] Load Dimensions',
+  props<{ pressureClassId: string, shape: Shape }>()
+);
+export const loadDimensionsSuccess = createAction(
+  '[HvacStandards] Load Dimensions Success',
+  props<{ dimensions: Dimension[] }>()
+);
+export const loadDimensionsFailure = createAction(
+  '[HvacStandards] Load Dimensions Failure'
+);
+export const editDimension = createAction(
+  '[HvacStandards] Edit Dimension',
+  props<{ payload: { dimensionId: string, request: UpdateDimensionRequest } }>()
+);
+export const editDimensionSuccess = createAction(
+  '[HvacStandards] Edit Dimension Success',
+  props<{ payload: Dimension }>()
+);
+export const editDimensionFailure = createAction(
+  '[HvacStandards] Edit Dimension Failure',
+  props<{ payload: any }>()
 );

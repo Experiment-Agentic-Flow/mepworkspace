@@ -6,6 +6,7 @@ export abstract class StateService {
   abstract activeDrawing$: Observable<Drawing>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract selectedEstimateId$: Observable<string>;
+  abstract isIndustrySelectionEnabled$: Observable<boolean>;
 
   abstract getWorkspacesByEstimateId(estimateId: string): Observable<AnnotationGroup[]>;
 }

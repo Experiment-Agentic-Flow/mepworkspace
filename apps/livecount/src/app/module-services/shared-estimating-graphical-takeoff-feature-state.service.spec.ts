@@ -13,10 +13,11 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, NEVER, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   beforeEach(() => {
@@ -54,7 +55,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
-        },
+        }
       ],
     });
   });
@@ -159,6 +160,19 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
         expect(service.featureSaveOverlays$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('autoRenameDrawingEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureDevAutoRenameDrawing$ = of(value);
+        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+        let result: boolean;
+        service.autoRenameDrawingEnabled$.subscribe((res) => (result = res));
+        expect(result).toEqual(value);
       })
     );
   });

@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/takeoff/estimate/feature';
 import { combineLatest, Observable } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 
 @Component({
@@ -47,6 +47,13 @@ export class TakeoffBottomPanelComponent {
         return isAutoFittingsFeatureEnabled && isDrawingSelected && isLengthMeasure;
       })
     );
+
+    stateService.featureDevRefactorCustomTakeoff$
+      .pipe(take(1))
+      .subscribe(
+        (featureDevRefactorCustomTakeoff) =>
+          (this.featureDevRefactorCustomTakeoff = featureDevRefactorCustomTakeoff)
+    );
   }
 
   @ViewChild(TakeoffAuditTrailComponent) auditTrail: TakeoffAuditTrailComponent;
@@ -55,13 +62,15 @@ export class TakeoffBottomPanelComponent {
   @Input() isPanelOpen = true;
   @Input() isQuantityReadOnly: boolean;
 
+  //Align add takeoff item
+  @Input() annotationGroupId: string;
+
   @Output() close = new EventEmitter<boolean>();
   @Output() removeRowFromAuditTrail = new EventEmitter<any>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
   @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
-  //Align add takeoff item
-  @Input() annotationGroupId: string;
+  @Output() linkAnnotationChanged = new EventEmitter<{ isOpen: boolean; lineItemId: string }>();
 
   @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
@@ -75,7 +84,7 @@ export class TakeoffBottomPanelComponent {
 
   featureDevRefactorTakeoff = false;
   featureDevRefactorAssemblyTakeoff = false;
-
+  featureDevRefactorCustomTakeoff = false;
   isAutoFittingsEnabled$: Observable<boolean>;
 
   closePanel() {
@@ -118,6 +127,10 @@ export class TakeoffBottomPanelComponent {
 
   onTakeoffCancelled() {
     this.takeoffCancelled.emit();
+  }
+
+  onLinkChange(linkSnackBarDetails: { isOpen: boolean; lineItemId: string }) {
+    this.linkAnnotationChanged.emit(linkSnackBarDetails);
   }
 
   get takeoffBottomPanelType() {

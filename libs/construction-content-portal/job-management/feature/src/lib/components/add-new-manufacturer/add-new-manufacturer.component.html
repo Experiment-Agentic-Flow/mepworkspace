@@ -2,14 +2,14 @@
     <div class="add-new-mfr">
 
         <div class="dx-field">
-          <label for="Input1">{{ t('manufacturerName')}}*</label>
+          <label for="Input1">{{ t('manufacturerName')}}<span class="mandatory-field">*</span></label>
           <div class="dx-field-value">
             <dx-text-box ngDefaultControl placeholder="{{ t('enterName')}}" formControlName="mfrName"></dx-text-box>
           </div>
         </div>
 
         <div class="dx-field">
-          <label for="Input1">{{ t('url')}}*</label>
+          <label for="Input1">{{ t('url')}}<span class="mandatory-field">*</span></label>
           <div class="dx-field-value">
             <dx-text-box ngDefaultControl placeholder="{{ t('enterUrl')}}" formControlName="url"></dx-text-box>
           </div>
@@ -70,18 +70,19 @@
         <div class="form-group add-new-mfr-parent">
           <label for="Input1">{{ t('parentMfr')}}</label>
           <dx-select-box
+            id="parentMfrSelectBox"
             [dataSource]="manufacturersList"
             displayExpr="name"
             valueExpr="name"
             [searchEnabled]="true"
             formControlName="parentMfr"
             ngDefaultControl
-            placeholder="{{ t('selectMfr')}}"
+            placeholder="{{ t('selectParentManufacturer')}}"
           ></dx-select-box>
         </div>
     </div>
     <div class="add-new-mfr-btns">
-      <button type="button" [disabled]="!addNewMfrForm.valid" class="btn btn-primary">{{ t('submitForApproval')}}</button>
-      <button type="button" (click)="onAddNewMfrDialogClose()" class="btn btn-outline-dark">{{ t('cancel')}}</button>
+      <button id="mfrCancelBtn" type="button" (click)="onAddNewMfrDialogClose()" class="btn btn-outline-dark">{{ t('cancel')}}</button>
+      <button id="mfrSubmitBtn" type="button" [disabled]="!addNewMfrForm.valid" class="btn btn-primary">{{ t('submitForApproval')}}</button>
     </div>
 </form>

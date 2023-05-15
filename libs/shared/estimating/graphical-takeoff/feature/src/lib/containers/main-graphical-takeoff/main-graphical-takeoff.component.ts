@@ -64,6 +64,7 @@ import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/fea
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -103,6 +104,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   layers: LayerNode[];
   styleLevel: StyleLevel;
 
+  isSpinnerVisible: boolean;
+  isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
   drawingChanged = false;
   isActiveTakeoff: boolean;
   drawingAndScale$: Observable<Drawing[]>;
@@ -135,6 +138,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showFiltersPanel = false;
   showDrawingsPanel = false;
   isAutoCountPanelOpen = false;
+  isAutomateTakeoffPanelOpen = false;
   isSaveOverlaysFeatureEnabled = false;
   isDrawingComparePanelOpen = false;
   currentDrawingOverlay: DrawingOverlay = null;
@@ -189,7 +193,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
@@ -203,6 +206,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() drawingViewToolbarPosition = 'center';
+  @Input() getlinkSnackBarDetails$: Observable<{isOpen: boolean; lineItemId: string}>;
+
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
   public takeoffIdToDelete: string = null;
@@ -212,7 +217,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   public annotationUsers: AnnotationUser[] = [];
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
-
+  selectedAnnotationGroup: AnnotationGroup = null;
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
@@ -222,6 +227,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isAnnotationPanelEnabled$: Observable<boolean>;
   isAnnotationPropertiesOpen$: Observable<boolean>;
+  isAutoRenameDrawingEnabled$: Observable<boolean>;
 
   isStylePopupVisible$: Observable<boolean> = this.stylesFacade.isPopupVisible$;
   isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
@@ -251,6 +257,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
   isAutoCountSearchPopupShown: boolean;
+  lineItemId: string;
 
   constructor(
     private annotationSerializer: AnnotationSerializer,
@@ -272,7 +279,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
     public snackbarService: DrawingCanvasSnackbarService,
-    private savedOverlaysService: SavedOverlaysService
+    private savedOverlaysService: SavedOverlaysService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -321,6 +329,26 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
+
+    this.getlinkSnackBarDetails$?.pipe(takeUntil(this.unsubscribe)).subscribe((linkSnackBarDetails) => {
+      this.lineItemId = linkSnackBarDetails.lineItemId;
+      this.snackbarService.toggleAnnotationLink(linkSnackBarDetails.isOpen);
+    });
+
+    this.annotationsFacade.selectedAnnotationGroup$.subscribe((selectedAnnotationGroup) => {
+      this.selectedAnnotationGroup = selectedAnnotationGroup;
+    });
+
+    combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isLinkedSuccessfully$])
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter(
+          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully]) =>
+            featureLinkUnlinkAnnotation && isLinkedSuccessfully)
+      )
+      .subscribe(() => {
+        this.onToggleSpinner(false);
+      });
   }
 
   getScalesData() {
@@ -354,13 +382,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
               drawing.name.toLowerCase().includes(filterText.toLowerCase())
             );
           }
-          // Now manually reorder "No Drawing" to the head/top of the list
-          const ndIndex = sortedFiltered.findIndex((drawing) => drawing.order === 1000000);
-          if (ndIndex > -1) {
-            sortedFiltered.unshift(sortedFiltered[ndIndex]);
-            sortedFiltered.splice(ndIndex + 1, 1);
-          }
-
           this.allDrawingsIds = allDrawings.map((dr) => dr.id);
         }
         return sortedFiltered;
@@ -701,6 +722,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(([estimateId]) => {
         this.stylesFacade.loadJobStyles(estimateId);
       });
+
+    this.isAutoRenameDrawingEnabled$ = this.stateService.autoRenameDrawingEnabled$;
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -1148,7 +1171,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           const partialGroup = this.annotationSerializer.groupObjects(this.activeRun, this.selectedItemId);
           //Dispatch an action to update the current 'Annotation' object
           //Remove undefined properties
-          Object.keys(partialGroup).forEach(key => partialGroup[key] === undefined ? delete partialGroup[key] : {});
+          Object.keys(partialGroup).forEach((key) => (partialGroup[key] === undefined ? delete partialGroup[key] : {}));
           this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
         }
         break;
@@ -1168,6 +1191,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
+        break;
+      case CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback:
+        this.toggleAutomateTakeoffPanel();
         break;
       case CANVAS_CALLBACK_NAME.toggleDebugToolsCallback:
         this.toggleDebugToolsPanel();
@@ -1402,7 +1428,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     const deleteTakeoff = <any>{
       itemId: this.takeoffIdToDelete,
       itemDescription: null,
-      annotationGroupIdToDelete: this.annotationGroupIdToDelete
+      annotationGroupIdToDelete: this.annotationGroupIdToDelete,
     };
 
     if (this.takeoffIdsToDelete != null && this.takeoffIdsToDelete.length > 0) {
@@ -1427,6 +1453,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = false;
   }
 
+  onAutomateTakeoffPanelCancelled(): void {
+    this.isAutomateTakeoffPanelOpen = false;
+  }
+
   onDrawingComparePanelCancelled(toolbarClicked: boolean = false): void {
     this.isDrawingComparePanelOpen = false;
     if (!toolbarClicked) {
@@ -1438,6 +1468,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
+  }
+
+  private toggleAutomateTakeoffPanel() {
+    this.isAutomateTakeoffPanelOpen = !this.isAutomateTakeoffPanelOpen;
   }
 
   private toggleDebugToolsPanel() {
@@ -1487,6 +1521,26 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private resetActiveTool() {
     const command = this.toolsService.buildSimpleCommand(COMMAND.resetActiveTool, null);
     this.processCommand(command);
+  }
+
+  onAnnotationLinkBtnClicked() {
+    this.onToggleSpinner(true);
+    
+    this.stateService.linkLineItemAnnotation({
+      estimateLineItemId: this.lineItemId,
+      annotationGroupId: this.selectedAnnotationGroup.id,
+      estimateId: this.selectedAnnotationGroup.estimateId,
+      count: 10,
+      length: 0
+    });
+  }
+
+  onAnnotationLinkActivated(): void {
+    this.snackbarService.toggleAnnotationLink(true);
+  }
+
+  onAnnotationLinkCancelled(): void {
+    this.snackbarService.toggleAnnotationLink(false);
   }
 
   onMergeModeActivated(): void {
@@ -1814,5 +1868,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onShown() {
     this.isAutoCountSearchPopupShown = true;
+  }
+
+  onToggleSpinner(value: boolean) {
+    this.isSpinnerVisible = value;
   }
 }

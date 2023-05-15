@@ -25,7 +25,18 @@
     "content": "Contenu",
     "projects": "Projets",
     "myOrders": "Mes commandes",
-    "mySuppliers": "Mes fournisseurs"
+    "mySuppliers": "Mes fournisseurs",
+    "jobManagement": "Job Management",
+    "schemaManagement": "Schema Management",
+    "contentTools": "Content Tools",
+    "contentLifecycle": "Content Lifecycle",
+    "manufacturer": "Manufacturer",
+    "propertyValue": "Property Value",
+    "propertyHeader": "Property Header",
+    "editComponent": "Edit Component",
+    "editClassification": "Edit Classification",
+    "enhancementRequests": "Enhancement Requests",
+    "changeSummary": "Change Summary"
   },
   "yesDelete": "Oui, supprimer",
   "permanentlyDeleteItem": "Supprimer définitivement l'article ?",
@@ -40,7 +51,7 @@
   "ordersGrid": {
     "saveOrderQuantityUpdateFailed": "Erreur lors du recalcul des valeurs des articles modifiés"
   },
-  "region": {    
+  "region": {
     "mechanical": "CVS",
     "electrical": "Électricité",
     "hvac": "HVAC"

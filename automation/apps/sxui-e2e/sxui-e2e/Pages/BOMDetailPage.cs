@@ -13,10 +13,14 @@ namespace sxui_e2e.Pages
 
     private By _byBOMComponentIdGouping = By.Id("bomComponentIdGrouping");
     private By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
+    private By _byColumnGrouping = By.Id("columnGrouping");
     private By _byGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
     private By _byOrderButton = By.Id("bom-open-order-page");
+    private By _byOrderedQuantity = By.CssSelector("[data-test-field='orderedQuantity']");
+    private By _byOutstandingQuantity = By.CssSelector("[data-test-field='outstandingQuantity']");
+    private By _byRequiredQuantity = By.CssSelector("[data-test-field='requiredQuantity']");
 
-    #endregion
+    #endregion By Locators
 
     #region Methods
 
@@ -26,12 +30,18 @@ namespace sxui_e2e.Pages
 
     public void ClickOrderButton() => ActionsHelper.Click(_byOrderButton);
 
+    public string ReturnOrderedQuantity() => ActionsHelper.ReturnText(_byOrderedQuantity);
+
+    public string ReturnOutstandingQuantity() => ActionsHelper.ReturnText(_byOutstandingQuantity);
+
+    public string ReturnRequiredQuantity() => ActionsHelper.ReturnText(_byRequiredQuantity);
+
     public void WaitUntilBOMGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byBOMComponentIdGouping);
 
     public void WaitUntilCheckBoxVisible() => WaitHelper.WaitUntilElementIsVisible(_byCheckbox);
 
-    
-    #endregion
+    public void WaitUntilColumnGroupingVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnGrouping);
 
+    #endregion Methods
   }
 }

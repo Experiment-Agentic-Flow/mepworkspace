@@ -107,12 +107,12 @@
     ></mep-content-search>
   </ng-template>
   <ng-template #replaceItemSearchCustomItems>
-    <mep-custom-item-grid
+      <mep-custom-item-takeoff-grid
       [dataSource]="itemsDataSource"
       [isGridEditingDisabled]="true"
       [isToolbarVisible]="false"
       gridStoreKey="add-replace-custom-item-grid"
       (selectionChanged)="onCustomItemSelectionChanged($event)"
-    ></mep-custom-item-grid>
+    ></mep-custom-item-takeoff-grid>    
   </ng-template>
 </div>

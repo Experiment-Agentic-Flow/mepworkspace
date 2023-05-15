@@ -1,14 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import {
   Count,
+  MatchSelection,
   RepeatSearchOptions,
   RepeatSearchSource,
+  SearchPatchOption,
   SearchResult,
   SearchTemplate,
-  MatchSelection,
+  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -519,6 +521,110 @@ describe('AutocountEffects', () => {
             searchId: 'searchId1',
             error: 'error',
           }),
+        })
+      );
+    });
+  });
+
+  describe('patchSearch$', () => {
+    it('should dispatch patchSearchSuccess on success', () => {
+      (autocountService.patchSearch as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+
+      const searchId = 'searchId';
+      const searchPatchOptions: SearchPatchOption[] = [
+        {
+          op: 'replace',
+          path: '/prop-name',
+          value: 'something',
+        },
+      ];
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.patchSearch(searchId, searchPatchOptions),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.patchSearch$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.patchSearchSuccess(searchId, searchPatchOptions),
+        })
+      );
+    });
+
+    it('should dispatch patchSearchFailure on error', () => {
+      (autocountService.patchSearch as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+
+      const searchId = 'searchId';
+      const searchPatchOptions: SearchPatchOption[] = [
+        {
+          op: 'replace',
+          path: '/prop-name',
+          value: 'something',
+        },
+      ];
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.patchSearch(searchId, searchPatchOptions),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.patchSearch$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.patchSearchFailure('error'),
+        })
+      );
+    });
+  });
+
+  describe('updateSubSearch$', () => {
+    it('should dispatch updateSubSearchSuccess on success', () => {
+      (autocountService.updateSubSearch as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+
+      const subSearchModel: UpdateSubSearchModel = {
+        layerId: 'layerId',
+        searchId: 'searchId',
+        styleId: 'styleId',
+        subSearchId: 'sub-SearchId',
+      };
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.updateSubSearch({ subSearchModel }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.updateSubSearch$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.updateSubSearchSuccess({ subSearchModel }),
+        })
+      );
+    });
+
+    it('should dispatch updateSubSearchFailure on error', () => {
+      (autocountService.updateSubSearch as jasmine.Spy).and.returnValue(cold('#', {}, { error: 'error' }));
+
+      const subSearchModel: UpdateSubSearchModel = {
+        layerId: 'layerId',
+        searchId: 'searchId',
+        styleId: 'styleId',
+        subSearchId: 'sub-SearchId',
+      };
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.updateSubSearch({ subSearchModel }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.updateSubSearch$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.updateSubSearchFailure({ error: 'error' }),
         })
       );
     });

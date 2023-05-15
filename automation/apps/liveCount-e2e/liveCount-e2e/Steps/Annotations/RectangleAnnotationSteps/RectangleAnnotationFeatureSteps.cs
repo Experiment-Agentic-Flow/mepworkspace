@@ -1,4 +1,3 @@
-using liveCount_e2e.Pages.Header;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData;
 using MEP.automation.core.Helpers;
@@ -7,7 +6,6 @@ using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.settings.Helper;
 using MEP.automation.drawingUpload.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -41,6 +39,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 
     // Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
     CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
     CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
@@ -52,14 +51,11 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private WaitHelper _waitHelper;
-    private SettingsStyleHelper _settingsStyleHelper;
-    private HeaderPage _headerPage;
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasToasterPage _canvasToasterPage;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasStyleHelper _canvasStyleHelper;
     private CanvasSetupHelper _canvasSetupHelper;
-    private DrawingsPage _drawingsPage;
 
     public RectangleAnnotationFeatureSteps
       (
@@ -70,14 +66,11 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       CanvasAnnotationHelper canvasAnnotationHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       WaitHelper waitHelper,
-      SettingsStyleHelper settingsStyleHelper,
-      HeaderPage headerPage,
       CanvasLayerHelper canvasLayerHelper,
       CanvasToasterPage canvasToasterPage,
       CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasStyleHelper canvasStyleHelper,
-      CanvasSetupHelper canvasSetupHelper,
-      DrawingsPage drawingsPage
+      CanvasSetupHelper canvasSetupHelper
       )
     {
       _drawingsHelper = drawingsHelper;
@@ -87,13 +80,11 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _waitHelper = waitHelper;
-      _settingsStyleHelper = settingsStyleHelper;
-      _headerPage = headerPage;
       _canvasLayerHelper = canvasLayerHelper;
       _canvasToasterPage = canvasToasterPage;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasStyleHelper = canvasStyleHelper;
-      _drawingsPage = drawingsPage;
+      _canvasSetupHelper = canvasSetupHelper;
     }
 
     [Given(@"the estimator uploads the drawing and set (.*) scale")]
@@ -133,9 +124,10 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 
 
     [When(@"the estimator selects the annotation")]
+    [Then(@"the estimator selects the annotation")]
     public void WhenISelectTheAnnotation()
     {
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoords = { xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 

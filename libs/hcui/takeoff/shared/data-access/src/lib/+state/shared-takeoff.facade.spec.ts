@@ -31,7 +31,7 @@ describe('SharedTakeoffFacade', () => {
       };
 
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, activeTakeoff);
+      storeMock.overrideSelector(TakeoffSelectors.getTakeoff, activeTakeoff);
 
       const subject = TestBed.inject(SharedTakeoffFacade);
       const emits = [];
@@ -42,7 +42,7 @@ describe('SharedTakeoffFacade', () => {
 
     it('should emit when there is no currently active takeoff', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, null);
+      storeMock.overrideSelector(TakeoffSelectors.getTakeoff, null);
 
       const subject = TestBed.inject(SharedTakeoffFacade);
       const emits = [];
@@ -57,7 +57,7 @@ describe('SharedTakeoffFacade', () => {
       const activeTakeoff = <any>{ count: 1, length: 2 };
 
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffSelectors.getActiveTakeoff, activeTakeoff);
+      storeMock.overrideSelector(TakeoffSelectors.getTakeoff, activeTakeoff);
       const subject = TestBed.inject(SharedTakeoffFacade);
       const emits = [];
 
@@ -96,26 +96,6 @@ describe('SharedTakeoffFacade', () => {
 
       expect(emits.length).toEqual(1);
       expect(emits[0]).toEqual({ count: 1, length: 2 });
-    });
-  });
-
-  describe('isTakeoffLoaded$', () => {
-    it('should emit whether or not an active takeoff has been loaded', () => {
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(TakeoffSelectors.getIsTakeoffLoaded, true);
-      const subject = TestBed.inject(SharedTakeoffFacade);
-      const emits = [];
-
-      subject.isTakeoffLoaded$.subscribe((success) => emits.push(success));
-
-      actions$.next(
-        TakeoffActions.takeoffDetailsLoaded(<any>{
-          catalog: Catalog.AssemblyLibrary,
-          itemId: '',
-        })
-      );
-
-      expect(emits[0]).toEqual(true);
     });
   });
 

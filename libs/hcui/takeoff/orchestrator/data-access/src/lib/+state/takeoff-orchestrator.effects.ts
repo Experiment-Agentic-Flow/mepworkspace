@@ -83,14 +83,27 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
-        const onUnlinkAnnotationSuccess$ = hub.on<boolean>('UnlinkAnnotationCompleted').pipe(
-          map((unlinkResultInformation) => {
+        const onUnlinkAnnotationSuccess$ = hub
+          .on<{ success: boolean; estimateLineItemId: string }>('UnlinkLineItemAnnotationCompleted')
+          .pipe(
+            map((unlinkResultInformation) => {
+              this.toastService.success(
+                this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.successUnlink')
+              );
+              return TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess({
+                unlinkInformation: unlinkResultInformation,
+              });
+            })
+          );
+
+        const onLinkAnnotationSuccess$ = hub.on<boolean>('LinkLineItemAnnotationCompleted').pipe(
+          map((linkResultInformation) => {
             this.toastService.success(
-              this.translocoService.translate('estimateTakeoffFeature.unlinkAnnotation.successUnlink')
+              this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.successLink')
             );
-            return TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess({
-              unlinkInformation: { success: unlinkResultInformation },
-            });
+            return TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
+              linkInformation: { success: linkResultInformation },
+            })
           })
         );
 
@@ -111,6 +124,7 @@ export class TakeoffOrchestratorEffects {
           onTakeoffCreated$,
           onTakeoffError$,
           onUnlinkAnnotationSuccess$,
+          onLinkAnnotationSuccess$,
           onDeleteTakeoffSuccess$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
@@ -143,9 +157,9 @@ export class TakeoffOrchestratorEffects {
 
   unlinkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.unlinkLineItemsAnnotation),
+      ofType(TakeoffOrchestratorActions.unlinkLineItemAnnotation),
       switchMap((action) =>
-        this.takeoffOrchestratorService.unlinkLineItemsAnnotation(action.unlinkItem).pipe(
+        this.takeoffOrchestratorService.unlinkLineItemAnnotation(action.unlinkItem).pipe(
           switchMap(() => {
             return EMPTY;
           }),
@@ -195,6 +209,22 @@ export class TakeoffOrchestratorEffects {
           }),
           catchError(() => {
             return of(TakeoffOrchestratorActions.deleteTakeoffFailed());
+          })
+        )
+      )
+    )
+  );
+
+  linkAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.linkLineItemAnnotation),
+      switchMap((action) =>
+        this.takeoffOrchestratorService.linkLineItemAnnotation(action.linkItem).pipe(
+          switchMap(() => {
+            return EMPTY;
+          }),
+          catchError(() => {
+            return of(TakeoffOrchestratorActions.linkLineItemAnnotationFailed());
           })
         )
       )

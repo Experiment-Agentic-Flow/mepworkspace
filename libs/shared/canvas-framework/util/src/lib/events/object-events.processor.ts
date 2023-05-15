@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/canvas-framework/model';
 import {
   AnnotationObjectInfo,
-  AnnotationObjectStyler,
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
@@ -35,7 +34,6 @@ export class ObjectEventsProcessor {
   constructor(
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
-    private annotationObjectStyler: AnnotationObjectStyler,
     private dataSerializer: DataSerializer,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
@@ -130,7 +128,7 @@ export class ObjectEventsProcessor {
       return;
     }
 
-    Utilities.setObjectSelectionBehavior(e.target);
+    this.utilities.setObjectSelectionBehavior(e.target);
 
     if (e.target.apprentice !== undefined) {
       if (e.target.apprentice === true) {

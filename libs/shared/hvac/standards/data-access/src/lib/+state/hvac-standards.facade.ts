@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { HvacStandardsPartialState } from './hvac-standards.reducer';
 import * as hvacStandardsActions from './hvac-standards.actions';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
-import { Gauge, UpdateMetalRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreateStandardRequest, Gauge, Shape, UpdateDimensionRequest, UpdateMetalRequest, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 
 @Injectable({ providedIn: 'root' })
 export class HvacStandardsFacade {
@@ -12,9 +12,15 @@ export class HvacStandardsFacade {
   metals$ = this.store.select(hvacStandardsQuery.getMetals);
   gauges$ = this.store.select(hvacStandardsQuery.getGauges);
   standards$ = this.store.select(hvacStandardsQuery.getStandards);
+  dimensions$ = this.store.select(hvacStandardsQuery.getDimensions);
   selectedMaterialId$ = this.store.select(hvacStandardsQuery.getSelectedMaterialId);
   selectedShopId$ = this.store.select(hvacStandardsQuery.getSelectedShopId);
   selectedStandardId$ = this.store.select(hvacStandardsQuery.getSelectedStandardId);
+  selectedPressureClassId$ = this.store.select(hvacStandardsQuery.getSelectedPressureClassId);
+
+  createStandard(request: CreateStandardRequest) {
+    this.store.dispatch(hvacStandardsActions.createStandard({ createStandardRequest: request }));
+  }
 
   editMetal(metalId: string, request: UpdateMetalRequest) {
     this.store.dispatch(hvacStandardsActions.editMetal({ payload: { metalId, request } }));
@@ -50,5 +56,21 @@ export class HvacStandardsFacade {
 
   setSelectedStandard(standardId: string) {
     this.store.dispatch(hvacStandardsActions.setSelectedStandard({ standardId }));
+  }
+
+  loadDimensions(pressureClassId: string, shape: Shape) {
+    this.store.dispatch(hvacStandardsActions.loadDimensions({ pressureClassId, shape }));
+  }
+
+  editDimension(dimensionId: string, request: UpdateDimensionRequest) {
+    this.store.dispatch(hvacStandardsActions.editDimension({ payload: { dimensionId, request } }));
+  }
+
+  setSelectedPressureClass(pressureClassId: string) {
+    this.store.dispatch(hvacStandardsActions.setSelectedPressureClass({ pressureClassId }));
+  }
+
+  deleteStandard(standardId: string) {
+    this.store.dispatch(hvacStandardsActions.deleteStandard({ standardId }));
   }
 }

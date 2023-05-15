@@ -74,6 +74,7 @@ import {
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutomateTakeoffSidePanelComponent } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -81,7 +82,8 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxoPositionTestDoubleComponent,
@@ -111,6 +113,7 @@ import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snac
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
+import { Directive, Input } from '@angular/core';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -136,6 +139,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let multiWindowService: MultiWindowService;
   let annotationsService: AnnotationsService;
   let savedOverlaysService: SavedOverlaysService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -254,9 +258,17 @@ describe('MainGraphicalTakeoffComponent', () => {
       replaceDrawingOverlay() {},
       drawingOverlays$: EMPTY,
       isDrawingsLoaded$: EMPTY,
+      autoRenameDrawingEnabled$: EMPTY,
       deleteDrawingOverlay() {},
       downloadDrawingOverlay() {},
       getDrawingOverlays() {},
+      linkLineItemAnnotation(value) {},
+      get featureLinkUnlinkAnnotation$() {
+        return of(false)
+      },
+      get isLinkedSuccessfully$() {
+        return of(false)
+      }
     });
 
     canvasStateService = <any>{
@@ -288,6 +300,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       }),
     };
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      isMigratingCompanyStylesInProgress$: of(false),
+    });
+
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
     activeCanvasService.activeTool$ = new BehaviorSubject('');
@@ -318,6 +334,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsFacade.activeCanvasCommand$ = EMPTY;
     annotationsFacade.isAnnotationScaleUpdated$ = EMPTY;
     annotationsFacade.showRenameCurrentDrawingForm$ = EMPTY;
+    annotationsFacade.selectedAnnotationGroup$ = EMPTY;
 
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = of([
@@ -349,6 +366,13 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     savedOverlaysService = MockService(SavedOverlaysService);
 
+  @Directive({ selector: '[mepSpinner]' })
+  class MepSpinnerDirectiveStub {
+    @Input() mepSpinner;
+    @Input() mepSpinnerSize;
+    @Input() mepSpinnerPosition;
+  }
+
     await TestBed.configureTestingModule({
       declarations: [
         MainGraphicalTakeoffComponent,
@@ -362,12 +386,14 @@ describe('MainGraphicalTakeoffComponent', () => {
         DxTemplateTestDoubleDirective,
         DxoPositionTestDoubleComponent,
         MockDirective(SpinnerDirective),
+        MepSpinnerDirectiveStub,
         MockDirective(AutoSelectDirective),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(SliderPanelComponent),
         MockComponent(AutoCountSidePanelComponent),
+        MockComponent(AutomateTakeoffSidePanelComponent),
         MockComponent(AutoCountSearchPopupComponent),
         MockComponent(AdderElevationPaneComponent),
         MockComponent(CanvasAlertComponent),
@@ -382,7 +408,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AnnotationFlyoutComponent),
         MockComponent(DrawingCompareSidePanelComponent),
       ],
-      imports: [TranslocoTestingModule, MultiWindowModule],
+      imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
@@ -406,6 +432,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
+        { provide: SharedGraphicalTakeoffFacade, useFactory: () => sharedGraphicalTakeoffFacade },
       ],
     }).compileComponents();
 
@@ -1062,6 +1089,21 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(component.isMetric).toBeFalsy();
     });
+
+    [
+      { isOpen: true, lineItemId: 'estimate-id' },
+      { isOpen: false, lineItemId: 'estimate-id' }
+    ].forEach((testCase) => {
+      it('should call toggleAnnotationLink with isOpen value when the isOpen property of getLinkSnackBarVisible is set to isOpen input value on ngOnInit', () => {
+        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        component.getlinkSnackBarDetails$ = of(testCase);
+
+        fixture.detectChanges();
+
+        expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(testCase.isOpen);
+      });
+    });
   });
 
   describe('list of drawings in dropdown', () => {
@@ -1102,24 +1144,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(drawings.some((d) => d.name === 'abc')).toEqual(true);
         expect(drawings.some((d) => d.name === 'def')).toEqual(false);
         done();
-      });
-    });
-
-    it('should place the "No drawing" drawing at the head of the list', () => {
-      stateService.allDrawings$ = of([
-        { id: 'id1', name: 'ABC', order: 1, isDigitalDrawing: true },
-        { id: 'id2', name: 'abc', order: 2, isDigitalDrawing: true },
-        { id: 'noDrawingId', name: 'No drawing', order: 1000000, isDigitalDrawing: true },
-      ] as Drawing[]);
-
-      fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      stateService.drawingsListFilterText$ = of('');
-      fixture.detectChanges();
-
-      component.drawings$.subscribe((drawings) => {
-        expect(drawings[0].name).toEqual('No drawing');
-        expect(drawings[0].id).toEqual('noDrawingId');
       });
     });
   });
@@ -2271,9 +2295,12 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('getCurrentRunCallBack', () => {
       it('should update the count and call updateCurrentAnnotationGroup with all raw shape data but remove any properties that are undefined', () => {
-        component.selectedItemId = "123456"
+        component.selectedItemId = '123456';
 
-        const dummyRawShapes: Annotation[] = [<Annotation>{ id: "123", type: 'circle' }, <Annotation>{ id: "456", type: 'circle' }];
+        const dummyRawShapes: Annotation[] = [
+          <Annotation>{ id: '123', type: 'circle' },
+          <Annotation>{ id: '456', type: 'circle' },
+        ];
         const partialGroup = {
           annotations: [...dummyRawShapes],
           customDescription: undefined,
@@ -2282,7 +2309,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           multiPageId: null,
           subJobId: undefined,
           totalIsoLength: 0,
-          workspaceId: undefined
+          workspaceId: undefined,
         };
 
         (annotationSerializer.groupObjects as jasmine.Spy).and.returnValue(partialGroup);
@@ -2299,11 +2326,11 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.onNotifyUser(dummyEvent);
         fixture.detectChanges();
 
-        expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(<any>dummyRawShapes,"123456");
+        expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(<any>dummyRawShapes, '123456');
         expect(annotationsFacade.updateCurrentAnnotationGroup).toHaveBeenCalledWith({
           annotations: dummyRawShapes,
           multiPageId: null,
-          totalIsoLength: 0
+          totalIsoLength: 0,
         });
       });
 
@@ -2687,6 +2714,19 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.onNotifyUser(event);
         expect(component.isAutoCountPanelOpen).toBeFalsy();
+      });
+    });
+
+    describe('toggleAutomateTakeoffPanel', () => {
+      it('should toggle isAutomateTakeoffPanelOpen on toggleAutomateTakeoffPanel', () => {
+        const event = { name: CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback } as CanvasCallback;
+        component.isAutomateTakeoffPanelOpen = false;
+
+        component.onNotifyUser(event);
+        expect(component.isAutomateTakeoffPanelOpen).toBeTruthy();
+
+        component.onNotifyUser(event);
+        expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
       });
     });
 
@@ -3519,7 +3559,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(canvasAnnotationsDeletedSpy).toHaveBeenCalledWith({
         itemId: expectedTakeoffIdToDelete,
         itemDescription: null,
-        annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete
+        annotationGroupIdToDelete: expectedAnnotationGroupIdToDelete,
       });
     });
 
@@ -3545,7 +3585,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         itemId: '123',
         itemDescription: null,
         takeoffIdsToDelete: ['123', '456'],
-        annotationGroupIdToDelete: null
+        annotationGroupIdToDelete: null,
       });
     });
   });
@@ -3838,6 +3878,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should set isAutoCountPanelOpen to false on panel cancelled', () => {
         component.onAutoCountPanelCancelled();
         expect(component.isAutoCountPanelOpen).toBeFalsy();
+      });
+    });
+
+    describe('onAutomateTakeoffPanelCancelled', () => {
+      it('should set isAutomateTakeoffPanelOpen to false on panel cancelled', () => {
+        component.onAutomateTakeoffPanelCancelled();
+        expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
       });
     });
 
@@ -5324,6 +5371,18 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('isAutoRenameDrawingEnabled', () => {
+    [true, false].forEach((value) => {
+      it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
+        stateService.autoRenameDrawingEnabled$ = of(value);
+        component.startSubscriptions();
+        let result : boolean;
+        component.isAutoRenameDrawingEnabled$.subscribe((value)=>result = value);
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
   describe('onShown', () => {
     it('should set isAutoCountSearchPopupShown to true', () => {
       const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
@@ -5345,6 +5404,113 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       expect(component.currentDrawingOverlay).toBeNull();
       expect(overlaysService.closeOverlayClicked).toHaveBeenCalled();
+    });
+  });
+
+  describe('onAnnotationLinkBtnClicked', () => {
+    it('should show the spinner when link button is clicked', () => {
+      const selectedAnnotationGroup = <any>{
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+      };
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
+
+      const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      component.getlinkSnackBarDetails$ = of({
+        isOpen: true,
+        lineItemId: 'estimateLineItemId',
+      });
+      fixture.detectChanges();
+
+      component.isSpinnerVisible = false;
+      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+      component.onAnnotationLinkBtnClicked();
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(true);
+      expect(spinner.mepSpinnerSize).toEqual('large');
+      expect(spinner.mepSpinnerPosition).toEqual('centre');
+      expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(true);
+    });
+
+    it('should stop the spinner when featureLinkUnlinkAnnotation$ and isLinkedSuccessfully$ are true', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'isLinkedSuccessfully$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.isSpinnerVisible = true;
+      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(false);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+    });
+
+    it('should call linkLineItemAnnotation when link button is clicked', () => {
+      const selectedAnnotationGroup = <any> {
+        id: 'annotationGroupId', estimateId: 'estimateId'
+      }
+      const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      component.getlinkSnackBarDetails$ = of({isOpen: true, lineItemId: 'estimateLineItemId'});
+     
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
+      const linkLineItemAnnotationSpy = spyOn(stateService, 'linkLineItemAnnotation');
+
+      fixture.detectChanges();
+      component.onAnnotationLinkBtnClicked();
+
+      expect(linkLineItemAnnotationSpy).toHaveBeenCalledOnceWith(
+        {
+          estimateLineItemId: 'estimateLineItemId', 
+          annotationGroupId: selectedAnnotationGroup.id, 
+          estimateId: selectedAnnotationGroup.estimateId,
+          count: 10,
+          length: 0
+        })
+    });
+  });
+
+  describe('onAnnotationLinkActivated', () => {
+    it('should call toggleAnnotationLink with true', () => {
+      component.onAnnotationLinkActivated();
+
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(true);
+    });
+  });
+
+  describe('onAnnotationLinkCancelled', () => {
+    it('should call toggleAnnotationLink with false', () => {
+      component.onAnnotationLinkCancelled();
+
+      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
+    });
+  });
+
+  describe('selectedAnnotationGroup$ subscribe in ngOnInit', () => {
+    it('should set value for selectedAnnotationGroup', () => {
+      const selectedAnnotationGroup = <any> {
+        id: 'annotationGroupId', estimateId: 'estimateId'
+      }
+      const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
+
+      fixture.detectChanges();
+
+      expect(component.selectedAnnotationGroup).toBe(selectedAnnotationGroup);
     });
   });
 });

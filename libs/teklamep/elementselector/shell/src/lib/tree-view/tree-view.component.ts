@@ -31,6 +31,7 @@ import { AptrinsicService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { combineLatest } from 'rxjs';
 import { ElementSelectorConfig, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'hcworkspace-tree-view',
@@ -67,16 +68,41 @@ export class TreeViewComponent implements OnInit {
   private isSelection = false;
   private initialPreselection = false;
   private firstSelectablePropsLoad = false;
+  private commonProperies = undefined;
+  private editComponent = undefined;
 
   /**
    * on init
    */
   ngOnInit() {
-    this.initialPreselection = true;
     this.firstSelectablePropsLoad = true;
     this.storeEditComponent.pipe(select(fromESState.getEditComponentLoadingStatus)).subscribe((result) => {
       this.isComponentLoading = result;
     });
+
+    this.storeEditComponent.pipe(select(fromESState.getInitialPreselectionState)).subscribe((preselectionState) => {
+      this.initialPreselection = preselectionState;
+    });
+
+    this.storeEditComponent
+      .pipe(
+        select(fromESState.getCommonProperties),
+        filter((commonProperties) => !!commonProperties)
+      )
+      .subscribe((commonProperties) => {
+        this.commonProperies = commonProperties;
+        this.editComponent = undefined;
+      });
+
+    this.storeEditComponent
+      .pipe(
+        select(fromESState.getEditComponent),
+        filter((commonProperties) => !!commonProperties)
+      )
+      .subscribe((editComponent) => {
+        this.editComponent = editComponent;
+        this.commonProperies = undefined;
+      });
 
     this.productsStore.pipe(select(fromESState.getTreeViewManufacturers)).subscribe((result) => {
       // after reading the result from state we must create a deep colone
@@ -89,7 +115,6 @@ export class TreeViewComponent implements OnInit {
 
         if (this.initialPreselection) {
           this.preselectProductLine();
-          this.initialPreselection = false;
         } else {
           this.selectedProductLine = this.emptyProductLine;
         }
@@ -157,17 +182,13 @@ export class TreeViewComponent implements OnInit {
    * Preselects the productline
    */
   preselectProductLine() {
-    this.storeEditComponent.pipe(select(fromESState.getCommonProperties)).subscribe((commonProperties) => {
-      if (commonProperties && Object.keys(commonProperties).length) {
-        this.selectProductLine(commonProperties.manufacturerName, commonProperties.productLine);
-      }
-    });
+    if (this.commonProperies && Object.keys(this.commonProperies).length) {
+      this.selectProductLine(this.commonProperies.manufacturerName, this.commonProperies.productLine);
+    }
 
-    this.storeEditComponent.pipe(select(fromESState.getEditComponent)).subscribe((editComponent) => {
-      if (editComponent) {
-        this.selectProductLine(editComponent.product.manufacturerName, editComponent.product.line);
-      }
-    });
+    if (this.editComponent) {
+      this.selectProductLine(this.editComponent.product.manufacturerName, this.editComponent.product.line);
+    }
   }
 
   selectProductLine(manufacturerName: string, productLine: string) {

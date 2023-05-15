@@ -12,7 +12,6 @@ import { Metal, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac
 export class GeneralPropertiesComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject();
   isSpinnerVisible = false;
-  metals: Metal[] = null;
   standards: Standard[] = null;
   selectedMetal: string = null;
   selectedStandardId: string = null;
@@ -32,27 +31,16 @@ export class GeneralPropertiesComponent implements OnInit, OnDestroy {
 
     this.hvacStandardsFacade.standards$
       // skip is used to ensure data is up to date
-      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.hvacStandardsFacade.metals$), skip(1))
-        .subscribe(([standards, metals]) => {
-        if (metals && standards) {
+      .pipe(takeUntil(this.unsubscribe$), skip(1))
+        .subscribe((standards) => {
+        if (standards) {
           this.isSpinnerVisible = false;
-          this.selectedMetal = standards.find(s => s.standardId == this.selectedStandardId).metalId;
 
           if (standards?.length > 0 && this.standards !== standards) {
             this.standards = standards;
           }
-          if (metals?.length > 0 && this.metals !== metals) {
-            this.metals = metals;
-          }
         }
       });
-  }
-
-  onMetalChanged(metalId) {
-    const standardName = this.standards.find(s => s.standardId == this.selectedStandardId).name;
-    const metalName = this.metals.find(m => m.metalId == metalId).name;
-    const updateStandardRequest: UpdateStandardRequest = { name: standardName, metalId: metalId, metalName: metalName };
-    this.hvacStandardsFacade.editStandard(this.selectedStandardId, updateStandardRequest);
   }
 
   ngOnDestroy(): void {

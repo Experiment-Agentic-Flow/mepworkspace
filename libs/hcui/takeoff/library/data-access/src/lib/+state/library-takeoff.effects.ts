@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -56,7 +55,7 @@ export class LibraryTakeoffEffects {
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
       map((action) =>
         SharedTakeoffActions.takeoffDetailsLoaded({
-          takeoff: <ActiveTakeoff>{
+          details: {
             catalog: action.content.catalog,
             catalogNumber: action.content.catalogNumber,
             description: action.content.itemDescription,
@@ -88,7 +87,7 @@ export class LibraryTakeoffEffects {
       map((action) =>
         SharedTakeoffActions.takeoffLaborLoaded({
           labor: action.content.laborHours,
-          laborUnit: action.content.laborQuantity,
+          laborQuantity: action.content.laborQuantity,
         })
       )
     )
