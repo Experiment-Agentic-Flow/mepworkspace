@@ -30,6 +30,7 @@ export abstract class StateService {
   abstract isDownloadDrawingOverlayInProgress$: Observable<boolean>;
   abstract loadAllScales();
   abstract replaceDrawingOverlay(overlay: DrawingOverlay);
+  abstract updateDrawingOverlay(overlay: DrawingOverlay);
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean);
   abstract selectDrawing(drawingId: any): any;
