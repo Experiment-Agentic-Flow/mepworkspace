@@ -30,6 +30,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 
 
 describe('GraphicalTakeoffComponent', () => {
@@ -106,6 +107,12 @@ describe('GraphicalTakeoffComponent', () => {
       toggleAnnotationLink: () => {}
     });
 
+    const annotationQuantityProcessorStub = MockService(AnnotationQuantityProcessor, {
+      getGroupQuantities() {
+        return <Quantities>{};
+      },
+    });
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -126,7 +133,8 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: ToastService, useValue: toastServiceStub },
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
         { provide: LocalStorageService, useValue: localStorageServiceStub },
-        { provide: DrawingCanvasSnackbarService, useValue: drawingSnackbarServiceStub }
+        { provide: DrawingCanvasSnackbarService, useValue: drawingSnackbarServiceStub },
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessorStub }
       ],
     }).compileComponents();
   });
@@ -2254,28 +2262,28 @@ describe('GraphicalTakeoffComponent', () => {
         spyOn(drawingSnackBarService, 'toggleAnnotationLink');
 
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        component = fixture.componentInstance; 
-        fixture.detectChanges(); 
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
         component.onLinkChange(testCase);
-  
+
         expect(drawingSnackBarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(testCase.isOpen);
       });
     });
-  
+
     [true, false].forEach((isOpen) => {
       it('should set new value for linkSelectedLineItemId$ when onLinkChange is called', () => {
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
-  
+
         const linkSnackBarDetailsMock = <any>{
           isOpen: isOpen,
           lineItemId: "1235678"
         };
-  
+
         component.onLinkChange(linkSnackBarDetailsMock);
-  
+
         expect(component.selectedLineItemId).toEqual(linkSnackBarDetailsMock.lineItemId);
       });
     });
@@ -2312,7 +2320,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.selectedLineItemId = 'estimateLineItemId';
       component.isSpinnerVisible = false;
       fixture.detectChanges();
-      
+
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
       component.onAnnotationLinkBtnClicked();
@@ -2342,14 +2350,20 @@ describe('GraphicalTakeoffComponent', () => {
       expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
     });
 
-    it('should call linkLineItemAnnotation when link button is clicked', () => {
+    it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked', () => {
+      let groupQuantities: Quantities = <any>{
+        countedCount: 3,
+        countedLength: 3.5,
+      };
+      const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
+      spyOn(annotationQuantityProcessor, 'getGroupQuantities').and.returnValue(groupQuantities);
       const selectedAnnotationGroup = <any> {
         id: 'annotationGroupId', estimateId: 'estimateId'
       }
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       component.selectedLineItemId = 'estimateLineItemId';
-     
+
       const stateService = TestBed.inject(StateService);
       stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
       const linkLineItemAnnotationSpy = spyOn(stateService, 'linkLineItemAnnotation');
@@ -2359,11 +2373,11 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(linkLineItemAnnotationSpy).toHaveBeenCalledOnceWith(
         {
-          estimateLineItemId: 'estimateLineItemId', 
-          annotationGroupId: selectedAnnotationGroup.id, 
+          estimateLineItemId: 'estimateLineItemId',
+          annotationGroupId: selectedAnnotationGroup.id,
           estimateId: selectedAnnotationGroup.estimateId,
-          count: 10,
-          length: 0
+          count: groupQuantities.countedCount,
+          length: groupQuantities.countedLength
         })
     });
   });

@@ -5384,5 +5384,4 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(overlaysService.closeOverlayClicked).toHaveBeenCalled();
     });
   });
-
 });
