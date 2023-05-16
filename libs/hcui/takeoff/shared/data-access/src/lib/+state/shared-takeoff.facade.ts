@@ -4,11 +4,12 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { ActiveTakeoff } from 'libs/hcui/takeoff/shared/model/src';
 import { Observable } from 'rxjs';
-import { switchMap, take } from 'rxjs/operators';
+import { switchMap, take, tap } from 'rxjs/operators';
 import * as SharedTakeoffAction from './shared-takeoff.actions';
 import * as TakeoffQuery from './shared-takeoff.selectors';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
+import * as TakeoffMeasureQuery from './takeoff-measure/takeoff-measure.selectors';
 
 /**
  * Ngrx facade provides access to shared takeoff feature state
@@ -18,6 +19,7 @@ import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 export class SharedTakeoffFacade {
   activeTakeoff$: Observable<ActiveTakeoff>;
   measureTypeChanged$: Observable<{ measureType: ItemMeasureType }>;
+  measureReadOnly$: Observable<boolean>;
   takeoffQuantityCleared$: Observable<void>;
   takeoffStarted$: Observable<ActiveTakeoff>;
   takeoffFinished$: Observable<void>;
@@ -38,6 +40,8 @@ export class SharedTakeoffFacade {
     this.takeoffFinished$ = this.actions$.pipe(
       ofType(TakeoffPanelAction.takeoffPanelCancelled, TakeoffPanelAction.takeoffPanelClosed, SharedTakeoffAction.takeoffCommitSuccess)
     );
+
+    this.measureReadOnly$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureTypeReadOnly);
   }
 
   updateTakeoffCount(quantity: number) {
