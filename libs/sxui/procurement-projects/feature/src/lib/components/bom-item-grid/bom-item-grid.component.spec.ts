@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -915,6 +915,9 @@ describe('BomGridComponent', () => {
         orderButtonToolbarItem.itemClicked({});
 
         actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
+
+        tick(100);
+
         fixture.detectChanges();
 
         expect(stateService.createOrders).toHaveBeenCalledTimes(dialogReturnValue ? 1 : 0);
@@ -959,8 +962,10 @@ describe('BomGridComponent', () => {
         component.selectedBom = { name: 'BomName', id:'BomId' } as BomModel;
 
         orderButtonToolbarItem.itemClicked({});
-
         actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
+
+        tick(100);
+
         fixture.detectChanges();
 
         expect(stateService.createOrders).toHaveBeenCalledTimes(dialogReturnValue ? 1 : 0);
@@ -1099,7 +1104,7 @@ describe('BomGridComponent', () => {
       });
     });
 
-    it('should create orders when click the order button', () => {
+    it('should create orders when click the order button',  fakeAsync(() => {
       const selectedRowsData: any[] = [
         {
           id: 'bom-line-id-1',
@@ -1150,6 +1155,8 @@ describe('BomGridComponent', () => {
       component.hasErpRegistrations('bom-line-id-1');
       actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
 
+      tick(100);
+
       expect(stateService.createOrders).toHaveBeenCalledWith({
         bomId: 'bom-id-1',
         bomName: 'bom-name-1',
@@ -1192,7 +1199,7 @@ describe('BomGridComponent', () => {
           },
         ],
       });
-    });
+    }));
 
     it('should show busy spinner while creating orders', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
@@ -1242,7 +1249,7 @@ describe('BomGridComponent', () => {
       expect(spinnerDirective.mepSpinner).toBeFalsy;
     });
 
-    it('should emit an event when create orders got success', () => {
+    it('should emit an event when create orders got success',  fakeAsync(() => {
       spyOn(fixture.componentInstance.createOrdersSuccess, 'emit');
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
         selectedRowsData: [
@@ -1270,10 +1277,13 @@ describe('BomGridComponent', () => {
 
       component.hasErpRegistrations('bom-line-id-1');
       actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
+
+      tick(100);
+
       isCreateOrdersSuccessSubject.next({});
 
       expect(fixture.componentInstance.createOrdersSuccess.emit).toHaveBeenCalled();
-    });
+    }));
 
     it('should stop busy spinner when create orders got success', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
@@ -1309,7 +1319,7 @@ describe('BomGridComponent', () => {
       expect(spinnerDirective.mepSpinner).toBeFalsy();
     });
 
-    it('should emit an event when create orders got failure', () => {
+    it('should emit an event when create orders got failure', fakeAsync(() => {
       spyOn(fixture.componentInstance.createOrdersFailure, 'emit');
 
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
@@ -1338,10 +1348,13 @@ describe('BomGridComponent', () => {
 
       component.hasErpRegistrations('bom-line-id-1');
       actions$.next(SxuiProjectsActions.loadErpRegistrationsSuccess());
+
+      tick(100);
+
       isCreateOrdersFailureSubject.next({});
 
       expect(fixture.componentInstance.createOrdersFailure.emit).toHaveBeenCalled();
-    });
+    }));
 
     it('should stop busy spinner when create orders got failure', () => {
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged({
