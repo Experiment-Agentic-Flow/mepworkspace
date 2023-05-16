@@ -32,6 +32,9 @@ export class TakeoffItemGridComponent implements OnInit {
       mockItem['count'] = 10;
       mockItem['width'] = 5;
       mockItem['height'] = 25;
+      mockItem['netVolume'] = 50;
+      mockItem['grossVolume'] = 50;
+      mockItem['bottomSurfacingArea'] = 50;      
     })
 
     this.mockTakeoffItems = [...mockTakeoffItems];

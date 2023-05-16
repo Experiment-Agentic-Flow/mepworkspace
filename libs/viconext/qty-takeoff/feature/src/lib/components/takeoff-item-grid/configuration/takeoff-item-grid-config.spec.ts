@@ -16,7 +16,7 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   it('should provide the columns to the grid', () => {
-    const dataFields = ['itemDescription', 'itemType', 'length', 'count', 'width', 'height'];
+    const dataFields = ['itemDescription', 'itemType', 'length', 'count', 'width', 'height', 'netVolume', 'grossVolume', 'bottomSurfacingArea'];
     const config = TestBed.inject(TakeoffItemGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
