@@ -1,4 +1,4 @@
-import { Component, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
@@ -10,10 +10,11 @@ import {
   MEPGridOptions,
   MEPGridComponent,
   addOrRemoveReadOnlyCSS,
+  MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, tap } from 'rxjs/operators';
+import { map, take, takeUntil, tap } from 'rxjs/operators';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 @Component({
@@ -21,36 +22,52 @@ import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-acces
   templateUrl: './assembly-items-grid.component.html',
   styleUrls: ['./assembly-items-grid.component.scss'],
 })
-export class AssemblyItemsGridComponent implements OnInit {
+export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
   assemblyItems: ContentItem[];
   isAnnotationStarted$ = new BehaviorSubject(false);
+  unsubscribe$ = new Subject();
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
     private translocoService: TranslocoService
-  ) {
-    this.gridOptions = createGridOptions({
-      columns: this.getGridColumns(),
-      keyExpr: 'id',
-    });
-  }
+  ) {}
 
   ngOnInit() {
-    this.assemblyItemsFacade.assemblyItems$
-      .pipe(
-        map((result) => {
-          this.assemblyItems = result;
-        }),
-        tap(() => this.loadAssemblyItemsGrid())
-      )
-      .subscribe();
+    this.gridOptions = createGridOptions({
+      columns: [
+        this.columnDefinitions.itemDescription,
+        this.columnDefinitions.sizeString,
+        this.columnDefinitions.base,
+        this.columnDefinitions.howMany,
+        this.columnDefinitions.howOften,
+        this.columnDefinitions.totalQuantity,
+      ],
+      dataSource: new DataSource({
+        load: (options) => {
+          return this.assemblyItemsFacade.assemblyItems$
+            .pipe(
+              map((assemblyItem) => {
+                return assemblyItem;
+              }),
+              take(1)
+            )
+            .toPromise();
+        },
+      }),
+      keyExpr: 'itemId',
+
+    });
+
     this.setupGridOptions();
-    this.loadAssemblyItemsGrid();
+
+    this.assemblyItemsFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      (this.gridOptions.dataSource as DataSource).reload();
+    });
 
     this.sharedTakeoffFacade.measureReadOnly$
       .pipe(
@@ -59,24 +76,6 @@ export class AssemblyItemsGridComponent implements OnInit {
         })
       )
       .subscribe();
-  }
-
-  loadAssemblyItemsGrid() {
-    this.gridOptions.dataSource = new DataSource(<any>{
-      store: new ArrayStore(<any>{ data: this.assemblyItems, key: 'itemId' }),
-      key: 'id',
-    });
-  }
-
-  private getGridColumns() {
-    return [
-      this.columnDefinitions.itemDescription,
-      this.columnDefinitions.sizeString,
-      this.columnDefinitions.base,
-      this.columnDefinitions.howMany,
-      this.columnDefinitions.howOften,
-      this.columnDefinitions.totalQuantity,
-    ];
   }
 
   private setupGridOptions() {
@@ -118,5 +117,9 @@ export class AssemblyItemsGridComponent implements OnInit {
       'cssClass',
       addOrRemoveReadOnlyCSS(!readonly, measureTypeColumnCss)
     );
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }
