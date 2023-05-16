@@ -18,7 +18,7 @@
     </div>
 
     <div id="buttons-section">
-      <button type="button" class="theme-button-outline" (click)="onClose()">
+      <button type="button" class="theme-button-secondary" (click)="onClose()">
         {{ t('cancel') }}
       </button>
       <button class="btn btn-primary" (click)="onCommit()" [disabled]="formControls.drawingName.errors?.required">
