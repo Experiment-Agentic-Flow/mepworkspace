@@ -50,6 +50,7 @@
   "unlinkButtonTooltip": "Dissocier un article d'une annotation",
   "disabledUnlinkButtonTooltip": "Pour dissocier un article d'une annotation, sélectionnez un article associé",
   "linkButtonTooltip": "Associer un article à une annotation",
+  "automaticBendUnlinkButtonToolTip": "Pour dissocier cet article, sélectionnez l'article de longueur correspondant",
   "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
   "automaticFittingsLabel": "Raccords générés automatiquement",
   "takeoff": "Saisie",
