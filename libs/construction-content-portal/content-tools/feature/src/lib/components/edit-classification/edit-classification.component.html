@@ -17,6 +17,10 @@
   >
 
     <dxo-editing mode="row" [allowUpdating]="true" [useIcons]="true"></dxo-editing>
+    <dxo-search-panel [visible]="true" [width]="250"></dxo-search-panel>
+    <dxo-toolbar>
+      <dxi-item location="before" name="searchPanel"></dxi-item>
+    </dxo-toolbar>
 
     <dxi-column caption="{{t('componentGroups')}}" dataField="name" cellTemplate="componentGroupTemplate"></dxi-column>
     <dxi-column
@@ -25,6 +29,7 @@
       [allowEditing]="false"
       dataField="status"
       cellTemplate="statusTemplate"
+      [allowSorting]="false"
     ></dxi-column>
     <dxi-column caption="{{t('move')}}" [width]="100" alignment="center" [allowEditing]="false" cellTemplate="moveTemplate"></dxi-column>
     <dxi-column caption="{{t('edit')}}" type="buttons">
@@ -33,9 +38,9 @@
 
     <div *dxTemplate="let cell of 'componentGroupTemplate'">
       <div *ngIf="cell.data.isGroup else name">
-        <div class="new-component-link">{{cell.data.name}}</div>
+        <div class="new-component-link" (click)="onAddNewGroup(cell)">{{cell.data.name}}</div>
       </div>
-      <ng-template #name>{{cell.data.name}}</ng-template>
+      <ng-template #name>{{cell.data.name}} <span class="total-count">{{cell.data.count}}</span></ng-template>
     </div>
 
     <div *dxTemplate="let cell of 'moveTemplate'">
@@ -123,8 +128,9 @@
               class="submit-btn"
               stylingMode="contained"
               type="default"
-              text="{{t('submit')}}"
+              text="{{t('move')}}"
               (click)="onSubmitMoveRequest()"
+              [disabled]="!selectedMoveTo"
             >
             </dx-button>
           </div>
@@ -132,7 +138,66 @@
       </div>
     </div>
   </dx-scroll-view>
-</dx-popup>
+  </dx-popup>
+
+  <dx-popup
+    id="addNewGroupPopup"
+    [position]="'top'"
+    [width]="360"
+    [height]="'auto'"
+    [maxHeight]="600"
+    [dragEnabled]="false"
+    [showTitle]="true"
+    [title]="addNewGroupPopupTitle"
+    [visible]="addNewPopupFlag"
+    (onHiding)="onaddNewDialogClose()"
+  >
+  <dx-scroll-view class="scroll-view">
+    <div class="move-request">
+      <div>
+        <div class="dx-field">
+          <div class="dx-field-label">{{addNewGroupPopupLabel}}<span class="mandatory-field">*</span></div>
+          <div class="dx-field-value">
+            <dxi-item>
+              <dx-text-box
+                id="addNewGroupTextBox"
+                [(value)]="newGroupValue"
+                placeholder="{{t('enter')}}"
+              ></dx-text-box>
+            </dxi-item>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="move-request-footer">
+          <div>
+            <dx-button
+              id="addNewGroupCancelBtn"
+              class="cancel-btn"
+              stylingMode="outlined"
+              type="default"
+              text="{{t('cancel')}}"
+              (click)="onaddNewDialogClose()"
+            >
+            </dx-button>
+          </div>
+          <div>
+            <dx-button
+              id="addNewGroupSubmitBtn"
+              class="submit-btn"
+              stylingMode="contained"
+              type="default"
+              text="{{t('submit')}}"
+              (click)="onSubmitAddNewRequest()"
+              [disabled]="!newGroupValue"
+            >
+            </dx-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dx-scroll-view>
+  </dx-popup>
 </div>
 
 

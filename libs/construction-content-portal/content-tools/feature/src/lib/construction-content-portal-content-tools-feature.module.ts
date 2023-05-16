@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { ContentLifecycleToolGridComponent } from './components/content-lifecycle-tool-grid/content-lifecycle-tool-grid.component';
 import { ManufacturerEditingToolComponent } from './components/manufacturer-editing-tool/manufacturer-editing-tool.component';
@@ -71,7 +72,7 @@ export const contentToolsFeatureRoutes: Route[] = [
     component: EditClassificationComponent,
     data : {
       menuType: "Home",
-      menuItemIds: ['menuSearchEditComponent']
+      menuItemIds: ['menuSearchEditClassification']
     }
   }
 ];
@@ -79,6 +80,8 @@ export const contentToolsFeatureRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
     RouterModule.forChild(contentToolsFeatureRoutes),
     DxTreeListModule,
     DxSwitchModule,
