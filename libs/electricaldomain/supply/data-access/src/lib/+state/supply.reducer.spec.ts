@@ -20,7 +20,7 @@ describe('Supply Reducer', () => {
   describe('Initialize Action', () => {
 
   it('initPage action', () => {
-    const initPageState: SupplyState = { loaded: false, error: null  }
+    const initPageState: SupplyState = { loaded: false, refreshed: false, error: null  }
     const result = supplyReducer(initialSupplyState, SupplyActions.initPage());
     expect(result).toEqual(initPageState);
   })
@@ -32,7 +32,7 @@ describe('Supply Reducer', () => {
   it('initializeSupply should return a Supply', () => {
     const supplyStateLocal = supplyState;
     supplyStateLocal.loaded = true;
-    const result = supplyReducer(supplyState, SupplyActions.initializeSupplySuccess({ supply: supplyEntity}));
+    const result = supplyReducer(supplyState, SupplyActions.initializeSupplySuccess({ projectId: 'PRJ01', supplyId: 'SUPP-1',  supply: supplyEntity}));
     expect(result).toEqual(supplyStateLocal);
     });
 
@@ -96,5 +96,6 @@ function createSupplyState(projectId: string, supplyId: string) : SupplyState{
     projectId: projectId,
     supplyEntity : createSupplyEntity(projectId, supplyId),
     loaded : false,
+    refreshed: false
   }
 }

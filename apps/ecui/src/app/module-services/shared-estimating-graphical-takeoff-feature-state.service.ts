@@ -15,8 +15,6 @@ import { of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { NEVER } from 'rxjs';
-
 @Injectable({
   providedIn: 'root',
 })
@@ -67,8 +65,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectedEstimate$ = this.estimatesFacade.seletedEstimate$;
   selectedSearchId$ = this.autocountFacade.selectedSearchId$;
   selectedSubJob$ = of(<SubJob>{});
-  featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
-  isLinkedSuccessfully$ = NEVER;
   setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
   swapDrawings = (originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) =>
     this.drawingsFacade.swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
@@ -79,9 +75,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     this.autocountFacade.updateSelectedMatches(matchSelections);
   setDrawingsListFilterText = (filteredText: string) => {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
-  };
-  linkLineItemAnnotation(_linkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string; count: number; length: number; }) {
-    throw new Error('Method not implemented.');
   };
 
   constructor(

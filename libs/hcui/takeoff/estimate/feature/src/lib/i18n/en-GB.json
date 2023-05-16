@@ -49,6 +49,7 @@
   "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
   "unlinkButtonTooltip": "Unlink item from annotation",
   "disabledUnlinkButtonTooltip": "To unlink item from annotation, select a linked item",
+  "automaticBendUnlinkButtonToolTip": "To unlink this item, select the related length item",
   "linkButtonTooltip": "Link item to annotation",
   "disabledLinkButtonTooltip": "To link item to annotation, select an unlinked item",
   "automaticFittingsLabel": "Automatically Generate Fittings",
