@@ -30,7 +30,7 @@ export interface QuantityTakeoffState {
   quantityTakeoffPanel: QuantityTakeoffPanelState;
 }
 
-export const qunatityTakeoffReducer = combineReducers<QuantityTakeoffState>({
+export const quantityTakeoffReducer = combineReducers<QuantityTakeoffState>({
   id: quantityTakeoffIdReducer,
   quantityTakeoffItemDetails: quantityTakeoffItemDetailReducer,
   quantityTakeoffPanel: quantityTakeoffPanelReducer,
