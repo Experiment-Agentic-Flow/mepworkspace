@@ -79,6 +79,30 @@ export class TakeoffItemGridColumnDefinition {
     width: '30%'
   });
 
+  netVolume = createColumnOptions({
+    dataField: 'netVolume',
+    caption: "Net volume",
+    allowSorting: false,
+    minWidth: 200,
+    width: '30%'
+  });
+
+  grossVolume = createColumnOptions({
+    dataField: 'grossVolume',
+    caption: "Gross volume",
+    allowSorting: false,
+    minWidth: 200,
+    width: '30%'
+  });
+
+  bottomSurfacingArea = createColumnOptions({
+    dataField: 'bottomSurfacingArea',
+    caption: "Bottom surfacing area",
+    allowSorting: false,
+    minWidth: 200,
+    width: '30%'
+  });
+
   private validateItemDescriptionUnique(event) {
     let takeoffItems: { id: string; itemDescription: string; itemType: string }[] = mockTakeoffItems;
     let duplicateItemFound = takeoffItems.find(

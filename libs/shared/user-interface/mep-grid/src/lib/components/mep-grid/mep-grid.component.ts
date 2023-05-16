@@ -32,8 +32,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import CustomStore from 'devextreme/data/custom_store';
 import { GroupingSelectionModel } from '../grouping-selection/grouping-selection.model';
-import { InitializedEvent as DataGridInitializedEvent } from 'devextreme/ui/data_grid';
-import { ObserverService } from './resizeObserver/observer.service';
 
 @Component({
   selector: 'mep-grid',
@@ -67,11 +65,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   private customCellTemplateComponents = [];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
-  helper;
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService, observerService: ObserverService) {
-    this.helper = observerService.getInstance();
-  }
+  constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService) {}
 
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
@@ -90,11 +85,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     this.performFilterRowTranslations();
-  }
-
-  onDataGridInitialized({ component, element }: DataGridInitializedEvent) {
-    if (!element || !component) return;
-    this.helper.subscribe(component, element, component.updateDimensions, 0, 0);
   }
 
   ngAfterViewInit() {
