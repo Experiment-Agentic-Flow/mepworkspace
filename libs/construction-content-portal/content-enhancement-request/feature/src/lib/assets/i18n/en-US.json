@@ -1,1 +1,13 @@
-{}
+{
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "manufacturer": "Manufacturer",
+    "requestSource": "Request Source",
+    "header": "Header",
+    "before":"Before",
+    "after":"After",
+    "submitted":"Submitted",
+    "submittedBy":"Submitted By",
+    "status":"Approval Status"
+}
