@@ -1,15 +1,20 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
-import { AssemblyCalculationService } from '@hcworkspace/takeoff/estimate/data-access';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import {
+  createGridOptions,
+  MEPGridOptions,
+  MEPGridComponent,
+  addOrRemoveReadOnlyCSS,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { map, tap } from 'rxjs/operators';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { BehaviorSubject } from 'rxjs';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
 
 @Component({
   selector: 'mep-assembly-items',
@@ -17,15 +22,17 @@ import { ContentItem } from '@hcworkspace/data-models/estimate-models';
   styleUrls: ['./assembly-items-grid.component.scss'],
 })
 export class AssemblyItemsGridComponent implements OnInit {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
   assemblyItems: ContentItem[];
+  isAnnotationStarted$ = new BehaviorSubject(false);
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
+    private sharedTakeoffFacade: SharedTakeoffFacade,
     private columnDefinitions: AssemblyItemsGridDefinition,
-    private translocoService: TranslocoService,
-    private assemblyCalculationService: AssemblyCalculationService
+    private translocoService: TranslocoService
   ) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
@@ -34,14 +41,24 @@ export class AssemblyItemsGridComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.assemblyItemsFacade.assemblyItems$.pipe(
-      map(result => {
-      this.assemblyItems = result;
-      }),
-      tap(() => this.loadAssemblyItemsGrid())
-    ).subscribe();
+    this.assemblyItemsFacade.assemblyItems$
+      .pipe(
+        map((result) => {
+          this.assemblyItems = result;
+        }),
+        tap(() => this.loadAssemblyItemsGrid())
+      )
+      .subscribe();
     this.setupGridOptions();
     this.loadAssemblyItemsGrid();
+
+    this.sharedTakeoffFacade.measureReadOnly$
+      .pipe(
+        map((result) => {
+          this.handleIsMeasureReadonlyChanged(result);
+        })
+      )
+      .subscribe();
   }
 
   loadAssemblyItemsGrid() {
@@ -76,10 +93,12 @@ export class AssemblyItemsGridComponent implements OnInit {
       {
         ...defaultDeleteToolbarItem,
         tooltipText: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.deleteAssemblyItem'),
+        disableItem$: this.sharedTakeoffFacade.measureReadOnly$,
       },
       {
         ...defaultAddToolbarItem,
         tooltipText: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.addAssemblyItem'),
+        disableItem$: this.sharedTakeoffFacade.measureReadOnly$,
       },
     ];
   }
@@ -88,4 +107,16 @@ export class AssemblyItemsGridComponent implements OnInit {
     event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
   };
 
+  private handleIsMeasureReadonlyChanged(readonly: boolean) {
+    const measureTypeColumn = this.mepGrid?.dxGrid?.instance
+      .getVisibleColumns()
+      .find((column) => column.name === 'measureType');
+    const measureTypeColumnCss = measureTypeColumn !== undefined ? measureTypeColumn.cssClass : '';
+    this.mepGrid?.dxGrid?.instance.columnOption('measureType', 'allowEditing', !readonly);
+    this.mepGrid?.dxGrid?.instance.columnOption(
+      'measureType',
+      'cssClass',
+      addOrRemoveReadOnlyCSS(!readonly, measureTypeColumnCss)
+    );
+  }
 }
