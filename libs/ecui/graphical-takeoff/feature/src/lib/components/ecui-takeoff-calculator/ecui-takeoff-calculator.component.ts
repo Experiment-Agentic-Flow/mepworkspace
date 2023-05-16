@@ -90,7 +90,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     });
 
     this.multiWindowService.onMessage().subscribe((value: Message) => {
-      console.log("EcuiTakeoffCalculatorComponent.multiWindowService:" + value.event);
+      //console.log("EcuiTakeoffCalculatorComponent.multiWindowService:" + value.event);
       if (value.event === "estimateItemSelected") {
         //this.showOnlyTakeoffCalc = true;
         //this.showItemPicker = false;

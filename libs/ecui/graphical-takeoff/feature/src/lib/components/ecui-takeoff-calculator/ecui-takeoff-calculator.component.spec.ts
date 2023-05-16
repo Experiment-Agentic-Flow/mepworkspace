@@ -255,6 +255,14 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.RemovePass, expected);
   });
 
+  it('should call store function on TC service when click on onUpdatePass button ', () => {
+    createComponent();
+    let expected = new TakeoffCalculatorResult();
+    component.onUpdatePass(expected);
+
+    expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.UpdatePass, expected);
+  });
+
   it("message service should get all messages",()=>{
     createComponent();
     let message = {
