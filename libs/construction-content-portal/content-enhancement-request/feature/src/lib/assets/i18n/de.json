@@ -1,13 +1,19 @@
 {
-    "save": "Save",
-    "cancel": "Cancel",
-    "submit": "Submit",
+    "contentLifecycle": "Content Lifecycle",
+    "mfrName": "Manufacturer  > Product  > Components",
+    "softDelete":"Soft Delete",
+    "discontinued":"Discontinued",
+    "disabled":"Disabled",
+    "before":"Before",
+    "after":"After",
     "manufacturer": "Manufacturer",
     "requestSource": "Request Source",
     "header": "Header",
-    "before":"Before",
-    "after":"After",
     "submitted":"Submitted",
+    "submittedOn":"Submitted On",
     "submittedBy":"Submitted By",
-    "status":"Approval Status"
+    "status":"Approval Status",
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit"
 }

@@ -1,133 +1,135 @@
-<div class="content-life-cycle-grid">
-  <div></div>
-  <dx-data-grid 
-    keyExpr="id" 
-    id="contentLifeCycleGrid" 
-    [dataSource]="contentLifeCycleRequestData"
-    [rowAlternationEnabled]="false" 
-    [showBorders]="true" 
-    [showRowLines]="true" 
-    [showColumnLines]="true">
+<div *transloco="let t; read: translationBaseSelector">
+  <div class="content-life-cycle-grid">
+    <div></div>
+    <dx-data-grid 
+      keyExpr="id" 
+      id="contentLifeCycleGrid" 
+      [dataSource]="contentLifeCycleRequestData"
+      [rowAlternationEnabled]="false" 
+      [showBorders]="true" 
+      [showRowLines]="true" 
+      [showColumnLines]="true">
 
-    <dxo-toolbar>
-      <dxi-item location="before"><div class="header-name">Content Lifecycle</div></dxi-item>
-      <dxi-item>
-        <dx-button
-          id="summarySaveBtn"
-          class="clear-filter-btn"
-          stylingMode="outlined"
-          type="normal"
-          text="Cancel"
-        >
-        </dx-button>
-    </dxi-item>
-      <dxi-item>
+      <dxo-toolbar>
+        <dxi-item location="before"><div class="header-name">{{ t('contentLifecycle') }}</div></dxi-item>
+        <dxi-item>
           <dx-button
             id="summarySaveBtn"
-            class="save-btn"
-            stylingMode="contained"
-            text="Save"
+            class="clear-filter-btn"
+            stylingMode="outlined"
+            type="normal"
+            text="{{ t('cancel') }}"
           >
           </dx-button>
       </dxi-item>
-      <dxi-item>
-        <dx-button
-          id="summaryCreateBtn"
-          class="create-btn"
-          stylingMode="contained"
-          text="Submit"
-          type="default"
-          [disabled]="submitButtonStatus"
-       >
-        </dx-button>
-      </dxi-item>
-    </dxo-toolbar>
+        <dxi-item>
+            <dx-button
+              id="summarySaveBtn"
+              class="save-btn"
+              stylingMode="contained"
+              text="{{ t('save') }}"
+            >
+            </dx-button>
+        </dxi-item>
+        <dxi-item>
+          <dx-button
+            id="summaryCreateBtn"
+            class="create-btn"
+            stylingMode="contained"
+            text="{{ t('submit') }}"
+            type="default"
+            [disabled]="submitButtonStatus"
+        >
+          </dx-button>
+        </dxi-item>
+      </dxo-toolbar>
 
-    <dxi-column caption="Manufacturer  > Product  > Components" dataField="name">
-    </dxi-column>
-
-    <dxi-column caption="Soft Delete" [allowSorting]="false" [allowHeaderFiltering]="false" >
-      <dxi-column caption="Before" dataField="softDeleteBefore" [width]="70" [allowSorting]="false" cellTemplate="softDeleteBeforeCellTemplate">
+      <dxi-column caption="Manufacturer  > Product  > Components" dataField="name">
       </dxi-column>
-      <dxi-column caption="After" dataField="softDeleteAfter" [width]="70" [allowSorting]="false" cellTemplate="softDeleteAfterCellTemplate">
+
+      <dxi-column caption="Soft Delete" [allowSorting]="false" [allowHeaderFiltering]="false" >
+        <dxi-column caption="Before" dataField="softDeleteBefore" [width]="70" [allowSorting]="false" cellTemplate="softDeleteBeforeCellTemplate">
+        </dxi-column>
+        <dxi-column caption="After" dataField="softDeleteAfter" [width]="70" [allowSorting]="false" cellTemplate="softDeleteAfterCellTemplate">
+        </dxi-column>
       </dxi-column>
-    </dxi-column>
 
-    <dxi-column caption="Discontinued" [allowSorting]="false" [allowHeaderFiltering]="false">
-      <dxi-column caption="Before" dataField="discontinuedBefore" [width]="70" [allowSorting]="false" cellTemplate="discontinuedBeforeCellTemplate">
+      <dxi-column caption="Discontinued" [allowSorting]="false" [allowHeaderFiltering]="false">
+        <dxi-column caption="Before" dataField="discontinuedBefore" [width]="70" [allowSorting]="false" cellTemplate="discontinuedBeforeCellTemplate">
+        </dxi-column>
+        <dxi-column caption="After" dataField="discontinuedAfter" [width]="70" [allowSorting]="false" cellTemplate="discontinuedAfterCellTemplate">
+        </dxi-column>
       </dxi-column>
-      <dxi-column caption="After" dataField="discontinuedAfter" [width]="70" [allowSorting]="false" cellTemplate="discontinuedAfterCellTemplate">
+
+      <dxi-column caption="Disabled" [allowSorting]="false" [allowHeaderFiltering]="false">
+        <dxi-column caption="Before" dataField="disabledBefore" [width]="70" [allowSorting]="false" cellTemplate="disabledBeforeCellTemplate">
+        </dxi-column>
+        <dxi-column caption="After" dataField="disabledAfter" [width]="70" [allowSorting]="false" cellTemplate="disabledAfterCellTemplate">
+        </dxi-column>
       </dxi-column>
-    </dxi-column>
 
-    <dxi-column caption="Disabled" [allowSorting]="false" [allowHeaderFiltering]="false">
-      <dxi-column caption="Before" dataField="disabledBefore" [width]="70" [allowSorting]="false" cellTemplate="disabledBeforeCellTemplate">
+      <dxi-column caption="Submitted On" dataField="submittedOn" [width]="165" dataType="date">
       </dxi-column>
-      <dxi-column caption="After" dataField="disabledAfter" [width]="70" [allowSorting]="false" cellTemplate="disabledAfterCellTemplate">
+
+      <dxi-column caption="Submitted By" dataField="submittedBy" [width]="165">
       </dxi-column>
-    </dxi-column>
 
-    <dxi-column caption="Submitted On" dataField="submittedOn" [width]="165" dataType="date">
-    </dxi-column>
+      <dxi-column caption="Approval Status" dataField="status" [width]="130" cellTemplate="statusCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false">
+      </dxi-column>
 
-    <dxi-column caption="Submitted By" dataField="submittedBy" [width]="165">
-    </dxi-column>
-
-    <dxi-column caption="Approval Status" dataField="status" [width]="130" cellTemplate="statusCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false">
-    </dxi-column>
-
-    <div *dxTemplate="let cell of 'softDeleteBeforeCellTemplate'" class="before-cell">
-     <div [ngClass]="cell.data.softDeleteBefore !== '-' ? 'cell-color' : 'empty-cell'">
-      {{cell.data.softDeleteBefore}}
-     </div>
-    </div>
-
-    <div *dxTemplate="let cell of 'softDeleteAfterCellTemplate'" class="after-cell">
-      <div [ngClass]="cell.data.softDeleteAfter !== '-' ? 'cell-color' : 'empty-cell'">
-      {{cell.data.softDeleteAfter}}
+      <div *dxTemplate="let cell of 'softDeleteBeforeCellTemplate'" class="before-cell">
+      <div [ngClass]="cell.data.softDeleteBefore !== '-' ? 'cell-color' : 'empty-cell'">
+        {{cell.data.softDeleteBefore}}
       </div>
-    </div>
-   
-    <div *dxTemplate="let cell of 'discontinuedBeforeCellTemplate'" class="before-cell">
-      <div [ngClass]="cell.data.discontinuedBefore !== '-' ? 'cell-color' : 'empty-cell'">
-        {{cell.data.discontinuedBefore}}
-       </div>
-    </div>
-
-    <div *dxTemplate="let cell of 'discontinuedAfterCellTemplate'" class="after-cell">
-      <div [ngClass]="cell.data.discontinuedAfter !== '-' ? 'cell-color' : 'empty-cell'">
-        {{cell.data.discontinuedAfter}}
-       </div>
-    </div>
-
-    <div *dxTemplate="let cell of 'disabledBeforeCellTemplate'" class="before-cell">
-      <div [ngClass]="cell.data.disabledBefore !== '-' ? 'cell-color' : 'empty-cell'">
-        {{cell.data.disabledBefore}}
-       </div>
-    </div>
-
-    <div *dxTemplate="let cell of 'disabledAfterCellTemplate'" class="after-cell">
-      <div [ngClass]="cell.data.disabledAfter !== '-' ? 'cell-color' : 'empty-cell'">
-        {{cell.data.disabledAfter}}
-       </div>
-    </div>
-
-    <div *dxTemplate="let cell of 'statusCellTemplate'" class="approval-status">
-      <div class="showBordersRows">
-        <div class="close-div">
-          <button [ngClass]="cell.data.status === approvalStatusEnum.NotApproved ? 'close-icon-reject' : 'close-icon'"
-          id="contentLifeCycleNotApproved" (click)="approvalStatus(cell, 'Not Approved')">
-          <i class="modus-icons">close</i>
-        </button>  
-        </div>
-        <div class="check-div">
-          <button [ngClass]="cell.data.status === approvalStatusEnum.Approved ? 'check-icon-approve' : 'check-icon'"
-          id="contentLifeCycleApproved" (click)="approvalStatus(cell,'Approved')">
-          <i class="modus-icons">check</i>
-        </button>
-        </div>
-        
       </div>
-    </div>
-  </dx-data-grid>
+
+      <div *dxTemplate="let cell of 'softDeleteAfterCellTemplate'" class="after-cell">
+        <div [ngClass]="cell.data.softDeleteAfter !== '-' ? 'cell-color' : 'empty-cell'">
+        {{cell.data.softDeleteAfter}}
+        </div>
+      </div>
+    
+      <div *dxTemplate="let cell of 'discontinuedBeforeCellTemplate'" class="before-cell">
+        <div [ngClass]="cell.data.discontinuedBefore !== '-' ? 'cell-color' : 'empty-cell'">
+          {{cell.data.discontinuedBefore}}
+        </div>
+      </div>
+
+      <div *dxTemplate="let cell of 'discontinuedAfterCellTemplate'" class="after-cell">
+        <div [ngClass]="cell.data.discontinuedAfter !== '-' ? 'cell-color' : 'empty-cell'">
+          {{cell.data.discontinuedAfter}}
+        </div>
+      </div>
+
+      <div *dxTemplate="let cell of 'disabledBeforeCellTemplate'" class="before-cell">
+        <div [ngClass]="cell.data.disabledBefore !== '-' ? 'cell-color' : 'empty-cell'">
+          {{cell.data.disabledBefore}}
+        </div>
+      </div>
+
+      <div *dxTemplate="let cell of 'disabledAfterCellTemplate'" class="after-cell">
+        <div [ngClass]="cell.data.disabledAfter !== '-' ? 'cell-color' : 'empty-cell'">
+          {{cell.data.disabledAfter}}
+        </div>
+      </div>
+
+      <div *dxTemplate="let cell of 'statusCellTemplate'" class="approval-status">
+        <div class="showBordersRows">
+          <div class="close-div">
+            <button [ngClass]="cell.data.status === approvalStatusEnum.NotApproved ? 'close-icon-reject' : 'close-icon'"
+            id="contentLifeCycleNotApproved" (click)="approvalStatus(cell, 'Not Approved')">
+            <i class="modus-icons">close</i>
+          </button>  
+          </div>
+          <div class="check-div">
+            <button [ngClass]="cell.data.status === approvalStatusEnum.Approved ? 'check-icon-approve' : 'check-icon'"
+            id="contentLifeCycleApproved" (click)="approvalStatus(cell,'Approved')">
+            <i class="modus-icons">check</i>
+          </button>
+          </div>
+          
+        </div>
+      </div>
+    </dx-data-grid>
+  </div>
 </div>
