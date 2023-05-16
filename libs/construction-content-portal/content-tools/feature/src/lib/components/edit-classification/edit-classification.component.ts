@@ -1,6 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { EditClassificationModel, ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
+import { DxTreeListComponent } from 'devextreme-angular';
 import mockData from '../../assets/json/edit-classification.json';
-import { EditClassificationModel } from '@hcworkspace/construction-content-portal/content-tools/model';
+import componentGroupsMock from '../../assets/json/component-groups.json';
+import productClassesMock from '../../assets/json/product-classes.json';
 
 @Component({
   selector: 'mep-edit-classification',
@@ -8,13 +11,19 @@ import { EditClassificationModel } from '@hcworkspace/construction-content-porta
   styleUrls: ['./edit-classification.component.scss']
 })
 export class EditClassificationComponent implements OnInit {
+  @ViewChild(DxTreeListComponent, { static: false }) treeList: DxTreeListComponent;
 
   public editClassificationDataSource: EditClassificationModel[];
   readonly translationBaseSelector = 'contentTools';
   public moveRequestPopupFlag: boolean = false;
+  public addNewPopupFlag: boolean = false;
   public moveRequestSelectedSource: string;
   public moveToItems = [];
   public selectedMoveTo: string;
+  public addNewGroupPopupTitle: string;
+  public addNewGroupPopupLabel: string;
+  public newGroupValue: string;
+  public newGroupObj: EditClassificationModel;
 
   constructor() {}
 
@@ -38,8 +47,18 @@ export class EditClassificationComponent implements OnInit {
   }
 
   public onMoveRequest(row) {
+    this.selectedMoveTo = null;
+    row.data.type === "Product Class"
+      ? this.moveToItems = componentGroupsMock
+      : this.moveToItems = productClassesMock
     this.moveRequestSelectedSource = row.data.name;
+
+    let mainIdx = this.editClassificationDataSource.findIndex(r=>r.id === row.data.headId)
+    let parentName = this.editClassificationDataSource[mainIdx].name;
+    let moveIdx = this.moveToItems.findIndex(r=>r.name === parentName);
+    this.moveToItems.splice(moveIdx, 1);
     this.moveRequestPopupFlag = true;
+    this.newGroupObj = row.data;
   }
 
   public onMoveRequestDialogClose() {
@@ -47,7 +66,38 @@ export class EditClassificationComponent implements OnInit {
   }
 
   public onSubmitMoveRequest() {
-    //ToDo
+    let idx = this.editClassificationDataSource.findIndex(r=>r.name === this.selectedMoveTo);
+    let id = this.editClassificationDataSource[idx].id
+    this.newGroupObj.headId = id;
+    this.newGroupObj.status = ApprovalStatusEnum.MoveApprovalPending;
+    this.moveRequestPopupFlag = false;
+    this.treeList.instance.refresh();
+  }
+
+  public onAddNewGroup(cellData) {
+    this.newGroupObj = cellData.data;
+    this.addNewGroupPopupTitle = cellData.data.name;
+    this.addNewGroupPopupLabel = cellData.data.type;
+    this.addNewPopupFlag = true;
+    this.newGroupValue = "";
+  }
+
+  onaddNewDialogClose() {
+    this.addNewPopupFlag = false;
+  }
+
+  onSubmitAddNewRequest() {
+    let newGroup = {
+      id: this.editClassificationDataSource.length + 1,
+      headId: this.newGroupObj.headId,
+      name: this.newGroupValue,
+      isGroup: false,
+      type: this.newGroupObj.type,
+      count: "",
+      status: ApprovalStatusEnum.PendingApproval
+    }
+    this.editClassificationDataSource.push(newGroup);
+    this.addNewPopupFlag = false;
   }
 
 }
