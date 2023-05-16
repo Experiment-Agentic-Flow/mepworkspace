@@ -9,7 +9,7 @@ import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/con
   styleUrls: ['./content-lifecycle-request.component.scss']
 })
 export class ContentLifecycleRequestComponent implements OnInit {
-
+  readonly translationBaseSelector = 'contentEnhancementRequest';
   public approveButtonStatus: boolean = true;
   public contentLifeCycleRequestData = [];
   public submitButtonStatus: boolean = true;

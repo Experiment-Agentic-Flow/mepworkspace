@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { featureScopeName, featureScopeLoader } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { featureScopeName, featureScopeLoader } from './transloco.scope';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ContentLifecycleRequestComponent } from './components/content-lifecycle-request/content-lifecycle-request.component';

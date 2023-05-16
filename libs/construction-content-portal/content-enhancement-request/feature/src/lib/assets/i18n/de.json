@@ -1,1 +1,15 @@
-{}
+{
+    "contentLifecycle": "Content Lifecycle",
+    "save": "Save",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "mfrName": "Manufacturer  > Product  > Components",
+    "softDelete":"Soft Delete",
+    "discontinued":"Discontinued",
+    "disabled":"Disabled",
+    "before":"Before",
+    "after":"After",
+    "submittedOn":"Submitted On",
+    "submittedBy":"Submitted By",
+    "status":"Approval Status"
+}
