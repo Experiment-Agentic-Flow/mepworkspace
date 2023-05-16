@@ -1,4 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import contentLifeCycleRequestMock from './../../assets/json/content-lifecycle-mock.json';
+import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-enhancement-request/model';
 
 @Component({
   selector: 'mep-content-lifecycle-request',
@@ -7,9 +10,19 @@ import { Component, OnInit } from '@angular/core';
 })
 export class ContentLifecycleRequestComponent implements OnInit {
 
-  constructor() { }
+  public approveButtonStatus: boolean = true;
+  public contentLifeCycleRequestData = [];
+  public submitButtonStatus: boolean = true;
+  public approvalStatusEnum = ApprovalStatusEnum;
+  constructor(private translocoService: TranslocoService ) { }
 
   ngOnInit(): void {
+   this.contentLifeCycleRequestData = contentLifeCycleRequestMock;
+  }
+
+  public approvalStatus(cell, changesStatus): void {
+    cell.data.status = cell.data.status === changesStatus ? '' : changesStatus;
+    this.submitButtonStatus = false;
   }
 
 }
