@@ -105,7 +105,7 @@ export class MenuDefinition {
         {
           id: 'menuManufacturerRequest',
           text: this.translocoService.translate('leftNavigation.manufacturer'),
-          link: '',
+          link: '/contentEnhancementRequests/manufacturerRequest',
           icon: '',
           items: [],
         },
