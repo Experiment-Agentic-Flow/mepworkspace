@@ -9,8 +9,8 @@ import {
   ViewChild,
 } from '@angular/core';
 import { RequestOptions, EstimateLineItemService, FilterOptions } from '@hcworkspace/takeoff/estimate/data-access';
-import { combineLatest, Observable } from 'rxjs';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { filter, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
 import cloneDeep from 'lodash/cloneDeep';
@@ -34,6 +34,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   duplicateItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
   selectedEstimateId = null;
+  isAnnotationLinkClicked = false;
 
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean;
@@ -41,6 +42,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
   @Output() removeRow = new EventEmitter<any>();
   @Output() selectedItemId = new EventEmitter<string>();
+  @Output() onLinkAnnotationClicked = new EventEmitter<{ isOpen: boolean; lineItemId: string }>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
   constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
@@ -91,7 +93,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     }
   }
 
-  onShowAttachments(_:any) {
+  onShowAttachments(_: any) {
     // add logic to provide estimate line item data to slider panel
     this.stateService.toggleAttachmentsSlider(true);
   }
@@ -113,6 +115,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   onReplacementSuccess() {
     this.auditTrailGrid.clearRowSelection();
     this.refreshAuditTrail();
+  }
+
+  onAnnotationLinkClicked(linkSnackBarDetails: { isOpen: boolean; lineItemId: string }) {
+    this.onLinkAnnotationClicked.emit(linkSnackBarDetails);
   }
 
   refreshAuditTrail() {

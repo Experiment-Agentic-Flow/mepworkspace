@@ -21,6 +21,12 @@
           (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
         >
         </mep-main-graphical-takeoff>
+        <mep-snackbar
+          *ngIf="drawingSnackbarService.annotationLinkConfig"
+          (snackbarOk)="onAnnotationLinkBtnClicked()"
+          (snackbarCancel)="onAnnotationLinkCancelled()"
+          [config]="drawingSnackbarService.annotationLinkConfig"
+        ></mep-snackbar>
       </as-split-area>
       <as-split-area
         id="takeoffBottomPanelSplit"
@@ -54,6 +60,7 @@
               [isPanelOpen]="isBottomPanelOpen"
               [isQuantityReadOnly]="isQuantityReadOnly"
               (close)="closeBottomPanel()"
+              (linkAnnotationChanged)="onLinkChange($event)"
               (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
               (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
               (duplicateItemPanelOpenChangeFromAuditTrail)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"

@@ -115,7 +115,9 @@
     "nameRequired": "Le nom est requis",
     "duplicateDrawingName": "Veuillez entrer un nom de dessin unique",
     "cancel": "Annuler",
-    "commit": "Valider"
+    "commit": "Valider",
+    "manualRenameDrawing": "Renommer manuellement",
+    "autoRenameDrawing": "Renommer automatiquement"
   },
   "workspaceProperties": {
     "createWorkspace": "Créer l'espace de travail",
@@ -173,6 +175,7 @@
       "unsuccessful": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
     },
     "drawing": "Dessin",
+    "deletedDrawing": "Dessin supprimé",
     "noSavedOverlays": "Aucune superposition enregistrée",
     "noSavedOverlaysPrompt": "Lancez le processus de comparaison des dessins pour enregistrer une nouvelle superposition",
     "compareDrawings": "Comparer les dessins",

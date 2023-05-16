@@ -263,4 +263,36 @@ export class AutocountEffects {
       })
     )
   );
+
+  patchSearch$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.patchSearch),
+      concatMap((action) => {
+        return this.autocountService.patchSearch(action.searchId, action.searchPatchOptions).pipe(
+          map(() => {
+            return AutocountActions.patchSearchSuccess(action.searchId, action.searchPatchOptions);
+          }),
+          catchError((error) => {
+            return of(AutocountActions.patchSearchFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  updateSubSearch$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.updateSubSearch),
+      concatMap((action) => {
+        return this.autocountService.updateSubSearch(action.subSearchModel).pipe(
+          map(() => {
+            return AutocountActions.updateSubSearchSuccess({ subSearchModel: action.subSearchModel });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.updateSubSearchFailure(error));
+          })
+        );
+      })
+    )
+  );
 }

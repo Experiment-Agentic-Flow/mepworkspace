@@ -676,7 +676,7 @@ export class CanvasManager {
       return undefined as fabric.Image;
     });
 
-    if (originalImageConfig.transformMatrix) {
+    if (originalImageConfig.transformMatrix && revisedImageConfig.transformMatrix) {
       //The matrix on teh original drawing will move the image x and y amount from the centre.
       //We need to allow for this by adding adding the difference from teh centre to the returned matrix
       revisedImageConfig.transformMatrix.tx =
@@ -707,11 +707,13 @@ export class CanvasManager {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
 
-      ActiveCanvas.applyTransform(
-        revisedImage,
-        revisedImageConfig.transformMatrix,
-        Math.abs(originalImage.angle).toFixed(0) === '0'
-      );
+      if (revisedImageConfig.transformMatrix) {
+        ActiveCanvas.applyTransform(
+          revisedImage,
+          revisedImageConfig.transformMatrix,
+          Math.abs(originalImage.angle).toFixed(0) === '0'
+        );
+      }
 
       // By default fabric filters only process images up to 2048px (and will crop larger images)
       // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
@@ -976,8 +978,6 @@ export class CanvasManager {
     if (ActiveRun.inProgress) {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
     }
-
-    ActiveCanvas.foregroundCanvas.clear();
   }
 
   //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
@@ -1938,6 +1938,7 @@ export class CanvasManager {
     await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, { crossOrigin: 'anonymous' });
 
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    activeImage.opacity = 1;
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
 
@@ -1949,6 +1950,7 @@ export class CanvasManager {
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    ActiveCanvas.requestRenderAll();
   }
 
   async removeOverlayImage() {
@@ -1984,8 +1986,7 @@ export class CanvasManager {
     options.groupType = 'searchResults';
     options.ordinal = 0;
     options.version = ActiveCanvas.annotationVersion;
-    options.layer = results.layer;
-    options.layerId = results.layer?.id;
+    options.layerId = results.layerId;
     const resultsToSave = [];
 
     for (const obj in matches) {
@@ -2171,6 +2172,10 @@ export class CanvasManager {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback);
   }
 
+  toggleAutomateTakeoffPanel() {
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleAutomateTakeoffPanelCallback);
+  }
+
   toggleDebugTools() {
     CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
   }
@@ -2249,5 +2254,39 @@ export class CanvasManager {
     }
 
     return result;
+  }
+ 
+  hideImage(isOverlayImage: boolean) {
+    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+   
+    //set which ever is the visible image to full opacity
+    if (isOverlayImage){
+      overlayImage.opacity = 0;
+      backgroundImage.opacity = backgroundImage.opacity === 0 ? 0 : 1;
+    }
+    else{
+      overlayImage.opacity = overlayImage.opacity === 0 ? 0 : 1;
+      backgroundImage.opacity = 0;
+    }
+    
+    ActiveCanvas.requestRenderAll();
+  }
+
+  showImage(isOverlayImage: boolean) {
+    const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
+    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    
+    //If only one image is visible, make the image full opacity
+    //Make sure that when both images are showing, the overlayed image is a little transparent
+    if (isOverlayImage){
+      overlayImage.opacity = backgroundImage.opacity === 1 ? 0.65 : 1;
+    }
+    else{
+      backgroundImage.opacity = 1;
+      overlayImage.opacity = overlayImage.opacity === 1 ? 0.65 : overlayImage.opacity;
+    }
+ 
+    ActiveCanvas.requestRenderAll();
   }
 }

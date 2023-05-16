@@ -115,7 +115,9 @@
     "nameRequired": "Name ist erforderlich",
     "duplicateDrawingName": "Bitte geben Sie einen eindeutigen Namen für die Zeichnung ein",
     "cancel": "Abbrechen",
-    "commit": "Übernehmen"
+    "commit": "Übernehmen",
+    "manualRenameDrawing": "Manuelles Umbenennen",
+    "autoRenameDrawing": "Automatisches Umbenennen"
   },
   "workspaceProperties": {
     "createWorkspace": "Arbeitsbereich erstellen",
@@ -173,6 +175,7 @@
       "unsuccessful": "Der Zeichnungsvergleich war nicht erfolgreich. Bitte versuchen Sie es erneut."
     },
     "drawing": "Zeichnung",
+    "deletedDrawing": "Gelöschte Zeichnung",
     "noSavedOverlays": "Keine gespeicherten Überlagerungen",
     "noSavedOverlaysPrompt": "Starten Sie den Zeichnungsvergleichsprozess, um eine neue Überlagerung zu speichern",
     "compareDrawings": "Zeichnungen vergleichen",

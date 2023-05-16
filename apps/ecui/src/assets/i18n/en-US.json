@@ -862,7 +862,7 @@
     "addButton": "Add",
     "subtractButton": "Subtract",
     "replaceButton": "Replace",
-    "removeButton": "Remove",      
+    "removeButton": "Remove",
     "takeoff2DButton": "2D Takeoff",
     "clickToLink": "Click to link",
     "clickToUnlink": "Click to unlink",
@@ -916,7 +916,7 @@
     "passNumberTitleEdit": "Pass [[value]] (Edit)",
     "passNumberTitleUpdate": "Pass [[value]] (Update)",
     "passNumberTitle": "Pass [[value]]",
-    "numberOfPassesTitle": "Number of Passes: [[value]]", 
+    "numberOfPassesTitle": "Number of Passes: [[value]]",
     "numberOfOutofSyncPassesTitle": "Number of out-of-sync Passes: [[value]]",
     "currentPassTitle": "Current Pass: [[value]]",
     "addPassSnackbar": "Created a Pass that added [[value]]",
@@ -1836,6 +1836,9 @@
     "split": {
       "success": "Annotation was successfully split",
       "failure": "Annotation was not successfully split"
+    },
+    "styles": {
+      "companyStylesMigrationFailed": "Failed to setup Styles"
     }
   },
   "estimateTakeoff": {
@@ -2075,7 +2078,7 @@
     },
     "customRateSidePanelLabels": {
       "sumTo": "Sum to",
-      "allBaseRateColumns": "All Base rate columns",
+      "allBaseRateColumns": "All Base Rate columns",
       "type": "Type",
       "percentRate": "% Rate",
       "applyTo": "Apply to",

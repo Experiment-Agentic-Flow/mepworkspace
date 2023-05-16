@@ -44,7 +44,6 @@ import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { ConstructionContentHomeComponent } from './home/home.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { gainsightConfig } from './module-configs/gainsight.config';
@@ -71,7 +70,6 @@ import { ConstructionContentPortalJobManagementDataAccessModule } from '@hcworks
 @NgModule({
   declarations: [
     AppComponent,
-    ConstructionContentHomeComponent
   ],
   providers: [
     {

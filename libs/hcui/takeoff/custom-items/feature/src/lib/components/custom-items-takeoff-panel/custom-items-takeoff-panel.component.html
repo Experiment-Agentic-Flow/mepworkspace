@@ -1,0 +1,8 @@
+<mep-takeoff-panel id="customItemTakeoffPanel" [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco">
+  <div *mepFormTemplate="let form of 'details'">
+    <mep-custom-items-takeoff-detail
+      [takeoffForm]="form"
+      data-test="customItemTakeoffDetail"
+    ></mep-custom-items-takeoff-detail>
+  </div>
+</mep-takeoff-panel>

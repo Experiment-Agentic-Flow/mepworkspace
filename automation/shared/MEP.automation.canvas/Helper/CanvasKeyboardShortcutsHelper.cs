@@ -23,7 +23,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void UndoDefaultKeyboardShortcut()
     {
       Actions actions = new Actions(_webDriverManager.WebDriver);
-      actions.KeyDown(Keys.Escape).KeyUp(Keys.Escape).Perform();
+      actions.KeyDown(Keys.LeftControl).SendKeys("z").KeyUp(Keys.LeftControl).Perform();
     }
 
     public void ToggleVerticalTakeoffShortcut()

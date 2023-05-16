@@ -6,7 +6,8 @@
     "takeoffItem": "Takeoff Item",
     "cancel": "Cancel",
     "commit": "Commit",
-    "pricingAndLabor": "Pricing and Labor"
+    "pricingAndLabor": "Pricing and Labor",
+    "sizeRequired": "Please enter a size"
   },
   "takeoffMeasure": {
     "countBased": "Count Based",
@@ -26,7 +27,7 @@
   },
   "takeoffLabor": {
     "labor": "Labor",
-    "laborQuantity": "Labour Unit",
+    "laborQuantity": "Labor Unit",
     "totalLabor": "Total Labor",
     "hrs": "Hrs"
   },

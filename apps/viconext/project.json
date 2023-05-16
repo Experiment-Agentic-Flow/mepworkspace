@@ -226,7 +226,7 @@
         "polyfills": "apps/viconext/src/polyfills.ts",
         "tsConfig": "apps/viconext/tsconfig.spec.json",
         "karmaConfig": "apps/viconext/karma.conf.js",
-        "styles": [],
+        "styles": ["apps/viconext/src/styles.scss"],
         "scripts": ["node_modules/jquery/dist/jquery.js"],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/viconext/src/styles"]

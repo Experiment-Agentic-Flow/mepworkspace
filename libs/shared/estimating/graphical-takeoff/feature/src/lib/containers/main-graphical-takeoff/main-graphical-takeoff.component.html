@@ -21,13 +21,14 @@
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
     [disabled]="isNoDrawing || isReviewOnDrawing"
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
+    [isAutomateTakeoffPanelOpen]="isAutomateTakeoffPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
     [isDebugToolsEnabled]="isDebugToolsPanelOpen"
     [isRenameDrawingEnabled]="showRenameCurrentDrawingForm"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
-    [mepSpinner]="isMeasurementReportInProgress$ | async"
+    [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
     mepSpinnerSize="large"
   >
   </mep-canvas-toolbar>
@@ -61,7 +62,12 @@
   </mep-calibrate-drawing-pane>
 </div>
 <div *ngIf="showRenameCurrentDrawingForm" id="renameDrawingContainer">
-  <mep-rename-drawing></mep-rename-drawing>
+  <div *ngIf="isAutoRenameDrawingEnabled$ | async" class="rename-drawing-menu-container">
+    <mep-rename-drawing-menu></mep-rename-drawing-menu>
+  </div>
+  <div *ngIf="!(isAutoRenameDrawingEnabled$ | async)" class="rename-drawing-container">
+    <mep-rename-drawing></mep-rename-drawing>
+  </div>
 </div>
 <div
   id="takeoffMasterContainer"
@@ -325,6 +331,12 @@
 >
 </mep-autocount-side-panel>
 
+<mep-automate-takeoff-side-panel
+  [isOpen]="isAutomateTakeoffPanelOpen"
+  (automateTakeoffPanelCancelled)="onAutomateTakeoffPanelCancelled()"
+>
+</mep-automate-takeoff-side-panel>
+
 <mep-drawing-compare-side-panel
   [isOpen]="isDrawingComparePanelOpen"
   (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
@@ -407,7 +419,7 @@
 <dx-popup
   *ngIf="isStylePopupVisible$ | async"
   [width]="450"
-  [height]="630"
+  [height]="'auto'"
   [showTitle]="true"
   title="Create Style"
   [dragEnabled]="false"

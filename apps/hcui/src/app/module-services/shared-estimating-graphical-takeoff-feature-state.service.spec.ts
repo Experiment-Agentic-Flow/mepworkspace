@@ -54,7 +54,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
-        },
+        }
       ],
     });
   });
@@ -159,6 +159,19 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
         expect(service.featureSaveOverlays$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('autoRenameDrawingEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureDevAutoRenameDrawing$ = of(value);
+        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+        let result: boolean;
+        service.autoRenameDrawingEnabled$.subscribe((res) => (result = res));
+        expect(result).toEqual(value);
       })
     );
   });
@@ -366,7 +379,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     it('should call downloadMultipleDrawingOverlays from DrawingsFacade', () => {
       const overlaysMock = [
         { name: 'Test Overlay', estimateId: 'estimateId' },
-        { name: 'Test Overlay 2', estimateId: 'estimateId' }
+        { name: 'Test Overlay 2', estimateId: 'estimateId' },
       ] as DrawingOverlay[];
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);

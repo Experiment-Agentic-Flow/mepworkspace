@@ -12,9 +12,9 @@ namespace sxui_e2e.Helper
 
     public BOMHelper(BOMListPage bOMListPage, ProjectDetailPage projectDetailPage, Spinners spinner)
     {
-      _bOMListPage = bOMListPage; 
+      _bOMListPage = bOMListPage;
       _projectDetailPage = projectDetailPage;
-      _spinner = spinner;  
+      _spinner = spinner;
     }
 
     public void CreateBOM(OrderFieldsData orderFields)
@@ -32,6 +32,7 @@ namespace sxui_e2e.Helper
       _bOMListPage.ClickCostCodeDropDown();
       _bOMListPage.ClickCostCodeValue();
       _bOMListPage.EnterBOMDescription(orderFields.BOMDescription);
+      _bOMListPage.UploadFile(orderFields.FileName);
     }
   }
 }

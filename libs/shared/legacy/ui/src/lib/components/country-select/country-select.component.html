@@ -1,24 +1,14 @@
 <div id="country-select-container" *transloco="let t; read: 'country-select'">
-  <ng-select
-    class="country-select"
-    [items]="countries"
-    [multiple]="false"
-    [searchFn]="searchCountryFn"
-    [placeholder]="t('countryPlaceholder')"
-    [notFoundText]="t('noCountriesFound')"
-    (change)="onSelectionChanged($event)"
-    (search)="onSearch($event)"
-    [ngModel]="currentCountry?.code"
-    [editableSearchTerm]="true"
-    bindValue="code"
-  >
+  <ng-select class="country-select" [items]="countries" [multiple]="false" [searchFn]="searchCountryFn"
+    [placeholder]="t('countryPlaceholder')" [notFoundText]="t('noCountriesFound')" (change)="onSelectionChanged($event)"
+    (search)="onSearch($event)" [ngModel]="currentCountry?.code" [editableSearchTerm]="true" bindValue="code">
     <ng-template ng-option-tmp let-item="item" let-index="code" let-search="searchTerm">
-      <div class="country-dropdown" [ngOptionHighlight]="search">
+      <div class="country-dropdown" [mepNgOptionHighlight]="search">
         {{ item.name }}
       </div>
     </ng-template>
     <ng-template ng-label-tmp let-item="item" let-search="searchTerm">
-      <div class="country-select" [ngOptionHighlight]="search">
+      <div class="country-select" [mepNgOptionHighlight]="search">
         {{ item.name }}
       </div>
     </ng-template>

@@ -534,6 +534,55 @@ describe('OrderItemsComponent', () => {
   describe('Delete button', () => {
     let deleteButton: MEPToolbarItem;
 
+    [
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Submitted } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Declined } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Draft } } as OrderResponse },
+      { order: { isDigital: false, status: { value: OrderStatusEnum.Ordered } } as OrderResponse },
+    ].forEach((testData) => {
+      it(`should be visible the deleteItem button if the order has ${testData.order.status} status and is not digital`, () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of(testData.order);
+
+        fixture = TestBed.createComponent(OrderItemsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        let emit: boolean;
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const deleteButton = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'deleteItem');
+
+        deleteButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+        expect(emit).toBeFalsy();
+      });
+    });
+
+    [
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Resubmitted } } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.ChangesPending } } as OrderResponse },
+      { order: { isDigital: true, status: { value: OrderStatusEnum.Submitted } } as OrderResponse },
+    ].forEach((testData) => {
+      it(`should not be visible the deleteItem button if the order has ${testData.order.status} status and is digital`, () => {
+        const ordersFacade = TestBed.inject(OrdersFacade);
+        ordersFacade.order$ = of(testData.order);
+
+        fixture = TestBed.createComponent(OrderItemsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        let emit: boolean;
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const deleteButton = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'deleteItem');
+
+        deleteButton.hideItem$.subscribe((isHidden) => (emit = isHidden));
+
+        expect(emit).toBeTruthy();
+      });
+    });
+
     beforeEach(() => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       deleteButton = mepGrid.gridOptions.toolbarOptions.items.find((i) => i.id === 'deleteItem');
@@ -1281,42 +1330,20 @@ describe('OrderItemsComponent', () => {
   });
 
   describe('ngOnChanges', () => {
-    it('should set isSendToERPEnabled$ to false, syncCompleted to true and syncDateTime to not be null when sync was made', () => {
-      const stateService = TestBed.inject(StateService);
-      const ordersFacade = TestBed.inject(OrdersFacade);
+    it('the setupDatasource should be called', () => {
+      let fixture = TestBed.createComponent(OrderItemsComponent);
+      let component = fixture.componentInstance;
 
-      stateService.isSendToERPEnabled$ = of(false);
-      mockOrder.erpSync.syncDateTime = new Date();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const setupDatasource = spyOn(component, 'setupDatasource');
+
       ordersFacade.order$ = of(mockOrder);
       ordersFacade.orderLines$ = of(mockOrderLines);
       component.order = mockOrder;
 
       component.ngOnChanges();
 
-      component.isSendToERPEnabled$.subscribe((val) => {
-        expect(val).toEqual(false);
-      });
-
-      expect(component.isOrderSync).toEqual(true);
-      expect(component.syncDateTime).toEqual(mockOrder.erpSync.syncDateTime);
-    });
-
-    it('should set isSendToERPEnabled$ to true, syncCompleted to false and syncDateTime to be null when sync was not made', () => {
-      const stateService = TestBed.inject(StateService);
-      const ordersFacade = TestBed.inject(OrdersFacade);
-
-      stateService.isSendToERPEnabled$ = of(true);
-      mockOrder.erpSync = new ErpSync();
-      ordersFacade.order$ = of(mockOrder);
-      ordersFacade.orderLines$ = of(mockOrderLines);
-      component.order = mockOrder;
-
-      component.ngOnChanges();
-
-      component.isSendToERPEnabled$.subscribe((val) => {
-        expect(val).toEqual(true);
-      });
-      expect(component.syncDateTime).toEqual(undefined);
+      expect(setupDatasource).toHaveBeenCalled();
     });
   });
 
@@ -1416,7 +1443,8 @@ describe('OrderItemsComponent', () => {
         const translocoService = TestBed.inject(TranslocoService);
 
         spyOn(translocoService, 'translate')
-          .and.returnValues('ERP Sync Failed', 'ERP Sync Failed', 'Purchase Order purchase-order-no-1 sync failed');
+          .withArgs('orders.orderItems.syncFailed', { orderNumber: component.order.number })
+          .and.returnValue('Purchase Order purchase-order-no-1 sync failed');
 
         isSyncOrderFailureSubject.next(true);
         fixture.detectChanges();
@@ -2065,7 +2093,7 @@ describe('OrderItemsComponent', () => {
           erpJobCode: '',
           vendorCode: '',
           glCode: '',
-          syncDateTime: null
+          syncDateTime: new Date()
         };
 
        component.initializeERPStatus(order);
@@ -2074,4 +2102,41 @@ describe('OrderItemsComponent', () => {
      });
    });
  });
+
+  describe('setVisibilityOfSyncButton', () => {
+    it('the erpSync button should be visibile when isSendToERPEnabled$ is true and erpSync.status is undefined', () => {
+      let fixture = TestBed.createComponent(OrderItemsComponent);
+      let ordersFacade = TestBed.inject(OrdersFacade);
+      let stateService = TestBed.inject(StateService);
+
+      let component = fixture.componentInstance;
+      mockOrder.erpSync.status.value = undefined;
+
+      stateService.isSendToERPEnabled$ = of(true);
+      ordersFacade.order$ = of(mockOrder);
+
+      component['setVisibilityOfSyncButton']();
+
+      component.isSendToERPEnabled$.subscribe((result) => {
+        expect(result).toEqual(true);
+      });
+    });
+
+    it('the erpSync button should not be visibile when isSendToERPEnabled$ is true and erpSync.status has value', () => {
+      let fixture = TestBed.createComponent(OrderItemsComponent);
+      let ordersFacade = TestBed.inject(OrdersFacade);
+      let stateService = TestBed.inject(StateService);
+      let component = fixture.componentInstance;
+
+      stateService.isSendToERPEnabled$ = of(true);
+      mockOrder.erpSync.status.value = ProgressStatusEnum.Completed;
+      ordersFacade.order$ = of(mockOrder);
+
+      component['setVisibilityOfSyncButton']();
+
+      component.isSendToERPEnabled$.subscribe((result) => {
+        expect(result).toEqual(false);
+      });
+    });
+  });
 });

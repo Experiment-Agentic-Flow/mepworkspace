@@ -570,6 +570,7 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
     const newby = helper.getById(`${ccpId}-${dto.name}-text`) as HTMLElement;
     expect(newby).toBeDefined();
+    expect(component.costCenterInput.hasError).toBeFalsy();
   });
 
   it('can filter by item code with condition', () => {
@@ -1076,6 +1077,7 @@ describe(CostLibraryComponent.name, () => {
 
   it('On Cost Center Editor Focus Out', () => {
     component.costCenterInput.errorCode = '';
+    component.costCenterInput.value = '';
     const service = TestBed.inject(ChipPanelService);
     const spy = spyOn(service.doneAdding, 'emit');
     component.onCostCenterEditorFocusOut();

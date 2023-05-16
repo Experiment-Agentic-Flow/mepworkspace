@@ -24,7 +24,7 @@ describe('MenuJobsConfig', () => {
     },
 
     attachments() {
-      return <Menu>{ id: 'menuAttachments', link: '/attachments' };
+      return <Menu>{ id: 'menuDocumentManager', link: '/attachments' };
     },
 
     drawings() {
@@ -108,7 +108,7 @@ describe('MenuJobsConfig', () => {
       emissions.push(opt);
     });
 
-    expect(emissions[0].menuTop[0].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[0].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[3].id).toEqual('menuGraphicalTakeoff');

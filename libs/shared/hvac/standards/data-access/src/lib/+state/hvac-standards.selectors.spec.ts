@@ -1,6 +1,6 @@
 import { using } from 'jasmine-test-cases';
 import { hvacStandardsQuery } from './hvac-standards.selectors';
-import { Gauge, Metal, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Dimension, Gauge, Metal, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 
 describe('Hvac standards Selectors', () => {
   describe('getSelectedShopId', () => {
@@ -27,6 +27,20 @@ describe('Hvac standards Selectors', () => {
           }
         };
         const result: string = hvacStandardsQuery.getSelectedMaterialId(storeState);
+        expect(result).toEqual(expectedResult);
+      });
+  });
+
+  describe('getSelectedPressureClassId', () => {
+    using
+      .cases(['PressureClassId1', 'PressureClassId2'])
+      .it('should return the selected pressure class id', (expectedResult) => {
+        const storeState = {
+          'hvac-standards': {
+            selectedPressureClassId: expectedResult
+          }
+        };
+        const result: string = hvacStandardsQuery.getSelectedPressureClassId(storeState);
         expect(result).toEqual(expectedResult);
       });
   });
@@ -77,11 +91,27 @@ describe('Hvac standards Selectors', () => {
     });
   });
 
+  describe('getDimensions', () => {
+    it('should return the dimensions', () => {
+      const dimensions: Dimension[] = [
+        { dimensionId: 'dimensionId1', dimension: 1, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+        { dimensionId: 'dimensionId2', dimension: 2, gauge: 16, shape: Shape.Rectangular, pressureClassId: 'pressureClassId1' },
+      ];
+      const storeState = {
+        'hvac-standards': {
+          dimensions: dimensions
+        }
+      };
+      const result = hvacStandardsQuery.getDimensions(storeState);
+      expect(result).toEqual(dimensions);
+    });
+  });
+
   describe('getStandards', () => {
     it('should return the standards', () => {
       const standards: Standard[] = [
-        { standardId: 'standardId1', name: 'Standard 1', metalId: 'MetalId1', metalName: 'Metal 1', pressureClasses: [{name: 'pressureClass1'}] },
-        { standardId: 'standardId2', name: 'Standard 2', metalId: 'MetalId2', metalName: 'Metal 2', pressureClasses: [{name: 'pressureClass2'}] },
+        { standardId: 'standardId1', name: 'Standard 1', pressureClasses: [{ name: 'pressureClass 1', pressureClassId: 'pressureClassId1' }] },
+        { standardId: 'standardId2', name: 'Standard 2', pressureClasses: [{ name: 'pressureClass 2', pressureClassId: 'pressureClassId2' }] },
       ];
       const storeState = {
         'hvac-standards': {
