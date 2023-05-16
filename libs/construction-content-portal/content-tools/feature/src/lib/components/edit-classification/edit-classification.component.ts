@@ -1,6 +1,9 @@
-import { Component, OnInit } from '@angular/core';
-import mockData from '../../assets/json/edit-classification.json';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { EditClassificationModel, ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
+import { DxTreeListComponent } from 'devextreme-angular';
+import mockData from '../../assets/json/edit-classification.json';
+import componentGroupsMock from '../../assets/json/component-groups.json';
+import productClassesMock from '../../assets/json/product-classes.json';
 
 @Component({
   selector: 'mep-edit-classification',
@@ -8,6 +11,7 @@ import { EditClassificationModel, ApprovalStatusEnum } from '@hcworkspace/constr
   styleUrls: ['./edit-classification.component.scss']
 })
 export class EditClassificationComponent implements OnInit {
+  @ViewChild(DxTreeListComponent, { static: false }) treeList: DxTreeListComponent;
 
   public editClassificationDataSource: EditClassificationModel[];
   readonly translationBaseSelector = 'contentTools';
@@ -43,8 +47,18 @@ export class EditClassificationComponent implements OnInit {
   }
 
   public onMoveRequest(row) {
+    this.selectedMoveTo = null;
+    row.data.type === "Product Class"
+      ? this.moveToItems = componentGroupsMock
+      : this.moveToItems = productClassesMock
     this.moveRequestSelectedSource = row.data.name;
+
+    let mainIdx = this.editClassificationDataSource.findIndex(r=>r.id === row.data.headId)
+    let parentName = this.editClassificationDataSource[mainIdx].name;
+    let moveIdx = this.moveToItems.findIndex(r=>r.name === parentName);
+    this.moveToItems.splice(moveIdx, 1);
     this.moveRequestPopupFlag = true;
+    this.newGroupObj = row.data;
   }
 
   public onMoveRequestDialogClose() {
@@ -52,7 +66,12 @@ export class EditClassificationComponent implements OnInit {
   }
 
   public onSubmitMoveRequest() {
-    //ToDo
+    let idx = this.editClassificationDataSource.findIndex(r=>r.name === this.selectedMoveTo);
+    let id = this.editClassificationDataSource[idx].id
+    this.newGroupObj.headId = id;
+    this.newGroupObj.status = ApprovalStatusEnum.MoveApprovalPending;
+    this.moveRequestPopupFlag = false;
+    this.treeList.instance.refresh();
   }
 
   public onAddNewGroup(cellData) {
