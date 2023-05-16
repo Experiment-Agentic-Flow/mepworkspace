@@ -8,23 +8,48 @@ import { StateService } from '../../../application-services/state.service';
   selector: 'mep-bom-cell-template',
   template: `
     <div
+      #bomNameElement
       *dxTemplate="let cell of 'bomTemplate'"
       [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField">
+      [attr.data-test-field]="cell.column.dataField"
+      class="text-wrap"
+    >
+      <a (click)="getProjectInfo(cell.data)" routerLink="/bom/{{ cell.data.bomId }}">{{ cell.data.bomName }} </a>
 
-    <a (click)="getProjectInfo(cell.data)" routerLink="/bom/{{ cell.data.bomId }}">{{ cell.data.bomName }} </a>
+      <div>
+        <dx-tooltip
+          *ngIf="cell.data.bomName"
+          [target]="bomNameElement"
+          position="bottom"
+          animation="{show: {delay:300}}"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+        >
+          <div class="multiline">{{ cell.data.bomName }}</div>
+        </dx-tooltip>
+      </div>
     </div>
-  `
+  `,
+  styles: [
+    `
+      .text-wrap {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .multiline {
+        max-width: 200px;
+        white-space: normal;
+        word-wrap: break-word;
+      }
+    `,
+  ],
 })
-
 export class BomCellTemplateComponent {
+  constructor(private stateService: StateService, private router: Router) {}
 
-  constructor(
-    private stateService: StateService,
-    private router: Router,) {}
-
-  public getProjectInfo(orderSummary: OrderSummaryResponse)
-  {
+  public getProjectInfo(orderSummary: OrderSummaryResponse) {
     let route = this.router.getCurrentNavigation()?.previousNavigation?.finalUrl?.toString();
     let previousRoute = { route: route };
 

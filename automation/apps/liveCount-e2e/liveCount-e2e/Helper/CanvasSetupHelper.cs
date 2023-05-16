@@ -41,6 +41,17 @@ namespace liveCount_e2e.Helper
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
     }
 
+
+    public void LaunchCanvasSetFitToWindow()
+    {
+      _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _waitHelper.PowerNap();
+      _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();
+      _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
+    }
+
+
     public void CreateCustomLayerWithStyleSetActiveOnCanvas()
     {
       _leftHandNavigationPanelPage.ClickSettingsLink();

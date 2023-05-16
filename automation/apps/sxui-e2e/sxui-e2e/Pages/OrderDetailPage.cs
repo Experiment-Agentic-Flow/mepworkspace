@@ -43,6 +43,7 @@ namespace sxui_e2e.Pages
     private By _bySaveButton = By.Id("saveOrderButton");
     private By _bySendOrderButton = By.Id("sendOrderButton");
     private By _byTotalOrderCost = By.Id("totalCostValue");
+    private By _byBreadcrumbBom = By.Id("bomName");
 
     #endregion By Locators
 
@@ -67,6 +68,8 @@ namespace sxui_e2e.Pages
     public void ClickBillingStateDropDownArrow() => ActionsHelper.Click(_byBillingStateDropDownArrow);
 
     public void ClickConfirmationButton() => ActionsHelper.Click(_byConfirmationButton);
+
+    public void ClickBreadcrumbBom() => ActionsHelper.Click(_byBreadcrumbBom);
 
     public void ClickDeleteItemIcon() => ActionsHelper.Click(_byDeleteItemIcon);
 
@@ -119,6 +122,8 @@ namespace sxui_e2e.Pages
     public string ReturnInvalidQuantityMessage() => ActionsHelper.ReturnText(_byInvalidQuantityMessage);
 
     public int ReturnItemCount() => ActionsHelper.ReturnCount(_byItemRowSelector, Times.FIVE_SECONDS);
+
+    public string ReturnItemQuantity() => ActionsHelper.ReturnText(_byItemQuantity);
 
     public string ReturnOrderNumber() => ActionsHelper.ReturnText(_byOrderNumber);
 

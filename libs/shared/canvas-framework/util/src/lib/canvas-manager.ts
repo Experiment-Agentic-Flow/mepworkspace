@@ -978,8 +978,6 @@ export class CanvasManager {
     if (ActiveRun.inProgress) {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
     }
-
-    ActiveCanvas.foregroundCanvas.clear();
   }
 
   //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
