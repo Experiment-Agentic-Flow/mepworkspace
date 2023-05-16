@@ -1,11 +1,12 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/shared/model';
 import cloneDeep from 'lodash/cloneDeep';
-import { initialPanelState } from './takeoff-panel/takeoff-panel.reducer';
+import { initialPanelState } from './quantity-takeoff-panel/quantity-takeoff-panel.reducer';
+import { QuantityTakeoffPartialState, QuantityTakeoffState } from './quantity-takeoff.reducer';
 
 describe('Takeoff Selectors', () => {
-  let storeState: TakeoffPartialState;
-  let featureState: TakeoffState;
+  let storeState: QuantityTakeoffPartialState;
+  let featureState: QuantityTakeoffState;
 
   beforeEach(() => {
     featureState = cloneDeep({

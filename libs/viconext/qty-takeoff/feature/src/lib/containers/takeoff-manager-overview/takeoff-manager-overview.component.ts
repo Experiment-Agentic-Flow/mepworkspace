@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { TakeoffFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { QuantityTakeoffFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
-import { TakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
+import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 import mockTakeoffItems from '../../assets/mock-data/takeoff-items.json';
-import { TakeoffItemDetailsFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { QuantityTakeoffItemDetailsFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 
 @Component({
   selector: 'mep-takeoff-manager-overview',
@@ -13,34 +13,38 @@ import { TakeoffItemDetailsFacade } from '@hcworkspace/viconext/qty-takeoff/data
 })
 export class TakeoffManagerOverviewComponent {
 
-  newlyAddedTakeoffItem: TakeoffItem;
-  takeoffItems: TakeoffItem[];
+  newlyAddedTakeoffItem: QuantityTakeoffItem;
+  takeoffItems: QuantityTakeoffItem[];
   isAddTakeoffItemSliderOpened = false;
   private unsubscribe$ = new Subject();
 
-  constructor(private takeoffFacade: TakeoffFacade,  private takeoffItemDetailsFacade: TakeoffItemDetailsFacade) { }
+  constructor(private quantityTakeoffFacade: QuantityTakeoffFacade,  private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade) { }
 
   ngOnInit(): void {
     this.takeoffItems = mockTakeoffItems;
-    this.takeoffItemDetailsFacade.updatedTakeoffItemDescription$.pipe(takeUntil(this.unsubscribe$)).subscribe((newTakeoffItemDesc) => {
+    this.quantityTakeoffItemDetailsFacade.updatedTakeoffItemDescription$.pipe(takeUntil(this.unsubscribe$)).subscribe((newTakeoffItemDesc) => {
       if(newTakeoffItemDesc){
         let itemWithDesc = this.takeoffItems.find(item => item.itemDescription.toLowerCase() === newTakeoffItemDesc.toLowerCase());
-        this.takeoffItemDetailsFacade.setIsItemDescriptionUniqueError(itemWithDesc? true: false);
+        this.quantityTakeoffItemDetailsFacade.setIsItemDescriptionUniqueError(itemWithDesc? true: false);
       }
     });
   }
 
   onAddTakeoffButtonClicked() {
     this.isAddTakeoffItemSliderOpened = true;
-    this.takeoffFacade.onAddTakeoffButtonClick();
+    this.quantityTakeoffFacade.onAddQuantityTakeoffButtonClick();
   }
 
   onTakeoffPanelAddTakeoff() {
-    this.takeoffFacade.commitTakeoff();
-    this.takeoffFacade.takeoffItem$.pipe(take(1)).subscribe((newTakeoffItem) => {
+    this.quantityTakeoffFacade.commitQuantityTakeoff();
+    this.quantityTakeoffFacade.quantityTakeoffItem$.pipe(take(1)).subscribe((newTakeoffItem) => {
       this.newlyAddedTakeoffItem = newTakeoffItem;
       this.takeoffItems.push(this.newlyAddedTakeoffItem);
-      this.takeoffFacade.commitSuccess();
+      this.quantityTakeoffFacade.commitSuccess();
     });
+  }
+
+  onTakeoffPanelClose(){
+    this.isAddTakeoffItemSliderOpened = false;
   }
 }

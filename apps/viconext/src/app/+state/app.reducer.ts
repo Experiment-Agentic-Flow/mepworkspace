@@ -6,7 +6,7 @@ import {
   MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { TAKEOFF_FEATURE_KEY } from 'libs/viconext/qty-takeoff/data-access/src/lib/+state/takeoff.reducer';
+import { QUANTITY_TAKEOFF_FEATURE_KEY } from 'libs/viconext/qty-takeoff/data-access/src/lib/+state/quantity-takeoff.reducer';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -33,7 +33,7 @@ export class Storage implements Action {
 
 const keys = [
   MEP_AUTHENTICATE_FEATURE_KEY,
-  TAKEOFF_FEATURE_KEY
+  QUANTITY_TAKEOFF_FEATURE_KEY
 ];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {

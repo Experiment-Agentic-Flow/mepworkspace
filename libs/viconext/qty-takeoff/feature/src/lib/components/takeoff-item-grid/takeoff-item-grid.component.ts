@@ -4,7 +4,7 @@ import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config'
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
 import defaultItemTypes from '../../assets/default-data/item-types.json';
-import { ItemType, TakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
+import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
@@ -13,11 +13,11 @@ import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep
   styleUrls: ['./takeoff-item-grid.component.scss'],
 })
 export class TakeoffItemGridComponent implements OnInit, OnChanges {
-  @Input() takeoffItems: TakeoffItem[] = [];
+  @Input() takeoffItems: QuantityTakeoffItem[] = [];
 
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
-  itemTypes: ItemType[];
+  itemTypes: QuantityTakeoffItemType[];
 
   @Output() addTakeoff = new EventEmitter();
   constructor(
