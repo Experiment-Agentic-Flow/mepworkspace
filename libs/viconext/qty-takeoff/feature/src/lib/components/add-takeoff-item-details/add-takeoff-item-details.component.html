@@ -22,7 +22,7 @@
     <div class="form-group" [formGroup]="itemDetailsForm">
       <label for="txtItemType">{{ t('addTakeoff.addTakeoffPanel.itemType') }}</label>
       <ng-select id="itemTypeSelect" formControlName="itemType" [clearable]="false" [searchable]="false"
-        bindLabel="{{ t('addTakeoff.addTakeoffPanel.itemTypePlaceHolder') }}" bindValue="value"
+        placeholder="{{t('addTakeoff.addTakeoffPanel.itemTypePlaceHolder')}}" bindLabel="name" bindValue="id"
         (change)="onItemTypeChange($event)">
         <ng-option *ngFor="let type of itemTypes" [value]="type.id">
           {{type.name}}

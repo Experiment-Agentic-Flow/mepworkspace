@@ -1,4 +1,4 @@
-export interface TakeoffItemDetails {
+export interface QuantityTakeoffItemDetails {
   itemDescription: string;
   itemType: string;
 }

@@ -18,8 +18,8 @@ import { Guid } from 'guid-typescript';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { TranslocoService } from '@ngneat/transloco';
-import { ItemType } from '@hcworkspace/viconext/qty-takeoff/model';
-import { TakeoffItemDetailsFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
+import { QuantityTakeoffItemDetailsFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import defaultItemTypes from '../../assets/default-data/item-types.json';
 import { takeLast, takeUntil } from 'rxjs/operators';
 
@@ -37,11 +37,11 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnChanges, OnDest
   @Input() isFormSubmitted: boolean;
 
   descriptionChanged = new EventEmitter<string>();
-  itemTypeChanged = new EventEmitter<ItemType>();
+  itemTypeChanged = new EventEmitter<QuantityTakeoffItemType>();
 
   dataSource: DataSource;
-  selectedItemType: ItemType;
-  itemTypes: ItemType[];
+  selectedItemType: QuantityTakeoffItemType;
+  itemTypes: QuantityTakeoffItemType[];
   isItemDescriptionUniqueError = false;
   descriptionRequiredError = false;
   itemTypeRequiredError = false;
@@ -49,8 +49,8 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnChanges, OnDest
 
   readonly itemDetailsForm = this.formBuilder.group(
     {
-      description: new FormControl<string>('', [Validators.required]),
-      itemType: new FormControl('',  [Validators.required])
+      description: new FormControl<string>(null, [Validators.required]),
+      itemType: new FormControl(null,  [Validators.required])
     }
   );
   
@@ -62,7 +62,7 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnChanges, OnDest
   constructor(
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
-    private takeoffItemDetailsFacade: TakeoffItemDetailsFacade
+    private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade
   ) {
     this.itemTypes = defaultItemTypes;    
    }
@@ -75,7 +75,7 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnChanges, OnDest
       }),
     });
     this.takeoffItemForm.addControl(this.formControlName, this.itemDetailsForm, this.withoutEmit);
-    this.takeoffItemDetailsFacade.isItemDescriptionUniqueError$.pipe(takeUntil(this.unsubscribe)).subscribe((isError) => {
+    this.quantityTakeoffItemDetailsFacade.isItemDescriptionUniqueError$.pipe(takeUntil(this.unsubscribe)).subscribe((isError) => {
       this.isItemDescriptionUniqueError = isError;
     });
 
@@ -103,13 +103,13 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnChanges, OnDest
 
   onDescriptionChange(event) {
     let description = event.target.value;
-    this.takeoffItemDetailsFacade.descriptionUpdated(description);
+    this.quantityTakeoffItemDetailsFacade.descriptionUpdated(description);
     this.descriptionChanged.emit(description);
   }
 
   onItemTypeChange(selectedId: string ) {
     this.selectedItemType = this.itemTypes.find(item => item.id == selectedId);
-    this.takeoffItemDetailsFacade.itemTypeUpdated(this.selectedItemType.name);
+    this.quantityTakeoffItemDetailsFacade.itemTypeUpdated(this.selectedItemType.name);
     this.itemTypeChanged.emit(this.selectedItemType);
   }
 
