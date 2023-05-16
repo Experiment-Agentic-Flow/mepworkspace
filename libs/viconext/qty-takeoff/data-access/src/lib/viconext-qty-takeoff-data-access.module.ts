@@ -7,7 +7,7 @@ import { clearFeatureState, quantityTakeoffReducer, QUANTITY_TAKEOFF_FEATURE_KEY
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(QUANTITY_TAKEOFF_FEATURE_KEY, qunatityTakeoffReducer, { metaReducers: [clearFeatureState] }),
+    StoreModule.forFeature(QUANTITY_TAKEOFF_FEATURE_KEY, quantityTakeoffReducer, { metaReducers: [clearFeatureState] }),
   ]
 })
 export class ViconextQtyTakeoffDataAccessModule {}
