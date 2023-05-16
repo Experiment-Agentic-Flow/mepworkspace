@@ -1333,6 +1333,7 @@ describe('CanvasManager', () => {
         overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         activeColor: '#id8946',
         overlayColor: '#rd1234',
+        
       });
 
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous' });
@@ -1392,6 +1393,8 @@ describe('CanvasManager', () => {
         overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         activeColor: '#id8946',
         overlayColor: '#rd1234',
+        activeOpacity: 0.88,
+        overlayOpacity: 0.77
       });
 
       expect(overlayImage.dispose).toHaveBeenCalledBefore(ActiveCanvas.setOverlayImageAsync);
@@ -1401,7 +1404,7 @@ describe('CanvasManager', () => {
         { a: 4, b: 3, c: 2, d: 1, tx: 6, ty: 5 },
         0,
         '#rd1234',
-        0.65
+        0.77
       );
 
       const afterImageLoadedCallback = await canvasBackgroundManager.afterImageLoadedCallback$
