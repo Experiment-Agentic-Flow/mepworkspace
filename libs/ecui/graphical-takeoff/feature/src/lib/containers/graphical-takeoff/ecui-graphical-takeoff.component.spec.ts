@@ -255,7 +255,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     component = fixture.componentInstance;
 
     const mockModal = new BsSimpleModalComponent();
-    component.annotationCantLinkModal = mockModal;
+    component.simpleOkModal = mockModal;
     const showOkModalSpy = spyOn(component, 'showOkModal');
     component.isInvalidLink(true);
 

@@ -542,6 +542,7 @@
       "createAssemblyButtonText": "Create Assembly",
       "toggleCards": "Toggle Cards",
       "item": "Item",
+      "chooseItemButton": "Choose...",
       "lookup": "Lookup",
       "pickList": "Pick List",
       "typeColumnLabel": "Type",
@@ -1226,6 +1227,7 @@
       "companyViews": "Enterprise Views"
     },
     "snackbar": {
+      "noAddedItemIsInView": "Note: None of the Estimate Items just added are included in the current Estimate Item View.",
       "estimateItemDeletedSuccess": "{{value}} Item(s) successfully deleted",
       "estimateItemAddedSuccess": "{{value}} Item(s) successfully added",
       "estimateItemsUpdated": "{{changedCount}} of {{selectedCount}} items have been updated",
@@ -2118,10 +2120,10 @@
     "fill-label": "Fill",
     "outline-label": "Outline",
     "line-label": "Line",
-    "itemDetails": "Item Details",
-    "item": "Item",
-    "itemPlaceholder": "Choose",
-    "itemPickerMessage": "No Estimate Item chosen !",
+    "noAddedItemIsInViewTitle": "Cannot show any of the Estimate Items just added",
+    "noAddedItemIsInViewDescription": "None of the Estimate Items just added are included in the current Estimate Item View.  You might want to switch to a Takeoff View to be sure all items are visible.",
+    "noItemSelectedMessage": "No Estimate Item is selected in the Estimate spreadsheet",
+    "addItemOrAssemblyButton": "+ Add an Item or Assembly",
     "cantLinkAnnotationTitle": "Cannot link an annotation",
     "cantLinkAnnotationDescription": "Invalid annotation choosen to link variable"
   },
