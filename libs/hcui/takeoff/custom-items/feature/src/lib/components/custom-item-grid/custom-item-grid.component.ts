@@ -15,7 +15,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
-  selector: 'mep-custom-items-grid',
+  selector: 'mep-custom-item-takeoff-grid',
   templateUrl: './custom-item-grid.component.html',
   styleUrls: ['./custom-item-grid.component.scss'],
 })

@@ -23,7 +23,8 @@ export class FinalPricingWorksheet {
   ) { }
   
   export(workbook: Workbook, closeoutState: CloseoutState, estimate: Estimate): Worksheet {
-    const worksheet: Worksheet = workbook.getWorksheet(this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet'));
+    const worksheet: Worksheet = workbook.getWorksheet('Final Pricing');
+  
     
     //get estimate and final pricing information for estimate export
     const finalPricingData = this.getFinalPricingData(closeoutState, estimate);
@@ -76,6 +77,7 @@ export class FinalPricingWorksheet {
     worksheet.getColumn('B').width = columnValueWidth;
     worksheet.getRow('1').height = 41;
    
+    worksheet.name = this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet');
     return worksheet;
   }
 

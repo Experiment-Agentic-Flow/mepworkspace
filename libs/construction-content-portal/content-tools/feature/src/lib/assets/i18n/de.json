@@ -40,6 +40,12 @@
   "enterDescription": "Enter Description...",
   "manufacturerNameRequired": "Manufacturer name is required",
   "manufacturerUrlRequired": "URL is required",
-  "parentManufacturerRequired": "Parent manufacturer name is required"
+  "parentManufacturerRequired": "Parent manufacturer name is required",
+  "searchEditClassificationComponent": "Search & Edit Classification of Component",
+  "componentGroups": "Component Groups",
+  "move": "Move",
+  "moveRequest": "Move Request",
+  "select": "Select...",
+  "moveTo": "Move To"
 }
 
