@@ -6,7 +6,6 @@ import {
   ElementRef,
   EventEmitter,
   HostListener,
-  Injectable,
   Input,
   OnDestroy,
   OnInit,
