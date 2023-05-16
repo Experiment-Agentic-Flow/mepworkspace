@@ -12,7 +12,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       mepCellNotification
       [notificationOption]="showCellNotification(cell)"
     >
-      {{ cell.text }}
+      {{ cell.text | currency: display: 'symbol' : locale }}
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush
