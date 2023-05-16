@@ -15,17 +15,17 @@ describe('ApplicationSettings Reducer', () => {
 
     it(`should return the applicationSettings, set isApplicationSettingsPending to false and selectedIndustries to undefined on loadApplicationSettingsSuccess`, () => {
       const uSSettings: USSettings = {};
-      const settings: ApplicationSettings = {
+      const settings: ApplicationSettings = <any>{
         region: 'UK',
         regionSettings: uSSettings,
         tenant: '123',
         industry: 'Electrical',
-      } as ApplicationSettings;
+      };
       const action = ApplicationSettingsActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
-      const initialState = {
-        applicationSettings: { region: null } as ApplicationSettings,
+      const initialState = <any>{
+        applicationSettings: <any>{ region: null },
         isApplicationSettingsPending: true,
-      } as ApplicationSettingsState;
+      };
 
       const result: ApplicationSettingsState = reducer(initialState, action);
 
@@ -39,18 +39,18 @@ describe('ApplicationSettings Reducer', () => {
 
     it(`should return the applicationSettings, set isApplicationSettingsPending to false and selectedIndustries to [] on loadApplicationSettingsSuccess`, () => {
       const uSSettings: USSettings = {};
-      const settings: ApplicationSettings = {
+      const settings: ApplicationSettings = <any>{
         region: 'UK',
         regionSettings: uSSettings,
         tenant: '123',
         industry: 'Electrical',
         selectedIndustries: [],
-      } as ApplicationSettings;
+      };
       const action = ApplicationSettingsActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
-      const initialState = {
-        applicationSettings:{ region: null } as ApplicationSettings,
+      const initialState = <any>{
+        applicationSettings: <any>{ region: null },
         isApplicationSettingsPending: true,
-      } as ApplicationSettingsState;
+      };
 
       const result: ApplicationSettingsState = reducer(initialState, action);
 
@@ -64,18 +64,18 @@ describe('ApplicationSettings Reducer', () => {
 
     it(`should return the applicationSettings and set isApplicationSettingsPending to false on loadApplicationSettingsSuccess`, () => {
       const uSSettings: USSettings = {};
-      const settings: ApplicationSettings ={
+      const settings: ApplicationSettings = <any>{
         region: 'UK',
         regionSettings: uSSettings,
         tenant: '123',
         industry: 'Electrical',
         selectedIndustries: ['Mechanical'],
-      } as ApplicationSettings;
+      };
       const action = ApplicationSettingsActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
-      const initialState = {
-        applicationSettings:{ region: null } as ApplicationSettings,
+      const initialState = <any>{
+        applicationSettings: <any>{ region: null },
         isApplicationSettingsPending: true,
-      } as ApplicationSettingsState;
+      };
 
       const result: ApplicationSettingsState = reducer(initialState, action);
 
@@ -89,10 +89,10 @@ describe('ApplicationSettings Reducer', () => {
 
     it('should set isApplicationSettingsPending to true on loadApplicationSettings', () => {
       const action = ApplicationSettingsActions.loadApplicationSettings();
-      const state = {
-        applicationSettings: { region: null } as ApplicationSettings,
+      const state = <any>{
+        applicationSettings: <any>{ region: null },
         isApplicationSettingsPending: false,
-      } as ApplicationSettingsState;
+      };
 
       const result: ApplicationSettingsState = reducer(state, action);
 
@@ -105,16 +105,16 @@ describe('ApplicationSettings Reducer', () => {
     });
 
     it('should set isApplicationSettingsPending to true on SaveCompanySettings', () => {
-      const settings: ApplicationSettings = {
+      const settings: ApplicationSettings = <any>{
         region: 'UK',
         regionSettings: {},
         tenant: '123',
-      } as ApplicationSettings;
+      };
       const action = ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings });
-      const state = {
-        applicationSettings:{ region: null }  as ApplicationSettings,
+      const state = <any>{
+        applicationSettings: <any>{ region: null },
         isApplicationSettingsPending: false,
-      }as ApplicationSettingsState;
+      };
 
       const result: ApplicationSettingsState = reducer(state, action);
 
@@ -124,10 +124,10 @@ describe('ApplicationSettings Reducer', () => {
 
     it('should set isApplicationSettingsPending to false on applicationSettingsFailure', () => {
       const action = ApplicationSettingsActions.applicationSettingsFailure(<any>{});
-      const state = {
+      const state = <any>{
         region: 'UK',
         isApplicationSettingsPending: true,
-      } as;
+      };
 
       const result: ApplicationSettingsState = reducer(state, action);
 
@@ -198,10 +198,10 @@ describe('ApplicationSettings Reducer', () => {
     });
 
     it('should set isApplicationSettingsPending to false while select region', () => {
-      const settings: ApplicationSettings = {} as ApplicationSettings;
-      const initialState ={
+      const settings: ApplicationSettings = <any>{};
+      const initialState = <any>{
         isApplicationSettingsPending: true,
-      } as ApplicationSettingsState;
+      };
       const state = Object.freeze({ ...initialState });
       const action = ApplicationSettingsActions.selectRegionForApplicationSettings({ applicationSettings: settings });
 
@@ -211,12 +211,12 @@ describe('ApplicationSettings Reducer', () => {
     });
 
     it('should set applicationSettings while select region', () => {
-      const expectedApplicationSettings: ApplicationSettings = {
+      const expectedApplicationSettings: ApplicationSettings = <any>{
         region: 'UK',
-      } as ApplicationSettings;
-      const initialState = {
+      };
+      const initialState = <any>{
         applicationSettings: <ApplicationSettings>{ region: null },
-      } as ApplicationSettingsState;
+      };
       const state = Object.freeze({ ...initialState });
       const action = ApplicationSettingsActions.selectRegionForApplicationSettings({
         applicationSettings: expectedApplicationSettings,
