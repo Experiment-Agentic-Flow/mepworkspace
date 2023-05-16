@@ -83,16 +83,46 @@ describe('EditClassificationComponent', () => {
     });
   });
 
-  it('should opens the move request popup', () => {
-    let event = {
-      data: {
-        name: "Boxes"
+  describe('on move request', () => {
+    const cases = [
+      {
+        event: {
+          data: {
+            id: 23,
+            headId: 22,
+            name: "Product Class",
+            isGroup: false,
+            type: "Product Class",
+            count: "",
+            status: ApprovalStatusEnum.PendingApproval
+          }
+        },
+        moveItems: [{"id": 1, name: "Box"}]
+      },
+      {
+        event: {
+          data: {
+            id: 23,
+            headId: 22,
+            name: "Product Group",
+            isGroup: false,
+            type: "Product Group",
+            count: "",
+            status: ApprovalStatusEnum.PendingApproval
+          }
+        },
+        moveItems: [{"id": 2, name: "Cabinets"}]
       }
-    }
-    spyOn(component, 'onMoveRequest').and.callThrough();
-    component.onMoveRequest(event);
-    expect(component.moveRequestPopupFlag).toBeTruthy();
-  });
+    ]
+    cases.forEach(data=>{
+      it('should opens the move request popup ans assign corresponding data', () => {
+        component.moveToItems = data.moveItems;
+        spyOn(component, 'onMoveRequest').and.callThrough();
+        component.onMoveRequest(data.event);
+        expect(component.moveRequestPopupFlag).toBeTruthy();
+      });
+    })
+  })
 
   it('should close the move request popup', () => {
     spyOn(component, 'onMoveRequestDialogClose').and.callThrough();
@@ -101,9 +131,26 @@ describe('EditClassificationComponent', () => {
   });
 
   it('should submit the new popup request', () => {
+    component.editClassificationDataSource = mockData;
+    component.selectedMoveTo = "Accessories";
+    component.newGroupObj = {
+      id: 1,
+      headId: 0,
+      name: "Product Group",
+      isGroup: false,
+      type: "Product Group",
+      count: "4",
+      status: ApprovalStatusEnum.MoveApprovalPending
+    }
+    component.treeList = <any>{
+      instance: {
+        refresh() {},
+      },
+    };
     spyOn(component, 'onSubmitMoveRequest').and.callThrough();
     component.onSubmitMoveRequest();
     expect(component.onSubmitMoveRequest).toHaveBeenCalled();
+    expect(component.moveRequestPopupFlag).toBeFalsy();
   });
 
   it('should open the popup for new group request', () => {
@@ -113,6 +160,16 @@ describe('EditClassificationComponent', () => {
         type: "Property Type"
       }
     }
+    component.newGroupObj = {
+      id: 23,
+      headId: 22,
+      name: "Property Group",
+      isGroup: false,
+      type: "Property Group",
+      count: "",
+      status: ApprovalStatusEnum.PendingApproval
+    }
+    component.editClassificationDataSource = mockData;
     spyOn(component, 'onAddNewGroup').and.callThrough();
     component.onAddNewGroup(event);
     expect(component.addNewPopupFlag).toBeTruthy();
