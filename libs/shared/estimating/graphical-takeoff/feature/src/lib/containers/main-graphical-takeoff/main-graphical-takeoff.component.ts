@@ -1500,7 +1500,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.processCommand(command);
   }
 
-
   onMergeModeActivated(): void {
     this.snackbarService.toggleAnnotationMerge(true);
   }
