@@ -120,6 +120,8 @@ export class CanvasManager {
   private nextView: { a: number; tx: number; ty: number };
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
+  private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
+  private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 0.65;
 
   constructor(
     fabricExtensionsService: FabricExtensionsService,
@@ -1939,7 +1941,7 @@ export class CanvasManager {
     await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, { crossOrigin: 'anonymous' });
 
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    activeImage.opacity = options.activeOpacity ?? 1;
+    activeImage.opacity = options.activeOpacity ?? this.ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY;
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     ActiveCanvas.setCanvasTextureSize([activeImage, overlayImage]);
 
@@ -1947,7 +1949,7 @@ export class CanvasManager {
       overlayMatrix,
       0,
       options.overlayColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR,
-      options.overlayOpacity ?? 0.65
+      options.overlayOpacity ?? this.OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY
     );
 
     this.activeOverlayColorSubject$.next(options.activeColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
