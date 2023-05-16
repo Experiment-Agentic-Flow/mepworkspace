@@ -4,6 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { OrderItemsCellTemplateComponent } from '../templates/order-items-cell-template.component';
 import { OrderItemsResolutionCellTemplateComponent } from '../templates/order-items-resolution-cell-template.component';
+import { TotalCostCellTemplateComponent } from '../templates/total-cost-cell-template.component';
 
 @Injectable()
 export class OrderItemsGridColumnDefinitions {
@@ -42,7 +43,10 @@ export class OrderItemsGridColumnDefinitions {
       dataField: 'totalCost',
       alignment: 'right',
       name: 'totalCost',
-      cellTemplate: 'precisionTwoCell',
+      customCellTemplate: {
+        templateName: 'totalCostCellTemplate',
+        component: TotalCostCellTemplateComponent,
+      },
     });
   }
 
