@@ -41,6 +41,7 @@ export class MepDialogService {
     afterClosed$: Observable<boolean>;
   } {
     const dialogRef = this.dialog.open(CustomDialogComponent, {
+      closeButton: false,
       enableClose: false,
       width: dialogOptions.dialogWidth,
       height: dialogOptions.dialogHeight,
