@@ -9,11 +9,11 @@ import { Component } from '@angular/core';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <a #link routerLink="/projects/{{ cell.data.projectId }}">{{ cell.data.projectName }} </a>
+      <a routerLink="/projects/{{ cell.data.projectId }}">{{ cell.data.projectName }} </a>
 
       <div>
         <dx-tooltip
-          *ngIf="isOverflow(projectNameElement, link)"
+          *ngIf="cell.data.projectName"
           [target]="projectNameElement"
           position="bottom"
           animation="{show: {delay:300}}"
@@ -43,22 +43,5 @@ import { Component } from '@angular/core';
   ],
 })
 export class OrderProjectNameCellTemplateComponent {
-  isVisible = false;
-
   constructor() {}
-
-  isOverflow(element: HTMLElement, link: HTMLElement): boolean {
-    console.log(this.isVisible);
-    console.log(element.offsetWidth);
-    console.log(link.offsetWidth);
-
-    const x = element.offsetWidth;
-
-    if (x < link.offsetWidth) {
-      this.isVisible = true;
-      console.log(this.isVisible);
-    }
-
-    return this.isVisible;
-  }
 }
