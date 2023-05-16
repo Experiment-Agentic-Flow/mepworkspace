@@ -198,14 +198,33 @@ describe('ApplicationSettings Reducer', () => {
     });
 
     it('should set isApplicationSettingsPending to false while select region', () => {
-      const action = ApplicationSettingsActions.selectRegionForApplicationSettings();
+      const settings: ApplicationSettings = <any>{};
       const initialState = <any>{
         isApplicationSettingsPending: true,
       };
+      const state = Object.freeze({ ...initialState });
+      const action = ApplicationSettingsActions.selectRegionForApplicationSettings({ applicationSettings: settings });
 
-      const result: ApplicationSettingsState = reducer(initialState, action);
+      const newState = reducer(state, action);
 
-      expect(result.isApplicationSettingsPending).toBeFalsy();
+      expect(newState.isApplicationSettingsPending).toBeFalse();
+    });
+
+    it('should set applicationSettings while select region', () => {
+      const expectedApplicationSettings: ApplicationSettings = <any>{
+        region: 'UK',
+      };
+      const initialState = <any>{
+        applicationSettings: <ApplicationSettings>{ region: null },
+      };
+      const state = Object.freeze({ ...initialState });
+      const action = ApplicationSettingsActions.selectRegionForApplicationSettings({
+        applicationSettings: expectedApplicationSettings,
+      });
+
+      const newState = reducer(state, action);
+
+      expect(newState.applicationSettings).toEqual(expectedApplicationSettings);
     });
 
     it('should set isApplicationSettingsPending to false on updateApplicationSettingsLoading', () => {
