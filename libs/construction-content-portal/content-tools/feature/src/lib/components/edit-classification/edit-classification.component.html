@@ -128,8 +128,9 @@
               class="submit-btn"
               stylingMode="contained"
               type="default"
-              text="{{t('submit')}}"
+              text="{{t('move')}}"
               (click)="onSubmitMoveRequest()"
+              [disabled]="!selectedMoveTo"
             >
             </dx-button>
           </div>
