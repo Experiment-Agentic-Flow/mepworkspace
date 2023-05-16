@@ -188,14 +188,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'unlink',
         disableItem$: this.selectedRows
           .asObservable()
-          .pipe(map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null))),
+          .pipe(map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null && rows[0].origin != 'Automatic'))),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-              rows?.length > 0 && rows[0].annotationGroupId != null
-                ? this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
-                : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
+            rows?.length > 0 && rows[0].annotationGroupId != null
+            ?(rows[0].origin === 'Automatic'
+               ?this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip')
+               :this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip'))
+            : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
