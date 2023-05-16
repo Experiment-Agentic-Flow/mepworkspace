@@ -26,13 +26,15 @@ describe('ProjectsFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('setExplorerConfig should dispatch a setExplorerConfig action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(FmsconnectFacade);
-    const explorerConfig: ExplorerConfig = { projectId: 'Test Prj'};
-    subject.setExplorerConfig(explorerConfig);
+  describe('setExplorerConfig', () => {
+    it('setExplorerConfig should dispatch a setExplorerConfig action', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(FmsconnectFacade);
+      const explorerConfig: ExplorerConfig = { projectId: 'Test Prj'};
+      subject.setExplorerConfig(explorerConfig);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(FmsconnectActions.setExplorerConfig({explorerConfig:explorerConfig}));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(FmsconnectActions.setExplorerConfig({explorerConfig:explorerConfig}));
+    });
   });
 });
