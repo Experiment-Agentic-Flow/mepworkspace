@@ -8,4 +8,5 @@ export enum JobManagementStatus {
   CoreValueMapping = 'Core Value Mapping',
   SpecificationValueMapping = 'Specification Value Mapping',
   PriceValueMapping = 'Price Value Mapping',
+  JobReviewPublish = 'Job Review Publish Pending'
 }

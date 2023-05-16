@@ -14,4 +14,6 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   type: 'dev',
   aptrinsicKey: ' ',
+  featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  VicoNext_Access: 'VicoNext_Access',
 };

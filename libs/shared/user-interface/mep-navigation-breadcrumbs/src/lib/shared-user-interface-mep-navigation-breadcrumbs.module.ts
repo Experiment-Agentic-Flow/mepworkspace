@@ -4,11 +4,9 @@ import { MepBreadcrumbComponent } from './components/mep-breadcrumb/mep-breadcru
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxListModule, DxSelectBoxModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
-
+import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { TranslocoModule } from '@ngneat/transloco';
 
-import { DialogModule } from '@ngneat/dialog';
 
 @NgModule({
   imports: [
@@ -19,10 +17,9 @@ import { DialogModule } from '@ngneat/dialog';
     DxSelectBoxModule,
     TranslocoModule,
     NgSelectModule,
-    NgOptionHighlightModule,
-    DialogModule.forRoot(),
+    SharedUserInterfaceDirectivesModule,
   ],
   exports: [MepBreadcrumbComponent],
   declarations: [MepBreadcrumbComponent],
 })
-export class SharedUserInterfaceMepNavigationBreadcrumbsModule {}
+export class SharedUserInterfaceMepNavigationBreadcrumbsModule { }

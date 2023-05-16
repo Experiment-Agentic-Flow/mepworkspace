@@ -1,4 +1,3 @@
-import { DxToastModule } from 'devextreme-angular/ui/toast';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -22,6 +21,7 @@ import {
   DxDataGridModule,
   DxAccordionModule,
   DxDropDownButtonModule,
+  DxRadioGroupModule
 } from 'devextreme-angular';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
@@ -57,6 +57,7 @@ import { AddNewPropertyValueComponent } from './components/add-new-property-valu
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { JobManagementActionsCellTemplateComponent } from './components/job-management-summary-grid/templates/job-management-actions-cell-template.component';
+import { JobReviewPublishComponent } from './components/job-review-publish/job-review-publish.component';
 
 export const jobManagementFeatureRoutes: Route[] = [
   {
@@ -95,11 +96,17 @@ export const jobManagementFeatureRoutes: Route[] = [
   },
   {
     path: 'specificationValueMapping',
-    component: SpecificationValueMappingComponent
+    component: SpecificationValueMappingComponent,
+    canDeactivate: [CanDeactivateGuard]
   },
   {
     path: 'priceValueMapping',
     component: PriceValueMappingComponent,
+    canDeactivate: [CanDeactivateGuard]
+  },
+  {
+    path: 'jobReviewPublish',
+    component: JobReviewPublishComponent,
     canDeactivate: [CanDeactivateGuard]
   }
 ];
@@ -125,7 +132,7 @@ export const jobManagementFeatureRoutes: Route[] = [
     SharedUserInterfaceMepGridModule,
     DxDateBoxModule,
     DxTextAreaModule,
-    DxToastModule,
+    DxRadioGroupModule,
     DxDataGridModule,
     DxAccordionModule,
     DxDropDownButtonModule,
@@ -161,7 +168,8 @@ export const jobManagementFeatureRoutes: Route[] = [
     PropertyValueMappingComponent,
     AddNewHeaderMapComponent,
     AddNewPropertyValueComponent,
-    JobManagementActionsCellTemplateComponent
+    JobManagementActionsCellTemplateComponent,
+    JobReviewPublishComponent
   ],
   providers: [
     {

@@ -342,20 +342,22 @@ describe('TakeoffMeasureComponent', () => {
         expect(setCountValueSpy).toHaveBeenCalledWith(undefined);
       });
 
-      it('should update the count value in state when the form value is changed', () => {
+      it('should update the count value in state and emit when the form value is changed', () => {
         const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const countUpdateSpy = spyOn(takeoffMeasureFacade, 'countUpdated');
 
         const { fixture, component } = setupFixture();
+        const countEmitSpy = spyOn(component.countChanged, 'emit');
         fixture.detectChanges();
 
         component.measureForm.controls.count.setValue(3);
         fixture.detectChanges();
 
         expect(countUpdateSpy).toHaveBeenCalledWith(3);
+        expect(countEmitSpy).toHaveBeenCalledWith(3);
       });
 
-      it('should clear the count value in state when the control is cleared', () => {
+      it('should clear the count value in state and emit when the control is cleared', () => {
         const mockTakeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
         const spyTakeoffCountCleared = spyOn(mockTakeoffMeasureFacade, 'takeoffCountCleared');
 
@@ -578,15 +580,17 @@ describe('TakeoffMeasureComponent', () => {
 
       it('should update the length value in state when the form value is changed', () => {
         const takeoffMeasureFacade = TestBed.inject(TakeoffMeasureFacade);
-        const lengthpdateSpy = spyOn(takeoffMeasureFacade, 'lengthUpdated');
+        const lengthUpdateSpy = spyOn(takeoffMeasureFacade, 'lengthUpdated');
 
         const { fixture, component } = setupFixture();
+        const lengthEmitSpy = spyOn(component.lengthChanged, 'emit');
         fixture.detectChanges();
 
         component.measureForm.controls.length.setValue(5);
         fixture.detectChanges();
 
-        expect(lengthpdateSpy).toHaveBeenCalledWith(5);
+        expect(lengthUpdateSpy).toHaveBeenCalledWith(5);
+        expect(lengthEmitSpy).toHaveBeenCalledWith(5);
       });
 
       it('should clear the length value in state when the control is cleared', () => {

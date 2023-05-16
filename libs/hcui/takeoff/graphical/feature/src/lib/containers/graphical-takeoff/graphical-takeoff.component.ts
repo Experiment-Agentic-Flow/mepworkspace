@@ -32,6 +32,8 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -84,6 +86,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject();
   isDeleteTakeoffSagaEnabled = false;
   isDevAddTakeoffSagaEnabled: boolean = false;
+  selectedLineItemId: string;
+  selectedAnnotationGroup: AnnotationGroup = null;
 
   constructor(
     private stateService: StateService,
@@ -91,7 +95,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private navigationFacade: NavigationFacade,
     private toastService: ToastService,
     private sharedTakeoffFacade: SharedTakeoffFacade,
-    private localStorageService: LocalStorageService
+    private localStorageService: LocalStorageService,
+    private drawingSnackbarService: DrawingCanvasSnackbarService,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -99,12 +105,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    combineLatest([this.stateService.featureDevRefactorTakeoff$, this.stateService.featureDevRefactorAssemblyTakeoff$])
+    combineLatest([
+      this.stateService.featureDevRefactorTakeoff$,
+      this.stateService.featureDevRefactorAssemblyTakeoff$,
+      this.stateService.featureDevRefactorCustomTakeoff$,
+    ])
       .pipe(
         take(1),
         filter(
-          ([featureRefactorTakeoff, featureRefactorAssemblyTakeoff]) =>
-            !!featureRefactorTakeoff || !!featureRefactorAssemblyTakeoff
+          ([featureRefactorTakeoff, featureRefactorAssemblyTakeoff, featureDevRefactorCustomTakeoff]) =>
+            !!featureRefactorTakeoff || !!featureRefactorAssemblyTakeoff || !!featureDevRefactorCustomTakeoff
         )
       )
       .subscribe(() => {
@@ -113,7 +123,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.resetRunOnTakeoffMeasureChanged();
         this.resetRunOnTakeoffQuantityCleared();
         this.resetOnTakeoffFinished();
-
         this.updateTakeoffCountOnAnnotationDrawn();
         this.updateTakeoffLengthOnAnnotationDrawn();
       });
@@ -229,6 +238,21 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.isDevAddTakeoffSagaEnabled = isDevAddTakeoffSagaEnabled;
         this.userId = userId;
         this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
+      });
+
+      combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isLinkedSuccessfully$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(
+          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully]) =>
+            featureLinkUnlinkAnnotation && isLinkedSuccessfully)
+      )
+      .subscribe(() => {
+        this.onToggleSpinner(false);
+      });
+
+      this.stateService.selectedAnnotationGroup$?.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedAnnotationGroup) => {
+        this.selectedAnnotationGroup = selectedAnnotationGroup;
       });
   }
 
@@ -442,12 +466,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         break;
       case CANVAS_CALLBACK_NAME.cancelRunCallBack:
-        // Checking for if the user has: 
-        // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run 
-        // B. pressed the cancel shortcut key during an active run 
+        // Checking for if the user has:
+        // A. clicked either Cancel from the canvas context menu or Undo on the last count/length segment of an active run
+        // B. pressed the cancel shortcut key during an active run
         // NOTE: pressing the cancel shortcut key when a run has not yet been drawn has the same callback args as re-initializing the run and cannot be handled
-        const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;  
-        const inProgressRunCancelledWithEscapeKey = (e.data.isExternal === undefined && !!e.data.groupId)
+        const runCancelledWithContextMenuUndoCancel = e.data.isExternal === false;
+        const inProgressRunCancelledWithEscapeKey = e.data.isExternal === undefined && !!e.data.groupId;
         if (runCancelledWithContextMenuUndoCancel || inProgressRunCancelledWithEscapeKey) {
           if (this.isNewTakeoffInProgress) {
             this.sharedTakeoffFacade.cancelTakeoff();
@@ -508,6 +532,33 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplier);
     }
+  }
+
+  onLinkChange(linkSnackBarDetails: { isOpen: boolean; lineItemId: string }) {
+    this.selectedLineItemId = linkSnackBarDetails.lineItemId;
+    this.drawingSnackbarService.toggleAnnotationLink(linkSnackBarDetails.isOpen);
+  }
+
+  onAnnotationLinkBtnClicked() {
+    this.onToggleSpinner(true);
+
+    let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
+
+    this.stateService.linkLineItemAnnotation({
+      estimateLineItemId: this.selectedLineItemId,
+      annotationGroupId: this.selectedAnnotationGroup.id,
+      estimateId: this.selectedAnnotationGroup.estimateId,
+      count: groupQuantities.countedCount,
+      length: groupQuantities.countedLength
+    });
+  }
+
+  onAnnotationLinkActivated(): void {
+    this.drawingSnackbarService.toggleAnnotationLink(true);
+  }
+
+  onAnnotationLinkCancelled(): void {
+    this.drawingSnackbarService.toggleAnnotationLink(false);
   }
 
   onTakeoffPanelOpenChange(isOpen) {

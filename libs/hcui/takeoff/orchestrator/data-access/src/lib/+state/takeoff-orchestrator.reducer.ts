@@ -9,6 +9,7 @@ export interface TakeoffOrchestratorState {
   takeoffResultInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup };
   takeoffErrorInformation: { descriptionNotUniqueError?: boolean; errorMessage?: string };
   unlinkInformation: { success: boolean };
+  linkInformation: { success: boolean };
   deleteTakeoffInformation: { success: boolean; annotationGroupId?: string };
 }
 
@@ -20,6 +21,7 @@ export const initialState: TakeoffOrchestratorState = {
   takeoffResultInformation: undefined,
   takeoffErrorInformation: undefined,
   unlinkInformation: undefined,
+  linkInformation: undefined,
   deleteTakeoffInformation: undefined,
 };
 
@@ -33,13 +35,21 @@ export const takeoffOrchestratorReducer = createReducer(
     ...state,
     takeoffErrorInformation: action.takeoffErrorInformation,
   })),
-  on(TakeoffOrchestratorActions.unlinkLineItemsAnnotationSuccess, (state, action) => ({
+  on(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess, (state, action) => ({
     ...state,
     unlinkInformation: action.unlinkInformation,
   })),
-  on(TakeoffOrchestratorActions.unlinkAnnotationCompleted, (state, _) => ({
+  on(TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted, (state, _) => ({
     ...state,
     unlinkInformation: undefined,
+  })),
+  on(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess, (state, action) => ({
+    ...state,
+    linkInformation: action.linkInformation,
+  })),
+  on(TakeoffOrchestratorActions.linkLineItemAnnotationCompleted, (state, _) => ({
+    ...state,
+    linkInformation: undefined,
   })),
   on(TakeoffOrchestratorActions.deleteTakeoffSuccess, (state, action) => ({
     ...state,

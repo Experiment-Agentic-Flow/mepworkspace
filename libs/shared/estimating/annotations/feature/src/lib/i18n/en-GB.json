@@ -117,7 +117,9 @@
     "nameRequired": "Name is required",
     "duplicateDrawingName": "Please enter a unique drawing name",
     "cancel": "Cancel",
-    "commit": "Commit"
+    "commit": "Commit",
+    "manualRenameDrawing": "Manual Rename",
+    "autoRenameDrawing": "Auto Rename"
   },
   "workspaceProperties": {
     "createWorkspace": "Create Workspace",
@@ -175,6 +177,7 @@
       "unsuccessful": "The drawing compare process was not successful. Please try again."
     },
     "drawing": "Drawing",
+    "deletedDrawing": "Deleted Drawing",
     "noSavedOverlays": "No Saved Overlays",
     "noSavedOverlaysPrompt": "Start the drawing compare process to save a new overlay",
     "compareDrawings": "Compare Drawings",

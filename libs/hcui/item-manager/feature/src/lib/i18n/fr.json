@@ -104,5 +104,10 @@
     "itemLibrary": "Bibliothèque d'articles",
     "assemblyLibrary": "Bibliothèque des assemblages",
     "favoriteLists": "Listes préférées"
+  },
+  "region":{
+    "mechanical": "CVS",
+    "electrical": "Électricité",
+    "hvac": "CVC"
   }
 }

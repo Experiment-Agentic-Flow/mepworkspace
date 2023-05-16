@@ -55,7 +55,7 @@ describe('HvacTakeoffComponent', () => {
     it('should set a translated panel title', () => {
       const fixture = TestBed.createComponent(HvacTakeoffComponent);
       fixture.detectChanges();
-  
+
       let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
       expect(panel.title).toEqual('en.sharedTakeoffFeature.takeoffPanel.takeoffItem');
     });
@@ -133,11 +133,11 @@ describe('HvacTakeoffComponent', () => {
       const options = {
         api: {
           events: {
-            searchItemAdded$: of({
-              data: {
+            searchItemsAdded$: of({
+              data: [{
                 catalog: Catalog.Topaz,
                 itemId: 'item-id',
-              },
+              }],
             }),
           },
         },

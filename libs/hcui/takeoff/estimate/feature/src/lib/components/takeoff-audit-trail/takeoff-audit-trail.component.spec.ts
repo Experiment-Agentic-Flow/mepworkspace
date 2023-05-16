@@ -445,4 +445,36 @@ describe('TakeoffAuditTrailComponent', () => {
 
     expect(selectedItemId).toHaveBeenCalledWith(eventMock);
   });
+
+  describe('onAnnotationLinkClicked', () => {
+    [
+      { isOpen: false, lineItemId: "12384"},
+      { isOpen: true, lineItemId: "987634"},
+    ].forEach((testCase) => {
+      it('should emit onLinkAnnotationClicked event with the isOpen value', () => {
+        const annotationLinkIconClickedSpy = spyOn(component.onLinkAnnotationClicked, 'emit');
+        component.onAnnotationLinkClicked(testCase);
+
+        fixture.detectChanges();
+
+        expect(annotationLinkIconClickedSpy).toHaveBeenCalledOnceWith(testCase);
+      });
+    });
+  });
+
+  describe('onAnnotationLinkClicked', () => {
+    it('should emit onLinkAnnotationClicked event with the linkSnackBarDetails', () => {
+      const linkSnackBarDetailsMock = <any>{
+        isOpen: true,
+        lineItemId: "1235678"
+      };
+
+      const linkAnnotationClickSpy = spyOn(component.onLinkAnnotationClicked, 'emit');
+      component.onAnnotationLinkClicked(linkSnackBarDetailsMock);
+
+      fixture.detectChanges();
+
+      expect(linkAnnotationClickSpy).toHaveBeenCalledWith(linkSnackBarDetailsMock);
+    });
+  });
 });

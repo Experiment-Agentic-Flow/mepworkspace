@@ -545,6 +545,24 @@ describe('GraphicalPanelBottomComponent', () => {
     it('should set has graphical takeoff on audit trail grid', () => {
       expect(takeoffAuditTrailComponent.hasGraphicalTakeoff).toBeTruthy();
     });
+
+    [
+      { isOpen: false, lineItemId: "12384"},
+      { isOpen: true, lineItemId: "987634"},
+    ].forEach((testCase) => {
+      it('should emit an event when annotation link snackbar open status is changed from audit trail', () => {
+        fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const linkAnnotationSpy = spyOn(component.linkAnnotationChanged, 'emit');
+        component.onLinkChange(testCase);
+
+        fixture.detectChanges();
+
+        expect(linkAnnotationSpy).toHaveBeenCalledOnceWith(testCase);
+      });
+    });
   });
 
   it('should emit selectItemIdFromAuditTrail event with the selected line item id on onSelectItemId', () => {
@@ -561,5 +579,25 @@ describe('GraphicalPanelBottomComponent', () => {
     fixture.detectChanges();
 
     expect(selectedItemIdSpy).toHaveBeenCalledWith(eventMock);
+  });
+
+  describe('onLinkChange', () => {
+    it('should emit linkAnnotationChanged event with the linkSnackBarDetails', () => {
+      const linkSnackBarDetailsMock = <any>{
+        isOpen: true,
+        lineItemId: "1235678"
+      };
+      
+      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const linkAnnotationClickSpy = spyOn(component.linkAnnotationChanged, 'emit');
+      component.onLinkChange(linkSnackBarDetailsMock);
+
+      fixture.detectChanges();
+
+      expect(linkAnnotationClickSpy).toHaveBeenCalledWith(linkSnackBarDetailsMock);
+    });
   });
 });

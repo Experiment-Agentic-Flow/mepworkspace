@@ -61,6 +61,7 @@ describe('MepDialogService', () => {
       mepDialogService.customDialog(options);
 
       expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
         enableClose: false,
         width: options.dialogWidth,
         height: options.dialogHeight,
@@ -84,6 +85,7 @@ describe('MepDialogService', () => {
 
       const translationKey = `${featureScopeName}.`;
       expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
         enableClose: false,
         width: defaultDeleteConfirmationDialog.dialogWidth,
         height: defaultDeleteConfirmationDialog.dialogHeight,
@@ -107,6 +109,7 @@ describe('MepDialogService', () => {
 
       const translationKey = `${featureScopeName}.`;
       expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
         enableClose: false,
         width: defaultQuitEditingConfirmationDialog.dialogWidth,
         height: defaultQuitEditingConfirmationDialog.dialogHeight,
@@ -130,6 +133,7 @@ describe('MepDialogService', () => {
 
       const translationKey = `${featureScopeName}.`;
       expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
         enableClose: false,
         width: defaultQuitCreatingConfirmationDialog.dialogWidth,
         height: defaultQuitCreatingConfirmationDialog.dialogHeight,

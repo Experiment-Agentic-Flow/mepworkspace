@@ -20,21 +20,20 @@ namespace sxui_e2e.Pages
     private By _byBOMFormatDropDownIcon = By.Id("dropDownBomFormat");
     private By _byBOMFormatValue = By.CssSelector("[data-test-bom-format-select-item='test2']");
     private By _byBOMName = By.Id("bomName");
+    private By _byCancelButton = By.Id("cancelButton");
     private By _byCostCodeDropDownIcon = By.Id("dropDownCostCode");
     private By _byCostCodeValue = By.CssSelector("[data-test-cost-code-select-item='test2']");
-    private By _byCreateNewBOMButton = By.Id("createNewBom");
-    private By _byCancelButton = By.Id("cancelButton");
     private By _byCreateBOMPopUp = By.Id("createBomContainer");
-       
+    private By _byCreateNewBOMButton = By.Id("createNewBom");
+    private By _byDropZone = By.CssSelector(".dx-fileuploader-input");
 
-    #endregion
+    #endregion By Locators
 
     #region Methods
-      
 
     public void ClickAssignToProjectDropDown() => ActionsHelper.Click(_byAssignToProjectDropDownIcon);
 
-    public void ClickAssignToProjectValue() => ActionsHelper.Click(_byAssignToProjectValue);    
+    public void ClickAssignToProjectValue() => ActionsHelper.Click(_byAssignToProjectValue);
 
     public void ClickBOMCancelButton() => ActionsHelper.Click(_byCancelButton);
 
@@ -52,13 +51,13 @@ namespace sxui_e2e.Pages
 
     public void EnterAssignToProjectText(string project) => ActionsHelper.SendKeys(_byAssignToProjectInput, project);
 
-    public void EnterBOMName(string BOM) => ActionsHelper.SendKeys(_byBOMName, BOM);
-
     public void EnterBOMDescription(string description) => ActionsHelper.SendKeys(_byBOMDescription, description);
+
+    public void EnterBOMName(string BOM) => ActionsHelper.SendKeys(_byBOMName, BOM);
+    public void UploadFile(string fileName) => ActionsHelper.UploadFile(_byDropZone, fileName);
 
     public void WaitUntilCreateBOMPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateBOMPopUp);
 
-    #endregion
-
+    #endregion Methods
   }
 }

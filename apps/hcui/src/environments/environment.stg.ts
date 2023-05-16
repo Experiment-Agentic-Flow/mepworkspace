@@ -56,6 +56,7 @@ export const environment: IEnvironment = {
     manualCountTool: false,
     lengthTool: false,
     autoCountTool: false,
+    automateTakeoffTool: false,
     areaTool: false,
     mergeSplit: false,
     multiPageRuns: false,
@@ -133,8 +134,8 @@ export const environment: IEnvironment = {
   systemURI: 'https://stg-services.trimbleplatform.ninja/estimates/system',
   takeoffOrchestratorURI: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/takeofforchestrator',
   takeoffSagaHubConfig: {
-    hubName: 'CreateLineItemsAnnotation',
-    url: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/createlineitemsannotation',
+    hubName: 'TakeoffHub',
+    url: 'https://stg-services.trimbleplatform.ninja/takeofforchestrators/takeoffhub',
   },
   takeoffV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
@@ -150,6 +151,7 @@ export const environment: IEnvironment = {
     regionsIndustries: [
       { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical] },
       { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical] },
+      { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] }
     ],
   },
   contentProcurementManagerURI: 'https://stg-services.trimbleplatform.ninja/contentprocurementmanager',

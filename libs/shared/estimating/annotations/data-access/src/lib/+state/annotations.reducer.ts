@@ -27,6 +27,7 @@ import {
   getMeasurementReportData,
   getMeasurementReportDataError,
   getMeasurementReportDataSuccess,
+  linkAnnotationSuccess,
   loadDrawingAnnotationsSuccess,
   manuallyAlignDrawingsError,
   manuallyAlignDrawingsSuccess,
@@ -53,10 +54,12 @@ import {
   updateAnnotationScale,
   updateAnnotationScaleFailure,
   updateAnnotationScaleSuccess,
+  updateAnnotationStylesSuccess,
   updateCurrentAdderOrElevationValue,
   updateCurrentAnnotationGroup,
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
+  unlinkAnnotationSuccess,
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -132,7 +135,7 @@ export const initialState: AnnotationsState = {
   isEstimatingFilteringEnabled: true,
   isMeasurementReportInProgress: false,
   currentAdderOrElevationValue: null,
-  isAutoAlignComplete: false
+  isAutoAlignComplete: false,
 };
 
 export interface AnnotationsPartialState {
@@ -153,7 +156,7 @@ export function annotationsReducer(
         estimateLineItemId: action.payload.estimateLineItemId,
         measureType: action.payload.measureType,
         description: action.payload.description,
-        user: {...action.payload.user}
+        user: { ...action.payload.user },
       };
       state = { ...state, currentAnnotation: newAnnotationGroup };
       break;
@@ -650,6 +653,7 @@ export function annotationsReducer(
       };
       break;
     }
+    case unlinkAnnotationSuccess.type:
     case unlinkTakeoffsSuccess.type: {
       const annotationsGroups = [...state.annotationGroups];
 
@@ -687,6 +691,32 @@ export function annotationsReducer(
       };
       break;
     }
+
+    case linkAnnotationSuccess.type: {
+      //to be deleted after the implementation is done
+      //for now the linkedGroup is an empty object, so estimateLineItemId is undefined
+      if(!action.linkedGroup.estimateLineItemId){
+        break;
+      }
+
+      const annotationGroups = [...state.annotationGroups];
+      const linkedAnnotationGroup = annotationGroups.find(anotationGroup => anotationGroup.id === action.linkedGroup.id);
+
+      const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup);
+      linkedAnnotationGroupClone.estimateLineItemId = action.linkedGroup.estimateLineItemId;
+
+      const existingIndex = annotationGroups.findIndex(
+        (existingGroup) => existingGroup.id === linkedAnnotationGroupClone.id
+      );
+      annotationGroups[existingIndex] = linkedAnnotationGroupClone;
+
+      state = {
+        ...state,
+        annotationGroups: annotationGroups
+      };
+      break;
+    }
+
     case updateDescriptionsByTakeoffIdsSuccess.type: {
       const annotationsGroups = [...state.annotationGroups];
 

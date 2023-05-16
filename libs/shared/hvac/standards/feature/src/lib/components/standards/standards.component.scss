@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 
-.standards {
+.standards, .details-container {
   height: 100%;
   width: 100%;
   background-color: white;
@@ -9,9 +9,11 @@
 
 ::ng-deep as-split > as-split-area.as-split-area#standardsTreeArea {
   overflow-y: hidden;
+  position: relative;
 }
 
 ::ng-deep mep-tree {
+  position: absolute;
   width: 284px;
   height: 100%;
   display: block;
@@ -105,11 +107,11 @@
   & .dx-treeview-node-container .dx-treeview-node .dx-treeview-item {
     padding-left: 28px;
   }
-  
+
   & .dx-treeview-node-container .dx-treeview-node-container-opened .dx-treeview-item .flat-template.dx-template-wrapper.dx-item-content.dx-treeview-item-content {
     padding-left: 12px;
   }
-  
+
   & .dx-state-selected > .dx-treeview-item span {
     color: $col_trimble_blue;
     font-weight: 600;

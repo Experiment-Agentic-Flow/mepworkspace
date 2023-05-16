@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
 import {
   Count,
-  RepeatSearchTarget,
+  MatchSelection,
   RepeatSearchOptions,
   RepeatSearchSource,
+  RepeatSearchTarget,
+  SearchPatchOption,
   SearchTemplate,
-  MatchSelection,
+  UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Store } from '@ngrx/store';
 import * as AutocountActions from './autocount.actions';
@@ -71,5 +73,13 @@ export class AutocountFacade {
 
   rerunSearch(repeatSearchSource: RepeatSearchSource, fileUrl: string, options: RepeatSearchOptions) {
     this.store.dispatch(AutocountActions.rerunSearch(repeatSearchSource, fileUrl, options));
+  }
+
+  patchSearch(searchId: string, searchPatchOptions: SearchPatchOption[]) {
+    this.store.dispatch(AutocountActions.patchSearch(searchId, searchPatchOptions));
+  }
+
+  updateSubSearch(subSearchModel: UpdateSubSearchModel) {
+    this.store.dispatch(AutocountActions.updateSubSearch({ subSearchModel }));
   }
 }

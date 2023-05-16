@@ -12,7 +12,6 @@ import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.s
 import { ResponseModel } from 'apps/analytics-portal/src/app/models/responses/response-model';
 import { CatalogViewModel } from '../../models/catalog-view-model';
 import { SearchFiltersViewModel } from '../../models/search-filters-view-model';
-import { CommodityViewModel } from '../../models/commodity-view-model';
 import { CreateAlertViewModel } from '../../models/create-alert-view-model';
 import { EmailSharingModel } from '../../models/email-sharing-model';
 import { Subscription } from 'rxjs';
@@ -270,22 +269,15 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Convert list of catalogs from the exisitng alert to the format used in the dropdown.
+   * Convert list of catalogs from the existing alert to the format used in the dropdown.
    * FOR EDITING
    *
    * @memberof AlertSetupComponent
    */
   commoditiesToCatalogs(): CatalogViewModel[]{
-    const selectedCatalogs: CatalogViewModel[] = [];
-    this.alert.commodities.forEach((x) => {
-      x.catalogKeys.forEach((y) => {
-        selectedCatalogs.push({
-          catalogCode: y,
-          commodity: x.name,
-          uniqueId: x.name + y
-        });
-      });
-    });
+    let selectedCatalogs: CatalogViewModel[] = [];
+    selectedCatalogs = this.hideCatalogs.filter(x => this.alert.catalogKeys.indexOf(x.catalogKey) !== -1);
+
     return selectedCatalogs;
   }
 
@@ -369,7 +361,6 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
               if(!a.commodity){
                 a.commodity = 'No Commodity';
               }
-              a.uniqueId = a.commodity + a.catalogCode;
             });
             this.catalogNumberSelect.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
             this.filtersLoaded = true;
@@ -378,8 +369,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
             this.loadInitialCatalogBuffer();
             this.stateService.hideModalProgress();
             // FOR EDITING
-            if(this.alert.commodities && this.alertForm.value.catalogNumbers.length === 0){
-              if(this.alert.commodities.length === 0){
+            if(this.alert.catalogKeys && this.alertForm.value.catalogNumbers.length === 0){
+              if(this.alert.catalogKeys.length === 0){
                 this.selectAllCatalogs();
               }
               else{
@@ -440,11 +431,13 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       // format for endpoint
       const alert = this.processOldAlert();
       this.subscriptions.push(
-      this.alertsService.editAlert(alert).subscribe((response: ResponseModel<string>) => {
+      this.alertsService.editAlert(alert).subscribe(() => {
         this.stateService.hideModalProgress();
         // format to show on close
         alert.trigger = AlertTrigger[alert.trigger.toString()];
         alert.monitor = AlertMonitor[alert.monitor.toString()];
+        alert.alertDefinitionId = this.alert.alertDefinitionId;
+
         this.setDateRange(alert);
         this.returnEvent.emit(alert);
       },
@@ -666,8 +659,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       count: this.alertForm.value.triggerCount,
       monitor: this.alertForm.value.monitorSelection as AlertMonitor,
       ads: this.adSelection ? this.alertForm.value.selectedAds : null,
-      companies: this.checkCompanies(),
-      commodities: this.sortCommodities(),
+      catalogKeys: this.sortCommodities(),
       regionalFilters: this.sortRegions(),
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
@@ -687,8 +679,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       count: this.alertForm.value.triggerCount,
       monitor: this.alertForm.value.monitorSelection as AlertMonitor,
       ads: this.adSelection ? this.alertForm.value.selectedAds : null,
-      companies: this.checkCompanies(),
-      commodities: this.sortCommodities(),
+      catalogKeys: this.sortCommodities(),
       regionalFilters: this.sortRegions(),
       dataEndDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[1] : null),
       dataStartDate: this.convertToUtc(this.dateRangeRequired ? this.alertForm.value.start[0] : null),
@@ -841,7 +832,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       (it) => {
         const commodity = it.commodity ? it.commodity : '';
         return commodity.toLowerCase().indexOf(searchTerm) > -1
-      || it.catalogCode.toLowerCase().indexOf(searchTerm) > -1;
+      || it.catalogKey.toLowerCase().indexOf(searchTerm) > -1;
     }
     );
     this.catalogNumberBuffer = filteredArray;
@@ -852,7 +843,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
     term = term.toLowerCase();
     const commodity = item.commodity ? item.commodity : '';
     return commodity.toLowerCase().indexOf(term) > -1
-    || item.catalogCode.toLowerCase().indexOf(term) > -1;
+    || item.catalogKey.toLowerCase().indexOf(term) > -1;
   }
 
   searchStates(term: string, item: RegionalFiltersViewModel){
@@ -884,7 +875,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Format selected items into lists of catalogs under single commodity names.
+   * Format selected items into list of catalogs.
    *
    * @memberof AlertSetupComponent
    */
@@ -898,26 +889,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       return [];
     }
     // Catalog numbers into lists under commodity names
-    selectedCatalogs.sort((a, b) => (a.commodity > b.commodity ? 1 : (a.commodity === b.commodity ? 0 : -1)));
-    const selectedCommodities: CommodityViewModel[] = [];
-    let current: CommodityViewModel = null;
-    selectedCatalogs.forEach((a) => {
-      if(a.commodity === 'No Commodity'){
-        a.commodity = null;
-      }
-      if(current === null || current.name !== a.commodity){
-        if(current !== null) {
-          selectedCommodities.push(current);
-        }
-        current = {
-          name: a.commodity,
-          catalogKeys: []
-        };
-      }
-      current.catalogKeys.push(a.catalogCode);
-    });
-    selectedCommodities.push(current);
-    return selectedCommodities;
+    return selectedCatalogs.map(x => x.catalogKey);
   }
 
   /**
@@ -974,6 +946,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       });
     }
     else{
+      console.log(this.catalogNumberSelect);
       this.alertForm.patchValue({
           catalogNumbers: this.catalogNumberSelect
         });
