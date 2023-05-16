@@ -70,18 +70,21 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.multiWindowService.onMessage().pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
-      console.log("EcuiGraphicalTakeoffComponent.multiWindowService:" + value.event);
-      if(value.event === "estimateItemSelected"){
-        this.selectedEstimateItem = new EstimateItem(value.data.estimateId, '');
-        this.selectedEstimateItem.fromDto(value.data);
-
-        this.stateService.selectEstimateItem(this.selectedEstimateItem);
-        this.canvasManager.selectAllObjectsByTakeoffIds([value.data.takeoffId], true);
-      } else  if (value.event === "estimateItemAddedNotVisible") {
-        this.showNoAddedItemVisibleModal();
-      }         
+      this.multiWindowServiceMessageHandler(value);
     });
   }
+
+  multiWindowServiceMessageHandler(value: Message) {
+    if(value.event === "estimateItemSelected"){
+      this.selectedEstimateItem = new EstimateItem(value.data.estimateId, '');
+      this.selectedEstimateItem.fromDto(value.data);
+
+      this.stateService.selectEstimateItem(this.selectedEstimateItem);
+      this.canvasManager.selectAllObjectsByTakeoffIds([value.data.takeoffId], true);
+    } else  if (value.event === "estimateItemAddedNotVisible") {
+      this.showNoAddedItemVisibleModal(this.noAddedItemVisible);
+    }         
+  }  
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
     switch (e.name) {
@@ -121,12 +124,11 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isInvalidLink(isInvalid: boolean) {
     if (isInvalid) {
-      this.showAnnotationCantLinkModal();
+      this.showAnnotationCantLinkModal(this.annotationCantLinkModal);
     }
   }
 
-  showAnnotationCantLinkModal() {
-    const modal = this.annotationCantLinkModal;
+  showAnnotationCantLinkModal(modal: BsSimpleModalComponent) {
     if (modal) {
       const data = new BaseModalData();
       data.modalClass = 'modal-lg';
@@ -142,8 +144,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  showNoAddedItemVisibleModal() {
-    const modal = this.noAddedItemVisible;
+  showNoAddedItemVisibleModal(modal: BsSimpleModalComponent) {
     if (modal) {
       const data = new BaseModalData();
       data.modalClass = 'modal-lg';
