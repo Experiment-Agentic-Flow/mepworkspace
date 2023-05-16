@@ -2261,7 +2261,7 @@ export class CanvasManager {
     this.changeImageOpacity(isOverlayImage, 0);
   }
 
-  showImage(isOverlayImage: boolean, withOpacity) {
+  showImage(isOverlayImage: boolean, withOpacity: number) {
     this.changeImageOpacity(isOverlayImage, withOpacity);
   }
 
