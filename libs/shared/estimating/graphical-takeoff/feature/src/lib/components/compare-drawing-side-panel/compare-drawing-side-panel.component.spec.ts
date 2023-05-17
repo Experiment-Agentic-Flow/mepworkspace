@@ -521,6 +521,27 @@ describe('DrawingCompareSidePanelComponent', () => {
     });
   });
 
+  describe('onChangedOverlaySettings', () => {
+    it('should change the color and/or transparancy', () => {
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      const event1 = { isOverlayImage: false, color: "#123456", transparency: 11};
+      const event2 = { isOverlayImage: true, color: "#654321", transparency: 22};
+
+      component.onChangedOverlaySettings(undefined);
+      expect(component.currentOverlay.initialDrawingTransparency).toBe(0);
+
+      component.onChangedOverlaySettings(event1);
+      expect(component.currentOverlay.initialDrawingColor).toBe("#123456");
+      expect(component.currentOverlay.initialDrawingTransparency).toBe(11);
+
+      component.onChangedOverlaySettings(event2);
+      expect(component.currentOverlay.initialDrawingColor).toBe("#654321");
+      expect(component.currentOverlay.initialDrawingTransparency).toBe(22);
+    });
+  });
+
+
   describe('onSelectedItemChanged', () => {
     it('should set the selected item', () => {
       const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
