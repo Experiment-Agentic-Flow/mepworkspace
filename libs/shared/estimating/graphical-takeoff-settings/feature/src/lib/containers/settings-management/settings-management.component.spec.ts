@@ -74,7 +74,7 @@ describe('SettingsManagementComponent', () => {
       return of(settingsData);
     },
     saveUserSettings(any) {},
-    updateUserSettings(any) {},
+    updateUserSettings(propertyKey: string, propertyData: any) {},
   };
   const locationStub = {
     back: jasmine.createSpy('back'),
@@ -98,7 +98,7 @@ describe('SettingsManagementComponent', () => {
         MockComponent(CanvasSettingsComponent),
         MockComponent(SettingsToolbarComponent),
         MockComponent(ScalesSettingsComponent),
-        MockComponent(MaximumZoomLevelComponent)
+        MockComponent(MaximumZoomLevelComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -320,6 +320,20 @@ describe('SettingsManagementComponent', () => {
 
       component.onSelectSetting(event);
       expect(component.selectedSettingLink).toEqual('takeoff');
+    });
+  });
+
+  describe('onMaximumZoomLevelChanged()', () => {
+    it('should update maxZoomLevel on canvas settings', () => {
+      spyOn(stateServiceStub, 'updateUserSettings');
+      const zoomLevel = 12.34;
+
+      component.onMaximumZoomLevelChanged(zoomLevel);
+
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalledOnceWith('canvasSettings', {
+        ...settingsData.canvasSettings,
+        maxZoomLevel: zoomLevel,
+      });
     });
   });
 });
