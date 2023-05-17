@@ -108,6 +108,15 @@ on(SupplyActions.set1PhaseVoltage,(state, {voltage}) =>({...state,
     }
   })),  
 
+on(SupplyActions.setPhaseConductorSizingMode,(state, {phaseConductorSizingMode}) =>({...state, 
+  supplyEntity: 
+    {...state.supplyEntity, 
+      currentState: 
+      {...state.supplyEntity?.currentState, phaseConductorSizingMode: phaseConductorSizingMode
+      }
+    }
+  })),
+
 on(SupplyActions.setSystemEarthing,(state, {systemEarthing}) =>({...state, 
   supplyEntity: 
     {...state.supplyEntity, 
