@@ -79,7 +79,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 
 @Component({
-  selector: 'mep-main-graphical-takeoff',
+  selector: 'mep-main-graphical-takeoff', 
   templateUrl: './main-graphical-takeoff.component.html',
   styleUrls: ['./main-graphical-takeoff.component.scss'],
 })
