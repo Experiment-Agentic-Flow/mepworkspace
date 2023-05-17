@@ -117,6 +117,15 @@ on(SupplyActions.setPhaseConductorSizingMode,(state, {phaseConductorSizingMode})
     }
   })),
 
+on(SupplyActions.setNumberInParallel,(state, {numberInParallel}) =>({...state, 
+  supplyEntity: 
+    {...state.supplyEntity, 
+      currentState: 
+      {...state.supplyEntity?.currentState, numberInParallel: numberInParallel
+      }
+    }
+  })),
+
 on(SupplyActions.setSystemEarthing,(state, {systemEarthing}) =>({...state, 
   supplyEntity: 
     {...state.supplyEntity, 
