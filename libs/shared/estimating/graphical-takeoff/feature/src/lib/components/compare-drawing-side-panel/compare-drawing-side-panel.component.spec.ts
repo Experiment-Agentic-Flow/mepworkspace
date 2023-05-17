@@ -40,6 +40,7 @@ describe('DrawingCompareSidePanelComponent', () => {
 
     stateService = MockService(StateService, {
       selectedEstimateId$: of('estimate-id'),
+      updateDrawingOverlay: jasmine.createSpy('updateDrawingOverlay') as any,
       drawingOverlays$: of([]),
       selectedDrawing$: of({ id: '1234' } as Drawing),
       deleteDrawingOverlay: jasmine.createSpy('deleteDrawingOverlay') as any,
@@ -527,7 +528,24 @@ describe('DrawingCompareSidePanelComponent', () => {
       const component = fixture.componentInstance;
       const event1 = { isOverlayImage: false, color: "#123456", transparency: 11};
       const event2 = { isOverlayImage: true, color: "#654321", transparency: 22};
+      const currentOverlay = {
+        id: '456',
+        name: 'Test2',
+        initialDrawingId: 'test-initial-drawing-id',
+        initialDrawingPath: 'test-initial-drawing-path',
+        revisedDrawingId: 'test-revised-drawing-id',
+        revisedDrawingPath: 'test-revised-drawing-path',
+        initialDrawingColor: 'test-initial-color',
+        initialDrawingTransparency: 0,
+        initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        revisedDrawingColor: 'test-revised-color',
+        revisedDrawingTransparency: 35,
+        revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
+      } as DrawingOverlay;
 
+      component.currentOverlay = currentOverlay;
+      component.overlaysForDrawing = [component.currentOverlay];  
+      
       component.onChangedOverlaySettings(undefined);
       expect(component.currentOverlay.initialDrawingTransparency).toBe(0);
 
@@ -536,8 +554,8 @@ describe('DrawingCompareSidePanelComponent', () => {
       expect(component.currentOverlay.initialDrawingTransparency).toBe(11);
 
       component.onChangedOverlaySettings(event2);
-      expect(component.currentOverlay.initialDrawingColor).toBe("#654321");
-      expect(component.currentOverlay.initialDrawingTransparency).toBe(22);
+      expect(component.currentOverlay.revisedDrawingColor).toBe("#654321");
+      expect(component.currentOverlay.revisedDrawingTransparency).toBe(22);
     });
   });
 
