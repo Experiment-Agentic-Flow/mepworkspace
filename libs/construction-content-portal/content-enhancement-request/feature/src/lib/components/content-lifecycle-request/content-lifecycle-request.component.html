@@ -8,7 +8,10 @@
       [rowAlternationEnabled]="false" 
       [showBorders]="true" 
       [showRowLines]="true" 
-      [showColumnLines]="true">
+      [showColumnLines]="true"
+      >
+
+      <dxo-scrolling mode="infinite"></dxo-scrolling>
 
       <dxo-toolbar>
         <dxi-item location="before"><div class="header-name">{{ t('contentLifecycle') }}</div></dxi-item>
@@ -44,37 +47,37 @@
         </dxi-item>
       </dxo-toolbar>
 
-      <dxi-column caption="Manufacturer  > Product  > Components" dataField="name">
+      <dxi-column caption="{{ t('mfrName') }}" dataField="name" [minWidth]="350">
       </dxi-column>
 
-      <dxi-column caption="Soft Delete" [allowSorting]="false" [allowHeaderFiltering]="false" >
-        <dxi-column caption="Before" dataField="softDeleteBefore" [width]="70" [allowSorting]="false" cellTemplate="softDeleteBeforeCellTemplate">
+      <dxi-column caption="{{ t('softDelete') }}" [allowSorting]="false" [allowHeaderFiltering]="false" >
+        <dxi-column caption="{{ t('before') }}" dataField="softDeleteBefore" [width]="70" [allowSorting]="false" cellTemplate="softDeleteBeforeCellTemplate">
         </dxi-column>
-        <dxi-column caption="After" dataField="softDeleteAfter" [width]="70" [allowSorting]="false" cellTemplate="softDeleteAfterCellTemplate">
-        </dxi-column>
-      </dxi-column>
-
-      <dxi-column caption="Discontinued" [allowSorting]="false" [allowHeaderFiltering]="false">
-        <dxi-column caption="Before" dataField="discontinuedBefore" [width]="70" [allowSorting]="false" cellTemplate="discontinuedBeforeCellTemplate">
-        </dxi-column>
-        <dxi-column caption="After" dataField="discontinuedAfter" [width]="70" [allowSorting]="false" cellTemplate="discontinuedAfterCellTemplate">
+        <dxi-column caption="{{ t('after') }}" dataField="softDeleteAfter" [width]="70" [allowSorting]="false" cellTemplate="softDeleteAfterCellTemplate">
         </dxi-column>
       </dxi-column>
 
-      <dxi-column caption="Disabled" [allowSorting]="false" [allowHeaderFiltering]="false">
-        <dxi-column caption="Before" dataField="disabledBefore" [width]="70" [allowSorting]="false" cellTemplate="disabledBeforeCellTemplate">
+      <dxi-column caption="{{ t('discontinued') }}" [allowSorting]="false" [allowHeaderFiltering]="false">
+        <dxi-column caption="{{ t('before') }}" dataField="discontinuedBefore" [width]="70" [allowSorting]="false" cellTemplate="discontinuedBeforeCellTemplate">
         </dxi-column>
-        <dxi-column caption="After" dataField="disabledAfter" [width]="70" [allowSorting]="false" cellTemplate="disabledAfterCellTemplate">
+        <dxi-column caption="{{ t('after') }}" dataField="discontinuedAfter" [width]="70" [allowSorting]="false" cellTemplate="discontinuedAfterCellTemplate">
         </dxi-column>
       </dxi-column>
 
-      <dxi-column caption="Submitted On" dataField="submittedOn" [width]="165" dataType="date">
+      <dxi-column caption="{{ t('disabled') }}" [allowSorting]="false" [allowHeaderFiltering]="false">
+        <dxi-column caption="{{ t('before') }}" dataField="disabledBefore" [width]="70" [allowSorting]="false" cellTemplate="disabledBeforeCellTemplate">
+        </dxi-column>
+        <dxi-column caption="{{ t('after') }}" dataField="disabledAfter" [width]="70" [allowSorting]="false" cellTemplate="disabledAfterCellTemplate">
+        </dxi-column>
       </dxi-column>
 
-      <dxi-column caption="Submitted By" dataField="submittedBy" [width]="165">
+      <dxi-column caption="{{ t('submittedOn') }}" dataField="submittedOn" [width]="165" dataType="date">
       </dxi-column>
 
-      <dxi-column caption="Approval Status" dataField="status" [width]="130" cellTemplate="statusCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false">
+      <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy" [width]="165">
+      </dxi-column>
+
+      <dxi-column caption="{{ t('status') }}" dataField="status" [width]="130" cellTemplate="statusCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false">
       </dxi-column>
 
       <div *dxTemplate="let cell of 'softDeleteBeforeCellTemplate'" class="before-cell">

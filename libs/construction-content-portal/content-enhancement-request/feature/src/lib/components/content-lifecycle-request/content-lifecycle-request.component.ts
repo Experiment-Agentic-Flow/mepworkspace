@@ -17,12 +17,22 @@ export class ContentLifecycleRequestComponent implements OnInit {
   constructor(private translocoService: TranslocoService ) { }
 
   ngOnInit(): void {
-   this.contentLifeCycleRequestData = contentLifeCycleRequestMock;
+   this.loadContentLifeCycleRequestData();
+  }
+
+  public loadContentLifeCycleRequestData(){
+    this.contentLifeCycleRequestData = contentLifeCycleRequestMock;
   }
 
   public approvalStatus(cell, changesStatus): void {
     cell.data.status = cell.data.status === changesStatus ? '' : changesStatus;
     this.submitButtonStatus = false;
+    this.contentLifeCycleRequestData.filter(val=>{
+      if (val.status !== ApprovalStatusEnum.Approved ) {
+        this.submitButtonStatus = true;
+        return;
+      }
+    })
   }
 
 }
