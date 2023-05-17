@@ -104,8 +104,8 @@ namespace liveCount_e2e.Hooks
       }
     }
 
-    [AfterFeature]
-    public static void AfterFeatureRun(WebDriverManager webDriverManager)
+    [AfterTestRun]
+    public static void AfterTestRun(WebDriverManager webDriverManager)
     {
       webDriverManager.ReleaseWebDrivers();
     }
