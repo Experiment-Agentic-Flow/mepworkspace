@@ -1,5 +1,6 @@
 import { ProjectResponse, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
 import { createAction, props, union } from '@ngrx/store';
+import { FSObject } from 'trimble-connect-sdk';
 
 export const loadProjects = createAction('[Projects] Load Customer Projects');
 
@@ -55,6 +56,18 @@ export const deleteProjectFinished = createAction('[Projects] Delete Project Fin
 export const deleteProjectError = createAction('[Projects] Delete Project Error');
 
 export const selectProject = createAction('[Projects] Select Project', (projectId: string) => ({ projectId }));
+
+export const getFilesAndFolders = createAction('[Files And Folders] Get Files And Folders', (projectId: string) => ({
+  projectId,
+}));
+export const getFilesAndFoldersSuccess = createAction(
+  '[Files And Folders] Get Files And Folders Success',
+  props<{ filesAndFolders: FSObject[] }>()
+);
+export const getFilesAndFoldersFailure = createAction(
+  '[Files And Folders] Get Files And Folders Failure',
+  props<{ error: any }>()
+);
 
 export const loadUsersForProject = createAction('[Projects] Load Users For Project', props<{ projectId: string }>());
 

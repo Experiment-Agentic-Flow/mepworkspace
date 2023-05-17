@@ -1,0 +1,17 @@
+<div class="file-manager-container">
+  <dx-tree-view
+    width="300px"
+    [items]="drawingsFilesOrFolders"
+    [selectByClick]="false"
+    showCheckBoxesMode="normal"
+    selectionMode="multiple"
+    dataStructure="plain"
+    selectNodesRecursive="true"
+    keyExpr="id"
+    displayExpr="name"
+    parentIdExpr="parentId"
+    (onItemClick)="activateFolder($event)"
+    (onItemRendered)="hideDrawingsInFoldersTree($event)"
+  >
+  </dx-tree-view>
+</div>
