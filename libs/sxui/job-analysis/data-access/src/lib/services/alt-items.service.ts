@@ -4,7 +4,7 @@ import { AltItem } from '@hcworkspace/sxui/job-analysis/model';
 import { Observable, of } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { ProductClassification } from '@hcworkspace/sxui/job-analysis/model';
-import { SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import { ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -183,5 +183,26 @@ export class AltItemsService {
       },
     ];
     return of(drillDownArray);
+  }
+
+  getResultFilterData() {
+    const filterData: ResultFilterCategory[] = [
+      {
+        filterKey: 'manufacturerName',
+        filterTitle: 'Manufacturer',
+        filterItems: ['List Value', 'American Pipe', 'Custom Pipe', 'Test Value', 'Test Value1']
+      },
+      {
+        filterKey: 'productClass',
+        filterTitle: 'Item Type',
+        filterItems: ['item-type-1', 'item-type-2', 'item-type-3', 'item-type-4']
+      },
+      {
+        filterKey: 'componentName',
+        filterTitle: 'Size',
+        filterItems: ['size-1', 'size-2', 'size-3', 'size-4']
+      },
+    ];
+    return of(filterData);
   }
 }
