@@ -50,8 +50,20 @@ Scenario: Exceed Order Quantity
 	Given the <user> has logged in
 	When the user creates an order
     And the user changes the quantity to a larger quantity
-	Then outstanding quantity equals zero and ordered quantity is accurate
+	Then BOM quantities are accurate
 
 Examples:
       | user           |
       | ProjectOwner   |
+
+@OrderItems
+Scenario: Lesser Order Quantity
+	Given the <user> has logged in
+	When the user creates an order
+    And the user changes the quantity to a lesser quantity
+	Then BOM quantities are accurate
+
+Examples:
+      | user           |
+      | ProjectOwner   |
+
