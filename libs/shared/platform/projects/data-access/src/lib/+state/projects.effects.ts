@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { forkJoin, Observable, of } from 'rxjs';
@@ -245,6 +245,22 @@ export class ProjectsEffects {
           }),
           catchError((error) => {
             return of(ProjectsActions.getProjectFailure({ errorMessage: error }));
+          })
+        );
+      })
+    )
+  );
+
+  getFilesAndFolders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectsActions.getFilesAndFolders),
+      switchMap((action) => {
+        return this.projectsService.getFilesAndFolders(action.projectId).pipe(
+          map((result) => {
+            return ProjectsActions.getFilesAndFoldersSuccess({ filesAndFolders: result.items });
+          }),
+          catchError((error) => {
+            return of(ProjectsActions.getFilesAndFoldersFailure({ error }));
           })
         );
       })

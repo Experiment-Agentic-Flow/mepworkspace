@@ -23,7 +23,7 @@
     title="{{ t('newDrawingList.addDrawingsModalTitle') }}"
     (onContentReady)="onContentReady($event)"
   >
-    <mep-add-drawings (close)="toggleAddDrawingModal()"></mep-add-drawings>
+    <mep-add-drawings *ngIf="isAddDrawingsModalVisible" (close)="toggleAddDrawingModal()"></mep-add-drawings>
   </dx-popup>
 
   <mep-grid id="newDrawingsListGrid" [gridOptions]="gridOptions"></mep-grid>
