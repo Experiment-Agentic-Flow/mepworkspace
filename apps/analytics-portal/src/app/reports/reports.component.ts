@@ -212,6 +212,10 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
           tooltip: 'Where your Customers are quoting your content to your Distributors', dormant: null
         },
         {
+          title: 'Purchase Requests', name: 'purchaseRequests', disabled: null, report: null, element: null,
+          tooltip: 'What content your customers are requesting to purchase', dormant: null
+        },
+        {
           title: 'Models', name: 'models', disabled: null, report: null, element: null,
           tooltip: 'Where your Customers are using your content when creating 3D models', dormant: null
         }
@@ -253,6 +257,13 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
             title: 'Quotes', name: 'quotes',
             disabled: 'This report shows how, when, and where contractors are requesting updated ' +
              'pricing from distributors to use in their estimation and bidding process.',
+            report: null, element: null,
+            tooltip: 'Requires Premium', dormant: null
+          },
+          {
+            title: 'Purchase Requests', name: 'purchaseRequests',
+            disabled: 'This report shows how, when, and where contractors are requesting ' +
+             'to purchase your content.',
             report: null, element: null,
             tooltip: 'Requires Premium', dormant: null
           },
