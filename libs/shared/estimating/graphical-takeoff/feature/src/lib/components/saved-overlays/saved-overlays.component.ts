@@ -21,19 +21,19 @@ export class SavedOverlaysComponent implements OnChanges {
   selectedItem;
   selectedKeys = [];
   toggleInProgress = false;
-  currentOverlay;
-  lastItemClicked;
+  currentOverlayToggleComponent: { component?: {id: string}, option?: (key, value) => void};
+  lastItemClicked : string;
   
   constructor(private savedOverlaysService: SavedOverlaysService) {
     this.savedOverlaysService.notifyOverlayClosed$.subscribe(x => {
-      this.currentOverlay.option('value',false);
+      this.currentOverlayToggleComponent.option('value',false);
     })
   }
 
   ngOnChanges(changes: SimpleChanges) {
     const keys = Object.keys(changes);
     if (keys.includes("overlaysForDrawing")) {
-      if (this.currentOverlay) {
+      if (this.currentOverlayToggleComponent) {
       }
     }
   }
@@ -43,10 +43,10 @@ export class SavedOverlaysComponent implements OnChanges {
     
     this.toggleInProgress = false;
     if (valueWasChangedByUser) {
-      if (this.currentOverlay && this.currentOverlay !== e.component) {
-        this.currentOverlay.option('value', false);
+      if (this.currentOverlayToggleComponent && this.currentOverlayToggleComponent !== e.component) {
+        this.currentOverlayToggleComponent.option('value', false);
       }
-      this.currentOverlay = e.component;
+      this.currentOverlayToggleComponent = e.component;
 
       this.showOverlayClicked.emit({ show: e.value, overlayId: itemId });
     }
@@ -90,7 +90,7 @@ export class SavedOverlaysComponent implements OnChanges {
   deselectAll(){
     this.selectedKeys = [];
     this.selectedItem = null;
-    this.currentOverlay?.option('value', false);
-    this.currentOverlay = null;
+    this.currentOverlayToggleComponent?.option('value', false);
+    this.currentOverlayToggleComponent = null;
   }
 }
