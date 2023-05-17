@@ -24,7 +24,6 @@ export class FinalPricingWorksheet {
   
   export(workbook: Workbook, closeoutState: CloseoutState, estimate: Estimate): Worksheet {
     const worksheet: Worksheet = workbook.getWorksheet('Final Pricing');
-  
     
     //get estimate and final pricing information for estimate export
     const finalPricingData = this.getFinalPricingData(closeoutState, estimate);
@@ -32,6 +31,7 @@ export class FinalPricingWorksheet {
     const rowsToDelete = [];
     let columnHeaderWidth = 10;
     let columnValueWidth = 10;
+    const insert = {};
     worksheet.eachRow((row: Row, rowNumber: number) => {
       //A column is the column that contains the headers
       const headerCell = worksheet.getCell('A' + rowNumber);
@@ -44,6 +44,9 @@ export class FinalPricingWorksheet {
           if (dataCell.removableRowForRegion != null && dataCell.removableRowForRegion.includes(estimate.region)) {
             rowsToDelete.push(rowNumber);
           } else {
+            if (headerCell.name == "subContractors")
+              insert[headerCell.name] = rowNumber;
+
             //B column is the column that contains the values
             const valueCell = worksheet.getCell('B' + rowNumber);
             headerCell.value = dataCell.translatedHeader;
@@ -51,7 +54,7 @@ export class FinalPricingWorksheet {
 
             //calculate the width for each column
             columnHeaderWidth =
-              dataCell.translatedHeader.length > columnHeaderWidth
+            typeof dataCell.translatedHeader === 'string' && dataCell.translatedHeader.length > columnHeaderWidth
                 ? dataCell.translatedHeader.length
                 : columnHeaderWidth;
             columnValueWidth =
@@ -72,8 +75,36 @@ export class FinalPricingWorksheet {
       worksheet.spliceRows(rowNumber - index, 1);
     });
 
+    let hasSubs = false;
+    if (insert["subContractors"]) {
+      //insert optional rows
+      let row = insert["subContractors"] + 1;
+      if (closeoutState.sub?.groups) {
+        closeoutState.sub.groups.forEach((group) => {
+          let subcon = group.subContractors.find(group => group.using);
+          
+          if (subcon) {
+            hasSubs = true;
+            const value = this.translocoLocaleService.localizeNumber(
+              subcon.lumpSum,
+              'decimal',
+              undefined,
+              { minimumFractionDigits: 2 }
+            );
+            worksheet.spliceRows(row++, 0, [group.name, value]);
+          }
+        });
+      }
+
+      if (!hasSubs) {
+        row = insert["subContractors"];
+        worksheet.spliceRows(row, 4);
+      }
+    }
+
     //set columns width
-    worksheet.getColumn('A').width = columnHeaderWidth;
+    const extraWidth = 20;
+    worksheet.getColumn('A').width = columnHeaderWidth * 2;
     worksheet.getColumn('B').width = columnValueWidth;
     worksheet.getRow('1').height = 41;
    
