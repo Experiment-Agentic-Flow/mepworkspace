@@ -55,4 +55,12 @@ export class SharedTakeoffFacade {
   commitTakeoff() {
     this.store.dispatch(SharedTakeoffAction.commitTakeoff());
   }
+
+  updateTakeoffDescription(description: string) {
+    this.store.dispatch(SharedTakeoffAction.updateTakeoffDescription({ description }));
+  }
+  
+  updateTakeoffCatalogNumber(catalogNumber: string) {
+    this.store.dispatch(SharedTakeoffAction.updateTakeoffCatalogNumber({ catalogNumber }));
+  }
 }
