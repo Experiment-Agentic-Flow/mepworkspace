@@ -137,15 +137,6 @@ describe('AssemblyItemsGridComponent', () => {
 
     component.ngOnInit();
 
-    // expect(component.gridOptions.dataSource).toBeDefined();
-    // expect((component.gridOptions.dataSource as DataSource).store()).toBeDefined();
-
-    // const items = [];
-    // (component.gridOptions.dataSource as DataSource)
-    //   .store()
-    //   .load()
-    //   .then((rows) => items.push(...(rows as ContentItem[])));
-
     (component.gridOptions.dataSource as DataSource).load().then(() => {
       expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
         {
@@ -203,10 +194,95 @@ describe('AssemblyItemsGridComponent', () => {
         'allowEditing',
         false,
       ]);
+
+      expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+        'measureType',
+        'cssClass',
+        '',
+      ]);
     });
   });
 
-  it('should be disabled add assembly button in the toolbar when annotation has been started', () => {
+  it('should not disable editing for `base` column without an annotation', () => {
+    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+    const component = fixture.componentInstance;
+
+    assemblyItemsSubject.next([
+      {
+        itemId: 'item1',
+        catalog: Catalog.Assemblies,
+        itemDescription: 'test1',
+        quantity: 1,
+        measureType: ItemMeasureType.Count,
+        catalogNumber: 'cat1',
+        laborHours: 0,
+        manufacturerName: 'manu1',
+        priceQuantity: 1,
+        laborQuantity: 1,
+        size: 'M',
+        unitPrice: 1,
+        priceLaborUnitMeasure: 'M',
+      },
+    ]);
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+    sharedTakeoffFacade.measureReadOnly$ = of(false);
+
+    fixture.detectChanges();
+
+    (component.gridOptions.dataSource as DataSource).load().then(() => {
+      expect(component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should not disable editing for `base` column when column does not exist', async () => {
+    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+    const component = fixture.componentInstance;
+
+    assemblyItemsSubject.next([
+      {
+        itemId: 'item1',
+        catalog: Catalog.Assemblies,
+        itemDescription: 'test1',
+        quantity: 1,
+        measureType: ItemMeasureType.Count,
+        catalogNumber: 'cat1',
+        laborHours: 0,
+        manufacturerName: 'manu1',
+        priceQuantity: 1,
+        laborQuantity: 1,
+        size: 'M',
+        unitPrice: 1,
+        priceLaborUnitMeasure: 'M',
+      },
+    ]);
+
+    fixture.detectChanges();
+    await fixture.whenRenderingDone();
+
+    const dxGridMock = {
+      instance: {
+        getVisibleColumns: () => [],
+        columnOption: jasmine.createSpy('columnOption'),
+      },
+    };
+
+    component.mepGrid.dxGrid = dxGridMock as any;
+
+    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+    sharedTakeoffFacade.measureReadOnly$ = of(true);
+
+    fixture.detectChanges();
+
+    (component.gridOptions.dataSource as DataSource).load().then(() => {
+      expect(component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should disable add assembly button in the toolbar when annotation has been started', () => {
     const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -240,7 +316,7 @@ describe('AssemblyItemsGridComponent', () => {
     expect(expected).toEqual(true);
   });
 
-  it('should be disabled delete item button in the toolbar when annotation has been started', () => {
+  it('should disable delete item button in the toolbar when annotation has been started', () => {
     const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();

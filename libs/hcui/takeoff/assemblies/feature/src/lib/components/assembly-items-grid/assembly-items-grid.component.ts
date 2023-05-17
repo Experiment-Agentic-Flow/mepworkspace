@@ -1,18 +1,16 @@
-import { Component, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
 import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import {
   createGridOptions,
   MEPGridOptions,
   MEPGridComponent,
   addOrRemoveReadOnlyCSS,
-  MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, take, takeUntil, tap } from 'rxjs/operators';
+import { map, take, takeUntil } from 'rxjs/operators';
 import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
@@ -107,15 +105,23 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   };
 
   private handleIsMeasureReadonlyChanged(readonly: boolean) {
-    const measureTypeColumn = this.mepGrid?.dxGrid?.instance
+    if(!this.mepGrid || !this.mepGrid.dxGrid){
+      return;
+    }
+
+    const measureTypeColumn = this.mepGrid.dxGrid.instance
       .getVisibleColumns()
       .find((column) => column.name === 'measureType');
-    const measureTypeColumnCss = measureTypeColumn !== undefined ? measureTypeColumn.cssClass : '';
-    this.mepGrid?.dxGrid?.instance.columnOption('measureType', 'allowEditing', !readonly);
-    this.mepGrid?.dxGrid?.instance.columnOption(
+
+    if (!measureTypeColumn){
+      return;
+    }
+
+    this.mepGrid.dxGrid.instance.columnOption('measureType', 'allowEditing', !readonly);
+    this.mepGrid.dxGrid.instance.columnOption(
       'measureType',
       'cssClass',
-      addOrRemoveReadOnlyCSS(!readonly, measureTypeColumnCss)
+      addOrRemoveReadOnlyCSS(!readonly, measureTypeColumn.cssClass)
     );
   }
 
