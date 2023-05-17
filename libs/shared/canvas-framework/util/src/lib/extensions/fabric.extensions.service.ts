@@ -75,7 +75,7 @@ declare global {
             distance?: number | undefined;
         })
       };
-      push(filter);
+      push(filter); 
       splice(start, length);
       length: number;
     }
