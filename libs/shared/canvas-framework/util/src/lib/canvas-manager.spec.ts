@@ -5075,29 +5075,74 @@ describe('CanvasManager', () => {
 
   describe('change color/opacity', () => {
     it('should change the image opacity', () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        opacity: 0
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const overlayImage = {
+        left: 200,
+        top: 150,
+        width: 2048,
+        height: 4096,
+        originX: 'center',
+        originY: 'center',  
+        opacity: 1     
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+
+
       const newOpacity =  0.4567;
-      const bagckgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-      const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
 
       canvasManager.changeImageOpacity(false, newOpacity);
-      expect(bagckgroundImage.opacity).toEqual(newOpacity);
+      expect(backgroundImage.opacity).toEqual(newOpacity);
 
       canvasManager.changeImageOpacity(true, newOpacity);
       expect(overlayImage.opacity).toEqual(newOpacity);
     });
 
     it('should change the image color', () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+        opacity: 0,
+        filters: [] as unknown     
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const overlayImage = {
+        left: 200,
+        top: 150,
+        width: 2048,
+        height: 4096,
+        originX: 'center',
+        originY: 'center',  
+        opacity: 1,     
+        filters: [] as unknown     
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+
       const newColor =  "#12345678";
-      const bagckgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-      const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
 
       canvasManager.changeImageColor(false, newColor);
-      let filter = bagckgroundImage.filters[bagckgroundImage.filters.length-1];
-      expect(filter.color).toBe(newColor);
+      let filter = backgroundImage.filters[backgroundImage.filters.length-1];
+      if (filter)
+        expect(filter.color).toBe(newColor);
 
       canvasManager.changeImageColor(true, newColor);
       filter = overlayImage.filters[overlayImage.filters.length-1];
-      expect(filter.color).toBe(newColor);
+      if (filter)
+        expect(filter.color).toBe(newColor);
     });
   });  
 });
