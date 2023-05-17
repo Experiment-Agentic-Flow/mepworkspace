@@ -125,9 +125,10 @@ describe('EditClassificationComponent', () => {
     ]
     cases.forEach(data=>{
       it('should opens the move request popup ans assign corresponding data', () => {
+        component.selectedRow = data.event;
         component.moveToItems = data.moveItems;
         spyOn(component, 'onMoveRequest').and.callThrough();
-        component.onMoveRequest(data.event);
+        component.onMoveRequest();
         expect(component.moveRequestPopupFlag).toBeTruthy();
       });
     })
@@ -248,6 +249,21 @@ describe('EditClassificationComponent', () => {
         expect(component.canDeactivate).toBeTruthy();
       });
     });
+  });
+
+  it(`should call moreItemsClick method`, () => {
+    let data = {
+        id: 23,
+        headId: 22,
+        name: "Product Class",
+        isGroup: false,
+        type: "Product Class",
+        count: "4",
+        status: ApprovalStatusEnum.PendingApproval
+    }
+    spyOn(component, 'onMoreItemsClick').and.callThrough();
+    component.onMoreItemsClick(data);
+    expect(component.onMoreItemsClick).toHaveBeenCalled();
   });
   
 });
