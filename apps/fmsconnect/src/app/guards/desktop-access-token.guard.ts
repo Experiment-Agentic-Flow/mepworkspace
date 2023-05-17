@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate } from '@angular/router';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { FmsconnectFacade } from'@hcworkspace/fmsconnect/data-access';
-import { TokenConfig } from '@hcworkspace/fmsconnect/model';
+
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +13,7 @@ import { TokenConfig } from '@hcworkspace/fmsconnect/model';
 export class DesktopAccessTokenGuard implements CanActivate {
   public window = window;
 
-  constructor(private readonly mepAuthenticateFacade: MepAuthenticateFacade, private fmsconnectFacade: FmsconnectFacade) {}
+  constructor(private readonly mepAuthenticateFacade: MepAuthenticateFacade) {}
 
   canActivate(route: ActivatedRouteSnapshot): boolean {
     const { accesstoken: accesstoken } = route.queryParams;
@@ -23,11 +22,6 @@ export class DesktopAccessTokenGuard implements CanActivate {
       return true;
     }
 
-    const tokenConfig: TokenConfig = {
-      accessToken: accesstoken,
-      refreshToken: '',
-    }
-    this.fmsconnectFacade.setTokenConfig(tokenConfig);
     
     this.mepAuthenticateFacade.sessionToken$.subscribe((token) => {
       token.accessToken = accesstoken;
