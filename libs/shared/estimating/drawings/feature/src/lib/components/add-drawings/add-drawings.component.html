@@ -36,7 +36,7 @@
             </label>
           </div>
           <ng-container *ngFor="let fileOrFolder of drawingsFilesOrFolders$ | async">
-            <div *ngIf="fileOrFolder.parentId === activeFolderId && fileOrFolder.type === fileType">
+            <div *ngIf="fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE">
               <label>
                 <input
                   type="checkbox"
