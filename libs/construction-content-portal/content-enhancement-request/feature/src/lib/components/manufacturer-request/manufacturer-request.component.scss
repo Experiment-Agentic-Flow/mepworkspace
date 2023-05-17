@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 #manufactureRequest {
-  max-height: calc(100vh - 144px) !important;
+  max-height: calc(100vh - 100px) !important;
   min-width: 100%;
 }
 
@@ -10,8 +10,12 @@
   margin-right: 0px !important;
 }
 
+.manufacture-grid{
+  background: #F5F5F5 !important;
+}
+
 :host ::ng-deep #manufactureRequest {
-  padding: 30px 15px 15px;
+  padding: 10px 2px;
 
   .header-name {
     font-family: 'Open Sans';
@@ -20,7 +24,7 @@
     font-size: 24px;
     line-height: 36px;
     color: $col_gray_13;
-    margin-left: -8px;
+    margin-left: 6px;
   }
 
   dx-button {
@@ -183,4 +187,12 @@
   .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
     height: 34px !important;
   }
+
+  .dx-toolbar .dx-toolbar-items-container{
+    background: #F5F5F5 !important;
+  }
+}
+
+.dx-button-mode-outlined{
+  border: 1px solid #252A2E !important;
 }

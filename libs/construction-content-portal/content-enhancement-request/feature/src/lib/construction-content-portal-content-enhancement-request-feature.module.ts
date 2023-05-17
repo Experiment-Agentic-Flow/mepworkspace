@@ -41,6 +41,7 @@ export const contentEnhancementRequestFeatureRoutes: Route[] = [
   {
     path: 'manufacturerRequest',
     component: ManufacturerRequestComponent,
+    canDeactivate: [CanDeactivateGuard],
     data:{
       menuType: "Home",
       menuItemIds: ['menuManufactureRequest']
