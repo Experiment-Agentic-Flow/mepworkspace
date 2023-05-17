@@ -155,6 +155,20 @@ describe('FinalPricingWorksheet', () => {
             },
           },
           'UK',
+        ],
+        [
+          {
+            subContractors: <any>{
+              cellValue: null,
+              translatedHeader: 'Subcontractors',
+            },
+            subContractors_subtotal: <any>{
+              cellValue: null,
+              translatedHeader: 'Subcontractors Subtotal',
+              removableRowForRegion: ['UK'],
+            },
+          },
+          'UK',
         ]
       )
       .it(
@@ -195,6 +209,8 @@ describe('FinalPricingWorksheet', () => {
             expect(valueCell.value).toEqual(finalPricingData[keys[i]].cellValue);
             expect(headerCell.value).toEqual(finalPricingData[keys[i]].translatedHeader);
             ++i;
+
+            console.log("final price row", rowNumber);
           });
         }
       );
