@@ -1,4 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { custom } from 'devextreme/ui/dialog';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import manufacturerRequestMock from '../../assets/json/manufacturer-mock.json';
 import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-enhancement-request/model';
 
@@ -13,7 +16,8 @@ export class ManufacturerRequestComponent implements OnInit {
   public manufacturerRequestData = [];
   public submitButtonStatus: boolean = true;
   public approvalStatusEnum = ApprovalStatusEnum;
-  constructor( ) { }
+  public dialogFns: DialogFnsType = { alert, custom };
+  constructor( private translocoService: TranslocoService  ) { }
 
   ngOnInit(): void {
     this.onmanufacturerRequestPopulateData();
@@ -40,4 +44,31 @@ export class ManufacturerRequestComponent implements OnInit {
 
   }
 
+  public canDeactivate() {
+    const result = this.dialogFns
+      .custom({
+        title: this.translocoService.translate(`contentEnhancementRequest.confirmation`),
+        messageHtml: this.translocoService.translate(`contentEnhancementRequest.exitScreenConfirmMessage`),
+        buttons: [
+          {
+            text: this.translocoService.translate(`contentEnhancementRequest.no`),
+            elementAttr: { class: 'modal-blue-button' },
+            onClick: () => {
+              return false;
+            },
+          },
+          {
+            text: this.translocoService.translate(`contentEnhancementRequest.yes`),
+            onClick: () => {
+              return true;
+            },
+          }
+        ],
+        showTitle: true,
+      })
+      .show();
+    return result.then((dialogResult) => {
+      return dialogResult;
+    });
+  }
 }
