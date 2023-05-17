@@ -11,8 +11,8 @@ export class MaximumZoomLevelComponent implements OnInit, OnChanges, OnDestroy {
   @Input() value: number;
   @Output() maximumZoomLevelChanged: EventEmitter<number> = new EventEmitter<number>();
 
-  private readonly defaultValue: number = 500;
-  private zoomSubject = new Subject<number>();
+  readonly defaultValue: number = 500;
+  private readonly zoomSubject = new Subject<number>();
 
   constructor() {}
 
@@ -22,7 +22,7 @@ export class MaximumZoomLevelComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnInit(): void {
     this.zoomSubject.pipe(debounceTime(500)).subscribe((zoomValue) => {
-      this.maximumZoomLevelChanged.next(zoomValue);
+      this.maximumZoomLevelChanged.emit(zoomValue);
     });
   }
 
