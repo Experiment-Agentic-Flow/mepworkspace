@@ -58,7 +58,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         },
       }),
       keyExpr: 'itemId',
-
     });
 
     this.setupGridOptions();
@@ -68,12 +67,10 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     });
 
     this.sharedTakeoffFacade.measureReadOnly$
-      .pipe(
-        map((result) => {
-          this.handleIsMeasureReadonlyChanged(result);
-        })
-      )
-      .subscribe();
+      .pipe()
+      .subscribe((result) => {
+        this.handleIsMeasureReadonlyChanged(result);
+      });
   }
 
   private setupGridOptions() {
@@ -105,7 +102,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   };
 
   private handleIsMeasureReadonlyChanged(readonly: boolean) {
-    if(!this.mepGrid || !this.mepGrid.dxGrid){
+    if (!this.mepGrid || !this.mepGrid.dxGrid) {
       return;
     }
 
@@ -113,7 +110,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       .getVisibleColumns()
       .find((column) => column.name === 'measureType');
 
-    if (!measureTypeColumn){
+    if (!measureTypeColumn) {      
       return;
     }
 
@@ -122,7 +119,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       'measureType',
       'cssClass',
       addOrRemoveReadOnlyCSS(!readonly, measureTypeColumn.cssClass)
-    );
+    );    
   }
 
   ngOnDestroy(): void {
