@@ -4,14 +4,13 @@ import { Router } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
   ApplicationSettings,
-  DiscriminatorIndustry,
-  RegionRecord,
+  DiscriminatorIndustry
 } from '@hcworkspace/shared/application-settings/model';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import * as cloneDeep from 'lodash/cloneDeep';
 import { Observable } from 'rxjs';
-import { filter, map, take } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 
 import { StateService } from '../application-services/state.service';
 import { featureScopeName } from '../transloco.scope';
@@ -35,6 +34,7 @@ export class RegionSelectionComponent implements OnInit {
 
   industryRegions = ['UK', 'US', 'CA', 'CH'];
   industries = [];
+  isIndustrySelectionEnabled = true;
   isRegionSaved = false;
   isSubmitEnabled = false;
   isEditOrReset = false;
@@ -53,6 +53,13 @@ export class RegionSelectionComponent implements OnInit {
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
+
+    console.log('RegionSelectionComponent', 'constructor', 'appSettingsStateService.isIndustrySelectionEnabled', appSettingsStateService.isIndustrySelectionEnabled);
+
+    if (appSettingsStateService.isIndustrySelectionEnabled === false) {
+      // The industry selection is enabled by default, so disable it if explicitly requested by the app
+      this.isIndustrySelectionEnabled = appSettingsStateService.isIndustrySelectionEnabled;
+    }
   }
 
   ngOnInit() {
@@ -70,6 +77,14 @@ export class RegionSelectionComponent implements OnInit {
 
       if (!this.hasSelectedIndustry() && this.applicationSettingsModel.industry) {
         this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
+      }
+
+      console.log('RegionSelectionComponent', 'ngOnInit', 'appSettingsStateService.preselectedIndustries', this.appSettingsStateService.preSelectedIndustries);
+      if (this.applicationSettingsModel.selectedIndustries.length === 0
+        && this.appSettingsStateService.preSelectedIndustries
+        && this.appSettingsStateService.preSelectedIndustries.length > 0) {
+        // If there is no industry selection, fill the selected industries with the preselection
+        this.applicationSettingsModel.selectedIndustries = cloneDeep(this.appSettingsStateService.preSelectedIndustries);
       }
 
       this.isRegionSaved = Boolean(appSettings.region);
@@ -117,10 +132,14 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   onRegionChanged(e) {
+    console.log('RegionSelectionComponent', 'onRegionChanged', e);
+
     this.isSubmitEnabled = this.canSubmitApplicationSettings();
   }
 
   onSelectedIndustriesChanged(e, industry) {
+    console.log('RegionSelectionComponent', 'onRegionChanged', e, industry);
+
     if (e.target.checked) {
       if (!this.applicationSettingsModel.selectedIndustries.includes(industry)) {
         this.applicationSettingsModel.selectedIndustries.push(industry);
