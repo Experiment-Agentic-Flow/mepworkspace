@@ -1,9 +1,12 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { EditClassificationModel, ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
 import { DxTreeListComponent } from 'devextreme-angular';
+import { custom } from 'devextreme/ui/dialog';
+import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import mockData from '../../assets/json/edit-classification.json';
 import componentGroupsMock from '../../assets/json/component-groups.json';
 import productClassesMock from '../../assets/json/product-classes.json';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-edit-classification',
@@ -24,8 +27,9 @@ export class EditClassificationComponent implements OnInit {
   public addNewGroupPopupLabel: string;
   public newGroupValue: string;
   public newGroupObj: EditClassificationModel;
+  public dialogFns: DialogFnsType = { alert, custom };
 
-  constructor() {}
+  constructor(private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
     this.editClassificationDataSource = mockData;
@@ -49,8 +53,8 @@ export class EditClassificationComponent implements OnInit {
   public onMoveRequest(row) {
     this.selectedMoveTo = null;
     row.data.type === "Product Class"
-      ? this.moveToItems = componentGroupsMock
-      : this.moveToItems = productClassesMock
+      ? this.moveToItems =  JSON.parse(JSON.stringify(componentGroupsMock))
+      : this.moveToItems =  JSON.parse(JSON.stringify(productClassesMock))
     this.moveRequestSelectedSource = row.data.name;
 
     let mainIdx = this.editClassificationDataSource.findIndex(r=>r.id === row.data.headId)
@@ -98,6 +102,38 @@ export class EditClassificationComponent implements OnInit {
     }
     this.editClassificationDataSource.push(newGroup);
     this.addNewPopupFlag = false;
+  }
+
+  public onEditCellValue(data) {
+    data.changes[0].data.status = ApprovalStatusEnum.PendingApproval;
+  }
+
+  public canDeactivate() {
+    const result = this.dialogFns
+      .custom({
+        title: this.translocoService.translate(`contentTools.confirmation`),
+        messageHtml: this.translocoService.translate(`contentTools.exitScreenConfirmMessage`),
+        buttons: [
+          {
+            text: this.translocoService.translate(`contentTools.no`),
+            elementAttr: { class: 'modal-blue-button' },
+            onClick: () => {
+              return false;
+            },
+          },
+          {
+            text: this.translocoService.translate(`contentTools.yes`),
+            onClick: () => {
+              return true;
+            },
+          }
+        ],
+        showTitle: true,
+      })
+      .show();
+    return result.then((dialogResult) => {
+      return dialogResult;
+    });
   }
 
 }
