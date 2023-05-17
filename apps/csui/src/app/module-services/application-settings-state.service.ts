@@ -20,10 +20,7 @@ export class ApplicationSettingsStateService extends StateService {
 
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
     this.hvacIndustryEnabled$ = of(true);
-    //this.isIndustrySelectionEnabled = false;
+    this.isIndustrySelectionEnabled = false;
     this.preSelectedIndustries = [ DiscriminatorIndustry.HVAC ];
-
-    console.log('ApplicationSettingsStateService', 'constructor', 'this.preselectedIndustries', this.preSelectedIndustries);
-    console.log('ApplicationSettingsStateService', 'constructor', 'this.isIndustrySelectionEnabled', this.isIndustrySelectionEnabled);
   }
 }
