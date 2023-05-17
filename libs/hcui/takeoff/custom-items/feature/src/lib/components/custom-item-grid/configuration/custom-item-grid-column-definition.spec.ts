@@ -1,13 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  SizeCellTemplateComponent,
-  SizeEditCellTemplateComponent,
-} from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { CustomItemValidationService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
-import {  CustomItemValidationService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 
 describe('CustomItemGridColumnDefinition', () => {
   const customItemValidationService = MockService(CustomItemValidationService);
@@ -133,7 +130,7 @@ describe('CustomItemGridColumnDefinition', () => {
               let asyncRuleCount = 0;
               asyncRules.forEach((asyncRule) => {
                 const functionName = testData.expected.asyncValidationFunctions[asyncRuleCount];
-                const functionSpy = jasmine.createSpy(functionName).and.returnValue(of());
+                const functionSpy = jasmine.createSpy(functionName).and.returnValue(of({}));
                 customItemValidationService[functionName] = functionSpy;
 
                 const ruleData = testData.expected.asyncValidationRuleData[asyncRuleCount];

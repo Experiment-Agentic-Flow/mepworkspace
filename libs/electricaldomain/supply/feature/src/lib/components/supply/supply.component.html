@@ -16,49 +16,42 @@
     </section>
     <section id="connection-section">
       <h3>Connection</h3>
-      <mep-supply-phase 
-        [phase]="supply.phase" (changePhase)="supply.phase=$event"
+      <mep-supply-phase
+        [phase]="supply.phase"
         [phaseOptions]="phaseOptions"
-        [isValid1pVoltage]="isValid1pVoltage"
-        [nominalSinglePhaseVoltage]="supply.nominalSinglePhaseVoltage"
-        (isValid)="isValidPhase=$event"
-        (isValid3pVoltage)="isValid3pVoltage=$event">
+        (isValid)="isValidPhase=$event">
       </mep-supply-phase>
-      <!-- Test value for phase -->
-      <!-- <label>Phase: {{this.supply.phase}}</label> -->
       <br>
-      <mep-supply-frequency 
-        [frequency]="supply.frequency" (changeFrequency)="supply.frequency=$event"
+      <mep-supply-frequency
+        [frequency]="supply.frequency" 
         [frequencyOptions]="frequencyOptions"
         (isValid)="isValidFrequency=$event">
       </mep-supply-frequency>
-      <!-- Test value for frequency -->
-      <!-- <label>Frequency: {{this.supply.frequency}} Hz</label> -->
     </section>
     <section id="voltage-section">
       <mep-supply-voltage
-        [nominalThreePhaseVoltage]="supply.nominalThreePhaseVoltage" (changeNominalThreePhaseVoltage)="supply.nominalThreePhaseVoltage=$event"
-        [nominalSinglePhaseVoltage]="supply.nominalSinglePhaseVoltage" (changeNominalSinglePhaseVoltage)="supply.nominalSinglePhaseVoltage=$event"
-        [phase]="supply.phase"
+        [nominalThreePhaseVoltage]="supply.nominalThreePhaseVoltage"
+        [nominalSinglePhaseVoltage]="supply.nominalSinglePhaseVoltage"
         [optionsNominalThreePhaseVoltage]="nominalThreePhaseVoltageOptions"
         [optionsNominalSinglePhaseVoltage]="nominalSinglePhaseVoltageOptions"
         (changeIsValid3pVoltage)="isValid3pVoltage=$event"
         (changeIsValid1pVoltage)="isValid1pVoltage=$event">
       </mep-supply-voltage>
-      <!-- Test values for 3pVoltage and 1pVoltage -->
-      <!-- <label>3p voltage: {{this.supply.nominalThreePhaseVoltage}}</label>&nbsp;&nbsp;&nbsp;&nbsp;<label>1p voltage: {{this.supply.nominalSinglePhaseVoltage}}</label> -->
+      <br>
+      <mep-supply-phase-conductor-sizing
+      [phaseConductorSizingMode]="supply.phaseConductorSizingMode"
+      [phaseConductorSizingModeOptions]="phaseConductorSizingModeOptions"
+      (isValid)="isValidPhaseConductorSizingMode=$event">
+      </mep-supply-phase-conductor-sizing>
     </section>
     <section id="fault-conditions-section">
       <h3>Fault Conditions</h3>
       <mep-supply-system
-        [systemEarthing]="supply.systemEarthing" (changeSystemEarthing)="supply.systemEarthing=$event"
+        [systemEarthing]="supply.systemEarthing"
         [systemEarthingOptions]="systemEarthingOptions"
         [ttEarthingSettings]="supply.ttEarthingSettings"
-        (isValid)="isValidSystemEarthing=$event">>
+        (isValid)="isValidSystemEarthing=$event">
       </mep-supply-system>
-      <!-- Test values for SystemEarthing -->
-      <!-- <label>System Earthing: {{this.supply.systemEarthing}}</label><br>
-      <label>Protective Equipotential Bonding: {{this.supply.ttEarthingSettings!.protectiveEquipotentialBonding}}</label> -->
       
       <!-- TODO 
       <div>
