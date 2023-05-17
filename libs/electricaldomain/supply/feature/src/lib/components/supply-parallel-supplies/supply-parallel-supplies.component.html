@@ -3,8 +3,8 @@
     <label>Parallel Mode</label>
     &nbsp;
     <select id='parallelMode' name='ParallelMode' [(ngModel)]="parallelMode" (change)="onUpdateParallelMode()">
-      <option value="Single Supply">Single Supply</option>
-      <option value="Parallel Supply">Parallel Supply</option>
+      <option (value)="singleSupplyParallelModeText">{{singleSupplyParallelModeText}}</option>
+      <option (value)="parallelSupplyParallelModeText">{{parallelSupplyParallelModeText}}</option>
     </select>
     <div *ngIf="!isSingleSupplyParallelMode">
         <br>
