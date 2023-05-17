@@ -19,6 +19,7 @@ export class AddDrawingsComponent implements OnDestroy {
   selectedEstimateName: string;
   selectedFileIds: string[] = [];
   activeFolderId: string;
+  FILE_TYPE = FILE_TYPE;
 
   constructor(private stateService: StateService) {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
