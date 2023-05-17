@@ -1,6 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using System;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -21,8 +20,14 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCanvasDrawingListDrawingStatus = By.ClassName("drawing-status");
     private By _byDisabledLeftHandNavigationToolBar = By.CssSelector("[class=\"side-bar toolbar-disabled vertical-center\"]");
     private By _byDrawingHasAnnotationsIcon = By.CssSelector("[src='assets/images/has_annotations.svg']");
+    private By _byDuplicatedNamedViewWarning = By.CssSelector("[class=\"theme-input-error-message\"]");
     private By _byFitToWindowButton = By.Id("canvasToolFitToWindow");
     private By _byLeftHandDrawingsList = By.Id("drawing-list-panel");
+    private By _byNamedViewsButton = By.Id("views");
+    private By _byNamedViewsCloseButton = By.Id("closePanel");
+    private By _byNamedViewsSaveButton = By.Id("btnSaveView");
+    private By _byNamedViewsTextField = By.Id("view-name");
+    private By _bySavedNamedViewText = By.CssSelector("[class=\"name\"]");
     private By _bySecondaryDrawingWindowButton = By.Id("detachedWindow");
     
 
@@ -33,11 +38,19 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickActualSizeButton() => ActionsHelper.Click(_byActualSizeButton);
     public void ClickCanvasDrawingsList() => ActionsHelper.Click(_byCanvasDrawingsList);
     public void ClickFitToWindowButton() => ActionsHelper.Click(_byFitToWindowButton);
+    public void ClickNamedViewsButton() => ActionsHelper.Click(_byNamedViewsButton);
+    public void ClickNamedViewsCloseButton() => ActionsHelper.Click(_byNamedViewsCloseButton);
+    public void ClickNamedViewsSaveButton() => ActionsHelper.Click(_byNamedViewsSaveButton);
+    public void ClickNamedViewsTextField() => ActionsHelper.Click(_byNamedViewsTextField);
+    public void ClickSavedNamedViewText(int index) => ActionsHelper.Click(_bySavedNamedViewText, index: index);
     public void ClickSecondaryDrawingWindowButton(int index) => ActionsHelper.Click(_bySecondaryDrawingWindowButton, index: index);
     public bool IsVisibleDrawingHasAnnotationsIcon() => ActionsHelper.IsElementVisible(_byDrawingHasAnnotationsIcon);
     public string ReturnTextCanvasDrawingListDrawingName() => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingName, index: 0);
     public string ReturnTextCanvasDrawingListDrawingScale(int index) => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingScale,index : index );
     public string ReturnTextCanvasDrawingListDrawingStatus(int index) => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingStatus, index: index);
+    public string ReturnTextSavedNamedView(int index) => ActionsHelper.ReturnText(_bySavedNamedViewText, index: index);
+    public string ReturnTextDuplicatedNamedViewWarning() => ActionsHelper.ReturnText(_byDuplicatedNamedViewWarning);
+    public void SendKeysNamedViewsTextField(string namedView) => ActionsHelper.SendKeys(_byNamedViewsTextField, namedView);
     public void WaitUntilInvisibilityOfDisabledLeftHandToolBar() => WaitHelper.WaitUntilElementIsInvisible(_byDisabledLeftHandNavigationToolBar);
     public void WaitUntilVisibilityOfLeftHandDrawingList() => WaitHelper.WaitUntilElementIsVisible(_byLeftHandDrawingsList);
    

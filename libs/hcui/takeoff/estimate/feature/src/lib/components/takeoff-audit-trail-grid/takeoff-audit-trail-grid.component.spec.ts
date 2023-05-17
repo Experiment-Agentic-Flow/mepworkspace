@@ -99,7 +99,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
-      }
+      },
+      get isLinkedSuccessfully$() {
+        return of(false);
+      },
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -1626,9 +1629,18 @@ describe('TakeoffAuditTrailGridComponent', () => {
       {
         tooltip: 'estimateTakeoffFeature.unlinkButtonTooltip',
         state: 'enabled',
-        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId' }],
+        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId', origin: 'Manual' }],
       },
-      { tooltip: 'estimateTakeoffFeature.disabledUnlinkButtonTooltip', state: 'disabled', selectedRowsData: [] },
+      {
+        tooltip: 'estimateTakeoffFeature.disabledUnlinkButtonTooltip',
+        state: 'disabled',
+        selectedRowsData: [],
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.automaticBendUnlinkButtonToolTip',
+        state: 'disabled',
+        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId', origin: 'Automatic' }],
+      },
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of unlink button if button is ${testcase.state} `, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -1679,6 +1691,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toEqual(false);
+    });
+
+    it('should be disabled if row has origin Automatic', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'unlink');
+      let buttonIsDisabled = false;
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+      mepGrid.gridOptions.onSelectionChanged(<any>{ origin: 'Automatic' });
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toEqual(true);
     });
 
     it('should not be enabled if selected row does not have an annotation', () => {
@@ -1772,7 +1799,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(unlinkLineItemAnnotationSpy).toHaveBeenCalledOnceWith({
         estimateLineItemId: selectedRow.id,
         estimateId: selectedRow.estimateId,
-        annotationGroupId: selectedRow.annotationGroupId
+        annotationGroupId: selectedRow.annotationGroupId,
       });
     });
 
@@ -1781,7 +1808,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const component = fixture.componentInstance;
       const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
       component.isSpinnerVisible = false;
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {}  } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRow] });
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
@@ -1818,7 +1845,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isSpinnerVisible = true;
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {}  } } };
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
       fixture.detectChanges();
@@ -1941,7 +1968,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
-      mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId' }] });
+      mepGrid.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [{ id: '1', annotationGroupId: 'annotationGroupId' }],
+      });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toEqual(true);
@@ -2018,7 +2047,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       item.itemClicked(undefined);
       fixture.detectChanges();
 
-      expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(true);
+      const expectedLinkSnackBarDetails = <any>{
+        isOpen: true,
+        lineItemId: '1',
+      };
+
+      expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
     });
   });
 
@@ -2137,7 +2171,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         dxGrid: <any>{
           instance: <any>{
             getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([selectedRowData]),
-            deselectAll() {}
+            deselectAll() {},
           },
         },
       };
@@ -2148,5 +2182,28 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(startDeleteTakeoffSpy).not.toHaveBeenCalled();
     });
+  });
+
+  it('should emit linkAnnotationClicked event with the linkSnackBarDetails when linkAnnotation is called', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
+      },
+    };
+
+    component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
+    const linkAnnotationClickSpy = spyOn(component.linkAnnotationClicked, 'emit');
+
+    component.linkAnnotation();
+
+    const expectedLinkSnackBarDetails = <any>{
+      isOpen: true,
+      lineItemId: '123456',
+    };
+    expect(linkAnnotationClickSpy).toHaveBeenCalledWith(expectedLinkSnackBarDetails);
   });
 });

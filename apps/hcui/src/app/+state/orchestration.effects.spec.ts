@@ -23,7 +23,7 @@ import {
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -1230,6 +1230,45 @@ describe('Orchestration effects', () => {
     expect(effect.deleteTakeoffCompleted$).toBeObservable(
       hot('a', {
         a: TakeoffOrchestratorActions.deleteTakeoffCompleted(),
+      })
+    );
+  });
+
+  it('should return linkAnnotationSuccess with annotationGroup on linkLineItemAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+
+    actions$ = hot('a', {
+      a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
+        linkInformation: { success: true },
+      }),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+    const annotationGroup: AnnotationGroup = <any>{};
+
+    expect(effect.linkAnnotation$).toBeObservable(
+      hot('a', {
+        a: AnnotationsActions.linkAnnotationSuccess(annotationGroup),
+      })
+    );
+  });
+
+  it('should return linkLineItemAnnotationCompleted on linkAnnotationSuccess when isLinkUnlinkAnnotationEnabled is true', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+
+    const annotationGroup: AnnotationGroup = <any>{};
+
+    actions$ = hot('a', {
+      a: AnnotationsActions.linkAnnotationSuccess(annotationGroup),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.linkLineItemAnnotationCompleted$).toBeObservable(
+      hot('a', {
+        a: TakeoffOrchestratorActions.linkLineItemAnnotationCompleted(),
       })
     );
   });

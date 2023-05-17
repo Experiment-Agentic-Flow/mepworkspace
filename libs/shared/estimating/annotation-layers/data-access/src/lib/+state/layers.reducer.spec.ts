@@ -128,14 +128,6 @@ describe('Layers Reducer', () => {
             deleted: false,
           },
         ];
-        const defaultLayerNode: LayerNode = {
-          id: 'default',
-          nodeName: 'Default',
-          metadata: { styleReferenceId: null },
-          treeId: null,
-          forestId: null,
-          deleted: false,
-        };
         const allLayerNodes = [...mockPayload];
         const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layerNodes: mockPayload }));
 
@@ -167,14 +159,6 @@ describe('Layers Reducer', () => {
             deleted: false,
           },
         ];
-        const defaultLayerNode: LayerNode = {
-          id: 'default',
-          nodeName: 'Default',
-          metadata: { styleReferenceId: null },
-          treeId: null,
-          forestId: null,
-          deleted: false,
-        };
         const allLayerNodes = [...mockPayload];
         const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layerNodes: mockPayload }));
 

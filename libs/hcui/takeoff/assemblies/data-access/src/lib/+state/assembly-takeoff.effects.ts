@@ -4,10 +4,15 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
+import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Store } from '@ngrx/store';
+import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
-  constructor(private actions$: Actions, private stateService: AssemblyTakeoffDataAccessStateServiceInterface) {}
+  constructor(private actions$: Actions, private stateService: AssemblyTakeoffDataAccessStateServiceInterface, private store: Store) {}
 
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
@@ -55,6 +60,24 @@ export class AssemblyTakeoffEffects {
             assemblyItems: action.content.children,
           },
         });
+      })
+    )
+  );
+
+  generateLineItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssemblyTakeoffAction.takeoffCommitted),
+      withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
+      map(([_, state]) => {
+        const line: Partial<EstimateLineItem> = {
+          assemblyType: state.assemblyType,
+          catalog: <Catalog>state.contentCatalog,
+          labor: 0,
+          netPrice: 0,
+          unitPrice: 0,
+          isAssembly: false // Will need to change to true once we add grid with assembly component information
+        };
+        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })
     )
   );
