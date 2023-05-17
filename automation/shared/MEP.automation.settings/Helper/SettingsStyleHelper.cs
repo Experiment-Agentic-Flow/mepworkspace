@@ -56,22 +56,51 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickCreateNewStyleButton();
       // small sleep to let dialog render
       _waitHelper.PowerNap("large");
-      _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);
-      _waitHelper.PowerNap("medium");
-      _settingsStylePage.ClickPointStyleDropdown();
-      // small sleep to allow dropdown to expand and symbol points to load / display
-      _waitHelper.PowerNap("large");
-      _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
-      _waitHelper.PowerNap("medium");
-      _settingsStylePage.ClickLinePatternDropdown();
-      _waitHelper.PowerNap("large");
-      _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(customStyleProperties.linePattern);
-      _waitHelper.PowerNap("medium");
+      DefineStyleName();
+      SelectStyleIndustry(customStyleProperties.industry);
+      SelectStylePointStyle();
+      SelectStyleLinePattern();
       _settingsStylePage.SendKeysPointSizeField(customStyleProperties.pointSize);
       _settingsStylePage.SendKeysStrokeWidthField(customStyleProperties.strokeWidth);
       _settingsStylePage.SendKeysPointTextField(customStyleProperties.pointText);
       _settingsStylePage.SendKeysHighlighterWidth(customStyleProperties.highlighterWidth);
       _settingsStylePage.MoveTransparencySlider(customStyleProperties.transparencyTwentyPercent);
+      SelectStyleColorProperties();
+      CreateCustomStyle();
+    }
+
+    public void DefineStyleName()
+    {
+      _settingsStylePage.SendKeysStyleNameField(customStyleProperties.styleName);
+      _waitHelper.PowerNap("medium");
+    }
+
+    public void SelectStyleIndustry(string industry)
+    {
+      _settingsStylePage.ClickIndustryDropdown();
+      _settingsStylePage.ClickSpecificRecordIndustryDropdown(industry);
+      _waitHelper.PowerNap("medium");
+    }
+
+    public void SelectStylePointStyle()
+    {
+      _settingsStylePage.ClickPointStyleDropdown();
+      // small sleep to allow dropdown to expand and symbol points to load / display
+      _waitHelper.PowerNap("large");
+      _settingsStylePage.ClickSpecificRecordStylePointStyleDropdown(customStyleProperties.pointType);
+      _waitHelper.PowerNap("medium");
+    }
+
+    public void SelectStyleLinePattern()
+    {
+      _settingsStylePage.ClickLinePatternDropdown();
+      _waitHelper.PowerNap("large");
+      _settingsStylePage.ClickSpecificRecordLinePatternInDropdown(customStyleProperties.linePattern);
+      _waitHelper.PowerNap("medium");
+    }
+
+    public void SelectStyleColorProperties()
+    {
       _settingsStylePage.ClickPickLineColorSelector();
       _settingsStylePage.ClickPickLineColorRed();
       _settingsStylePage.ClickPickHighlighterColorSelector();
@@ -80,6 +109,10 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickPickPointColorOrange();
       _settingsStylePage.ClickPickFillColorSelector();
       _settingsStylePage.ClickPickFillColorBlue();
+    }
+
+    public void CreateCustomStyle()
+    {
       _settingsStylePage.ClickCreateDefinedStyleButton();
       _settingsStylePage.IsSettingsOverlayDisabledInvisible();
     }

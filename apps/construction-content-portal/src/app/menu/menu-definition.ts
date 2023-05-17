@@ -89,13 +89,6 @@ export class MenuDefinition {
       icon: 'requests.svg',
       items: [
         {
-          id: 'menuChangeSummary',
-          text: this.translocoService.translate('leftNavigation.changeSummary'),
-          link: '',
-          icon: '',
-          items: [],
-        },
-        {
           id: 'menuContentLifecycleRequest',
           text: this.translocoService.translate('leftNavigation.contentLifecycle'),
           link: '/contentEnhancementRequests/contentLifeCycleRequest',
