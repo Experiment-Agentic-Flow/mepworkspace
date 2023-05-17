@@ -76,7 +76,7 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'DeleteTakeoffCompleted') {
               return EMPTY;
             }
-            if (eventName === 'LinkAnnotationCompleted') {
+            if (eventName === 'LinkLineItemAnnotationCompleted') {
               return EMPTY;
             }
           }),
@@ -143,7 +143,7 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'DeleteTakeoffCompleted') {
               return EMPTY;
             }
-            if (eventName === 'LinkAnnotationCompleted') {
+            if (eventName === 'LinkLineItemAnnotationCompleted') {
               return EMPTY;
             }
           }),
@@ -206,7 +206,7 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'DeleteTakeoffCompleted') {
             return EMPTY;
           }
-          if (eventName === 'LinkAnnotationCompleted') {
+          if (eventName === 'LinkLineItemAnnotationCompleted') {
             return EMPTY;
           }
         }),
@@ -263,7 +263,7 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'DeleteTakeoffCompleted') {
             return EMPTY;
           }
-          if (eventName === 'LinkAnnotationCompleted') {
+          if (eventName === 'LinkLineItemAnnotationCompleted') {
             return EMPTY;
           }
         }),
@@ -321,7 +321,7 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'DeleteTakeoffCompleted') {
             return of(deleteResult);
           }
-          if (eventName === 'LinkAnnotationCompleted') {
+          if (eventName === 'LinkLineItemAnnotationCompleted') {
             return EMPTY;
           }
         }),
@@ -355,7 +355,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(toastService.success).toHaveBeenCalledWith(message);
     });
 
-    it('should start hub, handle "LinkAnnotationCompleted" event and show a success toast message', () => {
+    it('should start hub, handle "LinkLineItemAnnotationCompleted" event and show a success toast message', () => {
       const message = 'Successfully linked line item and annotation';
       const toastService: ToastService = TestBed.inject(ToastService);
       toastService.success = jasmine.createSpy('success');
@@ -379,7 +379,7 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'DeleteTakeoffCompleted') {
             return EMPTY;
           }
-          if (eventName === 'LinkAnnotationCompleted') {
+          if (eventName === 'LinkLineItemAnnotationCompleted') {
             return of(linkResult);
           }
         }),

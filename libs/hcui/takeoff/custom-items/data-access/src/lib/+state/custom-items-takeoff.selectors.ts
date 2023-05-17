@@ -14,3 +14,8 @@ export const getIsDisplayCreateCustomItemPanel = createSelector(
   getCustomItemsTakeoffState,
   (state: CustomItemsTakeoffState) => state.isDisplayCreateCustomItemPanel
 );
+
+export const getContentSize = createSelector(
+  getCustomItemsTakeoffState,
+  (state: CustomItemsTakeoffState) => state.contentSize
+);

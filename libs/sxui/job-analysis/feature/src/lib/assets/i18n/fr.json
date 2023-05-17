@@ -28,7 +28,7 @@
         "upc": "UPC",
         "manufacturer": "Manufacturer",
         "manufacturerCatalogCode": "Manufacturer Catalog Code",
-        "description": "Description",
+        "description": "Item Description",
         "price": "Price",
         "uom": "UOM",
         "matchStatus": "Match Status",
