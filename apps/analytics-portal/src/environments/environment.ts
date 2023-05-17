@@ -59,13 +59,13 @@ export const environment = {
 
   // Web Service Urls (When running services on localhast)
   // reportServiceUrl: 'http://localhost:2502/',
-   notificationServiceUrl: 'http://localhost:43839/',
+  // notificationServiceUrl: 'http://localhost:43839/',
   // userServiceUrl: 'http://localhost:42951/',
   // customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list'
 
   // Web Service Urls (Dev Environment)
   reportServiceUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/',
-  //notificationServiceUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/',
+  notificationServiceUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/',
   userServiceUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
   profilesBaseUrl: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0',
@@ -124,6 +124,7 @@ export const environment = {
       downloads: '3b77eb2a-dd05-4068-a315-7aa55c693de3',
       estimates: 'dbc3899e-18c7-4222-a11b-6a2996b5fa05',
       quotes: 'c503fad1-c5be-49f3-b277-cf4b2410bbe7',
+      purchaseRequests: 'b393bbe7-33a1-482a-81b3-b7b468d5dbce',
       models: '4f8e966a-d743-430d-831d-5e3e9cafcff9'
     },
     contractor: {
