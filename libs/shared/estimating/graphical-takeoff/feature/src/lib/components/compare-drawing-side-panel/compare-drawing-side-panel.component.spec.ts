@@ -276,8 +276,10 @@ describe('DrawingCompareSidePanelComponent', () => {
         revisedDrawingId: 'test-revised-drawing-id',
         revisedDrawingPath: 'test-revised-drawing-path',
         initialDrawingColor: 'test-initial-color',
+        initialDrawingTransparency: 0,
         initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         revisedDrawingColor: 'test-revised-color',
+        revisedDrawingTransparency: 35,
         revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
       } as DrawingOverlay;
       component.overlaysForDrawing = [{ id: '123', name: 'Test1' }, expectedOverlay] as DrawingOverlay[];
@@ -315,8 +317,10 @@ describe('DrawingCompareSidePanelComponent', () => {
             revisedDrawingId: 'test-revised-drawing-id',
             revisedDrawingPath: 'test-revised-drawing-path',
             initialDrawingColor: 'test-initial-color',
+            initialDrawingTransparency: 0,
             initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
             revisedDrawingColor: 'test-revised-color',
+            revisedDrawingTransparency: 35,
             revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
           } as DrawingOverlay;
           component.overlaysForDrawing = [{ id: '123', name: 'Test1' }, expectedOverlay] as DrawingOverlay[];
@@ -331,6 +335,8 @@ describe('DrawingCompareSidePanelComponent', () => {
             invertOverlayMatrix: false,
             overlayColor: 'test-revised-color',
             activeColor: 'test-initial-color',
+            overlayOpacity: 0.65,
+            activeOpacity: 1,
           });
           expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
           expect(component.currentOverlay).toEqual(expectedOverlay);
@@ -361,8 +367,10 @@ describe('DrawingCompareSidePanelComponent', () => {
             revisedDrawingId: 'test-revised-drawing-id',
             revisedDrawingPath: 'test-revised-drawing-path',
             initialDrawingColor: 'test-initial-color',
+            initialDrawingTransparency: 0,
             initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
             revisedDrawingColor: 'test-revised-color',
+            revisedDrawingTransparency: 35,
             revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
           } as DrawingOverlay;
           component.overlaysForDrawing = [{ id: '123', name: 'Test1' }, expectedOverlay] as DrawingOverlay[];
@@ -377,6 +385,8 @@ describe('DrawingCompareSidePanelComponent', () => {
             invertOverlayMatrix: true,
             overlayColor: 'test-revised-color',
             activeColor: 'test-initial-color',
+            overlayOpacity: 0.65,
+            activeOpacity: 1,
           });
           expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
           expect(component.currentOverlay).toEqual(expectedOverlay);
@@ -401,8 +411,10 @@ describe('DrawingCompareSidePanelComponent', () => {
             revisedDrawingId: 'test-revised-drawing-id',
             revisedDrawingPath: 'test-revised-drawing-path',
             initialDrawingColor: 'test-initial-color',
+            initialDrawingTransparency: 0,
             initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
             revisedDrawingColor: 'test-revised-color',
+            revisedDrawingTransparency: 35,
             revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
           } as DrawingOverlay;
           component.overlaysForDrawing = [{ id: '123', name: 'Test1' }, expectedOverlay] as DrawingOverlay[];
@@ -417,6 +429,8 @@ describe('DrawingCompareSidePanelComponent', () => {
             invertOverlayMatrix: false,
             overlayColor: 'test-revised-color',
             activeColor: 'test-initial-color',
+            overlayOpacity: 0.65,
+            activeOpacity: 1,
           });
           expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
           expect(component.currentOverlay).toEqual(expectedOverlay);

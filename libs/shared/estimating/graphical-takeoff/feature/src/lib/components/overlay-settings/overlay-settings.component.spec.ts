@@ -119,6 +119,7 @@ describe('OverlaySettingsComponent', () => {
         spyOn(canvasManager, 'showImage');
         component.resetInProgress = false;
         const isOverlayImage = 1;
+        const opacity = component.transparencyToOpacity(component.entries[isOverlayImage].transparency);        
         component.activeImageToggle = null;
         component.overlayImageToggle = null;
 
@@ -126,7 +127,7 @@ describe('OverlaySettingsComponent', () => {
 
         expect(component.overlayImageToggle).toEqual('overlay');
         expect(component.activeImageToggle).toBeNull();
-        expect(canvasManager.showImage).toHaveBeenCalledWith(true, 1);
+        expect(canvasManager.showImage).toHaveBeenCalledWith(true, opacity);
       });
 
       it('should not call show or hide or set the overlayImageToggle if a reset in progress', () => {
