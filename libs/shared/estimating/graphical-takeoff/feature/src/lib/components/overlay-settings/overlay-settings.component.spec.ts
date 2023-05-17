@@ -178,4 +178,29 @@ describe('OverlaySettingsComponent', () => {
       expect(canvasManager.hideImage).toHaveBeenCalledWith(false);
     });
   });
+
+
+  describe('set transparency and color to overlay image', () => {
+    it('should set the transparency', () => {
+      const event1 =  { target: { value: 33 } };
+      const event2 =  { target: { value: "44" } };
+      component.ngOnChanges({});
+
+      component.onTransparencyChange(event1, 0);
+      expect(component.entries[0].transparency).toEqual(33);
+
+      component.onTransparencyChange(event2, 1);
+      expect(component.entries[1].transparency).toEqual(44);
+    });
+
+    it('should set the color', () => {
+      component.ngOnChanges({});
+
+      component.onColorPickerChanged("yellow", 0);
+      expect(component.entries[0].color).toEqual("yellow");
+
+      component.onColorPickerChanged("green", 1);
+      expect(component.entries[1].color).toEqual("green");
+    });
+  });
 });

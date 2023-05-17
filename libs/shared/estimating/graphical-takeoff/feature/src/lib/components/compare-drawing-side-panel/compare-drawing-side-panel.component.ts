@@ -138,7 +138,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
         if (event.color != undefined)
           this.currentOverlay.initialDrawingColor = event.color;
         if (event.transparency != undefined)
-          this.currentOverlay.revisedDrawingTransparency = event.transparency;
+          this.currentOverlay.initialDrawingTransparency = event.transparency;
       }
 
       this.stateService.updateDrawingOverlay(this.currentOverlay);      
