@@ -70,6 +70,7 @@ export const contentToolsFeatureRoutes: Route[] = [
   {
     path: 'editClassification',
     component: EditClassificationComponent,
+    canDeactivate: [CanDeactivateGuard],
     data : {
       menuType: "Home",
       menuItemIds: ['menuSearchEditClassification']
