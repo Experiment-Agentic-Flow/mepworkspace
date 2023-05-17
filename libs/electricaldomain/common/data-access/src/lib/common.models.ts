@@ -202,4 +202,30 @@ export interface FaultLevels{
     xe: number;
 }
 
+export interface VoltageDropSettingsOptions{
+    SupplyType : SelectionOptions<VoltageDropSupplyType>,
+    AddAdditionalDropAllowance : BooleanOptions,
+    VoltageDropMode : SelectionOptions<VoltageDropMode>,
+    LimitsPercent : NumberOptions,
+    VoltageDropLimits : NumberOptions,
+    MinVoltageDropLimits : NumberOptions
+}
+
+export interface VoltageDropSettings{
+    SupplyType : VoltageDropSupplyType,
+    AddAdditionalDropAllowance : boolean,
+    VoltageDropMode : VoltageDropMode,
+    LimitsPercent : number
+}
+
+export enum VoltageDropSupplyType{
+    Private,
+    Public
+}
+
+export enum VoltageDropMode{
+    Standard,
+    UserDefined
+}
+
 export const accessTokenConstant = 'accessToken';
