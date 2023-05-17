@@ -96,3 +96,19 @@ Scenario: Edit Item List
 #		| UKMech         |
 		| USElec         |
 #		| USMech         |
+
+Scenario: Create Subfolder
+	Given the estimator for <regionIndustry> has logged in
+	When the estimator creates a subfolder in a folder
+	Then the subfolder is created inside the folder
+
+	Examples:
+		| regionIndustry |
+#		| CAElec         |
+#   | CAMech         |
+#		| CHElec         |
+#		| CHMech         |
+#		| UKElec         |
+#		| UKMech         |
+		| USElec         |
+#		| USMech         |
