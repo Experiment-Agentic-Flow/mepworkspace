@@ -7,10 +7,10 @@ import { Injectable } from '@angular/core';
 @Injectable()
 export class UserConfig {
   private static stringEmpty = '';
-  private static inputObjectName = UserConfig.stringEmpty;
-  private static accessToken = UserConfig.stringEmpty;
-  private static environment = UserConfig.stringEmpty;
-  private static consent = UserConfig.stringEmpty;
+  private static inputObjectName = '';
+  private static accessToken = '';
+  private static environment = '';
+  private static consent = '';
   private static resultBoundObjectName: string;
   private static dtoNodeJson: string;
   private static e2etoken: string;

@@ -21,24 +21,24 @@ export class UserConfig {
   private static readonly wpfDisciplineUrlParam = 'discipline';
   private static readonly wpfShapeUrlParam = 'shape';
   private static openMode = OpenMode.ForFittings;
-  private static discipline = UserConfig.stringEmpty;
-  private static shape = UserConfig.stringEmpty;
-  private static editTrimbleId = UserConfig.stringEmpty;
-  private static preselectedProductType = UserConfig.stringEmpty;
-  private static preselectedComponentGroup = UserConfig.stringEmpty;
-  private static protractorTrimbleId = UserConfig.stringEmpty;
-  private static protractorAccessToken = UserConfig.stringEmpty;
-  private static accessToken = UserConfig.stringEmpty;
+  private static discipline = '';
+  private static shape = '';
+  private static editTrimbleId = '';
+  private static preselectedProductType = '';
+  private static preselectedComponentGroup = '';
+  private static protractorTrimbleId = '';
+  private static protractorAccessToken = '';
+  private static accessToken = '';
   private static featureFlags: Record<string, boolean> = {};
   private static commonProperties: Record<string, string> = {};
-  private static inputObjectName = UserConfig.stringEmpty;
+  private static inputObjectName = '';
   private static resultBoundObjectName: string;
   private static isDisciplineGiven = false;
   private static isShapeGiven = false;
   private static isEditMode = false;
-  private static consent = UserConfig.stringEmpty;
-  private static content = UserConfig.stringEmpty;
-  private static preselectedDiscipline = UserConfig.stringEmpty;
+  private static consent = '';
+  private static content = '';
+  private static preselectedDiscipline = '';
   private static clearCache = false;
   private static possibleCommonPropertiesFromURL = [
     'commonShape', //this property is used only for getting shape common properties from URL
