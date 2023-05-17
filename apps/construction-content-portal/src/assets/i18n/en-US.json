@@ -30,12 +30,13 @@
     "schemaManagement": "Schema Management",
     "contentTools": "Content Tools",
     "contentLifecycle": "Content Lifecycle",
-    "manufacturerEditing": "Manufacturer Editing",
-    "propertyValueEditing": "Property Value Editing",
+    "manufacturer": "Manufacturer",
+    "propertyValue": "Property Value",
     "propertyHeader": "Property Header",
-    "searchEditComponent": "Search & Edit Component",
-    "searchEditClassificationComponent": "Search & Edit Classification of Component",
-    "contentEnhancementDashboard": "Content Enhancement Dashboard"
+    "editComponent": "Edit Component",
+    "editClassification": "Edit Classification",
+    "enhancementRequests": "Enhancement Requests",
+    "changeSummary": "Change Summary"
   },
   "yesDelete": "Yes, Delete",
   "permanentlyDeleteItem": "Permanently Delete Item?",

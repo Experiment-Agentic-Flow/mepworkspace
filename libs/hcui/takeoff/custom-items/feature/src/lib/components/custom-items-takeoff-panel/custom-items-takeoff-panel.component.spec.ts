@@ -1,44 +1,33 @@
-import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { CustomItemsTakeoffPanelComponent } from './custom-items-takeoff-panel.component';
-import { EMPTY, of } from 'rxjs';
-import { FormGroup } from '@angular/forms';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { TakeoffMeasureComponent, TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { By } from '@angular/platform-browser';
+import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
+import { MockComponent, MockDirective, ngMocks } from 'ng-mocks';
+import { CustomItemsTakeoffDetailComponent } from '../custom-items-takeoff-detail/custom-items-takeoff-detail.component';
+import { CustomItemsTakeoffPanelComponent } from './custom-items-takeoff-panel.component';
+import { FormGroup } from '@angular/forms';
 
 describe('CustomItemsTakeoffPanelComponent', () => {
   let component: CustomItemsTakeoffPanelComponent;
   let fixture: ComponentFixture<CustomItemsTakeoffPanelComponent>;
 
-  let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
-
   beforeEach(waitForAsync(() => {
-    customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
-    spyOnAllFunctions(customItemsTakeoffFacade);
-    customItemsTakeoffFacade.measureType$ = EMPTY;
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
         CustomItemsTakeoffPanelComponent,
         MockComponent(TakeoffPanelComponent),
-        MockComponent(TakeoffMeasureComponent),
+        MockComponent(CustomItemsTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
       ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
-      ],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   }));
 
   function initComponent() {
     fixture = TestBed.createComponent(CustomItemsTakeoffPanelComponent);
-    component = fixture.componentInstance;    
+    component = fixture.componentInstance;
     fixture.detectChanges();
   }
 
@@ -53,35 +42,18 @@ describe('CustomItemsTakeoffPanelComponent', () => {
     expect(panel.title).toEqual('en.sharedTakeoffFeature.takeoffPanel.takeoffItem');
   });
 
-  describe('ngOnInit', () => {
-    [
-      { measureType: ItemMeasureType.Length, isCountDisabled: true },
-      { measureType: ItemMeasureType.Count, isCountDisabled: false },
-    ].forEach((testCase) => {
-      it(`should set isCountDisabled on ${testCase.isCountDisabled} when measure type is ${testCase.measureType}`, (done) => {
-        customItemsTakeoffFacade.measureType$ = of(testCase.measureType);
-        initComponent();
+  it('should send takeoffForm to detail component', () => {
+    initComponent();
 
-        component.isCountDisabled$.subscribe((result) => {
-          expect(result).toEqual(testCase.isCountDisabled);
-          done();
-        });
-      });
-    });
+    const expectedForm = new FormGroup({});
+    const mockDirective = ngMocks.findInstance(MEPFormTemplateDirective);
+    ngMocks.render(mockDirective, mockDirective, expectedForm);
 
-    [
-      { measureType: ItemMeasureType.Length, isLengthDisabled: false },
-      { measureType: ItemMeasureType.Count, isLengthDisabled: true },
-    ].forEach((testCase) => {
-      it(`should set isLengthDisabled on ${testCase.isLengthDisabled} when measure type is ${testCase.measureType}`, (done) => {
-        customItemsTakeoffFacade.measureType$ = of(testCase.measureType);
-        initComponent();
+    const detailComponent = fixture.debugElement
+      .query(By.directive(CustomItemsTakeoffDetailComponent))
+      .injector.get(CustomItemsTakeoffDetailComponent);
 
-        component.isLengthDisabled$.subscribe((result) => {
-          expect(result).toEqual(testCase.isLengthDisabled);
-          done();
-        });
-      });
-    });
+    expect(detailComponent).toBeTruthy();
+    expect(detailComponent.takeoffForm).toBe(expectedForm);
   });
 });

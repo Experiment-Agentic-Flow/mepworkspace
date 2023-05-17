@@ -25,6 +25,7 @@ export class ManufacturerEditingToolComponent implements OnInit {
   isEditMode: boolean = false;
   countriesList: CountryModel[] = countriesList;
   parentManufacturer: ParentManufacturerModel[] = parentManufacturerList;
+  manufacturerData: ManufacturerEditingToolModel[] = manufacturerEditingToolMockData;
   public dialogFns: DialogFnsType = { alert, custom };
 
   constructor(private translocoService: TranslocoService) {}
@@ -34,7 +35,7 @@ export class ManufacturerEditingToolComponent implements OnInit {
   }
 
   initialiseDataToComponent(): void {
-    const data: ManufacturerEditingToolModel[] = manufacturerEditingToolMockData;
+    const data = this.manufacturerData;
     this.dataSource = new DataSource({
       store: new ArrayStore({
         data,
@@ -46,13 +47,13 @@ export class ManufacturerEditingToolComponent implements OnInit {
   }
 
   listSelectionChanged(e): void {
-    this.currentManufacturer = e.addedItems[0];
+    this.currentManufacturer = JSON.parse(JSON.stringify(e.addedItems[0]));
     this.isEditMode = false;
   }
 
   addManufacturer(): void {
     this.isEditMode = true;
-    this.currentManufacturer = {
+    let obj = {
       id: '',
       manufacturerName: '',
       url: '',
@@ -64,14 +65,30 @@ export class ManufacturerEditingToolComponent implements OnInit {
       country: '',
       postalCode: '',
     };
+    this.currentManufacturer = JSON.parse(JSON.stringify(obj));
   }
 
   activeEditMode(): void {
     this.isEditMode = true;
   }
 
-  saveAndCancelManufacturerValues(): void {
+  saveManufacturerValues(): void {
     this.isEditMode = false;
+  }
+
+  cancelManufacturerValues(): void {
+    this.isEditMode = false;
+    if (!this.currentManufacturer.id) {
+      this.currentManufacturer = JSON.parse(JSON.stringify(this.manufacturerData[0]));
+    }
+  }
+
+  isValidForm(): boolean {
+    return !(
+      this.currentManufacturer.manufacturerName &&
+      this.currentManufacturer.url &&
+      this.currentManufacturer.parentManufacturer
+    );
   }
 
   public canDeactivate() {

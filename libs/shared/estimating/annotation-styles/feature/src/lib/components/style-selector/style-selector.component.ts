@@ -15,7 +15,6 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { StateService } from '../../application-services/state.service';
 import { switchMap, take } from 'rxjs/operators';
-import { Observable } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
@@ -97,7 +96,7 @@ export class StyleSelectorComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   onManageStyleClicked() {
-    this.router.navigate(['/settings'], { state: { tabName: 'stylesList', isJobStyleLevelVisible: true } });
+    this.router.navigate(['/settings'], { state: { tabName: 'stylesList' } });
   }
 
   onStyleClosed() {

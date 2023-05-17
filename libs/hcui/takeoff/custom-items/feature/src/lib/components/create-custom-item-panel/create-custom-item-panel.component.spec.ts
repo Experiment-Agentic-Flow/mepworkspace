@@ -1,0 +1,34 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CreateCustomItemPanelComponent } from './create-custom-item-panel.component';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { By } from '@angular/platform-browser';
+import { MockComponent } from 'ng-mocks';
+
+describe('CreateCustomItemPanelComponent', () => {
+  let component: CreateCustomItemPanelComponent;
+  let fixture: ComponentFixture<CreateCustomItemPanelComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      declarations: [CreateCustomItemPanelComponent, MockComponent(TakeoffPanelComponent)],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(CreateCustomItemPanelComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should set the translated panel title', () => {
+    let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
+    expect(panel.title).toEqual('en.takeoffCustomItemsFeature.customItem.customItemTitle');
+  });
+});

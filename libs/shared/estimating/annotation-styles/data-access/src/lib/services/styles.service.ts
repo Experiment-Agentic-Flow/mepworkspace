@@ -18,6 +18,15 @@ export class StylesService {
     return this.http.get<Style[]>(`${this.env.annotationsStylesURI}/styles/companyStyles`);
   }
 
+  copyCompanyStylesToJob(jobId: string, industry: string): Observable<any> {
+    const body = {
+      jobId: jobId,
+      industry: industry,
+    };
+
+    return this.http.post(`${this.env.annotationsStylesURI}/styles/copyCompanyStylesToJob`, body);
+  }
+
   createStyle(style: Style): Observable<Style> {
     return this.http.post<Style>(`${this.env.annotationsStylesURI}/styles`, style);
   }

@@ -5,7 +5,17 @@ export const getCustomItemsTakeoffState = createFeatureSelector<CustomItemsTakeo
   CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY
 );
 
-export const getMeasureType = createSelector(
+export const getIsDisplayTakeoffCustomItemPanel = createSelector(
   getCustomItemsTakeoffState,
-  (state: CustomItemsTakeoffState) => state.measureType
+  (state: CustomItemsTakeoffState) => state.isDisplayTakeoffCustomItemPanel
+);
+
+export const getIsDisplayCreateCustomItemPanel = createSelector(
+  getCustomItemsTakeoffState,
+  (state: CustomItemsTakeoffState) => state.isDisplayCreateCustomItemPanel
+);
+
+export const getContentSize = createSelector(
+  getCustomItemsTakeoffState,
+  (state: CustomItemsTakeoffState) => state.contentSize
 );

@@ -110,18 +110,6 @@ describe('ActionPanelComponent', () => {
       expect(addSelectedButton.properties.disabled).toBeTruthy();
     });
 
-    it('should disable the action when more than one search result is selected', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.selectedSearchResults$ = of(<any>[{}, {}]);
-      const fixture = TestBed.createComponent(ActionPanelComponent);
-      fixture.detectChanges();
-
-      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
-
-      expect(addSelectedButton).not.toBeNull();
-      expect(addSelectedButton.properties.disabled).toBeTruthy();
-    });
-
     it('should display default action text', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.selectedSearchResults$ = of(<any>[{}]);
@@ -386,6 +374,32 @@ describe('ActionPanelComponent', () => {
       filterContainer.dispatchEvent(new Event('mouseleave'));
 
       expect(fixture.componentInstance.isFilterTooltipVisible).toBeFalsy();
+    });
+  });
+
+  describe('Create Selected Filter Categories Count ', () => {
+    it('should display the selected filter categories count when configured to be shown', () => {
+      const fixture = TestBed.createComponent(ActionPanelComponent);
+      const subject = fixture.componentInstance;
+      fixture.componentInstance.showSelectedSearchResultsCount = true;
+
+      fixture.detectChanges();
+
+      const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#showSelectedSearchResultsCount'));
+
+      expect(createSelecteCategoriesCount).toBeTruthy();
+    });
+
+    it('should not display the selected filter categories count when configured not to be shown', () => {
+      const fixture = TestBed.createComponent(ActionPanelComponent);
+
+      fixture.componentInstance.showSelectedSearchResultsCount = false;
+
+      fixture.detectChanges();
+
+      const createSelecteCategoriesCount = fixture.debugElement.query(By.css('#showSelectedSearchResultsCount'));
+
+      expect(createSelecteCategoriesCount).toBeFalsy();
     });
   });
 });

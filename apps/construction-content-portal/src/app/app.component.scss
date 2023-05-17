@@ -10,4 +10,13 @@
   #centralContainer .sidebar-collapsed .menu-item-content {
     padding-left: 0px;
   }
+
+  #left-sidebar{
+    overflow: auto !important;
+  }
+
+  #centralContainer .sidebar-expanded {
+    max-width: 285px !important;
+  }
+
 }
