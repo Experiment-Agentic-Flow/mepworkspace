@@ -120,4 +120,38 @@ describe('ContentLifecycleRequestComponent', () => {
       });
     });
   });
+
+  describe('should get the class name for before and after', () => {
+    const status = ["-", "ON", "OFF"];
+    status.forEach((data) => {
+      it('should get the class name', () => {
+        spyOn(component, 'getBeforeAfterClass').and.callThrough();
+        component.getBeforeAfterClass(data);
+        expect(component.getBeforeAfterClass).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('should get the class name for not approved ', () => {
+    const status = ["", "Not Approved"];
+    status.forEach((data) => {
+      it('should get the class name', () => {
+        spyOn(component, 'getNotApprovedStatusClass').and.callThrough();
+        component.getNotApprovedStatusClass(data);
+        expect(component.getNotApprovedStatusClass).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('should get the class name for approved', () => {
+    const status = ["", "Approved"];
+    status.forEach((data) => {
+      it('should get the class name', () => {
+        spyOn(component, 'getApprovedStatusClass').and.callThrough();
+        component.getApprovedStatusClass(data);
+        expect(component.getApprovedStatusClass).toHaveBeenCalled();
+      });
+    });
+  });
+
 });

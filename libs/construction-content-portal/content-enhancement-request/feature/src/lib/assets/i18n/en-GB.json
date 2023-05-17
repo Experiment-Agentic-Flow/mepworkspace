@@ -3,7 +3,7 @@
     "save": "Save",
     "submit": "Submit",
     "cancel": "Cancel",
-    "mfrName": "Manufacturer  > Product  > Components",
+    "mfrProductComponent": "Manufacturer  > Product  > Components",
     "softDelete":"Soft Delete",
     "discontinued":"Discontinued",
     "disabled":"Disabled",
