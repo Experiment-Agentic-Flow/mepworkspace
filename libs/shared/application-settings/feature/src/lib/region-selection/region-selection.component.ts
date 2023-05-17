@@ -54,8 +54,6 @@ export class RegionSelectionComponent implements OnInit {
     this.isEditOrReset = this.router.url === '/companysettings';
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
 
-    console.log('RegionSelectionComponent', 'constructor', 'appSettingsStateService.isIndustrySelectionEnabled', appSettingsStateService.isIndustrySelectionEnabled);
-
     if (appSettingsStateService.isIndustrySelectionEnabled === false) {
       // The industry selection is enabled by default, so disable it if explicitly requested by the app
       this.isIndustrySelectionEnabled = appSettingsStateService.isIndustrySelectionEnabled;
@@ -79,7 +77,6 @@ export class RegionSelectionComponent implements OnInit {
         this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
       }
 
-      console.log('RegionSelectionComponent', 'ngOnInit', 'appSettingsStateService.preselectedIndustries', this.appSettingsStateService.preSelectedIndustries);
       if (this.applicationSettingsModel.selectedIndustries.length === 0
         && this.appSettingsStateService.preSelectedIndustries
         && this.appSettingsStateService.preSelectedIndustries.length > 0) {
@@ -132,14 +129,10 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   onRegionChanged(e) {
-    console.log('RegionSelectionComponent', 'onRegionChanged', e);
-
     this.isSubmitEnabled = this.canSubmitApplicationSettings();
   }
 
   onSelectedIndustriesChanged(e, industry) {
-    console.log('RegionSelectionComponent', 'onRegionChanged', e, industry);
-
     if (e.target.checked) {
       if (!this.applicationSettingsModel.selectedIndustries.includes(industry)) {
         this.applicationSettingsModel.selectedIndustries.push(industry);
