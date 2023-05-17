@@ -10,8 +10,12 @@
   margin-right: 0px !important;
 }
 
+.content-life-cycle-grid{
+  background: #F5F5F5 !important;
+}
+
 :host ::ng-deep #contentLifeCycleGrid {
-  padding: 30px 0px 0px 0px;
+  padding: 10px 0px;
 
   .dx-freespace-row {
     display: none;
@@ -24,7 +28,7 @@
     font-size: 24px;
     line-height: 36px;
     color: $col_gray_13;
-    margin-left: -8px;
+    margin-left: 6px;
   }
 
   dx-button {
@@ -208,6 +212,10 @@
 
   .dx-datagrid-headers .dx-datagrid-table .dx-row>td {
     border-bottom: none !important;
+    vertical-align: middle !important;
   }
 
+   .dx-toolbar .dx-toolbar-items-container{
+    background: #F5F5F5 !important;
+   }
 }
