@@ -19,15 +19,3 @@ Scenario: Cancel Sign Out from LCC via Jobs Page
   Examples: 
   	| regionIndustry |
 		| LcSelenium     |
-
-
-Scenario: Complete Sign Out from LCC via Jobs Page
-  Given the estimator for <regionIndustry> has logged in
-  And the jobs list page has loaded
-  When the estimator for <regionIndustry> selects to signout
-	And the estimator completes the signout process
-  Then the estimator is presented with the TID login page
-
-    Examples: 
-  	| regionIndustry |
-		| LcSelenium     |

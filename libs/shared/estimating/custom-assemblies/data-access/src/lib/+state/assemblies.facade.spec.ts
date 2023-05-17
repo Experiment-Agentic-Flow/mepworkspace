@@ -34,6 +34,8 @@ describe('AssembliesFacade', () => {
     assembliesLoaded: false,
     splitterConfigurations: [],
     selectedFolders: {},
+    isEditingAssemblyItem: false,
+    isSavingAssembly: false,
   };
 
   const router: Router = {
@@ -554,5 +556,23 @@ describe('AssembliesFacade', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.saveSplitterConfiguration({ config }));
     });
+  });
+
+  it('setIsEditingAssemblyItem should dispatch setIsEditingAssemblyItem action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+
+    subject.setIsEditingAssemblyItem(true);
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AssembliesActions.setIsEditingAssemblyItem({ isEditingAssemblyItem: true })
+    );
+  });
+
+  it('setIsSavingAssembly should dispatch setIsSavingAssembly action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+
+    subject.setIsSavingAssembly(true);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.setIsSavingAssembly({ isSavingAssembly: true }));
   });
 });
