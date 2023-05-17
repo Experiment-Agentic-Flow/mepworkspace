@@ -6,6 +6,7 @@ import { Injectable } from '@angular/core';
 
 @Injectable()
 export class UserConfig {
+  //Use '' instead of stringEmpty because the self-statically instantiating is not supported in Angular 15+
   private static stringEmpty = '';
   private static inputObjectName = '';
   private static accessToken = '';

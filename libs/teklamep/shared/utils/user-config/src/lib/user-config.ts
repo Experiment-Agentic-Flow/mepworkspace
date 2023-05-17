@@ -17,6 +17,7 @@ export enum OpenMode {
 
 @Injectable()
 export class UserConfig {
+  //Use '' instead of stringEmpty because the self-statically instantiating is not supported in Angular 15+
   private static readonly stringEmpty = '';
   private static readonly wpfDisciplineUrlParam = 'discipline';
   private static readonly wpfShapeUrlParam = 'shape';
