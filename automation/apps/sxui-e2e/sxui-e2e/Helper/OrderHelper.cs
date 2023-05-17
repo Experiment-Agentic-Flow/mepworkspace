@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core.Helpers;
@@ -11,6 +12,15 @@ namespace sxui_e2e.Helper
 {
   public class OrderHelper
   {
+    public int ammountApplied;
+    public string initialBOMNumberOfOrders;
+    public string initialBOMOrderedQuantity;
+    public string initialBOMOutstandingQuantity;
+    public string initialBOMRequiredQuantity;
+    public string initialQuantity;
+    public string newQuantity;
+    public decimal numericNewQuantity;
+
     private BOMDetailPage _bOMDetailPage;
     private BOMHelper _bOMHelper;
     private BOMListPage _bOMListPage;
@@ -98,6 +108,19 @@ namespace sxui_e2e.Helper
       _orderDetailPage.ClickConfirmationButton();
     }
 
+    public void EditItemQuantity(int amount)
+    {
+      initialQuantity = _orderDetailPage.ReturnItemQuantity();
+      ammountApplied = amount;
+      numericNewQuantity = Decimal.Parse(initialQuantity);
+      numericNewQuantity = numericNewQuantity + amount;
+      newQuantity = numericNewQuantity.ToString();
+      EnterQuantity(newQuantity);
+      _orderDetailPage.WaitUntilItemQuantityVisible();
+      SendOrder();
+      _orderDetailPage.ClickBreadcrumbBom();
+    }
+
     public void EditOrder()
     {
       InitializeOrderData(1);
@@ -134,7 +157,10 @@ namespace sxui_e2e.Helper
     public void FillOutOrder(string ordertype)
     {
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
-      _waitHelper.PowerNap("medium");
+      initialBOMRequiredQuantity = _bOMDetailPage.ReturnRequiredQuantity();
+      initialBOMOrderedQuantity = _bOMDetailPage.ReturnOrderedQuantity();
+      initialBOMOutstandingQuantity = _bOMDetailPage.ReturnOutstandingQuantity();
+      initialBOMNumberOfOrders = _bOMDetailPage.ReturnNumberOfOrders();
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickOrderButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -144,6 +170,7 @@ namespace sxui_e2e.Helper
 
       if (ordertype == "manual")
       {
+        _waitHelper.PowerNap("medium");
         _orderDetailPage.ClickEmailOrderToSupplierCheckbox();
         _orderDetailPage.EnterContactEmail(_orderFieldsData.ContactEmail);
       }
