@@ -54,7 +54,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
-        },
+        }
       ],
     });
   });

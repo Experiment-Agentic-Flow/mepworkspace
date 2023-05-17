@@ -676,7 +676,7 @@ export class CanvasManager {
       return undefined as fabric.Image;
     });
 
-    if (originalImageConfig.transformMatrix) {
+    if (originalImageConfig.transformMatrix && revisedImageConfig.transformMatrix) {
       //The matrix on teh original drawing will move the image x and y amount from the centre.
       //We need to allow for this by adding adding the difference from teh centre to the returned matrix
       revisedImageConfig.transformMatrix.tx =
@@ -707,11 +707,13 @@ export class CanvasManager {
       originalImageConfig.image = originalImage as fabric.Image;
       revisedImageConfig.image = revisedImage as fabric.Image;
 
-      ActiveCanvas.applyTransform(
-        revisedImage,
-        revisedImageConfig.transformMatrix,
-        Math.abs(originalImage.angle).toFixed(0) === '0'
-      );
+      if (revisedImageConfig.transformMatrix) {
+        ActiveCanvas.applyTransform(
+          revisedImage,
+          revisedImageConfig.transformMatrix,
+          Math.abs(originalImage.angle).toFixed(0) === '0'
+        );
+      }
 
       // By default fabric filters only process images up to 2048px (and will crop larger images)
       // Set textureSize to override: http://fabricjs.com/fabric-filters ('Common errors and problems')
@@ -976,8 +978,6 @@ export class CanvasManager {
     if (ActiveRun.inProgress) {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
     }
-
-    ActiveCanvas.foregroundCanvas.clear();
   }
 
   //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example

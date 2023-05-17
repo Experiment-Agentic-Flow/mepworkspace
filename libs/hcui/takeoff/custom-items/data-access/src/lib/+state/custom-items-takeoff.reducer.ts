@@ -1,17 +1,21 @@
+import * as TakeoffPanelAction from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { createReducer, on } from '@ngrx/store';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 
 export const CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY = 'customItemsTakeoff';
 
 export interface CustomItemsTakeoffState {
   contentCatalog: string;
-  measureType: ItemMeasureType | undefined;
+  contentSize: string;
+  isDisplayTakeoffCustomItemPanel: boolean;
+  isDisplayCreateCustomItemPanel: boolean;
 }
 
 export const initialState: CustomItemsTakeoffState = {
   contentCatalog: undefined,
-  measureType: undefined,
+  contentSize: undefined,
+  isDisplayTakeoffCustomItemPanel: false,
+  isDisplayCreateCustomItemPanel: false,
 };
 
 export interface CustomItemsTakeoffPartialState {
@@ -23,6 +27,19 @@ export const customItemsTakeoffReducer = createReducer(
   on(CustomItemsTakeoffAction.contentSelected, (state, action) => ({
     ...state,
     contentCatalog: action.content.catalog,
-    measureType: action.content.measureType,
+    contentSize: action.content.sizeString,
+    isDisplayTakeoffCustomItemPanel: true,
+  })),
+
+  on(CustomItemsTakeoffAction.createCustomItem, (state, action) => ({
+    ...state,
+    contentCatalog: action.content.catalog,
+    isDisplayCreateCustomItemPanel: true,
+  })),
+
+  on(TakeoffPanelAction.takeoffPanelCancelled, TakeoffPanelAction.takeoffPanelClosed, (state) => ({
+    ...state,
+    isDisplayTakeoffCustomItemPanel: false,
+    isDisplayCreateCustomItemPanel: false,
   }))
 );

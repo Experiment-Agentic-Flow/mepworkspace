@@ -1,7 +1,12 @@
 import { DialogRef } from '@ngneat/dialog';
-import { Subject } from 'rxjs';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {  CreateBomSignalRReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { ToastService } from '@hcworkspace/ecui/utils-common';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { take, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-app-create-bom',
@@ -28,11 +33,16 @@ export class CreateBomComponent implements OnInit {
     "test2"
   ]
 
-  constructor(private formBuilder: FormBuilder, private dialogRef: DialogRef) {
+  constructor(
+    private formBuilder: FormBuilder, 
+    private dialogRef: DialogRef, 
+    public signalRService: CreateBomSignalRReceiverService
+    ) {
    }
 
   ngOnInit(): void {
     this.setupBomForm();
+    this.signalRService.createBomRequest.next('7e8d1ffe-3e72-4ccc-8fd0-11edf6a3d0ee');
   }
 
   setupBomForm(){
@@ -53,4 +63,5 @@ export class CreateBomComponent implements OnInit {
   onCancelClick(): void {
     this.dialogRef.close(undefined);
   }
+
 }

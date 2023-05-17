@@ -1,7 +1,7 @@
 import { using } from 'jasmine-test-cases';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
+import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -15,7 +15,7 @@ describe('CountrySelectComponent', () => {
   const mockedCountries = { AF: 'test', AX: 'test', AL: 'test', RO: 'Romania' };
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
+    translate() { },
     translateObject() {
       return mockedCountries;
     },
@@ -33,7 +33,7 @@ describe('CountrySelectComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
+        imports: [NgSelectModule, SharedUserInterfaceDirectivesModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
         declarations: [CountrySelectComponent],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

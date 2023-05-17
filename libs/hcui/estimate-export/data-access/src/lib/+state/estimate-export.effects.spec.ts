@@ -38,6 +38,7 @@ describe('ExportEstimateEffects', () => {
       getSummary() {
         return of(<any>{});
       },
+      featureImproveFinalPricing$: of(false)
     };
 
     TestBed.configureTestingModule({

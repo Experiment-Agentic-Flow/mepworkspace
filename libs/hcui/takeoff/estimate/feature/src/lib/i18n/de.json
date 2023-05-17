@@ -51,6 +51,7 @@
   "unlinkButtonTooltip": "Verknüpfung zwischen Artikel und Anmerkung aufheben",
   "disabledUnlinkButtonTooltip": "Um die Verknüpfung zwischen Artikel und Anmerkung aufzuheben, wählen Sie einen verknüpften Artikel aus",
   "linkButtonTooltip": "Artikel mit Anmerkung verknüpfen",
+  "automaticBendUnlinkButtonToolTip": "Um die Verknüpfung dieses Artikels aufzuheben, wählen Sie das entsprechende Längenelement",
   "disabledLinkButtonTooltip": "Um den Artikel mit der Anmerkung zu verknüpfen, wählen Sie einen unverknüpften Artikel aus",
   "automaticFittingsLabel": "Automatisch generierte Formteile",
   "takeoff": "Stückliste",
@@ -183,5 +184,8 @@
   },
   "unlinkAnnotation": {
     "successUnlink": "[Successfully unlinked item from annotation]"
+  },
+  "linkAnnotation": {
+    "successLink": "Artikel erfolgreich mit Anmerkung verknüpft"
   }
 }

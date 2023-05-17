@@ -321,6 +321,24 @@ describe('ContentSearchComponent', () => {
         .injector.get(ActionPanelComponent);
       expect(actionPanelComponent.options).toEqual(configuredOptions.actions);
     });
+
+    it('should provide the actions panel with the configured action showSelectedItemsCount', () => {
+      const configuredOptions = new ContentSearchOptions();
+      configuredOptions.searchResults.enableMultiSelect = true;
+
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      component.options = configuredOptions;
+
+      // Act
+      testFixture.detectChanges();
+
+      // Assert
+      const actionPanelComponent = testFixture.debugElement
+        .query(By.directive(ActionPanelComponent))
+        .injector.get(ActionPanelComponent);
+      expect(actionPanelComponent.showSelectedSearchResultsCount).toEqual(configuredOptions.searchResults.enableMultiSelect);
+    });
   });
 
   describe('Search Results', () => {
@@ -390,9 +408,9 @@ describe('ContentSearchComponent', () => {
         .injector.get(ActionPanelComponent);
       searchActionPanelComponent.addItem.emit();
 
-      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
+      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
         providerKey: 'provider-key',
-        data: {},
+        data: [{}],
       });
     });
 
@@ -415,9 +433,9 @@ describe('ContentSearchComponent', () => {
 
       component.onRowDblClicked({});
 
-      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
+      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
         providerKey: 'provider-key',
-        data: {},
+        data: [{}],
       });
     });
   });
@@ -461,9 +479,9 @@ describe('ContentSearchComponent', () => {
 
     component.onRowDblClicked({});
 
-    expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', {
+    expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItems', {
       providerKey: 'provider-key',
-      data: {},
+      data: [{}],
     });
   });
 

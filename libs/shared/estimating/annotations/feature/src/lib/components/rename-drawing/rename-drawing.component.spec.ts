@@ -1,6 +1,7 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -93,6 +94,27 @@ describe('RenameDrawingComponent', () => {
       component.ngOnInit();
 
       expect(component.selectedDrawing).toBe(undefined);
+    });
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('should call selectInputText', () => {
+      spyOn(component, 'selectInputText');
+
+      component.ngAfterViewInit();
+
+      expect(component.selectInputText).toHaveBeenCalled();
+    });
+  });
+  
+  describe('selectInputText', () => {
+    it('should select the entire name of the drawing',() => {
+      const drawingName = fixture.debugElement.query(By.css('#drawingName')).nativeElement;
+      spyOn(drawingName, 'select');
+
+      component.selectInputText();
+
+      expect(drawingName.select).toHaveBeenCalled();
     });
   });
 

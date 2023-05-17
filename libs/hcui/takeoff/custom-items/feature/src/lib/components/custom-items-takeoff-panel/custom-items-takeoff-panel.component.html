@@ -1,12 +1,8 @@
 <mep-takeoff-panel id="customItemTakeoffPanel" [title]="'sharedTakeoffFeature.takeoffPanel.takeoffItem' | transloco">
   <div *mepFormTemplate="let form of 'details'">
-    <div class="theme-form-group">
-      <mep-takeoff-measure
-        [takeoffForm]="form"
-        [isMeasureTypeVisible]="true"
-        [isCountDisabled]="isCountDisabled$ | async"
-        [isLengthDisabled]="isLengthDisabled$ | async"
-      ></mep-takeoff-measure>
-    </div>
+    <mep-custom-items-takeoff-detail
+      [takeoffForm]="form"
+      data-test="customItemTakeoffDetail"
+    ></mep-custom-items-takeoff-detail>
   </div>
 </mep-takeoff-panel>

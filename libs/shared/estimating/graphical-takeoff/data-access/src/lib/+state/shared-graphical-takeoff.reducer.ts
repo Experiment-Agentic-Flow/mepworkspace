@@ -13,6 +13,7 @@ export interface SharedGraphicalTakeoffState extends EntityState<SharedGraphical
   loaded: boolean; // has the SharedGraphicalTakeoff list been loaded
   /** @deprecated generated code //TODO: replace or remove */
   error?: string | null; // last known error (if any)
+  isMigratingCompanyStylesInProgress: boolean;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -26,6 +27,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
   sharedGraphicalTakeoffAdapter.getInitialState({
     // set initial required properties
     loaded: false,
+    isMigratingCompanyStylesInProgress: false,
   });
 
 const reducer = createReducer(
@@ -34,7 +36,16 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffSuccess, (state, { sharedGraphicalTakeoff }) =>
     sharedGraphicalTakeoffAdapter.setAll(sharedGraphicalTakeoff, { ...state, loaded: true })
   ),
-  // on(SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffFailure, (state, { error }) => ({ ...state, error }))
+  // on(SharedGraphicalTakeoffActions.loadSharedGraphicalTakeoffFailure, (state, { error }) => ({ ...state, error })),
+  on(SharedGraphicalTakeoffActions.migrateCompanyStyles, (state) => {
+    return { ...state, isMigratingCompanyStylesInProgress: true };
+  }),
+  on(SharedGraphicalTakeoffActions.migrateCompanyStylesSuccess, (state) => {
+    return { ...state, isMigratingCompanyStylesInProgress: false };
+  }),
+  on(SharedGraphicalTakeoffActions.migrateCompanyStylesFailure, (state) => {
+    return { ...state, isMigratingCompanyStylesInProgress: false };
+  })
 );
 
 export function sharedGraphicalTakeoffReducer(state: SharedGraphicalTakeoffState | undefined, action: Action) {

@@ -9,18 +9,18 @@ namespace hcui_e2e.Pages.AuditTrail
   {
     public AuditTrailPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-
     }
 
     #region By elements
 
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byCount = By.CssSelector("[data-test-field='count']");
-    private By _byCusomItemLink = By.Id("estimateTakeoffCustomItem");    
+    private By _byCusomItemLink = By.Id("estimateTakeoffCustomItem");
     private By _byDeleteButton = By.Id("deleteButton");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
     private By _byGreenToastMessage = By.Id("dx-toast-message");
+    private By _byInput = By.CssSelector("dx-number-box[id='unlinedCellText'] input[role='spinbutton']");
     private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
     private By _byLaborHrs = By.CssSelector("[data-test-field='labor']");
     private By _byLaborUnit = By.CssSelector("[data-test-field='laborQuantity']");
@@ -37,17 +37,39 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byTotalPrice = By.CssSelector("[data-test-field=\"priceTotal\"]");
     private By _byWorkBreakdown = By.CssSelector("[data-test-field=\"workBreakdown1\"]");
 
-    #endregion
+    #endregion By elements
 
     #region methods
 
     public void ClickCustomItemsLink() => ActionsHelper.Click(_byCusomItemLink);
 
+    public void ClickOnCountQuantity(int index) => ActionsHelper.Click(_byCount, index: index);
+
     public void ClickOnDeleteIcon() => ActionsHelper.Click(_byDeleteButton);
+
+    public void ClickOnLengthQuantity(int index) => ActionsHelper.Click(_byLength, index: index);
 
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_byItemDescription, index: index);
 
     public void ClickOnReplaceIcon() => ActionsHelper.Click(_byReplaceIcon);
+
+    public void EnterCountInCountQuantityTextbox(string data)
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byCount);
+      ActionsHelper.Click(_byCount);
+      ActionsHelper.Clear(_byInput);
+      ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
+      WaitHelper.PowerNap("large");
+    }
+
+    public void EnterLengthInCountQuantityTextbox(string data)
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byLength);
+      ActionsHelper.Click(_byLength);
+      ActionsHelper.Clear(_byInput);
+      ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
+      WaitHelper.PowerNap("large");
+    }
 
     public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.FIVE_SECONDS);
 
@@ -55,11 +77,11 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public string ReturnTextForCount(int index) => ActionsHelper.ReturnText(_byCount, index: index);
 
-    public string ReturnTextForDrawing(int index) => ActionsHelper.ReturnText(_byDrawing, index: index);
-
     public string ReturnTextForDiscountMultiplier(int index) => ActionsHelper.ReturnText(_byDiscountMultiplier, index: index);
 
-    public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);    
+    public string ReturnTextForDrawing(int index) => ActionsHelper.ReturnText(_byDrawing, index: index);
+
+    public string ReturnTextForItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
 
     public string ReturnTextForLaborHrs(int index) => ActionsHelper.ReturnText(_byLaborHrs, index: index);
 
@@ -89,7 +111,7 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
 
-    public void WaitForDeleteIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byDeleteButton);    
+    public void WaitForDeleteIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byDeleteButton);
 
     public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
 
@@ -97,8 +119,8 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void WaitForNoDataTextToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoData);
 
-    public void WaitForReplaceIconToBeClickableAndVisible()=> WaitHelper.WaitUntilElementIsClickable(_byReplaceIcon);
+    public void WaitForReplaceIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byReplaceIcon);
 
-    #endregion
+    #endregion methods
   }
 }
