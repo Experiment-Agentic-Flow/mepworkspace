@@ -60,9 +60,7 @@ export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
     if (!data.text) {
       data.customItem = null;
     } else {
-      const newItem = { erpJobCode: data.text } as ErpProjectResponse;
-     // this.erpProjects.push(newItem);
-      data.customItem = newItem;
+      data.customItem = { erpJobCode: data.text } as ErpProjectResponse;;
     }
   }
 
