@@ -1,21 +1,24 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.ItemLibrary
 {
   public class ItemsPage : BasePageModel
   {
-
     public ItemsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
 
     #region By locators
 
+    private By _byCancelButton = By.Id("cancelButton");
     private By _byCatalogueNumber = By.Id("txtCatalogNumber");
+    private By _byCountTxtBox = By.CssSelector("#countInput > div > div.dx-texteditor-input-container > input");
     private By _byCreateItemButton = By.Id("createButton");
     private By _byCreateNewCustomItembutton = By.Id("btnCreateNewCustomItem");
+    private By _byFirstDataTestRow = By.CssSelector("[data-test-row=\"0\"]");
     private By _byFolderNameDisplayed = By.CssSelector("[class=\"folder-text sort-order-1\"]");
     private By _byItemDescription = By.Id("txtItemDescription");
     private By _byItemListNameDisplayed = By.CssSelector("[class=\"list-text no-selection sort-order-1\"]");
@@ -23,32 +26,51 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byLabor = By.Id("txtLabor");
     private By _byLaborUnit = By.Id("txtLaborQuantity");
     private By _byLengthBased = By.Id("length-based");
+    private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byManufacturer = By.CssSelector("ng-select[id='txtManufacturer'] input[type='text']");
     private By _byMaterial = By.CssSelector("ng-select[id='txtMaterial'] input[type='text']");
     private By _byPrice = By.Id("txtPrice");
+    private By _byPriceField = By.CssSelector("[data-test-field=\"price\"]");
     private By _byPriceUnit = By.Id("txtPriceQuantity");
     private By _byQuantityIs = By.Id("quantity-is");
     private By _bySizeOne = By.Id("txtSizeOne");
     private By _bySizeThree = By.Id("txtSizeThree");
     private By _bySizeTwo = By.Id("txtSizeTwo");
+    private By _bySubmitButton = By.Id("submitButton");
+    private By _byTakeoffButton = By.Id("add-search-item");
 
-    #endregion
+    #endregion By locators
 
     #region Methods
 
-    public void DoubleClickItemListDisplayed() => ActionsHelper.DoubleClick(_byItemListNameDisplayed);
-
-    public void DoubleClickFolderDisplayed() => ActionsHelper.DoubleClick(_byFolderNameDisplayed);
+    public void ClickAddNewCustomItemButton() => ActionsHelper.Click(_byCreateNewCustomItembutton);
 
     public void ClickCreateItemButton() => ActionsHelper.Click(_byCreateItemButton);
 
-    public void ClickAddNewCustomItemButton() => ActionsHelper.Click(_byCreateNewCustomItembutton);
+    public void ClickFirstDataRow() => ActionsHelper.Click(_byFirstDataTestRow);
+
+    public void ClickTakeoffButton()
+    {
+      ActionsHelper.Click(_byTakeoffButton);
+
+      WaitHelper.WaitUntilElementIsVisible(_byCancelButton);
+
+      WaitHelper.WaitUntilElementIsVisible(_bySubmitButton);
+    }
+
+    public void DoubleClickFolderDisplayed() => ActionsHelper.DoubleClick(_byFolderNameDisplayed);
+
+    public void DoubleClickItemListDisplayed() => ActionsHelper.DoubleClick(_byItemListNameDisplayed);
 
     public void EnterCatalogueNumber(string catalogueNumber)
     {
       ActionsHelper.Clear(_byCatalogueNumber);
       ActionsHelper.SendKeys(_byCatalogueNumber, catalogueNumber);
     }
+
+    public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data);
+
+    public void EnterDataInLengthTextbox(string data) => ActionsHelper.SendKeys(_byLengthTxtBox, data);
 
     public void EnterItemDescription(string itemDescription)
     {
@@ -104,18 +126,18 @@ namespace hcui_e2e.Pages.ItemLibrary
       ActionsHelper.SendKeys(_bySizeOne, Size);
     }
 
+    public void EnterSizeThree(string Size)
+    {
+      ActionsHelper.Clear(_bySizeThree);
+      ActionsHelper.SendKeys(_bySizeThree, Size);
+    }
+
     public void EnterSizeTwo(string Size)
     {
       ActionsHelper.Clear(_bySizeTwo);
       ActionsHelper.SendKeys(_bySizeTwo, Size);
     }
 
-    public void EnterSizeThree(string Size)
-    {
-      ActionsHelper.Clear(_bySizeThree);
-      ActionsHelper.SendKeys(_bySizeThree, Size);
-    }
-   
     public void SelectCountQuantityIs(string CountBasedQuantityIs)
     {
       ActionsHelper.ClickOnEqualText(_byQuantityIs, CountBasedQuantityIs);
@@ -127,7 +149,8 @@ namespace hcui_e2e.Pages.ItemLibrary
       ActionsHelper.ClickOnEqualText(_byLengthBased, LengthBasedQuantityIs);
     }
 
-    #endregion
+    public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField, Times.FIVE_SECONDS);
 
+    #endregion Methods
   }
 }

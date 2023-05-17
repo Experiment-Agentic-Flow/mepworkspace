@@ -2,6 +2,7 @@
   {
     // Scenario : Properties for creation of a custom Style
     "highlighterWidth": "5",
+    "industry":  "Electrical",
     "linePattern": "Dashed",
     "pointSize": "5",
     "pointText": "LCN",
