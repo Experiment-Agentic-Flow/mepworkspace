@@ -1,7 +1,13 @@
-import { ElementSelectorConfig, ReceiveController } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ElementSelectorConfig, ReceiveController, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 export class ElementSelectorReceiveController extends ReceiveController {
+  initFunction: () => void;
+  constructor(initFunction: () => void) {
+    super();
+    this.initFunction = initFunction;
+  }
   public initialize(obj: ElementSelectorConfig): void {
-    console.log(obj);
+    UserConfig.setPortalConfig(obj);
+    this.initFunction();
   }
 }

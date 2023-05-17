@@ -3,7 +3,7 @@
  */
 
 import { Store, select } from '@ngrx/store';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import * as util from '@hcworkspace/teklamep/elementselector/util';
@@ -46,7 +46,8 @@ export class FiltersComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly translocoService: TranslocoService,
-    private readonly aptrinsicService: AptrinsicService
+    private readonly aptrinsicService: AptrinsicService,
+    private readonly changeDetectorRef: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -101,6 +102,7 @@ export class FiltersComponent implements OnInit {
               (UserConfig.getPortalConfig<ElementSelectorConfig>()?.openMode ?? UserConfig.OpenMode) ===
               OpenMode.ForFittings;
           }
+          this.changeDetectorRef.detectChanges();
         });
     }
   }

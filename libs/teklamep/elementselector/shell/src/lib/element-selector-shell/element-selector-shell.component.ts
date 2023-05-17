@@ -69,7 +69,9 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly utilsService: UtilsService,
     @Inject('gainsightKey') gainsightKey: string
   ) {
-    this.receiveMessageService.registerController(new ElementSelectorReceiveController());
+    this.receiveMessageService.registerController(
+      new ElementSelectorReceiveController(() => this.initializeWhenLayoutChange())
+    );
     this.gainsightKey = gainsightKey;
   }
 

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import * as fromESState from '../+state/elementselector-shell.reducer';
 import { Store, select } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
@@ -46,7 +46,8 @@ export class TreeViewComponent implements OnInit {
     private readonly filtersStore: Store<fromESState.FiltersState>,
     private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
-    private readonly aptrinsicService: AptrinsicService
+    private readonly aptrinsicService: AptrinsicService,
+    private readonly changeDetectorRef: ChangeDetectorRef
   ) {}
 
   showLoadingScreenOnTreeView = false;
@@ -148,6 +149,7 @@ export class TreeViewComponent implements OnInit {
       if (selectablePropsLoadingState && this.firstSelectablePropsLoad) {
         this.firstSelectablePropsLoad = false;
       }
+      this.changeDetectorRef.detectChanges();
     });
 
     this.filtersStore.pipe(select(fromESState.getFiltersState)).subscribe((filter) => {
