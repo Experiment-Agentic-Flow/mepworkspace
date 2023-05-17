@@ -17,6 +17,10 @@ export class AssemblyTakeoffFacade {
     this.store.dispatch(AssemblyTakeoffAction.contentSelected({ catalog, itemId }));
   }
 
+  takeoffCommitted() {
+    this.store.dispatch(AssemblyTakeoffAction.takeoffCommitted());
+  }
+  
   countChanged(count) {
     this.store.dispatch(AssemblyTakeoffAction.assemblyCountChanged({ count: count } ));
   }

@@ -29,6 +29,7 @@ export class SharedUserSettingsDataAccessStateService {
     [KEY_BINDING_ACTION.nextSelectedDrawing]: 'right',
     [KEY_BINDING_ACTION.setActiveLayer]: 'shift+l',
     [KEY_BINDING_ACTION.setActiveStyle]: 'shift+s',
+    [KEY_BINDING_ACTION.renameDrawing]: 'f2',
     // [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'space',
   });
 }

@@ -7,7 +7,7 @@ import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-acce
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
 import { of } from 'rxjs';
-import { catchError, filter, map, mergeMap, skipUntil, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 
 import * as AutomaticFittingsActions from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -50,6 +50,7 @@ import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-ac
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -321,7 +322,7 @@ export class OrchestrationEffects {
         this.licenseFacade.featureDevRefactorTakeoff$
       ),
       filter(
-        ([_, featureAutomaticFittings,,, isDevTakeoffRefactor]) =>
+        ([_, featureAutomaticFittings, , , isDevTakeoffRefactor]) =>
           featureAutomaticFittings === true && !isDevTakeoffRefactor
       ),
       map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
@@ -499,6 +500,30 @@ export class OrchestrationEffects {
       filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
       map(() => {
         return TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted();
+      })
+    )
+  );
+
+  linkAnnotation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
+      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
+      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
+      map(() => {
+        //call linkAnnotationSuccess with empty annotation group object because the functionality is still in development
+        var annotationGroup: AnnotationGroup = <any>{};
+        return AnnotationsActions.linkAnnotationSuccess(annotationGroup);
+      })
+    )
+  );
+
+  linkLineItemAnnotationCompleted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationsActions.linkAnnotationSuccess),
+      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
+      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
+      map(() => {
+        return TakeoffOrchestratorActions.linkLineItemAnnotationCompleted();
       })
     )
   );

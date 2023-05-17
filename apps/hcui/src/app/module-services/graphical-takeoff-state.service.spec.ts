@@ -85,6 +85,9 @@ describe('GraphicalTakeoffStateService', () => {
       get featureDevRefactorCustomTakeoff$() {
         return EMPTY;
       },
+      get featureLinkUnlinkAnnotation$() {
+        return of(false);
+      }
     };
 
     const wbsFacadeStub = <any>{
@@ -107,6 +110,8 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const takeoffOrchestratorFacadeStub = <any>{
+      isLinkedSuccessfully$: of(false),
+      linkLineItemAnnotation() {},
       startDeleteTakeoff() {},
       createTakeoffHubConnection() {},
       disconnectTakeoffHub() {},
@@ -639,5 +644,49 @@ describe('GraphicalTakeoffStateService', () => {
 
       expect(emit[0]).toEqual(testcase);
     });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isLinkedSuccessfully$', () => {
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      takeoffOrchestratorFacade.isLinkedSuccessfully$ = of(testcase);
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.isLinkedSuccessfully$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set featureLinkUnlinkAnnotation$', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(testcase));
+
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.featureLinkUnlinkAnnotation$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  it('should call linkLineItemAnnotation on the TakeoffOrchestratorFacade', () => {
+    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOn(takeoffOrchestratorFacade, 'linkLineItemAnnotation');
+    const linkInformation = {
+      estimateLineItemId: 'eliId1',
+      estimateId: 'estId1',
+      annotationGroupId: 'annotationGroupId1',
+      count: 3,
+      length: 0
+    };
+
+    const service: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+    service.linkLineItemAnnotation(linkInformation);
+
+    expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
   });
 });

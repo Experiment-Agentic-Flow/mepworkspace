@@ -40,7 +40,7 @@
 
     <dxi-column [minWidth]="340" caption="{{t('manufacturerProductComponent')}}" dataField="name" cellTemplate="manufacturerCellTemplate"></dxi-column>
     <dxi-column caption="{{t('softDelete')}}" dataField="softDelete" cellTemplate="softDeleteCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
-    <dxi-column caption="{{t('disconnected')}}" dataField="disconnected" cellTemplate="disconnectedCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
+    <dxi-column caption="{{t('discontinued')}}" dataField="discontinued" cellTemplate="discontinuedCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
     <dxi-column caption="{{t('disabled')}}" dataField="disabled" cellTemplate="disabledCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false"></dxi-column>
 
     <div *dxTemplate="let cell of 'manufacturerCellTemplate'">
@@ -58,10 +58,10 @@
       </mep-toggle-button>
     </div>
 
-    <div *dxTemplate="let cell of 'disconnectedCellTemplate'">
+    <div *dxTemplate="let cell of 'discontinuedCellTemplate'">
       <mep-toggle-button
-        (valueChanged)="onToggleDisconnected($event, cell)"
-        [value]="cell.data.disconnected"
+        (valueChanged)="onToggleDiscontinued($event, cell)"
+        [value]="cell.data.discontinued"
       >
       </mep-toggle-button>
     </div>
