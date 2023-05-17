@@ -202,4 +202,13 @@ export interface FaultLevels{
     xe: number;
 }
 
+// Sizing mode for phase conductors set to auto-size.
+export enum PhaseConductorSizingMode {
+    // Conductors sized for current capacity and voltage drop limits.
+    CurrentCapacityAndVoltDrop = 1,
+
+    // Conductors sized for current capacity only.
+    CurrentCapacity = 2
+}
+
 export const accessTokenConstant = 'accessToken';
