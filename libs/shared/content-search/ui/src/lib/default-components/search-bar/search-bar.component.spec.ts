@@ -181,5 +181,33 @@ describe('SearchBarComponent', () => {
 
       expect(contentSourceChangeSpy).toHaveBeenCalledWith('2');
     });
+
+    const cases: any = [false, true];
+
+    cases.forEach((data) => {
+      it('should show or hide the content search dropdown when configuring hideProviderDropdown', () => {
+        fixture = TestBed.createComponent(SearchBarComponent);
+        component = fixture.componentInstance;
+
+        component.searchProviders = [
+          { id: '1', name: 'Provider 1' },
+          { id: '2', name: 'Provider 2' },
+        ];
+        component.hideProviderDropdown = data;
+        fixture.detectChanges();
+
+        if (data) {
+          const contentSourcesDropdown = fixture.debugElement.query(
+            By.css('#content-sources')
+          );
+          expect(contentSourcesDropdown).toBeNull();
+        } else {
+          const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(
+            By.css('#content-sources')
+          ).nativeElement;
+          expect(contentSourcesDropdown).not.toBeNull();
+        }
+      });
+    })
   });
 });

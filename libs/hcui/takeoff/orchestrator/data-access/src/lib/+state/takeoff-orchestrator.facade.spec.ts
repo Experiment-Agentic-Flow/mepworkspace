@@ -80,7 +80,7 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(hub.off).toHaveBeenCalledWith('CreateLineItemsAnnotationError');
     expect(hub.off).toHaveBeenCalledWith('UnlinkLineItemAnnotationCompleted');
     expect(hub.off).toHaveBeenCalledWith('DeleteTakeoffCompleted');
-    expect(hub.off).toHaveBeenCalledWith('LinkAnnotationCompleted');
+    expect(hub.off).toHaveBeenCalledWith('LinkLineItemAnnotationCompleted');
   });
 
   it('saveTakeoff() should dispatch an saveTakeoff() action with the line items and annotation group', () => {
@@ -148,11 +148,11 @@ describe('Service: TakeoffOrchestrator', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const item = { 
-      annotationGroupId: 'annotationGroupId1', 
+    const item = {
+      annotationGroupId: 'annotationGroupId1',
       count: 3,
       estimateId: 'estId1',
-      estimateLineItemId: 'estimateLineItemId1', 
+      estimateLineItemId: 'estimateLineItemId1',
       length: 0
     };
 

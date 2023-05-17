@@ -1,0 +1,392 @@
+[
+  {
+    "id": 1,
+    "headId": 0,
+    "isGroup": true,
+    "name": "Add New Component Group",
+    "type": "Component Group",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 2,
+    "headId": 0,
+    "isGroup": false,
+    "name": "Box & Cabinets",
+    "type": "Component Group",
+    "count": "3",
+    "status": "Approved"
+  },
+  {
+    "id": 3,
+    "headId": 2,
+    "isGroup": true,
+    "name": "Add New Product Class",
+    "type": "Product Class",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 4,
+    "headId": 2,
+    "name": "Box Accessories",
+    "isGroup": false,
+    "type": "Product Class",
+    "count": "2",
+    "status": "Approved"
+  },
+  {
+    "id": 5,
+    "headId": 4,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "Product Type",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 6,
+    "headId": 4,
+    "name": "Add-A-Depth Ring",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 7,
+    "headId": 4,
+    "name": "Box Gasket",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 8,
+    "headId": 2,
+    "name": "Cabinets",
+    "isGroup": false,
+    "type": "Product Class",
+    "count": "2",
+    "status": "Approved"
+  },
+  {
+    "id": 9,
+    "headId": 8,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "Product Type",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 10,
+    "headId": 8,
+    "name": "Telephone Cabinet",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 11,
+    "headId": 8,
+    "name": "Telephone Cabinet 2",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 12,
+    "headId": 2,
+    "name": "Device Box Covers",
+    "isGroup": false,
+    "type": "Product Class",
+    "count": "2",
+    "status": "Approved"
+  },
+  {
+    "id": 13,
+    "headId": 12,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "Product Type",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 14,
+    "headId": 12,
+    "name": "Pre-Ganged Box Cover",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 15,
+    "headId": 12,
+    "name": "Utility Box Cover",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+
+
+  {
+    "id": 16,
+    "headId": 0,
+    "isGroup": false,
+    "name": "Accessories",
+    "type": "Component Group",
+    "count": "3",
+    "status": "Approved"
+  },
+  {
+    "id": 17,
+    "headId": 16,
+    "isGroup": true,
+    "name": "Add New Product Class",
+    "type": "Product Class",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 18,
+    "headId": 16,
+    "name": "Drain Accessories",
+    "isGroup": false,
+    "type": "Product Class",
+    "count": "2",
+    "status": "Approved"
+  },
+  {
+    "id": 19,
+    "headId": 18,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "Product Type",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 20,
+    "headId": 18,
+    "name": "Cast Iron Service Box",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 21,
+    "headId": 18,
+    "name": "Drain Add-ons",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 22,
+    "headId": 16,
+    "name": "HVAC Specialties",
+    "isGroup": false,
+    "type": "Product Group",
+    "count": "2",
+    "status": "Approved"
+  },
+  {
+    "id": 23,
+    "headId": 22,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "Product Type",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 24,
+    "headId": 22,
+    "name": "Air Vent",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 25,
+    "headId": 22,
+    "name": "Temperature Control Valve",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 26,
+    "headId": 16,
+    "name": "Plumbing Equipment",
+    "isGroup": false,
+    "type": "Product Group",
+    "count": "2",
+    "status": "Approved"
+  },
+  {
+    "id": 27,
+    "headId": 26,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "Product Type",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 28,
+    "headId": 26,
+    "name": "Trap Primer",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 29,
+    "headId": 26,
+    "name": "Wall Hydrant",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+
+  {
+    "id": 30,
+    "headId": 0,
+    "isGroup": false,
+    "name": "Conduit Systems",
+    "type": "Component Group",
+    "count": "3",
+    "status": "Approved"
+  },
+  {
+    "id": 31,
+    "headId": 30,
+    "isGroup": true,
+    "name": "Add New Product Class",
+    "type": "Product Class",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 32,
+    "headId": 30,
+    "name": "5 Degree Couplings",
+    "isGroup": false,
+    "type": "Product Class",
+    "count": "2",
+    "status": "Approved"
+  },
+  {
+    "id": 33,
+    "headId": 32,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "Product Type",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 34,
+    "headId": 32,
+    "name": "DB2 Coupling",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 35,
+    "headId": 32,
+    "name": "EB / DB Coupling",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 36,
+    "headId": 30,
+    "name": "Conduit Fittings",
+    "isGroup": false,
+    "type": "Product Group",
+    "count": "2",
+    "status": "Approved"
+  },
+  {
+    "id": 37,
+    "headId": 36,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "Product Type",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 38,
+    "headId": 36,
+    "name": "Short 45 Elbow Female",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 39,
+    "headId": 36,
+    "name": "Short 45 Elbow Female to Male",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 40,
+    "headId": 30,
+    "name": "Locknuts & Bushings",
+    "isGroup": false,
+    "type": "Product Group",
+    "count": "2",
+    "status": "Approved"
+  },
+  {
+    "id": 41,
+    "headId": 40,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "Product Type",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 42,
+    "headId": 40,
+    "name": "Bushing",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 43,
+    "headId": 40,
+    "name": "Grounding Bushing",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  }
+]

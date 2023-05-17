@@ -322,7 +322,7 @@ export class OrchestrationEffects {
         this.licenseFacade.featureDevRefactorTakeoff$
       ),
       filter(
-        ([_, featureAutomaticFittings,,, isDevTakeoffRefactor]) =>
+        ([_, featureAutomaticFittings, , , isDevTakeoffRefactor]) =>
           featureAutomaticFittings === true && !isDevTakeoffRefactor
       ),
       map(([action, _, isAddTakeoffSagaEnabled, annotationGroup]) => {
@@ -504,7 +504,7 @@ export class OrchestrationEffects {
     )
   );
 
-  linkAnnotation$ = createEffect(() => 
+  linkAnnotation$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess),
       withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
@@ -517,7 +517,7 @@ export class OrchestrationEffects {
     )
   );
 
-  linkAnnotationCompleted$ = createEffect(() => 
+  linkLineItemAnnotationCompleted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationsActions.linkAnnotationSuccess),
       withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),

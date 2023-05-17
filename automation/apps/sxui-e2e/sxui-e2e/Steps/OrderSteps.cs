@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json;
@@ -15,19 +16,38 @@ namespace sxui_e2e.Steps
   {
     public string actualDate;
     public string expectedOrder;
+    public string initialQuantity;
+    public string newQuantity;
     public int numberOfOrders;
+    public decimal numericInitialQuantity;
+    public decimal numericNewQuantity;
     public int previousItemCount;
+    private BOMDetailPage _bomdetailPage;
     private MyOrdersPage _myOrdersPage;
     private OrderDetailPage _orderDetailPage;
     private OrderHelper _orderHelper;
     private ITestOutputHelper _outputHelper;
 
-    public OrderSteps(ITestOutputHelper outputHelper, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper)
+    public OrderSteps(ITestOutputHelper outputHelper, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, BOMDetailPage bomdetailPage)
     {
       _myOrdersPage = myOrdersPage;
       _orderDetailPage = orderDetailPage;
       _orderHelper = orderHelper;
       _outputHelper = outputHelper;
+      _bomdetailPage = bomdetailPage;
+    }
+
+    [Then(@"outstanding quantity equals zero and ordered quantity is accurate")]
+    public void ThenOutstandingQuantityEqualsZeroAndOrderedQuantityIsAccurate()
+    {
+      initialQuantity = initialQuantity.Replace(",", "");
+      initialQuantity = initialQuantity.Replace(".00", "");
+      Assert.Equal(initialQuantity, _bomdetailPage.ReturnRequiredQuantity());
+      newQuantity = newQuantity.Replace(".00", "");
+      Assert.Equal(newQuantity, _bomdetailPage.ReturnOrderedQuantity());
+      Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity());
+
+      //_orderHelper.DeleteAllOrders();
     }
 
     [Then(@"the digital order is submitted")]
@@ -104,6 +124,18 @@ namespace sxui_e2e.Steps
     public void WhenTheItemQuantityIsZeroedOut()
     {
       _orderHelper.EnterQuantity("0");
+    }
+
+    [When(@"the user changes the quantity to a larger quantity")]
+    public void WhenTheUserChangesTheQuantityToALargerQuantity()
+    {
+      initialQuantity = _orderDetailPage.ReturnItemQuantity();
+      numericInitialQuantity = Decimal.Parse(initialQuantity);
+      numericNewQuantity = numericInitialQuantity + 100;
+      newQuantity = numericNewQuantity.ToString();
+      _orderHelper.EnterQuantity(newQuantity);
+      _orderHelper.SendOrder();
+      _orderDetailPage.ClickBreadcrumbBom();
     }
 
     [When(@"the user creates an order")]

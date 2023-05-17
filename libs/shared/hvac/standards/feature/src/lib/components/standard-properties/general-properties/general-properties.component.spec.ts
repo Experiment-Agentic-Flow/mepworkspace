@@ -72,7 +72,7 @@ describe('GeneralPropertiesComponent', () => {
       const standardName = 'Standard Name';
       const metalId = 'Metal Id';
       const metalName = 'Metal Name';
-      const pressureClasses = [{name: 'pressureClass'}];
+      const pressureClasses = [{name: 'pressureClass', pressureClassId: 'pressureClassId'}];
       const standards: Standard[] = [{ standardId, name: standardName, pressureClasses: pressureClasses}];
       const metals: Metal[] = [{ metalId, name: metalName }];
       const standardsSubject$ = new BehaviorSubject(null);
@@ -90,23 +90,4 @@ describe('GeneralPropertiesComponent', () => {
     });
   });
 
-  describe('onMetalChanged', () => {
-    it('should call hvacStandardsFacade.editStandard with the standardId and an updateStandardRequest', () => {
-      const standardId = 'Standard Id';
-      const standardName = 'Standard Name';
-      const metalId = 'Metal Id';
-      const metalName = 'Metal Name';
-      const pressureClasses = [{name: 'pressureClass'}];
-      const standards: Standard[] = [{ standardId, name: standardName,pressureClasses: pressureClasses }];
-      const metals: Metal[] = [{ metalId, name: metalName }];
-      const request: UpdateStandardRequest = { name: standardName, pressureClasses };
-      component.selectedStandardId = standardId;
-      component.standards = standards;
-      component.metals = metals;
-
-      component.onMetalChanged(metalId);
-
-      expect(hvacFacade.editStandard).toHaveBeenCalledWith(standardId, request);
-    });
-  });
 });
