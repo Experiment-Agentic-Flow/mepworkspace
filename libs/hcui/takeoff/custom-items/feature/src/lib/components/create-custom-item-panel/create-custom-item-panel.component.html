@@ -3,4 +3,7 @@
   data-test="createCustomItemPanel"
   [title]="'takeoffCustomItemsFeature.customItem.customItemTitle' | transloco"
 >
+  <div *mepFormTemplate="let form of 'details'" class="create-custom-item-detail">
+    <mep-create-custom-item-detail [takeoffForm]="form"></mep-create-custom-item-detail>
+  </div>
 </mep-takeoff-panel>

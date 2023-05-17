@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   CustomItemDataSourceBuilderService,
   CustomItemsTakeoffFacade,
@@ -41,6 +41,8 @@ export class CustomItemsTakeoffComponent implements OnInit, OnDestroy {
     const item = {
       catalog: Catalog.Custom,
       itemId: '',
+      itemDescription: '',
+      catalogNumber: '',
     } as EstimateLineItem;
 
     this.customItemsTakeoffFacade.createCustomItem(item);

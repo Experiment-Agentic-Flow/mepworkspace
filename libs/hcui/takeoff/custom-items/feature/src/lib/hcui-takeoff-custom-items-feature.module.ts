@@ -13,6 +13,9 @@ import { CustomItemsTakeoffPanelComponent } from './components/custom-items-take
 import { CustomItemsTakeoffComponent } from './components/custom-items-takeoff/custom-items-takeoff.component';
 import { featureScopeLoader, scopeName } from './transloco.scope';
 import { CreateCustomItemPanelComponent } from './components/create-custom-item-panel/create-custom-item-panel.component';
+import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
+import { CreateCustomItemDetailComponent } from './components/create-custom-item-detail/create-custom-item-detail.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
@@ -24,15 +27,24 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
     TranslocoModule,
     DxDataGridModule,
     SharedUserInterfaceMepGridModule,
     HcuiTakeoffSharedFeatureModule,
     HcuiTakeoffCustomItemsDataAccessModule,
+    SharedEstimatingUserInterfaceContentModule,
     TranslocoLocaleModule.forRoot(),
     RouterModule.forChild(takeoffCustomItemsFeatureRoutes),
   ],
-  declarations: [CustomItemsTakeoffComponent, CustomItemGridComponent, CustomItemsTakeoffPanelComponent, CreateCustomItemPanelComponent],
+  declarations: [
+    CustomItemsTakeoffComponent,
+    CustomItemGridComponent,
+    CustomItemsTakeoffPanelComponent,
+    CreateCustomItemPanelComponent,
+    CreateCustomItemDetailComponent,
+  ],
   providers: [
     CustomItemGridConfigFactory,
     {
