@@ -65,4 +65,17 @@ export class ContentLifecycleRequestComponent implements OnInit {
       return dialogResult;
     });
   }
+
+  public getBeforeAfterClass(value: string){
+    return value !== '-' ? 'cell-color' : 'empty-cell';
+  }
+
+  public getNotApprovedStatusClass(value: string) {
+    return (value === this.approvalStatusEnum.NotApproved) ? 'close-icon-reject' : 'close-icon';
+  } 
+
+  public getApprovedStatusClass(value: string) {
+    return (value === this.approvalStatusEnum.Approved) ? 'check-icon-approve' : 'check-icon';
+  } 
+   
 }
