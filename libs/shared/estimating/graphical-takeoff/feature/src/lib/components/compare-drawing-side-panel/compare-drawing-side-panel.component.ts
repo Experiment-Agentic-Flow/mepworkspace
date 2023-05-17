@@ -40,7 +40,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   isExportOverlayPopupOpen = false;
 
   constructor(
-    private stateService: StateService, 
+    public stateService: StateService, 
     private canvasManager: CanvasManager,
     private translocoService: TranslocoService,
   ) {
@@ -60,9 +60,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
         let drawingId: string;
-        
-        console.log("selectedDrawing: " + selectedDrawing?.id);
-        console.log("savedOverlays: " + savedOverlays.map(sol => sol.name).join(","));
+        // watch for case where selectedDrawing is undefined, not sure why that would be but it seems to happen sometimes
         if (selectedDrawing) {
           drawingId = selectedDrawing.id;
           this.activeDrawing = selectedDrawing;
@@ -78,7 +76,6 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
             overlay?.initialDrawingId === drawingId || overlay?.revisedDrawingId === drawingId
         );
 
-        console.log("overlaysForDrawing: " + this.overlaysForDrawing.map(sol => sol.name).join(","));
         return this.overlaysForDrawing;
       })
     );
@@ -130,16 +127,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
 
   onChangedOverlaySettings(event: { isOverlayImage: boolean; color?: string, transparency?: number }) {
     if (this.currentOverlay && event) {
-      const newOverlay = { } as DrawingOverlay;
-
-      this.currentOverlay = this.currentOverlay as DrawingOverlay;
-      Object.assign(newOverlay, this.currentOverlay);
-      const index = this.overlaysForDrawing.indexOf(this.currentOverlay);
-      if (index >= 0) {
-        this.overlaysForDrawing = this.overlaysForDrawing.splice(index, 1);
-        this.overlaysForDrawing.push(newOverlay);
-        this.currentOverlay = newOverlay;
-      }
+      this.cloneAndReplaceCurrentOverlay();
 
       if (event.isOverlayImage) {
         if (event.color != undefined)
@@ -154,7 +142,23 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       }
 
       this.stateService.updateDrawingOverlay(this.currentOverlay);      
-      //this.currentOverlayChange.emit(this.currentOverlay);
+    }
+  }
+
+  cloneAndReplaceCurrentOverlay() {
+    // for some reason, we are having trouble updating "this.currentOverlay" properties, javascript is 
+    // throwing an exception about not allowing new fields to be added to the object, even though 
+    // "this.currentOverlay" is a plain javascript object (not even a class object).  So we are cloning 
+    // the object and replacing it in the "this.overlaysForDrawing" array.  This allows the assignments like   
+    // "this.currentOverlay.initialDrawingColor = event.color" to proceed.
+    const newOverlay = { } as DrawingOverlay;
+    Object.assign(newOverlay, this.currentOverlay);
+    const index = this.overlaysForDrawing.indexOf(this.currentOverlay);
+    this.currentOverlay = newOverlay;
+    if (index >= 0) {
+      this.overlaysForDrawing[index] = this.currentOverlay;
+    } else {
+      this.overlaysForDrawing.push(this.currentOverlay);
     }
   }
 
