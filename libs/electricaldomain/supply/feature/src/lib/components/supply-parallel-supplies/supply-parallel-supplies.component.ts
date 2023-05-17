@@ -42,6 +42,14 @@ export class SupplyParallelSuppliesComponent implements OnInit {
     this.isValid.emit(this.isValidNumberInParallel);
   }
 
+  get singleSupplyParallelModeText(): string {
+    return SINGLE_SUPPLY_MODE;
+  }
+
+  get parallelSupplyParallelModeText(): string {
+    return PARALLEL_SUPPLY_MODE;
+  }
+
   numberInParallelForParallelSupplyModeValidationError(numberOptions: NumberOptions): string {
     if(this.isSingleSupplyParallelMode){
       return "";
@@ -49,8 +57,8 @@ export class SupplyParallelSuppliesComponent implements OnInit {
     
     var numberOptionsDeepClone = (JSON.parse(JSON.stringify(numberOptions)));
 
-    // When the number of parallel supplies is different from one this means that we are not in the "Single Supply" parallel mode,
-    // but in the "Parallel Supplies" parallel mode, thus the minimum values for parallel supplies can not be of value 1 anymore and we change it to the value of 2.
+    // When the number of parallel supplies is different from 1 this means that we are not in the "Single Supply" parallel mode, but in the "Parallel Supplies" parallel mode,
+    // thus the minimum values for parallel supplies can not be of value 1 anymore and we have to change it to the value of 2.
     // Ending remark: This code is used only for the purpose of creating an error message.
     if(numberOptionsDeepClone.minValue === 1 && numberOptionsDeepClone.minValueInclusive){
       numberOptionsDeepClone.minValue = 2;
