@@ -12,21 +12,25 @@ import { filter, takeUntil } from 'rxjs/operators';
 export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   private unsubscribe$ = new Subject<void>();
-
+  readonly withoutEmit = { emitEvent: false };
+  
   constructor(private sharedTakeoffFacade: SharedTakeoffFacade) {}
 
   ngOnInit(): void {
     this.setupTakeoffForm();
-    this.updateTakeoffForm();
+    this.updateFormOnTakeoffChange();
+    this.updateTakeoffOnFormEdit();
+  }
 
+  private updateFormOnTakeoffChange() {
     this.sharedTakeoffFacade.activeTakeoff$
       .pipe(
         filter((takeoff) => !!takeoff),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((takeoff) => {
-        this.takeoffForm.controls.description.setValue(takeoff.description, { emitEvent: false });
-        this.takeoffForm.controls.catalogNumber.setValue(takeoff.catalogNumber, { emitEvent: false });
+        this.takeoffForm.controls.description.setValue(takeoff.description, this.withoutEmit);
+        this.takeoffForm.controls.catalogNumber.setValue(takeoff.catalogNumber, this.withoutEmit);
       });
   }
 
@@ -35,7 +39,7 @@ export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
     this.takeoffForm.addControl('catalogNumber', new FormControl('', []));
   }
 
-  private updateTakeoffForm() {
+  private updateTakeoffOnFormEdit() {
     this.takeoffForm.controls.description.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe((description) => {
       this.sharedTakeoffFacade.updateTakeoffDescription(description);
     });

@@ -61,7 +61,7 @@ describe('ItemCatalogNumberComponent', () => {
     component.isEditable = true;
     fixture.detectChanges();
 
-    const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemCatalogNumberInput']`))
+    const inputElement = fixture.debugElement.query(By.css(`[data-test-input='itemCatalogNumber']`))
       .nativeElement as HTMLTextAreaElement;
 
     expect(inputElement.placeholder).toEqual('en.sharedEstimatingUserInterfaceContent.itemCatalogNumber.placeholder');
