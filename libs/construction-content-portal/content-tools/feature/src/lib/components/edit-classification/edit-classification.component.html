@@ -32,32 +32,37 @@
       cellTemplate="statusTemplate"
       [allowSorting]="false"
     ></dxi-column>
-    <dxi-column [width]="100" alignment="center" [allowEditing]="false" cellTemplate="moveTemplate"></dxi-column>
     <dxi-column caption="{{t('edit')}}" type="buttons">
       <dxi-button name="edit" [visible]="isEditIconVisible"></dxi-button>
     </dxi-column>
 
     <div *dxTemplate="let cell of 'componentGroupTemplate'">
-      <div *ngIf="cell.data.isGroup else name">
+      <div *ngIf="cell.data.isGroup else parentName">
         <div class="new-component-link" (click)="onAddNewGroup(cell)">{{cell.data.name}}</div>
       </div>
-      <ng-template #name>{{cell.data.name}} <span class="total-count">{{cell.data.count}}</span></ng-template>
-    </div>
-
-    <div *dxTemplate="let cell of 'moveTemplate'">
-      <div *ngIf="(cell.data.isGroup || !cell.data.headId) else name">
-      </div>
-      <ng-template #name>
-        <dx-button
-          id="editClassificationMoveBtn"
-          class="move-btn"
-          hint="{{t('move')}}"
-          stylingMode="contained"
-          type="normal"
-          icon="/assets/images/move.svg"
-          (click)="onMoveRequest(cell)"
-          >
-        </dx-button>
+      <ng-template #parentName>{{cell.data.name}} <span class="total-count">{{cell.data.count}}</span>
+        <i id="moveItem{{cell.rowIndex}}"
+          class="modus-icons more-items-icon" 
+          aria-hidden="true" 
+          *ngIf="!(cell.data.isGroup || !cell.data.headId)" 
+          (click)="onMoreItemsClick(cell)">more_vertical
+        </i>
+        <dx-popover [wrapperAttr]="{ class: 'move-wrapper'}" target="{{ popoverTarget }}" [(visible)]="popoverVisible">
+          <div *dxTemplate="let data of 'content'">
+            <div>
+              <dx-button
+                id="editClassificationMoveBtn"
+                class="move-btn"
+                text="{{t('move')}}"
+                stylingMode="contained"
+                type="normal"
+                icon="/assets/images/move.svg"
+                (click)="onMoveRequest()"
+                >
+              </dx-button>
+            </div>
+          </div>
+        </dx-popover>
       </ng-template>
     </div>
 
