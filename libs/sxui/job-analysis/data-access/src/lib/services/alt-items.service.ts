@@ -29,7 +29,7 @@ export class AltItemsService {
     const testData: Array<AltItem> = [];
 
     for (let i = 0; i < pageSize; i++) {
-      const id = this.getRandomInt(100, 200);
+      const id = (pageNumber * pageSize) + (i + 1);
       const price = this.getRandomInt(100, 200);
       const resUpc = this.getRandomInt(100000, 200000);
       const size = this.getRandomInt(1, 4);
@@ -43,7 +43,7 @@ export class AltItemsService {
         price: `${price}`,
       } as AltItem);
     }
-
+    
     return testData;
   };
 
