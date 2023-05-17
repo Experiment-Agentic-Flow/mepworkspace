@@ -7,7 +7,6 @@
     [isDisabled]="isActiveTakeoff"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
-    [mepSpinner]="isSpinnerVisible" mepSpinnerSize="large" mepSpinnerPosition="centre"
   >
   </mep-drawing-tab>
 </div>
@@ -439,11 +438,4 @@
   (snackbarOk)="onLinkedViewNextBtnClicked()"
   (snackbarCancel)="onLinkedViewCancelled()"
   [config]="snackbarService.linkedViewNextConfig"
-></mep-snackbar>
-
-<mep-snackbar
-  *ngIf="snackbarService.annotationLinkConfig"
-  (snackbarOk)="onAnnotationLinkBtnClicked()"
-  (snackbarCancel)="onAnnotationLinkCancelled()"
-  [config]="snackbarService.annotationLinkConfig"
 ></mep-snackbar>

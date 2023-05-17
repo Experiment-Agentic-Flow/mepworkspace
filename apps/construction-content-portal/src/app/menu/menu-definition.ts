@@ -71,7 +71,7 @@ export class MenuDefinition {
           items: [],
         },
         {
-          id: 'menuSearchEditClassificationComponent',
+          id: 'menuSearchEditClassification',
           text: this.translocoService.translate('leftNavigation.editClassification'),
           link: '/contentTools/editClassification',
           icon: '',
@@ -84,7 +84,7 @@ export class MenuDefinition {
   contentEnhancementRequest(): Menu {
     return {
       id: 'menuContentEnhancementRequests',
-      text: this.translocoService.translate('leftNavigation.contentEnhancementRequests'),
+      text: this.translocoService.translate('leftNavigation.enhancementRequests'),
       link: '',
       icon: 'requests.svg',
       items: [

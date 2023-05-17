@@ -170,8 +170,9 @@
 ::ng-deep #jobTransformDerivedHeader,
 ::ng-deep #jobTransformDerivedValue,
 ::ng-deep #jobTransformDerivedUom {
-  max-height: calc(100vh - 199px) !important;
-  width: 100% !important;
+  // tempoararly disabling scroll
+  // max-height: calc(100vh - 199px) !important;
+  // width: 100% !important;
   .dx-datagrid-table .dx-sort-down::before {
     content: '\f053';
     margin-right: 10px;

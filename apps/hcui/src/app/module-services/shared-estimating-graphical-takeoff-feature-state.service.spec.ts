@@ -15,7 +15,7 @@ import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/dat
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -47,13 +47,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       userSettings$: of(),
     });
 
-    const takeoffOrchestratorFacadeStub = <any>{
-      get isLinkedSuccessfully$() {
-        return EMPTY;
-      },
-      linkLineItemAnnotation() {},
-    };
-
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
@@ -67,10 +60,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
-        },
-        {
-          provide: TakeoffOrchestratorFacade,
-          useFactory: () => takeoffOrchestratorFacadeStub,
         },
       ],
     });
