@@ -195,7 +195,7 @@
     "headId": 16,
     "name": "HVAC Specialties",
     "isGroup": false,
-    "type": "Product Group",
+    "type": "Product Class",
     "count": "2",
     "status": "Approved"
   },
@@ -231,7 +231,7 @@
     "headId": 16,
     "name": "Plumbing Equipment",
     "isGroup": false,
-    "type": "Product Group",
+    "type": "Product Class",
     "count": "2",
     "status": "Approved"
   },
@@ -322,7 +322,7 @@
     "headId": 30,
     "name": "Conduit Fittings",
     "isGroup": false,
-    "type": "Product Group",
+    "type": "Product Class",
     "count": "2",
     "status": "Approved"
   },
@@ -358,7 +358,7 @@
     "headId": 30,
     "name": "Locknuts & Bushings",
     "isGroup": false,
-    "type": "Product Group",
+    "type": "Product Class",
     "count": "2",
     "status": "Approved"
   },

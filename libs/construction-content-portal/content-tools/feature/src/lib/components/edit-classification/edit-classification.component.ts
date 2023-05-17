@@ -53,8 +53,8 @@ export class EditClassificationComponent implements OnInit {
   public onMoveRequest(row) {
     this.selectedMoveTo = null;
     row.data.type === "Product Class"
-      ? this.moveToItems = componentGroupsMock
-      : this.moveToItems = productClassesMock
+      ? this.moveToItems =  JSON.parse(JSON.stringify(componentGroupsMock))
+      : this.moveToItems =  JSON.parse(JSON.stringify(productClassesMock))
     this.moveRequestSelectedSource = row.data.name;
 
     let mainIdx = this.editClassificationDataSource.findIndex(r=>r.id === row.data.headId)
