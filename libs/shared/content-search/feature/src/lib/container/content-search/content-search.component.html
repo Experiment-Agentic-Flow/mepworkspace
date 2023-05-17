@@ -22,6 +22,7 @@
       <div class="action-panel">
         <mep-content-search-action-panel
           [options]="options.actions"
+          [showSelectedSearchResultsCount]="options.searchResults.enableMultiSelect"
           (addItem)="onAddItem()"
           (createItem)="onCreateItem()"
         >

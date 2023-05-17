@@ -41,10 +41,11 @@
   "manufacturerNameRequired": "Manufacturer name is required",
   "manufacturerUrlRequired": "URL is required",
   "parentManufacturerRequired": "Parent manufacturer name is required",
-  "searchEditClassificationComponent": "Search & Edit Classification of Component",
+  "editClassification": "Edit Classification",
   "componentGroups": "Component Groups",
   "move": "Move",
   "moveRequest": "Move Request",
   "select": "Select...",
-  "moveTo": "Move To"
+  "moveTo": "Move To",
+  "typeInKeywordToSearch": "Type in keyword to search"
 }

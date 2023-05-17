@@ -1,15 +1,17 @@
 @import 'trimbleThemes/theme.scss';
 
-.new-component-link{
-  color: $col_trimble_blue;
-  text-decoration: underline;
+#editClassificationGrid{
+  max-height: calc(100vh - 105px) !important;
+  min-width: 100%;
+}
+
+.row {
+  margin-left: 0px !important;
+  margin-right: 0px !important;
 }
 
 .edit-classification {
-  height: 100%;
-  width: 100%;
   background-color: $col_neutral_gray_light;
-  overflow: scroll;
   &-header {
     padding: 10px;
     &-text {
@@ -20,6 +22,20 @@
       line-height: 36px;
       color: $col_gray_13;
     }
+  }
+  .new-component-link{
+    color: $col_trimble_blue;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .total-count {
+    margin-left: 5px;
+    color: #7D808D;
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 21px;
   }
 }
 
@@ -133,6 +149,43 @@
   padding: 10px !important;
 }
 
+:host ::ng-deep .edit-classification-moveapprovalpending .colored-chip {
+  color: #e49325 !important;
+  background-color: #e0eccf !important;
+  border-color: #e0eccf !important;
+  padding: 10px !important;
+}
+
+::ng-deep .move-to.ng-dropdown-panel:not(.ignore-overrides) {
+  margin-top: 4px;
+  border-radius: 0px;
+  box-shadow: 0px 0px 3px rgba(54, 53, 69, 0.4);
+  z-index: 101000 !important;
+
+  & .ng-option {
+    white-space: normal;
+
+    &.ng-option-selected {
+      background-color: $col_white;
+      color: $col_blue_dark;
+      font-weight: bold;
+
+      &::before {
+        font-family: trimble-icons !important;
+        content: '\f177'; /* ticons-check */
+        position: absolute;
+        right: 8px;
+        font-weight: bold;
+      }
+    }
+
+    &.ng-option-marked:not(.ng-option-selected) {
+      background-color: $col_blue_pale_2;
+      font-weight: 600;
+    }
+  }
+}
+
 .move-request {
   label {
     font-family: 'Open Sans';
@@ -167,6 +220,9 @@
       width: 87px;
     }
   }
+  .dx-field-label {
+    width: 100%;
+  }
 }
 
 .mandatory-field {
@@ -174,32 +230,26 @@
   margin-left: 3px;
 }
 
-::ng-deep .move-to.ng-dropdown-panel:not(.ignore-overrides) {
-  margin-top: 4px;
-  border-radius: 0px;
-  box-shadow: 0px 0px 3px rgba(54, 53, 69, 0.4);
-  z-index: 101000 !important;
+.more-items-icon{
+  float: right;
+}
 
-  & .ng-option {
-    white-space: normal;
-
-    &.ng-option-selected {
-      background-color: $col_white;
-      color: $col_blue_dark;
-      font-weight: bold;
-
-      &::before {
-        font-family: trimble-icons !important;
-        content: '\f177'; /* ticons-check */
-        position: absolute;
-        right: 8px;
-        font-weight: bold;
-      }
-    }
-
-    &.ng-option-marked:not(.ng-option-selected) {
-      background-color: $col_blue_pale_2;
-      font-weight: 600;
-    }
+::ng-deep .move-wrapper .dx-popup-normal {
+  padding-bottom: 0px !important;
+  padding-top: 0px !important;
+  border-radius: 4px;
+  box-shadow: none !important;
+}
+::ng-deep .move-wrapper .dx-overlay-content .dx-popup-content {
+  width: 104px !important;
+  height: 32px !important;
+  padding: 0px !important;
+  .dx-overlay-content {
+    padding: 0px !important;
   }
+}
+
+::ng-deep .dx-button-normal {
+  background-color: $col-white;
+  border: none;
 }
