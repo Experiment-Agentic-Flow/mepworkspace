@@ -6,10 +6,27 @@ import { AltItemsAdapter } from './alt-items.adapter';
 import { AltItemsService } from '../services/alt-items.service';
 import { AltItem, ProductClassification } from '@hcworkspace/sxui/job-analysis/model';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
-import { PagedSearchResults, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
+import { PagedSearchResults, ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 import { Guid } from 'guid-typescript';
 
-describe('AltItemsAdapter', () => {
+describe('AltItemsAdapter', () => {     
+  const filterMockData = [
+    {
+      filterKey: 'manufacturerName',
+      filterTitle: 'Manufacturer',
+      filterItems: ['List Value', 'American Pipe', 'Custom Pipe', 'Test Value', 'Test Value1'],
+    },
+    {
+      filterKey: 'productClass',
+      filterTitle: 'Item Type',
+      filterItems: ['item-type-1', 'item-type-2', 'item-type-3', 'item-type-4'],
+    },
+    {
+      filterKey: 'componentName',
+      filterTitle: 'Size',
+      filterItems: ['size-1', 'size-2', 'size-3', 'size-4'],
+    },
+  ] as ResultFilterCategory[]
   beforeEach(() => {
     const mockData: SearchFilterCategory[] = [
       {
@@ -82,6 +99,7 @@ describe('AltItemsAdapter', () => {
       totalItems: 972,
       totalPages: 20,
     };
+
     const altItemsServiceStub = MockService(AltItemsService, {
       search(pageNumber: number, pageSize: number): Observable<SearchResponse<AltItem>> {
         return of(searchMockData);
@@ -95,6 +113,9 @@ describe('AltItemsAdapter', () => {
       getDrillDownFilterData() {
         return of(mockData);
       },
+      getResultFilterData() {
+        return of(filterMockData);
+      }
     });
 
     TestBed.configureTestingModule({
@@ -134,7 +155,7 @@ describe('AltItemsAdapter', () => {
   describe('Results Filtering', () => {
     it('should be configured to support results filtering', () => {
       const subject = TestBed.inject(AltItemsAdapter);
-      expect(subject.resultsFilteringSupported).toEqual(false);
+      expect(subject.resultsFilteringSupported).toEqual(true);
     });
   });
 
@@ -186,4 +207,22 @@ describe('AltItemsAdapter', () => {
       expect(runPagedSearchQuerySpy).toHaveBeenCalled();
     });
   });
+
+
+  describe('Results Filtering', () => {
+    it('should be configured to support results filtering', () => {
+      const subject = TestBed.inject(AltItemsAdapter);
+      expect(subject.resultsFilteringSupported).toEqual(true);
+    });
+
+    describe('loadResultFilters', () => {
+      it('should load result filters', () => {
+        const subject = TestBed.inject(AltItemsAdapter);
+        let filterResult: ResultFilterCategory[] = [];
+        subject.loadResultFilters(null,null).subscribe((result) => (filterResult= result));
+
+        expect(filterResult).toEqual(filterMockData);
+      });
+    })
+  })
 });
