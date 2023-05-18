@@ -10,6 +10,15 @@ import { PagedSearchResults, SearchFilterCategory } from '@hcworkspace/shared/co
 import { Guid } from 'guid-typescript';
 
 describe('AltItemsAdapter', () => {
+  const subCategoriesMockData = [
+    {
+      id: Guid.create().toString(),
+      filterHeading: 'Boxes & Cabinets',
+      filterKey: 'componentGroup',
+      filterValue: ['Boxes & Cabinets'],
+      hasChildren: false,
+    },
+  ];
   beforeEach(() => {
     const mockData: SearchFilterCategory[] = [
       {
@@ -67,7 +76,7 @@ describe('AltItemsAdapter', () => {
           resManufacturer: 'manufacturer-1-1',
           resManufacturerCatalogCode: 'EMTELB1-1/2X30-1-1',
           size: '1',
-          price: '166',
+          price: 166,
         },
         {
           id: 156,
@@ -76,7 +85,7 @@ describe('AltItemsAdapter', () => {
           resManufacturer: 'manufacturer-1-2',
           resManufacturerCatalogCode: 'EMTELB1-1/2X30-1-2',
           size: '2',
-          price: '132',
+          price: 132,
         },
       ],
       totalItems: 972,
@@ -94,6 +103,9 @@ describe('AltItemsAdapter', () => {
       },
       getDrillDownFilterData() {
         return of(mockData);
+      },
+      getSubCategoriesFilterData() {
+        return of(subCategoriesMockData);
       },
     });
 
@@ -167,6 +179,24 @@ describe('AltItemsAdapter', () => {
         });
       });
     });
+
+    describe('loadFilterSubCategories', () => {
+      [
+        { key: ProductClassification.manufacturerName, heading: 'Manufacturer' },
+        { key: ProductClassification.componentGroup, heading: 'Component Group' },
+      ].forEach((testCase) => {
+        it(`should provide the sub category: ${testCase.key}`, () => {
+          const subject = TestBed.inject(AltItemsAdapter);
+
+          // Act
+          let result: SearchFilterCategory[];
+          subject.loadFilterSubCategories(testCase.key, '', []).subscribe((categories) => (result = categories));
+
+          // Assert
+          expect(result).toEqual(subCategoriesMockData);
+        });
+      });
+    });
   });
 
   describe('Search Query ', () => {
@@ -182,7 +212,7 @@ describe('AltItemsAdapter', () => {
       const subject = TestBed.inject(AltItemsAdapter);
       const runPagedSearchQuerySpy = spyOn(subject, 'runPagedSearchQuery').and.callThrough();
       subject.runPagedSearchQuery(param).subscribe((response) => (altItemsResults = response));
-      expect(altItemsResults.totalCount).toEqual(972)
+      expect(altItemsResults.totalCount).toEqual(972);
       expect(runPagedSearchQuerySpy).toHaveBeenCalled();
     });
   });
