@@ -12,7 +12,7 @@ import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model
   styleUrls: ['./manage-procurement-project.component.scss'],
 })
 export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
-  @Input() loarErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+  @Input() loadErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   private unsubscribe = new Subject();
 
@@ -27,22 +27,22 @@ export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.projectForm = this.manageProcurementProjectService.getProjectForm();
 
-    this.loarErpProjectsEvent.subscribe(() => {
-      this.getAllErpProjects();
+    this.loadErpProjectsEvent.subscribe(() => {
+      this.loadAllErpProjects();
     });
   }
 
-  async getAllErpProjects() {
-    const response = await this.getErpProjectsByPage();
+  async loadAllErpProjects() {
+    const response = await this.loadErpProjectsByPage();
     this.erpProjects = [...response.erpProjects];
 
     for (let index = 2; index <= response.totalPages; index++) {
-      const nextPageResponse = await this.getErpProjectsByPage(index);
+      const nextPageResponse = await this.loadErpProjectsByPage(index);
       this.erpProjects = [...nextPageResponse.erpProjects];
     }
   }
 
-  async getErpProjectsByPage(pageNumber = 1): Promise<{erpProjects: ErpProjectResponse[], totalPages: number}> {
+  async loadErpProjectsByPage(pageNumber = 1): Promise<{erpProjects: ErpProjectResponse[], totalPages: number}> {
     return new Promise((resolve) => {
       this.projectsFacade.loadErpProjects(pageNumber);
       this.projectsFacade.erpProjects$

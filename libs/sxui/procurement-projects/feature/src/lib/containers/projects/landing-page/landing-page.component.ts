@@ -17,7 +17,7 @@ import { StateService } from '../../../application-services/state.service';
   styleUrls: ['./landing-page.component.scss'],
 })
 export class LandingPageComponent implements OnInit, OnDestroy {
-  loarErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+  loadErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -114,7 +114,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   }
 
   onEditProjectClicked() {
-    this.loarErpProjectsEvent.emit();
+    this.loadErpProjectsEvent.emit();
     this.isManageProjectPopUpVisible = true;
   }
 
