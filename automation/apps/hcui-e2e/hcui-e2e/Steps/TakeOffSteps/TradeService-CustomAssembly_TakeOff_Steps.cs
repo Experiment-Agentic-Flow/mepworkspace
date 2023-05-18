@@ -31,6 +31,9 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private CustomItemsData cusLnCAssembly_02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[7];
     private CustomItemsData cusLnCAssembly_03 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[3];
     private CustomItemsData cusLnCAssembly_04 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[8];
+    private CustomItemsData cusLnCAssembly_05 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[9];
+    private CustomItemsData cusLengthOnlyAssembly_02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[10];
+    private CustomItemsData cusLnCAssembly_06 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/customAssembly/customAssembly.json"))[11];
     private Content length_Assembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[1];
     private Content length_Assembly_02 = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[2];
     private Content lncAssembly = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/customAssembly/Assemblies.json"))[4];
@@ -61,13 +64,32 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the Custom LnC Assembly by adding a length based Favorites item is displayed in the audit trail")]
+    public void ThenTheCustomLnCAssemblyByAddingALengthBasedFavoritesItemIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
     [Then(@"the Custom Length only assembly by adding a Length based Favorites item is displayed in the audit trail")]
+    public void ThenTheCustomLengthOnlyAssemblyByAddingALengthBasedFavoritesItemIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLengthOnlyAssembly, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
     [Then(@"the Custom Length only assembly by adding a Length based Trade Service item is displayed in the audit trail")]
     public void ThenTheCustomLengthOnlyAssemblyByAddingALengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLengthOnlyAssembly, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLengthOnlyAssembly_02, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -83,24 +105,22 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"the Custom LnC assembly with a length based Favorites item is displayed in the audit trail")]
     [Then(@"the Custom LnC assembly by adding a length based Trade Service is displayed in the audit trail")]
     public void ThenTheCustomLnCAssemblyByAddingALengthBasedTradeServiceIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_04, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_06, 0);
 
       _projectHelper.DeleteAllProjects();
     }
 
-    [Then(@"the Custom LnC Assembly by adding a length based Favorites item is displayed in the audit trail")]
     [Then(@"the Custom LnC assembly by adding a Length based Trade Service item is displayed in the audit trail")]
     public void ThenTheCustomLnCAssemblyByAddingALengthBasedTradeServiceItemIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_05, 0);
 
       _projectHelper.DeleteAllProjects();
     }
@@ -112,6 +132,16 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_03, 0);
+
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the Custom LnC assembly with a length based Favorites item is displayed in the audit trail")]
+    public void ThenTheCustomLnCAssemblyWithALengthBasedFavoritesItemIsDisplayedInTheAuditTrail()
+    {
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, cusLnCAssembly_04, 0);
 
       _projectHelper.DeleteAllProjects();
     }
