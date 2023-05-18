@@ -22,7 +22,7 @@ export class TakeoffManagerOverviewComponent {
 
   ngOnInit(): void {
     this.takeoffItems = mockTakeoffItems;
-    this.quantityTakeoffItemDetailsFacade.updatedTakeoffItemDescription$.pipe(takeUntil(this.unsubscribe$)).subscribe((newTakeoffItemDesc) => {
+    this.quantityTakeoffItemDetailsFacade.takeoffItemDescription$.pipe(takeUntil(this.unsubscribe$)).subscribe((newTakeoffItemDesc) => {
       if(newTakeoffItemDesc){
         let itemWithDesc = this.takeoffItems.find(item => item.itemDescription.toLowerCase() === newTakeoffItemDesc.toLowerCase());
         this.quantityTakeoffItemDetailsFacade.setIsItemDescriptionUniqueError(itemWithDesc? true: false);

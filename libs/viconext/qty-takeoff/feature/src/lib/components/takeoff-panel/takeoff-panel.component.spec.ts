@@ -171,7 +171,7 @@ describe('TakeoffPanelComponent', () => {
         .injector.get(SliderPanelComponent);
       sharedPanel.close.emit();
 
-      component.onPanelCloseClicked();
+      component.onPanelCloseClick();
 
       expect(component.isOpen).toEqual(false);
       expect(takeoffPanelFacade.takeoffPanelClosed).toHaveBeenCalled();
@@ -200,11 +200,11 @@ describe('TakeoffPanelComponent', () => {
     it('should emit an event that the panel has been comitted', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(component.committed, 'emit');
+      spyOn(component.takeoffComitted, 'emit');
 
       component.onFormSubmit();
 
-      expect(component.committed.emit).toHaveBeenCalled();
+      expect(component.takeoffComitted.emit).toHaveBeenCalled();
     });
 
     it('should dispatch an action that the panel has been committed', () => {
