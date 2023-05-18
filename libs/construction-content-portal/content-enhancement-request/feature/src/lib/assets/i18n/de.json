@@ -1,6 +1,6 @@
 {
     "contentLifecycle": "Content Lifecycle",
-    "mfrName": "Manufacturer  > Product  > Components",
+    "mfrProductComponent": "Manufacturer  > Product  > Components",
     "softDelete":"Soft Delete",
     "discontinued":"Discontinued",
     "disabled":"Disabled",

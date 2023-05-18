@@ -108,4 +108,26 @@ describe('ManufactureRequestComponent', () => {
       });
     });
   });
+
+  describe('should get the class name for not approved ', () => {
+    const status = ["", "Not Approved"];
+    status.forEach((data) => {
+      it('should get the class name', () => {
+        spyOn(component, 'getNotApprovedStatusClass').and.callThrough();
+        component.getNotApprovedStatusClass(data);
+        expect(component.getNotApprovedStatusClass).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('should get the class name for approved', () => {
+    const status = ["", "Approved"];
+    status.forEach((data) => {
+      it('should get the class name', () => {
+        spyOn(component, 'getApprovedStatusClass').and.callThrough();
+        component.getApprovedStatusClass(data);
+        expect(component.getApprovedStatusClass).toHaveBeenCalled();
+      });
+    });
+  });
 });

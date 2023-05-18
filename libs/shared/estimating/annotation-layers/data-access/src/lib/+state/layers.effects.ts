@@ -227,17 +227,18 @@ export class LayersEffects {
       withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$, this.layersFacade.layers$),
       switchMap(([action, forestId, treeId, layers]) => {
         const stylesMap = action.stylesMap;
-        const updatedNodes = layers.map((layer) => {
-          const newStyleId = stylesMap[layer.metadata?.styleReferenceId];
-          const updatedLayer: LayerNode = {
-            ...layer,
-            metadata: <LayerMetadata>{
-              styleReferenceId: newStyleId,
-            },
-          };
-
-          return updatedLayer;
-        });
+        const updatedNodes = layers
+          .filter((layer) => !!layer.metadata?.styleReferenceId)
+          .map((layer) => {
+            const styleReferenceId = layer.metadata?.styleReferenceId;
+            const newStyleId = stylesMap[styleReferenceId];
+            return {
+              ...layer,
+              metadata: <LayerMetadata>{
+                styleReferenceId: newStyleId,
+              },
+            };
+          });
         return this.organizerService.bulkUpdateNodes(updatedNodes, forestId, treeId).pipe(
           retryRequestWithIncrementalDelay(3, 300),
           map((result) => {
@@ -255,6 +256,13 @@ export class LayersEffects {
           })
         );
       })
+    )
+  );
+
+  bulkUpdateLayerNodesStylesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.bulkUpdateLayerNodesStylesSuccess),
+      map((_) => LayersActions.loadLayerNodes())
     )
   );
 
