@@ -100,7 +100,7 @@ describe('TakeoffItemGridComponent', () => {
         })
       );
 
-      expect(component.gridOptions.dataSource).toEqual(jasmine.arrayContaining(component.mockTakeoffItems));
+      expect(component.gridOptions.dataSource).toEqual(jasmine.arrayContaining(component.takeoffItems));
     });
   });
 

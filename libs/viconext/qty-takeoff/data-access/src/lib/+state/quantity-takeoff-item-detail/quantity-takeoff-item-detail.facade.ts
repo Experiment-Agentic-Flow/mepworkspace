@@ -13,12 +13,12 @@ import * as quantityTakeoffItemDetailQuery from './quantity-takeoff-item-detail.
 @Injectable({ providedIn: 'any' })
 export class QuantityTakeoffItemDetailsFacade {
   quantityTakeoffItemDetails$= this.store.select(quantityTakeoffItemDetailQuery.getQuantityTakeoffItemDetails);
-  updatedTakeoffItemDescription$ = this.store.select(quantityTakeoffItemDetailQuery.getItemDescription);
-  updatedTakeoffItemType$: Observable<{ value: string }>;
+  takeoffItemDescription$ = this.store.select(quantityTakeoffItemDetailQuery.getItemDescription);
+  takeoffItemTypeUpdated$: Observable<{ value: string }>;
   isItemDescriptionUniqueError$ = this.store.select(quantityTakeoffItemDetailQuery.getIsItemDescriptionUniqueError);
 
   constructor(private store: Store<any>, actions$: Actions) {
-    this.updatedTakeoffItemType$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffItemType));
+    this.takeoffItemTypeUpdated$ = actions$.pipe(ofType(QuantityTakeoffAction.updateQuantityTakeoffItemType));
   }
 
   descriptionUpdated(value: string) {
