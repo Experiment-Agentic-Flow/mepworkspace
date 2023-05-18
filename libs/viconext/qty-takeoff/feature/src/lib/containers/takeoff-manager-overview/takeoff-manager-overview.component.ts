@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
 import { QuantityTakeoffFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 import mockTakeoffItems from '../../assets/mock-data/takeoff-items.json';
-import { QuantityTakeoffItemDetailsFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 
 @Component({
   selector: 'mep-takeoff-manager-overview',
@@ -18,19 +17,13 @@ export class TakeoffManagerOverviewComponent {
   isAddTakeoffItemSliderOpened = false;
   private unsubscribe$ = new Subject();
 
-  constructor(private quantityTakeoffFacade: QuantityTakeoffFacade,  private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade) { }
+  constructor(private quantityTakeoffFacade: QuantityTakeoffFacade) { }
 
   ngOnInit(): void {
     this.takeoffItems = mockTakeoffItems;
-    this.quantityTakeoffItemDetailsFacade.takeoffItemDescription$.pipe(takeUntil(this.unsubscribe$)).subscribe((newTakeoffItemDesc) => {
-      if(newTakeoffItemDesc){
-        let itemWithDesc = this.takeoffItems.find(item => item.itemDescription.toLowerCase() === newTakeoffItemDesc.toLowerCase());
-        this.quantityTakeoffItemDetailsFacade.setIsItemDescriptionUniqueError(itemWithDesc? true: false);
-      }
-    });
   }
 
-  onAddTakeoffButtonClicked() {
+  onAddTakeoffButtonClick() {
     this.isAddTakeoffItemSliderOpened = true;
     this.quantityTakeoffFacade.onAddQuantityTakeoffButtonClick();
   }

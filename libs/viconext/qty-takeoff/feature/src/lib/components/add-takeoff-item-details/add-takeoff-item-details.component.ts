@@ -1,34 +1,28 @@
 import {
-  AfterViewInit,
   Component,
   EventEmitter,
   Input,
   OnChanges,
   OnDestroy,
   OnInit,
-  Output,
-  QueryList,
   SimpleChanges,
   ViewChild,
-  ViewChildren,
 } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Observable, Subject } from 'rxjs';
-import { Guid } from 'guid-typescript';
+import { Subject } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { TranslocoService } from '@ngneat/transloco';
 import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 import { QuantityTakeoffItemDetailsFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import defaultItemTypes from '../../assets/default-data/item-types.json';
-import { takeLast, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-add-takeoff-item-details',
   templateUrl: './add-takeoff-item-details.component.html',
   styleUrls: ['./add-takeoff-item-details.component.scss'],
 })
-export class AddTakeoffItemDetailsComponent implements OnInit, OnChanges, OnDestroy {
+export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   @ViewChild('itemDetails') itemDetails;
 
   @Input() takeoffItemForm: FormGroup;
@@ -45,7 +39,6 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnChanges, OnDest
   isItemDescriptionUniqueError = false;
   descriptionRequiredError = false;
   itemTypeRequiredError = false;
-  showError = false;
 
   readonly itemDetailsForm = this.formBuilder.group(
     {
@@ -61,7 +54,6 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnChanges, OnDest
 
   constructor(
     private formBuilder: FormBuilder,
-    private translocoService: TranslocoService,
     private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade
   ) {
     this.itemTypes = defaultItemTypes;    
@@ -78,14 +70,6 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnChanges, OnDest
     this.quantityTakeoffItemDetailsFacade.isItemDescriptionUniqueError$.pipe(takeUntil(this.unsubscribe)).subscribe((isError) => {
       this.isItemDescriptionUniqueError = isError;
     });
-
-  }
-
-  ngOnChanges(changes: SimpleChanges){
-    const keys = Object.keys(changes);
-    if (keys.includes("isFormSubmitted")){
-      this.showError = this.isFormSubmitted;
-    }
 
   }
 

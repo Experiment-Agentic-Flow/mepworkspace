@@ -72,7 +72,6 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges {
   }
 
   refreshGrid() {
-    console.log("refresh", this.mepGrid.dxGrid);
     this.mepGrid.dxGrid?.instance?.refresh();
   }
 }

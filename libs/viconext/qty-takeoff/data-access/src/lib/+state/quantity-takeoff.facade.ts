@@ -15,7 +15,6 @@ import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
  */
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFacade {
-  quantityTakeoffStarted$: Observable<void>;
   quantityTakeoffFinished$: Observable<void>;
   quantityTakeoffItem$: Observable<QuantityTakeoffItem>;
 

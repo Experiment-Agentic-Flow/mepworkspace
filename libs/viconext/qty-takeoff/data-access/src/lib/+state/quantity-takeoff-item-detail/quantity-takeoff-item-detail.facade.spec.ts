@@ -43,7 +43,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
 
       const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
       let actualItemDesc;
-      subject.updatedTakeoffItemDescription$.subscribe((desc) => (actualItemDesc = desc));
+      subject.takeoffItemDescription$.subscribe((desc) => (actualItemDesc = desc));
 
       expect(actualItemDesc).toEqual(expectedItemDesc);
     });
@@ -96,7 +96,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
       const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
       subject.setIsItemDescriptionUniqueError(true);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemDetailsAction.setIsItemDescriptionUniqueError({ value: true }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemDetailsAction.setIsItemDescriptionUniqueError({ isError: true }));
     });
   });  
   

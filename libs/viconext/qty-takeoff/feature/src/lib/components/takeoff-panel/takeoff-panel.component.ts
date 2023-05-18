@@ -1,19 +1,16 @@
 import {
   Component,
-  ContentChildren,
   EventEmitter,
   Input,
   OnDestroy,
   OnInit,
   Output,
-  QueryList,
   ViewChild,
 } from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { QuantityTakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
-import { Store } from '@ngrx/store';
 import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 
 @Component({
@@ -38,7 +35,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   itemType: QuantityTakeoffItemType;
   isFormSubmitted = false;
 
-  constructor(formBuilder: FormBuilder, private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade, private store: Store) {
+  constructor(formBuilder: FormBuilder, private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade) {
     this.takeoffPanelForm = formBuilder.group({});
   }
 

@@ -9,7 +9,7 @@ describe('Quantity Takeoff Panel Selectors', () => {
   beforeEach(() => {
     panelState = cloneDeep(initialPanelState);
     storeState = {
-      [QUANTITY_TAKEOFF_FEATURE_KEY]: { takeoffPanel: panelState } as any,
+      [QUANTITY_TAKEOFF_FEATURE_KEY]: { quantityTakeoffPanel: panelState } as any,
     };
   });
 
