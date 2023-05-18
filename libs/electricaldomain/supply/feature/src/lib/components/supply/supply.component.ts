@@ -21,7 +21,6 @@ export class SupplyComponent implements OnInit {
     this.phaseOptions = {} as SelectionOptions<Phase>;
     this.frequencyOptions = {} as SelectionOptions<number>;
     this.isLoaded$ = of(false);
-    this.isRefreshed$ = of(false);
     this.systemEarthingOptions = {} as SelectionOptions<SystemEarthing>;
     this.supplyId = route.snapshot.paramMap.get('supplyId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
@@ -49,8 +48,7 @@ export class SupplyComponent implements OnInit {
   supplyEntity: SupplyEntity;
   phaseOptions: SelectionOptions<Phase> | undefined;
   frequencyOptions: SelectionOptions<number> | undefined;
-  isLoaded$: Observable<boolean>;
-  isRefreshed$: Observable<boolean>;
+  isLoaded$ : Observable<boolean>;
   systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
   nominalThreePhaseVoltageOptions: NumberOptions | undefined;
   nominalSinglePhaseVoltageOptions: NumberOptions | undefined;
@@ -69,7 +67,6 @@ export class SupplyComponent implements OnInit {
   ngOnInit(): void {
     // this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
     this.isLoaded$ = this.supplyFacade.isLoaded$;
-    this.isRefreshed$ = this.supplyFacade.isRefreshed$;
     // this.supplyFacade.selectedSupply$.pipe().subscribe(supply => {this.selectedSupply = supply;});
     console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
     this.initializeSupply( this.projectId, this.supplyId);
@@ -87,7 +84,6 @@ export class SupplyComponent implements OnInit {
         this.supply = supply;
       }
     }));
-    this.supplyFacade.isRefreshed$.pipe().subscribe(refreshed => this.isRefreshed(refreshed));
     this.supplyFacade.fetchedPhaseOptions$.pipe().subscribe(phaseOptions => {this.phaseOptions = phaseOptions});
     this.supplyFacade.fetchedFrequencyOptions$.pipe().subscribe(frqOpts => {this.frequencyOptions = frqOpts});
     this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarth => {this.systemEarthingOptions = sysEarth});
@@ -114,17 +110,5 @@ export class SupplyComponent implements OnInit {
       isFormValid = isFormValid && this.isValid3pVoltage;
     }
     return isFormValid;
-  }
-
-  isRefreshed(refreshed: boolean): void {
-    console.log('%cIn isRefreshed$.pipe()', 'background: black; color: LightGreen');
-    //console.log("refreshed: " + refreshed);
-    
-    if(refreshed){
-      // When the UI is refreshed (e.g. when the SupplyActions.updateSupplyOptions is called), then all the values in the UI are valid, 
-      // this is the reason we force to the value "true" some of the boolean validation fields.
-      this.isValid3pVoltage = true;
-      this.isValid1pVoltage = true;
-    }
   }
 }
