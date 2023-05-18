@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ACCEPTED_FILE_EXTENSIONS, DrawingFileOrFolder, FILE_TYPE } from '../../models/drawing-file-or-folder';
@@ -17,9 +17,10 @@ export class AddDrawingsComponent implements OnDestroy {
   readonly uploadTabId = 'uploadDrawingId';
   readonly unsubscribe$ = new Subject();
   selectedEstimateName: string;
-  selectedFileIds: string[] = [];
-  activeFolderId: string;
+  selectedFileIds$ = new BehaviorSubject<string[]>([]);
+  activeFolderId$ = new BehaviorSubject<string>('');
   FILE_TYPE = FILE_TYPE;
+  activeFiles$: Observable<DrawingFileOrFolder[]>;
 
   constructor(private stateService: StateService) {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
@@ -45,6 +46,23 @@ export class AddDrawingsComponent implements OnDestroy {
           });
 
           return this.filterFoldersWithoutDrawings(drawingsFilesOrFolders);
+        })
+      );
+
+      this.activeFiles$ = combineLatest([
+        this.drawingsFilesOrFolders$,
+        this.activeFolderId$,
+        this.selectedFileIds$,
+      ]).pipe(
+        map(([drawingsFilesOrFolders, activeFolderId, selectedFileIds]) => {
+          return drawingsFilesOrFolders
+            .filter((fileOrFolder) => fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE)
+            .map((file) => {
+              return {
+                ...file,
+                selected: selectedFileIds.includes(file.id),
+              };
+            });
         })
       );
     });
@@ -90,7 +108,7 @@ export class AddDrawingsComponent implements OnDestroy {
   }
 
   activateFolder(folderId: string) {
-    this.activeFolderId = folderId;
+    this.activeFolderId$.next(folderId);
   }
 
   onFileSelectionChanged(file: DrawingFileOrFolder) {
@@ -98,10 +116,46 @@ export class AddDrawingsComponent implements OnDestroy {
 
     const shouldBeSelected = file.selected;
     if (shouldBeSelected) {
-      this.selectedFileIds = [...this.selectedFileIds, file.id];
+      this.selectedFileIds$.next([...this.selectedFileIds$.value, file.id]);
     } else {
-      this.selectedFileIds = this.selectedFileIds.filter((selectedFileId) => selectedFileId !== file.id);
+      this.selectedFileIds$.next(this.selectedFileIds$.value.filter((selectedFileId) => selectedFileId !== file.id));
     }
+  }
+
+  onFolderSelectionChanged(folder: DrawingFileOrFolder) {
+    this.drawingsFilesOrFolders$.pipe(take(1)).subscribe((filesOrFolders) => {
+      const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
+      filesOrFolders.forEach((fileOrFolder) => {
+        if (
+          fileOrFolder.type === FILE_TYPE &&
+          this.isFileOrFolderInFolderOrNestedFolder(fileOrFolder, folder.id, filesOrFolders)
+        ) {
+          if (folder.selected) {
+            uniqueSelectedFileIds.add(fileOrFolder.id);
+          } else {
+            uniqueSelectedFileIds.delete(fileOrFolder.id);
+          }
+        }
+      });
+      this.selectedFileIds$.next([...uniqueSelectedFileIds]);
+    });
+  }
+
+  private isFileOrFolderInFolderOrNestedFolder(
+    fileOrFolder: DrawingFileOrFolder,
+    folderId: string,
+    allFilesOrFolders: DrawingFileOrFolder[]
+  ): boolean {
+    if (fileOrFolder.parentId === folderId) {
+      return true;
+    }
+
+    const parentFolder = allFilesOrFolders.find((f) => f.id === fileOrFolder.parentId);
+    if (parentFolder) {
+      return this.isFileOrFolderInFolderOrNestedFolder(parentFolder, folderId, allFilesOrFolders);
+    }
+
+    return false;
   }
 
   cancelAddDrawingsModal() {

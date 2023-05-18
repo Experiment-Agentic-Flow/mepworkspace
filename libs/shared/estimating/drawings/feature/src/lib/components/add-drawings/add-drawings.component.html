@@ -24,8 +24,9 @@
       <div class="file-manager-container">
         <mep-tree-view-folders
           [drawingsFilesOrFolders]="drawingsFilesOrFolders$ | async"
-          [selectedFileIds]="selectedFileIds"
+          [selectedFileIds]="selectedFileIds$ | async"
           (onFolderIdActivated)="activateFolder($event)"
+          (onFolderSelected)="onFolderSelectionChanged($event)"
         ></mep-tree-view-folders>
         <div>
           <h1>Drawings in selected folder</h1>
@@ -35,25 +36,20 @@
               Drawing Name
             </label>
           </div>
-          <ng-container *ngFor="let fileOrFolder of drawingsFilesOrFolders$ | async">
-            <div *ngIf="fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE">
-              <label>
-                <input
-                  type="checkbox"
-                  [checked]="fileOrFolder.selected"
-                  (change)="onFileSelectionChanged(fileOrFolder)"
-                />
-                {{ fileOrFolder.name }}
-              </label>
-            </div>
-          </ng-container>
+          <hr />
+          <div *ngFor="let file of activeFiles$ | async">
+            <label>
+              <input type="checkbox" [checked]="file.selected" (change)="onFileSelectionChanged(file)" />
+              {{ file.name }}
+            </label>
+          </div>
         </div>
       </div>
     </div>
     <div id="uploadContainer" *ngIf="activeTabId === uploadTabId">Content for upload drawings tab</div>
   </div>
   <div class="add-drawings-modal-buttons">
-    <span>{{ selectedFileIds.length }} {{ t('newDrawingList.drawingsSelected') }}</span>
+    <span>{{ (selectedFileIds$ | async).length }} {{ t('newDrawingList.drawingsSelected') }}</span>
     <button class="theme-button-outline" (click)="cancelAddDrawingsModal()">
       {{ t('newDrawingList.cancel') }}
     </button>
