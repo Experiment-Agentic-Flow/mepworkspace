@@ -43,4 +43,28 @@ export class CustomItemsTakeoffEffects {
       )
     )
   );
+
+  pricingDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CustomItemsTakeoffAction.contentSelected),
+      map((action) =>
+        SharedTakeoffActions.takeoffPriceLoaded({
+          price: action.content.unitPrice,
+          priceQuantity: action.content.priceQuantity,
+        })
+      )
+    )
+  );
+
+  laborDetails$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CustomItemsTakeoffAction.contentSelected),
+      map((action) =>
+        SharedTakeoffActions.takeoffLaborLoaded({
+          labor: action.content.labor,
+          laborQuantity: action.content.laborQuantity,
+        })
+      )
+    )
+  );
 }
