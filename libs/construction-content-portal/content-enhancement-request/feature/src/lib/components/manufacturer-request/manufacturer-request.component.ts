@@ -71,4 +71,12 @@ export class ManufacturerRequestComponent implements OnInit {
       return dialogResult;
     });
   }
+
+  public getNotApprovedStatusClass(value: string) {
+    return (value === this.approvalStatusEnum.NotApproved) ? 'close-icon-reject' : 'close-icon';
+  } 
+
+  public getApprovedStatusClass(value: string) {
+    return (value === this.approvalStatusEnum.Approved) ? 'check-icon-approve' : 'check-icon';
+  } 
 }
