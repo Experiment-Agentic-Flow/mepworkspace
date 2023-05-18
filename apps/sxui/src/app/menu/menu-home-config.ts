@@ -35,6 +35,7 @@ export class MenuHomeConfig implements OnDestroy {
 
     const menuBottomItems: Menu[] = [];
     menuBottomItems.push(this.menuDefinition.myDistributors());
+    menuBottomItems.push(this.menuDefinition.settings());
 
     const menuOptions: MenuOptions = {
       menuTop: this.menuTopItems,
