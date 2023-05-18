@@ -31,6 +31,8 @@ export class EditClassificationComponent implements OnInit {
   public popoverVisible: boolean = false;
   public selectedRow;
   public popoverTarget: string;
+  public selectedParentName: string;
+  public approvalStatusEnum = ApprovalStatusEnum;
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -63,6 +65,7 @@ export class EditClassificationComponent implements OnInit {
 
     let mainIdx = this.editClassificationDataSource.findIndex(r=>r.id === this.selectedRow.data.headId)
     let parentName = this.editClassificationDataSource[mainIdx].name;
+    this.selectedParentName = parentName;
     let moveIdx = this.moveToItems.findIndex(r=>r.name === parentName);
     this.moveToItems.splice(moveIdx, 1);
     this.moveRequestPopupFlag = true;
@@ -78,6 +81,7 @@ export class EditClassificationComponent implements OnInit {
     let id = this.editClassificationDataSource[idx].id
     this.newGroupObj.headId = id;
     this.newGroupObj.status = ApprovalStatusEnum.MoveApprovalPending;
+    this.newGroupObj.movedFrom = this.selectedParentName;
     this.moveRequestPopupFlag = false;
     this.treeList.instance.refresh();
   }
