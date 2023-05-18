@@ -22,4 +22,13 @@ describe('Quantity Takeoff Panel Selectors', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('getTakeoffPanelState', () => {
+    it('should return the current state value', () => {
+
+      const result = QuantityTakeoffPanelQuery.getQuantityTakeoffPanelState(storeState);
+
+      expect(result).toEqual(panelState);
+    });
+  });
 });

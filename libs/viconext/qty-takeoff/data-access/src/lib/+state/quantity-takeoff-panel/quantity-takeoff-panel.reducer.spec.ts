@@ -29,4 +29,14 @@ describe('QunatityTakeoffPanelReducer', () => {
       expect(result.isQuantityTakeoffPanelOpen).toBeFalse();
     });
   });
+
+  describe('takeoffPanelOpened', () => {
+    it('should reset the panel state', () => {
+      state.isQuantityTakeoffPanelOpen = true;
+
+      const result = quantityTakeoffPanelReducer(state, TakeoffPanelAction.quantityTakeoffPanelOpened());
+
+      expect(result.isQuantityTakeoffPanelOpen).toBeTrue();
+    });
+  });
 });
