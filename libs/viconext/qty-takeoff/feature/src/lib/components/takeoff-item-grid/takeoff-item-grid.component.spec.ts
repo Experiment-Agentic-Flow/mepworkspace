@@ -5,6 +5,7 @@ import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-gr
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SimpleChange } from '@angular/core';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -118,4 +119,48 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.loadCellLookupData(cell)).toEqual(jasmine.arrayContaining(component.itemTypes));
     });
   });
+
+  describe('ngOnChanges',()=>{
+    it('should refresh grid whenever there is a change in takeoff Items list',()=>{
+        const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+        takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+          dataField: 'itemType',
+          caption: 'Item Type',
+        });
+        takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
+          dataField: 'itemDescription',
+          caption: 'Item Description',
+          allowEditing: true,
+          allowSorting: false,
+          cssClass: 'item-description-class',
+          minWidth: 200,
+          width: '30%',
+        });
+  
+        createComponent();
+        fixture.detectChanges();
+        expect(component.gridOptions).toBeDefined();
+
+        const newItem = {
+          id: '1' ,
+          itemDescription: 'desc',
+          itemType: 'cable'
+        }
+        component.mepGrid.dxGrid = <any>{
+          instance: {
+            columnOption: jasmine.createSpy('columnOption'),
+            beginUpdate: jasmine.createSpy('beginUpdate'),
+            endUpdate: jasmine.createSpy('endUpdate'),
+            refresh: jasmine.createSpy('refresh')
+          },
+        };
+
+        component.ngOnChanges({
+          takeoffItems : new SimpleChange(undefined, newItem, true)
+        });
+
+        expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+  
+    })
+  })
 });
