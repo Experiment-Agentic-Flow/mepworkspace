@@ -67,7 +67,7 @@
     "headId": 2,
     "name": "Cabinets",
     "isGroup": false,
-    "type": "Product Group",
+    "type": "Product Class",
     "count": "2",
     "status": "Approved"
   },
@@ -103,7 +103,7 @@
     "headId": 2,
     "name": "Device Box Covers",
     "isGroup": false,
-    "type": "Product Group",
+    "type": "Product Class",
     "count": "2",
     "status": "Approved"
   },
@@ -195,7 +195,7 @@
     "headId": 16,
     "name": "HVAC Specialties",
     "isGroup": false,
-    "type": "Product Group",
+    "type": "Product Class",
     "count": "2",
     "status": "Approved"
   },
@@ -231,7 +231,7 @@
     "headId": 16,
     "name": "Plumbing Equipment",
     "isGroup": false,
-    "type": "Product Group",
+    "type": "Product Class",
     "count": "2",
     "status": "Approved"
   },
@@ -257,6 +257,133 @@
     "id": 29,
     "headId": 26,
     "name": "Wall Hydrant",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+
+  {
+    "id": 30,
+    "headId": 0,
+    "isGroup": false,
+    "name": "Conduit Systems",
+    "type": "Component Group",
+    "count": "3",
+    "status": "Approved"
+  },
+  {
+    "id": 31,
+    "headId": 30,
+    "isGroup": true,
+    "name": "Add New Product Class",
+    "type": "Product Class",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 32,
+    "headId": 30,
+    "name": "5 Degree Couplings",
+    "isGroup": false,
+    "type": "Product Class",
+    "count": "2",
+    "status": "Approved"
+  },
+  {
+    "id": 33,
+    "headId": 32,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "Product Type",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 34,
+    "headId": 32,
+    "name": "DB2 Coupling",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 35,
+    "headId": 32,
+    "name": "EB / DB Coupling",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 36,
+    "headId": 30,
+    "name": "Conduit Fittings",
+    "isGroup": false,
+    "type": "Product Class",
+    "count": "2",
+    "status": "Approved"
+  },
+  {
+    "id": 37,
+    "headId": 36,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "Product Type",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 38,
+    "headId": 36,
+    "name": "Short 45 Elbow Female",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 39,
+    "headId": 36,
+    "name": "Short 45 Elbow Female to Male",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 40,
+    "headId": 30,
+    "name": "Locknuts & Bushings",
+    "isGroup": false,
+    "type": "Product Class",
+    "count": "2",
+    "status": "Approved"
+  },
+  {
+    "id": 41,
+    "headId": 40,
+    "isGroup": true,
+    "name": "Add New Product Type",
+    "type": "Product Type",
+    "count": "",
+    "status": ""
+  },
+  {
+    "id": 42,
+    "headId": 40,
+    "name": "Bushing",
+    "isGroup": false,
+    "type": "Product Type",
+    "count": "",
+    "status": "Approved"
+  },
+  {
+    "id": 43,
+    "headId": 40,
+    "name": "Grounding Bushing",
     "isGroup": false,
     "type": "Product Type",
     "count": "",

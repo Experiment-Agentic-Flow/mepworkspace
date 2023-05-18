@@ -1,8 +1,8 @@
 import { Phase } from './common.models';
 
 /**
- * Sort the array ignoring cases and taking into consideration numbers
- * @param Phase
+ * Determines if the phase is of type three phase.
+ * @param phase
  * @returns true if phase is of type three phase
  */
 export const isThreePhase = (phase: Phase): boolean => {
