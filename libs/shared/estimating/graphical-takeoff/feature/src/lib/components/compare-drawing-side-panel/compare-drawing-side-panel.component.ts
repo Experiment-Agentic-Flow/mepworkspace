@@ -157,8 +157,6 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     this.currentOverlay = newOverlay;
     if (index >= 0) {
       this.overlaysForDrawing[index] = this.currentOverlay;
-    } else {
-      this.overlaysForDrawing.push(this.currentOverlay);
     }
   }
 

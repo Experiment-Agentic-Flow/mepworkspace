@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 
@@ -7,7 +7,7 @@ import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
   templateUrl: './saved-overlays.component.html',
   styleUrls: ['./saved-overlays.component.scss'],
 })
-export class SavedOverlaysComponent implements OnChanges {
+export class SavedOverlaysComponent {
   @Input() overlaysForDrawing: DrawingOverlay[];
   @Output() selectedItemChanged = new EventEmitter();
   @Output() compareDrawingClicked = new EventEmitter();
@@ -28,14 +28,6 @@ export class SavedOverlaysComponent implements OnChanges {
     this.savedOverlaysService.notifyOverlayClosed$.subscribe(x => {
       this.currentOverlayToggleComponent.option('value',false);
     })
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    const keys = Object.keys(changes);
-    if (keys.includes("overlaysForDrawing")) {
-      if (this.currentOverlayToggleComponent) {
-      }
-    }
   }
 
   onToggleValueChanged(e, itemId) {
