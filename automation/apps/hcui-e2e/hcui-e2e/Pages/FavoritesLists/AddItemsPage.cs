@@ -44,7 +44,9 @@ namespace hcui_e2e.Pages.Takeoff
 
     public void ClickListAt(string catalogNumberText) => ActionsHelper.ClickOnEqualText(_byCatalogueNumber, catalogNumberText);
 
-    public void ClickItemAt(string assemblyDescriptionText) => ActionsHelper.ClickOnEqualText(_byAssemblyDescription, assemblyDescriptionText);
+    public void ClickAssemblyAt(string assemblyDescriptionText) => ActionsHelper.ClickOnEqualText(_byAssemblyDescription, assemblyDescriptionText);
+
+    public void ClickItemAt(string itemDescriptionText) => ActionsHelper.ClickOnEqualText(_byItemDescription, itemDescriptionText);
 
     public void ClickSearchButton() => ActionsHelper.Click(_byBtnSearch);
 
