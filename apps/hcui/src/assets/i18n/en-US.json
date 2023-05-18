@@ -1331,6 +1331,7 @@
       "measurementUnits": "Measurement Units",
       "contentLanguage": "Content language",
       "totalLaborHours": "Total Labor Hours",
+      "totalDirectLabourHours": "Total Direct Labor Hours",
       "projectTotal": "Project Total",
       "finalTotalMarkup": "Final Total Markups and Taxes",
       "material": "Material",
