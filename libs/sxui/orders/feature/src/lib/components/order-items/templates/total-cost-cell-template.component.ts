@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, Input, LOCALE_ID } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Component({
@@ -12,7 +12,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       mepCellNotification
       [notificationOption]="showCellNotification(cell)"
     >
-      {{ cell.text | currency: display:'symbol':locale }}
+      {{ cell.text | currency: cell.data.currency }}
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
