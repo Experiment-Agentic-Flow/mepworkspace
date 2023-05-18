@@ -21,6 +21,8 @@ export interface AssembliesState {
   saveFolderStatus: string;
   topazItems: TopazItem[];
   isSpinnerVisible: boolean;
+  isEditingAssemblyItem: boolean;
+  isSavingAssembly: boolean;
   isCreatorInitialized: boolean;
   isRootFoldersLoaded: boolean;
   expandedFoldersKeys: string[];
@@ -43,6 +45,8 @@ export const initialState: AssembliesState = {
   saveFolderStatus: null,
   topazItems: [],
   isSpinnerVisible: false,
+  isEditingAssemblyItem: false,
+  isSavingAssembly: false,
   isCreatorInitialized: false,
   isRootFoldersLoaded: false,
   expandedFoldersKeys: [],
@@ -167,12 +171,12 @@ const assembliesReducer = createReducer(
     //If no new data, return the current state data
     //Map based on id to exclude duplicate folders
     //Set unique folders into state
-    if(action.folders.length===0){
+    if (action.folders.length === 0) {
       return {
         ...state,
         isSpinnerVisible: false,
       };
-    } else{
+    } else {
       const allFolders = action.folders.concat(state.folders);
       const uniqueFolders = [...new Map(allFolders.map((folder) => [folder.id, folder])).values()];
       return {
@@ -352,9 +356,13 @@ const assembliesReducer = createReducer(
     };
   }),
   on(AssembliesActions.updateAssemblyItems, (state, action) => {
+    //the edit of one or multiple assembly items is finalized only when save assembly button is clicked
+    const isEditingAssemblyItems = !state.isSavingAssembly && state.isEditingAssemblyItem;
+
     return {
       ...state,
       assemblyItems: action.assemblyItems,
+      isEditingAssemblyItem: isEditingAssemblyItems,
     };
   }),
   on(AssembliesActions.saveAssemblySuccess, (state, action) => {
@@ -368,6 +376,7 @@ const assembliesReducer = createReducer(
       selectedAssembly: action.assembly,
       assemblies: currentAssemblies,
       isSpinnerVisible: false,
+      isSavingAssembly: false,
     };
   }),
   on(AssembliesActions.saveAssembly, (state, action) => ({
@@ -486,6 +495,14 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.duplicateAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
+  })),
+  on(AssembliesActions.setIsEditingAssemblyItem, (state, action) => ({
+    ...state,
+    isEditingAssemblyItem: action.isEditingAssemblyItem,
+  })),
+  on(AssembliesActions.setIsSavingAssembly, (state, action) => ({
+    ...state,
+    isSavingAssembly: action.isSavingAssembly,
   })),
   on(AssembliesActions.saveSplitterConfiguration, (state, action) => {
     const splitterConfigurations: SplitterConfig[] = state.splitterConfigurations.map((item) =>

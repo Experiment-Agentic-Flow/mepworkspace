@@ -8,17 +8,16 @@ namespace hcui_e2e.Pages.SearchAndReplace
   {
     public SearchAndReplacePage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-
     }
 
     #region By elements
 
-    private By _byCatalogNumberHeader = By.CssSelector("#takeoffGrid [data-test-header='catalogNumber']");
+    private By _byCatalogNumberHeader = By.CssSelector("#customItemTakeoffGrid [data-test-header='catalogNumber']");
     private By _byCusomItemLink = By.CssSelector(".audittrail-item-replace-toolbar #estimateTakeoffCustomItem");
     private By _byReplaceItemButton = By.Id("replaceItemButton");
     private By _byRowSelector = By.CssSelector("[class='row-selector read-only-cell']");
 
-    #endregion
+    #endregion By elements
 
     #region Methods
 
@@ -29,6 +28,7 @@ namespace hcui_e2e.Pages.SearchAndReplace
     public void ClickReplaceItemButton() => ActionsHelper.Click(_byReplaceItemButton);
 
     public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumberHeader);
-    #endregion
+
+    #endregion Methods
   }
 }
