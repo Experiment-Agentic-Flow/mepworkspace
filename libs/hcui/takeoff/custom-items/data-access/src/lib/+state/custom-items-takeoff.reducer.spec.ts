@@ -46,14 +46,11 @@ describe('CustomItemsTakeoffReducer', () => {
   });
   describe('createCustomItem', () => {
     it('should set the catalog  Custom  and isDisplayCreateCustomItemPanel on true', () => {
-      const content = {
-        catalog: Catalog.Custom,
-      } as EstimateLineItem;
-
-      const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.createCustomItem({ content }));
+      const result = customItemsTakeoffReducer(state, CustomItemsTakeoffAction.createCustomItem());
 
       expect(result.contentCatalog).toEqual('Custom');
       expect(result.isDisplayCreateCustomItemPanel).toEqual(true);
+      expect(result.contentCatalog).toEqual(Catalog.Custom);
     });
   });
 

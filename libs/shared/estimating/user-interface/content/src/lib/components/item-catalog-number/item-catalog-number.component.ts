@@ -16,8 +16,8 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 export class ItemCatalogNumberComponent implements ControlValueAccessor {
   @Input() catalogNumber: string;
   @Input() isEditable = false;
-  onTouched: any = () => {};
-  onChange: any = () => {};
+  onTouched: any;
+  onChange: any;
 
   constructor() {}
 
