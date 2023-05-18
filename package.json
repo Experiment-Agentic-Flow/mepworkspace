@@ -120,7 +120,7 @@
     "ngx-feature-toggle": "7.2.1",
     "ngx-multi-window": "0.3.2",
     "ngx-powerbi": "3.0.0",
-    "ngx-resize-observer": "1.0.2",
+    "ngx-resize-observer": "2.5.0",
     "ngx-trim-directive": "1.1.0",
     "pdfjs-dist": "3.2.146",
     "powerbi-client": "2.19.1",

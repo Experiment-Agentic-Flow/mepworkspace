@@ -21,6 +21,7 @@ export class SupplyFacade {
   fetchedSystemEarthingOptions$ = this.store.pipe(select(SupplySelectors.fetchedSystemEarthingOptions));
   fetchedNominalThreePhaseVoltageOptions$ = this.store.pipe(select(SupplySelectors.fetchedNominalThreePhaseVoltageOptions));
   fetchedNominalSinglePhaseVoltageOptions$ = this.store.pipe(select(SupplySelectors.fetchedNominalSinglePhaseVoltageOptions));
+  fetchedPhaseConductorSizingModeOptions$ = this.store.pipe(select(SupplySelectors.fetchedPhaseConductorSizingModeOptions));
 
   constructor(private readonly store: Store) {
     this.init();

@@ -30,6 +30,18 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges {
     );
 
     this.itemTypes = defaultItemTypes;
+    
+    mockTakeoffItems.forEach(mockItem => {
+      mockItem['length'] = 100;
+      mockItem['count'] = 10;
+      mockItem['width'] = 5;
+      mockItem['height'] = 25;
+      mockItem['netVolume'] = 50;
+      mockItem['grossVolume'] = 50;
+      mockItem['bottomSurfacingArea'] = 50;      
+    })
+
+    this.mockTakeoffItems = [...mockTakeoffItems];
   }
 
   ngOnInit(): void {
@@ -53,9 +65,11 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges {
 
   setUpGridOptions() {
     this.gridOptions = this.gridConfig.options;
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.disabled = false;
+    this.gridOptions.allowColumnResizing = false ;
     this.gridOptions.extensionMethods = createExtensionMethods({
       loadCellLookupData: this.loadCellLookupData,
     });

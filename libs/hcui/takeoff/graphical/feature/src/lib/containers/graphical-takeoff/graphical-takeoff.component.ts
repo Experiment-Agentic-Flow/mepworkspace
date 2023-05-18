@@ -32,7 +32,8 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
-import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature'; 
+import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -95,7 +96,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private sharedTakeoffFacade: SharedTakeoffFacade,
     private localStorageService: LocalStorageService,
-    private drawingSnackbarService: DrawingCanvasSnackbarService
+    private drawingSnackbarService: DrawingCanvasSnackbarService,
+    private annotationQuantityProcessor: AnnotationQuantityProcessor
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -537,15 +539,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.drawingSnackbarService.toggleAnnotationLink(linkSnackBarDetails.isOpen);
   }
 
-  onAnnotationLinkBtnClicked() {    
+  onAnnotationLinkBtnClicked() {
     this.onToggleSpinner(true);
-    
+
+    let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(this.selectedAnnotationGroup);
+
     this.stateService.linkLineItemAnnotation({
       estimateLineItemId: this.selectedLineItemId,
       annotationGroupId: this.selectedAnnotationGroup.id,
       estimateId: this.selectedAnnotationGroup.estimateId,
-      count: 10,
-      length: 0
+      count: groupQuantities.countedCount,
+      length: groupQuantities.countedLength
     });
   }
 
