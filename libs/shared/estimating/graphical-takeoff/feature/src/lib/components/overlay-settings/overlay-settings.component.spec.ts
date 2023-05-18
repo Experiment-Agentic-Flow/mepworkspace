@@ -4,7 +4,8 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
+import { ColorPickerModule } from 'ngx-color-picker';
 import { Subject } from 'rxjs';
 import { OverlaySettingsComponent } from './overlay-settings.component';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
@@ -16,6 +17,7 @@ describe('OverlaySettingsComponent', () => {
   let canvasManager: CanvasManager;
 
   beforeEach(async () => {
+    MockModule(ColorPickerModule),
     canvasManager = MockService(CanvasManager);
     savedOverlaysService = {
       notifyOverlayClosed$: new Subject(),

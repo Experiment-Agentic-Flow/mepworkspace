@@ -5,6 +5,7 @@ import { StoreModule } from '@ngrx/store';
 import { DxTabPanelModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CanvasSettingsComponent } from './canvas-settings.component';
+import { ColorPickerModule } from 'ngx-color-picker';
 import { SimpleChange } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
@@ -15,7 +16,7 @@ import {
   verticalLength,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
-import { MockComponent } from 'ng-mocks';
+import { MockModule, MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('CanvasSettingsComponent', () => {
@@ -47,6 +48,7 @@ describe('CanvasSettingsComponent', () => {
         HttpClientTestingModule,
         StoreModule.forRoot({}),
         DxTabPanelModule,
+        MockModule(ColorPickerModule),
         FormsModule,
         ReactiveFormsModule,
         TranslocoTestingModule,
