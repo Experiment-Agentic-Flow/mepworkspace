@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
@@ -11,6 +11,7 @@ import { CustomGridOptions } from '@hcworkspace/sxui/procurement-projects/model'
 })
 export class ProjectsComponent implements OnInit {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
+  loarErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   private allowedPageSizes: number[] = [25, 50, 100];
   customGridOptions: CustomGridOptions;
@@ -32,6 +33,10 @@ export class ProjectsComponent implements OnInit {
   onCloseManageProjectPopup() {
     this.projectsGrid.isManageProjectPopUpVisible = false;
     this.projectsFacade.clearSelectedProjectUsers();
+  }
+
+  onOpenManageProjectPopup() {
+    this.loarErpProjectsEvent.emit();
   }
 
   onEditClick(event) {

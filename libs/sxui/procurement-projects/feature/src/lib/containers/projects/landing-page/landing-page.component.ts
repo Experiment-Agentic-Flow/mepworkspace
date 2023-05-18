@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit } from '@angular/core';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { BomService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import {
@@ -17,6 +17,8 @@ import { StateService } from '../../../application-services/state.service';
   styleUrls: ['./landing-page.component.scss'],
 })
 export class LandingPageComponent implements OnInit, OnDestroy {
+  loarErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+
   private readonly unsubscribe$ = new Subject<void>();
 
   bomsCardModel: CardModel;
@@ -112,6 +114,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   }
 
   onEditProjectClicked() {
+    this.loarErpProjectsEvent.emit();
     this.isManageProjectPopUpVisible = true;
   }
 

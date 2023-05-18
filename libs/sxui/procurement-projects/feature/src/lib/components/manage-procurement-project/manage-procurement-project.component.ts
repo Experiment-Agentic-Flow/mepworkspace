@@ -1,11 +1,10 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
-import { ContractorIntegrationService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { map, takeUntil } from 'rxjs/operators';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
-import { Paginated } from '@hcworkspace/sxui/orders/model';
 
 @Component({
   selector: 'mep-manage-procurement-project',
@@ -13,6 +12,8 @@ import { Paginated } from '@hcworkspace/sxui/orders/model';
   styleUrls: ['./manage-procurement-project.component.scss'],
 })
 export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
+  @Input() loarErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+
   private unsubscribe = new Subject();
 
   projectForm: FormGroup;
@@ -20,39 +21,37 @@ export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
 
   constructor(
     private manageProcurementProjectService: ManageProcurementProjectService,
-    private projectsFacade: SxuiProjectsFacade,
-    private contractorIntegrationService: ContractorIntegrationService
+    private projectsFacade: SxuiProjectsFacade
     ) {}
 
   ngOnInit(): void {
     this.projectForm = this.manageProcurementProjectService.getProjectForm();
-    this.getErpProjects();
+
+    this.loarErpProjectsEvent.subscribe(() => {
+      this.getAllErpProjects();
+    });
   }
 
-  getErpProjects() {
-    this.projectsFacade.loadErpProjects();
-    this.projectsFacade.erpProjects$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
-      if(response && response.items) {
-        this.erpProjects = [...response.items];
+  async getAllErpProjects() {
+    const response = await this.getErpProjectsByPage();
+    this.erpProjects = [...response.erpProjects];
 
-        for(let index = 2; index <= response.totalPages; index++)
-        {
-          this.contractorIntegrationService.getErpProjects(index).pipe(
-            map(
-              (pageResult) =>
-                <Paginated<ErpProjectResponse>>{
-                  ...pageResult,
-                  items: [...pageResult.items].map(
-                    (erpPojects) => <ErpProjectResponse>{ ...erpPojects }
-                  ),
-                }
-            )).subscribe((response) => {
-              response.items.forEach((item) => {
-                this.erpProjects.push(item);
-              });
-            });
-        }
-      }
+    for (let index = 2; index <= response.totalPages; index++) {
+      const nextPageResponse = await this.getErpProjectsByPage(index);
+      this.erpProjects = [...nextPageResponse.erpProjects];
+    }
+  }
+
+  async getErpProjectsByPage(pageNumber = 1): Promise<{erpProjects: ErpProjectResponse[], totalPages: number}> {
+    return new Promise((resolve) => {
+      this.projectsFacade.loadErpProjects(pageNumber);
+      this.projectsFacade.erpProjects$
+        .pipe(takeUntil(this.unsubscribe))
+        .subscribe((response) => {
+          if (response && response.items) {
+            resolve({ erpProjects: response.items, totalPages: response.totalPages });
+          }
+        });
     });
   }
 

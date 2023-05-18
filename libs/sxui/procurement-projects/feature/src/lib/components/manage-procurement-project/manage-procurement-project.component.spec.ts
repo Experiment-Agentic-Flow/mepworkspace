@@ -1,5 +1,5 @@
 import { MockService } from 'ng-mocks';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ManageProcurementProjectComponent } from './manage-procurement-project.component';
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
@@ -7,8 +7,9 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
-import { ContractorIntegrationService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { EMPTY, of } from 'rxjs';
+import { EventEmitter } from '@angular/core';
 
 describe('ManageProcurementProjectComponent', () => {
 
@@ -32,26 +33,8 @@ describe('ManageProcurementProjectComponent', () => {
     totalPages: 2
   } as Paginated<ErpProjectResponse>
 
-  const mockErpProjects2 = {
-    itemCount: 1,
-    items: [
-      {
-        id: 'erpProjectId-1',
-        name: 'erpProjectName-1',
-        erpJobCode: 'erpProjectCode-1'
-      }
-  ] as ErpProjectResponse[],
-    pageNumber: 1,
-    pageSize: 1,
-    totalItems: 1,
-    totalPages: 1
-  } as Paginated<ErpProjectResponse>
-
   beforeEach(async () => {
     const formBuilder:FormBuilder = new FormBuilder();
-    const contractorIntegrationStub = MockService(ContractorIntegrationService, {
-      getErpProjects:() => EMPTY
-    });
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       erpProjects$: EMPTY
     });
@@ -76,7 +59,6 @@ describe('ManageProcurementProjectComponent', () => {
             }),
         },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ContractorIntegrationService, useFactory: () => contractorIntegrationStub },
         { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub }
       ],
     }).compileComponents();
@@ -106,24 +88,23 @@ describe('ManageProcurementProjectComponent', () => {
     expect(getProjectFormSpy).toHaveBeenCalled();
   });
 
-  it('should get erpProjects from server', () => {
+  it('should get erpProjects from server', fakeAsync(() => {
+    const emitter = new EventEmitter<boolean>();
     const projectsFacade = TestBed.inject(SxuiProjectsFacade);
-    const service = TestBed.inject(ContractorIntegrationService);
-
-    const expectedResponse = {
-      items: [...mockErpProjects1.items, ...mockErpProjects2.items]
-    } as Paginated<ErpProjectResponse>
 
     projectsFacade.erpProjects$ = of(mockErpProjects1);
-    spyOn(service, 'getErpProjects').and.returnValue(of(mockErpProjects2));
 
     const fixture = TestBed.createComponent(ManageProcurementProjectComponent);
     const component = fixture.componentInstance;
 
+    component.loarErpProjectsEvent = emitter;
     fixture.detectChanges();
+    emitter.emit(true);
 
-    expect(component.erpProjects).toEqual(expectedResponse.items);
-  });
+    tick(100);
+
+    expect(component.erpProjects).toEqual(mockErpProjects1.items);
+  }));
 
   describe('AddCustomItem', () => {
     it('should set value set by user', () => {
