@@ -10,9 +10,12 @@ import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
 import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import {
   DataTransformationType,
+  RequestController,
   SystemManagerConfig,
   UserConfig,
 } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { SystemManagerReceiveController } from '../system-manager-receive-controller';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -68,9 +71,23 @@ export class SystemManagerShellComponent implements OnInit {
     private readonly cdr: ChangeDetectorRef,
     private readonly aptrinsicService: AptrinsicService,
     private readonly gainsightHelper: GainsightHelper,
+    private readonly receiveMessageService: ReceiveMessageHandler,
+    private readonly requestController: RequestController,
     @Inject('gainsightKey') gainsightKey: string
   ) {
     this.gainisghtKey = gainsightKey;
+    this.receiveMessageService.registerController(
+      new SystemManagerReceiveController(() => {
+        this.populateLists();
+        if (this.disciplineList) {
+          this.preselectedDiscipline = this.getSelectedDiscipline();
+          if (this.preselectedDiscipline) {
+            this.preselectDiscipline(this.preselectedDiscipline);
+          }
+        }
+        this.cdr.detectChanges();
+      })
+    );
   }
 
   ngOnInit() {
@@ -81,8 +98,6 @@ export class SystemManagerShellComponent implements OnInit {
       featureFlags: DataTransformationType.JsonParse,
       content: DataTransformationType.Default,
       preselectedDiscipline: DataTransformationType.Default,
-      category: DataTransformationType.Default,
-      discipline: DataTransformationType.Default
     });
     if (!UserConfig.BasePortalConfig?.accessToken) {
       this.boundObjectName = UserConfig.setBoundObject(url);
@@ -160,6 +175,7 @@ export class SystemManagerShellComponent implements OnInit {
     this.newButtonDisabled = false;
     this.systemNameAndCodeList = this.dataManager.filterSystemNameCodes(this.systemTypeList[index].key);
     this.deleteButtonOnEditDisabled = this.systemNameAndCodeList.length === 1;
+    this.cdr.detectChanges();
   }
 
   /**
@@ -188,6 +204,7 @@ export class SystemManagerShellComponent implements OnInit {
     );
     this.setDisabledStateOnDeleteButtons(false, this.systemNameAndCodeList.length === 1);
     this.userInputTitleText = 'editSystemNameCode';
+    this.cdr.detectChanges();
   }
 
   /**
@@ -329,6 +346,8 @@ export class SystemManagerShellComponent implements OnInit {
    * Closes window
    */
   closeWindow() {
+    this.requestController.place(this.dataManager.getJSONDataAsString());
+    this.requestController.closeWindow();
     this.isWindowClosed = true;
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.closeButton, {});
     window[this.boundObjectName][this.boundMethodCloseButton]();
@@ -416,7 +435,14 @@ export class SystemManagerShellComponent implements OnInit {
    * Populates disciplines and system types lists
    */
   private populateLists() {
-    this.disciplineList = this.dataManager.getData();
+    const disciplines = this.dataManager.getData();
+    if (this.disciplineList?.length && disciplines?.length) {
+      if (!this.disciplineList.every((currentItem) => disciplines.find((item) => item.name === currentItem.name))) {
+        this.disciplineList = disciplines;
+      }
+    } else {
+      this.disciplineList = disciplines;
+    }
     this.showLoadingScreenOnDisciplineList = !this.disciplineList || this.disciplineList.length === 0 ? true : false;
   }
 

@@ -22,7 +22,7 @@ export interface ContentBrowserConfig extends PortalConfigBase {
 }
 
 export interface SystemManagerConfig extends PortalConfigBase {
-  content: string;
+  content: string | Record<string, string>;
   preselectedDiscipline: string;
 }
 
