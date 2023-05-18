@@ -14,6 +14,7 @@ import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
+  CanvasSettings,
   PointTexts,
   PolarSettings,
   VerticalLengths,
@@ -35,6 +36,7 @@ describe('CanvasComponent', () => {
   let annotationClipboard: AnnotationClipboard;
   let canvasManager: CanvasManager;
   let legendProcessor: LegendProcessor;
+  let stateService: StateService;
 
   let calcCanvasSizeSpy: any;
   let setCanvasViewPortSpy: any;
@@ -46,19 +48,6 @@ describe('CanvasComponent', () => {
 
   let annotationReverter: AnnotationReverter;
 
-  const stateServiceStub = {
-    get polarSettings$() {
-      return of(polarSettings);
-    },
-    selectedOrDefaultStyle$: of(),
-    showSegmentLength$: of(),
-    showVerticalLength$: of(),
-    showPointText$: of(),
-    enableRenderPDFOnCanvas$: of(false),
-  } as StateService;
-
-  let spyResult: any;
-
   let activeCanvasService: ActiveCanvasService;
 
   @Component({ selector: 'mep-canvas-context-menu', template: '' })
@@ -69,13 +58,6 @@ describe('CanvasComponent', () => {
   }
 
   beforeEach(() => {
-    spyResult = {
-      StateService: {
-        polarSettings$: of(polarSettings),
-        enableRenderPDFOnCanvas$: of(true),
-      },
-    };
-
     annotationClipboard = MockService(AnnotationClipboard);
     spyOnAllFunctions(annotationClipboard);
 
@@ -98,7 +80,18 @@ describe('CanvasComponent', () => {
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
 
-    spyOnProperty(stateServiceStub, 'polarSettings$', 'get').and.callFake(() => spyResult.StateService.polarSettings$);
+    stateService = MockService(StateService, {
+      selectedOrDefaultStyle$: EMPTY,
+      showSegmentLength$: EMPTY,
+      showVerticalLength$: EMPTY,
+      showPointText$: EMPTY,
+      enableRenderPDFOnCanvas$: of(false),
+      polarSettings$: of(polarSettings),
+      canvasSettings$: of({
+        maxZoomLevel: 5,
+      } as CanvasSettings),
+    });
+    spyOnAllFunctions(stateService);
 
     TestBed.configureTestingModule({
       declarations: [CanvasComponent, ContextMenuComponentStubComponent],
@@ -108,7 +101,7 @@ describe('CanvasComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useValue: stateService },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: ToolsService, useValue: toolsService },
@@ -238,7 +231,7 @@ describe('CanvasComponent', () => {
         (activeCanvasService.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
           callback();
         });
-        stateServiceStub.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
+        stateService.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
 
         const fixture = TestBed.createComponent(CanvasComponent);
         const component = fixture.componentInstance;
@@ -260,7 +253,7 @@ describe('CanvasComponent', () => {
 
     [true, false].forEach((renderPdfFeatureFlag) =>
       it('should not load drawings if viewport was not set', () => {
-        stateServiceStub.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
+        stateService.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
 
         const fixture = TestBed.createComponent(CanvasComponent);
         const component = fixture.componentInstance;
