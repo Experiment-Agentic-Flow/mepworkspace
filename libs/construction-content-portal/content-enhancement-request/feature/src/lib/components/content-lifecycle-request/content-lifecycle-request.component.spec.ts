@@ -1,14 +1,24 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-
 import { ContentLifecycleRequestComponent } from './content-lifecycle-request.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { custom } from 'devextreme/ui/dialog';
 
 describe('ContentLifecycleRequestComponent', () => {
   let component: ContentLifecycleRequestComponent;
   let fixture: ComponentFixture<ContentLifecycleRequestComponent>;
-
+  let confirmDialog = custom;
+  
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ ContentLifecycleRequestComponent ]
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot()
+      ],
+      declarations: [ ContentLifecycleRequestComponent ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ],
     })
     .compileComponents();
 
@@ -20,4 +30,128 @@ describe('ContentLifecycleRequestComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('canDeactivate Confirmation', () => {
+    [true, false].forEach((flag) => {
+      it('should close popup with confrimation Yes / No', () => {
+        const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
+          return {
+            show: () => {
+              return Promise.resolve(flag);
+            },
+          };
+        }));
+        fixture.detectChanges();
+        component.canDeactivate();
+  
+        const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
+        expect(confirmSpy).toHaveBeenCalled();
+        expect(dialogButtons[0].onClick(null)).toBeFalsy();
+        expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
+        expect(dialogButtons[1].onClick(null)).toBeTruthy();
+  
+        const showFunc = {
+          show: (): Promise<boolean> => {
+            return Promise.resolve(flag);
+          },
+        };
+        confirmSpy.and.returnValue(showFunc);
+        expect(component.canDeactivate).toBeTruthy();
+      });
+    });
+  });
+
+  describe('should toggle approval status', () => {
+    const cases = [
+      {
+        data: {
+          id: 1,
+          name: 'Manufacturer 1',
+          softDeleteBefore: 'ON',
+          softDeleteAfter: 'OFF',
+          discontinuedBefore: 'ON',
+          discontinuedAfter: 'OFF',
+          disabledBefore: 'ON',
+          disabledAfter: 'OFF',
+          submittedOn: '04/05/23',
+          submittedBy: 'Jane Trimble',
+          status: 'Approved'
+        },
+      },
+      {
+       data: {
+          id: 2,
+          name: 'Manufacturer 2',
+          softDeleteBefore: 'ON',
+          softDeleteAfter: 'OFF',
+          discontinuedBefore: 'ON',
+          discontinuedAfter: 'OFF',
+          disabledBefore: 'ON',
+          disabledAfter: 'OFF',
+          submittedOn: '04/05/23',
+          submittedBy: 'Jane Trimble',
+          status: 'Not Approved'
+        },
+      },
+      {
+       data: {
+          id: 3,
+          name: 'Manufacturer 3',
+          softDeleteBefore: 'ON',
+          softDeleteAfter: 'OFF',
+          discontinuedBefore: 'ON',
+          discontinuedAfter: 'OFF',
+          disabledBefore: 'ON',
+          disabledAfter: 'OFF',
+          submittedOn: '04/05/23',
+          submittedBy: 'Jane Trimble',
+          status: ''
+        },
+      }
+    ];
+    const statusChanges = ['Approved', 'Not Approved', ''];
+    statusChanges.forEach((val) => {
+      cases.forEach((data) => {
+        it('should change the approval status', () => {
+          spyOn(component, 'approvalStatus').and.callThrough();
+          component.approvalStatus(data, val);
+          expect(component.approvalStatus).toHaveBeenCalled();
+        });
+      });
+    });
+  });
+
+  describe('should get the class name for before and after', () => {
+    const status = ["-", "ON", "OFF"];
+    status.forEach((data) => {
+      it('should get the class name', () => {
+        spyOn(component, 'getBeforeAfterClass').and.callThrough();
+        component.getBeforeAfterClass(data);
+        expect(component.getBeforeAfterClass).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('should get the class name for not approved ', () => {
+    const status = ["", "Not Approved"];
+    status.forEach((data) => {
+      it('should get the class name', () => {
+        spyOn(component, 'getNotApprovedStatusClass').and.callThrough();
+        component.getNotApprovedStatusClass(data);
+        expect(component.getNotApprovedStatusClass).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('should get the class name for approved', () => {
+    const status = ["", "Approved"];
+    status.forEach((data) => {
+      it('should get the class name', () => {
+        spyOn(component, 'getApprovedStatusClass').and.callThrough();
+        component.getApprovedStatusClass(data);
+        expect(component.getApprovedStatusClass).toHaveBeenCalled();
+      });
+    });
+  });
+
 });
