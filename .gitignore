@@ -70,26 +70,10 @@ bld/
 
 automation/apps/*/LivingDoc.html
 
-apps/hcui-e2e/.env
 .favorites.json
-
-apps/hcui-e2e/.vscode/launch.json
-
-apps/hcui-e2e/retryTests\.bat
-
-apps/hcui-e2e/retryRanTestsTwo\.bat
-
-apps/hcui-e2e/retryRanTests\.bat
-
-apps/hcui-e2e/Retry2/TempAppJS0FromRetry0\.js
-
-apps/hcui-e2e/Retry2/
-
-apps/hcui-e2e/Retry1/
 
 **/testreport
 
-apps/hcui-e2e/Retry0/
 .vscode/settings.json
 /.vs
 **/testreports/**/*
@@ -120,9 +104,6 @@ libs/teklamep/coverage/libs/web-browser-bridge/src/lib/common/index.html
 libs/teklamep/coverage/libs/web-browser-bridge/src/lib/common/request-message.service.ts.html
 libs/teklamep/coverage/libs/web-browser-bridge/src/lib/common/window-manager.service.ts.html
 
-apps/livecount-e2e/.vscode/launch.json
-apps/livecount-e2e/reports
-apps/livecount-e2e/.env
 
 # Replaced the angular.json with nx workspace.json
 angular.json
