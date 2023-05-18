@@ -78,4 +78,14 @@ export class MenuDefinition {
       items: [],
     };
   }
+
+  settings(): Menu {
+    return {
+      id: 'menuSettings',
+      text: this.translocoService.translate('leftNavigation.settings'),
+      link: '/settings',
+      icon: 'icon-settings.svg',
+      items: [],
+    };
+  }
 }
