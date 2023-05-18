@@ -13,7 +13,7 @@ import { StateService } from '../../../application-services/state.service';
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      <a (click)="getProjectInfo(cell.data)" routerLink="/bom/{{ cell.data.bomId }}">
+      <a class="text-wrap" (click)="getProjectInfo(cell.data)" routerLink="/bom/{{ cell.data.bomId }}">
         {{ cell.data.bomName }}
       </a>
 
@@ -33,8 +33,8 @@ import { StateService } from '../../../application-services/state.service';
   `,
   styles: [
     `
-      a {
-        white-space: nowrap;
+       .text-wrap {
+        white-space: nowrap !important;
         overflow: hidden;
         text-overflow: ellipsis;
         display: block;

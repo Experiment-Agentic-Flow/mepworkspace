@@ -23,8 +23,8 @@ export class OrderListGridColumnDefinition {
       allowSearch: true,
       customCellTemplate: {
         templateName: 'purchaseOrderTemplate',
-        component: PurchaseOrderCellTemplateComponent,
-      },
+        component: PurchaseOrderCellTemplateComponent
+      }
     });
   }
 
@@ -34,7 +34,7 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.supplier`),
       dataField: 'supplier',
       name: 'supplier',
-      allowSearch: true,
+      allowSearch: true
     });
   }
 
@@ -46,9 +46,9 @@ export class OrderListGridColumnDefinition {
       name: 'projectName',
       customCellTemplate: {
         templateName: 'projectNameTemplate',
-        component: OrderProjectNameCellTemplateComponent,
+        component: OrderProjectNameCellTemplateComponent
       },
-      allowSearch: true,
+      allowSearch: true
     });
   }
 
@@ -61,8 +61,8 @@ export class OrderListGridColumnDefinition {
       allowSearch: true,
       customCellTemplate: {
         templateName: 'bomTemplate',
-        component: BomCellTemplateComponent,
-      },
+        component: BomCellTemplateComponent
+      }
     });
   }
 
@@ -73,7 +73,7 @@ export class OrderListGridColumnDefinition {
       dataField: 'requiredByDate',
       name: 'needByDate',
       dataType: 'date',
-      format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`),
+      format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`)
     });
   }
 
@@ -84,7 +84,7 @@ export class OrderListGridColumnDefinition {
       dataField: 'lastModifiedDate',
       name: 'lastModifiedDate',
       dataType: 'date',
-      format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`),
+      format: this.translocoService.translate(`${this.translationBaseSelector}.dateFormat`)
     });
   }
 
@@ -94,7 +94,7 @@ export class OrderListGridColumnDefinition {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOrderAmount`),
       dataField: 'totalCost',
       name: 'totalOrderAmount',
-      format: 'currency',
+      format: 'currency'
     });
   }
 
@@ -103,7 +103,7 @@ export class OrderListGridColumnDefinition {
       allowResizing: true,
       caption: this.translocoService.translate(`${this.translationBaseSelector}.totalOfItems`),
       dataField: 'totalQuantity',
-      name: 'totalOfItems',
+      name: 'totalOfItems'
     });
   }
 
@@ -115,9 +115,9 @@ export class OrderListGridColumnDefinition {
       name: 'erpSyncStatus',
       customCellTemplate: {
         templateName: 'erpSyncStatusTemplate',
-        component: OrderErpSyncStatusCellTemplateComponent,
+        component: OrderErpSyncStatusCellTemplateComponent
       },
-      allowSearch: true,
+      allowSearch: true
     });
   }
 
@@ -129,9 +129,9 @@ export class OrderListGridColumnDefinition {
       name: 'status',
       customCellTemplate: {
         templateName: 'statusTemplate',
-        component: OrderStatusCellTemplateComponent,
+        component: OrderStatusCellTemplateComponent
       },
-      allowSearch: true,
+      allowSearch: true
     });
   }
 }
