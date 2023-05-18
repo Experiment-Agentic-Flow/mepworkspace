@@ -1,8 +1,4 @@
 <div class="edit-classification" *transloco="let t; read: translationBaseSelector">
-  <div class="row edit-classification-header">
-    <div class="col-xl-12 edit-classification-header-text">{{t('editClassification')}}</div>
-  </div>
-
   <dx-tree-list
     id="editClassificationGrid"
     [dataSource]="editClassificationDataSource"
@@ -20,6 +16,7 @@
     <dxo-editing mode="row" [allowUpdating]="true" [useIcons]="true"></dxo-editing>
     <dxo-search-panel placeholder="{{t('typeInKeywordToSearch')}}" [visible]="true" [width]="250"></dxo-search-panel>
     <dxo-toolbar>
+      <dxi-item location="before"><div class="edit-classification-header-text">{{ t('editClassification') }}</div></dxi-item>
       <dxi-item location="before" name="searchPanel"></dxi-item>
     </dxo-toolbar>
 
