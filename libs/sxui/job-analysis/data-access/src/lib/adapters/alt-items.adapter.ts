@@ -8,7 +8,6 @@ import {
 } from '@hcworkspace/shared/content-search/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-
 export class AltItemsAdapter implements ContentSearchAdapter {
   constructor(private altItemsService: AltItemsService) {}
 
@@ -36,7 +35,18 @@ export class AltItemsAdapter implements ContentSearchAdapter {
     return this.altItemsService.getDrillDownFilterData();
   }
 
-  loadResultFilters( searchText: string, categoryFilters?: SearchFilterCategory[] ): Observable<Array<ResultFilterCategory>> {
+  loadResultFilters(
+    searchText: string,
+    categoryFilters?: SearchFilterCategory[]
+  ): Observable<Array<ResultFilterCategory>> {
     return this.altItemsService.getResultFilterData();
+  }
+
+  loadFilterSubCategories(
+    categoryKey: string,
+    categoryValue: any,
+    parentCategories: SearchFilterCategory[]
+  ): Observable<any[]> {
+    return this.altItemsService.getSubCategoriesFilterData(categoryKey, parentCategories);
   }
 }
