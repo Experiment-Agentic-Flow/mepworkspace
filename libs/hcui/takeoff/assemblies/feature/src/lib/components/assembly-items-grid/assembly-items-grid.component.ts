@@ -25,7 +25,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   gridOptions: MEPGridOptions;
   assemblyItems: ContentItem[];
-  isAnnotationStarted$ = new BehaviorSubject(false);
+
   unsubscribe$ = new Subject();
 
   constructor(
