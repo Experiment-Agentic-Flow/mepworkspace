@@ -41,4 +41,11 @@
       }
     }
   }
+
+  ::ng-deep .nav {
+    background-color: transparent;
+  }
+  ::ng-deep .nav-link {
+    min-height: 48px;
+  }
 }
