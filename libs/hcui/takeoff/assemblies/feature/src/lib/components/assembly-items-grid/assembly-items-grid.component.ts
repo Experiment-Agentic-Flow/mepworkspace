@@ -67,7 +67,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     });
 
     this.sharedTakeoffFacade.measureReadOnly$
-      .pipe()
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((result) => {
         this.handleIsMeasureReadonlyChanged(result);
       });
