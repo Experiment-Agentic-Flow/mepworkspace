@@ -1,11 +1,13 @@
 [
   {
     "FolderName": "TestFolderName",
-    "ItemListName": "TestItemListName"
+    "ItemListName": "TestItemListName",
+    "SubfolderName": "TestSubfolderName"
   },
   {
     "FolderName": "EditedFolderName",
-    "ItemListName": "EditedItemListName"
+    "ItemListName": "EditedItemListName",
+    "SubfolderName": "TestSubfolderName"
   },
 
   // NA Elec Count based Item
