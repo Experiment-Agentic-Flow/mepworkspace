@@ -136,7 +136,8 @@ export class ElementSelectorShellComponent implements OnInit {
    */
   initializeWhenLayoutChange() {
     this.storeFilters.dispatch(fromESShellAction.resetAll());
-    this.isFlowpathSelector = OpenMode.ForFlowpaths === UserConfig.OpenMode;
+    this.isFlowpathSelector =
+      (UserConfig.getPortalConfig<ElementSelectorConfig>()?.openMode ?? UserConfig.OpenMode) === OpenMode.ForFlowpaths;
 
     if (UserConfig.ClearCache) {
       this.cacheService.clearCache();
@@ -314,7 +315,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * set input name for primary button
    */
   private setPrimaryButtonText() {
-    if (UserConfig.IsEditMode) {
+    if (UserConfig.getPortalConfig<ElementSelectorConfig>()?.isEditMode ?? UserConfig.IsEditMode) {
       this.primaryButtonTextName = 'edit';
     } else {
       if (this.isFlowpathSelector) {
