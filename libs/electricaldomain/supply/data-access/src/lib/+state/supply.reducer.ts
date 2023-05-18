@@ -9,7 +9,6 @@ export interface SupplyState extends SupplyEntity {
   projectId?: string| undefined; //ProjectId
   supplyId?: string | undefined; // which Supply record has been selected;
   loaded: boolean; // has the Supply list been loaded
-  refreshed: boolean; // has the Supply list been refreshed
   error?: string | null; // last known error (if any)
   supplyEntity?: SupplyEntity
 }
@@ -21,7 +20,6 @@ export interface SupplyPartialState {
 export const initialSupplyState: SupplyState = {
   // set initial required properties
   loaded: false,
-  refreshed: false
 };
 
 const reducer = createReducer(
@@ -34,10 +32,9 @@ const reducer = createReducer(
                                                                     supplyId: supplyId,                                                                 
                                                                     supplyEntity: supply})),
   on(SupplyActions.initializeSupplyFailure, (state, {error}) => ({...state, error: error, loaded: true})),
-  on(SupplyActions.updateSupplyOptions, (state) => ({...state, loaded: false, refreshed: false, error: null}) ),
+  on(SupplyActions.updateSupplyOptions, (state) => ({...state, loaded: false, error: null}) ),
   on(SupplyActions.updateSupplyOptionsSuccess,(state, {supply}) =>({...state, 
     loaded: true,
-    refreshed: true,
     supplyEntity: supply})),
 on(SupplyActions.updateSupplyOptionsFailure, (state, {error}) => ({...state, error : error, loaded: true})),
 
