@@ -5,7 +5,6 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -20,13 +19,6 @@ describe('AppComponent', () => {
             MockService(MepAuthenticateFacade, {
               isLogRocketEnabled$: EMPTY,
               sessionToken$: EMPTY,
-            }),
-        },
-        {
-          provide: AptrinsicService,
-          useFactory: () =>
-            MockService(AptrinsicService, {
-              initializeGainsight: () => {},
             }),
         },
       ]

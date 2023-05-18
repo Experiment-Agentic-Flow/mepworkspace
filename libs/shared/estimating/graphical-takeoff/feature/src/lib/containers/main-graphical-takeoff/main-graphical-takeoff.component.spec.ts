@@ -54,6 +54,7 @@ import {
   defaultKnownLength,
   DetachedMessage,
   MeasurementReportRequest,
+  RenameMenuOptions,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -359,12 +360,12 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     savedOverlaysService = MockService(SavedOverlaysService);
 
-  @Directive({ selector: '[mepSpinner]' })
-  class MepSpinnerDirectiveStub {
-    @Input() mepSpinner;
-    @Input() mepSpinnerSize;
-    @Input() mepSpinnerPosition;
-  }
+    @Directive({ selector: '[mepSpinner]' })
+    class MepSpinnerDirectiveStub {
+      @Input() mepSpinner;
+      @Input() mepSpinnerSize;
+      @Input() mepSpinnerPosition;
+    }
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -5007,6 +5008,22 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
   });
 
+  describe('showRenameMenu', () => {
+    [
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: false, result: true },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: false, result: false },
+    ].forEach((value) => {
+      it(`should show/hide renameMenuOptions based on the feature flag ${value.isAutoRenameDrawingEnabled} and showManualRenameDrawing ${value.showManualRenameDrawing} `, () => {
+        stateService.autoRenameDrawingEnabled$ = of(value.isAutoRenameDrawingEnabled);
+        component.showManualRenameDrawing = value.showManualRenameDrawing;
+        component.startSubscriptions();
+        expect(component.showRenameMenu).toEqual(value.result);
+      });
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should cancel any pending Merges', () => {
       spyOn(component, 'cancelMerge');
@@ -5354,9 +5371,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
         stateService.autoRenameDrawingEnabled$ = of(value);
         component.startSubscriptions();
-        let result : boolean;
-        component.isAutoRenameDrawingEnabled$.subscribe((value)=>result = value);
-        expect(result).toEqual(value);
+        expect(component.isAutoRenameDrawingEnabled).toEqual(value);
       });
     });
   });
@@ -5385,4 +5400,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('onSelectRenameMenuOption', () => {
+    it('should set showManualRenameDrawing to false with the ManualRename option ', () => {
+      component.onSelectRenameMenuOption(RenameMenuOptions.ManualRename);
+      
+      fixture.detectChanges();
+
+      expect(component.showManualRenameDrawing).toBeTrue();
+    });
+  });
 });

@@ -1345,7 +1345,9 @@
       "exportDate": "Exportdatum",
       "subContractors": "Subunternehmer",
       "estimateExportError": "Offerte konnte nicht exportiert werden",
-      "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden"
+      "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden",
+      "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
+      "directLabourSubTotal": "Direct Labor Sub-Total"
     },
     "drawings": {
       "drawingsSheet": "Zeichnungen",
