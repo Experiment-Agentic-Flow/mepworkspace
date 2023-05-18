@@ -49,4 +49,5 @@ export class AltItemsAdapter implements ContentSearchAdapter {
   ): Observable<any[]> {
     return this.altItemsService.getSubCategoriesFilterData(categoryKey, parentCategories);
   }
+  
 }
