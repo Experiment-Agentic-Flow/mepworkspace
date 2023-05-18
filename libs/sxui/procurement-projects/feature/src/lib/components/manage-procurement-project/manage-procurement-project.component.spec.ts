@@ -97,7 +97,7 @@ describe('ManageProcurementProjectComponent', () => {
     const fixture = TestBed.createComponent(ManageProcurementProjectComponent);
     const component = fixture.componentInstance;
 
-    component.loarErpProjectsEvent = emitter;
+    component.loadErpProjectsEvent = emitter;
     fixture.detectChanges();
     emitter.emit(true);
 

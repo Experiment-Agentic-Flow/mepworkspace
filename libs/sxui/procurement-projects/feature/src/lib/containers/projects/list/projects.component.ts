@@ -11,7 +11,7 @@ import { CustomGridOptions } from '@hcworkspace/sxui/procurement-projects/model'
 })
 export class ProjectsComponent implements OnInit {
   @ViewChild('projectsGrid', { static: true }) projectsGrid: SharedProjectsComponent;
-  loarErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+  loadErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   private allowedPageSizes: number[] = [25, 50, 100];
   customGridOptions: CustomGridOptions;
@@ -36,7 +36,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   onOpenManageProjectPopup() {
-    this.loarErpProjectsEvent.emit();
+    this.loadErpProjectsEvent.emit();
   }
 
   onEditClick(event) {
