@@ -8,17 +8,31 @@ import { Injectable } from '@angular/core';
 
 @Injectable()
 export class SubContractorsSection {
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
-  constructor(
-    private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService,
-  ) { }
-  
-  getData(closeoutState: CloseoutState, estimate: Estimate) {   
-    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;   
+  getData(closeoutState: CloseoutState, estimate: Estimate) {
+    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
+
+    const childRows = [];
+
+    closeoutState.sub?.groups.forEach((group) => {
+      let subcon = group.subContractors.find((group) => group.using);
+
+      if (subcon) {
+        const childRow = {
+          cellValue: this.translocoLocaleService.localizeNumber(subcon.lumpSum, 'decimal', undefined, {
+            minimumFractionDigits: 2,
+          }),
+          translatedHeader: group.name,
+        };
+        childRows.push(childRow);
+      }
+    });
+
     const data: FinalPricingSheetTemplate = {
       subContractors: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.subContractors'),
+        childRows: childRows,
       },
       subContractors_total: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -52,7 +66,7 @@ export class SubContractorsSection {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):',
       },
     } as FinalPricingSheetTemplate;
-    
+
     return data;
   }
 }
