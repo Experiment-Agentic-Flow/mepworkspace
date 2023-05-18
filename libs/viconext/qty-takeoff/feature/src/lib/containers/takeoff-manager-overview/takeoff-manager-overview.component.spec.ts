@@ -19,7 +19,6 @@ describe('TakeoffManagerOverviewComponent', () => {
     const takeoffFacade = MockService(QuantityTakeoffFacade, {
       quantityTakeoffFinished$: of(null),
       quantityTakeoffItem$: of(newItem),
-      quantityTakeoffStarted$: of(null),
     });
   
     TestBed.configureTestingModule({
