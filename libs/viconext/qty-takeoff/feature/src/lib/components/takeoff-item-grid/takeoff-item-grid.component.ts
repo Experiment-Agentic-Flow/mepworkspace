@@ -6,6 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import defaultItemTypes from '../../assets/default-data/item-types.json';
 import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import mockTakeoffItems from '../../assets/mock-data/takeoff-items.json';
 
 @Component({
   selector: 'mep-takeoff-item-grid',
@@ -41,7 +42,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges {
       mockItem['bottomSurfacingArea'] = 50;      
     })
 
-    this.mockTakeoffItems = [...mockTakeoffItems];
+    this.takeoffItems = [...mockTakeoffItems];
   }
 
   ngOnInit(): void {
