@@ -20,7 +20,7 @@ describe('Supply Reducer', () => {
   describe('Initialize Action', () => {
 
   it('initPage action', () => {
-    const initPageState: SupplyState = { loaded: false, refreshed: false, error: null  }
+    const initPageState: SupplyState = { loaded: false, error: null  }
     const result = supplyReducer(initialSupplyState, SupplyActions.initPage());
     expect(result).toEqual(initPageState);
   })
