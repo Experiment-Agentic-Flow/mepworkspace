@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "Box Accessories"
+  },
+  {
+    "id": 2,
+    "name": "Cabinets"
+  },
+  {
+    "id": 3,
+    "name": "Device Box Covers"
+  },
+  {
+    "id": 4,
+    "name": "Drain Accessories"
+  },
+  {
+    "id": 4,
+    "name": "HVAC Specialties"
+  },
+  {
+    "id": 6,
+    "name": "Plumbing Equipment"
+  },
+  {
+    "id": 7,
+    "name": "5 Degree Couplings"
+  },
+  {
+    "id": 8,
+    "name": "Conduit Fittings"
+  },
+  {
+    "id": 9,
+    "name": "Locknuts & Bushings"
+  }
+]

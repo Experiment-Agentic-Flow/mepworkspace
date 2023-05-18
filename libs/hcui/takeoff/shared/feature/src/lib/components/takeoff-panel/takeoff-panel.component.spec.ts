@@ -200,11 +200,13 @@ describe('TakeoffPanelComponent', () => {
     it('should emit an event that the panel has been comitted', () => {
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
+      spyOn(component.takeoffPanelForm,"markAllAsTouched");
       spyOn(component.committed, 'emit');
 
       component.onFormSubmit();
 
       expect(component.committed.emit).toHaveBeenCalled();
+      expect(component.takeoffPanelForm.markAllAsTouched).toHaveBeenCalled();
     });
 
     it('should dispatch an action that the panel has been committed', () => {
@@ -213,10 +215,12 @@ describe('TakeoffPanelComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffPanelComponent);
       const component = fixture.componentInstance;
+      spyOn(component.takeoffPanelForm,"markAllAsTouched");
 
       component.onFormSubmit();
 
       expect(takeoffPanelFacade.takeoffPanelCommitted).toHaveBeenCalled();
+      expect(component.takeoffPanelForm.markAllAsTouched).toHaveBeenCalled();
     });
   });
 });

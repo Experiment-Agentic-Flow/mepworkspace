@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { ContentLifecycleToolGridComponent } from './components/content-lifecycle-tool-grid/content-lifecycle-tool-grid.component';
 import { ManufacturerEditingToolComponent } from './components/manufacturer-editing-tool/manufacturer-editing-tool.component';
@@ -23,7 +24,8 @@ import {
   DxTextAreaModule,
   DxDataGridModule,
   DxFormModule,
-  DxPopupModule
+  DxPopupModule,
+  DxPopoverModule
 } from 'devextreme-angular';
 import { PropertyHeaderEditingToolComponent } from './components/property-header-editing-tool/property-header-editing-tool.component';
 import { PropertyValueEditingToolComponent } from './components/property-value-editing-tool/property-value-editing-tool.component';
@@ -69,9 +71,10 @@ export const contentToolsFeatureRoutes: Route[] = [
   {
     path: 'editClassification',
     component: EditClassificationComponent,
+    canDeactivate: [CanDeactivateGuard],
     data : {
       menuType: "Home",
-      menuItemIds: ['menuSearchEditComponent']
+      menuItemIds: ['menuSearchEditClassification']
     }
   }
 ];
@@ -79,6 +82,8 @@ export const contentToolsFeatureRoutes: Route[] = [
 @NgModule({
   imports: [
     CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
     RouterModule.forChild(contentToolsFeatureRoutes),
     DxTreeListModule,
     DxSwitchModule,
@@ -99,7 +104,8 @@ export const contentToolsFeatureRoutes: Route[] = [
     SharedUserInterfaceMepChipsModule,
     DxPopupModule,
     DxFormModule,
-    NgSelectModule
+    NgSelectModule,
+    DxPopoverModule
   ],
   declarations: [
     ContentLifecycleToolGridComponent,
