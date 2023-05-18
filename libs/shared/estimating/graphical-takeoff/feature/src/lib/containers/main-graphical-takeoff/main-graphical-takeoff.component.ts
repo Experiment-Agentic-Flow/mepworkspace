@@ -33,6 +33,7 @@ import {
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
+  RenameMenuOptions,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -79,7 +80,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 
 @Component({
-  selector: 'mep-main-graphical-takeoff',
+  selector: 'mep-main-graphical-takeoff', 
   templateUrl: './main-graphical-takeoff.component.html',
   styleUrls: ['./main-graphical-takeoff.component.scss'],
 })
@@ -163,6 +164,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showRenameCurrentDrawingForm = false;
   filterAndViewsPanelTitleText: string;
   isReviewOnDrawing = false;
+  showManualRenameDrawing = false;
+  isAutoRenameDrawingEnabled: boolean;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -225,7 +228,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isAnnotationPanelEnabled$: Observable<boolean>;
   isAnnotationPropertiesOpen$: Observable<boolean>;
-  isAutoRenameDrawingEnabled$: Observable<boolean>;
 
   isStylePopupVisible$: Observable<boolean> = this.stylesFacade.isPopupVisible$;
   isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
@@ -700,7 +702,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stylesFacade.loadJobStyles(estimateId);
       });
 
-    this.isAutoRenameDrawingEnabled$ = this.stateService.autoRenameDrawingEnabled$;
+    this.stateService.autoRenameDrawingEnabled$
+      .pipe(take(1))
+      .subscribe((autoRenameDrawingEnabled) => (this.isAutoRenameDrawingEnabled = autoRenameDrawingEnabled));
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -819,7 +823,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   get isIsometricDrawingWithAnnotation() {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
   }
-
+  get showRenameMenu() {
+    return this.isAutoRenameDrawingEnabled && !this.showManualRenameDrawing;
+  }
   //canvas toolbar code
   processCommand(command: CanvasCommand) {
     if (!command) {
@@ -846,6 +852,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.renameCurrentDrawing) {
+      this.showManualRenameDrawing = false;
       this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
@@ -925,6 +932,18 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCloseCurrentOverlay() {
     this.currentDrawingOverlay = null;
     this.savedOverlaysService.closeOverlayClicked();
+  }
+
+  onSelectRenameMenuOption(renameMenuOptionSelected: RenameMenuOptions) {
+    switch (renameMenuOptionSelected) {
+      case RenameMenuOptions.ManualRename:
+        this.showManualRenameDrawing = true;
+        break;
+      case RenameMenuOptions.AutoRename:
+        break;
+      default:
+        break;
+    }
   }
 
   onFilterSelected(event) {

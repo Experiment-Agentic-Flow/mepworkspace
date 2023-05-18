@@ -44,6 +44,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   private unsubscribe$ = new Subject();
 
   foregroundCanvasVisible: boolean;
+  private canvasMaxZoomLevel: number;
 
   constructor(
     private annotationClipboard: AnnotationClipboard,
@@ -61,6 +62,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
     stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
       this.polarSettings = polarSettings;
+    });
+
+    stateService.canvasSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((canvasSettings) => {
+      this.canvasMaxZoomLevel = canvasSettings.maxZoomLevel;
     });
   }
 
@@ -134,6 +139,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
       subJobId: this.userSettings ? this.userSettings.subJobId : '',
       runValid: this.runValid,
+      maxZoomLevel: this.canvasMaxZoomLevel,
     };
 
     this.canvasManager.init(this.options);
