@@ -129,7 +129,7 @@ describe('ApplicationSettingsEffects', () => {
       it(`should call getApplicationSettings and return selectRegionForApplicationSettings action when region or selected industries are NOT configured`, (done) => {
         actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
         const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-        const toReturnData: ApplicationSettings = {
+        const appSettings: ApplicationSettings = {
           region: testCase.region as Region,
           industry: DiscriminatorIndustry.Mechanical,
           tenant: '',
@@ -138,7 +138,7 @@ describe('ApplicationSettingsEffects', () => {
           selectedIndustries: testCase.selectedIndustries,
         };
         const serviceSpy = spyOn(applicationSettingsService, 'getApplicationSettings').and.returnValue(
-          of(toReturnData)
+          of(appSettings)
         );
 
         const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
@@ -149,7 +149,11 @@ describe('ApplicationSettingsEffects', () => {
         });
 
         expect(serviceSpy).toHaveBeenCalledTimes(1);
-        expect(resultData).toEqual(ApplicationSettingsActions.selectRegionForApplicationSettings());
+        expect(resultData).toEqual(
+          ApplicationSettingsActions.selectRegionForApplicationSettings({
+            applicationSettings: appSettings,
+          })
+        );
       });
     });
 
