@@ -52,7 +52,7 @@ describe('Service: MenuDefinition', () => {
     const data = definitions.contentEnhancementRequest();
     expect(data.link).toEqual('');
     expect(data.icon).toEqual('requests.svg');
-    expect(data.items.length).toEqual(7);
+    expect(data.items.length).toEqual(6);
     expect(data.id).toEqual('menuContentEnhancementRequests');
   });
 });

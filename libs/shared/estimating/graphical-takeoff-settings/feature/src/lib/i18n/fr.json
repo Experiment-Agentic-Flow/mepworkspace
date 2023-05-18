@@ -26,6 +26,10 @@
     "showNever": "Ne jamais afficher",
     "showAlways": "Toujours afficher"
   },
+  "canvasMaximumZoomSettings": {
+    "maximumZoomLevel": "Niveau de zoom maximum",
+    "maximumZoomLevelWarning": "Augmenter les niveaux de zoom peuvent rallonger les temps de chargement et réduire les performances."
+  },
   "polarSettings": {
     "polarSettings": "Paramètres polaires",
     "polarAngles": "Angles polaires",
