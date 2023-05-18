@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 #editClassificationGrid{
-  max-height: calc(100vh - 105px) !important;
+  max-height: calc(100vh - 97px) !important;
   min-width: 100%;
 }
 
@@ -147,6 +147,10 @@
   background-color: #e0eccf !important;
   border-color: #e0eccf !important;
   padding: 10px !important;
+}
+
+.info-icon{
+  color: #e49325;
 }
 
 :host ::ng-deep .edit-classification-moveapprovalpending .colored-chip {
