@@ -7,6 +7,7 @@ export * from './lib/providers/luckins/luckins-content-provider';
 export * from './lib/providers/luckins/luckins-igh-content-provider';
 export * from './lib/providers/topaz/discovery-na-electrical-content-provider';
 export * from './lib/providers/topaz/discovery-uk-electrical-content-provider';
+export * from './lib/providers/topaz/discovery-uk-mechanical-content-provider';
 export * from './lib/providers/topaz/assemblies-content-provider';
 export * from './lib/providers/topaz/hvac-rectangular-content-provider';
 export * from './lib/providers/topaz/hvac-round-content-provider';
