@@ -1,27 +1,28 @@
 import { Component, Input, SimpleChange } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import {
-  CanvasCallback,
-  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   COMMAND,
+  CanvasCallback,
+  CanvasCommand,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationReverter } from '@hcworkspace/shared/estimating/annotations/util';
+import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
+  CanvasSettings,
   PointTexts,
   PolarSettings,
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
-import { EMPTY, NEVER, of, Subject } from 'rxjs';
+import { EMPTY, NEVER, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
@@ -35,6 +36,7 @@ describe('CanvasComponent', () => {
   let annotationClipboard: AnnotationClipboard;
   let canvasManager: CanvasManager;
   let legendProcessor: LegendProcessor;
+  let stateService: StateService;
 
   let calcCanvasSizeSpy: any;
   let setCanvasViewPortSpy: any;
@@ -46,19 +48,6 @@ describe('CanvasComponent', () => {
 
   let annotationReverter: AnnotationReverter;
 
-  const stateServiceStub = {
-    get polarSettings$() {
-      return of(polarSettings);
-    },
-    selectedOrDefaultStyle$: of(),
-    showSegmentLength$: of(),
-    showVerticalLength$: of(),
-    showPointText$: of(),
-    enableRenderPDFOnCanvas$: of(false),
-  } as StateService;
-
-  let spyResult: any;
-
   let activeCanvasService: ActiveCanvasService;
 
   @Component({ selector: 'mep-canvas-context-menu', template: '' })
@@ -69,13 +58,6 @@ describe('CanvasComponent', () => {
   }
 
   beforeEach(() => {
-    spyResult = {
-      StateService: {
-        polarSettings$: of(polarSettings),
-        enableRenderPDFOnCanvas$: of(true),
-      },
-    };
-
     annotationClipboard = MockService(AnnotationClipboard);
     spyOnAllFunctions(annotationClipboard);
 
@@ -98,7 +80,18 @@ describe('CanvasComponent', () => {
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
 
-    spyOnProperty(stateServiceStub, 'polarSettings$', 'get').and.callFake(() => spyResult.StateService.polarSettings$);
+    stateService = MockService(StateService, {
+      selectedOrDefaultStyle$: EMPTY,
+      showSegmentLength$: EMPTY,
+      showVerticalLength$: EMPTY,
+      showPointText$: EMPTY,
+      enableRenderPDFOnCanvas$: of(false),
+      polarSettings$: of(polarSettings),
+      canvasSettings$: of({
+        maxZoomLevel: 5,
+      } as CanvasSettings),
+    });
+    spyOnAllFunctions(stateService);
 
     TestBed.configureTestingModule({
       declarations: [CanvasComponent, ContextMenuComponentStubComponent],
@@ -108,7 +101,7 @@ describe('CanvasComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useValue: stateService },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: ToolsService, useValue: toolsService },
@@ -238,7 +231,7 @@ describe('CanvasComponent', () => {
         (activeCanvasService.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
           callback();
         });
-        stateServiceStub.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
+        stateService.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
 
         const fixture = TestBed.createComponent(CanvasComponent);
         const component = fixture.componentInstance;
@@ -260,7 +253,7 @@ describe('CanvasComponent', () => {
 
     [true, false].forEach((renderPdfFeatureFlag) =>
       it('should not load drawings if viewport was not set', () => {
-        stateServiceStub.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
+        stateService.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
 
         const fixture = TestBed.createComponent(CanvasComponent);
         const component = fixture.componentInstance;
@@ -724,8 +717,8 @@ describe('CanvasComponent', () => {
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.legend,
       name: CANVAS_CALLBACK_NAME.toggleLegend,
-      data: ''
-    }
+      data: '',
+    };
     component.callbackDelegate(callback);
     expect(legendProcessor.toggleLegend).toHaveBeenCalled();
   });

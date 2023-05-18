@@ -1,0 +1,20 @@
+<div id="maximumZoomLevelContainer" *transloco="let t; read: 'settings.canvasMaximumZoomSettings'">
+  <h3>
+    {{ t('maximumZoomLevel') }}
+    <hr />
+  </h3>
+
+  <div class="dx-field">
+    <dx-slider
+      id="maximum-zoom-level-slider"
+      [min]="500"
+      [max]="1200"
+      [value]="value"
+      [rtlEnabled]="false"
+      (onValueChanged)="onZoomChanged($event)"
+    >
+      <dxo-tooltip [enabled]="true" [format]="formatZoom" showMode="always" position="top"></dxo-tooltip>
+    </dx-slider>
+  </div>
+  <p class="warning">{{ t('maximumZoomLevelWarning') }}</p>
+</div>

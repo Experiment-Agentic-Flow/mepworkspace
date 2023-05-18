@@ -15,6 +15,7 @@ import {
   DiscoveryHvacRoundProvider,
   DiscoveryNAElectricalContentProvider,
   DiscoveryUKElectricalContentProvider,
+  DiscoveryUKMechanicalContentProvider,
   FavoritesContentProvider,
   ItemLibraryContentProvider,
   LuckinsContentProvider,
@@ -57,6 +58,7 @@ export class ContentProviderFactory {
     private luckinsIghProvider: LuckinsIghContentProvider,
     private discoveryNAElectricalProvider: DiscoveryNAElectricalContentProvider,
     private dicoveryUKElectricalProvider: DiscoveryUKElectricalContentProvider,
+    private discoveryUKMechanicalProvider: DiscoveryUKMechanicalContentProvider,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private favoritesContentProvider: FavoritesContentProvider,
     private itemManagerFacade: ItemManagerFacade,
@@ -236,7 +238,12 @@ export class ContentProviderFactory {
     const contentProviders: ContentProvider[] = [];
     if (isUKLicense) {
       if (isTopazDiscoveryUKEnabled) {
-        contentProviders.push(this.dicoveryUKElectricalProvider);
+        if (industry === DiscriminatorIndustry.Electrical) {
+          contentProviders.push(this.dicoveryUKElectricalProvider);
+        }
+        if (industry === DiscriminatorIndustry.Mechanical) {
+          contentProviders.push(this.discoveryUKMechanicalProvider);
+        }
       } else {
         contentProviders.push(this.luckinsProvider);
       }
