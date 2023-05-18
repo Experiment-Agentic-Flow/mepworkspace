@@ -10,7 +10,8 @@
     keyExpr="id"
     displayExpr="name"
     parentIdExpr="parentId"
-    (onItemClick)="activateFolder($event)"
+    (onItemClick)="onItemClick($event)"
+    (onItemSelectionChanged)="onItemSelectionChanged($event)"
     (onItemRendered)="hideDrawingsInFoldersTree($event)"
   >
   </dx-tree-view>
