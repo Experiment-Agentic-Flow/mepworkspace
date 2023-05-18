@@ -41,5 +41,6 @@ export const updateApplicationSettingsLoading = createAction(
 );
 
 export const selectRegionForApplicationSettings = createAction(
-  '[ApplicationSettings] Select Region For ApplicationSettings'
+  '[ApplicationSettings] Select Region For ApplicationSettings',
+  props<{ applicationSettings: ApplicationSettings }>()
 );

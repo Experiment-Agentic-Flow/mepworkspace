@@ -58,4 +58,13 @@ describe('AltItemsService', () => {
       expect(getDrillDownFilterDataSpy).toHaveBeenCalled();
     });
   });
+
+  describe('getResultFilterData()', () => {
+    it('should call getResultFilterData method', () => {
+      const subject = TestBed.inject(AltItemsService);
+      const getResultFilterDataSpy = spyOn(subject, 'getResultFilterData').and.callThrough();
+      subject.getResultFilterData();
+      expect(getResultFilterDataSpy).toHaveBeenCalled();
+    });
+  });
 });
