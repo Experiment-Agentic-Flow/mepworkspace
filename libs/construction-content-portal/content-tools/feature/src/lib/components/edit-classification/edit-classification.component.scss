@@ -149,6 +149,13 @@
   padding: 10px !important;
 }
 
+:host ::ng-deep .edit-classification-moveapprovalpending .colored-chip {
+  color: #e49325 !important;
+  background-color: #e0eccf !important;
+  border-color: #e0eccf !important;
+  padding: 10px !important;
+}
+
 ::ng-deep .move-to.ng-dropdown-panel:not(.ignore-overrides) {
   margin-top: 4px;
   border-radius: 0px;
@@ -221,4 +228,23 @@
 .mandatory-field {
   color: $col_red;
   margin-left: 3px;
+}
+
+.more-items-icon{
+  float: right;
+}
+
+::ng-deep .move-wrapper .dx-popup-normal {
+  padding-bottom: 0px !important;
+  padding-top: 0px !important;
+  border-radius: 4px;
+  box-shadow: none !important;
+}
+::ng-deep .move-wrapper .dx-overlay-content .dx-popup-content {
+  width: 104px !important;
+  height: 32px !important;
+  padding: 0px !important;
+  .dx-overlay-content {
+    padding: 0px !important;
+  }
 }

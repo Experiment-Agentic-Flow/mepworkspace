@@ -1,15 +1,19 @@
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.ItemLibrary;
+using MEP.automation.core.Pages;
 
 namespace hcui_e2e.Helpers.ItemLibrary
 {
   public class ItemHelper
   {
     private ItemsPage _itemsPage;
- 
 
-    public ItemHelper(ItemsPage itemsPage)
+    private Spinners _spinner;
+
+    public ItemHelper(ItemsPage itemsPage, Spinners spinners)
     {
       _itemsPage = itemsPage;
+      _spinner = spinners;
     }
 
     public void CreateItem(ItemLibrary item, bool quantityIs = false)
@@ -28,7 +32,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
       _itemsPage.EnterMaterial(item.Material);
       _itemsPage.EnterItemType(item.ItemType);
       _itemsPage.EnterManufacturer(item.Manufacturer);
-     
+
       if (quantityIs == false)
       {
         _itemsPage.SelectCountQuantityIs(item.QuantityIs);
@@ -38,6 +42,30 @@ namespace hcui_e2e.Helpers.ItemLibrary
         _itemsPage.SelectLengthQuantityIs(item.QuantityIs);
       }
       _itemsPage.ClickAddNewCustomItemButton();
+    }
+
+    public void TakeoffItem(ItemLibrary item, string quantity)
+    {
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _itemsPage.ClickFirstDataRow();
+      _itemsPage.ClickTakeoffButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+
+      switch (item.QuantityIs)
+      {
+        case "Count Based":
+          _itemsPage.EnterDataInCountTextbox(quantity);
+          break;
+
+        case "Length Based":
+          _itemsPage.EnterDataInLengthTextbox(quantity);
+          break;
+
+        default:
+          _itemsPage.EnterDataInCountTextbox(quantity);
+          _itemsPage.EnterDataInLengthTextbox(quantity);
+          break;
+      }
     }
   }
 }
