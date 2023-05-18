@@ -40,12 +40,20 @@ export class FinalPricingWorksheet {
         const dataCell: RowTemplate = finalPricingData[headerCell.name];
 
         if (dataCell != null) {
+          
+          if (dataCell.deleteRow){
+            rowsToDelete.push(rowNumber);
+          }
           //if data cell is a removable one for the estimate region, add it to the delete array
-          if (dataCell.removableRowForRegion != null && dataCell.removableRowForRegion.includes(estimate.region)) {
+          else if (dataCell.removableRowForRegion != null && dataCell.removableRowForRegion.includes(estimate.region)) {
             rowsToDelete.push(rowNumber);
           } else {
-            if (headerCell.name == "subContractors")
-              insert[headerCell.name] = rowNumber;
+            let removeName = true;
+            if (dataCell.childRows?.length > 0)
+            {
+              insert[headerCell.name] = dataCell;
+              removeName = false;
+            }
 
             //B column is the column that contains the values
             const valueCell = worksheet.getCell('B' + rowNumber);
@@ -63,7 +71,10 @@ export class FinalPricingWorksheet {
                 : columnValueWidth;
 
             //remove the header cell name which was used as a property key for value mapping
-            headerCell.removeName(headerCell.name);
+            if (removeName){
+               headerCell.removeName(headerCell.name);
+            }
+           
           }
         }
         row.commit();
@@ -75,32 +86,20 @@ export class FinalPricingWorksheet {
       worksheet.spliceRows(rowNumber - index, 1);
     });
 
-    let hasSubs = false;
-    if (insert["subContractors"]) {
-      //insert optional rows
-      let row = insert["subContractors"] + 1;
-      if (closeoutState.sub?.groups) {
-        closeoutState.sub.groups.forEach((group) => {
-          let subcon = group.subContractors.find(group => group.using);
-          
-          if (subcon) {
-            hasSubs = true;
-            const value = this.translocoLocaleService.localizeNumber(
-              subcon.lumpSum,
-              'decimal',
-              undefined,
-              { minimumFractionDigits: 2 }
-            );
-            worksheet.spliceRows(row++, 0, [group.name, value]);
-          }
-        });
-      }
 
-      if (!hasSubs) {
-        row = insert["subContractors"];
-        worksheet.spliceRows(row, 4);
+    
+    Object.keys(insert).forEach(key => {
+      const rowsToAdd = [];
+
+      let rowNum = this.getRowNumberByHeaderName(worksheet, key);
+      if (rowNum > 0){
+        insert[key].childRows.forEach(childRow => {
+          rowNum = rowNum + 1;
+          worksheet.spliceRows(rowNum,0 ,[childRow.translatedHeader, childRow.cellValue]);
+        });
+       
       }
-    }
+    });
 
     //set columns width
     const extraWidth = 20;
@@ -123,5 +122,16 @@ export class FinalPricingWorksheet {
     const subContractorsData = new SubContractorsSection(this.translocoService,this.translocoLocaleService).getData(closeoutState, estimate);
     
     return {...estimateDetailsAndTotalsData,...finalMarkupData, ...materialData, ...labourData,...equipmentData,...expensesData,...subContractorsData};
+  }
+
+  private getRowNumberByHeaderName(worksheet, headerName) {
+    let rowNumberToReturn = 0;
+    worksheet.eachRow((row: Row, rowNumber: number) => {
+      const headerCell = worksheet.getCell('A' + rowNumber);
+      if (headerCell.name === headerName){
+        rowNumberToReturn = rowNumber;
+      }
+    });
+    return rowNumberToReturn;
   }
 }
