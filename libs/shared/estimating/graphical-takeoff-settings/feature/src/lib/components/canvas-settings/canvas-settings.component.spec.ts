@@ -18,9 +18,7 @@ import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
 import { DxTabPanelModule } from 'devextreme-angular';
-import { CanvasSettingsComponent } from './canvas-settings.component';
 import { MockModule, MockComponent } from 'ng-mocks';
-import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('CanvasSettingsComponent', () => {
   let component: CanvasSettingsComponent;
