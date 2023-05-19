@@ -5,28 +5,11 @@
   margin-right: 0px !important;
 }
 
-
-.alt-item-search-wrapper {
-  height: calc(100% - 48px) !important;
-  background-color: #FFFFFF;
-}
-
-::ng-deep #testAltItemsSearch #action-panel-view {
-  padding-bottom: 10px !important;
-  padding-right: 10px !important;
-}
-
-::ng-deep .colored-chip i.ticons-cancel:before {
-  color: rgb(54, 53, 69) !important;
-}
-
-.search-edit-tool {
+.edit-component{
+  background-color: #F1F1F6;
   height: 100%;
-  width: 100%;
-  background-color: #f1f1f6;
-  overflow: hidden;
-  &-header {
-    padding: 10px;
+  &-header{
+    padding: 10px 0px;
     &-text {
       font-family: 'Open Sans';
       font-style: normal;
@@ -35,29 +18,30 @@
       line-height: 36px;
       color: $col_gray_13;
     }
-    &-buttons {
-      display: flex;
-      justify-content: end;
-      .submit-btn {
-        margin-left: 10px;
-      }
-      dx-button {
-        height: 36px;
-      }
-    }
   }
-  .left-content {
-    margin-left: 1%;
-    background-color: white;
-    height: calc(100vh - 96px) !important;
-    width: 30%;
-    padding: 10px;
-    border: 1px solid #CBCDD6;
-  }
-  .right-content {
-    background-color: white;
-    height: calc(100vh - 96px) !important;
-    width: 69%;
-    border: 1px solid #CBCDD6;
+  .edit-component-search-wrapper {
+    height: calc(100% - 56px) !important;
+    background-color: #FFFFFF;
   }
 }
+
+::ng-deep #editComponentSearch {
+  .search-panel {
+    border-top: 1px solid #BFBFC6;
+  }
+  #action-panel-view {
+    padding-top: 0px !important;
+    border-top: 1px solid #BFBFC6;
+  }
+  #beginYourSearch {
+    border: none!important;
+  }
+  .dx-datagrid-rowsview .dx-row {
+    border-top: none;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+    border: none !important;
+  }
+}
+
