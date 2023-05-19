@@ -41,7 +41,7 @@ export class FinalPricingWorksheet {
 
         if (dataCell != null) {
           
-          if (dataCell.deleteRow){
+          if (dataCell.deleteRow) {
             rowsToDelete.push(rowNumber);
           }
           //if data cell is a removable one for the estimate region, add it to the delete array
@@ -49,8 +49,7 @@ export class FinalPricingWorksheet {
             rowsToDelete.push(rowNumber);
           } else {
             let removeName = true;
-            if (dataCell.childRows?.length > 0)
-            {
+            if (dataCell.childRows?.length > 0) {
               insert[headerCell.name] = dataCell;
               removeName = false;
             }
@@ -62,7 +61,7 @@ export class FinalPricingWorksheet {
 
             //calculate the width for each column
             columnHeaderWidth =
-            typeof dataCell.translatedHeader === 'string' && dataCell.translatedHeader.length > columnHeaderWidth
+              typeof dataCell.translatedHeader === 'string' && dataCell.translatedHeader.length > columnHeaderWidth
                 ? dataCell.translatedHeader.length
                 : columnHeaderWidth;
             columnValueWidth =
@@ -81,29 +80,32 @@ export class FinalPricingWorksheet {
       }
     });
 
-    //delete the rows which are not visible for a specific region
+    let extra = 0;
     rowsToDelete.forEach((rowNumber, index) => {
-      worksheet.spliceRows(rowNumber - index, 1);
+      worksheet.spliceRows(rowNumber - index - extra, 1);
+
+      //delete the blank row after the last row of a deleted section
+      let nextRowNumberToDelete = index < rowsToDelete.length - 1 ? rowsToDelete[index + 1] : 0;
+      let isFirstRowOfSection = ! nextRowNumberToDelete || nextRowNumberToDelete > rowNumber + 1;
+      if (isFirstRowOfSection && ! worksheet.getCell('A' + rowNumber).value) {
+        worksheet.spliceRows(rowNumber - index - extra, 1); // delete the same row one more time to delete the blank row
+        ++extra;
+      }
     });
-
-
     
     Object.keys(insert).forEach(key => {
-      const rowsToAdd = [];
-
       let rowNum = this.getRowNumberByHeaderName(worksheet, key);
-      if (rowNum > 0){
+      if (rowNum > 0) {
         insert[key].childRows.forEach(childRow => {
           rowNum = rowNum + 1;
-          worksheet.spliceRows(rowNum,0 ,[childRow.translatedHeader, childRow.cellValue]);
+          worksheet.spliceRows(rowNum, 0, [childRow.translatedHeader, childRow.cellValue]);
+          worksheet.getCell('B' + rowNum).alignment = { horizontal: 'right' };
         });
-       
       }
     });
 
     //set columns width
-    const extraWidth = 20;
-    worksheet.getColumn('A').width = columnHeaderWidth * 2;
+    worksheet.getColumn('A').width = columnHeaderWidth;
     worksheet.getColumn('B').width = columnValueWidth;
     worksheet.getRow('1').height = 41;
    
