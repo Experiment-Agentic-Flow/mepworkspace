@@ -4,8 +4,9 @@ import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/au
 import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 describe('AssemblyTakeoffPanelComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -19,6 +20,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
       providers: [
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TakeoffAssembliesFeatureStateServiceInterface, useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface) },
       ],
     }).compileComponents();
   }));
