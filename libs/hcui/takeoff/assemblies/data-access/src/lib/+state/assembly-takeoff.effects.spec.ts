@@ -197,7 +197,7 @@ describe('AssemblyTakeoffEffects', () => {
           return of({} as AssemblyTakeoffState);
         }
       });
-      actions$.next(AssemblyTakeoffAction.takeoffCommitted);
+      actions$ = of((AssemblyTakeoffAction.takeoffCommitted));
       const effect = TestBed.inject(AssemblyTakeoffEffects);
 
       const emits = [];
