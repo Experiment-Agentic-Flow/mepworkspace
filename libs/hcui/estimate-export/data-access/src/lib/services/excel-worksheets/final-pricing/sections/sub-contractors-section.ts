@@ -16,7 +16,7 @@ export class SubContractorsSection {
     const childRows = [];
 
     closeoutState.sub?.groups.forEach((group) => {
-      let subcon = group.subContractors.find((group) => group.using);
+      let subcon = group.subContractors.find((sub) => sub.using);
 
       if (subcon) {
         const childRow = {
@@ -29,10 +29,13 @@ export class SubContractorsSection {
       }
     });
 
+    const deleteMe = childRows.length == 0;
+
     const data: FinalPricingSheetTemplate = {
       subContractors: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.subContractors'),
         childRows: childRows,
+        deleteRow: deleteMe
       },
       subContractors_total: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -44,6 +47,7 @@ export class SubContractorsSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        deleteRow: deleteMe
       },
       subContractors_subtotal: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -55,6 +59,7 @@ export class SubContractorsSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        deleteRow: deleteMe
       },
       subContractors_adjustment: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -64,6 +69,7 @@ export class SubContractorsSection {
           { minimumFractionDigits: 0, maximumFractionDigits: 2 }
         ),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):',
+        deleteRow: deleteMe
       },
     } as FinalPricingSheetTemplate;
 
