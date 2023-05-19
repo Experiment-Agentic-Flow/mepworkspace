@@ -1350,7 +1350,8 @@
       "estimateExportError": "Échec de l'exportation de l'offre",
       "readExcelTemplateError": "Échec de lecture du template Excel",
       "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
-      "directLabourSubTotal": "Direct Labor Sub-Total"
+      "directLabourSubTotal": "Direct Labor Sub-Total",
+      "labourSubTotal": "Labor Sub-Total"
     },
     "drawings": {
       "drawingsSheet": "Dessins",
