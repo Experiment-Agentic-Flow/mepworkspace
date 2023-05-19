@@ -211,6 +211,9 @@ describe('FinalPricingWorksheet', () => {
           const finalPricingWorksheet = TestBed.inject(FinalPricingWorksheet);
           spyOn(finalPricingWorksheet, 'getFinalPricingData').and.returnValue(finalPricingData);
           let closeoutState = <any>{};
+          if (finalPricingData[keys[0]]?.childRows?.length) {
+            closeoutState = {sub: {groups: [{name: "Flooring", subContractors: [{lumpSum: 2000, using: true}]}]}};
+          }
           const estimate = <any>{ region: region };
 
           finalPricingWorksheet.export(fakeWorkBook, closeoutState, estimate);
@@ -222,21 +225,19 @@ describe('FinalPricingWorksheet', () => {
           let i = 0;
           let didchildrow = false;
           worksheet.eachRow((row, rowNumber) => {
-            const valueCell = worksheet.getCell('B' + rowNumber);
             const headerCell = worksheet.getCell('A' + rowNumber);
+            const valueCell = worksheet.getCell('B' + rowNumber);
 
             if (! didchildrow && i == 1 && finalPricingData[keys[0]]?.childRows?.length) {
               expect(headerCell.value).toEqual(finalPricingData[keys[0]].childRows[0].translatedHeader);
               expect(valueCell.value).toEqual(finalPricingData[keys[0]].childRows[0].cellValue);
               didchildrow = true;
-              --i;
             }
             else {
               expect(valueCell.value).toEqual(finalPricingData[keys[i]].cellValue);
               expect(headerCell.value).toEqual(finalPricingData[keys[i]].translatedHeader);
+              ++i;
             }
-
-            ++i;
           });
         }
       );
