@@ -1,8 +1,4 @@
 <div class="edit-classification" *transloco="let t; read: translationBaseSelector">
-  <div class="row edit-classification-header">
-    <div class="col-xl-12 edit-classification-header-text">{{t('editClassification')}}</div>
-  </div>
-
   <dx-tree-list
     id="editClassificationGrid"
     [dataSource]="editClassificationDataSource"
@@ -20,6 +16,7 @@
     <dxo-editing mode="row" [allowUpdating]="true" [useIcons]="true"></dxo-editing>
     <dxo-search-panel placeholder="{{t('typeInKeywordToSearch')}}" [visible]="true" [width]="250"></dxo-search-panel>
     <dxo-toolbar>
+      <dxi-item location="before"><div class="edit-classification-header-text">{{ t('editClassification') }}</div></dxi-item>
       <dxi-item location="before" name="searchPanel"></dxi-item>
     </dxo-toolbar>
 
@@ -32,32 +29,37 @@
       cellTemplate="statusTemplate"
       [allowSorting]="false"
     ></dxi-column>
-    <dxi-column [width]="100" alignment="center" [allowEditing]="false" cellTemplate="moveTemplate"></dxi-column>
     <dxi-column caption="{{t('edit')}}" type="buttons">
       <dxi-button name="edit" [visible]="isEditIconVisible"></dxi-button>
     </dxi-column>
 
     <div *dxTemplate="let cell of 'componentGroupTemplate'">
-      <div *ngIf="cell.data.isGroup else name">
+      <div *ngIf="cell.data.isGroup else parentName">
         <div class="new-component-link" (click)="onAddNewGroup(cell)">{{cell.data.name}}</div>
       </div>
-      <ng-template #name>{{cell.data.name}} <span class="total-count">{{cell.data.count}}</span></ng-template>
-    </div>
-
-    <div *dxTemplate="let cell of 'moveTemplate'">
-      <div *ngIf="(cell.data.isGroup || !cell.data.headId) else name">
-      </div>
-      <ng-template #name>
-        <dx-button
-          id="editClassificationMoveBtn"
-          class="move-btn"
-          hint="{{t('move')}}"
-          stylingMode="contained"
-          type="normal"
-          icon="/assets/images/move.svg"
-          (click)="onMoveRequest(cell)"
-          >
-        </dx-button>
+      <ng-template #parentName>{{cell.data.name}} <span class="total-count">{{cell.data.count}}</span>
+        <i id="moveItem{{cell.rowIndex}}"
+          class="modus-icons more-items-icon"
+          aria-hidden="true"
+          *ngIf="!(cell.data.isGroup || !cell.data.headId)"
+          (click)="onMoreItemsClick(cell)">more_vertical
+        </i>
+        <dx-popover [wrapperAttr]="{ class: 'move-wrapper'}" target="{{ popoverTarget }}" [(visible)]="popoverVisible">
+          <div *dxTemplate="let data of 'content'">
+            <div>
+              <dx-button
+                id="editClassificationMoveBtn"
+                class="move-btn"
+                text="{{t('move')}}"
+                stylingMode="contained"
+                type="normal"
+                icon="/assets/images/move.svg"
+                (click)="onMoveRequest()"
+                >
+              </dx-button>
+            </div>
+          </div>
+        </dx-popover>
       </ng-template>
     </div>
 
@@ -65,12 +67,27 @@
       <div *ngIf="cell.data.isGroup else name">
       </div>
       <ng-template #name>
-        <mep-chip
-          id="editClassificationStatusValue"
-          text="{{ cell.data.status }}"
-          [ngClass]="getStatusColorClass(cell.data.status)"
-          [showClearButton]="false"
-        ></mep-chip>
+        <div id="editClassificationChip{{cell.rowIndex}}" class="d-flex">
+          <i *ngIf="cell.data.status === approvalStatusEnum.MoveApprovalPending"
+            class="modus-icons info-icon" aria-hidden="true">info
+          </i>
+          <mep-chip
+            id="editClassificationStatusValue"
+            text="{{ cell.data.status }}"
+            [ngClass]="getStatusColorClass(cell.data.status)"
+            [showClearButton]="false"
+          ></mep-chip>
+        </div>
+        <dx-tooltip *ngIf="cell.data.status === approvalStatusEnum.MoveApprovalPending"
+          target="#editClassificationChip{{cell.rowIndex}}"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+          position="top"
+        >
+          <div *dxTemplate="let data of 'content'">
+            <p>{{t('thisItemIsMoved')}} {{cell.data.movedFrom}}.</p>
+          </div>
+        </dx-tooltip>
       </ng-template>
     </div>
   </dx-tree-list>

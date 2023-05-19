@@ -122,7 +122,8 @@ describe('Orchestration effects', () => {
   describe('selectRegion$', () => {
     it('should dispatch navigateToRegion action on SelectRegionForCompanySettings', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-      actions$ = hot('a', { a: selectRegionForApplicationSettings() });
+      const settings: ApplicationSettings = {} as ApplicationSettings;
+      actions$ = hot('a', { a: selectRegionForApplicationSettings({ applicationSettings: settings }) });
       expect(subject.selectRegion$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToRegion() }));
     });
   });
