@@ -1,6 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { AltItemsService } from './alt-items.service';
+import { ProductClassification } from '@hcworkspace/sxui/job-analysis/model';
 
 describe('AltItemsService', () => {
   beforeEach(() => {
@@ -65,6 +66,41 @@ describe('AltItemsService', () => {
       const getResultFilterDataSpy = spyOn(subject, 'getResultFilterData').and.callThrough();
       subject.getResultFilterData();
       expect(getResultFilterDataSpy).toHaveBeenCalled();
+    });
+  });
+  
+  describe('getSubCategoriesFilterData()', () => {
+    [
+      { key: ProductClassification.manufacturerName, parentCategories: [] },
+      { key: ProductClassification.componentGroup, parentCategories: [] },
+      {
+        key: ProductClassification.componentGroup,
+        parentCategories: [
+          {
+            filterKey: 'componentGroup',
+            filterHeading: 'Component Group',
+            id: '4a6eee7a-eaf5-8614-adaa-3d9deb791811',
+            hasChildren: true,
+            children: [
+              {
+                id: '7164c3be-94cd-2608-9e83-883a4b4fa76d',
+                filterHeading: 'Grounding & Bonding',
+                filterKey: 'componentGroup',
+                filterValue: ['Grounding & Bonding'],
+                hasChildren: true,
+              },
+            ],
+            areChildrenLoaded: true,
+          },
+        ],
+      },
+    ].forEach((testCase) => {
+      it('should call getSubCategoriesFilterData method', () => {
+        const subject = TestBed.inject(AltItemsService);
+        const getDrillDownFilterDataSpy = spyOn(subject, 'getSubCategoriesFilterData').and.callThrough();
+        subject.getSubCategoriesFilterData(testCase.key, testCase.parentCategories);
+        expect(getDrillDownFilterDataSpy).toHaveBeenCalled();
+      });
     });
   });
 });
