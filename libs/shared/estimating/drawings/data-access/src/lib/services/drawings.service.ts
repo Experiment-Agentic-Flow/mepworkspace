@@ -1,19 +1,18 @@
+import { HttpClient, HttpEvent, HttpHeaders, HttpRequest } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpRequest, HttpEvent } from '@angular/common/http';
-import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
-import { switchMap, switchMapTo, take, filter, concatMapTo } from 'rxjs/operators';
-import { Observable, interval, of, throwError, forkJoin } from 'rxjs';
+import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   Drawing,
-  TransformMatrix,
-  UploadRequestResponse,
-  UploadRequest,
+  DrawingOverlay,
   Legend,
   StatusType,
-  DrawingOverlay,
+  TransformMatrix,
+  UploadRequest,
+  UploadRequestResponse,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Observable, forkJoin } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
+import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 
 export interface UploadDocument {
   documentId: string;
@@ -192,11 +191,11 @@ export class DrawingsService {
     return this.httpClient.patch<DrawingOverlay[]>(`${this.drawingsConfig.drawingsURI}/overlay/swap`, {
       initialDrawingId: overlay.initialDrawingId,
       revisedDrawingId: overlay.revisedDrawingId,
-      estimateId: overlay.estimateId
+      estimateId: overlay.estimateId,
     });
   }
 
-  getDrawingOverlays(estimateId: string){
+  getDrawingOverlays(estimateId: string) {
     return this.httpClient.get<DrawingOverlay[]>(`${this.drawingsConfig.drawingsURI}/overlay/${estimateId}`);
   }
 
@@ -206,5 +205,18 @@ export class DrawingsService {
 
   deleteAllAssociatedOverlaysForDrawing(drawingId: string) {
     return this.httpClient.delete(`${this.drawingsConfig.drawingsURI}/overlay/drawing/${drawingId}`);
+  }
+
+  downloadTrimbleConnectFile(fileId: string): Promise<Blob> {
+    return this.httpClient
+      .get<{ id: string; versionId: string; url: string }>(
+        `${this.drawingsConfig.connectURI}/files/fs/${fileId}/downloadurl`
+      )
+      .pipe(
+        switchMap((file) => {
+          return fetch(file.url).then((response) => response.blob());
+        })
+      )
+      .toPromise();
   }
 }

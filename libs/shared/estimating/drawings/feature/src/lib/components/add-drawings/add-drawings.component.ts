@@ -1,6 +1,7 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
-import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ACCEPTED_FILE_EXTENSIONS, DrawingFileOrFolder, FILE_TYPE } from '../../models/drawing-file-or-folder';
 
@@ -11,20 +12,27 @@ import { ACCEPTED_FILE_EXTENSIONS, DrawingFileOrFolder, FILE_TYPE } from '../../
 })
 export class AddDrawingsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
-  drawingsFilesOrFolders$: Observable<DrawingFileOrFolder[]>;
   readonly addFromFileTabId = 'addFromFileId';
   activeTabId = this.addFromFileTabId;
   readonly uploadTabId = 'uploadDrawingId';
   readonly unsubscribe$ = new Subject();
   selectedEstimateName: string;
+  selectedEstimateId: string;
   selectedFileIds$ = new BehaviorSubject<string[]>([]);
   activeFolderId$ = new BehaviorSubject<string>('');
   FILE_TYPE = FILE_TYPE;
+
+  drawingsFilesOrFolders$: Observable<DrawingFileOrFolder[]>;
   activeFiles$: Observable<DrawingFileOrFolder[]>;
 
-  constructor(private stateService: StateService) {
+  constructor(
+    private drawingsFacade: DrawingsFacade,
+    private drawingsService: DrawingsService,
+    private stateService: StateService
+  ) {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
+      this.selectedEstimateId = selectedEstimate.id;
     });
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
@@ -165,5 +173,41 @@ export class AddDrawingsComponent implements OnDestroy {
 
   onTabChange(event) {
     this.activeTabId = event.detail;
+  }
+
+  addDrawings() {
+    this.close.emit();
+
+    this.drawingsFilesOrFolders$
+      .pipe(
+        withLatestFrom(this.selectedFileIds$),
+        map(([drawingsFilesOrFolders, selectedFileIds]) => {
+          return drawingsFilesOrFolders.filter((file) => selectedFileIds.includes(file.id));
+        }),
+        take(1),
+        filter((files) => files.length > 0)
+      )
+      .subscribe((selectedFiles) => {
+        const downloadAllFilesPromises: Promise<{ blob: Blob; fileName: string }>[] = [];
+
+        selectedFiles.forEach((file) => {
+          const downloadFilePromise = new Promise<{ blob: Blob; fileName: string }>((resolve, reject) => {
+            this.drawingsService
+              .downloadTrimbleConnectFile(file.id)
+              .then((blob) => {
+                resolve({ blob, fileName: file.name });
+              })
+              .catch((error) => {
+                reject(error);
+              });
+          });
+
+          downloadAllFilesPromises.push(downloadFilePromise);
+        });
+
+        Promise.all(downloadAllFilesPromises).then((files) => {
+          this.drawingsFacade.uploadDrawings(files, this.selectedEstimateId);
+        });
+      });
   }
 }

@@ -10,4 +10,5 @@ export class DrawingsDataAccessConfig {
   annotationsURI: string;
   trimbleConversionURI: string;
   trimbleNotificationsURI: string;
+  connectURI: string;
 }

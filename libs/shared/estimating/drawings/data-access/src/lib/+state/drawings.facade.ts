@@ -1,7 +1,13 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, DrawingOverlay, Legend, StatusType, UploadRequest } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  Drawing,
+  DrawingOverlay,
+  Legend,
+  StatusType,
+  UploadRequest,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -10,43 +16,43 @@ import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
   DeleteDrawing,
+  DeleteDrawingOverlay,
   DeleteDrawings,
+  DownloadDrawingOverlay,
+  DownloadDrawingWithAnnotations,
   DownloadDrawings,
+  DownloadMultipleDrawingOverlays,
   EditDrawingName,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
   EditDrawingStatus,
   EditMultipleDrawingsScale,
+  GetDrawingOverlays,
   GetDrawingsWithAnnotations,
-  LoadDrawings,
   LoadDrawingScales,
+  LoadDrawings,
   NextDrawing,
   PreviousDrawing,
-  SelectPreviouslySelectedDrawing,
   QueryUploadedDrawings,
   RefreshDrawings,
+  ReplaceDrawingOverlay,
   RequestUploadDrawingBatch,
   RestoreDrawing,
+  SaveAndSwapDrawingOverlay,
   SaveCalibratedDrawingScale,
   SaveDocumentToConvert,
+  SaveDrawingOverlay,
   SaveLegend,
   SelectDrawing,
   SelectDrawingIds,
   SelectDrawingScale,
-  SetCalibratedDrawingScale,
   SelectNextSelectedDrawing,
+  SelectPreviouslySelectedDrawing,
+  SetCalibratedDrawingScale,
+  SetDrawingsListFilterText,
   SortDrawings,
   SwapDrawings,
-  DownloadDrawingWithAnnotations,
-  SetDrawingsListFilterText,
-  SaveDrawingOverlay,
-  GetDrawingOverlays,
-  DeleteDrawingOverlay,
-  SaveAndSwapDrawingOverlay,
-  ReplaceDrawingOverlay,
-  DownloadDrawingOverlay,
-  DownloadMultipleDrawingOverlays,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -119,7 +125,7 @@ export class DrawingsFacade {
   isDownloadDrawingOverlayInProgress$ = this.store.select(drawingsQuery.getIsDownloadDrawingOverlayInProgress);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
-  uploadDrawings(files: File[], estimateId: string) {
+  uploadDrawings(files: { blob: Blob; fileName: string }[], estimateId: string) {
     return this.trimbleConversionService.uploadFiles(files, (fileName, drawingId) => {
       this.saveDocumentToConvert(fileName, estimateId, drawingId);
     });
@@ -262,10 +268,9 @@ export class DrawingsFacade {
   }
 
   saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
-    if (onCopyAnnotations){
+    if (onCopyAnnotations) {
       this.store.dispatch(new SaveAndSwapDrawingOverlay(overlay));
-    }
-    else{
+    } else {
       this.store.dispatch(new SaveDrawingOverlay(overlay));
     }
   }
@@ -273,7 +278,7 @@ export class DrawingsFacade {
   replaceDrawingOverlay(overlay: DrawingOverlay) {
     this.store.dispatch(new ReplaceDrawingOverlay(overlay));
   }
-  
+
   getDrawingOverlays(estimateId: string) {
     this.store.dispatch(new GetDrawingOverlays(estimateId));
   }
