@@ -40,7 +40,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   isExportOverlayPopupOpen = false;
 
   constructor(
-    public stateService: StateService, 
+    private stateService: StateService, 
     private canvasManager: CanvasManager,
     private translocoService: TranslocoService,
   ) {
