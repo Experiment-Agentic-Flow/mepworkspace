@@ -161,11 +161,28 @@ describe('FinalPricingWorksheet', () => {
             subContractors: <any>{
               cellValue: null,
               translatedHeader: 'Subcontractors',
+              childRows: [{translatedHeader: "Flooring", cellValue: "2,000.00"}]
             },
             subContractors_subtotal: <any>{
               cellValue: null,
               translatedHeader: 'Subcontractors Subtotal',
               removableRowForRegion: ['UK'],
+            },
+          },
+          'UK',
+        ],
+        [
+          {
+            subContractors: <any>{
+              cellValue: null,
+              translatedHeader: 'Subcontractors',
+              deleteRow: true
+            },
+            subContractors_subtotal: <any>{
+              cellValue: null,
+              translatedHeader: 'Subcontractors Subtotal',
+              removableRowForRegion: ['UK'],
+              deleteRow: true
             },
           },
           'UK',
@@ -177,6 +194,7 @@ describe('FinalPricingWorksheet', () => {
           const workbook: Workbook = new Workbook();
           const worksheet: Worksheet = workbook.addWorksheet('Final Pricing');
 
+          // build the fake Excel template
           const keys = Object.keys(finalPricingData);
           worksheet.getCell('A3').name = keys[0];
           worksheet.getCell('A3').value = finalPricingData[keys[0]].translatedHeader;
@@ -192,7 +210,7 @@ describe('FinalPricingWorksheet', () => {
 
           const finalPricingWorksheet = TestBed.inject(FinalPricingWorksheet);
           spyOn(finalPricingWorksheet, 'getFinalPricingData').and.returnValue(finalPricingData);
-          const closeoutState = <any>{};
+          let closeoutState = <any>{};
           const estimate = <any>{ region: region };
 
           finalPricingWorksheet.export(fakeWorkBook, closeoutState, estimate);
@@ -202,15 +220,23 @@ describe('FinalPricingWorksheet', () => {
           expect(worksheet).toBeTruthy();
 
           let i = 0;
+          let didchildrow = false;
           worksheet.eachRow((row, rowNumber) => {
             const valueCell = worksheet.getCell('B' + rowNumber);
             const headerCell = worksheet.getCell('A' + rowNumber);
 
-            expect(valueCell.value).toEqual(finalPricingData[keys[i]].cellValue);
-            expect(headerCell.value).toEqual(finalPricingData[keys[i]].translatedHeader);
-            ++i;
+            if (! didchildrow && i == 1 && finalPricingData[keys[0]]?.childRows?.length) {
+              expect(headerCell.value).toEqual(finalPricingData[keys[0]].childRows[0].translatedHeader);
+              expect(valueCell.value).toEqual(finalPricingData[keys[0]].childRows[0].cellValue);
+              didchildrow = true;
+              --i;
+            }
+            else {
+              expect(valueCell.value).toEqual(finalPricingData[keys[i]].cellValue);
+              expect(headerCell.value).toEqual(finalPricingData[keys[i]].translatedHeader);
+            }
 
-            console.log("final price row", rowNumber);
+            ++i;
           });
         }
       );
