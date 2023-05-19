@@ -1,0 +1,14 @@
+<form autocomplete="off" [formGroup]="takeoffForm">
+  <div class="theme-form-group">
+    <mep-item-description
+      formControlName="description"
+      [isEditable]="true"
+      [isMultiLine]="true"
+      [isRequired]="true"
+    ></mep-item-description>
+  </div>
+
+  <div class="theme-form-group">
+    <mep-item-catalog-number [isEditable]="true" formControlName="catalogNumber"></mep-item-catalog-number>
+  </div>
+</form>

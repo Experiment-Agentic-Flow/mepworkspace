@@ -5,12 +5,10 @@ using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.Contacts
 {
-
   public class ContactsPage : BasePageModel
   {
     public ContactsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
-
     }
 
     #region By Locators
@@ -28,7 +26,7 @@ namespace hcui_e2e.Pages.Contacts
     private By _byCreateButton = By.Id("createNewContact");
     private By _byCreateContact = By.Id("sidePanelButton");
     private By _byDeleteButton = By.Id("deleteContact");
-    private By _byEditButton = By.Id("editButton");
+    private By _byEditButton = By.Id("editContainer");
     private By _byEmailDisplayed = By.CssSelector("[data-test-field='email']");
     private By _byEmailTextbox = By.Name("email");
     private By _byFirstNameTextbox = By.Name("firstName");
@@ -43,9 +41,9 @@ namespace hcui_e2e.Pages.Contacts
     private By _byYesDeleteButton = By.Id("modalSubmit");
     private By _byZipPostalCodeTextbox = By.Name("postalCode");
 
-    #endregion
+    #endregion By Locators
 
-    #region  methods
+    #region methods
 
     public void ClickCancelDeleteButton() => ActionsHelper.Click(_byCancelDeleteButton);
 
@@ -150,11 +148,11 @@ namespace hcui_e2e.Pages.Contacts
     public void WaitForYesDeleteButtonToBeInvisibile() => WaitHelper.WaitUntilElementIsInvisible(_byYesDeleteButton);
 
     public string NameDisplayedValue() => ActionsHelper.ReturnText(_byNameDisplayed);
-    
+
     public void WaitForCreateContactToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateContact);
 
     public void WaitForMenuContactsIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byMenuContacts);
 
-    #endregion
+    #endregion methods
   }
 }

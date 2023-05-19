@@ -47,6 +47,7 @@
   "moveRequest": "Move Request",
   "select": "Select...",
   "moveTo": "Move To",
-  "typeInKeywordToSearch": "Type in keyword to search"
+  "typeInKeywordToSearch": "Type in keyword to search"  ,
+  "thisItemIsMoved": "This item is moved from"
 }
 

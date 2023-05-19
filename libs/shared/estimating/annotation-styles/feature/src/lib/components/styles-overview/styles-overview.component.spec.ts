@@ -412,7 +412,7 @@ describe('StylesOverviewComponent', () => {
       component.activeTab = StyleLevel.Company;
       fixture.detectChanges();
 
-      const tabSelected = { detail: StyleLevel.Job };
+      const tabSelected = { id: StyleLevel.Job };
       component.onTabChange(tabSelected);
       fixture.detectChanges();
       component.onTabChange(tabSelected);
@@ -428,7 +428,7 @@ describe('StylesOverviewComponent', () => {
       component.activeTab = StyleLevel.Job;
       fixture.detectChanges();
 
-      const tabSelected = { detail: StyleLevel.Company };
+      const tabSelected = { id: StyleLevel.Company };
       component.onTabChange(tabSelected);
       fixture.detectChanges();
 

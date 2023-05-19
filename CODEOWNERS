@@ -28,7 +28,6 @@ apps/contentbrowser-e2e/	         @@TeklaMEP
 apps/construction-content-portal/    @@Clams
 apps/csui/		                     @@Atom
 apps/ctui/                           @@Beethoven
-apps/ctui-e2e/                       @@EstimationQAGroup
 apps/ecui/                           @@Twine
 apps/ecui-e2e/                       @@Twine
 apps/electricaldomain/               @@Rocket
@@ -39,14 +38,11 @@ apps/hangers/			  	         @@Pulsar
 apps/hangers-e2e/		             @@Pulsar
 apps/hcui/                           @@EstimationGroup
 apps/hcui/src/app/+state/            @@Quantum
-apps/hcui-e2e/                       @@EstimationQAGroup
 apps/livecount/                      @@Panthers
-apps/livecount-e2e/                  @@EstimationQAGroup
 apps/quickconnector/                 @@Raptor
 apps/quickconnector-e2e/             @@Raptor
 apps/spdui/                          @@Atom
 apps/sxui/                           @@Blaze
-apps/sxui-e2e/                       @@EstimationQAGroup
 apps/systemmanager/			         @@TeklaMEP
 apps/systemmanager-e2e/		         @@TeklaMEP
 apps/fmsconnect/                     @@A-Team
