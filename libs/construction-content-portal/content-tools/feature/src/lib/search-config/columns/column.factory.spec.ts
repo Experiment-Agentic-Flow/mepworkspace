@@ -25,27 +25,15 @@ describe('ColumnFactory', () => {
   describe('getColumns', () => {
     const cases = [
       {
-        propertyName: 'resUpc',
+        propertyName: 'catalogNumber',
         expected: {
-          dataField: 'resUpc',
+          dataField: 'catalogNumber',
         },
       },
       {
-        propertyName: 'resManufacturer',
+        propertyName: 'itemDescription',
         expected: {
-          dataField: 'resManufacturer',
-        },
-      },
-      {
-        propertyName: 'resManufacturerCatalogCode',
-        expected: {
-          dataField: 'resManufacturerCatalogCode',
-        },
-      },
-      {
-        propertyName: 'description',
-        expected: {
-          dataField: 'description',
+          dataField: 'itemDescription',
         },
       },
       {
@@ -55,11 +43,17 @@ describe('ColumnFactory', () => {
         },
       },
       {
-        propertyName: 'price',
+        propertyName: 'itemType',
         expected: {
-          dataField: 'price',
+          dataField: 'itemType',
         },
       },
+      {
+        propertyName: 'manufacturer',
+        expected: {
+          dataField: 'manufacturer',
+        },
+      }
     ];
 
     cases.forEach((testData) => {
