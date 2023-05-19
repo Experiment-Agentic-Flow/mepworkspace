@@ -1,0 +1,47 @@
+<div class="search-edit-tool" *transloco="let t; read: translationBaseSelector">
+  <div class="row search-edit-tool-header">
+    <div class="col-xl-8 search-edit-tool-header-text">
+      {{ t('searchEditComponent') }}
+    </div>
+  </div>
+  <div id="manufacturerEditingToolContent">
+    <div class="row">
+      <div class="left-content">
+        <dx-list
+          class="list"
+          [dataSource]="dataSource"
+          [searchEnabled]="true"
+          selectionMode="single"
+          [selectedItemKeys]="[currentManufacturer.id]"
+          (onSelectionChanged)="listSelectionChanged($event)"
+        >
+          <div *dxTemplate="let item of 'item'">
+            <div class="row">
+              <div class="col-xl-10">{{ item.manufacturerName }}</div>
+              <div class="col-xl-2"><i class="modus-icons" aria-hidden="true">chevron_right_bold</i></div>
+            </div>
+          </div>
+        </dx-list>
+      </div>
+      <div class="right-content">
+        <div class="row search-edit-tool-header">
+          <div
+            class="col-xl-8 search-edit-tool-header-text"
+            *ngIf="this.isEditMode && !this.currentManufacturer.manufacturerName"
+          >
+            {{ t('addManufacturer') }}
+          </div>
+          <div class="col-xl-8 search-edit-tool-header-text" *ngIf="!this.isEditMode">
+            {{ currentManufacturer?.manufacturerName + ' ' }} {{ t('details') }}
+          </div>
+          <div
+            class="col-xl-8 search-edit-tool-header-text"
+            *ngIf="this.isEditMode && this.currentManufacturer.manufacturerName"
+          >
+            {{ t('edit') }} {{ ' ' + currentManufacturer?.manufacturerName }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

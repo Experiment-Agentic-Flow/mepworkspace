@@ -32,6 +32,7 @@ import { PropertyValueEditingToolComponent } from './components/property-value-e
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { EditClassificationComponent } from './components/edit-classification/edit-classification.component';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { SearchEditToolComponent } from './components/search-edit-tool/search-edit-tool.component';
 
 export const contentToolsFeatureRoutes: Route[] = [
   {
@@ -76,6 +77,15 @@ export const contentToolsFeatureRoutes: Route[] = [
       menuType: "Home",
       menuItemIds: ['menuSearchEditClassification']
     }
+  },
+  {
+    path: 'searchEditComponent',
+    component: SearchEditToolComponent,
+    canDeactivate: [CanDeactivateGuard],
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuSearchEditComponent']
+    }
   }
 ];
 
@@ -112,7 +122,8 @@ export const contentToolsFeatureRoutes: Route[] = [
     ManufacturerEditingToolComponent,
     PropertyHeaderEditingToolComponent,
     PropertyValueEditingToolComponent,
-    EditClassificationComponent
+    EditClassificationComponent,
+    SearchEditToolComponent
   ],
   providers: [
     {
