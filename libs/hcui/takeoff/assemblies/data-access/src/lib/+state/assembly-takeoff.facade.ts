@@ -23,14 +23,6 @@ export class AssemblyTakeoffFacade {
     this.store.dispatch(AssemblyTakeoffAction.contentSelected({ catalog, itemId }));
   }
 
-  countChanged(count) {
-    this.store.dispatch(AssemblyTakeoffAction.assemblyCountChanged({ count: count } ));
-  }
-
-  lengthChanged(length) {
-    this.store.dispatch(AssemblyTakeoffAction.assemblyLengthChanged({ length: length }));
-  }
-
   quantityChanged(count?: number, length?: number) {
     this.store.dispatch(AssemblyTakeoffAction.assemblyQuantityChanged({ count: count, length: length }));
   }

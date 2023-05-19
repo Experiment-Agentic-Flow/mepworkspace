@@ -35,16 +35,6 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyType: action.details.assemblyType,
     assemblyItems: action.details.assemblyItems,
   })),
-  // on(AssemblyTakeoffAction.assemblyCountChanged, (state, action) => ({
-  //   ...state,
-  //   assemblyCount: action.count,
-  //   assemblyItems: state.assemblyItems.map((item) => item.measureType === ItemMeasureType.Count ? {...item, totalQuantity: (item.quantity * action.count) } : item)
-  // })),
-  // on(AssemblyTakeoffAction.assemblyLengthChanged, (state, action) => ({
-  //   ...state,
-  //   assemblyLength: action.length,
-  //   assemblyItems: state.assemblyItems.map((item) => item.measureType === ItemMeasureType.Length ? {...item, totalQuantity: (item.quantity * action.length) / item.assemblyItemFrequency } : item)
-  // })),
   on(AssemblyTakeoffAction.assemblyQuantityChanged, (state, action) => ({
     ...state,
     assemblyCount: action.count,
