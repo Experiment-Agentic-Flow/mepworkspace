@@ -8,18 +8,33 @@ import { Injectable } from '@angular/core';
 
 @Injectable()
 export class EquipmentSection {
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
-  constructor(
-    private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService,
-  ) { }
+  getData(closeoutState: CloseoutState, estimate: Estimate) {
+    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
 
-  getData(closeoutState: CloseoutState, estimate: Estimate) {   
-    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing; 
+    const childRows = [];
+
+    closeoutState.equipment?.equipmentList?.forEach((rentalEquipment) => {
+      const rentalRate = this.translocoLocaleService.localizeNumber(rentalEquipment.rentalRate, 'decimal', undefined, {
+        minimumFractionDigits: 2,
+      });
+      const childRow = {
+        cellValue: this.translocoLocaleService.localizeNumber(rentalEquipment.initialTotal, 'decimal', undefined, {
+          minimumFractionDigits: 2,
+        }),
+        translatedHeader: `${rentalEquipment.equipment} (${rentalEquipment.quantity} X ${rentalEquipment.rentalLength} ${rentalEquipment.rateType} @ ${rentalRate})`,
+      };
+      childRows.push(childRow);
+    });
+
+    const deleteThisRow = childRows.length == 0;
 
     const data: FinalPricingSheetTemplate = {
       equipment: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.equipment'),
+        childRows: childRows,
+        deleteRow: deleteThisRow,
       },
       equipment_total: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -31,6 +46,7 @@ export class EquipmentSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        deleteRow: deleteThisRow,
       },
       equipment_subtotal: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -42,6 +58,7 @@ export class EquipmentSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        deleteRow: deleteThisRow,
       },
       equipment_adjustment: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -51,6 +68,7 @@ export class EquipmentSection {
           { minimumFractionDigits: 0, maximumFractionDigits: 2 }
         ),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):',
+        deleteRow: deleteThisRow,
       },
     } as FinalPricingSheetTemplate;
     return data;
