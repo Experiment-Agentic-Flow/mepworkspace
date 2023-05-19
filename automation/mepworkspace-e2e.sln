@@ -3,10 +3,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.1.32228.430
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "liveCount-e2e", "apps\liveCount-e2e\liveCount-e2e\liveCount-e2e.csproj", "{1453F6E6-FEC9-424F-A1DA-05C4794C3E71}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "hcui-e2e", "apps\hcui-e2e\hcui-e2e\hcui-e2e.csproj", "{F06E3CF6-0E81-4836-A66A-44EA303EA980}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "apps", "apps", "{8A6E7A14-DBFF-4858-9B9A-C0A1EC59ED11}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "shared", "shared", "{1F133BE4-FB53-43AA-9D66-4118E0E4295A}"
@@ -25,13 +21,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.project", "s
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MEP.automation.settings", "shared\MEP.automation.settings\MEP.automation.settings.csproj", "{656265E1-CC20-4DB2-A11A-509537E78301}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ctui-e2e", "apps\ctui-e2e\ctui-e2e\ctui-e2e.csproj", "{84E32840-D826-4F33-8B25-731EE128A3E8}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ecui-e2e", "apps\ecui-e2e\ecui-e2e\ecui-e2e.csproj", "{35E35D0F-A803-4EB9-A7B3-060A7AB9F548}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "spud-e2e", "apps\spud-e2e\spud-e2e\spud-e2e.csproj", "{4CAABF2F-9170-4DE6-AA3A-4E6CE0F9D9B3}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "sxui-e2e", "apps\sxui-e2e\sxui-e2e\sxui-e2e.csproj", "{BFA04FB3-7E21-41DE-A6C0-6E63DA422DE9}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "analyticsPortal-e2e", "apps\analyticsPortal-e2e\analyticsPortal-e2e\analyticsPortal-e2e.csproj", "{098FE88A-F93E-4D6E-98F0-751CFA465C7E}"
 EndProject
