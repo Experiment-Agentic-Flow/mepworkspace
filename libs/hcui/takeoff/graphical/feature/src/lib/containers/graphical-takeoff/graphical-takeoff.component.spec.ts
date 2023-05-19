@@ -33,6 +33,7 @@ import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 
 
+
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
@@ -2276,7 +2277,6 @@ describe('GraphicalTakeoffComponent', () => {
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
-
         const linkSnackBarDetailsMock = <any>{
           isOpen: isOpen,
           lineItemId: "1235678"
@@ -2320,7 +2320,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.selectedLineItemId = 'estimateLineItemId';
       component.isSpinnerVisible = false;
       fixture.detectChanges();
-
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
       component.onAnnotationLinkBtnClicked();
@@ -2363,7 +2362,6 @@ describe('GraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       component.selectedLineItemId = 'estimateLineItemId';
-
       const stateService = TestBed.inject(StateService);
       stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
       const linkLineItemAnnotationSpy = spyOn(stateService, 'linkLineItemAnnotation');

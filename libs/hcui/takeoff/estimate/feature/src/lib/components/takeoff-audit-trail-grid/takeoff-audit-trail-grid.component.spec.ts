@@ -16,6 +16,7 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { Directive, Input } from '@angular/core';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -102,6 +103,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       get isLinkedSuccessfully$() {
         return of(false);
+      },
+      get selectedAnnotationGroup$() {
+        return of({});
       },
     };
 
@@ -1822,19 +1826,26 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(true);
     });
 
-    it('should call refreshGrid when featureLinkUnlinkAnnotation$ and isUnlinkedSuccessfully$ are true', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
-      spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(true));
+    [
+      { isUnlinkedSuccessfully: true, isLinkedSuccessfully: true },
+      { isUnlinkedSuccessfully: true, isLinkedSuccessfully: false },
+      { isUnlinkedSuccessfully: false, isLinkedSuccessfully: true },
+    ].forEach((testcase) => {
+      it(`should call refreshGrid when featureLinkUnlinkAnnotation$ is true and isUnlinkedSuccessfully$ is ${testcase.isUnlinkedSuccessfully} and isLinkedSuccessfully$ is ${testcase.isLinkedSuccessfully}`, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+        spyOnProperty(stateService, 'isUnlinkedSuccessfully$').and.returnValue(of(testcase.isUnlinkedSuccessfully));
+        spyOnProperty(stateService, 'isLinkedSuccessfully$').and.returnValue(of(testcase.isLinkedSuccessfully));
 
-      const component = fixture.componentInstance;
-      component.refreshGrid = jasmine.createSpy('refreshGrid');
-      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ endCustomLoading() {} } } };
+        const component = fixture.componentInstance;
+        component.refreshGrid = jasmine.createSpy('refreshGrid');
+        component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
 
-      fixture.detectChanges();
+        fixture.detectChanges();
 
-      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+        expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('should stop the spinner when featureLinkUnlinkAnnotation$ and isUnlinkedSuccessfully$ are true', () => {
@@ -2054,6 +2065,22 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
     });
+
+    it('link button should be disabled if link succeeded', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'isLinkedSuccessfully$').and.returnValue(of(true));
+
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      let disableLinkButton: boolean;
+      const linkButton = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'link');
+      linkButton.disableItem$.subscribe((disabled) => (disableLinkButton = disabled));
+
+      expect(disableLinkButton).toEqual(true);
+    });
   });
 
   [true, false].forEach((testcase) => {
@@ -2205,5 +2232,32 @@ describe('TakeoffAuditTrailGridComponent', () => {
       lineItemId: '123456',
     };
     expect(linkAnnotationClickSpy).toHaveBeenCalledWith(expectedLinkSnackBarDetails);
+  });
+
+  it('should emit linkAnnotationClicked event with the linkSnackBarDetails when linkAnnotation succeeded', () => {
+    const selectedAnnotationGroup: AnnotationGroup = <any>{
+      id: 'id',
+      annotations: [],
+    };
+    const lineItemId = 'lineItemId';
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+    spyOnProperty(stateService, 'isLinkedSuccessfully$').and.returnValue(of(true));
+    spyOnProperty(stateService, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+    component.gridOptions.onSelectionChanged(<any>{
+      selectedRowsData: [{ annotationGroupId: '1235', id: lineItemId, quantity: 10 }],
+    });
+    const linkAnnotationClickedSpy = spyOn(component.linkAnnotationClicked, 'emit');
+    fixture.detectChanges();
+
+    const expectedLinkSnackBarDetails = <any>{
+      isOpen: false,
+      lineItemId: lineItemId,
+    };
+    expect(linkAnnotationClickedSpy).toHaveBeenCalledWith(expectedLinkSnackBarDetails);
   });
 });
