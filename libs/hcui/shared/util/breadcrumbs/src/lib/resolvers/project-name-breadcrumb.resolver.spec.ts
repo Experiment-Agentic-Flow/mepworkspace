@@ -52,8 +52,8 @@ describe('ProjectNameBreadcrumbResolver', () => {
 
     const transloco = TestBed.inject(TranslocoService);
     spyOn(transloco, 'translate')
-      .withArgs('projectsText', Object({}), 'breadcrumbs/en')
-      .and.returnValue('Projects');
+      .withArgs([ 'projectsText', 'noProjectText' ], Object({}), 'breadcrumbs/en')
+      .and.returnValue(['Projects','Estimates Without A Project']);
 
     const expectedBreadcrumbsData: BreadcrumbData[] = [
       {
@@ -63,6 +63,37 @@ describe('ProjectNameBreadcrumbResolver', () => {
       {
         name: project.name,
         path: `${project.id}/estimates`,
+      },
+    ];
+
+    let result: any;
+    subject.resolve().subscribe((r) => {
+      result = r;
+      expect(result).toEqual(expectedBreadcrumbsData);
+    });
+  });
+
+  it('should load the list of breadcrumbs if the estimates are without ptoject', () => {
+    const project: ProjectResponse = <any>{
+      name: 'Estimates Without A Project',
+      id: '',
+    };
+    const stateService = TestBed.inject(BreadcrumbsStateService);
+    stateService.selectedProject$ = of(project);
+
+    const transloco = TestBed.inject(TranslocoService);
+    spyOn(transloco, 'translate')
+      .withArgs([ 'projectsText', 'noProjectText' ], Object({}), 'breadcrumbs/en')
+      .and.returnValue(['Projects','Estimates Without A Project']);
+
+    const expectedBreadcrumbsData: BreadcrumbData[] = [
+      {
+        path: '/projects',
+        name: 'Projects',
+      },
+      {
+        name: project.name,
+        path: `noproject/estimates`,
       },
     ];
 
