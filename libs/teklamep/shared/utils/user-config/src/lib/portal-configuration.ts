@@ -23,7 +23,6 @@ export class PortalConfigurationManager {
 
     Object.keys(dataInput).forEach((key) => {
       const value = this.getProperty(key, dataInput[key]);
-      console.log(key + ':' + value);
       result[key] = value;
     });
 
