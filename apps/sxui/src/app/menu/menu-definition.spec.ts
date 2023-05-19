@@ -112,4 +112,18 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuPriceFileProcessing');
   });
+
+  it(`should provide the settings item`, () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'caption';
+    };
+
+    const definitions = TestBed.inject(MenuDefinition);
+    const data = definitions.settings();
+    expect(data.link).toEqual('/settings');
+    expect(data.icon).toEqual('icon-settings.svg');
+    expect(data.items.length).toEqual(0);
+    expect(data.id).toEqual('menuSettings');
+  });
 });
