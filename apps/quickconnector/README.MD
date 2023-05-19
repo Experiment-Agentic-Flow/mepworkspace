@@ -28,11 +28,11 @@ Quick connector is a small application that helps the user browse, select and vi
 
 Quick Connector displaying a simple bend solution.
 
-![](../../apps/quick-connector/images/bend-solution.png)
+![](../../apps/quickconnector/images/bendSolution.png)
 
 Quick Connector displaying a complex tee solution
 
-![](../../apps/quick-connector/images/bend-solution.png)
+![](../../apps/quickconnector/images/teeSolution.png)
 
 
 ## Architecture
@@ -40,15 +40,15 @@ Quick Connector displaying a complex tee solution
 https://miro.com/app/board/uXjVMIyIePs=/?share_link_id=729060702013
 
 ## Dependencies
-| Environment | Servicies |
-| :---- | :---- |
-| Development/Staging | NodeSolver:  https://stg-nodesolverws.mepdevelopment.com/api/v2/nodesolver/nodes Discovery:  https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3/Components |
-| Production | NodeSolver:  https://nodesolver.trimbleplatform.com/api/v2/nodesolver/nodes  Discovery:  https://cloud.api.trimble.com/topaz/discovery/v3/Components |
+| Environment | NodeSolver | Discovery |
+| :---- | :---- | :---- | 
+| Development/Staging | https://stg-nodesolverws.mepdevelopment.com/api/v2/nodesolver/nodes |  https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3/Components |
+| Production |  https://nodesolver.trimbleplatform.com/api/v2/nodesolver/nodes |  https://cloud.api.trimble.com/topaz/discovery/v3/Components |
 
 
 ## Demo Video
 
-- to be added
+[![Quick Connector Demo Video]](https://drive.google.com/file/d/10_66HjCagPYL7tfUWBPk5IlN9ssyxy6v/view?usp=sharing "Quick Connector Demo Video")
 
 
 ## Deployed Environments
@@ -65,4 +65,4 @@ https://miro.com/app/board/uXjVMIyIePs=/?share_link_id=729060702013
 | :---- | :---- |
 | Trusted Committer(s) | George Folea, Ionut Alesandrescu, József Kurta, Cristian Secheli |
 | Link To Repo (UI) | <https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse> |
-| Folders | apps/quickconnector/ apps/quickconnector-e2e/ libs/teklamep/quickconnector/ |
+| Folders | apps/quickconnector/ &nbsp; apps/quickconnector-e2e/ &nbsp; libs/teklamep/quickconnector/ |
