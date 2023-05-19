@@ -49,9 +49,6 @@ describe('EquipmentSection', () => {
         dueDate: new Date(),
       };
 
-      console.log(closeOutState);
-      console.log(estimate);
-
       const equipmentData = equipmentSection.getData(closeOutState, estimate);
 
       expect(equipmentData).toEqual(<any>{
