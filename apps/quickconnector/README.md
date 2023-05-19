@@ -53,7 +53,7 @@ Quick Connector displaying a complex tee solution
 
 ## Deployed Environments
 
-- Develoment: https://dev-quickconnector.trimbleplatform.ninja/
+- Development: https://dev-quickconnector.trimbleplatform.ninja/
 
 - Staging: https://stg-quickconnector.trimbleplatform.ninja/
 
