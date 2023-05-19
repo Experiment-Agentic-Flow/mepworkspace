@@ -7,6 +7,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { RenameDrawingComponent } from './rename-drawing.component';
+import { By } from '@angular/platform-browser';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -93,6 +94,27 @@ describe('RenameDrawingComponent', () => {
       component.ngOnInit();
 
       expect(component.selectedDrawing).toBe(undefined);
+    });
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('should call selectInputText', () => {
+      spyOn(component, 'selectInputText');
+
+      component.ngAfterViewInit();
+
+      expect(component.selectInputText).toHaveBeenCalled();
+    });
+  });
+  
+  describe('selectInputText', () => {
+    it('should select the entire name of the drawing',() => {
+      const drawingName = fixture.debugElement.query(By.css('#drawingName')).nativeElement;
+      spyOn(drawingName, 'select');
+
+      component.selectInputText();
+
+      expect(drawingName.select).toHaveBeenCalled();
     });
   });
 

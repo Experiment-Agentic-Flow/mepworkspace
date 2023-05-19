@@ -586,6 +586,9 @@
     "annotationSplitToast": {
       "toastContent": "Wählen Sie den Abschnitt, der mit dem Kostenvoranschlag verknüpft bleiben soll",
       "cancelButton": "Abbrechen"
+    },
+    "styles": {
+      "companyStylesMigrationFailed": "Stile konnten nicht eingerichtet werden"
     }
   },
   "estimateTakeoff": {
@@ -1326,6 +1329,7 @@
       "measurementUnits": "Mengeneinheiten",
       "contentLanguage": "Katalogsprache",
       "totalLaborHours": "Arbeitsstunden insgesamt",
+      "totalDirectLabourHours": "Total Direct Labour Hours",
       "projectTotal": "Projekt insgesamt",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
       "material": "Material",
@@ -1342,7 +1346,9 @@
       "exportDate": "Exportdatum",
       "subContractors": "Subunternehmer",
       "estimateExportError": "Offerte konnte nicht exportiert werden",
-      "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden"
+      "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden",
+      "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
+      "directLabourSubTotal": "Direct Labor Sub-Total"
     },
     "drawings": {
       "drawingsSheet": "Zeichnungen",

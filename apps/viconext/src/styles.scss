@@ -1,13 +1,653 @@
-/* You can add global styles to this file, and also import other style files */
-@import './styles/theme.scss';
+@import './styles/variables';
+@import './styles/bootstrap-overrides';
+@import './styles/devextreme-overrides';
+@import './styles/ngselect-overrides';
+@import 'trimbleThemes/libraries/ng-bootstrap-overrides/tooltips.scss';
+@import 'trimbleThemes/core/font.scss';
+@import 'trimbleThemes/core/buttons.scss';
+@import 'trimbleThemes/core/inputs.scss';
+@import '../../../assets/shared/icons/trimble-icons.scss';
+@import 'trimbleThemes/libraries/flex-layout.scss';
+
+a.action-link {
+  text-decoration: underline;
+  color: $blue_light;
+  display: inline-block;
+}
+
+$table-border-style: 1px solid $col_gray_1;
+
+.nav.row.fixed-top {
+  z-index: 1600;
+}
+
+.ticksheetItemSelect.ng-dropdown-panel {
+  width: auto !important;
+}
+
+.ticons-trash_outline {
+  font-size: 16px;
+}
 
 html,
 body {
-  color: $col_trimble_gray;
-  background-color: $col_gray_0;
+  color: $trimble_gray;
+  background-color: $honey_bg;
   font-family: $primary-font;
   font-size: $font-size-regular;
   position: relative;
   height: 100%;
+}
+
+input {
+  font-family: $primary-font;
+  font-size: $font-size-small;
+  color: $trimble_gray;
+}
+
+.primary-font {
+  font-family: $primary-font;
+}
+
+/* CUSTOM */
+
+// Footer styles
+
+.content-container {
+  background-color: white;
+  margin-top: 72px;
+  padding: 24px;
+  height: 100%;
+  box-shadow: 0 1px 1px 0 rgba(54, 53, 69, 0.26), 0 1px 1px 0 rgba(54, 53, 69, 0.16);
+}
+
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 1500;
   width: 100%;
+  height: 72px;
+  background-color: white;
+  box-shadow: 1px -1px 2px 0 rgba(174, 174, 182, 0.5);
+  display: flex;
+}
+
+.footer .next-button {
+  padding: 16px 24px;
+  margin-left: auto;
+  &:focus {
+    box-shadow: none;
+  }
+}
+
+.footer .pricing-button {
+  background-color: $col_gray_half;
+  border: 1px solid $col_gray_0;
+  padding: 16px 24px;
+  margin-left: auto;
+  display: flex;
+}
+
+.footer .pricing-button button,
+.footer .pricing-button a {
+  align-self: center;
+  padding-left: 32px;
+  padding-right: 32px;
+  line-height: 24px;
+  &:focus {
+    box-shadow: none;
+  }
+}
+
+.footer-totals {
+  display: flex;
+}
+
+.footer-totals .total-holder {
+  padding: 0 32px 0 0;
+  text-align: left;
+}
+
+.footer-totals .total-title {
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.footer-totals .total-value {
+  white-space: nowrap;
+  font-size: 24px;
+  line-height: 24px;
+}
+
+.footer-totals .total-value .value-units {
+  font-size: 10px;
+  color: #9d9da6;
+}
+
+.closeout-totals-holder {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.closeout-total {
+  text-align: left;
+  padding: 0 24px;
+
+  &:not(:last-of-type) {
+    border-right: $table-border-style;
+  }
+}
+
+.closeout-total .total-title {
+  font-size: 10px;
+}
+
+.closeout-total .total-value {
+  font-size: 18px;
+}
+
+.header-logo {
+  height: 30px;
+  padding: 1px 0 0 1px;
+}
+
+dx-button.dx-button-default.t-button {
+  font-size: 14px;
+  font-weight: 600;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+
+  background-color: $col_blue;
+  color: $col_white;
+
+  &.secondary-color {
+    background-color: $col_gray_1;
+    color: $col_trimble_gray;
+    &:hover {
+      background-color: $col_gray_2;
+    }
+
+    &:focus {
+      background-color: $col_gray_2;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &.--small {
+    font-size: 12px;
+    height: 32px;
+  }
+
+  &:hover {
+    background-color: $col_blue_dark;
+  }
+
+  &:focus {
+    background-color: $col_blue_dark;
+  }
+}
+
+.btn-circle.btn-xl {
+  width: 70px;
+  height: 70px;
+  padding: 10px 16px;
+  border-radius: 35px;
+  font-size: 24px;
+  line-height: 1.33;
+}
+
+.btn-circle.btn-lg {
+  width: 40px;
+  height: 40px;
+  padding: 6px 6px;
+  border-radius: 20px;
+  font-size: 16px;
+  line-height: 1.33;
+}
+
+.btn-circle {
+  width: 30px;
+  height: 30px;
+  padding: 6px 0px;
+  border-radius: 15px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.42857;
+}
+
+.btn-close {
+  width: 25px;
+  height: 25px;
+  padding: 5px;
+}
+
+.btn-sidemenu-collapse {
+  background-color: #fff;
+  width: 15px;
+  padding: 0;
+  height: 50px;
+}
+
+.redStroke svg > g > path {
+  stroke: red !important;
+}
+
+.blueStroke svg > g > path {
+  stroke: blue !important;
+}
+
+.greenStroke svg > g > path {
+  stroke: green !important;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.grey-border,
+.gray-border {
+  border: $table-border-style;
+}
+
+.grey-border-sides,
+.gray-border-sides {
+  border-right: $table-border-style;
+  border-left: $table-border-style;
+}
+
+.grey-border-right,
+.gray-border-right {
+  border-right: $table-border-style;
+}
+
+.grey-border-bottom,
+.gray-border-bottom {
+  border-bottom: $table-border-style;
+}
+
+.no-top-border {
+  border-top: none;
+}
+
+.no-padding {
+  padding: 0px;
+}
+
+.grey-background {
+  background-color: $gray_half;
+}
+
+.grid-yellow-background {
+  background-color: $grid_light_yellow_bg;
+}
+
+.fab-dark-grey {
+  background-color: $trimble_gray;
+  color: $white;
+}
+
+.total-text {
+  color: $green_light;
+}
+
+.active {
+  border-bottom: 2px solid $blue_light;
+  color: $blue_light;
+  border-radius: 0;
+}
+
+/* Fixed positioning classes */
+/* Used primarily on the takeoff canvas to float action bars and panels*/
+
+/* Drawing Select and scale change inside app header */
+.fixed-top-left-header {
+  position: fixed;
+  top: 2px;
+  left: 210px;
+  z-index: 10010;
+  width: 600px;
+}
+
+.fixed-top-center-header {
+  position: fixed;
+  top: 5px;
+  right: 45%;
+  z-index: 10001;
+  color: #fff;
+}
+
+/* Ticksheet collapse caret */
+.fixed-collapse-caret {
+  position: fixed;
+  top: 50px;
+  left: 450px;
+  z-index: 10001;
+}
+
+.fixed-expand-caret {
+  position: fixed;
+  top: 50px;
+  left: 0;
+  z-index: 10001;
+}
+
+/* external and single use toolbar  */
+.fixed-top-middle {
+  position: fixed;
+  top: 50px;
+  left: 625px;
+  z-index: 10001;
+}
+
+/* external and single use toolbar  */
+.fixed-top-right {
+  position: fixed;
+  top: 50px;
+  right: 10px;
+  z-index: 10001;
+}
+
+/* toolbar, labor/material and next button */
+.fixed-bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 10005;
+  width: 100%;
+  max-width: 100%;
+}
+
+.fixed-bottom-left-panel {
+  position: fixed;
+  bottom: 125px;
+  left: 450px;
+  z-index: 10001;
+}
+
+.floating-tooltip {
+  z-index: 10001;
+}
+
+.white-bg {
+  background-color: $white;
+}
+
+.w-80 {
+  min-width: 80%;
+}
+
+.h-90 {
+  min-height: 90%;
+}
+
+.narrow {
+  width: 100px;
+}
+
+.midwidth {
+  width: 175px;
+}
+
+.wide {
+  width: 250px;
+}
+
+// Reposition search for grid (needs to be here due to component scoping of CSS styles)
+div.ostTicksheet .dx-toolbar-after .dx-toolbar-button {
+  padding: 14px 0;
+}
+
+div.noOstTicksheet .dx-toolbar,
+div.ostTicksheet .dx-toolbar {
+  padding-bottom: 14px;
+}
+
+$warning-border-color: #f3a56f;
+
+.warning-box {
+  border-left: 2px solid $warning-border-color;
+  text-align: left;
+  padding: 0 10px 0 10px;
+  margin-bottom: 10px;
+}
+
+.clickable-text {
+  color: $col_blue_light;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+div.plus-circle {
+  height: 16px;
+  width: 16px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 2px solid $col_trimble_blue_mid;
+  font-size: 16px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:before {
+    content: '+';
+    align-self: center;
+    justify-self: center;
+  }
+}
+
+// Custom input to match DevExtreme input look
+input.devex-style {
+  padding: 7px 9px 8px 9px;
+  height: 34px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  width: 90px;
+}
+
+.dx-button {
+  font-weight: 600;
+}
+
+// Ticksheet specific style
+div.noOstTicksheet .dx-toolbar .dx-toolbar-items-container,
+div.ostTicksheet .dx-toolbar .dx-toolbar-items-container {
+  // Fix the toolbar to hide if there is nothing in it. max-height is 36 as that is the DevExtreme default height
+  height: auto;
+  max-height: 36px;
+}
+
+// Special for totals (which is using h6 for now, we may want to change that)
+div.dx-template-wrapper[data-test-field='adjustedTotal'],
+div.dx-template-wrapper[data-test-field='total'] {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+
+  & h6 {
+    padding: 0px;
+    margin: 0px;
+  }
+}
+
+// File Uploader Styles (Made for Drawings page)
+#drawing-list {
+  background-color: $col_gray_half;
+  padding-top: 16px;
+}
+
+.dx-fileuploader-input-container div.dx-fileuploader-input-label {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.dx-searchbox.drawings-search {
+  width: 280px;
+  height: 34px;
+  border-radius: 0px;
+  margin-left: 16px;
+  margin-bottom: 16px;
+}
+
+.dx-searchbox.drawings-search .dx-icon-search {
+  right: 0;
+}
+
+.dx-searchbox.drawings-search .dx-icon-search::before {
+  color: black;
+}
+
+.dx-searchbox.drawings-search .dx-texteditor-input,
+.dx-searchbox.drawings-search .dx-placeholder:before {
+  padding-left: 8px;
+}
+
+.dx-searchbox.drawings-search input {
+  padding-right: 8px;
+  border-radius: 0px;
+}
+
+.dx-searchbox.drawings-search:not(.dx-texteditor-empty) div.dx-icon-search {
+  display: none;
+}
+
+#drawing-list .dx-item.dx-list-item {
+  background-color: white;
+  &:hover {
+    background-color: #fffae3;
+  }
+}
+
+#drawing-list .row.editing {
+  margin: -15px;
+  padding: 15px 0;
+  background-color: #fffae3;
+}
+
+#drawing-list .dx-item.dx-list-item {
+  background-color: white;
+}
+
+#drawing-list .dx-scrollable-wrapper {
+  box-shadow: 0 -1px 0 0 #e2e2e7;
+}
+
+#drawing-list .dx-list-item-ghost-reordering {
+  height: 0px;
+  border: none;
+  overflow: visible;
+  padding: 0;
+
+  & .row-holder {
+    padding: 10px 0;
+    margin-top: 104px;
+    border-top: 1px solid $col_gray_1;
+    border-bottom: 1px solid $col_gray_1;
+    background-color: #fffae3;
+    height: 124px;
+  }
+}
+
+.btn-cancel {
+  font-size: 12px;
+  color: $blue_light;
+  text-decoration: underline;
+}
+.btn-cancel:hover {
+  text-decoration: underline;
+}
+
+.eulapopup {
+  overflow-y: scroll;
+}
+
+// Cross-browser select styles
+
+.select-css {
+  display: block;
+  height: 32px;
+  max-height: 32px;
+  line-height: 32px;
+  font-size: 12px;
+  font-family: $primary-font;
+  color: $trimble_gray;
+  padding-left: 8px;
+  padding-right: 30px;
+  box-sizing: border-box;
+  margin: 0;
+  border: 1px solid $col_gray_1;
+  border-radius: 0;
+  -moz-appearance: none;
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: #fff;
+  background-image: url(/assets/images/arrow_drop_down.svg), linear-gradient(to bottom, #ffffff 0%, #ffffff 100%);
+  background-repeat: no-repeat, repeat;
+  background-position: right 8px top 50%;
+}
+.select-css::-ms-expand {
+  display: none;
+}
+
+.select-css:before {
+  content: '\f125'; /* ticons-arrow_drop_down_circle */
+  font-family: trimble-icons !important;
+  font-style: normal;
+  font-weight: normal !important;
+}
+.select-css option {
+  font-weight: normal;
+  height: 32px;
+}
+
+.mep-spinner-background {
+  top: 0px;
+  left: 0px;
+  bottom: 0px;
+  right: 0px;
+  position: fixed;
+  background-color: #eeeeee;
+  opacity: 0.4;
+  z-index: 10000;
+}
+
+.mep-spinner {
+  position: absolute;
+  z-index: 10001;
+  max-height: 96px;
+  max-width: 96px;
+}
+.mep-spinner div {
+  display: inline-block;
+  border: 6px solid $col_blue;
+  border-radius: 50%;
+  animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  border-color: $col_blue transparent transparent transparent;
+}
+.mep-spinner div:nth-child(1) {
+  animation-delay: -0.45s;
+}
+.mep-spinner div:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.mep-spinner div:nth-child(3) {
+  animation-delay: -0.15s;
+}
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }

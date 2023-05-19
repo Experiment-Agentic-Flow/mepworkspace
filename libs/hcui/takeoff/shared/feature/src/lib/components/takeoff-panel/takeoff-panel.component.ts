@@ -84,6 +84,8 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   onFormSubmit() {
+    this.takeoffPanelForm.markAllAsTouched();
+
     if (this.takeoffPanelForm.valid) {
       this.takeoffPanelFacade.takeoffPanelCommitted();
       this.committed.emit();

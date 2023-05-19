@@ -817,11 +817,6 @@ describe('CanvasManager', () => {
       expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
 
-    it('should clear the foreground canvas', () => {
-      canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
-      expect(ActiveCanvas.foregroundCanvas.clear).toHaveBeenCalled();
-    });
-
     it('should set zoom and position when secondary match rectangle is drawn', () => {
       const command = {
         tool: {

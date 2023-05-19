@@ -26,6 +26,10 @@
     "showNever": "Nie anzeigen",
     "showAlways": "Immer anzeigen"
   },
+  "canvasMaximumZoomSettings": {
+    "maximumZoomLevel": "Maximale Zoomstufe",
+    "maximumZoomLevelWarning": "Eine Erhöhung der Zoomstufen kann die Ladezeiten verlängern und die Leistung verringern."
+  },
   "polarSettings": {
     "polarSettings": "Polar-Einstellungen",
     "polarAngles": "Polarwinkel",
@@ -87,7 +91,8 @@
     "restoreToDefaults": "Auf Standardwerte zurücksetzen",
     "duplicateKeyValidationMessage": "Abkürzung ist bereits zugewiesen",
     "reservedKeyValidationMessage": "Entf., Enter und Leertaste sind reservierte Tasten",
-    "toggleAddersAndElevations": "Addierer oder Höhe umschalten"
+    "toggleAddersAndElevations": "Addierer oder Höhe umschalten",
+    "renameDrawing": "Aktuelle Zeichnung umbenennen"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Auswahl-Umriss",

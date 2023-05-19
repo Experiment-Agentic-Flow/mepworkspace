@@ -35,6 +35,7 @@ import {
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
+  RenameMenuOptions,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -64,6 +65,7 @@ import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/fea
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
@@ -77,7 +79,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 
 @Component({
-  selector: 'mep-main-graphical-takeoff',
+  selector: 'mep-main-graphical-takeoff', 
   templateUrl: './main-graphical-takeoff.component.html',
   styleUrls: ['./main-graphical-takeoff.component.scss'],
 })
@@ -103,6 +105,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   layers: LayerNode[];
   styleLevel: StyleLevel;
 
+  isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
   drawingChanged = false;
   isActiveTakeoff: boolean;
   drawingAndScale$: Observable<Drawing[]>;
@@ -160,6 +163,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showRenameCurrentDrawingForm = false;
   filterAndViewsPanelTitleText: string;
   isReviewOnDrawing = false;
+  showManualRenameDrawing = false;
+  isAutoRenameDrawingEnabled: boolean;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -190,7 +195,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data: any }>();
   @Output() canvasLineItemAnnotationsUpdated = new EventEmitter<{
     annotationGroup: AnnotationGroup;
@@ -204,7 +208,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() drawingViewToolbarPosition = 'center';
-  @Input() isLinkSnackBarVisible$: BehaviorSubject<boolean>;
 
   activeRun: any;
   public isDeleteTakeoffDialogVisible = false;
@@ -215,7 +218,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   public annotationUsers: AnnotationUser[] = [];
   public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
-
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
@@ -225,7 +227,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isAnnotationPanelEnabled$: Observable<boolean>;
   isAnnotationPropertiesOpen$: Observable<boolean>;
-  isAutoRenameDrawingEnabled$: Observable<boolean>;
 
   isStylePopupVisible$: Observable<boolean> = this.stylesFacade.isPopupVisible$;
   isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;
@@ -276,7 +277,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
     public snackbarService: DrawingCanvasSnackbarService,
-    private savedOverlaysService: SavedOverlaysService
+    private savedOverlaysService: SavedOverlaysService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -326,13 +328,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.defaultUserSettings = this.getDefaultUserSettings();
 
-    this.isLinkSnackBarVisible$
-      ?.pipe(
-        takeUntil(this.unsubscribe),
-      )
-      .subscribe((isVisible) => {
-        this.snackbarService.toggleAnnotationLink(isVisible);
-      });
   }
 
   getScalesData() {
@@ -707,7 +702,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stylesFacade.loadJobStyles(estimateId);
       });
 
-    this.isAutoRenameDrawingEnabled$ = this.stateService.autoRenameDrawingEnabled$;
+    this.stateService.autoRenameDrawingEnabled$
+      .pipe(take(1))
+      .subscribe((autoRenameDrawingEnabled) => (this.isAutoRenameDrawingEnabled = autoRenameDrawingEnabled));
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -826,7 +823,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   get isIsometricDrawingWithAnnotation() {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
   }
-
+  get showRenameMenu() {
+    return this.isAutoRenameDrawingEnabled && !this.showManualRenameDrawing;
+  }
   //canvas toolbar code
   processCommand(command: CanvasCommand) {
     if (!command) {
@@ -853,6 +852,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.renameCurrentDrawing) {
+      this.showManualRenameDrawing = false;
       this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
@@ -932,6 +932,18 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCloseCurrentOverlay() {
     this.currentDrawingOverlay = null;
     this.savedOverlaysService.closeOverlayClicked();
+  }
+
+  onSelectRenameMenuOption(renameMenuOptionSelected: RenameMenuOptions) {
+    switch (renameMenuOptionSelected) {
+      case RenameMenuOptions.ManualRename:
+        this.showManualRenameDrawing = true;
+        break;
+      case RenameMenuOptions.AutoRename:
+        break;
+      default:
+        break;
+    }
   }
 
   onFilterSelected(event) {
@@ -1507,17 +1519,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.processCommand(command);
   }
 
-  onAnnotationLinkBtnClicked() {
-  }
-
-  onAnnotationLinkActivated(): void {
-    this.snackbarService.toggleAnnotationLink(true);
-  }
-
-  onAnnotationLinkCancelled(): void {
-    this.snackbarService.toggleAnnotationLink(false);
-  }
-
   onMergeModeActivated(): void {
     this.snackbarService.toggleAnnotationMerge(true);
   }
@@ -1844,4 +1845,5 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onShown() {
     this.isAutoCountSearchPopupShown = true;
   }
+
 }

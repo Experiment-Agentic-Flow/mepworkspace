@@ -54,6 +54,7 @@ import {
   defaultKnownLength,
   DetachedMessage,
   MeasurementReportRequest,
+  RenameMenuOptions,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -82,6 +83,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
@@ -112,6 +114,7 @@ import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snac
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
+import { Directive, Input } from '@angular/core';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -137,6 +140,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let multiWindowService: MultiWindowService;
   let annotationsService: AnnotationsService;
   let savedOverlaysService: SavedOverlaysService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -255,10 +259,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       replaceDrawingOverlay() {},
       drawingOverlays$: EMPTY,
       isDrawingsLoaded$: EMPTY,
-      autoRenameDrawingEnabled$:EMPTY,
+      autoRenameDrawingEnabled$: EMPTY,
       deleteDrawingOverlay() {},
       downloadDrawingOverlay() {},
-      getDrawingOverlays() {},
+      getDrawingOverlays() {}
     });
 
     canvasStateService = <any>{
@@ -290,6 +294,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       }),
     };
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      isMigratingCompanyStylesInProgress$: of(false),
+    });
+
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
     activeCanvasService.activeTool$ = new BehaviorSubject('');
@@ -320,6 +328,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsFacade.activeCanvasCommand$ = EMPTY;
     annotationsFacade.isAnnotationScaleUpdated$ = EMPTY;
     annotationsFacade.showRenameCurrentDrawingForm$ = EMPTY;
+    annotationsFacade.selectedAnnotationGroup$ = EMPTY;
 
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allDrawings$ = of([
@@ -351,6 +360,13 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     savedOverlaysService = MockService(SavedOverlaysService);
 
+    @Directive({ selector: '[mepSpinner]' })
+    class MepSpinnerDirectiveStub {
+      @Input() mepSpinner;
+      @Input() mepSpinnerSize;
+      @Input() mepSpinnerPosition;
+    }
+
     await TestBed.configureTestingModule({
       declarations: [
         MainGraphicalTakeoffComponent,
@@ -364,6 +380,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         DxTemplateTestDoubleDirective,
         DxoPositionTestDoubleComponent,
         MockDirective(SpinnerDirective),
+        MepSpinnerDirectiveStub,
         MockDirective(AutoSelectDirective),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
@@ -409,6 +426,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
+        { provide: SharedGraphicalTakeoffFacade, useFactory: () => sharedGraphicalTakeoffFacade },
       ],
     }).compileComponents();
 
@@ -1064,13 +1082,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.ngOnInit();
 
       expect(component.isMetric).toBeFalsy();
-    });
-
-    it('should call toggleAnnotationLink with false when isLinkSnackBarVisible input is false on ngOnInit', () => {
-      component.isLinkSnackBarVisible$ = new BehaviorSubject(false);
-      component.ngOnInit();
-      fixture.detectChanges();
-      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
     });
   });
 
@@ -4997,6 +5008,22 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
   });
 
+  describe('showRenameMenu', () => {
+    [
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: false, result: true },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: false, result: false },
+    ].forEach((value) => {
+      it(`should show/hide renameMenuOptions based on the feature flag ${value.isAutoRenameDrawingEnabled} and showManualRenameDrawing ${value.showManualRenameDrawing} `, () => {
+        stateService.autoRenameDrawingEnabled$ = of(value.isAutoRenameDrawingEnabled);
+        component.showManualRenameDrawing = value.showManualRenameDrawing;
+        component.startSubscriptions();
+        expect(component.showRenameMenu).toEqual(value.result);
+      });
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should cancel any pending Merges', () => {
       spyOn(component, 'cancelMerge');
@@ -5344,9 +5371,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
         stateService.autoRenameDrawingEnabled$ = of(value);
         component.startSubscriptions();
-        let result : boolean;
-        component.isAutoRenameDrawingEnabled$.subscribe((value)=>result = value);
-        expect(result).toEqual(value);
+        expect(component.isAutoRenameDrawingEnabled).toEqual(value);
       });
     });
   });
@@ -5375,28 +5400,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onAnnotationLinkBtnClicked', () => {
-    it('should call and add expected when implement link', () => {
-      component.onAnnotationLinkBtnClicked();
-      component.isLinkSnackBarVisible$ = new BehaviorSubject(false);
+  describe('onSelectRenameMenuOption', () => {
+    it('should set showManualRenameDrawing to false with the ManualRename option ', () => {
+      component.onSelectRenameMenuOption(RenameMenuOptions.ManualRename);
+      
+      fixture.detectChanges();
 
-      //TODO add expected when implement link
-    });
-  });
-
-  describe('onAnnotationLinkActivated', () => {
-    it('should call toggleAnnotationLink with true', () => {
-      component.onAnnotationLinkActivated();
-
-      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(true);
-    });
-  });
-
-  describe('onAnnotationLinkCancelled', () => {
-    it('should call toggleAnnotationLink with false', () => {
-      component.onAnnotationLinkCancelled();
-
-      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
+      expect(component.showManualRenameDrawing).toBeTrue();
     });
   });
 });

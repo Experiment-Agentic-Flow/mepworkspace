@@ -1,5 +1,6 @@
 @import 'trimbleThemes/theme.scss';
 ::ng-deep .add-alternate-item-wrapper {
+  border-bottom: 1px solid #B7B9C3;
   .add-alternate-item-breadcrumb {
     height: 49px;
     padding: 12px 24px;
@@ -11,4 +12,18 @@
       cursor: pointer;
     }
   }
+}
+
+.alt-item-search-wrapper {
+  height: calc(100% - 48px) !important;
+  background-color: #FFFFFF;
+}
+
+::ng-deep #testAltItemsSearch #action-panel-view {
+  padding-bottom: 10px !important;
+  padding-right: 10px !important;
+}
+
+::ng-deep .colored-chip i.ticons-cancel:before {
+  color: rgb(54, 53, 69) !important;
 }

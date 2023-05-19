@@ -26,6 +26,10 @@
     "showNever": "Show never",
     "showAlways": "Show always"
   },
+  "canvasMaximumZoomSettings": {
+    "maximumZoomLevel": "Maximum Zoom Level",
+    "maximumZoomLevelWarning": "Increasing zoom levels may increase load times & reduce performance."
+  },
   "polarSettings": {
     "polarSettings": "Polar Settings",
     "polarAngles": "Polar Angles",
@@ -87,7 +91,8 @@
     "restoreToDefaults": "Restore to Defaults",
     "duplicateKeyValidationMessage": "Shortcut is already assigned",
     "reservedKeyValidationMessage": "Delete, Enter, and Space bar are reserved keys",
-    "toggleAddersAndElevations": "Toggle Adders or Elevations"
+    "toggleAddersAndElevations": "Toggle Adders or Elevations",
+    "renameDrawing": "Rename Current Drawing"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Selection Outline",
