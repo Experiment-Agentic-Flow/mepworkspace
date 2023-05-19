@@ -24,7 +24,8 @@ import {
   DxTextAreaModule,
   DxDataGridModule,
   DxFormModule,
-  DxPopupModule
+  DxPopupModule,
+  DxPopoverModule
 } from 'devextreme-angular';
 import { PropertyHeaderEditingToolComponent } from './components/property-header-editing-tool/property-header-editing-tool.component';
 import { PropertyValueEditingToolComponent } from './components/property-value-editing-tool/property-value-editing-tool.component';
@@ -103,7 +104,8 @@ export const contentToolsFeatureRoutes: Route[] = [
     SharedUserInterfaceMepChipsModule,
     DxPopupModule,
     DxFormModule,
-    NgSelectModule
+    NgSelectModule,
+    DxPopoverModule
   ],
   declarations: [
     ContentLifecycleToolGridComponent,

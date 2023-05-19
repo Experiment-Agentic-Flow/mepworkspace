@@ -6,7 +6,13 @@
 >
   <div *ngIf="isIndustrySelectionEnabled$ | async; else stylesList" class="styles-container">
     <div class="style-tabs">
-      <modus-tabs [tabs]="tabs" (tabChange)="onTabChange($event)"></modus-tabs>
+      <div class="nav nav-tabs">
+        <ng-container *ngFor="let tab of tabs">
+          <div class="nav-item">
+            <div class="nav-link" [class.active]="tab.id === activeTab || tabs.length === 1" (click)="onTabChange(tab)">{{tab.label}}</div>
+          </div>
+        </ng-container>
+      </div>
       <div class="style-content">
         <div class="company-style-container" *ngIf="activeTab === StyleLevel.Company">
           <mep-grid id="companyStylesGrid" [gridOptions]="gridOptions"></mep-grid>

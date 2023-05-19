@@ -28,6 +28,11 @@ export class EditClassificationComponent implements OnInit {
   public newGroupValue: string;
   public newGroupObj: EditClassificationModel;
   public dialogFns: DialogFnsType = { alert, custom };
+  public popoverVisible: boolean = false;
+  public selectedRow;
+  public popoverTarget: string;
+  public selectedParentName: string;
+  public approvalStatusEnum = ApprovalStatusEnum;
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -50,19 +55,21 @@ export class EditClassificationComponent implements OnInit {
     return 'edit-classification-' + status.replace(/\s/g, "").toLocaleLowerCase();
   }
 
-  public onMoveRequest(row) {
+  public onMoveRequest() {
+    this.popoverVisible = !this.popoverVisible;
     this.selectedMoveTo = null;
-    row.data.type === "Product Class"
+    this.selectedRow.data.type === "Product Class"
       ? this.moveToItems =  JSON.parse(JSON.stringify(componentGroupsMock))
       : this.moveToItems =  JSON.parse(JSON.stringify(productClassesMock))
-    this.moveRequestSelectedSource = row.data.name;
+    this.moveRequestSelectedSource = this.selectedRow.data.name;
 
-    let mainIdx = this.editClassificationDataSource.findIndex(r=>r.id === row.data.headId)
+    let mainIdx = this.editClassificationDataSource.findIndex(r=>r.id === this.selectedRow.data.headId)
     let parentName = this.editClassificationDataSource[mainIdx].name;
+    this.selectedParentName = parentName;
     let moveIdx = this.moveToItems.findIndex(r=>r.name === parentName);
     this.moveToItems.splice(moveIdx, 1);
     this.moveRequestPopupFlag = true;
-    this.newGroupObj = row.data;
+    this.newGroupObj = this.selectedRow.data;
   }
 
   public onMoveRequestDialogClose() {
@@ -74,6 +81,7 @@ export class EditClassificationComponent implements OnInit {
     let id = this.editClassificationDataSource[idx].id
     this.newGroupObj.headId = id;
     this.newGroupObj.status = ApprovalStatusEnum.MoveApprovalPending;
+    this.newGroupObj.movedFrom = this.selectedParentName;
     this.moveRequestPopupFlag = false;
     this.treeList.instance.refresh();
   }
@@ -136,4 +144,9 @@ export class EditClassificationComponent implements OnInit {
     });
   }
 
+  public onMoreItemsClick(data){
+    this.selectedRow = data;
+    this.popoverTarget = `#moveItem${data.rowIndex}`
+    this.popoverVisible =!this.popoverVisible;
+  }
 }
