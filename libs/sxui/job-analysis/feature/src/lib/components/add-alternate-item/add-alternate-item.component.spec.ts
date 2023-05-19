@@ -99,7 +99,7 @@ describe('AddAlternateItemComponent', () => {
           data: {
             altItems: [
               {
-                id: 11,
+                id: 1,
                 qty: null,
                 reqUpc: null,
                 reqManufacturer: '',
@@ -121,7 +121,7 @@ describe('AddAlternateItemComponent', () => {
                 parentId: 1001,
               },
               {
-                id: 178,
+                id: 2,
                 resUpc: 10506,
                 description: 'description-1-2',
                 resManufacturer: 'manufacturer-1-2',
@@ -131,7 +131,7 @@ describe('AddAlternateItemComponent', () => {
                 alternateSource: 'Custom',
               },
               {
-                id: 167,
+                id: 3,
                 resUpc: 18939,
                 description: 'description-1-3',
                 resManufacturer: 'manufacturer-1-3',
