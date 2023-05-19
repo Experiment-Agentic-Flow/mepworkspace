@@ -119,7 +119,6 @@ interface IEnvironmentFeatures {
   debugTools: boolean;
   craftTableAssemblyTakeoff: boolean;
   measurementSummary: boolean;
-  renderPDFOnCanvas: boolean;
   showBreadcrumbs: boolean;
   useLicenseV4: LicenseV4Using;
   organizeDrawings: boolean;
