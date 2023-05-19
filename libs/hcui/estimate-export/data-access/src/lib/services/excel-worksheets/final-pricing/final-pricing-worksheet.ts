@@ -36,13 +36,14 @@ export class FinalPricingWorksheet {
       //A column is the column that contains the headers
       const headerCell = worksheet.getCell('A' + rowNumber);
 
+      let removeTrailingSpace = false;
       if (headerCell.name != null) {
         const dataCell: RowTemplate = finalPricingData[headerCell.name];
 
-        if (dataCell != null) {
-          
+        if (dataCell != null) {          
           if (dataCell.deleteRow){
             rowsToDelete.push(rowNumber);
+            removeTrailingSpace = true;
           }
           //if data cell is a removable one for the estimate region, add it to the delete array
           else if (dataCell.removableRowForRegion != null && dataCell.removableRowForRegion.includes(estimate.region)) {
@@ -73,11 +74,14 @@ export class FinalPricingWorksheet {
             //remove the header cell name which was used as a property key for value mapping
             if (removeName){
                headerCell.removeName(headerCell.name);
-            }
-           
+            }           
           }
         }
         row.commit();
+      }
+
+      if (removeTrailingSpace){
+        rowsToDelete.push(rowNumber + 1)
       }
     });
 
@@ -85,26 +89,22 @@ export class FinalPricingWorksheet {
     rowsToDelete.forEach((rowNumber, index) => {
       worksheet.spliceRows(rowNumber - index, 1);
     });
-
-
     
     Object.keys(insert).forEach(key => {
-      const rowsToAdd = [];
-
       let rowNum = this.getRowNumberByHeaderName(worksheet, key);
       if (rowNum > 0){
         insert[key].childRows.forEach(childRow => {
           rowNum = rowNum + 1;
-          worksheet.spliceRows(rowNum,0 ,[childRow.translatedHeader, childRow.cellValue]);
-        });
-       
+          worksheet.spliceRows(rowNum,0 ,[childRow.translatedHeader, childRow.cellValue]);   
+          worksheet.getCell(`B${rowNum}`).alignment = { horizontal: 'right' };       
+        });       
       }
     });
 
     //set columns width
     const extraWidth = 20;
     worksheet.getColumn('A').width = columnHeaderWidth * 2;
-    worksheet.getColumn('B').width = columnValueWidth;
+    worksheet.getColumn('B').width = columnValueWidth;    
     worksheet.getRow('1').height = 41;
    
     worksheet.name = this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet');
