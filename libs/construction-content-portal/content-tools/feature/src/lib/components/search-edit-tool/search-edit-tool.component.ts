@@ -12,6 +12,9 @@ import parentManufacturerList from '../../assets/json/parent-manufacturer-list.j
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { custom } from 'devextreme/ui/dialog';
 import { TranslocoService } from '@ngneat/transloco';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { EditComponentAdapterFactory } from '@hcworkspace/construction-content-portal/content-tools/data-access';
+import { EditComponentSearchConfigFactory } from '../../search-config/edit-component-search-config.factory';
 
 @Component({
   selector: 'mep-search-edit-tool',
@@ -28,10 +31,17 @@ export class SearchEditToolComponent implements OnInit {
   parentManufacturer: ParentManufacturerModel[] = parentManufacturerList;
   manufacturerData: ManufacturerEditingToolModel[] = manufacturerEditingToolMockData;
   public dialogFns: DialogFnsType = { alert, custom };
+  contentSearchOptions = new ContentSearchOptions();
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService, private searchConfigFactory:  EditComponentSearchConfigFactory) {}
 
   ngOnInit(): void {
+    this.contentSearchOptions.actions.addSearchItem.text = 'Add';
+    this.contentSearchOptions.searchResults.enableMultiSelect = true;
+    this.contentSearchOptions.search.hideProviderDropdown = true;
+    this.searchConfigFactory.getSearchConfig().subscribe((searchConfig) => {
+      this.contentSearchOptions.providers = [searchConfig];
+    })
     this.initialiseDataToComponent();
   }
 
