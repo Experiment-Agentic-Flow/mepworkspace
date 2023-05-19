@@ -183,8 +183,6 @@ export class EntityListComponent implements OnInit {
       this.middleAditionalIndex,
       this.loadingScreenSubject,
       this.entitiesUniqueIdentifierPropertyName,
-      this.dataGrid,
-      (eventItems: any) => this.preselectElementInEditMode({ component: this.dataGrid.instance }),
       true
     );
   }
@@ -199,8 +197,6 @@ export class EntityListComponent implements OnInit {
     midlleIndex: number,
     loadingScreenSubject: Subject<boolean>,
     entitiesUniqueIdentifier: string,
-    dataGrid: DxDataGridComponent,
-    preselectEditMode: (eventItems: any) => void,
     resetPage = false
   ) {
     this.customStore = new CustomStore({
