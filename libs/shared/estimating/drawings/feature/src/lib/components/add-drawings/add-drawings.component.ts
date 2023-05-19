@@ -205,9 +205,15 @@ export class AddDrawingsComponent implements OnDestroy {
           downloadAllFilesPromises.push(downloadFilePromise);
         });
 
-        Promise.all(downloadAllFilesPromises).then((files) => {
-          this.drawingsFacade.uploadDrawings(files, this.selectedEstimateId);
-        });
+        Promise.all(downloadAllFilesPromises)
+          .then((files) => {
+            if (files.length > 0) {
+              this.drawingsFacade.uploadDrawings(files, this.selectedEstimateId);
+            }
+          })
+          .catch((error) => {
+            console.log(error);
+          });
       });
   }
 }

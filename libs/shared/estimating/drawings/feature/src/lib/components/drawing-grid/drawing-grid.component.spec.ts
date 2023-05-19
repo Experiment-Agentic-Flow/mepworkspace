@@ -1336,7 +1336,7 @@ describe('DrawingGridComponent', () => {
       // calling with a different "this" because that's how dx-file-uploader calls it
       await component.uploadChunk.call({}, file);
 
-      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith([file], 'estimate-id');
+      expect(drawingsFacade.uploadDrawings).toHaveBeenCalledWith([{ blob: file, fileName: file.name }], 'estimate-id');
     });
   });
 

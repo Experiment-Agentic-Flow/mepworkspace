@@ -4,13 +4,13 @@
 
 import {
   Component,
-  Input,
-  TemplateRef,
   ContentChildren,
-  QueryList,
   EventEmitter,
+  Input,
   Output,
-  forwardRef
+  QueryList,
+  TemplateRef,
+  forwardRef,
 } from '@angular/core';
 import { DxPopupComponent } from 'devextreme-angular';
 
@@ -28,14 +28,15 @@ import { DxPopupComponent } from 'devextreme-angular';
   providers: [
     {
       provide: DxPopupComponent,
-      useExisting: forwardRef(() => DxPopupTestDoubleComponent)
-    }
-  ]
+      useExisting: forwardRef(() => DxPopupTestDoubleComponent),
+    },
+  ],
 })
 export class DxPopupTestDoubleComponent {
   @Input() title: any;
   @Input() width;
   @Input() height;
+  @Input() maxHeight;
   @Input() showTitle;
   @Input() visible;
   @Input() dragEnabled;
@@ -47,6 +48,7 @@ export class DxPopupTestDoubleComponent {
   @Input() contentTemplate = 'content';
   @Input() fullScreen;
   @Input() wrapperAttr;
+  @Input() closeOnOutsideClick;
   @Output() onInitialized = new EventEmitter();
   @Output() onShown = new EventEmitter();
   @Output() onHiding = new EventEmitter();
