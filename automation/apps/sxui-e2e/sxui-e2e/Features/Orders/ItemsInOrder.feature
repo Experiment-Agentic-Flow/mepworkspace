@@ -50,7 +50,7 @@ Scenario: Exceed Order Quantity
 	Given the <user> has logged in
 	When the user creates an order
     And the user changes the quantity to a larger quantity
-	Then BOM quantities are accurate
+	Then BOM greater quantities are accurate
 
 Examples:
       | user           |
@@ -61,7 +61,7 @@ Scenario: Lesser Order Quantity
 	Given the <user> has logged in
 	When the user creates an order
     And the user changes the quantity to a lesser quantity
-	Then BOM quantities are accurate
+	Then BOM lesser quantities are accurate
 
 Examples:
       | user           |

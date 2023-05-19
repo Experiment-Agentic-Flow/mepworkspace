@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using MEP.automation.core.Helpers;
@@ -12,15 +11,7 @@ namespace sxui_e2e.Helper
 {
   public class OrderHelper
   {
-    public int ammountApplied;
-    public string initialBOMNumberOfOrders;
-    public string initialBOMOrderedQuantity;
-    public string initialBOMOutstandingQuantity;
-    public string initialBOMRequiredQuantity;
-    public string initialQuantity;
-    public string newQuantity;
-    public decimal numericNewQuantity;
-
+    public BOMFieldsData _bOMFieldsData;
     private BOMDetailPage _bOMDetailPage;
     private BOMHelper _bOMHelper;
     private BOMListPage _bOMListPage;
@@ -87,9 +78,7 @@ namespace sxui_e2e.Helper
           _myOrdersPage.WaitUntilOrderNumberIsVisible();
           _myOrdersPage.ClickOrderNumber();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
-          _orderDetailPage.ClickDeleteOrderIcon();
-          _orderDetailPage.WaitUntilConfirmationPopUpVisible();
-          _orderDetailPage.ClickConfirmationButton();
+          DeleteConfirmation();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
         }
@@ -103,19 +92,20 @@ namespace sxui_e2e.Helper
       _orderDetailPage.ClickItemRow();
       // powernap usually not needed here but if system is running slow, the extra milliseconds are needed
       _waitHelper.PowerNap("medium");
-      _orderDetailPage.ClickDeleteItemIcon();
+      DeleteConfirmation();
+    }
+
+    public void DeleteConfirmation()
+    {
+      _orderDetailPage.ClickDeleteOrderIcon();
       _orderDetailPage.WaitUntilConfirmationPopUpVisible();
       _orderDetailPage.ClickConfirmationButton();
     }
 
-    public void EditItemQuantity(int amount)
+    public void EditItemQuantity(string value)
     {
-      initialQuantity = _orderDetailPage.ReturnItemQuantity();
-      ammountApplied = amount;
-      numericNewQuantity = Decimal.Parse(initialQuantity);
-      numericNewQuantity = numericNewQuantity + amount;
-      newQuantity = numericNewQuantity.ToString();
-      EnterQuantity(newQuantity);
+      if (value == "greater") EnterQuantity(_bOMFieldsData.BOMItemGreaterQuantity);
+      else EnterQuantity(_bOMFieldsData.BOMItemLesserQuantity);
       _orderDetailPage.WaitUntilItemQuantityVisible();
       SendOrder();
       _orderDetailPage.ClickBreadcrumbBom();
@@ -130,6 +120,7 @@ namespace sxui_e2e.Helper
 
     public void EnterDeliveryDetails()
     {
+      ;
       _orderDetailPage.ClickDeliveryDetailsTab();
       _orderDetailPage.EnterRequiredDate(_orderFieldsData.RequiredDate);
       _orderDetailPage.ClickBillingCountryDropDownArrow();
@@ -157,10 +148,6 @@ namespace sxui_e2e.Helper
     public void FillOutOrder(string ordertype)
     {
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
-      initialBOMRequiredQuantity = _bOMDetailPage.ReturnRequiredQuantity();
-      initialBOMOrderedQuantity = _bOMDetailPage.ReturnOrderedQuantity();
-      initialBOMOutstandingQuantity = _bOMDetailPage.ReturnOutstandingQuantity();
-      initialBOMNumberOfOrders = _bOMDetailPage.ReturnNumberOfOrders();
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickOrderButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -231,6 +218,7 @@ namespace sxui_e2e.Helper
     public void InitializeOrderData(int index)
     {
       _orderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[index];
+      _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
     }
 
     public void SaveAndFindOrder(string expectedOrder)
