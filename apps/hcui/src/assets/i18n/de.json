@@ -1329,6 +1329,7 @@
       "measurementUnits": "Mengeneinheiten",
       "contentLanguage": "Katalogsprache",
       "totalLaborHours": "Arbeitsstunden insgesamt",
+      "totalDirectLabourHours": "Total Direct Labour Hours",
       "projectTotal": "Projekt insgesamt",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
       "material": "Material",

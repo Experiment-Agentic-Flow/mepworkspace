@@ -17,6 +17,7 @@ export class SxuiProjectsFacade extends ProjectsFacade {
   boms$ = this.store.select(projectsQuery.getBoms);
   bom$ = this.store.select(projectsQuery.getBom);
   selectedBom$ = this.store.select(projectsQuery.getSelectedBom);
+  erpProjects$ = this.store.select(projectsQuery.getErpProjects);
 
   loadProjectDistributors(distributors: MyDistributor[]) {
     this.store.dispatch(SxuiProjectsActions.loadProjectDistributors(distributors));
@@ -48,5 +49,9 @@ export class SxuiProjectsFacade extends ProjectsFacade {
 
   loadErpRegistrations(distributorId: string, queryType: string) {
     this.store.dispatch(SxuiProjectsActions.loadErpRegistrations(distributorId, queryType));
+  }
+
+  loadErpProjects(pageNumber = 1, pageSize = 100) {
+    this.store.dispatch(SxuiProjectsActions.loadErpProjects({ pageNumber, pageSize }));
   }
 }
