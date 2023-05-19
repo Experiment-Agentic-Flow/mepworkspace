@@ -36,8 +36,8 @@ export class SearchEditToolComponent implements OnInit {
   constructor(private translocoService: TranslocoService, private searchConfigFactory:  EditComponentSearchConfigFactory) {}
 
   ngOnInit(): void {
-    this.contentSearchOptions.actions.addSearchItem.text = 'Add';
-    this.contentSearchOptions.searchResults.enableMultiSelect = true;
+    this.contentSearchOptions.actions.addSearchItem.isVisible = false;
+    this.contentSearchOptions.searchResults.enableMultiSelect = false;
     this.contentSearchOptions.search.hideProviderDropdown = true;
     this.searchConfigFactory.getSearchConfig().subscribe((searchConfig) => {
       this.contentSearchOptions.providers = [searchConfig];

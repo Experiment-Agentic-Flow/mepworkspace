@@ -1,10 +1,20 @@
-<div class="px-0 alt-item-search-wrapper" id="testAltItemsSearchContainer">
-  <mep-content-search
-    id="testAltItemsSearch"
-    data-test="alt-items-content-search"
-    [options]="contentSearchOptions"
-  ></mep-content-search>
+<div class="edit-component" *transloco="let t; read: translationBaseSelector">
+  <div class="row edit-component-header">
+    <div class="col-xl-12 edit-component-header-text">
+      {{t('editComponent')}}
+    </div>
+  </div>
+
+  <div class="edit-component-search-wrapper" id="testEditComponentSearchContainer">
+    <mep-content-search
+      id="editComponentSearch"
+      data-test="edit-component--content-search"
+      [options]="contentSearchOptions"
+    ></mep-content-search>
+  </div>
+
 </div>
+
 <!-- <div class="search-edit-tool" *transloco="let t; read: translationBaseSelector">
   <div class="row search-edit-tool-header">
     <div class="col-xl-8 search-edit-tool-header-text">

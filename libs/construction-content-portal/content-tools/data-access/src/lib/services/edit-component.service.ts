@@ -41,7 +41,7 @@ export class EditComponentService {
         size: `${size}"`
       } as EditComponenent);
     }
-    
+
     return testData;
   };
 
@@ -158,14 +158,14 @@ export class EditComponentService {
           },
         ],
       },
-      {
-        filterKey: ProductClassification.manufacturerName,
-        filterHeading: 'Manufacturer',
-        filterValue: undefined,
-        id: Guid.create().toString(),
-        hasChildren: true,
-        children: [],
-      },
+      // {
+      //   filterKey: ProductClassification.manufacturerName,
+      //   filterHeading: 'Manufacturer',
+      //   filterValue: undefined,
+      //   id: Guid.create().toString(),
+      //   hasChildren: true,
+      //   children: [],
+      // },
     ];
     return of(drillDownArray);
   }
