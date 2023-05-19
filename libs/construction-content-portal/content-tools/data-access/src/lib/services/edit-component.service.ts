@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
-import { AltItem } from '@hcworkspace/sxui/job-analysis/model';
 import { Observable, of } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { ProductClassification } from '@hcworkspace/sxui/job-analysis/model';
+import { EditComponenent, ProductClassification } from '@hcworkspace/construction-content-portal/content-tools/model';
 import { ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 
 @Injectable({
@@ -12,36 +11,35 @@ import { ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/
 export class EditComponentService {
   constructor() {}
 
-  search(pageNumber: number, pageSize: number): Observable<SearchResponse<AltItem>> {
+  search(pageNumber: number, pageSize: number): Observable<SearchResponse<EditComponenent>> {
     const totalItems = this.getRandomInt(pageSize, pageSize + 1000);
     const totalPages = Math.ceil(totalItems / pageSize);
     return of({
       itemCount: totalItems,
       pageNumber,
       pageSize,
-      items: this.mockAltItemsData(pageSize, pageNumber),
+      items: this.mockEditComponentsData(pageSize, pageNumber),
       totalItems,
       totalPages,
-    } as SearchResponse<AltItem>);
+    } as SearchResponse<EditComponenent>);
   }
 
-  mockAltItemsData = (pageSize: number, pageNumber: number) => {
-    const testData: Array<AltItem> = [];
+  mockEditComponentsData = (pageSize: number, pageNumber: number) => {
+    const testData: Array<EditComponenent> = [];
 
     for (let i = 0; i < pageSize; i++) {
       const id = (pageNumber * pageSize) + (i + 1);
       const price = this.getRandomInt(100, 200);
-      const resUpc = this.getRandomInt(100000, 200000);
       const size = this.getRandomInt(1, 4);
+      const itemType = "";
       testData.push({
         id,
-        resUpc,
-        description: `description-${pageNumber}-${i + 1}`,
-        resManufacturer: `manufacturer-${pageNumber}-${i + 1}`,
-        resManufacturerCatalogCode: `EMTELB1-1/2X30-${pageNumber}-${i + 1}`,
-        size: `${size}"`,
-        price: `${price}`,
-      } as AltItem);
+        itemDescription: `description-${pageNumber}-${i + 1}`,
+        manufacturer: `manufacturer-${pageNumber}-${i + 1}`,
+        catalogNumber: `EMTELB1-1/2X30-${pageNumber}-${i + 1}`,
+        itemType: `${itemType}`,
+        size: `${size}"`
+      } as EditComponenent);
     }
     
     return testData;
@@ -65,46 +63,69 @@ export class EditComponentService {
         children: [
           {
             id: Guid.create().toString(),
-            filterHeading: 'Grounding & Bonding',
+            filterHeading: 'Box and Cabinets',
             filterKey: 'componentGroup',
-            filterValue: ['Grounding & Bonding'],
+            filterValue: ['Box and Cabinets'],
             hasChildren: true,
             children: [
               {
                 id: Guid.create().toString(),
-                filterHeading: 'Tray Systems',
+                filterHeading: 'Box and Accessories',
                 filterKey: 'componentGroup',
-                filterValue: ['Tray Systems'],
+                filterValue: ['Box and Accessories'],
                 hasChildren: false,
               },
               {
                 id: Guid.create().toString(),
-                filterHeading: 'Wire & Cable',
+                filterHeading: 'Cabinets',
                 filterKey: 'componentGroup',
-                filterValue: ['Wire & Cable'],
+                filterValue: ['Cabinets'],
                 hasChildren: false,
               },
               {
                 id: Guid.create().toString(),
-                filterHeading: 'Wiring Devices',
+                filterHeading: 'Device Box Covers',
                 filterKey: 'componentGroup',
-                filterValue: ['Wiring Devices'],
+                filterValue: ['Device Box Covers'],
                 hasChildren: false,
               },
             ],
           },
           {
             id: Guid.create().toString(),
-            filterHeading: 'Hangers',
+            filterHeading: 'Accessories',
             filterKey: 'componentGroup',
-            filterValue: ['Hangers'],
-            hasChildren: false,
+            filterValue: ['Accessories'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Drain Accessories',
+                filterKey: 'componentGroup',
+                filterValue: ['Drain Accessories'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'HVAC Specialties',
+                filterKey: 'componentGroup',
+                filterValue: ['HVAC Specialties'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Plumbing Equipment',
+                filterKey: 'componentGroup',
+                filterValue: ['Plumbing Equipment'],
+                hasChildren: false,
+              },
+            ],
           },
           {
             id: Guid.create().toString(),
-            filterHeading: 'Hardware',
+            filterHeading: 'Conduit Systems',
             filterKey: 'componentGroup',
-            filterValue: ['Hardware'],
+            filterValue: ['Conduit Systems'],
             hasChildren: false,
           },
           {
@@ -143,43 +164,7 @@ export class EditComponentService {
         filterValue: undefined,
         id: Guid.create().toString(),
         hasChildren: true,
-        children: [
-          {
-            id: Guid.create().toString(),
-            filterHeading: 'Boxes & Cabinets',
-            filterKey: 'componentGroup',
-            filterValue: ['Boxes & Cabinets'],
-            hasChildren: false,
-          },
-          {
-            id: Guid.create().toString(),
-            filterHeading: 'Conduit Systems',
-            filterKey: 'componentGroup',
-            filterValue: ['Conduit Systems'],
-            hasChildren: false,
-          },
-          {
-            id: Guid.create().toString(),
-            filterHeading: 'Consumables',
-            filterKey: 'componentGroup',
-            filterValue: ['Consumables'],
-            hasChildren: false,
-          },
-          {
-            id: Guid.create().toString(),
-            filterHeading: 'Electrical Equipment',
-            filterKey: 'componentGroup',
-            filterValue: ['Electrical Equipment'],
-            hasChildren: false,
-          },
-          {
-            id: Guid.create().toString(),
-            filterHeading: 'Fire Alarm',
-            filterKey: 'componentGroup',
-            filterValue: ['Fire Alarm'],
-            hasChildren: false,
-          },
-        ],
+        children: [],
       },
     ];
     return of(drillDownArray);

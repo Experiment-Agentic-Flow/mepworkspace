@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { EditComponentAdapter } from './edit-component.adapter';
 import { EditComponentService } from '../services/edit-component.service';
-import { AltItem, ProductClassification } from '@hcworkspace/sxui/job-analysis/model';
+import { EditComponenent, ProductClassification } from '@hcworkspace/construction-content-portal/content-tools/model';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import { PagedSearchResults, ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 import { Guid } from 'guid-typescript';
