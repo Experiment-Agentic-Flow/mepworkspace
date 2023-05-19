@@ -9,3 +9,5 @@ export * from './lib/models/approval-status-enum.model';
 export * from './lib/models/property-value-editing-tool.model';
 export * from './lib/models/property-value-editing-tool-detail.model';
 export * from './lib/models/edit-classification.model';
+export * from './lib/models/edit-component.model';
+export * from './lib/models/product-classification.enum';
