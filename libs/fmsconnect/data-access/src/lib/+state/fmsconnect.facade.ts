@@ -11,13 +11,8 @@ export class FmsconnectFacade {
   constructor(protected store: Store<fromFmsconnect.FmsconnectState>) {
   }
 
-  selectTokenConfig$ = this.store.select(fmsconnectQuery.getTokenConfig);
   selectExplorerConfig$ = this.store.select(fmsconnectQuery.getExplorerConfig);
   
-
-  setTokenConfig(tokenConfig: TokenConfig) {
-    this.store.dispatch(FmsconnectActions.setTokenConfig({ tokenConfig: tokenConfig }));
-  }
 
   setExplorerConfig(explorerConfig: ExplorerConfig) {
     this.store.dispatch(FmsconnectActions.setExplorerConfig({ explorerConfig: explorerConfig }));

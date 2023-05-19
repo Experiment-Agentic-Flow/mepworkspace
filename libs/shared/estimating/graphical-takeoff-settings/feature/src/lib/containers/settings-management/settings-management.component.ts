@@ -7,7 +7,7 @@ import {
   PolarSettings,
   SettingsSection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -47,14 +47,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     );
     this.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe((canvasSettings) => {
       this.canvasSettingsData = canvasSettings;
-    });
-    this.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe((canvasSettings) => {
       this.polarSettingsData = canvasSettings?.polarSettings;
     });
     this.userSettings$.pipe(takeWhile(() => this.alive)).subscribe((userSettings) => {
       this.performanceSettingsData = userSettings?.performanceSettings;
-    });
-    this.userSettings$.pipe(takeWhile(() => this.alive)).subscribe((userSettings) => {
       this.keyboardShortcuts = userSettings?.keyboardShortcuts;
     });
 
@@ -76,7 +72,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       }
     });
 
-    userSettingsSection.links.push({ template: 'keyboardShortcuts', name: 'keyboardShortcutsSettings.keyboardShortcuts'});
+    userSettingsSection.links.push({
+      template: 'keyboardShortcuts',
+      name: 'keyboardShortcutsSettings.keyboardShortcuts',
+    });
     userSettingsSection.links.push({ template: 'performance', name: 'performanceSettings.performance' });
 
     this.settingsToolbarSections.push(userSettingsSection);
@@ -105,6 +104,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
   onCanvasSettingsChanged(event) {
     this.stateService.updateUserSettings('canvasSettings', event.value?.canvasSettings);
+  }
+
+  onMaximumZoomLevelChanged(value: number) {
+    this.stateService.updateUserSettings('canvasSettings', { ...this.canvasSettingsData, maxZoomLevel: value });
   }
 
   onPolarSettingsChanged(event) {

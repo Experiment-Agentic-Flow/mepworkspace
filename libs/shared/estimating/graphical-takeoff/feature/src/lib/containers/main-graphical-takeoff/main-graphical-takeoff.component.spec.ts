@@ -54,6 +54,7 @@ import {
   defaultKnownLength,
   DetachedMessage,
   MeasurementReportRequest,
+  RenameMenuOptions,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -261,14 +262,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       autoRenameDrawingEnabled$: EMPTY,
       deleteDrawingOverlay() {},
       downloadDrawingOverlay() {},
-      getDrawingOverlays() {},
-      linkLineItemAnnotation(value) {},
-      get featureLinkUnlinkAnnotation$() {
-        return of(false)
-      },
-      get isLinkedSuccessfully$() {
-        return of(false)
-      }
+      getDrawingOverlays() {}
     });
 
     canvasStateService = <any>{
@@ -366,12 +360,12 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     savedOverlaysService = MockService(SavedOverlaysService);
 
-  @Directive({ selector: '[mepSpinner]' })
-  class MepSpinnerDirectiveStub {
-    @Input() mepSpinner;
-    @Input() mepSpinnerSize;
-    @Input() mepSpinnerPosition;
-  }
+    @Directive({ selector: '[mepSpinner]' })
+    class MepSpinnerDirectiveStub {
+      @Input() mepSpinner;
+      @Input() mepSpinnerSize;
+      @Input() mepSpinnerPosition;
+    }
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -1088,21 +1082,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.ngOnInit();
 
       expect(component.isMetric).toBeFalsy();
-    });
-
-    [
-      { isOpen: true, lineItemId: 'estimate-id' },
-      { isOpen: false, lineItemId: 'estimate-id' }
-    ].forEach((testCase) => {
-      it('should call toggleAnnotationLink with isOpen value when the isOpen property of getLinkSnackBarVisible is set to isOpen input value on ngOnInit', () => {
-        fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-        component = fixture.componentInstance;
-        component.getlinkSnackBarDetails$ = of(testCase);
-
-        fixture.detectChanges();
-
-        expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(testCase.isOpen);
-      });
     });
   });
 
@@ -5029,6 +5008,22 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
   });
 
+  describe('showRenameMenu', () => {
+    [
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: false, result: true },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: false, result: false },
+    ].forEach((value) => {
+      it(`should show/hide renameMenuOptions based on the feature flag ${value.isAutoRenameDrawingEnabled} and showManualRenameDrawing ${value.showManualRenameDrawing} `, () => {
+        stateService.autoRenameDrawingEnabled$ = of(value.isAutoRenameDrawingEnabled);
+        component.showManualRenameDrawing = value.showManualRenameDrawing;
+        component.startSubscriptions();
+        expect(component.showRenameMenu).toEqual(value.result);
+      });
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should cancel any pending Merges', () => {
       spyOn(component, 'cancelMerge');
@@ -5376,9 +5371,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
         stateService.autoRenameDrawingEnabled$ = of(value);
         component.startSubscriptions();
-        let result : boolean;
-        component.isAutoRenameDrawingEnabled$.subscribe((value)=>result = value);
-        expect(result).toEqual(value);
+        expect(component.isAutoRenameDrawingEnabled).toEqual(value);
       });
     });
   });
@@ -5407,110 +5400,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onAnnotationLinkBtnClicked', () => {
-    it('should show the spinner when link button is clicked', () => {
-      const selectedAnnotationGroup = <any>{
-        id: 'annotationGroupId',
-        estimateId: 'estimateId',
-      };
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
-
-      const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-
-      component.getlinkSnackBarDetails$ = of({
-        isOpen: true,
-        lineItemId: 'estimateLineItemId',
-      });
+  describe('onSelectRenameMenuOption', () => {
+    it('should set showManualRenameDrawing to false with the ManualRename option ', () => {
+      component.onSelectRenameMenuOption(RenameMenuOptions.ManualRename);
+      
       fixture.detectChanges();
 
-      component.isSpinnerVisible = false;
-      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
-
-      component.onAnnotationLinkBtnClicked();
-      fixture.detectChanges();
-
-      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-      expect(spinner.mepSpinner).toEqual(true);
-      expect(spinner.mepSpinnerSize).toEqual('large');
-      expect(spinner.mepSpinnerPosition).toEqual('centre');
-      expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(true);
-    });
-
-    it('should stop the spinner when featureLinkUnlinkAnnotation$ and isLinkedSuccessfully$ are true', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
-      spyOnProperty(stateService, 'isLinkedSuccessfully$').and.returnValue(of(true));
-
-      const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      component.isSpinnerVisible = true;
-      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
-
-      fixture.detectChanges();
-
-      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-      expect(spinner.mepSpinner).toEqual(false);
-      expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
-    });
-
-    it('should call linkLineItemAnnotation when link button is clicked', () => {
-      const selectedAnnotationGroup = <any> {
-        id: 'annotationGroupId', estimateId: 'estimateId'
-      }
-      const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      component.getlinkSnackBarDetails$ = of({isOpen: true, lineItemId: 'estimateLineItemId'});
-     
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
-      const linkLineItemAnnotationSpy = spyOn(stateService, 'linkLineItemAnnotation');
-
-      fixture.detectChanges();
-      component.onAnnotationLinkBtnClicked();
-
-      expect(linkLineItemAnnotationSpy).toHaveBeenCalledOnceWith(
-        {
-          estimateLineItemId: 'estimateLineItemId', 
-          annotationGroupId: selectedAnnotationGroup.id, 
-          estimateId: selectedAnnotationGroup.estimateId,
-          count: 10,
-          length: 0
-        })
-    });
-  });
-
-  describe('onAnnotationLinkActivated', () => {
-    it('should call toggleAnnotationLink with true', () => {
-      component.onAnnotationLinkActivated();
-
-      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(true);
-    });
-  });
-
-  describe('onAnnotationLinkCancelled', () => {
-    it('should call toggleAnnotationLink with false', () => {
-      component.onAnnotationLinkCancelled();
-
-      expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
-    });
-  });
-
-  describe('selectedAnnotationGroup$ subscribe in ngOnInit', () => {
-    it('should set value for selectedAnnotationGroup', () => {
-      const selectedAnnotationGroup = <any> {
-        id: 'annotationGroupId', estimateId: 'estimateId'
-      }
-      const fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
-
-      fixture.detectChanges();
-
-      expect(component.selectedAnnotationGroup).toBe(selectedAnnotationGroup);
+      expect(component.showManualRenameDrawing).toBeTrue();
     });
   });
 });

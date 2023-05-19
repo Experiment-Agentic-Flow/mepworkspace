@@ -122,7 +122,7 @@ export default class PanZoomEventsProcessor {
 
     let zoom = ActiveCanvas.backgroundCanvas.getZoom() + delta / 100;
 
-    if (zoom > 5) zoom = 5;
+    if (zoom > Config.MAX_ZOOM_LEVEL) zoom = Config.MAX_ZOOM_LEVEL;
     if (zoom < 0.1) zoom = 0.1;
     const point = new fabric.Point(e.offsetX, e.offsetY);
     ActiveCanvas.zoomToPoint(point, zoom);
