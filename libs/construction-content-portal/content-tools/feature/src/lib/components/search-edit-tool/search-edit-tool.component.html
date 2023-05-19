@@ -1,4 +1,11 @@
-<div class="search-edit-tool" *transloco="let t; read: translationBaseSelector">
+<div class="px-0 alt-item-search-wrapper" id="testAltItemsSearchContainer">
+  <mep-content-search
+    id="testAltItemsSearch"
+    data-test="alt-items-content-search"
+    [options]="contentSearchOptions"
+  ></mep-content-search>
+</div>
+<!-- <div class="search-edit-tool" *transloco="let t; read: translationBaseSelector">
   <div class="row search-edit-tool-header">
     <div class="col-xl-8 search-edit-tool-header-text">
       {{ t('searchEditComponent') }}
@@ -44,4 +51,4 @@
       </div>
     </div>
   </div>
-</div>
+</div> -->
