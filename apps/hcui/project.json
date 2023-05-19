@@ -73,7 +73,6 @@
           "node_modules/devextreme/dist/css/dx.light.css",
           "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
           "node_modules/@ng-select/ng-select/themes/default.theme.css",
-          "node_modules/@trimbleinc/modus-bootstrap/dist/modus.min.css",
           "apps/hcui/src/styles.scss"
         ],
         "scripts": [
