@@ -4,10 +4,11 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockModule, MockService, MockComponent } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { Subject } from 'rxjs';
 import { OverlaySettingsComponent } from './overlay-settings.component';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 describe('OverlaySettingsComponent', () => {
@@ -34,7 +35,10 @@ describe('OverlaySettingsComponent', () => {
         DxNumberBoxModule,
         DevextremeTestDoublesModule,
       ],
-      declarations: [OverlaySettingsComponent],
+      declarations: [
+        OverlaySettingsComponent,
+        MockComponent(ToggleButtonComponent),
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CanvasManager, useValue: canvasManager },
