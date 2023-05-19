@@ -1,9 +1,0 @@
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "outDir": "../../dist/out-tsc/apps/livecount-e2e",
-    "module": "commonjs",
-    "target": "es2017",
-    "types": ["jasmine", "jasminewd2", "node"]
-  }
-}
