@@ -379,6 +379,8 @@ export class CanvasManager {
     ActiveCanvas.canvas.stateful = false;
     ActiveRun.valid = options.runValid;
 
+    Config.MAX_ZOOM_LEVEL = options.maxZoomLevel || Config.MAX_ZOOM_LEVEL;
+
     //events
     this.objectEventsHandler.bindObjectEvents();
     this.keyboardEventsHandler.bindDocumentEvents();
@@ -1000,7 +1002,7 @@ export class CanvasManager {
     };
 
     let scale = viewport.height / (rectangle.height + rectangle.strokeWidth * 2);
-    if (scale > 5) scale = 5;
+    if (scale > Config.MAX_ZOOM_LEVEL) scale = Config.MAX_ZOOM_LEVEL;
     if (scale < 0.1) scale = 0.1;
 
     const centerMatchX = ((rectangle.aCoords.tl.x + rectangle.aCoords.br.x) * scale) / 2 - viewport.width / 2;
@@ -1708,7 +1710,7 @@ export class CanvasManager {
       zoom /= step;
     }
     zoom = Math.abs(zoom);
-    if (zoom > 5) zoom = 5;
+    if (zoom > Config.MAX_ZOOM_LEVEL) zoom = Config.MAX_ZOOM_LEVEL;
     if (zoom < 0.1) zoom = 0.1;
 
     const width = (ActiveCanvas.backgroundCanvas.width || 0) / 2;
@@ -2258,7 +2260,7 @@ export class CanvasManager {
 
     return result;
   }
- 
+
   hideImage(isOverlayImage: boolean) {
     this.changeImageOpacity(isOverlayImage, 0);
   }
