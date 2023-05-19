@@ -5,3 +5,5 @@ export * from './lib/takeoff-measure.model';
 export * from './lib/takeoff-pricing.model';
 export * from './lib/takeoff-labor.model';
 export * from './lib/content-catalog';
+export * from './lib/assembly-price-labor.model';
+export * from './lib/calculate-assembly-price-labor-request.model';

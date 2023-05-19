@@ -38,5 +38,11 @@ export const takeoffPricingReducer = createReducer<TakeoffPricingState>(
   }),
   on(SharedTakeoffAction.takeoffContentLoading, (state, action) => ({
     ...initialPricingState,
+  })),
+  on(SharedTakeoffAction.takeoffPriceAndLaborCalculated, (state, action) => ({
+    ...state,
+    price: action.price,
+    priceQuantity: action.priceQuantity || 1,
+    priceTotal: action.priceTotal
   }))
 );
