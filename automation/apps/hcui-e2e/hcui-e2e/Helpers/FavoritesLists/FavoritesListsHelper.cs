@@ -323,8 +323,9 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
       if (regionIndustry == "USElec")
       {
+        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
         _addItemsPage.WaitForUSCatalogNumberToBeVisible();
-        WaitForAllThreeSpinnersToBeInvisible();
+        _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
         _addItemsPage.ClickUSListAt(searchItem.CatalogNumber);
         WaitForAllThreeSpinnersToBeInvisible();
       }
@@ -356,15 +357,16 @@ namespace hcui_e2e.Helpers.FavoritesLists
     {
       CommonStepsToSelectItemsToAFavoritesList(searchItem);
       WaitForAllThreeSpinnersToBeInvisible();
-     _addItemsPage.EnterItemSearchText(searchItem.SearchKey);
+      _addItemsPage.EnterItemSearchText(searchItem.SearchKey);
       _addItemsPage.ClickSearchButton();
-     _addItemsPage.WaitForItemDescriptionToBeVisible();
+      _addItemsPage.WaitForAssemblyDescriptionToBeVisible();
       WaitForAllThreeSpinnersToBeInvisible();
-      _addItemsPage.ClickItemAt(searchItem.SearchKey);
+      _addItemsPage.ClickAssemblyAt(searchItem.SearchKey);
       WaitForAllThreeSpinnersToBeInvisible();
       CommonStepsToAddItemToAFavoritesList();
     }
-  public void AddItemToFavoritesFromTradeService(SearchItem searchItem)
+
+    public void AddItemToFavoritesFromTradeService(SearchItem searchItem)
     {
       CommonStepsToSelectItemsToAFavoritesList(searchItem);
       WaitForAllThreeSpinnersToBeInvisible();
@@ -394,18 +396,25 @@ namespace hcui_e2e.Helpers.FavoritesLists
       {
         case "CAElec":
           return 0;
+
         case "CAMech":
           return 1;
+
         case "CHElec":
           return 2;
+
         case "CHMech":
           return 3;
+
         case "UKElec":
           return 4;
+
         case "UKMech":
           return 5;
+
         case "USElec":
           return 6;
+
         default:
           return 7;
       }
@@ -463,12 +472,12 @@ namespace hcui_e2e.Helpers.FavoritesLists
 
     public void CommonMethodToCreateFavoriteList(string regionIndustry, string FavoritesListName)
     {
-     DeleteAllFavoritesLists();
-     WaitForAllThreeSpinnersToBeInvisible();
-     CreateFavoritesList(regionIndustry, FavoritesListName);
-     WaitForAllThreeSpinnersToBeInvisible();
-     SelectAFavoritesList(FavoritesListName);
-     WaitForAllThreeSpinnersToBeInvisible();
+      DeleteAllFavoritesLists();
+      WaitForAllThreeSpinnersToBeInvisible();
+      CreateFavoritesList(regionIndustry, FavoritesListName);
+      WaitForAllThreeSpinnersToBeInvisible();
+      SelectAFavoritesList(FavoritesListName);
+      WaitForAllThreeSpinnersToBeInvisible();
     }
 
     private void CommonStepsToClickItemToAFavoritesList(SearchItem searchItem)
@@ -491,4 +500,3 @@ namespace hcui_e2e.Helpers.FavoritesLists
     }
   }
 }
-

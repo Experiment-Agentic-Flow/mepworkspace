@@ -3,7 +3,7 @@ import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-acc
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
-
+import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 @Injectable()
 export class CustomItemsTakeoffEffects {
   constructor(private actions$: Actions) {}
@@ -20,15 +20,13 @@ export class CustomItemsTakeoffEffects {
   createCustomItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.createCustomItem),
-      map((action) =>
-        SharedTakeoffActions.takeoffContentLoading({ catalog: action.content.catalog, itemId: action.content.itemId })
-      )
+      map((action) => SharedTakeoffActions.takeoffContentLoading({ catalog: Catalog.Custom, itemId: '' }))
     )
   );
 
   loadContent$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CustomItemsTakeoffAction.contentSelected, CustomItemsTakeoffAction.createCustomItem),
+      ofType(CustomItemsTakeoffAction.contentSelected),
       map((action) =>
         SharedTakeoffActions.takeoffDetailsLoaded({
           details: {
@@ -38,6 +36,24 @@ export class CustomItemsTakeoffEffects {
             itemId: action.content.itemId,
             measureType: action.content.measureType,
             manufacturer: action.content.manufacturer,
+          },
+        })
+      )
+    )
+  );
+
+  loadContentCreateCustomItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CustomItemsTakeoffAction.createCustomItem),
+      map((action) =>
+        SharedTakeoffActions.takeoffDetailsLoaded({
+          details: {
+            catalog: Catalog.Custom,
+            catalogNumber: '',
+            description: '',
+            itemId: '',
+            measureType: ItemMeasureType.Count,
+            manufacturer: '',
           },
         })
       )
