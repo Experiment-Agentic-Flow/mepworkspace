@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { BehaviorSubject, ReplaySubject } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import { QuantityTakeoffFacade } from './quantity-takeoff.facade';
 import * as QuantityTakeoffQuery from './quantity-takeoff.selectors';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
-import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
 
 describe('QuantityTakeoffFacade', () => {
     let actions$: ReplaySubject<any>;
@@ -69,7 +68,7 @@ describe('QuantityTakeoffFacade', () => {
         const subject = TestBed.inject(QuantityTakeoffFacade);
         subject.onAddQuantityTakeoffButtonClick();
   
-        expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffPanelAction.quantityTakeoffPanelOpened());
+        expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffAction.activateQuantityTakeoffPanel());
       });
     });  
 
