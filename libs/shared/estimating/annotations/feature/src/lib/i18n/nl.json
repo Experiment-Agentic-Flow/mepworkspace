@@ -110,11 +110,11 @@
       "placeholder": "Enter Distance",
       "setScale": "Set Scale"
     },
-    "renameCurrentDrawing": "Rename Current Drawing",
+    "renameCurrentDrawing": "Rename Drawing",
     "nameRequired": "Name is required",
     "duplicateDrawingName": "Please enter a unique drawing name",
     "cancel": "Cancel",
-    "commit": "Commit"
+    "save": "Save"
   },
   "workspaceProperties": {
     "createWorkspace": "Create Workspace",

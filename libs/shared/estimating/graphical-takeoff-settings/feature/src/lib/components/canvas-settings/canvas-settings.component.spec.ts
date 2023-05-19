@@ -1,21 +1,24 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { StoreModule } from '@ngrx/store';
-import { DxTabPanelModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CanvasSettingsComponent } from './canvas-settings.component';
 import { ColorPickerModule } from 'ngx-color-picker';
-import { SimpleChange } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import {
-  SegmentLengths,
-  VerticalLengths,
+  CanvasSettings,
   PointTexts,
+  SegmentLengths,
   verticalLength,
+  VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { StoreModule } from '@ngrx/store';
+import { DxTabPanelModule } from 'devextreme-angular';
+import { CanvasSettingsComponent } from './canvas-settings.component';
 import { MockModule, MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
@@ -23,7 +26,7 @@ describe('CanvasSettingsComponent', () => {
   let component: CanvasSettingsComponent;
   let fixture: ComponentFixture<CanvasSettingsComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
-  const canvasData = {
+  const canvasData: CanvasSettings = {
     verticalLength: verticalLength.adder,
     adderValue: 10,
     showOnCanvas: true,
@@ -33,6 +36,7 @@ describe('CanvasSettingsComponent', () => {
     showOutline: true,
     outlineColor: '#fbad26',
     strokeWidth: 3,
+    maxZoomLevel: 5,
   };
 
   const stateServiceStub = {
@@ -99,7 +103,7 @@ describe('CanvasSettingsComponent', () => {
   });
 
   describe('onVerticalLengthChange()', () => {
-    const canvasData = {
+    const canvasData: CanvasSettings = {
       verticalLength: verticalLength.elevation,
       adderValue: 0,
       showOnCanvas: true,
@@ -109,6 +113,7 @@ describe('CanvasSettingsComponent', () => {
       showOutline: true,
       outlineColor: '#fbad26',
       strokeWidth: 3,
+      maxZoomLevel: 5,
     };
 
     it('should call onVerticalLengthChange when Elevation is selected', () => {
@@ -121,7 +126,7 @@ describe('CanvasSettingsComponent', () => {
     });
 
     it('should call onVerticalLengthChange when Adder is selected', () => {
-      const canvasSettings = {
+      const canvasSettings: CanvasSettings = {
         verticalLength: verticalLength.adder,
         adderValue: 0,
         showOnCanvas: true,
@@ -131,6 +136,7 @@ describe('CanvasSettingsComponent', () => {
         showOutline: true,
         outlineColor: '#fbad26',
         strokeWidth: 3,
+        maxZoomLevel: 5,
       };
       component.canvasSettingsViewModel = canvasSettings;
       component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasSettings, undefined) });
@@ -172,7 +178,7 @@ describe('CanvasSettingsComponent', () => {
   });
 
   it('should return if form is invalid on valueChanges', () => {
-    const canvasSettings = {
+    const canvasSettings: CanvasSettings = {
       verticalLength: verticalLength.adder,
       adderValue: 0,
       showOnCanvas: true,
@@ -182,6 +188,7 @@ describe('CanvasSettingsComponent', () => {
       showOutline: true,
       outlineColor: '#fbad26',
       strokeWidth: 0,
+      maxZoomLevel: 5,
     };
 
     spyOn(component, 'canvasSettingsChangedEmitter').and.callThrough();
