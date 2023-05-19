@@ -521,7 +521,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   }
 
   uploadChunk = (file: File) => {
-    return this.drawingsFacade.uploadDrawings([file], this.selectedEstimateId);
+    return this.drawingsFacade.uploadDrawings([{ blob: file, fileName: file.name }], this.selectedEstimateId);
   };
 
   onChunkUploaded(e) {
