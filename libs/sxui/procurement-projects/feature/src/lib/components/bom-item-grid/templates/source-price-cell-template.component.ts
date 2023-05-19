@@ -12,12 +12,12 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       mepCellNotification
       [notificationOption]="showCellNotification(cell)"
     >
-      {{ cell.text | currency: cell.data.currency }}
+      {{ cell.text | currency }}
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SupplierPriceCellTemplateComponent extends BaseCellTemplateComponent {
+export class SourcePriceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 }
