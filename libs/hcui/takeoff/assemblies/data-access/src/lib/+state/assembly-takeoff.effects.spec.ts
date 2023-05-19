@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as SharedTakeoffAction from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Action } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Observable, of, ReplaySubject } from 'rxjs';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
@@ -13,6 +14,8 @@ import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 import { MockService } from 'ng-mocks';
 import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/shared/model';
 import { hot, cold, getTestScheduler } from 'jasmine-marbles';
+import { AssemblyTakeoffPartialState, AssemblyTakeoffState } from './assembly-takeoff.reducer';
+import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Observable<Action>;
@@ -183,6 +186,24 @@ describe('AssemblyTakeoffEffects', () => {
           },
         })
       );
+    });
+  });
+
+  describe('generateLineItem$', () => {
+    it('should dispatch the takeoff orchestrator generateLineItem action', () => {
+      const store = TestBed.inject(Store) as MockStore<AssemblyTakeoffPartialState>;
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === AssemblyTakeoffQuery.getAssemblyTakeoffState) {
+          return of({} as AssemblyTakeoffState);
+        }
+      });
+      actions$.next(AssemblyTakeoffAction.takeoffCommitted);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+
+      const emits = [];
+      effect.generateLineItem$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(jasmine.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
     });
   });
 

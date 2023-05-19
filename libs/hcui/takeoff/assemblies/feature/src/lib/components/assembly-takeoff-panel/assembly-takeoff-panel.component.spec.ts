@@ -1,5 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -9,6 +10,8 @@ import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.componen
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 describe('AssemblyTakeoffPanelComponent', () => {
+  const assemblyTakeoffFacade = MockService(AssemblyTakeoffFacade, { takeoffCommitted: () => {} });
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, StoreModule.forRoot({})],
@@ -20,6 +23,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
       providers: [
         Store,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacade },
         { provide: TakeoffAssembliesFeatureStateServiceInterface, useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface) },
       ],
     }).compileComponents();
@@ -37,5 +41,15 @@ describe('AssemblyTakeoffPanelComponent', () => {
 
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
     expect(panel.title).toEqual('en.assembliesTakeoffFeature.takeoffPanel.takeoffAssembly');
+  });
+
+  it('onTakeoffCommitted should call assemblyTakeoffFacade.takeoffCommitted', () => {
+    const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+    const component = fixture.componentInstance;
+    const assemblyFacade = TestBed.inject(AssemblyTakeoffFacade);
+    spyOn(assemblyFacade, 'takeoffCommitted');
+
+    component.onTakeoffCommitted();
+    expect(assemblyFacade.takeoffCommitted).toHaveBeenCalled();
   });
 });

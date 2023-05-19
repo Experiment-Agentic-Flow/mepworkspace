@@ -1,0 +1,19 @@
+{
+    "contentLifecycle": "Content Lifecycle",
+    "save": "Save",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "mfrProductComponent": "Manufacturer  > Product  > Components",
+    "softDelete":"Soft Delete",
+    "discontinued":"Discontinued",
+    "disabled":"Disabled",
+    "before":"Before",
+    "after":"After",
+    "submittedOn":"Submitted On",
+    "submittedBy":"Submitted By",
+    "status":"Approval Status",
+    "confirmation": "Confirmation",
+    "exitScreenConfirmMessage": "You have selected to exit the screen, Please note, Your inputs will not be saved. Do you wish to exit without saving? Please Confirm!",
+    "yes": "Yes",
+    "no": "No"
+}

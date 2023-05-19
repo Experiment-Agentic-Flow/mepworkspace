@@ -28,7 +28,7 @@
     [isDebugToolsEnabled]="isDebugToolsPanelOpen"
     [isRenameDrawingEnabled]="showRenameCurrentDrawingForm"
     [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
-    [mepSpinner]="isMeasurementReportInProgress$ | async"
+    [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
     mepSpinnerSize="large"
   >
   </mep-canvas-toolbar>
@@ -62,12 +62,14 @@
   </mep-calibrate-drawing-pane>
 </div>
 <div *ngIf="showRenameCurrentDrawingForm" id="renameDrawingContainer">
-  <div *ngIf="isAutoRenameDrawingEnabled$ | async" class="rename-drawing-menu-container">
-    <mep-rename-drawing-menu></mep-rename-drawing-menu>
+  <div *ngIf="showRenameMenu; else renameManual" class="rename-drawing-menu-container">
+    <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
   </div>
-  <div *ngIf="!(isAutoRenameDrawingEnabled$ | async)" class="rename-drawing-container">
-    <mep-rename-drawing></mep-rename-drawing>
-  </div>
+  <ng-template #renameManual>
+    <div class="rename-drawing-container">
+      <mep-rename-drawing></mep-rename-drawing>
+    </div>
+  </ng-template>
 </div>
 <div
   id="takeoffMasterContainer"
@@ -419,7 +421,7 @@
 <dx-popup
   *ngIf="isStylePopupVisible$ | async"
   [width]="450"
-  [height]="630"
+  [height]="'auto'"
   [showTitle]="true"
   title="Create Style"
   [dragEnabled]="false"
@@ -438,11 +440,4 @@
   (snackbarOk)="onLinkedViewNextBtnClicked()"
   (snackbarCancel)="onLinkedViewCancelled()"
   [config]="snackbarService.linkedViewNextConfig"
-></mep-snackbar>
-
-<mep-snackbar
-  *ngIf="snackbarService.annotationLinkConfig"
-  (snackbarOk)="onAnnotationLinkBtnClicked()"
-  (snackbarCancel)="onAnnotationLinkCancelled()"
-  [config]="snackbarService.annotationLinkConfig"
 ></mep-snackbar>

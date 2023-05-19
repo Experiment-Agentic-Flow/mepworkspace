@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -18,7 +18,6 @@ import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.c
 })
 export class StylesOverviewComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  @Input() isJobStyleLevelVisible: boolean;
 
   alive = true;
   gridOptions: MEPGridOptions;
@@ -62,9 +61,11 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe((isIndustrySelectionEnabled) => (this.isIndustrySelectionEnabled = isIndustrySelectionEnabled));
 
-    this.setupStyleTabs(
-      this.isJobStyleLevelVisible && this.isIndustrySelectionEnabled ? StyleLevel.Job : StyleLevel.Company
-    );
+    this.stylesFacade.jobStyles$
+      .pipe(take(1))
+      .subscribe((styles) =>
+        this.setupStyleTabs(styles.length > 0 && this.isIndustrySelectionEnabled ? StyleLevel.Job : StyleLevel.Company)
+      );
 
     this.stylesFacade.companyStyles$.pipe(takeWhile(() => this.alive)).subscribe((styles) => {
       this.companyStyles = styles;
@@ -153,8 +154,8 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     }
   }
 
-  onTabChange(event) {
-    this.activeTab = event.detail;
+  onTabChange(tab) {
+    this.activeTab = tab.id;
     this.setupDataSource(this.activeTab);
   }
 

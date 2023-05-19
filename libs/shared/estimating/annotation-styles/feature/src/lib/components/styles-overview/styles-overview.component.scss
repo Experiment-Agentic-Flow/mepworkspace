@@ -7,7 +7,8 @@
   padding: 5px 25px 25px;
 }
 
-.company-style-container, .job-style-container {
+.company-style-container,
+.job-style-container {
   height: calc(100vh - 230px);
 }
 
@@ -40,10 +41,11 @@
       }
     }
   }
-}
 
-::ng-deep .style-dialog {
-  &.dx-overlay-wrapper {
-    z-index: 1600 !important;
+  ::ng-deep .nav {
+    background-color: transparent;
+  }
+  ::ng-deep .nav-link {
+    min-height: 48px;
   }
 }

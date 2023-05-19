@@ -12,7 +12,6 @@
           [hasBottomPanel]="true"
           [drawingViewToolbarPosition]="drawingViewToolbarPosition"
           [takeoffIdToSelect]="selectedItemIdFromAuditTrail$"
-          [isLinkSnackBarVisible$]="isLinkSnackBarOpen$"
           (scaleChanged)="onScaleChanged($event)"
           (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
           (canvasCallback)="onCanvasCallback($event)"
@@ -22,6 +21,12 @@
           (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
         >
         </mep-main-graphical-takeoff>
+        <mep-snackbar
+          *ngIf="drawingSnackbarService.annotationLinkConfig"
+          (snackbarOk)="onAnnotationLinkBtnClicked()"
+          (snackbarCancel)="onAnnotationLinkCancelled()"
+          [config]="drawingSnackbarService.annotationLinkConfig"
+        ></mep-snackbar>
       </as-split-area>
       <as-split-area
         id="takeoffBottomPanelSplit"

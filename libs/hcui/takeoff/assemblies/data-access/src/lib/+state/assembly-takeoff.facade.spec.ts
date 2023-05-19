@@ -55,6 +55,19 @@ describe('AssemblyTakeoffFacade', () => {
     });
   });
 
+  describe('takeoffCommitted', () => {
+    it('should dispatch the takeoff committed action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblyTakeoffFacade);
+      subject.takeoffCommitted();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.takeoffCommitted());
+    });
+  });
+
+  describe('countChanged', () => {
   describe('quantityChanged', () => {
     it('should dispatch the assemblyCountChanged action', () => {
       const storeMock = TestBed.inject(MockStore);

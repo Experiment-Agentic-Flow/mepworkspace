@@ -68,6 +68,8 @@ export interface IFeatureToggle {
   TruEst_DEV_RefactorCustomTakeoff: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
+  TruEst_ImproveFinalPricing: boolean;
+  TruEst_DEV_WorkbenchDrilldowns: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -147,6 +149,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_RefactorCustomTakeoff: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   TruEst_LC_DEV_RecogniseDrawingNameOCR: boolean;
+  TruEst_ImproveFinalPricing: boolean;
+  TruEst_DEV_WorkbenchDrilldowns: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -226,4 +230,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_RefactorCustomTakeoff: false,
   TruEst_LC_OrganizeDrawings: false,
   TruEst_LC_DEV_RecogniseDrawingNameOCR: false,
+  TruEst_ImproveFinalPricing: false,
+  TruEst_DEV_WorkbenchDrilldowns: false,
 };

@@ -98,6 +98,9 @@ describe('EstimateTakeoffStateService', () => {
     get currentAnnotation$() {
       return EMPTY;
     },
+    get selectedAnnotationGroup$() {
+      return EMPTY;
+    },
   };
   const contentViewTypeServiceStub = <any>{};
   const wbsFacadeStub = <any>{
@@ -127,7 +130,10 @@ describe('EstimateTakeoffStateService', () => {
     get isDeleteTakeoffSuccessfully$() {
       return EMPTY;
     },
-    startDeleteTakeoff() { }
+    startDeleteTakeoff() { },
+    get isLinkedSuccessfully$() {
+      return EMPTY;
+    }
   };
 
   const projectsFacadeStub = <any>{
@@ -973,5 +979,33 @@ describe('EstimateTakeoffStateService', () => {
 
       expect(emit[0]).toEqual(testcase);
     });
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isLinkedSuccessfully$', () => {
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      spyOnProperty(takeoffOrchestratorFacade, 'isLinkedSuccessfully$').and.returnValue(of(testcase));
+      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+      const emit = [];
+      subject.isLinkedSuccessfully$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
+  });
+
+  it('should set selectedAnnotationGroup$', () => {
+    const selectedAnnotationGroup: AnnotationGroup = <any>{
+      id: 'id',
+      annotations: [],
+    };
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    spyOnProperty(annotationsFacade, 'selectedAnnotationGroup$').and.returnValue(of(selectedAnnotationGroup));
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.selectedAnnotationGroup$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(selectedAnnotationGroup);
   });
 });

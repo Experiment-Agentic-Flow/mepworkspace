@@ -24,9 +24,9 @@ describe('LoginOrchestrationEffects', () => {
               logout: () => true,
             }),
         },
-        provideMockActions(() => actions$)
+        provideMockActions(() => actions$),
       ],
-      imports: [HttpClientTestingModule]
+      imports: [HttpClientTestingModule],
     });
     effects = TestBed.inject(LoginOrchestrationEffects);
   });
@@ -44,10 +44,24 @@ describe('LoginOrchestrationEffects', () => {
     const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a',  { a: new SetToken({token: 'dummyToken'} as any) });
+    actions$ = hot('a', { a: new SetToken({ token: 'dummyToken' } as any) });
     expect(subject.setToken$).toBeObservable(actions$ as any);
     expect(getSpy).toHaveBeenCalled();
     expect(logoutSpy).toHaveBeenCalled();
   });
 
+  it('should redirect to takeoff manager page as default if the user has access for viconext', () => {
+    const featureFlags = ['VicoNext_Access'];
+    const httpClient = TestBed.inject(HttpClient);
+    const httpClientGetSpy = spyOn(httpClient, 'get').and.returnValue(of(featureFlags));
+
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    actions$ = hot('a', { a: new SetToken({ token: 'dummyToken' } as any) });
+
+    expect(subject.setToken$).toBeObservable(actions$ as any);
+    expect(httpClientGetSpy).toHaveBeenCalled();
+    expect(routerSpy).toHaveBeenCalledWith(['']);
+  });
 });

@@ -26,6 +26,10 @@
     "showNever": "Ne jamais afficher",
     "showAlways": "Toujours afficher"
   },
+  "canvasMaximumZoomSettings": {
+    "maximumZoomLevel": "Niveau de zoom maximum",
+    "maximumZoomLevelWarning": "Augmenter les niveaux de zoom peuvent rallonger les temps de chargement et réduire les performances."
+  },
   "polarSettings": {
     "polarSettings": "Paramètres polaires",
     "polarAngles": "Angles polaires",
@@ -87,7 +91,8 @@
     "restoreToDefaults": "Restaurer les valeurs par défaut",
     "duplicateKeyValidationMessage": "Le raccourci est déjà attribué",
     "reservedKeyValidationMessage": "Suppr, Entrée, et Barre d'espace sont des touches réservées",
-    "toggleAddersAndElevations": "Basculer les additionneurs ou l'élévation"
+    "toggleAddersAndElevations": "Basculer les additionneurs ou l'élévation",
+    "renameDrawing": "Renommer le dessin courant"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Sélection de la bordure",

@@ -4,6 +4,7 @@
 
     <div>
       <input
+        #drawingName
         id="drawingName"
         type="text"
         class="theme-input"
@@ -17,11 +18,11 @@
     </div>
 
     <div id="buttons-section">
-      <button type="button" class="btn btn-secondary" (click)="onClose()">
+      <button type="button" class="theme-button-secondary" (click)="onClose()">
         {{ t('cancel') }}
       </button>
       <button class="btn btn-primary" (click)="onCommit()" [disabled]="formControls.drawingName.errors?.required">
-        {{ t('commit') }}
+        {{ t('save') }}
       </button>
     </div>
   </form>
