@@ -67,7 +67,6 @@ describe('AssemblyTakeoffFacade', () => {
     });
   });
 
-  describe('countChanged', () => {
   describe('quantityChanged', () => {
     it('should dispatch the assemblyCountChanged action', () => {
       const storeMock = TestBed.inject(MockStore);
