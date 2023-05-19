@@ -10,8 +10,8 @@ export const fetchedSupply = createSelector(getSupplyState, (state: SupplyState)
 export const fetchedPhaseOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phase);
 export const fetchedFrequencyOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.frequency);
 export const isLoaded = createSelector(getSupplyState, (state: SupplyState) => state.loaded);
-export const isRefreshed = createSelector(getSupplyState, (state: SupplyState) => state.refreshed);
 export const fetchedSystemEarthingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.systemEarthing);
 export const fetchedNominalThreePhaseVoltageOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.nominalThreePhaseVoltage);
 export const fetchedNominalSinglePhaseVoltageOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.nominalSinglePhaseVoltage);
 export const fetchedPhaseConductorSizingModeOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phaseConductorSizingMode);
+export const fetchedNumberInParallelOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.numberInParallel);

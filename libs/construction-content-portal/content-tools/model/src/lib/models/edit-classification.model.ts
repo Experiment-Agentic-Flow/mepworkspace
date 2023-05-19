@@ -6,4 +6,5 @@ export class EditClassificationModel {
   type: string;
   status: string;
   count: string;
+  movedFrom?: string;
 }
