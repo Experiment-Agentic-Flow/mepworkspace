@@ -4,7 +4,8 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { By } from '@angular/platform-browser';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
 
 describe('CreateCustomItemPanelComponent', () => {
   let component: CreateCustomItemPanelComponent;
@@ -14,7 +15,7 @@ describe('CreateCustomItemPanelComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      declarations: [CreateCustomItemPanelComponent, MockComponent(TakeoffPanelComponent)],
+      declarations: [CreateCustomItemPanelComponent, MockComponent(TakeoffPanelComponent),  MockDirective(MEPFormTemplateDirective),],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
 
