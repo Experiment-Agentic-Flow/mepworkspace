@@ -1,6 +1,8 @@
 {
   "takeoffPanel": {
-    "takeoffAssembly": "Takeoff Assembly"
+    "takeoffAssembly": "Takeoff Assembly",
+    "priceColumnCaption": "Price per Unit",
+    "laborColumnCaption": "Labor per Unit"
   },
   "assemblyItems": {
     "header": "Details",

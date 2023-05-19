@@ -19,5 +19,10 @@
         </ng-template>
       </mep-accordion>
     </div>
+
+    <div id="pricingLaborSection">
+      <mep-takeoff-pricing [currency]="currency$ | async" [showPriceQuantity]="false" [priceColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption' | transloco"></mep-takeoff-pricing>
+      <mep-takeoff-labor [currency]="currency$ | async" [showLaborQuantity]="false" [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"></mep-takeoff-labor>
+    </div>
   </div>
 </mep-takeoff-panel>

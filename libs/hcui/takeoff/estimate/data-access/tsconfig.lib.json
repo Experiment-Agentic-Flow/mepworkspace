@@ -17,5 +17,5 @@
     "enableResourceInlining": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "include": ["**\\*.ts"]
+  "include": ["**\\*.ts", "../../shared/model/src/lib/assembly-price-labor.model.ts"]
 }
