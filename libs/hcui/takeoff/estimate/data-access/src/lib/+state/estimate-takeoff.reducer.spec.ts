@@ -1,9 +1,9 @@
 import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimatesTakeoffReducer, EstimateTakeoffState, initialState } from './estimate-takeoff.reducer';
+import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/shared/model';
 
 describe('EstimateTakeoff Reducer', () => {
   it('should set the selectedEstimateLineItem in state when setSelectedLineItem is executed', () => {
