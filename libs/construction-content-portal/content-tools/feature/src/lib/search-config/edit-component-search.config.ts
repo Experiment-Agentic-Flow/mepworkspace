@@ -20,6 +20,11 @@ export class EditComponentSearchConfig implements ContentSearchProviderConfig {
   ) {
     this.components.resultsComponent.componentConfig.gridOptions = createGridOptions({
       columns: this.columns,
+      onRowClick: this.onRowClick
     });
   }
+
+  onRowClick = (event) => {
+   console.log("Im clicked")
+  };
 }

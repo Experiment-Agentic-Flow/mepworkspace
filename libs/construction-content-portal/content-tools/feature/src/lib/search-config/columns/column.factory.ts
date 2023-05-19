@@ -6,18 +6,18 @@ import { featureScopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
-  baseTranslationSelector = `${featureScopeName}.jobAnalysisListGrid`;
+  baseTranslationSelector = `${featureScopeName}`;
   constructor(private translocoService: TranslocoService) {}
 
   getColumns(): Observable<MEPColumnOptions[]> {
     const columns = [
       createColumnOptions({
         dataField: 'catalogNumber',
-        caption: this.translocoService.translate(`${this.baseTranslationSelector}.upc`),
+        caption: this.translocoService.translate(`contentTools.catalogNumber`),
       }),
       createColumnOptions({
         dataField: 'itemDescription',
-        caption: this.translocoService.translate(`${this.baseTranslationSelector}.manufacturer`),
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.itemDescription`),
       }),
       createColumnOptions({
         dataField: 'size',
@@ -25,11 +25,11 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'itemType',
-        caption: this.translocoService.translate(`${this.baseTranslationSelector}.manufacturerCatalogCode`),
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.itemType`),
       }),
       createColumnOptions({
         dataField: 'manufacturer',
-        caption: this.translocoService.translate(`${this.baseTranslationSelector}.description`),
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.manufacturer`),
       })
     ];
 

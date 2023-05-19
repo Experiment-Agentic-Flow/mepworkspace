@@ -49,6 +49,12 @@
   "moveTo": "Move To",
   "typeInKeywordToSearch": "Type in keyword to search"  ,
   "thisItemIsMoved": "This item is moved from",
-  "searchEditComponent": "Search & Edit Component"
+  "searchEditComponent": "Search & Edit Component",
+  "catalogNumber": "Catalog Number",
+  "itemDescription": "Item Description",
+  "size": "Size",
+  "itemType": "Item Type",
+  "manufacturer": "Manufacturer",
+  "editComponent": "Edit Component"
 }
 
