@@ -32,7 +32,6 @@ export abstract class StateService {
   abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
   abstract isCountedUpdated$: Observable<boolean>;
-  abstract isDownloadDrawingOverlayInProgress$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;
   abstract isLinkedSuccessfully$: Observable<boolean>;
   abstract isStylesIndustrySelectionEnabled$: Observable<boolean>;
@@ -50,8 +49,6 @@ export abstract class StateService {
 
   abstract canDeleteLinkedAnnotations();
   abstract deleteDrawingOverlay(drawingOverlayId: string);
-  abstract downloadDrawingOverlay(overlay: DrawingOverlay);
-  abstract downloadMultipleDrawingOverlays(overlays: DrawingOverlay[]);
   abstract getDrawingOverlays(estimateId: string);
   abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
   abstract linkLineItemAnnotation(linkItem: {

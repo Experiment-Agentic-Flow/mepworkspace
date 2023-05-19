@@ -76,11 +76,12 @@ import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import { CanvasCallbackHandler, DataHandlerOptions } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
+import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 
 @Component({
-  selector: 'mep-main-graphical-takeoff', 
+  selector: 'mep-main-graphical-takeoff',
   templateUrl: './main-graphical-takeoff.component.html',
   styleUrls: ['./main-graphical-takeoff.component.scss'],
 })
@@ -259,27 +260,28 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isAutoCountSearchPopupShown: boolean;
 
   constructor(
+    private activeCanvasService: ActiveCanvasService,
+    private annotationFiltersService: AnnotationFiltersService,
+    private annotationObjectInfo: AnnotationObjectInfo,
     private annotationSerializer: AnnotationSerializer,
     private canvasCallbackHandler: CanvasCallbackHandler,
-    private annotationFiltersService: AnnotationFiltersService,
-    public stateService: StateService,
-    public annotationsFacade: AnnotationsFacade,
-    private toolsService: ToolsService,
-    private translocoService: TranslocoService,
-    private scalesService: ScalesService,
-    private toolsProvider: ToolsProvider,
-    private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
-    private annotationObjectInfo: AnnotationObjectInfo,
     private estimateFacade: EstimatesFacade,
-    private toastService: ToastService,
-    private stylesFacade: StylesFacade,
+    private exportService: ExportService,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
-    public snackbarService: DrawingCanvasSnackbarService,
     private savedOverlaysService: SavedOverlaysService,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    private scalesService: ScalesService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private stylesFacade: StylesFacade,
+    private toastService: ToastService,
+    private toolsProvider: ToolsProvider,
+    private toolsService: ToolsService,
+    private translocoService: TranslocoService,
+    public annotationsFacade: AnnotationsFacade,
+    public snackbarService: DrawingCanvasSnackbarService,
+    public stateService: StateService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -858,10 +860,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.downloadActiveDrawing) {
-      var annotationsInActiveDrawing = this.activeCanvasService.hideAnnotations
-        ? undefined
-        : this.filteredAnnotationGroups;
-      this.drawingsFacade.downloadDrawingWithAnnotations(this.activeDrawing.id, annotationsInActiveDrawing);
+      this.downloadActiveDrawing();
       return;
     }
 
@@ -1551,6 +1550,22 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private openLayerSelector() {
     this.mainToolbar.openLayerSelector();
+  }
+
+  private downloadActiveDrawing() {
+    const annotationsInActiveDrawing = this.activeCanvasService.hideAnnotations
+      ? undefined
+      : this.filteredAnnotationGroups;
+
+    this.exportService
+      .exportDrawingWithAnnotations(this.activeDrawing.id, annotationsInActiveDrawing)
+      .then(() => {
+        this.toastService.success(this.translocoService.translate('drawings.drawingExportSuccess'));
+      })
+      .catch((err) => {
+        console.error(err);
+        this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
+      });
   }
 
   toggleAdderMode(state: boolean): void {

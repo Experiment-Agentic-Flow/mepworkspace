@@ -55,7 +55,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   isStylesIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   isDrawingsLoaded$ = this.drawingsFacade.loaded$;
-  isDownloadDrawingOverlayInProgress$ = this.drawingsFacade.isDownloadDrawingOverlayInProgress$;
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
@@ -90,12 +89,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   canDeleteLinkedAnnotations = () => true;
   deleteDrawingOverlay = (drawingOverlayId: string) => {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
-  };
-  downloadDrawingOverlay = (overlay: DrawingOverlay) => {
-    this.drawingsFacade.downloadDrawingOverlay(overlay);
-  };
-  downloadMultipleDrawingOverlays = (overlays: DrawingOverlay[]) => {
-    this.drawingsFacade.downloadMultipleDrawingOverlays(overlays);
   };
   getDrawingOverlays = (estimateId: string) => {
     this.drawingsFacade.getDrawingOverlays(estimateId);

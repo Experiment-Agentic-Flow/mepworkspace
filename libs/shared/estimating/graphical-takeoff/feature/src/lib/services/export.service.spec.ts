@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { ExportProcessor } from '@hcworkspace/shared/canvas-framework/feature';
+import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import JSZip from 'jszip';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { ExportService, libs } from './export.service';
 
 describe('ExportService', () => {
@@ -34,11 +34,17 @@ describe('ExportService', () => {
 
   let canvas: fabric.Canvas;
 
+  let annotationsService: AnnotationsService;
   let drawingsFacade: DrawingsFacade;
   let exportProcessor: ExportProcessor;
-  let stateService: StateService;
 
   beforeEach(() => {
+    annotationsService = MockService(AnnotationsService, {
+      loadAnnotationsForDrawing() {
+        return of(mockAnnotationGroups);
+      },
+    });
+
     canvas = {
       dispose: jasmine.createSpy('overlayImage.dispose') as any,
     } as fabric.Canvas;
@@ -52,12 +58,6 @@ describe('ExportService', () => {
     (exportProcessor.createCanvasForOverlayExport as jasmine.Spy).and.returnValue(canvas);
     (exportProcessor.exportCanvasToPdf as jasmine.Spy).and.returnValue(mockPDFDoc);
 
-    stateService = MockService(StateService, {
-      loadAnnotationsForDrawing() {
-        return of([mockAnnotationGroups]);
-      },
-    });
-
     spyOnAllFunctions(libs);
     const mockZipObj = {
       generateAsync: jasmine.createSpy('JSZip.generateAsync').and.returnValue(Promise.resolve(<any>{})),
@@ -70,9 +70,9 @@ describe('ExportService', () => {
     TestBed.configureTestingModule({
       providers: [
         ExportService,
+        { provide: AnnotationsService, useValue: annotationsService },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: ExportProcessor, useValue: exportProcessor },
-        { provide: StateService, useValue: stateService },
       ],
     });
   });
@@ -83,61 +83,55 @@ describe('ExportService', () => {
   });
 
   describe('exportDrawings', () => {
-    it('multiple drawings - should export canvas to jpeg and save the zip', (done) => {
+    it('multiple drawings - should export canvas to jpeg and save the zip', async () => {
       const service = TestBed.inject(ExportService);
 
-      service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate').subscribe((_) => {
-        expect(mockPDFDoc.output).toHaveBeenCalled();
-        expect(libs.saveAs).toHaveBeenCalled();
-        done();
-      });
+      await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
+
+      expect(mockPDFDoc.output).toHaveBeenCalled();
+      expect(libs.saveAs).toHaveBeenCalled();
     });
 
-    it('single drawing - should export canvas to jpeg and save the pdf', (done) => {
+    it('single drawing - should export canvas to jpeg and save the pdf', async () => {
       const service = TestBed.inject(ExportService);
 
-      service.exportDrawings(['drawing-1'], 'test-estimate').subscribe((_) => {
-        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
-        expect(mockPDFDoc.save).toHaveBeenCalled();
-        done();
-      });
+      await service.exportDrawings(['drawing-1'], 'test-estimate');
+
+      expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+      expect(mockPDFDoc.save).toHaveBeenCalled();
     });
   });
 
   describe('exportActiveDrawing', () => {
-    it('should export canvas and desired annotations to jpeg and save the pdf', (done) => {
+    it('should export canvas and desired annotations to jpeg and save the pdf', async () => {
       const service = TestBed.inject(ExportService);
 
-      service
-        .exportDrawingWithAnnotations('drawing-1', [{ id: 'annotation-group-id' } as AnnotationGroup])
-        .subscribe((_) => {
-          expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
-          expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(
-            { id: 'drawing-1', name: 'drawing-1' } as Drawing,
-            [{ id: 'annotation-group-id' } as AnnotationGroup]
-          );
-          done();
-        });
+      await service.exportDrawingWithAnnotations('drawing-1', [{ id: 'annotation-group-id' } as AnnotationGroup]);
+
+      expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+      expect(exportProcessor.createCanvasForExport).toHaveBeenCalledWith(
+        { id: 'drawing-1', name: 'drawing-1' } as Drawing,
+        [{ id: 'annotation-group-id' } as AnnotationGroup]
+      );
     });
   });
 
   describe('exportOverlay', () => {
-    it('should return result of processOverlay', (done) => {
+    it('should return result of processOverlay', async () => {
       const service = TestBed.inject(ExportService);
       const overlayMock = {
         name: 'test',
       } as DrawingOverlay;
 
-      service.exportOverlay(overlayMock).subscribe((_) => {
-        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
-        expect(exportProcessor.createCanvasForOverlayExport).toHaveBeenCalledWith(overlayMock);
-        done();
-      });
+      await service.exportOverlay(overlayMock);
+
+      expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledBefore(canvas.dispose);
+      expect(exportProcessor.createCanvasForOverlayExport).toHaveBeenCalledWith(overlayMock);
     });
   });
 
   describe('exportMultipleOverlays', () => {
-    it('should return result of processMultipleOverlays', (done) => {
+    it('should return result of processMultipleOverlays', async () => {
       const service = TestBed.inject(ExportService);
       const overlaysMock = [
         {
@@ -145,15 +139,14 @@ describe('ExportService', () => {
         },
         {
           name: 'test2',
-        }
+        },
       ] as DrawingOverlay[];
 
-      service.exportMultipleOverlays(overlaysMock).subscribe((_) => {
-        expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledTimes(2);
-        expect(exportProcessor.createCanvasForOverlayExport).toHaveBeenCalledWith(overlaysMock[0]);
-        expect(exportProcessor.createCanvasForOverlayExport).toHaveBeenCalledWith(overlaysMock[1]);
-        done();
-      });
+      await service.exportMultipleOverlays(overlaysMock);
+
+      expect(exportProcessor.exportCanvasToPdf).toHaveBeenCalledTimes(2);
+      expect(exportProcessor.createCanvasForOverlayExport).toHaveBeenCalledWith(overlaysMock[0]);
+      expect(exportProcessor.createCanvasForOverlayExport).toHaveBeenCalledWith(overlaysMock[1]);
     });
   });
 });
