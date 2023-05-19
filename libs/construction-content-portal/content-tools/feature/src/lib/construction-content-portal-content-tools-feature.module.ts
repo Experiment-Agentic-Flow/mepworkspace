@@ -33,6 +33,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
 import { EditClassificationComponent } from './components/edit-classification/edit-classification.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SearchEditToolComponent } from './components/search-edit-tool/search-edit-tool.component';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 
 export const contentToolsFeatureRoutes: Route[] = [
   {
@@ -115,7 +116,8 @@ export const contentToolsFeatureRoutes: Route[] = [
     DxPopupModule,
     DxFormModule,
     NgSelectModule,
-    DxPopoverModule
+    DxPopoverModule,
+    SharedContentSearchFeatureModule
   ],
   declarations: [
     ContentLifecycleToolGridComponent,
