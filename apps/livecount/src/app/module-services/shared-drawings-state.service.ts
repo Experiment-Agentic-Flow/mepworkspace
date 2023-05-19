@@ -4,6 +4,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -33,10 +34,11 @@ export class SharedDrawingsStateService extends StateService {
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
 
   constructor(
-    private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
     private estimatesFacade: HcuiEstimatesFacade,
+    private exportService: ExportService,
     private licenseFacade: LicenseFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
     private projectsFacade: ProjectsFacade
   ) {
     super();
@@ -77,6 +79,10 @@ export class SharedDrawingsStateService extends StateService {
 
   clearSession() {
     this.mepAuthenticateFacade.clearSession();
+  }
+
+  exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
+    return this.exportService.exportDrawings(drawingIds, estimateName);
   }
 
   saveEstimate(estimate: Estimate) {

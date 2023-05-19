@@ -112,6 +112,7 @@ import {
   NotifyHandlerOptions,
 } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
+import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
@@ -124,6 +125,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let canvasStateService: CanvasStateService;
   let annotationsFacade: AnnotationsFacade;
+  let exportService: ExportService;
   let drawingsFacade: DrawingsFacade;
   let scalesService: ScalesService;
   let toolsProvider: ToolsProvider;
@@ -149,6 +151,10 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
+
+    exportService = MockService(ExportService);
+    spyOnAllFunctions(exportService);
+    (exportService.exportDrawingWithAnnotations as jasmine.Spy).and.callFake(() => Promise.resolve());
 
     multiWindowService = MockService(MultiWindowService);
     spyOn(multiWindowService, 'onMessage').and.returnValue(EMPTY as Observable<Message>);
@@ -261,7 +267,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       isDrawingsLoaded$: EMPTY,
       autoRenameDrawingEnabled$: EMPTY,
       deleteDrawingOverlay() {},
-      downloadDrawingOverlay() {},
       getDrawingOverlays() {},
     });
 
@@ -406,6 +411,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
+        { provide: ExportService, useValue: exportService },
         { provide: ToolsService, useFactory: () => toolsService },
         { provide: Store, useFactory: () => ({ select: () => EMPTY, dispatch: () => {}, pipe: () => {} }) },
         { provide: StateService, useFactory: () => stateService },
@@ -1573,35 +1579,41 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
-      it(`should export the active drawing with filtered annotations when the command is downloadActiveDrawing and hide annotations button isn't active`, () => {
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.downloadActiveDrawing,
-        };
-        component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
-        component.filteredAnnotationGroups = [];
-        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+      describe('downloadActiveDrawing', () => {
+        it('should export the active drawing with filtered annotations if annotations are NOT hidden', () => {
+          const canvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.downloadActiveDrawing,
+          };
+          component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
+          spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
+          component.filteredAnnotationGroups = [];
 
-        component.onToolSelected(dummyCanvasCommand);
+          component.onToolSelected(canvasCommand);
 
-        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', []);
-        expect(component.processCommand).not.toHaveBeenCalled();
-      });
+          expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', []);
+          expect(component.processCommand).not.toHaveBeenCalled();
+        });
 
-      it(`should export the active drawing witout any annotations when the command is downloadActiveDrawing and hide annotations button is active`, () => {
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.downloadActiveDrawing,
-        };
-        component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
-        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+        it('should export the active drawing without any annotations if annotations are hidden', fakeAsync(() => {
+          let resolvePromise;
+          const promise = new Promise<void>((resolve) => {
+            resolvePromise = resolve;
+          });
+          (exportService.exportDrawingWithAnnotations as jasmine.Spy).and.callFake(() => promise);
 
-        component.onToolSelected(dummyCanvasCommand);
+          const canvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.downloadActiveDrawing,
+          };
+          component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
+          spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
 
-        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
-        expect(component.processCommand).not.toHaveBeenCalled();
+          component.onToolSelected(canvasCommand);
+
+          expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
+          expect(component.processCommand).not.toHaveBeenCalled();
+        }));
       });
 
       it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
