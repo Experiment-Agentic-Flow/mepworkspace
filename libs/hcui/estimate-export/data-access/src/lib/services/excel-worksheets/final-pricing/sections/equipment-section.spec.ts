@@ -20,36 +20,113 @@ describe('EquipmentSection', () => {
     it('should return all equipment related data', () => {
       const equipmentSection = TestBed.inject(EquipmentSection);
       const closeOutState = <any>{
+        equipment: <any>{
+          equipmentList: <any>[
+            {
+              equipment: 'Forklift',
+              quantity: 1,
+              rentalLength: 3,
+              rateType: 'Hourly',
+              rentalRate: 75,
+              initialTotal: 225,
+            },
+          ],
+        },
         finalPricing: <any>{
-          rentalEquipmentPricing: {
-            total: 20.15,
-            subtotal: 15.0,
-            adjustment: 0.115,
+          rentalEquipmentPricing: <any>{
+            subtotal: 225,
+            total: 247.5,
+            adjustment: 0.1,
           },
         },
       };
+
       const estimate = <any>{
-        id: '123456',
+        estimateid: '123456',
         currency: Currency.USD,
+        name: 'Test estimate',
+        contentLanguage: 'english',
+        dueDate: new Date(),
       };
+
+      console.log(closeOutState);
+      console.log(estimate);
 
       const equipmentData = equipmentSection.getData(closeOutState, estimate);
 
       expect(equipmentData).toEqual(<any>{
-        equipment: { 
-          translatedHeader: 'en.estimateExport.finalPricing.equipment' 
+        equipment: {
+          translatedHeader: 'en.estimateExport.finalPricing.equipment',
+          childRows: [
+            {
+              cellValue: '225.00',
+              translatedHeader: 'Forklift (1 X 3 Hourly @ 75.00)',
+            },
+          ],
+          deleteRow: false,
         },
         equipment_total: <any>{
-          cellValue: '20.15',
+          cellValue: '247.50',
           translatedHeader: 'en.estimateExport.finalPricing.total ($):',
+          deleteRow: false,
         },
         equipment_subtotal: {
-          cellValue: '15.00',
+          cellValue: '225.00',
           translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):',
+          deleteRow: false,
         },
         equipment_adjustment: {
-          cellValue: '11.5%',
+          cellValue: '10%',
           translatedHeader: 'en.estimateExport.finalPricing.adjustment (%):',
+          deleteRow: false,
+        },
+      });
+    });
+
+    it('should mark the equipment section for removal if no rental data is added', () => {
+      const equipmentSection = TestBed.inject(EquipmentSection);
+      const closeOutState = <any>{
+        equipment: <any>{
+          equipmentList: <any>[],
+        },
+        finalPricing: <any>{
+          rentalEquipmentPricing: <any>{
+            subtotal: 0,
+            total: 0,
+            adjustment: 0,
+          },
+        },
+      };
+      const estimate = <any>{
+        estimateid: '123456',
+        currency: Currency.USD,
+        name: 'Test estimate',
+        contentLanguage: 'english',
+        dueDate: new Date(),
+      };
+
+      const subContractorsData = equipmentSection.getData(closeOutState, estimate);
+
+      expect(subContractorsData).toEqual(<any>{
+        equipment: {
+          translatedHeader: 'en.estimateExport.finalPricing.equipment',
+          childRows: [],
+          deleteRow: true,
+        },
+        equipment_total: {
+          cellValue: '0.00',
+          translatedHeader: 'en.estimateExport.finalPricing.total ($):',
+          deleteRow: true,
+        },
+        equipment_subtotal: {
+          cellValue: '0.00',
+          translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):',
+          deleteRow: true,
+        },
+        equipment_adjustment: {
+          cellValue: '0%',
+          translatedHeader: 'en.estimateExport.finalPricing.adjustment (%):',
+          deleteRow: true,
         },
       });
     });
