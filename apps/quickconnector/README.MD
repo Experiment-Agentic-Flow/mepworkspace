@@ -4,7 +4,7 @@
 - [Summary](#summary)
 - [Overview](#overview)
 - [Architecture](#architecture)
-- [Dependencies](#dependencies)
+- [Service Dependencies](#service-dependencies)
 - [Demo Video](#demo-video)
 - [Deployed Environments](#deployed-environments)
 - [Owners](#owners)
@@ -37,9 +37,9 @@ Quick Connector displaying a complex tee solution
 
 ## Architecture
 
-https://miro.com/app/board/uXjVMIyIePs=/?share_link_id=729060702013
+[Miro - Overview and Workflow](https://miro.com/app/board/uXjVMIyIePs=/?share_link_id=729060702013 "Miro - Overview and Workflow")
 
-## Dependencies
+## Service dependencies
 | Environment | NodeSolver | Discovery |
 | :---- | :---- | :---- | 
 | Development/Staging | https://stg-nodesolverws.mepdevelopment.com/api/v2/nodesolver/nodes |  https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3/Components |
@@ -48,7 +48,7 @@ https://miro.com/app/board/uXjVMIyIePs=/?share_link_id=729060702013
 
 ## Demo Video
 
-[![Quick Connector Demo Video]](https://drive.google.com/file/d/10_66HjCagPYL7tfUWBPk5IlN9ssyxy6v/view?usp=sharing "Quick Connector Demo Video")
+[Quick Connector Demo Video](https://drive.google.com/file/d/10_66HjCagPYL7tfUWBPk5IlN9ssyxy6v/view?usp=sharing "Quick Connector Demo Video")
 
 
 ## Deployed Environments
