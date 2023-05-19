@@ -21,7 +21,7 @@ describe('QunatityTakeoffPanelReducer', () => {
   });
 
   describe('takeoffPanelCancelled', () => {
-    it('should reset the panel state', () => {
+    it('should cancel the takeoff side panel', () => {
       state.isQuantityTakeoffPanelOpen = true;
 
       const result = quantityTakeoffPanelReducer(state, TakeoffPanelAction.quantityTakeoffPanelCancelled());
@@ -31,10 +31,18 @@ describe('QunatityTakeoffPanelReducer', () => {
   });
 
   describe('takeoffPanelOpened', () => {
-    it('should reset the panel state', () => {
+    it('should open the takeoff side panel', () => {
       state.isQuantityTakeoffPanelOpen = true;
 
       const result = quantityTakeoffPanelReducer(state, TakeoffPanelAction.quantityTakeoffPanelOpened());
+
+      expect(result.isQuantityTakeoffPanelOpen).toBeTrue();
+    });
+
+    it('should reset the panel state', () => {
+      state.isQuantityTakeoffPanelOpen = true;
+
+      const result = quantityTakeoffPanelReducer(state, TakeoffAction.activateQuantityTakeoffPanel());
 
       expect(result.isQuantityTakeoffPanelOpen).toBeTrue();
     });

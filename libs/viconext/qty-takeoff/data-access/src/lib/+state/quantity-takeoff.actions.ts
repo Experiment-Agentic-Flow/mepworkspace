@@ -1,17 +1,19 @@
 import { createAction, props } from '@ngrx/store';
 
-export const updateQuantityTakeoffItemDescription = createAction('[QuantityTakeoff] Update QuantityTakeoff Item Description', props<{ value: string }>());
+export const updateQuantityTakeoffItemDescription = createAction('[Quantity Takeoff] Update Item Description', props<{ value: string }>());
 
 export const updateQuantityTakeoffItemType = createAction(
-  '[QuantityTakeoff] Update QuantityTakeoff Item Type',
+  '[QuantityTakeoff] Update Item Type',
   props<{ value: string }>()
 );
 
-export const commitQuantityTakeoff = createAction('[QuantityTakeoff] Commit QuantityTakeoff');
+export const commitQuantityTakeoff = createAction('[Quantity Takeoff] Commit');
 
-export const cancelQuantityTakeoff = createAction('[QuantityTakeoff] Cancel QuantityTakeoff');
+export const cancelQuantityTakeoff = createAction('[Quantity Takeoff] Cancel');
 
 
-export const quantityTakeoffCommitSuccess = createAction('[QuantityTakeoff] QuantityTakeoff Commit Success');
+export const quantityTakeoffCommitSuccess = createAction('[Quantity Takeoff] Commit Success');
 
-export const quantityTakeoffCommitFailure = createAction('[QuantityTakeoff] QuantityTakeoff Commit Failure');
+export const quantityTakeoffCommitFailure = createAction('[Quantity Takeoff] Commit Failure');
+
+export const activateQuantityTakeoffPanel = createAction('[Quantity Takeoff] Activate Quantity Takeoff Panel');

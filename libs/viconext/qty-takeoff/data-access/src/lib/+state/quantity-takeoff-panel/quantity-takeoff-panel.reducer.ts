@@ -12,7 +12,7 @@ export const initialPanelState: QuantityTakeoffPanelState = {
 
 export const quantityTakeoffPanelReducer = createReducer<QuantityTakeoffPanelState>(
   initialPanelState,
-  on(QuantityTakeoffPanelAction.quantityTakeoffPanelOpened, (state) => ({
+  on(QuantityTakeoffPanelAction.quantityTakeoffPanelOpened, QuantityTakeoffAction.activateQuantityTakeoffPanel, (state) => ({
     ...state,
     isQuantityTakeoffPanelOpen: true,
   })),
