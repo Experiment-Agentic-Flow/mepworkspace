@@ -1,5 +1,5 @@
-import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { MyDistributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { BomModel, ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { MyDistributor, Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadProjectDistributors = createAction(
@@ -35,5 +35,19 @@ export const loadErpRegistrations = createAction('[Distributor Integration] Load
 export const loadErpRegistrationsSuccess = createAction('[Distributor Integration] Load Erp Registrations Success');
 
 export const loadErpRegistrationsFailure = createAction('[Distributor Integration] Load Erp Registrations Failure',
-  props<{ errorMessage: any }>())
+  props<{ errorMessage: any }>());
+
+export const loadErpProjects = createAction(
+  '[Contrator Integration] Load Erp Projects',
+  props<{ pageNumber: number; pageSize: number }>()
+);
+
+export const loadErpProjectsSuccess = createAction(
+  '[Contrator Integration] Load Erp Projects Success',
+  props<{ erpProjects: Paginated<ErpProjectResponse> }>()
+);
+
+export const loadErpProjectsFailure = createAction('[Contrator Integration] Load Erp Projects Failure',
+  props<{ errorMessage: any }>()
+);
 
