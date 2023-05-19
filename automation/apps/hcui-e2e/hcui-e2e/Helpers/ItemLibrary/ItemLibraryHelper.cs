@@ -11,7 +11,7 @@ namespace hcui_e2e.Helpers.ItemLibrary
     private ProjectsPage _projectsPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
- 
+
     public ItemLibraryHelper(ItemLibraryPage itemLibraryPage, ProjectsPage projectsPage, Spinners spinner, WaitHelper waitHelper)
     {
       _itemLibraryPage = itemLibraryPage;
@@ -136,6 +136,17 @@ namespace hcui_e2e.Helpers.ItemLibrary
       WaitForAllThreeSpinnersToBeInvisible();
     }
 
+    public void CreateSubfolder(string subfolderName)
+    {
+      WaitForAllThreeSpinnersToBeInvisible();
+      _itemLibraryPage.WaitForBreadcrumbToBeVisible();
+      _itemLibraryPage.ClickAddNewButton();
+      _itemLibraryPage.ClickAddNewFolder();
+      _itemLibraryPage.EnterFolderName(subfolderName);
+      _itemLibraryPage.ClickAddFolderButton();
+      _itemLibraryPage.WaitForFolderToBeVisible();
+    }
+
     public void WaitForAllThreeSpinnersToBeInvisible()
     {
       _spinner.WaitForBigOrangerSpinnerToBeInvisible();
@@ -154,4 +165,3 @@ namespace hcui_e2e.Helpers.ItemLibrary
     }
   }
 }
-

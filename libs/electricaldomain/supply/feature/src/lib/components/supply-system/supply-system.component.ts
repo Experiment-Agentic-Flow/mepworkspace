@@ -57,13 +57,13 @@ export class SupplySystemComponent implements OnInit {
   }
 
   systemEarthingValidationError(): string {
-    var systemEarthingValidationError = "The " + SystemEarthing[this.systemEarthing!] + " System Earthing is not present in the list of available System Earthing  Options (";
+    var systemEarthingValidationError = "The " + SystemEarthing[this.systemEarthing!] + " system earthing is not present in the list of available system earthing options (";
 
     this.systemEarthingOptions?.availableOptions.forEach((systemEarthingOption) => {
       systemEarthingValidationError += SystemEarthing[systemEarthingOption.value!] + ", "
     });
 
-    // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available frequency Option)
+    // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available system earthing option)
     systemEarthingValidationError = systemEarthingValidationError.slice(0,-2);
     systemEarthingValidationError += ")."
 
