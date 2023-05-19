@@ -6,7 +6,8 @@ import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockService, MockModule } from 'ng-mocks';
+import { ColorPickerModule } from 'ngx-color-picker';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.component';
@@ -34,6 +35,7 @@ describe('DrawingCompareSidePanelComponent', () => {
   let canvasManager: CanvasManager;
 
   beforeEach(async () => {
+    MockModule(ColorPickerModule),
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
     (canvasManager.setOverlayImage as jasmine.Spy).and.returnValue(Promise.resolve());

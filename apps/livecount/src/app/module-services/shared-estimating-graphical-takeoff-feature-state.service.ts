@@ -70,6 +70,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   updateCounts = (drawingUrl: string, counts: Count[]) => this.autocountFacade.updateCounts(drawingUrl, counts);
   updateCurrentAdderOrElevationValue = (currentAdderOrElevationValue?: number) =>
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
+  updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
   updateSelectedMatches = (matchSelections: MatchSelection[]) =>
     this.autocountFacade.updateSelectedMatches(matchSelections);
   setDrawingsListFilterText = (filteredText: string) => {
