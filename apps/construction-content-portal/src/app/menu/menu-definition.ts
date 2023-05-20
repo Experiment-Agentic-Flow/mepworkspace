@@ -112,7 +112,7 @@ export class MenuDefinition {
         {
           id: 'menuPropertyValueRequest',
           text: this.translocoService.translate('leftNavigation.propertyValue'),
-          link: '',
+          link: '/contentEnhancementRequests/propertyValueRequest',
           icon: '',
           items: [],
         },
