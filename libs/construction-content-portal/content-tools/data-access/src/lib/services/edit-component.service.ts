@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import { Observable, of } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { EditComponent, ProductClassification } from '@hcworkspace/construction-content-portal/content-tools/model';
+import { EditComponent, ProductClassificationEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
 import { ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 
 @Injectable({
@@ -53,7 +53,7 @@ export class EditComponentService {
     // using mock data as api is not integrated
     const drillDownArray: SearchFilterCategory[] = [
       {
-        filterKey: ProductClassification.componentGroup,
+        filterKey: ProductClassificationEnum.componentGroup,
         filterHeading: 'Component Group',
         filterValue: undefined,
         id: Guid.create().toString(),

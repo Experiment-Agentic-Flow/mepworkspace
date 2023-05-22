@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { EditComponentAdapter } from './edit-component.adapter';
 import { EditComponentService } from '../services/edit-component.service';
-import { EditComponent, ProductClassification } from '@hcworkspace/construction-content-portal/content-tools/model';
+import { EditComponent, ProductClassificationEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import { PagedSearchResults, ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 import { Guid } from 'guid-typescript';
@@ -30,7 +30,7 @@ describe('EditComponentAdapter', () => {
   beforeEach(() => {
     const mockData: SearchFilterCategory[] = [
       {
-        filterKey: ProductClassification.componentGroup,
+        filterKey: ProductClassificationEnum.componentGroup,
         filterHeading: 'Component Group',
         filterValue: undefined,
         id: Guid.create().toString(),
@@ -55,7 +55,7 @@ describe('EditComponentAdapter', () => {
         ],
       },
       {
-        filterKey: ProductClassification.manufacturerName,
+        filterKey: ProductClassificationEnum.manufacturerName,
         filterHeading: 'Manufacturer',
         filterValue: undefined,
         id: Guid.create().toString(),
@@ -165,8 +165,8 @@ describe('EditComponentAdapter', () => {
 
     describe('loadFilterCategories', () => {
       [
-        { key: ProductClassification.manufacturerName, heading: 'Manufacturer' },
-        { key: ProductClassification.componentGroup, heading: 'Component Group' },
+        { key: ProductClassificationEnum.manufacturerName, heading: 'Manufacturer' },
+        { key: ProductClassificationEnum.componentGroup, heading: 'Component Group' },
       ].forEach((testCase) => {
         it(`should provide the top level category: ${testCase.key}`, () => {
           const subject = TestBed.inject(EditComponentAdapter);
