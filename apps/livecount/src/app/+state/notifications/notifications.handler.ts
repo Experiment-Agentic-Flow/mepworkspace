@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -13,6 +12,7 @@ import { DescriptionByTakeoffIds, TakeOffIdsByDrawingId } from '@hcworkspace/sha
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
@@ -377,7 +377,7 @@ export class NotificationsHandler {
         map(([featureDevDiffLevelsStyles, companyStyles, jobStyles]) => {
           const styles = featureDevDiffLevelsStyles ? jobStyles : companyStyles;
           return styles.find((s) => s.name?.toLocaleLowerCase() === layer.nodeName.toLocaleLowerCase());
-        }),
+        })
       )
       .subscribe((style) => {
         if (style) {

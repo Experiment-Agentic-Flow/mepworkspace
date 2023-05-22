@@ -1,11 +1,7 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import {
-  StateService as CanvasStateService,
-  ToolsProvider,
-  ToolsService,
-} from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasCommandBuilder, StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
@@ -115,6 +111,8 @@ import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snac
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
+import { ToolsProvider } from '../../services/tools.provider';
+import { ToolsService } from '../../services/tools.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
@@ -125,6 +123,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let canvasStateService: CanvasStateService;
   let annotationsFacade: AnnotationsFacade;
+  let canvasCommandBuilder: CanvasCommandBuilder;
   let exportService: ExportService;
   let drawingsFacade: DrawingsFacade;
   let scalesService: ScalesService;
@@ -160,6 +159,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOn(multiWindowService, 'onMessage').and.returnValue(EMPTY as Observable<Message>);
 
     toolsService = MockService(ToolsService);
+
+    canvasCommandBuilder = MockService(CanvasCommandBuilder);
 
     stateService = MockService(StateService, {
       selectedEstimateId$: EMPTY,
@@ -411,6 +412,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
+        { provide: CanvasCommandBuilder, useValue: canvasCommandBuilder },
         { provide: ExportService, useValue: exportService },
         { provide: ToolsService, useFactory: () => toolsService },
         { provide: Store, useFactory: () => ({ select: () => EMPTY, dispatch: () => {}, pipe: () => {} }) },
@@ -2918,7 +2920,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       };
 
       const elevation = 10;
-      const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as CanvasCommand);
+      const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(expectedValue as CanvasCommand);
       const setSpy = spyOn(component, 'processCommand');
 
       component.setElevation(elevation);
@@ -3931,7 +3933,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           executeImmediately: false,
           category: TOOL_CATEGORY.annotations,
         };
-        const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
+        const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(expectedValue as any);
 
         component.onAutoCountSnackbarCancelled();
 
@@ -4103,7 +4105,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should reset active tool if not review on drawing is in progress', () => {
         spyOn(component.autoCountSearchResultComponent, 'init');
         spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
-        const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+        const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
 
         component.onShowAutoCountSearchResult(searchResult);
 
@@ -4452,7 +4454,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should call drawReviewResults command', () => {
-      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+      const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
 
       component.onReviewOnDrawing(resultsToDraw);
 
@@ -4460,7 +4462,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should call drawSearchResults command', () => {
-      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+      const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
 
       component.onDrawAutoCountResults(resultsToDraw);
 
@@ -4590,7 +4592,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.isAutoCountRepeatSearchVisible = false;
 
       const command: CanvasCommand = { id: 'testCommand' } as CanvasCommand;
-      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(command);
+      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(command);
       const setActiveCommandSpy = spyOn(component, 'processCommand');
 
       component.onShowRepeatSearch();

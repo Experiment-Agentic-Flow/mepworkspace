@@ -15,7 +15,6 @@ import {
   DxTreeViewModule,
 } from 'devextreme-angular';
 import { PointStyleViewerComponent } from './components/point-style-viewer/point-style-viewer.component';
-import { ToolsService } from './services/tools.service';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
@@ -37,7 +36,6 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   declarations: [PointStyleViewerComponent],
   exports: [PointStyleViewerComponent],
   providers: [
-    ToolsService,
     {
       provide: TRANSLOCO_SCOPE,
       useValue: {

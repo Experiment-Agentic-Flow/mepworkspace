@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
-import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
@@ -79,6 +79,8 @@ import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snac
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
+import { ToolsProvider } from '../../services/tools.provider';
+import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -265,6 +267,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationSerializer: AnnotationSerializer,
     private canvasCallbackHandler: CanvasCallbackHandler,
+    private canvasCommandBuilder: CanvasCommandBuilder,
     private canvasManager: CanvasManager,
     private drawingsFacade: DrawingsFacade,
     private estimateFacade: EstimatesFacade,
@@ -1061,7 +1064,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onCalibrateInputChanged = (knownLengthValue) => {
     this.knownLength.value = knownLengthValue;
-    const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, this.knownLength, {
+    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.setCalibrateKnownLength, this.knownLength, {
       displayName: 'set Scale',
       cssIcon: 'far fa-meh',
       executeImmediately: true,
@@ -1117,7 +1120,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private enableCalibrateScaleMode() {
-    const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, null, {
+    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.calibrateScaleMode, null, {
       displayName: 'set Scale',
       cssIcon: 'far fa-meh',
       executeImmediately: true,
@@ -1131,7 +1134,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.disableCalibrateCanvasCss();
     this.calculatedScale = null;
 
-    const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
+    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
       displayName: 'set Scale',
       cssIcon: 'far fa-meh',
       executeImmediately: true,
@@ -1514,7 +1517,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private resetActiveTool() {
-    const command = this.toolsService.buildSimpleCommand(COMMAND.resetActiveTool, null);
+    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.resetActiveTool, null);
     this.processCommand(command);
   }
 
@@ -1577,7 +1580,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   setElevation(elevation: number): void {
-    const command = this.toolsService.buildSimpleCommand(COMMAND.setElevation, elevation);
+    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.setElevation, elevation);
     this.processCommand(command);
   }
 
@@ -1694,7 +1697,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onReviewOnDrawing(e: ResultsToDraw): void {
     this.isAutoCountSearchResultVisibleSubject.next(false);
-    const command = this.toolsService.buildSimpleCommand(COMMAND.drawReviewResults, e);
+    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawReviewResults, e);
     this.processCommand(command);
   }
 
@@ -1705,7 +1708,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onDrawAutoCountResults(e: ResultsToDraw): void {
-    const command = this.toolsService.buildSimpleCommand(COMMAND.drawSearchResults, e);
+    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawSearchResults, e);
     this.processCommand(command);
   }
 

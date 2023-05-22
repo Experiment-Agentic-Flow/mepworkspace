@@ -17,7 +17,7 @@ import {
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { combineLatest } from 'rxjs';
+import { combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -44,8 +44,24 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
+  enableAreaTool$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_AreaAnnotation || environment.features.areaTool)
+  );
+  enableAutoCountTool$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_AutoCount || environment.features.autoCountTool)
+  );
+  enableAutomateTakeoffTool$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_2DCanvas_AutomateTakeoff || environment.features.automateTakeoffTool)
+  );
+  enableDebugTool$ = of(environment.features.debugTools);
   enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_DrawingLegend || environment.features.drawingLegend)
+  );
+  enableLengthTool$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_LengthAnnotation || environment.features.lengthTool)
+  );
+  enableManualCountTool$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_ManualCountAnnotation || environment.features.manualCountTool)
   );
   enableMergeSplitAnnotations$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
@@ -54,6 +70,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
   );
   enableRenderPDFOnCanvas$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_RenderPdfOnCanvas));
+  featureMeasurementSummary$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_MeasurementSummary || environment.features.measurementSummary)
+  );
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   isStylesIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
@@ -149,5 +168,21 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
+  }
+
+  selectNextDrawing() {
+    this.drawingsFacade.nextDrawing();
+  }
+
+  selectPreviousDrawing() {
+    this.drawingsFacade.previousDrawing();
+  }
+
+  selectPreviouslySelectedDrawing(): void {
+    this.drawingsFacade.selectPreviouslySelectedDrawing();
+  }
+
+  selectNextSelectedDrawing(): void {
+    this.drawingsFacade.selectNextSelectedDrawing();
   }
 }
