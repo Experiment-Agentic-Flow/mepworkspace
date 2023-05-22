@@ -116,7 +116,7 @@ Scenario: Create Subfolder
 Scenario: Create Item List in Folder
 	Given the estimator for <regionIndustry> has logged in
 	When the estimator creates an item list in a folder
-	Then the item list is created
+	Then the item list in the folder is created
 
 	Examples:
 		| regionIndustry |
