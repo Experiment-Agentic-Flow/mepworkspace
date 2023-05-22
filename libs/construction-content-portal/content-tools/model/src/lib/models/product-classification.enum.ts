@@ -1,4 +1,4 @@
-export enum ProductClassification {
+export enum ProductClassificationEnum {
   componentGroup = 'componentGroup',
   manufacturerName = 'manufacturerName',
   productClass = 'productClass',
