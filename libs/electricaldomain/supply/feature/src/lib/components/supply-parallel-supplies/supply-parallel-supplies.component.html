@@ -1,0 +1,21 @@
+<div *ngIf="numberInParallelOptions !== undefined && numberInParallelOptions.available">
+    <h3>Parallel Supplies</h3>
+    <label>Parallel Mode</label>
+    &nbsp;
+    <select id='parallelMode' name='ParallelMode' [(ngModel)]="parallelMode" (change)="onUpdateParallelMode()">
+      <option (value)="singleSupplyParallelModeText">{{singleSupplyParallelModeText}}</option>
+      <option (value)="parallelSupplyParallelModeText">{{parallelSupplyParallelModeText}}</option>
+    </select>
+    <div *ngIf="!isSingleSupplyParallelMode">
+        <br>
+        <label>Number in Parallel</label>
+        &nbsp;
+        <input type="number" name="NumberInParallelComboboxInput" [(ngModel)]="numberInParallel" (change)="onUpdateNumberInParallelInput()"
+        [ngStyle]="{'background-color': isValidNumberInParallel ? 'white' : 'pink'}" />
+        <!-- Validations for number in parallel -->
+        <div *ngIf="!isValidNumberInParallel">
+            <br>
+            <div class="validationError">{{numberInParallelForParallelSupplyModeValidationError(numberInParallelOptions!)}}</div>
+        </div>
+    </div>
+</div>

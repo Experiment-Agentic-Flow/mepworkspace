@@ -482,6 +482,8 @@
       "@hcworkspace/teklamep/systemmanager/shell": ["libs/teklamep/systemmanager/shell/src/index.ts"],
       "@hcworkspace/teklamep/systemmanager/util": ["libs/teklamep/systemmanager/util/src/index.ts"],
       "@hcworkspace/viconext/qty-takeoff/feature": ["libs/viconext/qty-takeoff/feature/src/index.ts"],
+      "@hcworkspace/viconext/qty-takeoff/data-access": ["libs/viconext/qty-takeoff/data-access/src/index.ts"],
+      "@hcworkspace/viconext/qty-takeoff/model": ["libs/viconext/qty-takeoff/model/src/index.ts"],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"]
     }

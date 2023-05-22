@@ -36,5 +36,6 @@ export const setFrequency = createAction('[Set frequency]', props<{frequency: nu
 export const set3PhaseVoltage = createAction('[Set 3 phase voltage]', props<{voltage: number}>());
 export const set1PhaseVoltage = createAction('[Set 1 phase voltage]', props<{voltage: number}>());
 export const setPhaseConductorSizingMode = createAction('[Set phase conductor sizing mode]', props<{phaseConductorSizingMode: PhaseConductorSizingMode}>());
+export const setNumberInParallel = createAction('[Set number in parallel]', props<{numberInParallel: number}>());
 export const setSystemEarthing = createAction('[Set system earthing]', props<{systemEarthing: SystemEarthing}>());
 export const setProtectiveEquipotentialBonding = createAction('[Set protective equipotential bonding]', props<{protectiveEquipotentialBonding: boolean}>());
