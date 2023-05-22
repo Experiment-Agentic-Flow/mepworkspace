@@ -40,4 +40,4 @@ export const setNumberInParallel = createAction('[Set number in parallel]', prop
 export const setSystemEarthing = createAction('[Set system earthing]', props<{systemEarthing: SystemEarthing}>());
 export const setProtectiveEquipotentialBonding = createAction('[Set protective equipotential bonding]', props<{protectiveEquipotentialBonding: boolean}>());
 export const setVoltageDropSettings = createAction('[Set voltage drop limit settings]', props<{voltageDropSettings: VoltageDropSettings}>());
-export const fetchVoltageDropSettingsOptions = createAction('[fetch voltage drop limit settings options]', props<{voltageDropSettings: VoltageDropSettings}>());
+export const fetchVoltageDropSettingsOptions = createAction('[Fetch voltage drop limit settings options]', props<{voltageDropSettings: VoltageDropSettings}>());

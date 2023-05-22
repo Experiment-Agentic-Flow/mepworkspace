@@ -44,6 +44,7 @@ export class SupplyVoltagedropsettingComponent implements OnInit {
   onUpdateVoltageDropMode(): void {
     console.log("Entered the onUpdateVoltageDropMode");
     console.log("Called the \"fetchVoltageDropSettingsOptions\" action");
+    this.triggerSetVoltageDropSettingInState();
     this.triggerFetchVoltageDropSettingOption();
   }
 
