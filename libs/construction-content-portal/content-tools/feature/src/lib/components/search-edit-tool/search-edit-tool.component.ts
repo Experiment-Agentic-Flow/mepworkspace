@@ -10,13 +10,15 @@ import { EditComponentSearchConfigFactory } from '../../search-config/edit-compo
   templateUrl: './search-edit-tool.component.html',
   styleUrls: ['./search-edit-tool.component.scss'],
 })
-
 export class SearchEditToolComponent implements OnInit {
   readonly translationBaseSelector = 'contentTools';
   public dialogFns: DialogFnsType = { alert, custom };
   public contentSearchOptions = new ContentSearchOptions();
 
-  constructor(private translocoService: TranslocoService, private searchConfigFactory:  EditComponentSearchConfigFactory) {}
+  constructor(
+    private translocoService: TranslocoService,
+    private searchConfigFactory: EditComponentSearchConfigFactory
+  ) {}
 
   ngOnInit(): void {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
@@ -24,7 +26,7 @@ export class SearchEditToolComponent implements OnInit {
     this.contentSearchOptions.search.hideProviderDropdown = true;
     this.searchConfigFactory.getSearchConfig().subscribe((searchConfig) => {
       this.contentSearchOptions.providers = [searchConfig];
-    })
+    });
   }
 
   public canDeactivate() {
@@ -45,7 +47,7 @@ export class SearchEditToolComponent implements OnInit {
             onClick: () => {
               return true;
             },
-          }
+          },
         ],
         showTitle: true,
       })
