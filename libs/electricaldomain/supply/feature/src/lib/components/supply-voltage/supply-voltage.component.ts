@@ -2,7 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SupplyEntity, set3PhaseVoltage, set1PhaseVoltage } from '@hcworkspace/electricaldomain/supply/data-access';
 import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
-import { isNumberInputValueValid, numberInputValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { isNumberValid, numberValidationError } from "../../../../../../common/data-access/src/lib/common.functions";
 
 @Component({
   selector: 'mep-supply-voltage',
@@ -29,7 +29,14 @@ export class SupplyVoltageComponent implements OnInit {
   isValid3pVoltage: boolean;
   isValid1pVoltage: boolean;
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.isValid3pVoltage = isNumberValid(this.nominalThreePhaseVoltage!, this.optionsNominalThreePhaseVoltage!);
+    this.isValid1pVoltage = isNumberValid(this.nominalSinglePhaseVoltage!, this.optionsNominalSinglePhaseVoltage!);
+
+    // Update the changeIsValid3pVoltage and changeIsValid1pVoltage outputs
+    this.changeIsValid3pVoltage.emit(this.isValid3pVoltage);
+    this.changeIsValid1pVoltage.emit(this.isValid1pVoltage);
+  }
 
   onUpdate3pVoltage(): void {
     console.log("Entered the \"onUpdate3pVoltage\" function");
@@ -42,17 +49,14 @@ export class SupplyVoltageComponent implements OnInit {
     + ", optionsAvailable3pVoltage: " + this.optionsNominalThreePhaseVoltage!.available
     + ", optionsNotAvailableReason3pVoltage: " + this.optionsNominalThreePhaseVoltage!.notAvailableReason);
 
-    if(isNumberInputValueValid(this.nominalThreePhaseVoltage!, this.optionsNominalThreePhaseVoltage!)){
+    this.isValid3pVoltage = isNumberValid(this.nominalThreePhaseVoltage!, this.optionsNominalThreePhaseVoltage!)
+    if(this.isValid3pVoltage){
       console.log("Called the \"set3PhaseVoltage\" action");
       this.store.dispatch(set3PhaseVoltage({voltage: this.nominalThreePhaseVoltage!}));
       
-      this.isValid3pVoltage = true;
       this.isValid1pVoltage = true;
       // Update the changeIsValid1pVoltage output
       this.changeIsValid1pVoltage.emit(this.isValid1pVoltage);
-    }
-    else{
-      this.isValid3pVoltage = false;
     }
 
     // Update the changeIsValid3pVoltage output
@@ -69,35 +73,31 @@ export class SupplyVoltageComponent implements OnInit {
     + ", optionsAvailable1pVoltage: " + this.optionsNominalSinglePhaseVoltage!.available
     + ", optionsNotAvailableReason1pVoltage: " + this.optionsNominalSinglePhaseVoltage!.notAvailableReason);
 
-    if(isNumberInputValueValid(this.nominalSinglePhaseVoltage!, this.optionsNominalSinglePhaseVoltage!)){
+    this.isValid1pVoltage = isNumberValid(this.nominalSinglePhaseVoltage!, this.optionsNominalSinglePhaseVoltage!)
+    if(this.isValid1pVoltage){
       console.log("Called the \"set1PhaseVoltage\" action");
       this.store.dispatch(set1PhaseVoltage({voltage: this.nominalSinglePhaseVoltage!}));
     
-      this.isValid1pVoltage = true;
       this.isValid3pVoltage = true;
       // Update the changeIsValid3pVoltage output
       this.changeIsValid3pVoltage.emit(this.isValid3pVoltage);
-    }
-    else{
-      this.isValid1pVoltage = false;
     }
 
     // Update the changeIsValid1pVoltage output
     this.changeIsValid1pVoltage.emit(this.isValid1pVoltage);
   }
 
-  voltageValidationError(threePhase: boolean, numberOptions: NumberOptions | undefined): string {
-    var elementName =  threePhase ? "3p Voltage" : "1p Voltage";
-    return numberInputValidationError(elementName, numberOptions, "V");
+  voltageValidationError(threePhase: boolean, numberOptions: NumberOptions): string {
+    return numberValidationError((threePhase ? "3p Voltage" : "1p Voltage"), true, "V", numberOptions!);
   }
 
   show3pVoltageValidationError(): boolean {
     return this.optionsNominalSinglePhaseVoltage !== undefined && this.optionsNominalSinglePhaseVoltage.available && 
-      !isNumberInputValueValid(this.nominalThreePhaseVoltage!, this.optionsNominalThreePhaseVoltage!);
+      !isNumberValid(this.nominalThreePhaseVoltage!, this.optionsNominalThreePhaseVoltage!);
   }
 
   show1pVoltageValidationError(): boolean {
-    return !isNumberInputValueValid(this.nominalSinglePhaseVoltage!, this.optionsNominalSinglePhaseVoltage!);
+    return !isNumberValid(this.nominalSinglePhaseVoltage!, this.optionsNominalSinglePhaseVoltage!);
   }
 
   hideEntireVoltageForm(): boolean {

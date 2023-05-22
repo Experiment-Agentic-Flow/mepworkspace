@@ -13,64 +13,22 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
   {
     private ItemHelper _itemHelper;
     private ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
+    private ItemLibrary _updatedItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[1];
     private ItemLibraryHelper _itemLibraryHelper;
     private ItemLibraryPage _itemLibraryPage;
     private ItemsPage _itemsPage;
     private string _noItemFound = "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.";
-    private ItemLibrary _updatedItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[1];
+
     private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+
     private ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
 
     public ItemLibrarySteps(ItemsPage itemsPage, ItemHelper itemHelper, ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
     {
-      _itemHelper = itemHelper;
       _itemLibraryHelper = itemLibraryHelper;
       _itemLibraryPage = itemLibraryPage;
       _itemsPage = itemsPage;
-    }
-
-    [Then(@"all the folders are deleted")]
-    public void ThenAllTheFoldersAreDeleted()
-    {
-      Assert.Equal(_itemLibraryPage.NoItemsMessageValue(), _noItemFound);
-    }
-
-    [Then(@"all the item lists are deleted")]
-    public void ThenAllTheItemListsAreDeleted()
-    {
-      Assert.Equal(_itemLibraryPage.NoItemsMessageValue(), _noItemFound);
-    }
-
-    [Then(@"the folder is created")]
-    public void ThenTheFolderIsCreated()
-    {
-      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _itemLibrary.FolderName);
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-    }
-
-    [Then(@"the folder is edited")]
-    public void ThenTheFolderIsEdited()
-    {
-      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _updatedItem.FolderName);
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-    }
-
-    [Then(@"the item list is created")]
-    public void ThenTheItemListIsCreated()
-    {
-      Assert.Equal(_itemLibraryPage.ItemListDisplayedValue(), _itemLibrary.ItemListName);
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-    }
-
-    [Then(@"the item list is edited")]
-    public void ThenTheItemListIsEdited()
-    {
-      Assert.Equal(_itemLibraryPage.ItemListDisplayedValue(), _itemLibrary.ItemListName);
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
+      _itemHelper = itemHelper;
     }
 
     [When(@"the estimator creates a folder")]
@@ -81,42 +39,45 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.CreateFolder(_itemLibrary.FolderName);
     }
 
-    [When(@"the estimator creates a Length Based item in a folder")]
-    public void WhenTheEstimatorCreatesALengthBasedItemInAFolder()
+    [Then(@"the folder is created")]
+    public void ThenTheFolderIsCreated()
     {
-      WhenTheEstimatorCreatesAFolder();
-      _itemsPage.DoubleClickFolderDisplayed();
-      _itemLibraryHelper.CreateItemListFromFolder(_itemLibrary.ItemListName);
-      _itemHelper.CreateItem(naElecItem_lengthBased, true);
+      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _itemLibrary.FolderName);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
     }
 
-    [When(@"the estimator creates a Length Based item in an item list")]
-    public void WhenTheEstimatorCreatesALengthBasedItemInAnItemList()
+    [When(@"the estimator deletes all folders")]
+    public void WhenTheEstimatorDeletesAllFolders()
     {
-      WhenTheEstimatorCreatesAnItemList();
-      _itemHelper.CreateItem(naElecItem_lengthBased, true);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateFolder(_itemLibrary.FolderName);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
     }
 
-    [When(@"the estimator creates and take off an item without drawing")]
-    public void WhenTheEstimatorCreatesAndTakeOffAnItemWithoutDrawing()
+    [Then(@"all the folders are deleted")]
+    public void ThenAllTheFoldersAreDeleted()
     {
-      WhenTheEstimatorCreatesAnItemInAnItemList();
+      Assert.Equal(_itemLibraryPage.NoItemsMessageValue(), _noItemFound);
     }
 
-    [When(@"the estimator creates an item in a folder")]
-    public void WhenTheEstimatorCreatesAnItemInAFolder()
+    [When(@"the estimator edits a folder")]
+    public void WhenTheEstimatorEditsAFolder()
     {
-      WhenTheEstimatorCreatesAFolder();
-      _itemsPage.DoubleClickFolderDisplayed();
-      _itemLibraryHelper.CreateItemListFromFolder(_itemLibrary.ItemListName);
-      _itemHelper.CreateItem(naElecItem);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateFolder(_itemLibrary.FolderName);
+      _itemLibraryHelper.EditFolder(_updatedItem.FolderName);
     }
 
-    [When(@"the estimator creates an item in an item list")]
-    public void WhenTheEstimatorCreatesAnItemInAnItemList()
+    [Then(@"the folder is edited")]
+    public void ThenTheFolderIsEdited()
     {
-      WhenTheEstimatorCreatesAnItemList();
-      _itemHelper.CreateItem(naElecItem);
+      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _updatedItem.FolderName);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
     }
 
     [When(@"the estimator creates an item list")]
@@ -127,12 +88,10 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
     }
 
-    [When(@"the estimator deletes all folders")]
-    public void WhenTheEstimatorDeletesAllFolders()
+    [Then(@"the item list is created")]
+    public void ThenTheItemListIsCreated()
     {
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-      _itemLibraryHelper.CreateFolder(_itemLibrary.FolderName);
+      Assert.Equal(_itemLibraryPage.ItemListDisplayedValue(), _itemLibrary.ItemListName);
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }
@@ -147,13 +106,10 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
-    [When(@"the estimator edits a folder")]
-    public void WhenTheEstimatorEditsAFolder()
+    [Then(@"all the item lists are deleted")]
+    public void ThenAllTheItemListsAreDeleted()
     {
-      _itemLibraryHelper.DeleteAllFolders();
-      _itemLibraryHelper.DeleteAllItemLists();
-      _itemLibraryHelper.CreateFolder(_itemLibrary.FolderName);
-      _itemLibraryHelper.EditFolder(_updatedItem.FolderName);
+      Assert.Equal(_itemLibraryPage.NoItemsMessageValue(), _noItemFound);
     }
 
     [When(@"the estimator edits an item list")]
@@ -163,6 +119,70 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.DeleteAllItemLists();
       _itemLibraryHelper.CreateItemList(_itemLibrary.ItemListName);
       _itemLibraryHelper.EditItemList(_updatedItem.ItemListName);
+    }
+
+    [Then(@"the item list is edited")]
+    public void ThenTheItemListIsEdited()
+    {
+      Assert.Equal(_itemLibraryPage.ItemListDisplayedValue(), _itemLibrary.ItemListName);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+    [When(@"the estimator creates a subfolder in a folder")]
+    public void WhenTheEstimatorCreatesASubfolderInAFolder()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateFolder(_itemLibrary.FolderName);
+      _itemsPage.DoubleClickFolderDisplayed();
+      _itemLibraryHelper.CreateSubfolder(_itemLibrary.SubfolderName);
+    }
+
+    [Then(@"the subfolder is created inside the folder")]
+    public void ThenTheSubfolderIsCreatedInsideTheFolder()
+    {
+      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _itemLibrary.SubfolderName);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+    [When(@"the estimator creates an item in an item list")]
+    public void WhenTheEstimatorCreatesAnItemInAnItemList()
+    {
+      WhenTheEstimatorCreatesAnItemList();
+      _itemHelper.CreateItem(naElecItem);
+    }
+
+    [When(@"the estimator creates and take off an item without drawing")]
+    public void WhenTheEstimatorCreatesAndTakeOffAnItemWithoutDrawing()
+    {
+      WhenTheEstimatorCreatesAnItemInAnItemList();
+    }
+
+    [When(@"the estimator creates a Length Based item in an item list")]
+    public void WhenTheEstimatorCreatesALengthBasedItemInAnItemList()
+    {
+      WhenTheEstimatorCreatesAnItemList();
+      _itemHelper.CreateItem(naElecItem_lengthBased, true);
+    }
+
+    [When(@"the estimator creates an item in a folder")]
+    public void WhenTheEstimatorCreatesAnItemInAFolder()
+    {
+      WhenTheEstimatorCreatesAFolder();
+      _itemsPage.DoubleClickFolderDisplayed();
+      _itemLibraryHelper.CreateItemListFromFolder(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem);
+    }
+
+    [When(@"the estimator creates a Length Based item in a folder")]
+    public void WhenTheEstimatorCreatesALengthBasedItemInAFolder()
+    {
+      WhenTheEstimatorCreatesAFolder();
+      _itemsPage.DoubleClickFolderDisplayed();
+      _itemLibraryHelper.CreateItemListFromFolder(_itemLibrary.ItemListName);
+      _itemHelper.CreateItem(naElecItem_lengthBased, true);
     }
   }
 }

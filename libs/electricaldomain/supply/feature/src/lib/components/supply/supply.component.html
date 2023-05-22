@@ -51,6 +51,13 @@
       (changeIsValidVoltageLimitPercent)="isValidVoltageDropLimit=$event">
       </mep-supply-voltagedropsetting>
     </section>
+    <section id="parallel-supplies">
+      <mep-supply-parallel-supplies
+        [numberInParallel]="supply.numberInParallel"
+        [numberInParallelOptions]="numberInParallelOptions"
+        (isValid)="isValidNumberInParallel=$event">
+      </mep-supply-parallel-supplies>
+    </section>
     <section id="fault-conditions-section">
       <h3>Fault Conditions</h3>
       <mep-supply-system
