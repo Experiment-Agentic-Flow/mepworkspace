@@ -16,7 +16,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -106,7 +105,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
   featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
-  isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
 
   canDeleteLinkedAnnotations = () => true;
   deleteDrawingOverlay = (drawingOverlayId: string) => {
@@ -135,15 +133,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   setDrawingsListFilterText = (filteredText: string) => {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
   };
-  linkLineItemAnnotation(linkItem: {
-    estimateLineItemId: string;
-    annotationGroupId: string;
-    estimateId: string;
-    count: number;
-    length: number;
-  }) {
-    this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
-  }
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -154,8 +143,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private stylesFacade: StylesFacade,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
+    private stylesFacade: StylesFacade
   ) {
     super();
   }
