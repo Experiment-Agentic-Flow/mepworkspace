@@ -62,11 +62,11 @@
   </mep-calibrate-drawing-pane>
 </div>
 <div *ngIf="showRenameCurrentDrawingForm" id="renameDrawingContainer">
-  <div *ngIf="isAutoRenameDrawingEnabled$ | async" class="rename-drawing-menu-container">
-    <mep-rename-drawing-menu></mep-rename-drawing-menu>
+  <div *ngIf="showRenameMenu" class="rename-drawing-menu-container">
+    <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
   </div>
-  <div *ngIf="!(isAutoRenameDrawingEnabled$ | async)" class="rename-drawing-container">
-    <mep-rename-drawing></mep-rename-drawing>
+  <div *ngIf="showManualRename" class="rename-drawing-container">
+      <mep-rename-drawing></mep-rename-drawing>
   </div>
 </div>
 <div
@@ -344,6 +344,14 @@
   (currentOverlayChange)="currentOverlayChanged($event)"
 >
 </mep-drawing-compare-side-panel>
+
+<mep-drawing-auto-rename-side-panel
+  [isOpen]="showAutoRenamePanel"
+  (drawingAutoRenamePanelCancelled)="onDrawingAutoRenamePanelCancelled()"
+  (compareDrawingClicked)="onCompareDrawingClicked()"
+  (currentOverlayChange)="currentOverlayChanged($event)"
+>
+</mep-drawing-auto-rename-side-panel>
 
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawConfig"

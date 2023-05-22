@@ -35,6 +35,8 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
 import { OverlaySettingsComponent } from './components/overlay-settings/overlay-settings.component';
 import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { DrawingAutoRenameSidePanelComponent } from './components/auto-rename-drawing-side-panel/auto-rename-drawing-side-panel.component';
+import { AutoRenameSelectionPanelComponent } from './components/auto-rename-selection-panel/auto-rename-selection-panel.component';
 
 @NgModule({
   imports: [
@@ -70,6 +72,8 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     DrawingsListPanelComponent,
     CompareDrawingsComponent,
     DrawingCompareSidePanelComponent,
+    DrawingAutoRenameSidePanelComponent,
+    AutoRenameSelectionPanelComponent,
     SavedOverlaysComponent,
     SaveOverlayModalComponent,
     CompareDrawingsToolbarComponent,

@@ -225,5 +225,17 @@
     "noScale": "Aucune échelle",
     "drawingHasAnnotations": "Ce dessin contient des annotations",
     "detachedWindowTooltip": "Ouvrir dans un nouvel onglet"
+  },
+  "autoRenamePanel": {
+    "title": "Renommer automatiquement",
+    "drawingNameTitle": "Nom du dessin",
+    "drawingNameDescription": "Surligner le nom de votre document",
+    "drawingNameTooltip": "",
+    "sheetNumberTitle": "Numéro de feuille",
+    "sheetNumberDescription": "Surligner le numéro de feuille de votre document",
+    "sheetNumberTooltip": "",
+    "edit": "Modifier la sélection",
+    "continue": "Continuer",
+    "cancel": "Annuler"
   }
 }

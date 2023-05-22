@@ -54,6 +54,7 @@ import {
   defaultKnownLength,
   DetachedMessage,
   MeasurementReportRequest,
+  RenameMenuOptions,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -261,7 +262,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       autoRenameDrawingEnabled$: EMPTY,
       deleteDrawingOverlay() {},
       downloadDrawingOverlay() {},
-      getDrawingOverlays() {}
+      getDrawingOverlays() {},
     });
 
     canvasStateService = <any>{
@@ -359,12 +360,12 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     savedOverlaysService = MockService(SavedOverlaysService);
 
-  @Directive({ selector: '[mepSpinner]' })
-  class MepSpinnerDirectiveStub {
-    @Input() mepSpinner;
-    @Input() mepSpinnerSize;
-    @Input() mepSpinnerPosition;
-  }
+    @Directive({ selector: '[mepSpinner]' })
+    class MepSpinnerDirectiveStub {
+      @Input() mepSpinner;
+      @Input() mepSpinnerSize;
+      @Input() mepSpinnerPosition;
+    }
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -3866,6 +3867,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
+    describe('onDrawingAutoRenamePanelCancelled', () => {
+      it('should toggle the rename drawing form on panel cancelled', () => {
+        component.onDrawingAutoRenamePanelCancelled();
+        expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      });
+    });
+
     describe('activateAutoCountTool', () => {
       it('should call setActiveCommand with the Auto Count tool', () => {
         const setActiveCommandSpy = spyOn(component, 'processCommand');
@@ -5007,6 +5015,59 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
   });
 
+  describe('showRenameMenu', () => {
+    [
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: true, showAutoRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: true, showAutoRenameDrawing: false, result: false },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: false, showAutoRenameDrawing: false, result: true },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: false, showAutoRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, showAutoRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: false, showAutoRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, showAutoRenameDrawing: false, result: false },
+      {isAutoRenameDrawingEnabled: false, showManualRenameDrawing: false, showAutoRenameDrawing: false, result: false },
+    ].forEach((value) => {
+      it(`should show/hide renameMenuOptions based on the feature flag ${value.isAutoRenameDrawingEnabled}, showManualRenameDrawing ${value.showManualRenameDrawing} 
+      and showAutoRenameDrawing ${value.showAutoRenameDrawing}`, () => {
+        stateService.autoRenameDrawingEnabled$ = of(value.isAutoRenameDrawingEnabled);
+        component.showManualRenameDrawing = value.showManualRenameDrawing;
+        component.showAutoRenameDrawing = value.showAutoRenameDrawing;
+        component.startSubscriptions();
+        expect(component.showRenameMenu).toEqual(value.result);
+      });
+    });
+  });
+
+  describe('showManualRename', () => {
+    [
+      { showManualRenameDrawing: true, showRenameMenu: true, result: false },
+      { showManualRenameDrawing: true, showRenameMenu: false, result: true },
+      { showManualRenameDrawing: false, showRenameMenu: true, result: false },
+      { showManualRenameDrawing: false, showRenameMenu: false, result: false },
+    ].forEach((value) => {
+      it(`should show/hide the manual rename panel based on showRenameMenu ${value.showRenameMenu} and showManualRenameDrawing ${value.showManualRenameDrawing} `, () => {
+        spyOnProperty(component, 'showRenameMenu', 'get').and.returnValue(value.showRenameMenu);
+        component.showManualRenameDrawing = value.showManualRenameDrawing;
+        expect(component.showManualRename).toEqual(value.result);
+      });
+    });
+  });
+
+  describe('showAutoRenamePanel', () => {
+    [
+      { isAutoRenameDrawingEnabled: true, showAutoRenameDrawing: true, result: true },
+      { isAutoRenameDrawingEnabled: true, showAutoRenameDrawing: false, result: false },
+      { isAutoRenameDrawingEnabled: false, showAutoRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: false, showAutoRenameDrawing: false, result: false },
+    ].forEach((value) => {
+      it(`should show/hide the auto rename panel based on the feature flag ${value.isAutoRenameDrawingEnabled} and showAutoRenameDrawing ${value.showAutoRenameDrawing} `, () => {
+        stateService.autoRenameDrawingEnabled$ = of(value.isAutoRenameDrawingEnabled);
+        component.showAutoRenameDrawing = value.showAutoRenameDrawing;
+        component.startSubscriptions();
+        expect(component.showAutoRenamePanel).toEqual(value.result);
+      });
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should cancel any pending Merges', () => {
       spyOn(component, 'cancelMerge');
@@ -5349,14 +5410,30 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('onSelectRenameMenuOption', () => {
+    it('should set showManualRenameDrawing to true with the ManualRename option ', () => {
+      component.onSelectRenameMenuOption(RenameMenuOptions.ManualRename);
+      
+      fixture.detectChanges();
+
+      expect(component.showManualRenameDrawing).toBeTrue();
+    });
+
+    it('should set showAutoRenameDrawing to true with the AutoRename option ', () => {
+      component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
+      
+      fixture.detectChanges();
+
+      expect(component.showAutoRenameDrawing).toBeTrue();
+    });
+  });
+
   describe('isAutoRenameDrawingEnabled', () => {
     [true, false].forEach((value) => {
       it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
         stateService.autoRenameDrawingEnabled$ = of(value);
         component.startSubscriptions();
-        let result : boolean;
-        component.isAutoRenameDrawingEnabled$.subscribe((value)=>result = value);
-        expect(result).toEqual(value);
+        expect(component.isAutoRenameDrawingEnabled).toEqual(value);
       });
     });
   });
