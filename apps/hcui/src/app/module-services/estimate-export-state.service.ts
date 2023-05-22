@@ -14,6 +14,9 @@ export class EstimateExportStateService extends StateService {
   closeoutState$: Observable<CloseoutState>;
   featureImproveFinalPricing$: Observable<boolean>;
   loadedSub$: Observable<boolean>;
+  loadedEquipment$: Observable<boolean>;
+  loadedGeneralExpense$: Observable<boolean>;
+
 
   constructor(
     private closeoutFacade: CloseoutFacade,
@@ -27,6 +30,8 @@ export class EstimateExportStateService extends StateService {
     this.closeoutState$ = this.closeoutFacade.closeoutState$;
     this.featureImproveFinalPricing$ = this.licenseFacade.featureImproveFinalPricing$;
     this.loadedSub$ = this.closeoutFacade.loadedSub$;
+    this.loadedEquipment$ = this.closeoutFacade.loadedEquipment$;
+    this.loadedGeneralExpense$ = this.closeoutFacade.loadedGeneralExpense$;
   }
 
   getSummaryWithDrawings(drawingList: Drawing[], estimate: Estimate): Observable<TakeoffSummary> {
@@ -38,6 +43,14 @@ export class EstimateExportStateService extends StateService {
   }
 
   loadSubcontractors() {
-      this.closeoutFacade.loadSubcontractors();
+    this.closeoutFacade.loadSubcontractors();
+  }
+  
+  loadEquipment(){
+    this.closeoutFacade.loadEquipment();
+  }
+
+  loadGeneralExpense(){
+    this.closeoutFacade.loadGeneralExpense();
   }
 }
