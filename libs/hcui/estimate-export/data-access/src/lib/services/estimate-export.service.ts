@@ -3,7 +3,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Workbook } from 'exceljs';
-import { from, Observable, Subject } from 'rxjs';
+import { combineLatest, from, Observable, Subject } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Bom } from '../models/bom.model';
 import { saveAs } from 'file-saver';
@@ -16,7 +16,7 @@ import { StateService } from '../aplication-services/state.service';
 import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pricing-worksheet';
 import { BomWorksheet } from './excel-worksheets/bom/bom-worksheet';
 import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
-import { takeUntil } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import {OldEstimateExportService } from './old-estimate-export.service';
 
 type fileSaverType = { saveAs: Function };
@@ -38,7 +38,9 @@ export class EstimateExportService {
     private oldEstimateExportService: OldEstimateExportService
   ) {
     this.stateService.featureImproveFinalPricing$.pipe(takeUntil(this.unsubscribe$))
-    .subscribe(featureImproveFinalPricing => this.improveFinalPricing = featureImproveFinalPricing);
+    .subscribe(featureImproveFinalPricing => {
+      this.improveFinalPricing = featureImproveFinalPricing
+    });
    }
 
  
@@ -57,26 +59,38 @@ export class EstimateExportService {
     estimate: Estimate,
     allDrawings: Drawing[],
     bomList: Bom[]
-  ): Observable<ArrayBuffer> {
+  ): Observable<any> {
     if (!this.improveFinalPricing){
       return this.oldEstimateExportService.exportEstimate(resource, closeoutState, estimate, allDrawings, bomList);
     }
     else{
-      const workbook: Workbook = new Workbook();
-      const arrayBuffer = new Response(resource).arrayBuffer();
-      return from(
-        arrayBuffer
-          .then((data) => workbook.xlsx.load(data))
-          .then(() => {
-            new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, closeoutState, estimate);
-            new DrawingsWorksheet(this.translocoService).export(workbook, allDrawings, estimate);
-            new BomWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, bomList, estimate);
-            
-            return workbook.xlsx.writeBuffer();
-          })
-      );
+      this.stateService.loadSubcontractors();
+      return combineLatest([this.stateService.closeoutState$, this.stateService.loadedSub$])
+      .pipe(
+        filter(([closeoutStateReloaded, loadedSubcontractors]) => loadedSubcontractors),
+        take(1),
+        switchMap(([closeoutStateReloaded,loadedSubcontractors]) => {
+        const workbook: Workbook = new Workbook();
+        const arrayBuffer = new Response(resource).arrayBuffer();
+        return from(
+          arrayBuffer
+            .then((data) => workbook.xlsx.load(data))
+            .then(() => {
+              new FinalPricingWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, closeoutStateReloaded, estimate);
+              new DrawingsWorksheet(this.translocoService).export(workbook, allDrawings, estimate);
+              new BomWorksheet(this.translocoService, this.translocoLocaleService).export(workbook, bomList, estimate);
+              
+              return workbook.xlsx.writeBuffer();
+            })
+        );
+      }))
     }
   }
+
+  private getData(){
+    
+  }
+
 
   private itemRollUp = (items: PricedItem[]) => {
     const keys = ['fittingId', 'size'];
