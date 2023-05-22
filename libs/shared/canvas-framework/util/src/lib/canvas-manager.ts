@@ -2273,8 +2273,6 @@ export class CanvasManager {
     const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
     if (image) {
       image.opacity = opacity;
-    } else {
-      console.log("CanvasManager.changeImageOpacity: No image!")
     }
 
     ActiveCanvas.requestRenderAll();
@@ -2285,8 +2283,6 @@ export class CanvasManager {
 
     if (image) {
       ActiveCanvas.applyColorToImage(image, color);
-    } else {
-      console.log("CanvasManager.changeImageColor: No image!")
     }
 
     ActiveCanvas.requestRenderAll();
