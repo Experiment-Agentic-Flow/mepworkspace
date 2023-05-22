@@ -5,10 +5,10 @@
   margin-right: 0px !important;
 }
 
-.edit-component{
-  background-color: #F1F1F6;
+.edit-component {
+  background-color: $col_neutral_gray_light;
   height: 100%;
-  &-header{
+  &-header {
     padding: 10px 0px;
     &-text {
       font-family: 'Open Sans';
@@ -21,20 +21,20 @@
   }
   .edit-component-search-wrapper {
     height: calc(100% - 56px) !important;
-    background-color: #FFFFFF;
+    background-color: $col_neutral_white;
   }
 }
 
 ::ng-deep #editComponentSearch {
   .search-panel {
-    border-top: 1px solid #BFBFC6;
+    border-top: 1px solid $col_gray_3;
   }
   #action-panel-view {
     padding-top: 0px !important;
-    border-top: 1px solid #BFBFC6;
+    border-top: 1px solid $col_gray_3;
   }
   #beginYourSearch {
-    border: none!important;
+    border: none !important;
   }
   .dx-datagrid-rowsview .dx-row {
     border-top: none;
@@ -44,4 +44,3 @@
     border: none !important;
   }
 }
-
