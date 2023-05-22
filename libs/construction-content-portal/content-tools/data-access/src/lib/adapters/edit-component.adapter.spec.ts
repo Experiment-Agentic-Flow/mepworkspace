@@ -9,7 +9,7 @@ import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import { PagedSearchResults, ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 import { Guid } from 'guid-typescript';
 
-describe('EditComponentAdapter', () => {     
+describe('EditComponentAdapter', () => {
   const filterMockData = [
     {
       filterKey: 'manufacturerName',
@@ -79,21 +79,19 @@ describe('EditComponentAdapter', () => {
       items: [
         {
           id: 180,
-          resUpc: 121316,
-          description: 'description-1-1',
-          resManufacturer: 'manufacturer-1-1',
-          resManufacturerCatalogCode: 'EMTELB1-1/2X30-1-1',
-          size: '1',
-          price: '166',
+          itemDescription: "121316",
+          manufacturer: 'description-1-1',
+          catalogNumber: 'manufacturer-1-1',
+          itemType: 'EMTELB1-1/2X30-1-1',
+          size: '1'
         },
         {
           id: 156,
-          resUpc: 198055,
-          description: 'description-1-2',
-          resManufacturer: 'manufacturer-1-2',
-          resManufacturerCatalogCode: 'EMTELB1-1/2X30-1-2',
-          size: '2',
-          price: '132',
+          itemDescription: "198055",
+          manufacturer: 'description-1-2',
+          catalogNumber: 'manufacturer-1-2',
+          itemType: 'EMTELB1-1/2X30-1-2',
+          size: '2'
         },
       ],
       totalItems: 972,
@@ -101,10 +99,10 @@ describe('EditComponentAdapter', () => {
     };
 
     const editComponentServiceStub = MockService(EditComponentService, {
-      search(pageNumber: number, pageSize: number): Observable<SearchResponse<AltItem>> {
+      search(pageNumber: number, pageSize: number): Observable<SearchResponse<EditComponenent>> {
         return of(searchMockData);
       },
-      mockAltItemsData(pageSize: number, pageNumber: number) {
+      mockEditComponentsData(pageSize: number, pageNumber: number) {
         return [];
       },
       getRandomInt(min: number, max: number) {

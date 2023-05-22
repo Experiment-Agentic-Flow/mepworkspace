@@ -13,7 +13,7 @@ export class ColumnFactory {
     const columns = [
       createColumnOptions({
         dataField: 'catalogNumber',
-        caption: this.translocoService.translate(`contentTools.catalogNumber`),
+        caption: this.translocoService.translate(`${this.baseTranslationSelector}.catalogNumber`),
       }),
       createColumnOptions({
         dataField: 'itemDescription',
