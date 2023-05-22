@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import { Observable, of } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { EditComponenent, ProductClassification } from '@hcworkspace/construction-content-portal/content-tools/model';
+import { EditComponent, ProductClassification } from '@hcworkspace/construction-content-portal/content-tools/model';
 import { ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 
 @Injectable({
@@ -11,7 +11,7 @@ import { ResultFilterCategory, SearchFilterCategory } from '@hcworkspace/shared/
 export class EditComponentService {
   constructor() {}
 
-  search(pageNumber: number, pageSize: number): Observable<SearchResponse<EditComponenent>> {
+  search(pageNumber: number, pageSize: number): Observable<SearchResponse<EditComponent>> {
     const totalItems = this.getRandomInt(pageSize, pageSize + 1000);
     const totalPages = Math.ceil(totalItems / pageSize);
     return of({
@@ -21,11 +21,11 @@ export class EditComponentService {
       items: this.mockEditComponentsData(pageSize, pageNumber),
       totalItems,
       totalPages,
-    } as SearchResponse<EditComponenent>);
+    } as SearchResponse<EditComponent>);
   }
 
   mockEditComponentsData = (pageSize: number, pageNumber: number) => {
-    const testData: Array<EditComponenent> = [];
+    const testData: Array<EditComponent> = [];
 
     for (let i = 0; i < pageSize; i++) {
       const id = (pageNumber * pageSize) + (i + 1);
@@ -37,7 +37,7 @@ export class EditComponentService {
         catalogNumber: `EMTELB1-1/2X30-${pageNumber}-${i + 1}`,
         itemType: `item-${pageNumber}-${i + 1}`,
         size: `${size}"`
-      } as EditComponenent);
+      } as EditComponent);
     }
 
     return testData;
