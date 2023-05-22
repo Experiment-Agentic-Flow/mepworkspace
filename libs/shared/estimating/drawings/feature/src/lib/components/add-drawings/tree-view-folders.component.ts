@@ -55,7 +55,7 @@ export class TreeViewFoldersComponent implements OnChanges {
     }
   }
 
-  hideDrawingsInFoldersTree(e: { itemElement: any; itemData: DrawingFileOrFolder }) {
+  onItemRendered(e: { itemElement: any; itemData: DrawingFileOrFolder }) {
     if (e.itemData.type === FILE_TYPE) {
       e.itemElement.parentElement.style.display = 'none';
     }

@@ -32,7 +32,7 @@
           <h1>Drawings in selected folder</h1>
           <div id="drawingNameCheckboxField">
             <label>
-              <input type="checkbox" />
+              <input type="checkbox" [checked]="allActiveFilesSelected$ | async" (change)="toggleActiveFilesSelection()" />
               Drawing Name
             </label>
           </div>

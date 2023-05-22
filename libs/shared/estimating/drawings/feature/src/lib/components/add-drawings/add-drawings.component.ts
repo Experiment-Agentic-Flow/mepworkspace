@@ -22,8 +22,43 @@ export class AddDrawingsComponent implements OnDestroy {
   activeFolderId$ = new BehaviorSubject<string>('');
   FILE_TYPE = FILE_TYPE;
 
-  drawingsFilesOrFolders$: Observable<DrawingFileOrFolder[]>;
-  activeFiles$: Observable<DrawingFileOrFolder[]>;
+  drawingsFilesOrFolders$ = combineLatest([
+    this.stateService.filesAndFolders$,
+    this.stateService.selectedProject$,
+  ]).pipe(
+    map(([filesAndFolders, selectedProject]) => {
+      const drawingsFilesOrFolders: DrawingFileOrFolder[] = filesAndFolders.map((fileOrFolder) => {
+        return {
+          id: fileOrFolder.id,
+          name: fileOrFolder.nm,
+          parentId: fileOrFolder.pid === selectedProject.rootId ? undefined : fileOrFolder.pid,
+          type: fileOrFolder.tp,
+          selected: false,
+        };
+      });
+
+      return this.filterFoldersWithoutDrawings(drawingsFilesOrFolders);
+    })
+  );
+
+  activeFiles$ = combineLatest([this.drawingsFilesOrFolders$, this.activeFolderId$, this.selectedFileIds$]).pipe(
+    map(([drawingsFilesOrFolders, activeFolderId, selectedFileIds]) => {
+      return drawingsFilesOrFolders
+        .filter((fileOrFolder) => fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE)
+        .map((file) => {
+          return {
+            ...file,
+            selected: selectedFileIds.includes(file.id),
+          };
+        });
+    })
+  );
+
+  allActiveFilesSelected$ = this.activeFiles$.pipe(
+    map((activeFiles) => {
+      return activeFiles.every((activeFile) => activeFile.selected);
+    })
+  );
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -36,43 +71,7 @@ export class AddDrawingsComponent implements OnDestroy {
     });
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      const selectedProjectId = selectedProject.id;
-      const rootId = selectedProject.rootId;
-
-      this.stateService.getFilesAndFolders(selectedProjectId);
-
-      this.drawingsFilesOrFolders$ = this.stateService.filesAndFolders$.pipe(
-        map((filesAndFolders) => {
-          const drawingsFilesOrFolders: DrawingFileOrFolder[] = filesAndFolders.map((fileOrFolder) => {
-            return {
-              id: fileOrFolder.id,
-              name: fileOrFolder.nm,
-              parentId: fileOrFolder.pid === rootId ? undefined : fileOrFolder.pid,
-              type: fileOrFolder.tp,
-              selected: false,
-            };
-          });
-
-          return this.filterFoldersWithoutDrawings(drawingsFilesOrFolders);
-        })
-      );
-
-      this.activeFiles$ = combineLatest([
-        this.drawingsFilesOrFolders$,
-        this.activeFolderId$,
-        this.selectedFileIds$,
-      ]).pipe(
-        map(([drawingsFilesOrFolders, activeFolderId, selectedFileIds]) => {
-          return drawingsFilesOrFolders
-            .filter((fileOrFolder) => fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE)
-            .map((file) => {
-              return {
-                ...file,
-                selected: selectedFileIds.includes(file.id),
-              };
-            });
-        })
-      );
+      this.stateService.getFilesAndFolders(selectedProject.id);
     });
   }
 
@@ -147,6 +146,23 @@ export class AddDrawingsComponent implements OnDestroy {
       });
       this.selectedFileIds$.next([...uniqueSelectedFileIds]);
     });
+  }
+
+  toggleActiveFilesSelection() {
+    combineLatest([this.activeFiles$, this.allActiveFilesSelected$])
+      .pipe(take(1))
+      .subscribe(([activeFiles, allActiveFilesSelected]) => {
+        const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
+        const shouldSelectActiveFiles = !allActiveFilesSelected;
+        activeFiles.forEach((activeFile) => {
+          if (shouldSelectActiveFiles) {
+            uniqueSelectedFileIds.add(activeFile.id);
+          } else {
+            uniqueSelectedFileIds.delete(activeFile.id);
+          }
+        });
+        this.selectedFileIds$.next([...uniqueSelectedFileIds]);
+      });
   }
 
   private isFileOrFolderInFolderOrNestedFolder(
