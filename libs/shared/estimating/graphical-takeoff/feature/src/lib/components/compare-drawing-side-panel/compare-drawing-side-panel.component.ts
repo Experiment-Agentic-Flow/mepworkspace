@@ -127,7 +127,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
 
   onChangedOverlaySettings(event: { isOverlayImage: boolean; color?: string, transparency?: number }) {
     if (this.currentOverlay && event) {
-      this.cloneAndReplaceCurrentOverlay();
+      this.currentOverlay = this.cloneAndReplaceOverlay(this.overlaysForDrawing, this.currentOverlay);
 
       if (event.isOverlayImage) {
         if (event.color != undefined)
@@ -145,19 +145,22 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     }
   }
 
-  cloneAndReplaceCurrentOverlay() {
+  cloneAndReplaceOverlay(overlayList: DrawingOverlay[], overlayInList: DrawingOverlay): DrawingOverlay {
     // for some reason, we are having trouble updating "this.currentOverlay" properties, javascript is 
     // throwing an exception about not allowing new fields to be added to the object, even though 
     // "this.currentOverlay" is a plain javascript object (not even a class object).  So we are cloning 
     // the object and replacing it in the "this.overlaysForDrawing" array.  This allows the assignments like   
     // "this.currentOverlay.initialDrawingColor = event.color" to proceed.
-    const newOverlay = { } as DrawingOverlay;
-    Object.assign(newOverlay, this.currentOverlay);
-    const index = this.overlaysForDrawing.indexOf(this.currentOverlay);
-    this.currentOverlay = newOverlay;
+    let newOverlay = overlayInList;
+    const index = overlayList.indexOf(overlayInList);
     if (index >= 0) {
-      this.overlaysForDrawing[index] = this.currentOverlay;
+      newOverlay = {} as DrawingOverlay;
+      Object.assign(newOverlay, overlayInList);
+
+      overlayList[index] = newOverlay;
     }
+
+    return newOverlay;
   }
 
   ngOnDestroy(): void {

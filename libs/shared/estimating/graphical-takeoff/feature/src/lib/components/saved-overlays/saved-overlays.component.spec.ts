@@ -149,7 +149,7 @@ describe('SavedOverlaysComponent', () => {
       component.toggleInProgress = true;
       component.lastItemClicked = '5678';
       const event = {
-        component: { name: 'last item clicked' },
+        component: { name: 'last item clicked', option: () => true },
         value: true,
       };
       spyOn(component.showOverlayClicked, 'emit');
@@ -165,7 +165,7 @@ describe('SavedOverlaysComponent', () => {
       component.toggleInProgress = true;
       component.lastItemClicked = '1234';
       const event = {
-        component: { name: 'last item clicked' },
+        component: { name: 'last item clicked', option: () => false },
         value: true,
       };
       spyOn(component.showOverlayClicked, 'emit');
@@ -179,7 +179,7 @@ describe('SavedOverlaysComponent', () => {
       component.toggleInProgress = true;
       component.lastItemClicked = '';
       const event = {
-        component: { name: 'last item clicked' },
+        component: { name: 'last item clicked', option: () => false },
         value: true,
       };
       spyOn(component.showOverlayClicked, 'emit');
@@ -191,7 +191,7 @@ describe('SavedOverlaysComponent', () => {
 
     it('should reset the current overlay use as background value to false if there is a current overlay and it is not the overlay in the event', () => {
       component.toggleInProgress = true;
-      component.currentOverlayToggleComponent = { component: { id: '5678' } };
+      component.currentOverlayToggleComponent = { component: { id: '5678' }, option: () => false };
       let previousOverlayValue = true;
       const event = { component: { id: '1234' } };
       component.lastItemClicked = 'abc';
@@ -199,6 +199,7 @@ describe('SavedOverlaysComponent', () => {
       component.currentOverlayToggleComponent = {
         option(property, value) {
           previousOverlayValue = value;
+          return value;
         },
       };
 
@@ -210,18 +211,19 @@ describe('SavedOverlaysComponent', () => {
     it('should not reset the current overlay use as background value to false if there is a current overlay and it is the overlay in the event', () => {
       component.toggleInProgress = true;
       let previousOverlayValue = true;
-      const currentOverlay = {
+      const currentOverlayToggleComponent = {
         option(property, value) {
           previousOverlayValue = value;
+          return value;          
         },
         id: '1234',
       };
       component.lastItemClicked = '1234';
             
       const event = {
-        component: currentOverlay,
+        component: currentOverlayToggleComponent,
       };
-      component.currentOverlayToggleComponent = currentOverlay;
+      component.currentOverlayToggleComponent = currentOverlayToggleComponent;
 
       component.onToggleValueChanged(event, '');
 
@@ -248,6 +250,7 @@ describe('SavedOverlaysComponent', () => {
       component.currentOverlayToggleComponent = {
         option(property, value) {
           previousOverlayValue = value;
+          return value;
         },
       };
 
@@ -267,6 +270,7 @@ describe('SavedOverlaysComponent', () => {
         option(property, value) {
           toggleValue = value;
           toggleProperty = property;
+          return value;          
         },
       };
 

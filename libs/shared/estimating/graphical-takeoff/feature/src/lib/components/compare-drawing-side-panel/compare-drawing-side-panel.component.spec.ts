@@ -586,4 +586,24 @@ describe('DrawingCompareSidePanelComponent', () => {
       expect(component.isExportOverlayPopupOpen).toBe(false);
     });
   });
+
+  describe('cloneAndReplaceOverlay', () => {
+    it('should cloneAndReplaceOverlay', () => {
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+      const overlay1: DrawingOverlay = { name: "first" } as DrawingOverlay;
+      const overlay2: DrawingOverlay = { name: "second" } as DrawingOverlay;
+      const overlay3: DrawingOverlay = { name: "third" } as DrawingOverlay;
+      const overlayList = [overlay1, overlay2];
+
+      let clone = component.cloneAndReplaceOverlay(overlayList, overlay2);
+
+      expect(clone === overlay2).toBeFalse();
+      expect(clone.name).toBe(overlay2.name);
+      expect(clone === overlayList[1]).toBeTrue();
+
+      clone = component.cloneAndReplaceOverlay(overlayList, overlay3);
+      expect(clone === overlay3).toBeTrue();
+    });
+  });  
 });
