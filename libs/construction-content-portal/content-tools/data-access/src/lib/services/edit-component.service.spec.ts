@@ -24,19 +24,18 @@ describe('EditComponentService', () => {
     });
   });
 
-  describe('mockAltItemsData()', () => {
-    it('should call mockAltItemsData method', () => {
+  describe('mockEditComponentsData()', () => {
+    it('should call mockEditComponentsData method', () => {
       const subject = TestBed.inject(EditComponentService);
-      const mockAltItemsDataSpy = spyOn(subject, 'mockAltItemsData').and.callThrough();
-      const mockData = subject.mockAltItemsData(1, 10);
-      expect(mockAltItemsDataSpy).toHaveBeenCalled();
+      const mockEditComponentsDataSpy = spyOn(subject, 'mockEditComponentsData').and.callThrough();
+      const mockData = subject.mockEditComponentsData(1, 10);
+      expect(mockEditComponentsDataSpy).toHaveBeenCalled();
       expect(mockData[0].id).toBeDefined();
-      expect(mockData[0].resUpc).toBeDefined();
-      expect(mockData[0].description).toEqual('description-10-1');
-      expect(mockData[0].resManufacturer).toEqual('manufacturer-10-1');
-      expect(mockData[0].resManufacturerCatalogCode).toEqual('EMTELB1-1/2X30-10-1');
+      expect(mockData[0].itemDescription).toBeDefined();
+      expect(mockData[0].manufacturer).toEqual('manufacturer-10-1');
+      expect(mockData[0].catalogNumber).toEqual('EMTELB1-1/2X30-10-1');
+      expect(mockData[0].itemType).toEqual('item-10-1');
       expect(mockData[0].size).toBeDefined();
-      expect(mockData[0].price).toBeDefined();
     });
   });
 
