@@ -1,1 +1,49 @@
-<p>settings works!</p>
+<div *transloco="let t; read: 'settings.settings'" class="settings-outer-wrapper">
+  <div id="settings-title" class="fx-layout-row header-row">
+    <div id="settingsTitle" class="header">{{ t('settings') }}</div>
+  </div>
+  <div id="settings-wrapper" class="fx-layout-row">
+    <div id="settings-side-wrapper" class="fx-flex-20">
+      <div
+        class="fx-layout-row settings-side-wrapper-title"
+        [ngClass]="{ 'settings-tab-wrapper': isNotificationSettingsVisible }"
+        (click)="onSettingsClick('notification')"
+      >
+        <div class="fx-flex-80 fx-layout-align-start">
+          <span class="side-menu-title" id="notificationSettingsTitle">
+            {{ t('notificationSettings') }}
+          </span>
+        </div>
+        <div class="fx-flex-20 fx-layout-align-end">
+          <dx-button
+            id="notificationSettingsIcon"
+            class="setting-tab-icon"
+            type="normal"
+            stylingMode="contained"
+            icon="chevronright"
+          ></dx-button>
+        </div>
+      </div>
+      <div
+        class="fx-layout-row settings-side-wrapper-title"
+        [ngClass]="{ 'settings-tab-wrapper': !isNotificationSettingsVisible }"
+        (click)="onSettingsClick('integration')"
+      >
+        <div class="fx-flex-80 fx-layout-align-start">
+          <span class="side-menu-title" id="integrationSettingsTitle">
+            {{ t('integrationSettings') }}
+          </span>
+        </div>
+        <div class="fx-flex-20 fx-layout-align-end">
+          <dx-button id="integrationSettingsIcon" class="setting-tab-icon" icon="chevronright"></dx-button>
+        </div>
+      </div>
+    </div>
+    <div id="settings-content-wrapper" class="fx-flex-80">
+      <mep-notification-settings *ngIf="isNotificationSettingsVisible;else integrationSettingsContent"></mep-notification-settings>
+      <ng-template #integrationSettingsContent>
+        <mep-integration-settings></mep-integration-settings>
+      </ng-template>
+    </div>
+  </div>
+</div>
