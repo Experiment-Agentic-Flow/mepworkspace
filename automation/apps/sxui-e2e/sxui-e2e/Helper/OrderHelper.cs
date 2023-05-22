@@ -11,6 +11,7 @@ namespace sxui_e2e.Helper
 {
   public class OrderHelper
   {
+    public BOMFieldsData _bOMFieldsData;
     private BOMDetailPage _bOMDetailPage;
     private BOMHelper _bOMHelper;
     private BOMListPage _bOMListPage;
@@ -77,9 +78,7 @@ namespace sxui_e2e.Helper
           _myOrdersPage.WaitUntilOrderNumberIsVisible();
           _myOrdersPage.ClickOrderNumber();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
-          _orderDetailPage.ClickDeleteOrderIcon();
-          _orderDetailPage.WaitUntilConfirmationPopUpVisible();
-          _orderDetailPage.ClickConfirmationButton();
+          DeleteConfirmation();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
           _spinner.WaitForBigBlueSpinnerToBeInvisible();
         }
@@ -93,9 +92,23 @@ namespace sxui_e2e.Helper
       _orderDetailPage.ClickItemRow();
       // powernap usually not needed here but if system is running slow, the extra milliseconds are needed
       _waitHelper.PowerNap("medium");
-      _orderDetailPage.ClickDeleteItemIcon();
+      DeleteConfirmation();
+    }
+
+    public void DeleteConfirmation()
+    {
+      _orderDetailPage.ClickDeleteOrderIcon();
       _orderDetailPage.WaitUntilConfirmationPopUpVisible();
       _orderDetailPage.ClickConfirmationButton();
+    }
+
+    public void EditItemQuantity(string value)
+    {
+      if (value == "greater") EnterQuantity(_bOMFieldsData.BOMItemGreaterQuantity);
+      else EnterQuantity(_bOMFieldsData.BOMItemLesserQuantity);
+      _orderDetailPage.WaitUntilItemQuantityVisible();
+      SendOrder();
+      _orderDetailPage.ClickBreadcrumbBom();
     }
 
     public void EditOrder()
@@ -107,6 +120,7 @@ namespace sxui_e2e.Helper
 
     public void EnterDeliveryDetails()
     {
+      ;
       _orderDetailPage.ClickDeliveryDetailsTab();
       _orderDetailPage.EnterRequiredDate(_orderFieldsData.RequiredDate);
       _orderDetailPage.ClickBillingCountryDropDownArrow();
@@ -134,7 +148,6 @@ namespace sxui_e2e.Helper
     public void FillOutOrder(string ordertype)
     {
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
-      _waitHelper.PowerNap("medium");
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickOrderButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -144,6 +157,7 @@ namespace sxui_e2e.Helper
 
       if (ordertype == "manual")
       {
+        _waitHelper.PowerNap("medium");
         _orderDetailPage.ClickEmailOrderToSupplierCheckbox();
         _orderDetailPage.EnterContactEmail(_orderFieldsData.ContactEmail);
       }
@@ -204,6 +218,7 @@ namespace sxui_e2e.Helper
     public void InitializeOrderData(int index)
     {
       _orderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[index];
+      _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
     }
 
     public void SaveAndFindOrder(string expectedOrder)
