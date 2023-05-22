@@ -24,13 +24,15 @@ export class ProjectNameBreadcrumbResolver implements Resolve<BreadcrumbData[]> 
       this.stateService.selectedProject$,
     ]).pipe(
       map(([projectTranslated, selectedProject]) => {
+        const projectsText = projectTranslated[0];
+        const noProjectText = projectTranslated[1];
         let projectBreadCrumb: BreadcrumbData = {
           path: '/projects',
-          name: projectTranslated[0],
+          name: projectsText,
         };
 
         let projectNameBreadCrumb: BreadcrumbData = {
-          name: selectedProject && selectedProject.id ? selectedProject.name : projectTranslated[1],
+          name: selectedProject && selectedProject.id ? selectedProject.name : noProjectText,
           path: selectedProject && selectedProject.id ? `${selectedProject.id}/estimates` : 'noproject/estimates',
         };
 
