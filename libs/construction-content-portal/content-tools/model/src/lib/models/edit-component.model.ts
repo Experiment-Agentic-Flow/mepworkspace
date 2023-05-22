@@ -1,4 +1,4 @@
-export class EditComponenent {
+export class EditComponent {
   id!: number;
   catalogNumber!: string;
   itemDescription!: string;
