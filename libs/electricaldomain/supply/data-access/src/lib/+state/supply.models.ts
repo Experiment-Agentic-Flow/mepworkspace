@@ -58,3 +58,17 @@ export interface ApplyResponse{
   success: boolean
   errors: Array<string>
 }
+
+// Class used for the [FromBody] request of the GetFaultLevels service.
+export interface GetFaultLevelsRequest extends FaultLevels{
+  // The Fault Levels property that is being changed by the user, can be either FaultCurrent, PowerFactor, Ze, Re or Xe.
+  changedFaultLevelsProperty: string;
+  // The type: "Earth" for earth type or "Phase" for phase (line) type.
+  type: string;
+  // The system earthing: "TT" or "TN".
+  systemEarthing: string;
+  // The phase: 1 for Single Phase or 3 for Three Phase.
+  phase: number;
+  // The Nominal Voltage in V.
+  nominalVoltage: number;
+}

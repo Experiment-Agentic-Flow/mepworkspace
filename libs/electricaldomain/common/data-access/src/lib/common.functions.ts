@@ -1,4 +1,4 @@
-import { Phase, NumberOptions } from './common.models';
+import { Phase, NumberOptions, SystemEarthing } from './common.models';
 
 /**
  * Determines if the phase is of type three phase.
@@ -6,9 +6,17 @@ import { Phase, NumberOptions } from './common.models';
  * @returns true if phase is of type three phase.
  */
 export const isThreePhase = (phase: Phase): boolean => {
-    // Phase correspondence: SingleA -> 1, SingleB -> 2, SingleC -> 3, Three -> 4. Thus, if phase is 4 then it is three phase.
     return Phase[phase] === "Three";
   };
+
+/**
+ * Determines if the system earthing is of type TN.
+ * @param phase
+ * @returns true if the system earthing is of type TN.
+ */
+export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
+  return SystemEarthing[systemEarthing] === "Tn";
+};
 
 /**
  * Checks if the value of type number is valid based on the numberOptions.

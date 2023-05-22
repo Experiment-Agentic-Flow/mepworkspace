@@ -69,6 +69,50 @@ on(SupplyActions.update3PhaseVoltageSuccess,(state, {voltage}) =>({...state,
   })),
 on(SupplyActions.update3PhaseVoltageFailure, (state, {error}) => ({...state, error, loaded: true})),
 
+on(SupplyActions.getFaultLevels, (state) => ({...state, loaded: false, error: null}) ),
+on(SupplyActions.getFaultLevelsSuccess,(state, {typeOfFaultLevel, faultLevels}) =>{
+  if(typeOfFaultLevel === "Phase"){
+    return ({...state, 
+      loaded: true,
+      supplyEntity: 
+        {...state.supplyEntity, 
+          currentState: 
+          {...state.supplyEntity?.currentState,
+            phaseFaultLevels:
+            {...state.supplyEntity?.currentState?.phaseFaultLevels!, 
+              faultCurrent: faultLevels.faultCurrent,
+              powerFactor: faultLevels.powerFactor,
+              ze: faultLevels.ze,
+              re: faultLevels.re,
+              xe: faultLevels.xe
+            }
+          }
+        }
+      });
+  }
+  else if(typeOfFaultLevel === "Earth"){
+    return ({...state, 
+      loaded: true,
+      supplyEntity: 
+        {...state.supplyEntity, 
+          currentState: 
+          {...state.supplyEntity?.currentState,
+            earthFaultLevels:
+            {...state.supplyEntity?.currentState?.earthFaultLevels!, 
+              faultCurrent: faultLevels.faultCurrent,
+              powerFactor: faultLevels.powerFactor,
+              ze: faultLevels.ze,
+              re: faultLevels.re,
+              xe: faultLevels.xe
+            }
+          }
+        }
+      });
+  }
+  return state;
+}),
+on(SupplyActions.getFaultLevelsFailure, (state, {error}) => ({...state, error, loaded: true})),
+
 on(SupplyActions.setPhase,(state, {phase}) =>({...state, 
   supplyEntity: 
     {...state.supplyEntity, 
@@ -143,6 +187,126 @@ on(SupplyActions.setProtectiveEquipotentialBonding,(state, {protectiveEquipotent
       }
     }
   })),
+
+  on(SupplyActions.setFaultLevelFaultCurrent,(state, {typeOfFaultLevel, faultLevelFaultCurrent}) =>{
+    if(typeOfFaultLevel === "Phase"){
+      return ({...state, 
+        supplyEntity: 
+          {...state.supplyEntity, 
+            currentState: 
+            {...state.supplyEntity?.currentState,
+              phaseFaultLevels:
+              {...state.supplyEntity?.currentState?.phaseFaultLevels!, faultCurrent: faultLevelFaultCurrent
+              }
+            }
+          }
+        });
+    }
+    else if(typeOfFaultLevel === "Earth"){
+      return ({...state, 
+        supplyEntity: 
+          {...state.supplyEntity, 
+            currentState: 
+            {...state.supplyEntity?.currentState,
+              earthFaultLevels:
+              {...state.supplyEntity?.currentState?.earthFaultLevels!, faultCurrent: faultLevelFaultCurrent
+              }
+            }
+          }
+        });
+    }
+    return state;
+  }),
+
+  on(SupplyActions.setFaultLevelPowerFactor,(state, {typeOfFaultLevel, faultLevelPowerFactor}) =>{
+    if(typeOfFaultLevel === "Phase"){
+      return ({...state, 
+        supplyEntity: 
+          {...state.supplyEntity, 
+            currentState: 
+            {...state.supplyEntity?.currentState,
+              phaseFaultLevels:
+              {...state.supplyEntity?.currentState?.phaseFaultLevels!, powerFactor: faultLevelPowerFactor
+              }
+            }
+          }
+        });
+    }
+    else if(typeOfFaultLevel === "Earth"){
+      return ({...state, 
+        supplyEntity: 
+          {...state.supplyEntity, 
+            currentState: 
+            {...state.supplyEntity?.currentState,
+              earthFaultLevels:
+              {...state.supplyEntity?.currentState?.earthFaultLevels!, powerFactor: faultLevelPowerFactor
+              }
+            }
+          }
+        });
+    }
+    return state;
+  }),
+
+  on(SupplyActions.setFaultLevelZe,(state, {typeOfFaultLevel, faultLevelZe}) =>{
+    if(typeOfFaultLevel === "Phase"){
+      return ({...state, 
+        supplyEntity: 
+          {...state.supplyEntity, 
+            currentState: 
+            {...state.supplyEntity?.currentState,
+              phaseFaultLevels:
+              {...state.supplyEntity?.currentState?.phaseFaultLevels!, ze: faultLevelZe
+              }
+            }
+          }
+        });
+    }
+    else if(typeOfFaultLevel === "Earth"){
+      return ({...state, 
+        supplyEntity: 
+          {...state.supplyEntity, 
+            currentState: 
+            {...state.supplyEntity?.currentState,
+              earthFaultLevels:
+              {...state.supplyEntity?.currentState?.earthFaultLevels!, ze: faultLevelZe
+              }
+            }
+          }
+        });
+    }
+    return state;
+  }),
+
+  on(SupplyActions.setFaultLevelRe,(state, {typeOfFaultLevel, faultLevelRe}) =>{
+    if(typeOfFaultLevel === "Phase"){
+      return ({...state, 
+        supplyEntity: 
+          {...state.supplyEntity, 
+            currentState: 
+            {...state.supplyEntity?.currentState,
+              phaseFaultLevels:
+              {...state.supplyEntity?.currentState?.phaseFaultLevels!, re: faultLevelRe
+              }
+            }
+          }
+        });
+    }
+    else if(typeOfFaultLevel === "Earth"){
+      return ({...state, 
+        supplyEntity: 
+          {...state.supplyEntity, 
+            currentState: 
+            {...state.supplyEntity?.currentState,
+              earthFaultLevels:
+              {...state.supplyEntity?.currentState?.earthFaultLevels!, re: faultLevelRe
+              }
+            }
+          }
+        });
+    }
+    return state;
+  }),
 );
 
 export function supplyReducer(state: SupplyState | undefined, action: Action) {

@@ -13,6 +13,15 @@
         &nbsp;
         <input type="text" [(ngModel)]="supply.description" name="Description" />
       </div>
+      <br>
+      <mep-supply-fault-levels
+        [phaseFaultLevels]="supply.phaseFaultLevels"
+        [earthFaultLevels]="supply.earthFaultLevels"
+        [phaseFaultLevelsOptions]="phaseFaultLevelsOptions"
+        [earthFaultLevelsOptions]="earthFaultLevelsOptions"
+        (isValidPhaseFaultLevels)="isValidPhaseFaultLevels=$event"
+        (isValidEarthFaultLevels)="isValidEarthFaultLevels=$event">
+      </mep-supply-fault-levels>
     </section>
     <section id="connection-section">
       <h3>Connection</h3>
@@ -59,12 +68,14 @@
         [ttEarthingSettings]="supply.ttEarthingSettings"
         (isValid)="isValidSystemEarthing=$event">
       </mep-supply-system>
-      
-      <!-- TODO 
-      <div>
-        <h4>Calculate fault levels from supply parameters</h4>
-      </div>
-      -->
+      <!-- <br>
+      <mep-supply-fault-levels
+        [phaseFaultLevels]="supply.phaseFaultLevels"
+        [earthFaultLevels]="supply.earthFaultLevels"
+        [phaseFaultLevelsOptions]="phaseFaultLevelsOptions"
+        [earthFaultLevelsOptions]="earthFaultLevelsOptions"
+        (isValidPhaseFaultLevels)="isValidPhaseFaultLevels=$event"
+        (isValidEarthFaultLevels)="isValidEarthFaultLevels=$event"> -->
     </section>
   
     <br>
