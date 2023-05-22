@@ -21,13 +21,27 @@ export class SavedOverlaysComponent {
   selectedItem;
   selectedKeys = [];
   toggleInProgress = false;
-  currentOverlayToggleComponent: { component?: {id: string}, option?: (key, value) => void};
+  currentOverlayToggleComponent: { component?: {id: string}, option?: (key: string, value?: boolean) => boolean};
   lastItemClicked : string;
-  
+  currentToggledOnId : string;  
+
   constructor(private savedOverlaysService: SavedOverlaysService) {
     this.savedOverlaysService.notifyOverlayClosed$.subscribe(x => {
-      this.currentOverlayToggleComponent.option('value',false);
+      this.setCurrentOverlayToggleState(false);
     })
+  }
+
+  setCurrentOverlayToggleState(state: boolean) {
+    if (this.currentOverlayToggleComponent?.option)
+      this.currentOverlayToggleComponent.option('value', state);
+  }
+
+  getCurrentOverlayToggleState(): boolean {
+    let state = false;
+    if (this.currentOverlayToggleComponent?.option)
+      state = this.currentOverlayToggleComponent.option('value');
+
+    return state;
   }
 
   onToggleValueChanged(e, itemId) {
@@ -36,9 +50,14 @@ export class SavedOverlaysComponent {
     this.toggleInProgress = false;
     if (valueWasChangedByUser) {
       if (this.currentOverlayToggleComponent && this.currentOverlayToggleComponent !== e.component) {
-        this.currentOverlayToggleComponent.option('value', false);
+        this.setCurrentOverlayToggleState(false);
       }
+
       this.currentOverlayToggleComponent = e.component;
+      if (this.getCurrentOverlayToggleState())
+        this.currentToggledOnId = itemId;
+      else
+        this.currentToggledOnId = undefined;
 
       this.showOverlayClicked.emit({ show: e.value, overlayId: itemId });
     }
@@ -82,7 +101,7 @@ export class SavedOverlaysComponent {
   deselectAll(){
     this.selectedKeys = [];
     this.selectedItem = null;
-    this.currentOverlayToggleComponent?.option('value', false);
+    this.setCurrentOverlayToggleState(false);
     this.currentOverlayToggleComponent = null;
   }
 }
