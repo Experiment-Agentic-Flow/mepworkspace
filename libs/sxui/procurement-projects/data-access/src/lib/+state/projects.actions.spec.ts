@@ -44,4 +44,16 @@ describe('Projects Actions', () => {
   it('should return loadBomFailure action', () => {
     expect(fromProjects.loadBomFailure({ errorMessage: 'failure' }).type).toBe('[Procurement Projects] Load Bom Failure');
   });
+
+  it('should return loadErpProjects action', () => {
+    expect(fromProjects.loadErpProjects({ pageNumber: 1, pageSize: 1 }).type).toBe('[Contrator Integration] Load Erp Projects');
+  });
+
+  it('should return loadErpProjectsSuccess action', () => {
+    expect(fromProjects.loadErpProjectsSuccess({ erpProjects: undefined }).type).toBe('[Contrator Integration] Load Erp Projects Success');
+  });
+
+  it('should return loadErpProjectsFailure action', () => {
+    expect(fromProjects.loadErpProjectsFailure({ errorMessage: 'failure' }).type).toBe('[Contrator Integration] Load Erp Projects Failure');
+  });
 });

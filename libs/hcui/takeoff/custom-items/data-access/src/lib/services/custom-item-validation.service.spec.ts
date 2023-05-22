@@ -1,20 +1,15 @@
-import { CustomItemValidationService } from './custom-item-validation.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { CustomItemsConfig } from '../config/custom-items.config';
-
+import { CustomItemValidationService } from './custom-item-validation.service';
 
 describe('CustomItemValidationService', () => {
-
   beforeEach(() => {
     const configStub = {};
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        CustomItemValidationService,
-        { provide: CustomItemsConfig, useFactory: () => configStub },
-      ],
+      providers: [CustomItemValidationService, { provide: CustomItemsConfig, useFactory: () => configStub }],
     });
   });
 

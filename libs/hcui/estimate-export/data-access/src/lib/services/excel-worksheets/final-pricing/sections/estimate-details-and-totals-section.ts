@@ -61,7 +61,7 @@ export class EstimateDetailsAndTotalsSection {
           minimumFractionDigits: 3,
           maximumFractionDigits: 3,
         }),
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.totalLaborHours'),
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.totalDirectLabourHours'),
       },
       projectTotal: {
         cellValue: this.translocoLocaleService.localizeNumber(

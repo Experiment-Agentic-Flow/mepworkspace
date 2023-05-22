@@ -111,11 +111,11 @@
       "placeholder": "Entfernung eingeben",
       "setScale": "Masstab setzen"
     },
-    "renameCurrentDrawing": "Aktuelle Zeichnung umbenennen",
+    "renameCurrentDrawing": "Zeichnung umbenennen",
     "nameRequired": "Name ist erforderlich",
     "duplicateDrawingName": "Bitte geben Sie einen eindeutigen Namen für die Zeichnung ein",
     "cancel": "Abbrechen",
-    "commit": "Übernehmen",
+    "save": "Speichern",
     "manualRenameDrawing": "Manuelles Umbenennen",
     "autoRenameDrawing": "Automatisches Umbenennen"
   },

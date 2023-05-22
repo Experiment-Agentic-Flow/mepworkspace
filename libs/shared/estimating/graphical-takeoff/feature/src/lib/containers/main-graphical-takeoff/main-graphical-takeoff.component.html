@@ -68,6 +68,11 @@
   <div *ngIf="showManualRename" class="rename-drawing-container">
       <mep-rename-drawing></mep-rename-drawing>
   </div>
+  <ng-template #renameManual>
+    <div class="rename-drawing-container">
+      <mep-rename-drawing></mep-rename-drawing>
+    </div>
+  </ng-template>
 </div>
 <div
   id="takeoffMasterContainer"
