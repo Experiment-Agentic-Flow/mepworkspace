@@ -59,6 +59,10 @@ export class BomGridColumnDefinition {
     caption: this.translocoService.translate('procurementProjects.projectDetails.bomGrid.estimatePrice'),
     dataField: 'sourcePrice',
     name: 'sourcePrice',
+    customCellTemplate: {
+      templateName: 'supplierPriceCellTemplate',
+      component: SupplierPriceCellTemplateComponent,
+    },
   });
 
   priceQuantity = createColumnOptions({
@@ -152,7 +156,9 @@ export class BomGridColumnDefinition {
     });
 
   calculateSupplierNameValue(bomLineModel: any) {
-    return bomLineModel.supplierId && bomLineModel.supplierName && bomLineModel.supplierName.trim() !== '' ? bomLineModel.supplierName : null;
+    return bomLineModel.supplierId && bomLineModel.supplierName && bomLineModel.supplierName.trim() !== ''
+      ? bomLineModel.supplierName
+      : null;
   }
 
   calculateSupplierNameCellValue(bomLineModel: any) {
