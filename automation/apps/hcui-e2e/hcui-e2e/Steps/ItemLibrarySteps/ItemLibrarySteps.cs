@@ -146,6 +146,13 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.DeleteAllFolders();
       _itemLibraryHelper.DeleteAllItemLists();
     }
+    [When(@"the estimator creates an item list in a folder")]
+    public void WhenTheEstimatorCreatesAnItemListInAFolder()
+    {
+      WhenTheEstimatorCreatesAFolder();
+      _itemsPage.DoubleClickFolderDisplayed();
+      _itemLibraryHelper.CreateItemListFromFolder(_itemLibrary.ItemListName);
+    }
 
     [When(@"the estimator creates an item in an item list")]
     public void WhenTheEstimatorCreatesAnItemInAnItemList()
