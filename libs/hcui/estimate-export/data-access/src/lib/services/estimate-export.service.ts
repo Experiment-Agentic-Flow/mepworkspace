@@ -16,7 +16,7 @@ import { StateService } from '../aplication-services/state.service';
 import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pricing-worksheet';
 import { BomWorksheet } from './excel-worksheets/bom/bom-worksheet';
 import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
-import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { filter, switchMap, take, takeUntil } from 'rxjs/operators';
 import {OldEstimateExportService } from './old-estimate-export.service';
 
 type fileSaverType = { saveAs: Function };
@@ -42,7 +42,6 @@ export class EstimateExportService {
       this.improveFinalPricing = featureImproveFinalPricing
     });
    }
-
  
   getExcelTemplate(): Observable<Blob> {
     if (!this.improveFinalPricing){
@@ -71,7 +70,7 @@ export class EstimateExportService {
       .pipe(
         filter(([closeoutStateReloaded, loadedSubcontractors,loadedEquipment, loadedGeneralExpense ]) => loadedSubcontractors && loadedEquipment && loadedGeneralExpense),
         take(1),
-        switchMap(([closeoutStateReloaded,loadedSubcontractors]) => {
+        switchMap(([closeoutStateReloaded]) => {
         const workbook: Workbook = new Workbook();
         const arrayBuffer = new Response(resource).arrayBuffer();
         return from(
@@ -88,8 +87,6 @@ export class EstimateExportService {
       }))
     }
   }
-
-
 
   private itemRollUp = (items: PricedItem[]) => {
     const keys = ['fittingId', 'size'];
