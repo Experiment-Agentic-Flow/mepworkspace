@@ -245,7 +245,7 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[1].menuBottom.length).toEqual(2);
-    expect(emissions[1].menuBottom[1].id).toEqual('menuSettings');
+    expect(emissions[0].menuBottom.length).toEqual(2);
+    expect(emissions[0].menuBottom[1].id).toEqual('menuSettings');
   });
 });
