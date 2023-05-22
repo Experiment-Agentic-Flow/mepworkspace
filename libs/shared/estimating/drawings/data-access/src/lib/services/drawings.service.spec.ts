@@ -1,32 +1,33 @@
-import { TestBed, tick, fakeAsync } from '@angular/core/testing';
-import { DrawingsService, UploadDocument } from './drawings.service';
-import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { Store } from '@ngrx/store';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Store } from '@ngrx/store';
+import { MockService } from 'ng-mocks';
+import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
+import { DrawingsService, UploadDocument } from './drawings.service';
 
 describe('DrawingService', () => {
+  let drawingsDataAccessConfig: DrawingsDataAccessConfig;
+  const serverlessUrl = 'http://service/conversionserverless';
+
   beforeEach(() => {
     const store: Store<any> = <any>{
       select: () => {},
     };
 
-    const configStub = {
-      get drawingsURI() {
-        return '';
-      },
-      get drawingsConvertServerlessURI() {
-        return '';
-      },
-    } as DrawingsDataAccessConfig;
+    drawingsDataAccessConfig = MockService(DrawingsDataAccessConfig, {
+      drawingScalesURI: 'http://service/drawing-scale',
+      drawingsURI: 'http://service/drawings',
+      drawingsConvertServerlessURI: serverlessUrl,
+      connectURI: 'trimble-connect-url',
+    });
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         DrawingsService,
-        { provide: DrawingsDataAccessConfig, useFactory: () => configStub },
+        { provide: DrawingsDataAccessConfig, useValue: drawingsDataAccessConfig },
         { provide: Store, useFactory: () => store },
       ],
     });
@@ -39,9 +40,6 @@ describe('DrawingService', () => {
 
   describe('getDrawingsForEstimate', () => {
     it('should make a request to the drawings endpoint with the specified id', () => {
-      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
@@ -54,9 +52,6 @@ describe('DrawingService', () => {
     });
 
     it('should return drawings', () => {
-      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject: DrawingsService = TestBed.inject(DrawingsService);
@@ -72,9 +67,6 @@ describe('DrawingService', () => {
       it('should send a patch request to replace drawing name', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.updateDrawingName('drawing-1', 'new name').subscribe((drawings) => {});
 
@@ -89,9 +81,6 @@ describe('DrawingService', () => {
     describe('swapDrawings', () => {
       it('should send a patch request to swap drawing1 with drawing2 and changing the name if drawing 1 ', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject
@@ -114,9 +103,6 @@ describe('DrawingService', () => {
       it('should send a patch request to replace drawing order', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.updateDrawingOrder('drawing-1', 5).subscribe((drawings) => {});
 
@@ -132,9 +118,6 @@ describe('DrawingService', () => {
       it('should send a patch request to replace drawing scale', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.updateDrawingScale('drawing-1', 5).subscribe((drawings) => {});
 
@@ -149,9 +132,6 @@ describe('DrawingService', () => {
     describe('updateDrawingFullScale', () => {
       it('should send a patch request to replace drawing full scale', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
         const scale = <Scale>{
           id: 'scale-id',
@@ -177,15 +157,14 @@ describe('DrawingService', () => {
     describe('swapDrawingOverlay', () => {
       it('should send a patch request to swap the ids on overlays that have either drawing id', () => {
         const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-  
+
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
         const subject: DrawingsService = TestBed.inject(DrawingsService);
 
         const overlay = <any>{
-          initialDrawingId: "1234",
-          revisedDrawingId: "5678",
-          estimateId: "Est_1234"
+          initialDrawingId: '1234',
+          revisedDrawingId: '5678',
+          estimateId: 'Est_1234',
         };
 
         subject.swapDrawingOverlay(overlay).subscribe();
@@ -195,9 +174,9 @@ describe('DrawingService', () => {
         const req = httpTestingController.expectOne(expectedUrl);
         expect(req.request.method).toEqual('PATCH');
         expect(req.request.body).toEqual({
-          initialDrawingId: "1234",
-          revisedDrawingId: "5678",
-          estimateId: "Est_1234"
+          initialDrawingId: '1234',
+          revisedDrawingId: '5678',
+          estimateId: 'Est_1234',
         });
 
         req.flush([]);
@@ -207,9 +186,6 @@ describe('DrawingService', () => {
     describe('updateMultipleDrawingsFullScale', () => {
       it('should send a post request to update scale on multiple drawings', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
         const scale = <Scale>{
           id: 'scale-id',
@@ -233,9 +209,6 @@ describe('DrawingService', () => {
       it('should send a patch request to replace drawing rotation', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.updateDrawingRotation('drawing-1', 5).subscribe((drawings) => {});
 
@@ -250,9 +223,6 @@ describe('DrawingService', () => {
     describe('saveLegend', () => {
       it('should send a patch request to replace drawing rotation', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject
@@ -285,9 +255,6 @@ describe('DrawingService', () => {
       it('should call the delete drawing endpoint using the DELETE request method', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject.deleteDrawing('drawing-1').subscribe();
 
@@ -300,9 +267,6 @@ describe('DrawingService', () => {
     describe('deleteDrawings', () => {
       it('should call the delete drawings endpoint using the DELETE request method', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-        const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-        spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
         const mockDrawingIds = ['drawing-1', 'drawing-2'];
         const subject: DrawingsService = TestBed.inject(DrawingsService);
@@ -318,9 +282,6 @@ describe('DrawingService', () => {
 
   describe('saveDocumentToConvert', () => {
     it('should PUT document to convert', (done) => {
-      const config = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(config, 'drawingsURI').and.returnValue('http://service/drawings');
-
       const subject = TestBed.inject(DrawingsService);
       subject.saveDocumentToConvert('test-documentId', 'test-estimateId').subscribe((result) => {
         expect(result).toEqual({ documentId: 'uploaded-test-documentId' } as UploadDocument);
@@ -343,9 +304,6 @@ describe('DrawingService', () => {
 
   describe('updateCustomerForDrawingsOfEstimate', () => {
     it('should call update customer endpoint with given estimate id', (done) => {
-      const config = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(config, 'drawingsURI').and.returnValue('http://service/drawings');
-
       const subject = TestBed.inject(DrawingsService);
       subject.updateCustomerForDrawingsOfEstimate('test-estimateId').subscribe((result) => {
         expect(result).toEqual({ drawingsUpdatedCount: 1 });
@@ -363,10 +321,6 @@ describe('DrawingService', () => {
 
   describe('requestUploadDrawings', () => {
     it('should make a request to the converion serverless upload endpoint', () => {
-      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      const serverlessUrl = 'http://service/conversionserverless';
-      spyOnProperty(configStub, 'drawingsConvertServerlessURI').and.returnValue(serverlessUrl);
-
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
@@ -431,12 +385,8 @@ describe('DrawingService', () => {
     });
   });
 
-  describe('queryuploadedDrawings', () => {
+  describe('queryUploadedDrawing()', () => {
     it('should make a request to the conversion serverless GetConversionRecords endpoint', () => {
-      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      const serverlessUrl = 'http://service/conversionserverless';
-      spyOnProperty(configStub, 'drawingsConvertServerlessURI').and.returnValue(serverlessUrl);
-
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
@@ -457,9 +407,6 @@ describe('DrawingService', () => {
   describe('updateDrawingStatus', () => {
     it('should send a patch request to replace drawing status', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
       const subject: DrawingsService = TestBed.inject(DrawingsService);
       subject.updateDrawingStatus('drawing-1', 1).subscribe((drawings) => {});
@@ -491,7 +438,6 @@ describe('DrawingService', () => {
   describe('drawingNameExists', () => {
     it('should check for duplicate drawing name', () => {
       const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
@@ -511,7 +457,6 @@ describe('DrawingService', () => {
   describe('restoreDrawing', () => {
     it('should restore deleted drawing', () => {
       const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
@@ -532,7 +477,6 @@ describe('DrawingService', () => {
   describe('saveDrawingOverlay', () => {
     it('should save drawing overlay', () => {
       const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
@@ -553,13 +497,12 @@ describe('DrawingService', () => {
   describe('replaceDrawingOverlay', () => {
     it('should replace drawing overlay', () => {
       const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
       let emittedResult = null;
-      const mockOverlay = <DrawingOverlay>{initialDrawingId: "1234"};
+      const mockOverlay = <DrawingOverlay>{ initialDrawingId: '1234' };
       subject.replaceDrawingOverlay(mockOverlay).subscribe((result) => (emittedResult = result));
 
       const expectedUrl = configStub.drawingsURI + '/overlay/replace';
@@ -574,8 +517,6 @@ describe('DrawingService', () => {
   describe('getDrawingOverlays', () => {
     it('should get drawing overlays', () => {
       const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
@@ -595,9 +536,6 @@ describe('DrawingService', () => {
     it('should call the delete drawing overlay endpoint using the DELETE request method', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
       const subject: DrawingsService = TestBed.inject(DrawingsService);
       subject.deleteDrawingOverlay('drawing-overlay-1').subscribe();
 
@@ -611,9 +549,6 @@ describe('DrawingService', () => {
     it('should call the deleteAllAssociatedOverlaysForDrawing endpoint using the DELETE request method', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const configStub: DrawingsDataAccessConfig = TestBed.inject(DrawingsDataAccessConfig);
-      spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
-
       const subject: DrawingsService = TestBed.inject(DrawingsService);
       subject.deleteAllAssociatedOverlaysForDrawing('drawing-1').subscribe();
 
@@ -621,5 +556,40 @@ describe('DrawingService', () => {
       expect(req.request.method).toEqual('DELETE');
       expect(req.request.url).toEqual('http://service/drawings/overlay/drawing/drawing-1');
     });
+  });
+
+  describe('downloadTrimbleConnectFile()', () => {
+    it('should download file from Trimble Connect', fakeAsync(() => {
+      const blob: Blob = {} as Blob;
+      const okResponse = new Response(JSON.stringify({}), { status: 200, statusText: 'OK' });
+      spyOn(okResponse, 'blob').and.returnValue(Promise.resolve(blob));
+      spyOn(window, 'fetch').and.resolveTo(okResponse);
+
+      const fileId = 'file-Id';
+      const mockFile = {
+        id: fileId,
+        version: '1.0',
+        url: 'file-download-url',
+      };
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+
+      subject.downloadTrimbleConnectFile(fileId);
+
+      const req = httpTestingController.expectOne(
+        `${drawingsDataAccessConfig.connectURI}/files/fs/${fileId}/downloadurl`
+      );
+
+      expect(req.request.method).toBe('GET');
+      expect(req.request.url).toEqual(`${drawingsDataAccessConfig.connectURI}/files/fs/${fileId}/downloadurl`);
+
+      req.flush(mockFile);
+
+      tick();
+
+      expect(window.fetch).toHaveBeenCalledOnceWith('file-download-url');
+      expect(okResponse.blob).toHaveBeenCalled();
+    }));
   });
 });
