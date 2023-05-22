@@ -44,10 +44,12 @@
       (isValid)="isValidPhaseConductorSizingMode=$event">
       </mep-supply-phase-conductor-sizing>
  <br />
-      <mep-supply-voltagedropsetting>
-        
+      <mep-supply-voltagedropsetting
+      [voltageDropSettings]="supply.voltageDropSettings"
+      [voltageDropSettingsOptions]="voltageDropSettingsOptions"
+      [nominalSinglePhaseVoltage]="supply.nominalSinglePhaseVoltage"
+      (changeIsValidVoltageLimitPercent)="isValidVoltageDropLimit=$event">
       </mep-supply-voltagedropsetting>
-
     </section>
     <section id="fault-conditions-section">
       <h3>Fault Conditions</h3>

@@ -3,7 +3,7 @@
  */
 
 import {Phase, SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEarthingSettingsOptions, TnEarthingSettingsOptions, SystemEarthing, FaultLevels, TnEarthingSettings, TtEarthingSettings,
-PhaseConductorSizingMode} from "../../../../../common/data-access/src/lib/common.models"
+PhaseConductorSizingMode, VoltageDropSettings, VoltageDropSettingsOptions} from "../../../../../common/data-access/src/lib/common.models"
 
 export interface SupplyEntity {
   supplyId?: string; // Primary ID
@@ -31,6 +31,7 @@ export interface SupplyOptions{
     nonEditableProperties: string[];
     unrestrictedProperties: string[];
     phaseConductorSizingMode: SelectionOptions<PhaseConductorSizingMode>;
+    voltageDropSettings : VoltageDropSettingsOptions;
 }
 
 export interface ViewSupply{
@@ -49,7 +50,7 @@ export interface ViewSupply{
     systemEarthing?: SystemEarthing
     tnEarthingSettings?: TnEarthingSettings
     ttEarthingSettings?: TtEarthingSettings
-    voltageDropSettings?: object
+    voltageDropSettings?: VoltageDropSettings
     output?: string
     phaseConductorSizingMode?: PhaseConductorSizingMode
 }

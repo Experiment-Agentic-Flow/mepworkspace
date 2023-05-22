@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SupplyEntity, set3PhaseVoltage, set1PhaseVoltage } from '@hcworkspace/electricaldomain/supply/data-access';
 import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
+import { isNumberInputValueValid, numberInputValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Component({
   selector: 'mep-supply-voltage',
@@ -41,7 +42,7 @@ export class SupplyVoltageComponent implements OnInit {
     + ", optionsAvailable3pVoltage: " + this.optionsNominalThreePhaseVoltage!.available
     + ", optionsNotAvailableReason3pVoltage: " + this.optionsNominalThreePhaseVoltage!.notAvailableReason);
 
-    if(this.isValueValid(this.nominalThreePhaseVoltage!, this.optionsNominalThreePhaseVoltage!)){
+    if(isNumberInputValueValid(this.nominalThreePhaseVoltage!, this.optionsNominalThreePhaseVoltage!)){
       console.log("Called the \"set3PhaseVoltage\" action");
       this.store.dispatch(set3PhaseVoltage({voltage: this.nominalThreePhaseVoltage!}));
       
@@ -68,7 +69,7 @@ export class SupplyVoltageComponent implements OnInit {
     + ", optionsAvailable1pVoltage: " + this.optionsNominalSinglePhaseVoltage!.available
     + ", optionsNotAvailableReason1pVoltage: " + this.optionsNominalSinglePhaseVoltage!.notAvailableReason);
 
-    if(this.isValueValid(this.nominalSinglePhaseVoltage!, this.optionsNominalSinglePhaseVoltage!)){
+    if(isNumberInputValueValid(this.nominalSinglePhaseVoltage!, this.optionsNominalSinglePhaseVoltage!)){
       console.log("Called the \"set1PhaseVoltage\" action");
       this.store.dispatch(set1PhaseVoltage({voltage: this.nominalSinglePhaseVoltage!}));
     
@@ -85,39 +86,18 @@ export class SupplyVoltageComponent implements OnInit {
     this.changeIsValid1pVoltage.emit(this.isValid1pVoltage);
   }
 
-  isValueValid(value: number, numberOptions: NumberOptions): boolean {
-    if(numberOptions.minValueInclusive && value < numberOptions.minValue){
-      return false;
-    }
-
-    if(!numberOptions.minValueInclusive && value <= numberOptions.minValue){
-      return false;
-    }
-
-    if(numberOptions.maxValueInclusive && value > numberOptions.maxValue){
-      return false;
-    }
-
-    if(!numberOptions.maxValueInclusive && value >= numberOptions.maxValue){
-      return false;
-    }
-
-    return true;
-  }
-
   voltageValidationError(threePhase: boolean, numberOptions: NumberOptions | undefined): string {
-    return (threePhase ? "3p Voltage must be " : "1p Voltage must be ") +
-    (numberOptions!.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions!.minValue + " V and " +
-    (numberOptions!.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions!.maxValue + " V.";
+    var elementName =  threePhase ? "3p Voltage" : "1p Voltage";
+    return numberInputValidationError(elementName, numberOptions, "V");
   }
 
   show3pVoltageValidationError(): boolean {
     return this.optionsNominalSinglePhaseVoltage !== undefined && this.optionsNominalSinglePhaseVoltage.available && 
-      !this.isValueValid(this.nominalThreePhaseVoltage!, this.optionsNominalThreePhaseVoltage!);
+      !isNumberInputValueValid(this.nominalThreePhaseVoltage!, this.optionsNominalThreePhaseVoltage!);
   }
 
   show1pVoltageValidationError(): boolean {
-    return !this.isValueValid(this.nominalSinglePhaseVoltage!, this.optionsNominalSinglePhaseVoltage!);
+    return !isNumberInputValueValid(this.nominalSinglePhaseVoltage!, this.optionsNominalSinglePhaseVoltage!);
   }
 
   hideEntireVoltageForm(): boolean {

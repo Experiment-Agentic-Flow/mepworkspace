@@ -15,3 +15,4 @@ export const fetchedSystemEarthingOptions = createSelector(getSupplyState, (stat
 export const fetchedNominalThreePhaseVoltageOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.nominalThreePhaseVoltage);
 export const fetchedNominalSinglePhaseVoltageOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.nominalSinglePhaseVoltage);
 export const fetchedPhaseConductorSizingModeOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phaseConductorSizingMode);
+export const fetchedVoltageDropSettingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.voltageDropSettings);
