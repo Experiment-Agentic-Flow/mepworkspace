@@ -8,6 +8,8 @@ export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
   abstract closeoutState$: Observable<CloseoutState>;
   abstract featureImproveFinalPricing$: Observable<boolean>;
+  abstract loadedSub$: Observable<boolean>;
   abstract getSummaryWithDrawings(drawingList: Drawing[], estimate: Estimate): Observable<TakeoffSummary>;
   abstract getSummary(estimateId: string): Observable<any>;
+  abstract loadSubcontractors();
 }
