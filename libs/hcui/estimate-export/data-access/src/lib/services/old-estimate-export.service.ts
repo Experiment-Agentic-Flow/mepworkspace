@@ -280,6 +280,8 @@ export class OldEstimateExportService {
       closeoutState.breakdown.unfactoredLaborHours;
     const language = this.translocoService.getActiveLang();
     const data: FinalPricingSheetTemplate = {
+      averageCrewRate: null,
+      directLabourSubTotal: null,
       estimateExport: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateExport'),
       },
