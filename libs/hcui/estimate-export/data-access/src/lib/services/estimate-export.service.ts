@@ -65,9 +65,11 @@ export class EstimateExportService {
     }
     else{
       this.stateService.loadSubcontractors();
-      return combineLatest([this.stateService.closeoutState$, this.stateService.loadedSub$])
+      this.stateService.loadEquipment();
+      this.stateService.loadGeneralExpense();
+      return combineLatest([this.stateService.closeoutState$, this.stateService.loadedSub$, this.stateService.loadedEquipment$, this.stateService.loadedGeneralExpense$])
       .pipe(
-        filter(([closeoutStateReloaded, loadedSubcontractors]) => loadedSubcontractors),
+        filter(([closeoutStateReloaded, loadedSubcontractors,loadedEquipment, loadedGeneralExpense ]) => loadedSubcontractors && loadedEquipment && loadedGeneralExpense),
         take(1),
         switchMap(([closeoutStateReloaded,loadedSubcontractors]) => {
         const workbook: Workbook = new Workbook();
@@ -87,9 +89,6 @@ export class EstimateExportService {
     }
   }
 
-  private getData(){
-    
-  }
 
 
   private itemRollUp = (items: PricedItem[]) => {
