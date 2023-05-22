@@ -20,7 +20,7 @@
   <!--Validations for 3pVoltage and 1pVoltage-->
   <div *ngIf="show3pVoltageValidationError() || show1pVoltageValidationError()">
     <br>
-    <div *ngIf="show3pVoltageValidationError()" class="validationError">{{voltageValidationError(true, this.optionsNominalThreePhaseVoltage)}}</div>
-    <div *ngIf="show1pVoltageValidationError()" class="validationError">{{voltageValidationError(false, this.optionsNominalSinglePhaseVoltage)}}</div>
+    <div *ngIf="show3pVoltageValidationError()" class="validationError">{{voltageValidationError(true, optionsNominalThreePhaseVoltage!)}}</div>
+    <div *ngIf="show1pVoltageValidationError()" class="validationError">{{voltageValidationError(false, optionsNominalSinglePhaseVoltage!)}}</div>
   </div>
 </div>
