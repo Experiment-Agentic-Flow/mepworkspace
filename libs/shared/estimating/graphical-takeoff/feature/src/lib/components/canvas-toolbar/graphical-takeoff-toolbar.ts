@@ -1,8 +1,8 @@
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand, COMMAND } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { ToolsService } from '../../services/tools.service';
 
 export abstract class GraphicalTakeoffToolbar {
   takeoffTools: CanvasCommand[];

@@ -23,10 +23,10 @@ import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabric-canvas-mock.spec';
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Subject, of } from 'rxjs';
-import { ToolsService } from '../../../../../../../canvas-framework/feature/src/lib/services/tools.service';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { LegendProcessor } from '../../services/legend.processor';
+import { ToolsService } from '../../services/tools.service';
 import { CanvasComponent } from './canvas.component';
 
 describe('CanvasComponent', () => {

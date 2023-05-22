@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { DrawingRotationComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -9,6 +8,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { BehaviorSubject, EMPTY } from 'rxjs';
+import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { CanvasNavigationToolbarComponent } from './canvas-navigation-toolbar.component';
 

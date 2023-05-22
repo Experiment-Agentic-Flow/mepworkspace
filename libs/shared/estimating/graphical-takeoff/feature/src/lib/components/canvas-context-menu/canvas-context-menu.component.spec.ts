@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   ActiveCanvasService,
   AnnotationAddPointProcessor,
@@ -23,6 +22,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { ToolsService } from '../../services/tools.service';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
 
 describe('CanvasContextMenuComponent', () => {

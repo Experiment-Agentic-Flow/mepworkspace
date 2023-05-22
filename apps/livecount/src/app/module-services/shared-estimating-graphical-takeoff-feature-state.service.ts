@@ -43,6 +43,24 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
+  enableAreaTool$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_AreaAnnotation || environment.features.areaTool)
+  );
+  enableAutoCountTool$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_AutoCount || environment.features.autoCountTool)
+  );
+  enableAutomateTakeoffTool$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_2DCanvas_AutomateTakeoff || environment.features.automateTakeoffTool)
+  );
+  enableDebugTool$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.LC_DebugTools || environment.features.debugTools)
+  );
+  enableLengthTool$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_LengthAnnotation || environment.features.lengthTool)
+  );
+  enableManualCountTool$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_ManualCountAnnotation || environment.features.manualCountTool)
+  );
   enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_DrawingLegend || environment.features.drawingLegend)
   );
@@ -53,6 +71,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
   );
   enableRenderPDFOnCanvas$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_RenderPdfOnCanvas));
+  featureMeasurementSummary$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_MeasurementSummary || environment.features.measurementSummary)
+  );
   featureSaveOverlays$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_SaveOverlays));
   isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   isStylesIndustrySelectionEnabled$ = this.licenseFacade.featureDevDiffLevelsStyles$;
@@ -147,5 +168,21 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
+  }
+
+  selectNextDrawing() {
+    this.drawingsFacade.nextDrawing();
+  }
+
+  selectPreviousDrawing() {
+    this.drawingsFacade.previousDrawing();
+  }
+
+  selectPreviouslySelectedDrawing(): void {
+    this.drawingsFacade.selectPreviouslySelectedDrawing();
+  }
+
+  selectNextSelectedDrawing(): void {
+    this.drawingsFacade.selectNextSelectedDrawing();
   }
 }

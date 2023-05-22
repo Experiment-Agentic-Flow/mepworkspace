@@ -1,9 +1,9 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { COMMAND, CanvasCommand } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-canvas-navigation-toolbar',

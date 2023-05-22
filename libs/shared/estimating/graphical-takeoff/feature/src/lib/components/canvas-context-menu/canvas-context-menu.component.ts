@@ -15,9 +15,9 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { AnnotationClipboard } from '../../services/annotation.clipboard';
-import { ToolsService } from '../../../../../../../canvas-framework/feature/src/lib/services/tools.service';
 import { StateService } from '../../application-services/state.service';
+import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-canvas-context-menu',

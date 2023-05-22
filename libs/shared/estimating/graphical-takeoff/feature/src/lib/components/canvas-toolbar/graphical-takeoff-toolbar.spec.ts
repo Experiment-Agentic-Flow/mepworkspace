@@ -1,9 +1,9 @@
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/shared/canvas-framework/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { StateService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from './graphical-takeoff-toolbar';
 
 describe('GraphicalTakeoffToolbar', () => {
