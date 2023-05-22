@@ -12,6 +12,7 @@ export class MenuHomeConfig implements OnDestroy {
   menuOptions$: Observable<MenuOptions>;
   private readonly unsubscribe$ = new Subject<void>();
   menuTopItems: Menu[] = [];
+  menuBottomItems: Menu[] = [];
 
   constructor(private menuDefinition: MenuDefinition, private stateService: StateService) {
     this.getMenuItems();
@@ -25,6 +26,7 @@ export class MenuHomeConfig implements OnDestroy {
         this.menuTopItems.push(jobAnalysis);
         this.menuTopItems.push(quotesAndOrders);
         this.menuTopItems.push(priceFileProcessing);
+        this.menuBottomItems.push(this.menuDefinition.settings());
       }
     });
   }
@@ -32,14 +34,11 @@ export class MenuHomeConfig implements OnDestroy {
   private getMenuItems() {
     this.menuTopItems.push(this.menuDefinition.projects());
     this.menuTopItems.push(this.menuDefinition.myOrders());
-
-    const menuBottomItems: Menu[] = [];
-    menuBottomItems.push(this.menuDefinition.myDistributors());
-    menuBottomItems.push(this.menuDefinition.settings());
+    this.menuBottomItems.push(this.menuDefinition.myDistributors());
 
     const menuOptions: MenuOptions = {
       menuTop: this.menuTopItems,
-      menuBottom: menuBottomItems,
+      menuBottom: this.menuBottomItems,
     };
 
     this.menuOptions$ = of(menuOptions);
