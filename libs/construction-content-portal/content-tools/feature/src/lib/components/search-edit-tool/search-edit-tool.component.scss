@@ -43,4 +43,25 @@
   .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
     border: none !important;
   }
+
+  .dx-row {
+    .dx-treelist-text-content {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 20px;
+      color: $col_gray_14;
+    }
+  }
+
+  .dx-treelist-text-content,
+  td {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+    color: $col_gray_14;
+  }
 }
