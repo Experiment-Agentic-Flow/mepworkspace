@@ -162,7 +162,7 @@ describe('ElementSelectorShellComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ElementSelectorShellComponent, FiltersComponent, PropertiesTableComponent, TreeViewComponent],
+      declarations: [ElementSelectorShellComponent, FiltersComponent, TreeViewComponent],
       imports: [
         TranslocoTestingModule,
         TeklamepSharedButtonsModule,
@@ -355,23 +355,27 @@ describe('ElementSelectorShellComponent', () => {
     expect((component as any).cacheService.clearCache).toHaveBeenCalledTimes(1);
   });
 
-  using.cases([false,OpenMode.ForFlowpaths, 0, true]).
-  it('initializeWhenLayoutChange', (clearCache: boolean, openMode: OpenMode, expectedClearCache: number, expectedIsFlowpathSelector: boolean) => {
-    spyOn((component as any).storeFilters, 'dispatch');
-    spyOnProperty(UserConfig, 'OpenMode').and.returnValue(openMode);
-    spyOnProperty(UserConfig, 'ClearCache').and.returnValue(clearCache);
-    spyOn(component as any, 'initialize');
-    spyOn(component as any, 'setPrimaryButtonText');
-    spyOn((component as any).cacheService, 'clearCache');
+  using
+    .cases([false, OpenMode.ForFlowpaths, 0, true])
+    .it(
+      'initializeWhenLayoutChange',
+      (clearCache: boolean, openMode: OpenMode, expectedClearCache: number, expectedIsFlowpathSelector: boolean) => {
+        spyOn((component as any).storeFilters, 'dispatch');
+        spyOnProperty(UserConfig, 'OpenMode').and.returnValue(openMode);
+        spyOnProperty(UserConfig, 'ClearCache').and.returnValue(clearCache);
+        spyOn(component as any, 'initialize');
+        spyOn(component as any, 'setPrimaryButtonText');
+        spyOn((component as any).cacheService, 'clearCache');
 
-    component.initializeWhenLayoutChange();
+        component.initializeWhenLayoutChange();
 
-    expect((component as any).storeFilters.dispatch).toHaveBeenCalledTimes(1);
-    expect((component as any).initialize).toHaveBeenCalledTimes(1);
-    expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
-    expect((component as any).isFlowpathSelector).toEqual(expectedIsFlowpathSelector);
-    expect((component as any).cacheService.clearCache).toHaveBeenCalledTimes(expectedClearCache);
-  });
+        expect((component as any).storeFilters.dispatch).toHaveBeenCalledTimes(1);
+        expect((component as any).initialize).toHaveBeenCalledTimes(1);
+        expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
+        expect((component as any).isFlowpathSelector).toEqual(expectedIsFlowpathSelector);
+        expect((component as any).cacheService.clearCache).toHaveBeenCalledTimes(expectedClearCache);
+      }
+    );
 
   using
     .cases(

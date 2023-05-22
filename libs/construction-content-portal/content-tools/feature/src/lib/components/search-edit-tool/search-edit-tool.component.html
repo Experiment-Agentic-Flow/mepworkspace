@@ -1,0 +1,15 @@
+<div class="edit-component" *transloco="let t; read: translationBaseSelector">
+  <div class="row edit-component-header">
+    <div class="col-xl-12 edit-component-header-text">
+      {{ t('editComponent') }}
+    </div>
+  </div>
+
+  <div class="edit-component-search-wrapper" id="testEditComponentSearchContainer">
+    <mep-content-search
+      id="editComponentSearch"
+      data-test="edit-component--content-search"
+      [options]="contentSearchOptions"
+    ></mep-content-search>
+  </div>
+</div>
