@@ -107,7 +107,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
   featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
-  isLinkedSuccessfully$ = NEVER;
 
   canDeleteLinkedAnnotations = () => false;
   deleteDrawingOverlay = (drawingOverlayId: string) => {
@@ -136,15 +135,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   setDrawingsListFilterText = (filteredText: string) => {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
   };
-  linkLineItemAnnotation(_linkItem: {
-    estimateLineItemId: string;
-    annotationGroupId: string;
-    estimateId: string;
-    count: number;
-    length: number;
-  }) {
-    throw new Error('Method not implemented.');
-  }
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
