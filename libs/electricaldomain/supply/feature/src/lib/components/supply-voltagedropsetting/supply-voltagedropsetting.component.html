@@ -1,11 +1,11 @@
 <div *ngIf="voltageDropSettingsOptions && voltageDropSettings">
     <label>Voltage Drop Limits</label>
     <div class="voltdropcontainer">
-        <input type="radio" [(ngModel)]="voltageDropSettings.voltageDropMode" name="VoltageDropSettingsMode" 
+        <input type="radio" [(ngModel)]="voltageDropSettings.voltageDropMode" name="VoltageDropSettingsMode" id="rd_standard"
         [value]="VoltageDropMode.Standard" [disabled]="!voltageDropSettingsOptions.voltageDropMode.available || !getVoltageDropModeOption(VoltageDropMode.Standard).available" 
         [checked]="VoltageDropMode.Standard == voltageDropSettings.voltageDropMode" (change)="onUpdateVoltageDropMode()" />
     
-        <label>{{getVoltageDropModeOption(VoltageDropMode.Standard).displayValue}}</label>
+        <label for="rd_standard" [ngStyle]="{'color': voltageDropSettingsOptions.voltageDropMode.available && getVoltageDropModeOption(VoltageDropMode.Standard).available ? 'black' : 'gray'}">{{getVoltageDropModeOption(VoltageDropMode.Standard).displayValue}}</label>
                 <div class="table">
                             <div class="row">
                                 <div class="col">
@@ -40,11 +40,11 @@
                 </div>
 
 
-        <input type="radio" [(ngModel)]="voltageDropSettings.voltageDropMode" name="VoltageDropSettingsMode" 
+        <input type="radio" [(ngModel)]="voltageDropSettings.voltageDropMode" name="VoltageDropSettingsMode" id="rd_userdefine"
         [value]="VoltageDropMode.UserDefined" [disabled]="!voltageDropSettingsOptions.voltageDropMode.available || !getVoltageDropModeOption(VoltageDropMode.UserDefined).available" 
         [checked]="VoltageDropMode.UserDefined == voltageDropSettings.voltageDropMode" (change)="onUpdateVoltageDropMode()" />
         
-        <label>{{getVoltageDropModeOption(VoltageDropMode.UserDefined).displayValue}}</label>
+        <label for="rd_userdefine" [ngStyle]="{'color': voltageDropSettingsOptions.voltageDropMode.available && getVoltageDropModeOption(VoltageDropMode.UserDefined).available ? 'black' : 'gray'}">{{getVoltageDropModeOption(VoltageDropMode.UserDefined).displayValue}}</label>
 
         <div class="table">
             <div class="row">
