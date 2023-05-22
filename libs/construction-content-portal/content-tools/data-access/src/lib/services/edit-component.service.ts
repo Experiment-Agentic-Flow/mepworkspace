@@ -156,14 +156,6 @@ export class EditComponentService {
           },
         ],
       },
-      // {
-      //   filterKey: ProductClassification.manufacturerName,
-      //   filterHeading: 'Manufacturer',
-      //   filterValue: undefined,
-      //   id: Guid.create().toString(),
-      //   hasChildren: true,
-      //   children: [],
-      // },
     ];
     return of(drillDownArray);
   }
