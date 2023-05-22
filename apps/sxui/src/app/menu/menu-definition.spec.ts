@@ -116,7 +116,7 @@ describe('Service: MenuDefinition', () => {
   it(`should provide the settings item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
-      return <any>'caption';
+      return <any>'settings';
     };
 
     const definitions = TestBed.inject(MenuDefinition);
@@ -125,5 +125,6 @@ describe('Service: MenuDefinition', () => {
     expect(data.icon).toEqual('icon-settings.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuSettings');
+    expect(data.text).toEqual(transloco.translate('leftNavigation.settings'));
   });
 });
