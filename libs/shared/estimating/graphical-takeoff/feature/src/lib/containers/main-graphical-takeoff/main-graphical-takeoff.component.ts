@@ -35,6 +35,7 @@ import {
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
+  RenameMenuOptions,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
@@ -162,6 +163,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   showRenameCurrentDrawingForm = false;
   filterAndViewsPanelTitleText: string;
   isReviewOnDrawing = false;
+  showManualRenameDrawing = false;
+  showAutoRenameDrawing = false;
+  isAutoRenameDrawingEnabled: boolean;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
@@ -700,7 +704,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stylesFacade.loadJobStyles(estimateId);
       });
 
-    this.isAutoRenameDrawingEnabled$ = this.stateService.autoRenameDrawingEnabled$;
+    this.stateService.autoRenameDrawingEnabled$
+      .pipe(take(1))
+      .subscribe((autoRenameDrawingEnabled) => (this.isAutoRenameDrawingEnabled = autoRenameDrawingEnabled));
   }
 
   private selectAnnotationsByTakeoffId(takeoffId: string) {
@@ -819,6 +825,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   get isIsometricDrawingWithAnnotation() {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
   }
+  get showRenameMenu() {
+    return this.isAutoRenameDrawingEnabled && !this.showManualRenameDrawing && !this.showAutoRenameDrawing;
+  }
+  get showManualRename() {
+    return this.showManualRenameDrawing && !this.showRenameMenu;
+  }
+  get showAutoRenamePanel() {
+    return this.isAutoRenameDrawingEnabled && this.showAutoRenameDrawing;
+  }
 
   //canvas toolbar code
   processCommand(command: CanvasCommand) {
@@ -846,6 +861,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.renameCurrentDrawing) {
+      this.showManualRenameDrawing = false;
+      this.showAutoRenameDrawing = false;
       this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
@@ -925,6 +942,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCloseCurrentOverlay() {
     this.currentDrawingOverlay = null;
     this.savedOverlaysService.closeOverlayClicked();
+  }
+
+  onSelectRenameMenuOption(renameMenuOptionSelected: RenameMenuOptions) {
+    switch (renameMenuOptionSelected) {
+      case RenameMenuOptions.ManualRename:
+        this.showManualRenameDrawing = true;
+        break;
+      case RenameMenuOptions.AutoRename:
+        this.showAutoRenameDrawing = true;
+        break;
+      default:
+        break;
+    }
   }
 
   onFilterSelected(event) {
@@ -1441,6 +1471,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       command.commandArgs = false;
       this.processCommand(command);
     }
+  }
+
+  onDrawingAutoRenamePanelCancelled(): void {
+    this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
   }
 
   private toggleAutoCountPanel() {
