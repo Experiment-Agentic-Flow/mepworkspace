@@ -24,9 +24,9 @@ import FabricCanvasMock from 'libs/shared/canvas-framework/util/test/mocks/fabri
 import { MockService } from 'ng-mocks';
 import { EMPTY, NEVER, Subject, of } from 'rxjs';
 import { AnnotationClipboard } from '../../../../../../../canvas-framework/feature/src/lib/services/annotation.clipboard';
-import { LegendProcessor } from '../../../../../../../canvas-framework/feature/src/lib/services/legend.processor';
 import { ToolsService } from '../../../../../../../canvas-framework/feature/src/lib/services/tools.service';
 import { StateService } from '../../application-services/state.service';
+import { LegendProcessor } from '../../services/legend.processor';
 import { CanvasComponent } from './canvas.component';
 
 describe('CanvasComponent', () => {

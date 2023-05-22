@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
-import AnnotationsHelper from '../../../../util/test/annotations/annotations-helper.spec';
-import { LegendItemProcessor } from './legend.item.processor';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import AnnotationsHelper from 'libs/shared/canvas-framework/util/test/annotations/annotations-helper.spec';
+import { MockService } from 'ng-mocks';
+import { LegendItemProcessor } from './legend.item.processor';
 
 describe('LegendItemProcessor', () => {
   let legendItemProcessor: LegendItemProcessor;

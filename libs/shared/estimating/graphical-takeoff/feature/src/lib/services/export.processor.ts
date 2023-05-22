@@ -1,5 +1,5 @@
 ﻿import { Injectable } from '@angular/core';
-import { CanvasManager, Connection, ActiveCanvas } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvas, CanvasManager, Connection } from '@hcworkspace/shared/canvas-framework/util';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectLoader } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -66,14 +66,17 @@ export class ExportProcessor {
       backgroundColor: 'white',
     });
 
-    const backgroundImage = await this.loadImage(overlay.initialDrawingPath, 0, overlay.initialDrawingMatrix)
-    const overlayImage = await this.loadImage(overlay.revisedDrawingPath, 0, overlay.initialDrawingMatrix)
-    
+    const backgroundImage = await this.loadImage(overlay.initialDrawingPath, 0, overlay.initialDrawingMatrix);
+    const overlayImage = await this.loadImage(overlay.revisedDrawingPath, 0, overlay.initialDrawingMatrix);
+
     ActiveCanvas.setCanvasTextureSize([backgroundImage, overlayImage]);
     canvas.requestRenderAll();
-    
+
     await this.setBackgroundImage(canvas, backgroundImage, 0, overlay.initialDrawingMatrix);
-    ActiveCanvas.applyColorToImage(backgroundImage, overlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR);
+    ActiveCanvas.applyColorToImage(
+      backgroundImage,
+      overlay.initialDrawingColor || this.ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR
+    );
 
     await this.setOverlayImage(canvas, overlayImage, overlay.revisedDrawingColor, overlay.revisedDrawingMatrix);
 
@@ -83,18 +86,18 @@ export class ExportProcessor {
   }
 
   private setCanvasSizeFromImages(images: fabric.Image[], canvas: fabric.Canvas) {
-    let canvasWidth = 0
-    let canvasHeight = 0
+    let canvasWidth = 0;
+    let canvasHeight = 0;
 
     images.forEach((image) => {
       const coords = image.calcACoords();
       const { minX, maxX, minY, maxY } = this.getMinMaxFromCoords(coords);
-  
-      const width =  Math.ceil(maxX - minX);
+
+      const width = Math.ceil(maxX - minX);
       canvasWidth = width > canvasWidth ? width : canvasWidth;
 
       const height = Math.ceil(maxY - minY);
-      canvasHeight = height > canvasHeight ? height : canvasHeight
+      canvasHeight = height > canvasHeight ? height : canvasHeight;
     });
 
     canvas.setWidth(canvasWidth);
@@ -109,15 +112,14 @@ export class ExportProcessor {
     rotation: number,
     transformMatrix: TransformMatrix
   ) {
-    
     return new Promise<fabric.Image>((resolve) => {
       canvas.setBackgroundImage(
         image,
         () => {
           const image = canvas.backgroundImage as fabric.Image;
-          
+
           ActiveCanvas.applyImageOptions(image, transformMatrix, rotation);
-          
+
           resolve(image);
         },
         { crossOrigin: 'anonymous' }
@@ -148,7 +150,12 @@ export class ExportProcessor {
     });
   }
 
-  private setOverlayImage(canvas: fabric.Canvas, revisedDrawing: fabric.Image, revisedDrawingColor: string, revisedDrawingMatrix: TransformMatrix) {
+  private setOverlayImage(
+    canvas: fabric.Canvas,
+    revisedDrawing: fabric.Image,
+    revisedDrawingColor: string,
+    revisedDrawingMatrix: TransformMatrix
+  ) {
     return new Promise<fabric.Image>((resolve) => {
       canvas.setOverlayImage(
         revisedDrawing,
@@ -212,18 +219,13 @@ export class ExportProcessor {
     return { minX, maxX, minY, maxY };
   }
 
-  private loadImage(    
-    imageUrl: string,
-    rotation: number,
-    transformMatrix: TransformMatrix
-  ) {
-    
+  private loadImage(imageUrl: string, rotation: number, transformMatrix: TransformMatrix) {
     return new Promise<fabric.Image>((resolve) => {
       fabric.Image.fromURL(
         imageUrl,
         (image) => {
           ActiveCanvas.applyImageOptions(image, transformMatrix, rotation);
-          
+
           resolve(image);
         },
         { crossOrigin: 'anonymous' }

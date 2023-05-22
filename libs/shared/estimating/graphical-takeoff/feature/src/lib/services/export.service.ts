@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { ExportProcessor } from '@hcworkspace/shared/canvas-framework/feature';
 import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -8,6 +7,7 @@ import { saveAs } from 'file-saver';
 import jsPDF from 'jspdf';
 import JSZip from 'jszip';
 import { map, take } from 'rxjs/operators';
+import { ExportProcessor } from './export.processor';
 
 export const libs = {
   JSZip,

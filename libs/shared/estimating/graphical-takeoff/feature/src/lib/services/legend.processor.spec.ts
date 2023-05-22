@@ -2,20 +2,22 @@ import { TestBed } from '@angular/core/testing';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
-import { LegendProcessor, LEGEND_CONSTANTS } from './legend.processor';
+import { LEGEND_CONSTANTS, LegendProcessor } from './legend.processor';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('LegendProcessor', () => {
   let activeCanvasService: ActiveCanvasService;
   let canvasManager: CanvasManager;
+  let drawingsFacade: DrawingsFacade;
   let legendAnnotationProcessor: LegendAnnotationProcessor;
   let legendItemProcessor: LegendItemProcessor;
   let legendProcessor: LegendProcessor;
@@ -35,6 +37,9 @@ describe('LegendProcessor', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
+    drawingsFacade = MockService(DrawingsFacade);
+    spyOnAllFunctions(drawingsFacade);
+
     legendAnnotationProcessor = MockService(LegendAnnotationProcessor);
     spyOnAllFunctions(legendAnnotationProcessor);
 
@@ -43,7 +48,6 @@ describe('LegendProcessor', () => {
 
     stateService = {
       enableLegend$: of(true),
-      saveLegend: jasmine.createSpy('stateService.saveLegend') as any,
     } as StateService;
 
     spyOn(console, 'error');
@@ -57,6 +61,7 @@ describe('LegendProcessor', () => {
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: LegendAnnotationProcessor, useValue: legendAnnotationProcessor },
         { provide: LegendItemProcessor, useValue: legendItemProcessor },
         { provide: StateService, useValue: stateService },
@@ -394,7 +399,7 @@ describe('LegendProcessor', () => {
           expect(legendObject.lockUniScaling).toEqual(true);
           expect(legendObject.lockScalingFlip).toEqual(true);
 
-          expect(stateService.saveLegend).not.toHaveBeenCalled();
+          expect(drawingsFacade.saveLegend).not.toHaveBeenCalled();
         });
 
         it('should return legend object if not given a canvas', async () => {
@@ -455,7 +460,7 @@ describe('LegendProcessor', () => {
           expect(legendObject.lockUniScaling).toEqual(true);
           expect(legendObject.lockScalingFlip).toEqual(true);
 
-          expect(stateService.saveLegend).not.toHaveBeenCalled();
+          expect(drawingsFacade.saveLegend).not.toHaveBeenCalled();
         });
       });
     });
@@ -777,7 +782,7 @@ describe('LegendProcessor', () => {
           expect(legend.lockUniScaling).toEqual(true);
           expect(legend.lockScalingFlip).toEqual(true);
 
-          expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
+          expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
             active: true,
             position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
             sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending },
@@ -859,7 +864,7 @@ describe('LegendProcessor', () => {
           expect(legend.lockScalingFlip).toEqual(true);
 
           //nothing changed, so no call for save
-          expect(stateService.saveLegend).not.toHaveBeenCalled();
+          expect(drawingsFacade.saveLegend).not.toHaveBeenCalled();
         });
       });
 
@@ -891,13 +896,13 @@ describe('LegendProcessor', () => {
             },
           };
           await legendProcessor.toggleLegend(true, activeDrawing, annotations);
-          expect(stateService.saveLegend).not.toHaveBeenCalled();
+          expect(drawingsFacade.saveLegend).not.toHaveBeenCalled();
         });
 
         it('should save legend if options are different', async () => {
           activeDrawing.legend = { active: false } as Legend;
           await legendProcessor.toggleLegend(true, activeDrawing, annotations);
-          expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
+          expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
             active: true,
             position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
             sortItem: { property: 'quantity', direction: SORT_DIRECTION.Ascending },
@@ -930,7 +935,7 @@ describe('LegendProcessor', () => {
             },
             activeDrawing
           );
-          expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
+          expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
             active: true,
             position: {
               top: -180,
@@ -1165,7 +1170,7 @@ describe('LegendProcessor', () => {
 
       //call toggleLegend to have default position
       await legendProcessor.toggleLegend(true, activeDrawing, annotations);
-      expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
+      expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
         position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
@@ -1173,10 +1178,10 @@ describe('LegendProcessor', () => {
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
         },
       } as Legend);
-      (stateService.saveLegend as jasmine.Spy).calls.reset();
+      (drawingsFacade.saveLegend as jasmine.Spy).calls.reset();
 
       await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
-      expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
+      expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
         position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
@@ -1184,10 +1189,10 @@ describe('LegendProcessor', () => {
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
         },
       } as Legend);
-      (stateService.saveLegend as jasmine.Spy).calls.reset();
+      (drawingsFacade.saveLegend as jasmine.Spy).calls.reset();
 
       await legendProcessor.sortLegend('sortLegendQuantity_2', activeDrawing, annotations);
-      expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
+      expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
         position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
@@ -1205,7 +1210,7 @@ describe('LegendProcessor', () => {
 
       //call toggleLegend to have default position
       await legendProcessor.toggleLegend(true, activeDrawing, annotations);
-      expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
+      expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
         position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {
@@ -1213,10 +1218,10 @@ describe('LegendProcessor', () => {
           property: LEGEND_CONSTANTS.QUANTITY_PROPERTY,
         },
       });
-      (stateService.saveLegend as jasmine.Spy).calls.reset();
+      (drawingsFacade.saveLegend as jasmine.Spy).calls.reset();
 
       await legendProcessor.sortLegend('sortLegendEstimator_5', activeDrawing, annotations);
-      expect(stateService.saveLegend).toHaveBeenCalledWith('drawingId', {
+      expect(drawingsFacade.saveLegend).toHaveBeenCalledWith('drawingId', {
         active: true,
         position: { top: 43, left: 45, angle: 0, scaleX: 1, scaleY: 1 },
         sortItem: {

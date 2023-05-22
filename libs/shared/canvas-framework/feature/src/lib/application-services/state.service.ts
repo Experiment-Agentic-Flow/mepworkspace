@@ -23,7 +23,6 @@ export abstract class StateService {
   abstract enableDebugTool$: Observable<boolean>;
   abstract featureMeasurementSummary$: Observable<boolean>;
 
-  abstract saveLegend(drawingId: string, legend: Legend): void;
   abstract selectNextDrawing(): void;
   abstract selectPreviousDrawing(): void;
   abstract selectPreviouslySelectedDrawing(): void;
