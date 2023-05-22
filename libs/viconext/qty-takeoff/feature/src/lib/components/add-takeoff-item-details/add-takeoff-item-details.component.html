@@ -1,4 +1,4 @@
-<form [formGroup]="itemDetailsForm" id="itemDetailsForm" autocomplete="off" [class.submitted]="isSubmitted">
+<form [formGroup]="itemDetailsForm" id="itemDetailsForm" autocomplete="off" [class.submitted]="isFormSubmitted">
   <div id="item-catalog-description" *transloco="let t; read: 'qtyTakeoffFeature'">
     <div class="form-group" [formGroup]="itemDetailsForm">
       <label for="txtItemDescription">{{ t('addTakeoff.addTakeoffPanel.itemDescription') }}<span
