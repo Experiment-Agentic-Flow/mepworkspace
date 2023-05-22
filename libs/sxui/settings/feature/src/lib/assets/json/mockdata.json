@@ -1,3 +1,145 @@
-{ 
-         
+{
+    "processingOptionsData": [
+        {
+            "id": 1,
+            "name": "Local"
+        },
+        {
+            "id": 2,
+            "name": "Non Local"
+        }
+    ],
+    "forceOptionsData": [
+        {
+            "id": 1,
+            "name": "Local & Parent"
+        },
+        {
+            "id": 2,
+            "name": "Non Local & Parent"
+        }
+    ],
+    "sxVisibilityOptionsData": [
+        {
+            "id": 1,
+            "name": "Visible"
+        },
+        {
+            "id": 2,
+            "name": "Hide"
+        }
+    ],
+    "contactsList": [
+        {
+            "id": 1,
+            "email": "abc@xyz.com"
+        },
+        {
+            "id": 2,
+            "email": "xyz@gmail.com"
+        },
+        {
+            "id": 3,
+            "email": "dc@xyz.com"
+        },
+        {
+            "id": 4,
+            "email": "xyz@gmail.com"
+        },
+        {
+            "id": 5,
+            "email": "uv@gmail.com"
+        },
+        {
+            "id": 6,
+            "email": "xyz@gmail.com"
+        }
+    ],
+    "frequencyMockData": [
+        {
+            "id": 1,
+            "frequency": "40hz"
+        },
+        {
+            "id": 2,
+            "frequency": "25hz"
+        },
+        {
+            "id": 3,
+            "frequency": "50hz"
+        },
+        {
+            "id": 4,
+            "frequency": "100hz"
+        }
+    ],
+    "xRefOptionsData": [
+        {
+            "id": 1,
+            "xRefMatchName": "Trade Service and Distributor XRefs-1"
+        },
+        {
+            "id": 2,
+            "xRefMatchName": "Trade Service and Distributor XRefs-2"
+        },
+        {
+            "id": 3,
+            "xRefMatchName": "Trade Service and Distributor XRefs-3"
+        },
+        {
+            "id": 4,
+            "xRefMatchName": "Trade Service and Distributor XRefs-4"
+        }
+    ],
+    "integrationStatusOptions": [
+        {
+            "id": 0,
+            "text": "Disabled"
+        },
+        {
+            "id": 1,
+            "text": "In Progress"
+        },
+        {
+            "id": 2,
+            "text": "Completed"
+        }
+    ],
+    "correspondenceTableData": [
+        {
+            "id": 1,
+            "type": "contractorRequestDistributorRelationship",
+            "typeValue": false,
+            "selectedFrequency": "40hz",
+            "selectedContacts": "test@gmail.com"
+        },
+        {
+            "id": 2,
+            "type": "contractorPriceRequest",
+            "typeValue": false,
+            "selectedFrequency": null,
+            "selectedContacts": null
+        },
+        {
+            "id": 3,
+            "type": "distributorPriceUpdateReceived",
+            "typeValue": false,
+            "selectedFrequency": null,
+            "selectedContacts": null
+        },
+        {
+            "id": 4,
+            "type": "contractorRequestDistributorRelationship-ManualReminder",
+            "typeValue": false,
+            "selectedFrequency": null,
+            "selectedContacts": null
+        },
+        {
+            "id": 5,
+            "type": "distributorPriceUpdateCausedSuspiciousPriceChanges",
+            "typeValue": false,
+            "selectedFrequency": null,
+            "selectedContacts": null
+        }
+    ]
 }
