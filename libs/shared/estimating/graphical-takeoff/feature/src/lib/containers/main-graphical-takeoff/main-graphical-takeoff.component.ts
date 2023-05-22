@@ -79,7 +79,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 
 @Component({
-  selector: 'mep-main-graphical-takeoff',
+  selector: 'mep-main-graphical-takeoff', 
   templateUrl: './main-graphical-takeoff.component.html',
   styleUrls: ['./main-graphical-takeoff.component.scss'],
 })
@@ -228,7 +228,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   isAnnotationPanelEnabled$: Observable<boolean>;
   isAnnotationPropertiesOpen$: Observable<boolean>;
-  isAutoRenameDrawingEnabled$: Observable<boolean>;
 
   isStylePopupVisible$: Observable<boolean> = this.stylesFacade.isPopupVisible$;
   isStyleSaving$: Observable<boolean> = this.stylesFacade.isStyleSaving$;

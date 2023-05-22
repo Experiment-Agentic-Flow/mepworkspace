@@ -124,6 +124,7 @@ export const environment = {
       downloads: '3b77eb2a-dd05-4068-a315-7aa55c693de3',
       estimates: 'dbc3899e-18c7-4222-a11b-6a2996b5fa05',
       quotes: 'c503fad1-c5be-49f3-b277-cf4b2410bbe7',
+      purchaseRequests: 'b393bbe7-33a1-482a-81b3-b7b468d5dbce',
       models: '4f8e966a-d743-430d-831d-5e3e9cafcff9'
     },
     contractor: {

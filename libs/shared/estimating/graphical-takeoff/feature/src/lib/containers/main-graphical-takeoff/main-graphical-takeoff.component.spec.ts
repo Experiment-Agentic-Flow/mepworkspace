@@ -5461,4 +5461,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(overlaysService.closeOverlayClicked).toHaveBeenCalled();
     });
   });
+
+  describe('onSelectRenameMenuOption', () => {
+    it('should set showManualRenameDrawing to false with the ManualRename option ', () => {
+      component.onSelectRenameMenuOption(RenameMenuOptions.ManualRename);
+      
+      fixture.detectChanges();
+
+      expect(component.showManualRenameDrawing).toBeTrue();
+    });
+  });
 });

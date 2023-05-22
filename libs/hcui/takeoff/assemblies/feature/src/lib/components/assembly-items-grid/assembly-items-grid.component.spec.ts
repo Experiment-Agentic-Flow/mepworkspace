@@ -7,14 +7,39 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
+import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import DataSource from 'devextreme/data/data_source';
+import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyItemsGridComponent', () => {
   let component: AssemblyItemsGridComponent;
   let fixture: ComponentFixture<AssemblyItemsGridComponent>;
 
+  const assemblyItemsSubject = new BehaviorSubject<ContentItem[]>([
+    {
+      itemId: 'item1',
+      catalog: Catalog.Assemblies,
+      itemDescription: 'test1',
+      quantity: 1,
+      measureType: ItemMeasureType.Count,
+      catalogNumber: 'cat1',
+      laborHours: 0,
+      manufacturerName: 'manu1',
+      priceQuantity: 1,
+      laborQuantity: 1,
+      size: 'M',
+      unitPrice: 1,
+      priceLaborUnitMeasure: 'M',
+    },
+  ]);
+
   const assemblyItemsFacadeStub = MockService(AssemblyItemsFacade, {
-    assemblyItems$: of(<any>[{ itemId: 1}, { itemId: 2}]),
+    assemblyItems$: assemblyItemsSubject.asObservable(),
+  });
+
+  const sharedTakeoffFacadeStub = MockService(SharedTakeoffFacade, {
+    measureReadOnly$: of(false),
   });
 
   const assemblyItemsGridDefinitionStub = <AssemblyItemsGridDefinition>{
@@ -32,6 +57,7 @@ describe('AssemblyItemsGridComponent', () => {
       declarations: [AssemblyItemsGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: AssemblyItemsFacade, useFactory: () => assemblyItemsFacadeStub },
+        { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacadeStub },
         {
           provide: AssemblyItemsGridDefinition,
           useFactory: () => assemblyItemsGridDefinitionStub,
@@ -68,7 +94,6 @@ describe('AssemblyItemsGridComponent', () => {
       if (key === 'assembliesTakeoffFeature.assemblyItems.noItems') {
         return 'No assembly items found.' as any;
       }
-
       return '' as any;
     });
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -79,11 +104,183 @@ describe('AssemblyItemsGridComponent', () => {
     expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     expect(component.gridOptions.noDataText).toEqual('No assembly items found.');
     expect(component.gridOptions.selection.showRowSelector).toEqual(true);
-    expect(component.gridOptions.keyExpr).toEqual('id');
+    expect(component.gridOptions.keyExpr).toEqual('itemId');
     expect(component.gridOptions.repaintChangesOnly).toEqual(true);
     expect(component.gridOptions.allowColumnReordering).toEqual(false);
     expect(component.gridOptions.onToolbarPreparing).toBeDefined();
     expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
+  });
+
+  it('should set the gridOptions dataSource on ngOnInit', () => {
+    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+    component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    assemblyItemsSubject.next([
+      {
+        itemId: 'item1',
+        catalog: Catalog.Assemblies,
+        itemDescription: 'test1',
+        quantity: 1,
+        measureType: ItemMeasureType.Count,
+        catalogNumber: 'cat1',
+        laborHours: 0,
+        manufacturerName: 'manu1',
+        priceQuantity: 1,
+        laborQuantity: 1,
+        size: 'M',
+        unitPrice: 1,
+        priceLaborUnitMeasure: 'M',
+      },
+    ]);
+
+    component.ngOnInit();
+
+    (component.gridOptions.dataSource as DataSource).load().then(() => {
+      expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
+        {
+          itemId: 'item1',
+          catalog: Catalog.Assemblies,
+          itemDescription: 'test1',
+          quantity: 1,
+          measureType: ItemMeasureType.Count,
+          catalogNumber: 'cat1',
+          laborHours: 0,
+          manufacturerName: 'manu1',
+          priceQuantity: 1,
+          laborQuantity: 1,
+          size: 'M',
+          unitPrice: 1,
+          priceLaborUnitMeasure: 'M',
+        },
+      ]);
+    });
+  });
+
+  it('should disable editing for `base` column when annotation has been started', async () => {
+    const measureTypeSubject = new BehaviorSubject(undefined);
+    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+    sharedTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
+
+    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    await fixture.whenRenderingDone();
+
+    const dxGridMock = {
+      instance: {
+        getVisibleColumns: () => {
+          return [{ name: 'measureType' }];
+        },
+        columnOption: jasmine.createSpy('columnOption'),
+      },
+    };
+
+    component.mepGrid.dxGrid = dxGridMock as any;
+
+    measureTypeSubject.next(true);
+
+    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+      'measureType',
+      'allowEditing',
+      false,
+    ]);
+
+    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)).toEqual([
+      'measureType',
+      'cssClass',
+      'read-only-cell',
+    ]);
+  });
+
+  it('should not disable editing for `base` column without an annotation', async () => {
+    const measureTypeSubject = new BehaviorSubject(undefined);
+    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+    sharedTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
+
+    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    await fixture.whenRenderingDone();
+
+    const dxGridMock = {
+      instance: {
+        getVisibleColumns: () => {
+          return [{ name: 'measureType' }];
+        },
+        columnOption: jasmine.createSpy('columnOption'),
+      },
+    };
+
+    component.mepGrid.dxGrid = dxGridMock as any;
+
+    measureTypeSubject.next(false);
+
+    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
+      'measureType',
+      'allowEditing',
+      true,
+    ]);
+  });
+
+  it('should not disable editing for `base` column when column does not exist', async () => {
+    const measureTypeSubject = new BehaviorSubject(false);
+    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+    sharedTakeoffFacade.measureReadOnly$ = measureTypeSubject.asObservable();
+
+    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    await fixture.whenRenderingDone();
+
+    const dxGridMock = {
+      instance: {
+        getVisibleColumns: () => [],
+        columnOption: jasmine.createSpy('columnOption'),
+      },
+    };
+
+    component.mepGrid.dxGrid = dxGridMock as any;
+
+    measureTypeSubject.next(true);
+
+    expect(component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).not.toHaveBeenCalled();
+  });
+
+  it('should disable add assembly button in the toolbar when annotation has been started', () => {
+    const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+    sharedTakeoffFacade.measureReadOnly$ = of(true);
+
+    component.ngOnInit();
+
+    let expected: boolean;
+    component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((disabled) => (expected = disabled));
+
+    expect(expected).toEqual(true);
+  });
+
+  it('should disable delete item button in the toolbar when annotation has been started', () => {
+    const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+    sharedTakeoffFacade.measureReadOnly$ = of(true);
+
+    component.ngOnInit();
+
+    let expected: boolean;
+    component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
+
+    expect(expected).toEqual(true);
   });
 
   describe('onToolbarPreparing', () => {
@@ -92,12 +289,27 @@ describe('AssemblyItemsGridComponent', () => {
       component = fixture.componentInstance;
 
       const mockEvent = {
-        toolbarOptions: { elementAttr: null }
+        toolbarOptions: { elementAttr: null },
       };
 
       component.onToolbarPreparing(mockEvent);
 
-      expect(mockEvent.toolbarOptions.elementAttr).toEqual({ id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' })
+      expect(mockEvent.toolbarOptions.elementAttr).toEqual({
+        id: 'assemblyItemsGridToolbar',
+        class: 'mep-toolbar-compact',
+      });
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe observables', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      spyOn(component.unsubscribe$, 'next');
+
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe$.next).toHaveBeenCalled();
     });
   });
 });

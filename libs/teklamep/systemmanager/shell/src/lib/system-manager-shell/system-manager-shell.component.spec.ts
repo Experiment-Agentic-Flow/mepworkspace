@@ -28,6 +28,7 @@ import { Store } from '@ngrx/store';
 import { TeklamepSharedUserInfoModule } from '@hcworkspace/teklamep/shared/user-info';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 import { BehaviorSubject } from 'rxjs';
+import { MockModule } from 'ng-mocks';
 
 describe('SystemManagerShellComponent', () => {
   const unselectIndex = -1;
@@ -56,7 +57,7 @@ describe('SystemManagerShellComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TeklamepSharedButtonModule,
-        TeklamepSharedSingleOptionListModule,
+        MockModule(TeklamepSharedSingleOptionListModule),
         FormsModule,
         TeklamepSharedWarningMessageBoxModule,
         TeklamepSharedErrorModule,
