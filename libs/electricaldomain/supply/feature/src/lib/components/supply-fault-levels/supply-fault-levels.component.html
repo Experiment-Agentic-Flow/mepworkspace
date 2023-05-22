@@ -1,0 +1,143 @@
+<div *ngIf="!hideEntireFaultLevelsForm()">
+    <label>Fault Levels</label>
+    &nbsp;
+    <mat-icon [matTooltip]="faultLevelsTooltipText" matTooltipPosition="right" matTooltipClass="custom-tooltip">info</mat-icon><link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <div>
+    <br>
+    </div>
+    <div *ngIf="!hidePhaseFaultLevelsForm()">
+        <div class='page-wrapper'>
+            <div class='row'>
+                <div class='columnFlex1Point3'>
+                    <form>
+                        <label>Line Fault</label>
+                        &nbsp;&nbsp;
+                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevels!.faultCurrent" name="PhaseFaultLevelFaultCurrent" (change)="onUpdatePhaseFaultLevelFaultCurrent()" 
+                        [ngStyle]="{'background-color': isValidPhaseFaultLevelFaultCurrent ? 'white' : 'pink'}" />
+                        &nbsp;
+                        <label>kA</label>
+                    </form>
+                </div>
+                <div class='column'>
+                    <form>
+                        <label>Ze</label>
+                        &nbsp;
+                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevels!.ze" name="PhaseFaultLevelZe" (change)="onUpdatePhaseFaultLevelZe()" 
+                        [ngStyle]="{'background-color': isValidPhaseFaultLevelZe ? 'white' : 'pink'}" />
+                        &nbsp;
+                        <label>Ω</label>
+                    </form>
+                </div>
+                <div class='column'>
+                    <form>
+                        <label>PF</label>
+                        &nbsp;
+                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevels!.powerFactor" name="PhaseFaultLevelPowerFactor" (change)="onUpdatePhaseFaultLevelPowerFactor()" 
+                        [ngStyle]="{'background-color': isValidPhaseFaultLevelPowerFactor ? 'white' : 'pink'}" />
+                    </form>
+                </div>
+            </div>
+            <!--End of row 1-->     
+            <div class='row'>
+                <div class='columnFlex1Point3'>
+                </div>
+                <div class='column'>
+                    <form>
+                        <label>Re</label>
+                        &nbsp;
+                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevels!.re" name="PhaseFaultLevelRe" (change)="onUpdatePhaseFaultLevelRe()" 
+                        [ngStyle]="{'background-color': isValidPhaseFaultLevelRe ? 'white' : 'pink'}" />
+                        &nbsp;
+                        <label>Ω</label>
+                    </form>
+                </div>
+                <div class='column'>
+                    <form>
+                        <label>Xe</label>
+                        &nbsp;
+                        <input type="number" step="0.1" [(ngModel)]="phaseFaultLevels!.xe" name="PhaseFaultLevelXe" (change)="onUpdatePhaseFaultLevelXe()" 
+                        [ngStyle]="{'background-color': isValidPhaseFaultLevelXe ? 'white' : 'pink'}" />
+                        &nbsp;
+                        <label>Ω</label>
+                    </form>
+                </div>
+            </div>
+            <!--End of row 2-->
+        </div>
+
+        <!-- Validations for PhaseFaultLevels -->
+        <div *ngIf="!isValidPhaseFaultLevelFaultCurrent" class="validationErrorFaultLevels">{{numberValidationError("Line Fault", true, "kA", phaseFaultLevelsOptions!.faultCurrent)}}</div>
+        <div *ngIf="!isValidPhaseFaultLevelZe" class="validationErrorFaultLevels">{{numberValidationError("Ze", true, "Ω", phaseFaultLevelsOptions!.ze)}}</div>
+        <div *ngIf="!isValidPhaseFaultLevelPowerFactor" class="validationErrorFaultLevels">{{numberValidationError("Power Factor", false, "", phaseFaultLevelsOptions!.powerFactor)}}</div>
+        <div *ngIf="!isValidPhaseFaultLevelRe" class="validationErrorFaultLevels">{{numberValidationError("Re", true, "Ω", phaseFaultLevelsOptions!.re)}}</div>
+        <div *ngIf="!isValidPhaseFaultLevelXe" class="validationErrorFaultLevels">{{numberValidationError("Xe", true, "Ω", phaseFaultLevelsOptions!.xe)}}</div>
+    </div>
+    <div *ngIf="!hideEarthFaultLevelsForm()">
+        <mat-divider class="faultLevels"></mat-divider>
+        <div class='page-wrapper'>
+            <div class='row'>
+                <div class='columnFlex1Point3'>
+                    <form>
+                        <label>Earth Fault</label>
+                        &nbsp;
+                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevels!.faultCurrent" name="EarthFaultLevelFaultCurrent" (change)="onUpdateEarthFaultLevelFaultCurrent()" 
+                        [ngStyle]="{'background-color': isValidEarthFaultLevelFaultCurrent ? 'white' : 'pink'}" />
+                        &nbsp;
+                        <label>kA</label>
+                    </form>
+                </div>
+                <div class='column'>
+                    <form>
+                        <label>Ze</label>
+                        &nbsp;
+                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevels!.ze" name="EarthFaultLevelZe" (change)="onUpdateEarthFaultLevelZe()" 
+                        [ngStyle]="{'background-color': isValidEarthFaultLevelZe ? 'white' : 'pink'}" />
+                        &nbsp;
+                        <label>Ω</label>
+                    </form>
+                </div>
+                <div class='column'>
+                    <form>
+                        <label>PF</label>
+                        &nbsp;
+                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevels!.powerFactor" name="EarthFaultLevelPowerFactor" (change)="onUpdateEarthFaultLevelPowerFactor()" 
+                        [ngStyle]="{'background-color': isValidEarthFaultLevelPowerFactor ? 'white' : 'pink'}" />             
+                    </form>
+                </div>
+            </div>
+            <!--End of row 1-->     
+            <div class='row'>
+                <div class='columnFlex1Point3'>
+                </div>
+                <div class='column'>
+                    <form>
+                        <label>Re</label>
+                        &nbsp;
+                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevels!.re" name="EarthFaultLevelRe" (change)="onUpdateEarthFaultLevelRe()" 
+                        [ngStyle]="{'background-color': isValidEarthFaultLevelRe ? 'white' : 'pink'}" />
+                        &nbsp;
+                        <label>Ω</label>
+                    </form>
+                </div>
+                <div class='column'>
+                    <form>
+                        <label>Xe</label>
+                        &nbsp;
+                        <input type="number" step="0.1" [(ngModel)]="earthFaultLevels!.xe" name="EarthFaultLevelXe" (change)="onUpdateEarthFaultLevelXe()" 
+                        [ngStyle]="{'background-color': isValidEarthFaultLevelXe ? 'white' : 'pink'}" />
+                        &nbsp;
+                        <label>Ω</label>
+                    </form>
+                </div>
+            </div>
+            <!--End of row 2-->
+        </div>
+
+        <!-- Validations for EarthFaultLevels -->
+        <div *ngIf="!isValidEarthFaultLevelFaultCurrent" class="validationErrorFaultLevels">{{numberValidationError("Line Fault", true, "kA", earthFaultLevelsOptions!.faultCurrent)}}</div>
+        <div *ngIf="!isValidEarthFaultLevelZe" class="validationErrorFaultLevels">{{numberValidationError("Ze", true, "Ω", earthFaultLevelsOptions!.ze)}}</div>
+        <div *ngIf="!isValidEarthFaultLevelPowerFactor" class="validationErrorFaultLevels">{{numberValidationError("Power Factor", false, "", earthFaultLevelsOptions!.powerFactor)}}</div>
+        <div *ngIf="!isValidEarthFaultLevelRe" class="validationErrorFaultLevels">{{numberValidationError("Re", true, "Ω", earthFaultLevelsOptions!.re)}}</div>
+        <div *ngIf="!isValidEarthFaultLevelXe" class="validationErrorFaultLevels">{{numberValidationError("Xe", true, "Ω", earthFaultLevelsOptions!.xe)}}</div>
+    </div>
+</div>
