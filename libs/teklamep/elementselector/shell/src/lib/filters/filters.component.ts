@@ -3,14 +3,14 @@
  */
 
 import { Store, select } from '@ngrx/store';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import * as util from '@hcworkspace/teklamep/elementselector/util';
 import * as fromESShellAction from '../+state/elementselector-shell.actions';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 import { FilterItem, Property } from '@hcworkspace/teklamep/shared/content-service';
-import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { ElementSelectorConfig, OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, take } from 'rxjs/operators';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
@@ -46,7 +46,8 @@ export class FiltersComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly translocoService: TranslocoService,
-    private readonly aptrinsicService: AptrinsicService
+    private readonly aptrinsicService: AptrinsicService,
+    private readonly changeDetectorRef: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -65,7 +66,7 @@ export class FiltersComponent implements OnInit {
     });
 
     this.filtersStore.pipe(select(fromESShellReducer.getShape)).subscribe((data) => {
-        this.currentShape = data.shape;   
+      this.currentShape = data.shape;
     });
 
     this.filtersStore.pipe(select(fromESShellReducer.getFittings)).subscribe((data) => {
@@ -95,9 +96,13 @@ export class FiltersComponent implements OnInit {
           }));
           this.categories = sortObjectsArrayByProperties(this.categories, nameof<FilterItem>('name'));
           if (this.categories && fitting) {
-            this.currentFitting = this.categories.find((category) =>  fitting.includes(category.id)) || this.categories[0];
-            this.isFitting = UserConfig.OpenMode === OpenMode.ForFittings;
+            this.currentFitting =
+              this.categories.find((category) => fitting.includes(category.id)) || this.categories[0];
+            this.isFitting =
+              (UserConfig.getPortalConfig<ElementSelectorConfig>()?.openMode ?? UserConfig.OpenMode) ===
+              OpenMode.ForFittings;
           }
+          this.changeDetectorRef.detectChanges();
         });
     }
   }
@@ -141,7 +146,7 @@ export class FiltersComponent implements OnInit {
           newShape: event.itemData,
         })
       );
-      
+
       this.filtersStore.dispatch(
         fromESShellAction.changeProductLine({
           newSelectedProductLine: util.emptyString,
