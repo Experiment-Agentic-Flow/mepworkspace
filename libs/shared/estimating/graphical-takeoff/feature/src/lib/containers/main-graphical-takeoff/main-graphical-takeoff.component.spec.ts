@@ -5039,31 +5039,16 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('showManualRename', () => {
     [
-      { showManualRenameDrawing: true, showRenameMenu: true, result: false },
-      { showManualRenameDrawing: true, showRenameMenu: false, result: true },
-      { showManualRenameDrawing: false, showRenameMenu: true, result: false },
-      { showManualRenameDrawing: false, showRenameMenu: false, result: false },
+      { showManualRenameDrawing: true, isAutoRenameDrawingEnabled: true, result: true },
+      { showManualRenameDrawing: true, isAutoRenameDrawingEnabled: false, result: true },
+      { showManualRenameDrawing: false, isAutoRenameDrawingEnabled: true, result: false },
+      { showManualRenameDrawing: false, isAutoRenameDrawingEnabled: false, result: true },
     ].forEach((value) => {
-      it(`should show/hide the manual rename panel based on showRenameMenu ${value.showRenameMenu} and showManualRenameDrawing ${value.showManualRenameDrawing} `, () => {
-        spyOnProperty(component, 'showRenameMenu', 'get').and.returnValue(value.showRenameMenu);
+      it(`should show/hide the manual rename panel based on the FF ${value.isAutoRenameDrawingEnabled} and showManualRenameDrawing ${value.showManualRenameDrawing} `, () => {
+        stateService.autoRenameDrawingEnabled$ = of(value.isAutoRenameDrawingEnabled);
+        component.startSubscriptions();
         component.showManualRenameDrawing = value.showManualRenameDrawing;
         expect(component.showManualRename).toEqual(value.result);
-      });
-    });
-  });
-
-  describe('showAutoRenamePanel', () => {
-    [
-      { isAutoRenameDrawingEnabled: true, showAutoRenameDrawing: true, result: true },
-      { isAutoRenameDrawingEnabled: true, showAutoRenameDrawing: false, result: false },
-      { isAutoRenameDrawingEnabled: false, showAutoRenameDrawing: true, result: false },
-      { isAutoRenameDrawingEnabled: false, showAutoRenameDrawing: false, result: false },
-    ].forEach((value) => {
-      it(`should show/hide the auto rename panel based on the feature flag ${value.isAutoRenameDrawingEnabled} and showAutoRenameDrawing ${value.showAutoRenameDrawing} `, () => {
-        stateService.autoRenameDrawingEnabled$ = of(value.isAutoRenameDrawingEnabled);
-        component.showAutoRenameDrawing = value.showAutoRenameDrawing;
-        component.startSubscriptions();
-        expect(component.showAutoRenamePanel).toEqual(value.result);
       });
     });
   });
