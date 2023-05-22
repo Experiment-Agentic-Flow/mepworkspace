@@ -38,6 +38,21 @@
     "itemDescription": {
       "isRequired": "Item Description is required",
       "mustBeUnique": "Item Description must be unique"
+    },
+    "itemType":{
+      "isRequired": "Item Type is required"
+    }
+  },
+  "addTakeoff":{
+    "addTakeoffButtonText": "Add Takeoff",
+    "addTakeoffPanel":{
+      "panelHeader": "New Takeoff Item",
+      "itemDescription": "Item Description",
+      "itemType": "Item Type",
+      "itemDescriptionPlaceHolder": "Description",
+      "itemTypePlaceHolder": "Select Item Type",
+      "cancel": "Cancel",
+      "addTakeoff": "Add Takeoff"
     }
   }
 }
