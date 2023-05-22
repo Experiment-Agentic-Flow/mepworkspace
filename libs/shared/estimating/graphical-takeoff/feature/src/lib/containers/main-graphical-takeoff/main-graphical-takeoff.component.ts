@@ -828,10 +828,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return this.isAutoRenameDrawingEnabled && !this.showManualRenameDrawing && !this.showAutoRenameDrawing;
   }
   get showManualRename() {
-    return this.showManualRenameDrawing && !this.showRenameMenu;
-  }
-  get showAutoRenamePanel() {
-    return this.isAutoRenameDrawingEnabled && this.showAutoRenameDrawing;
+    return this.showManualRenameDrawing || !this.isAutoRenameDrawingEnabled;
   }
 
   //canvas toolbar code

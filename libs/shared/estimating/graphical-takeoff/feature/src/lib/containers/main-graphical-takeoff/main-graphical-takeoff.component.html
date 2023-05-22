@@ -68,11 +68,6 @@
   <div *ngIf="showManualRename" class="rename-drawing-container">
       <mep-rename-drawing></mep-rename-drawing>
   </div>
-  <ng-template #renameManual>
-    <div class="rename-drawing-container">
-      <mep-rename-drawing></mep-rename-drawing>
-    </div>
-  </ng-template>
 </div>
 <div
   id="takeoffMasterContainer"
@@ -351,7 +346,7 @@
 </mep-drawing-compare-side-panel>
 
 <mep-drawing-auto-rename-side-panel
-  [isOpen]="showAutoRenamePanel"
+  [isOpen]="showAutoRenameDrawing"
   (drawingAutoRenamePanelCancelled)="onDrawingAutoRenamePanelCancelled()"
   (compareDrawingClicked)="onCompareDrawingClicked()"
   (currentOverlayChange)="currentOverlayChanged($event)"
