@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { VoltageDropMode, VoltageDropSettings, VoltageDropSettingsOptions,  SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyEntity, fetchVoltageDropSettingsOptions, setVoltageDropSettings } from '@hcworkspace/electricaldomain/supply/data-access';
 import { MatRadioChange } from '@angular/material/radio';
-import { isNumberInputValueValid, numberInputValidationError, calcVoltageDropLimitPercent, calcVoltageDropMinVoltageLimit, calcVoltageDropVoltageLimit, decimalPlaceFormatter } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { isNumberValid, numberValidationError, calcVoltageDropLimitPercent, calcVoltageDropMinVoltageLimit, calcVoltageDropVoltageLimit, decimalPlaceFormatter } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Component({
   selector: 'mep-supply-voltagedropsetting',
@@ -74,7 +74,7 @@ export class SupplyVoltagedropsettingComponent implements OnInit {
 
   onUpdateLimitPercent(): void {
     console.log("Entered the \"onUpdateLimitPercent\" function");
-    if(isNumberInputValueValid(this.voltageDropSettings?.limitsPercent!, this.voltageDropSettingsOptions?.limitsPercent!))
+    if(isNumberValid(this.voltageDropSettings?.limitsPercent!, this.voltageDropSettingsOptions?.limitsPercent!))
     {
       this.isValidLimitPercent = true;
       this.limitVoltage = decimalPlaceFormatter(calcVoltageDropVoltageLimit(this.getActualSinglePhaseVoltage(false)!, this.voltageDropSettings?.limitsPercent!), this.voltageDropSettingsOptions?.voltageDropLimits.decimalPlaces!);
@@ -96,11 +96,11 @@ export class SupplyVoltagedropsettingComponent implements OnInit {
 
   showLimitPercentValidationError(): boolean {
     return this.voltageDropSettingsOptions !== undefined && this.voltageDropSettingsOptions.limitsPercent.available && 
-    !isNumberInputValueValid(this.voltageDropSettings?.limitsPercent!, this.voltageDropSettingsOptions.limitsPercent!);
+    !isNumberValid(this.voltageDropSettings?.limitsPercent!, this.voltageDropSettingsOptions.limitsPercent!);
   }
 
   limitPercentValidationError(): string {
-    return numberInputValidationError("Limit percent", this.voltageDropSettingsOptions?.limitsPercent, "%");
+    return numberValidationError("Limit percent", true, "%", this.voltageDropSettingsOptions?.limitsPercent!);
   }
 
   onUpdateLimitVoltage(isMinVolt: boolean): void {
@@ -108,7 +108,7 @@ export class SupplyVoltagedropsettingComponent implements OnInit {
 
     var value = isMinVolt? this.minimumVoltage : this.limitVoltage;
     var numberOpt = isMinVolt? this.voltageDropSettingsOptions?.minVoltageDropLimits! : this.voltageDropSettingsOptions?.voltageDropLimits!;
-    if(isNumberInputValueValid(value, numberOpt))
+    if(isNumberValid(value, numberOpt))
     {
       this.isValidLimitPercent = true;
       var actualVoltage = this.getActualSinglePhaseVoltage(isMinVolt);
@@ -134,11 +134,11 @@ export class SupplyVoltagedropsettingComponent implements OnInit {
   showLimitVoltageValidationError(isMinVolt: boolean): boolean {
     if(isMinVolt){
       return this.voltageDropSettingsOptions !== undefined && this.voltageDropSettingsOptions.minVoltageDropLimits.available && 
-      !isNumberInputValueValid(this.minimumVoltage, this.voltageDropSettingsOptions.minVoltageDropLimits!);
+      !isNumberValid(this.minimumVoltage, this.voltageDropSettingsOptions.minVoltageDropLimits!);
     }
     else{
       return this.voltageDropSettingsOptions !== undefined && this.voltageDropSettingsOptions.voltageDropLimits.available && 
-      !isNumberInputValueValid(this.limitVoltage, this.voltageDropSettingsOptions.voltageDropLimits!);
+      !isNumberValid(this.limitVoltage, this.voltageDropSettingsOptions.voltageDropLimits!);
     }
   }
 
@@ -146,7 +146,7 @@ export class SupplyVoltagedropsettingComponent implements OnInit {
     var numberOpt = isMinVolt ? this.voltageDropSettingsOptions?.minVoltageDropLimits : this.voltageDropSettingsOptions?.voltageDropLimits;
     var elementName =  isMinVolt ? "Minimum voltage at load terminals" : "Limit voltage";
 
-    return numberInputValidationError(elementName, numberOpt, "V")
+    return numberValidationError(elementName, true, "V", numberOpt!)
   }
 }
 

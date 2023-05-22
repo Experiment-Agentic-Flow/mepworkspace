@@ -62,44 +62,6 @@ export const numberValidationError = (propertyName: string, includePropertyMeasu
     measurementUnitText + ".";
   };
 
-  /**
-   * Validate number input field with options properties(min and max properties)
-   * @param value User input data
-   * @param numberOptions Holds the min and max properties for the input field
-   * @returns True if user enter correct input else false
-   */
-export const isNumberInputValueValid = (value: number, numberOptions: NumberOptions): boolean =>{
-  if(numberOptions.minValueInclusive && value < numberOptions.minValue){
-    return false;
-  }
-
-  if(!numberOptions.minValueInclusive && value <= numberOptions.minValue){
-    return false;
-  }
-
-  if(numberOptions.maxValueInclusive && value > numberOptions.maxValue){
-    return false;
-  }
-
-  if(!numberOptions.maxValueInclusive && value >= numberOptions.maxValue){
-    return false;
-  }
-
-  return true;
-};
-
-/**
- * Formating error message for number input field if user entered wrong input
- * @param elementName Input filed name
- * @param numberOptions Holds the min and max properties for the input field
- * @param unit Input field unit
- * @returns Error message 
- */
-export const numberInputValidationError = (elementName: string, numberOptions: NumberOptions | undefined, unit: string): string =>{
-  return elementName+" must be " +
-  (numberOptions!.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions!.minValue + " " + unit + " and " +
-  (numberOptions!.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions!.maxValue +" " + unit + ".";
-}
 
 /**
  * Calculate the value for voltage drop setting limit percent
