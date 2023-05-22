@@ -137,6 +137,24 @@ on(SupplyActions.setProtectiveEquipotentialBonding,(state, {protectiveEquipotent
       }
     }
   })),
+
+  on(SupplyActions.setVoltageDropSettings,(state, {voltageDropSettings}) =>({...state, 
+    supplyEntity: 
+      {...state.supplyEntity, 
+        currentState: 
+        {...state.supplyEntity?.currentState, voltageDropSettings: voltageDropSettings
+        }
+      }
+    })),
+
+    on(SupplyActions.fetchVoltageDropSettingsOptions,(state, {voltageDropSettings}) =>({...state, 
+      supplyEntity: 
+        {...state.supplyEntity, 
+          currentState: 
+          {...state.supplyEntity?.currentState, voltageDropSettings: voltageDropSettings
+          }
+        }
+      }))
 );
 
 export function supplyReducer(state: SupplyState | undefined, action: Action) {

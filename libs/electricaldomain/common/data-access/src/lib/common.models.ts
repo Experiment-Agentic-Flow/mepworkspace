@@ -212,20 +212,30 @@ export enum PhaseConductorSizingMode {
 }
 
 export interface VoltageDropSettingsOptions{
-    SupplyType : SelectionOptions<VoltageDropSupplyType>,
-    AddAdditionalDropAllowance : BooleanOptions,
-    VoltageDropMode : SelectionOptions<VoltageDropMode>,
-    LimitsPercent : NumberOptions,
-    VoltageDropLimits : NumberOptions,
-    MinVoltageDropLimits : NumberOptions
+    supplyType : VoltageDropLimits;
+    addAdditionalDropAllowance : BooleanOptions;
+    voltageDropMode : SelectionOptions<VoltageDropMode>;
+    limitsPercent : NumberOptions;
+    voltageDropLimits : NumberOptions;
+    minVoltageDropLimits : NumberOptions;
 }
 
+export interface VoltageDropLimits{
+    availableOptions : Array<VoltageDropLimit>;
+    available: boolean;
+    notAvailableReason: string | null;
+}
+
+export interface VoltageDropLimit extends SelectionOption<VoltageDropSupplyType>{
+    lightingLimitPercent : number;
+    othersLimitPercent : number;
+}
 
 export interface VoltageDropSettings{
-    SupplyType : VoltageDropSupplyType,
-    AddAdditionalDropAllowance : boolean,
-    VoltageDropMode : VoltageDropMode,
-    LimitsPercent : number
+    supplyType : VoltageDropSupplyType;
+    addAdditionalDropAllowance : boolean;
+    voltageDropMode : VoltageDropMode;
+    limitsPercent : number;
 }
 
 export enum VoltageDropSupplyType{
