@@ -43,6 +43,22 @@ describe('SubContractorsSection', () => {
 
           },
         },
+        sub: {
+          groups: [
+            { name: "Flooring", 
+              subContractors: [ 
+                { lumpSum: 1000, using: true },
+                { lumpSum: 1001, using: false },
+                ]
+            },
+            { name: "Roofing", 
+              subContractors: [ 
+                { lumpSum: 2001, using: false },
+                { lumpSum: 2000, using: true },
+                ]
+            }
+          ]
+        }
       };
       const estimate = <any>{
         estimateid: '123456',
@@ -55,10 +71,66 @@ describe('SubContractorsSection', () => {
       const subContractorsData = subContractorsSection.getData(closeOutState, estimate);
 
       expect(subContractorsData).toEqual(<any>{
-        subContractors: { translatedHeader: 'en.estimateExport.finalPricing.subContractors' },
-        subContractors_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):' },
-        subContractors_subtotal: { cellValue: '15.00', translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):' },
-        subContractors_adjustment: { cellValue: '11.5%', translatedHeader: 'en.estimateExport.finalPricing.adjustment (%):' }
+        subContractors: { translatedHeader: 'en.estimateExport.finalPricing.subContractors', childRows: [{cellValue: '1,000.00', translatedHeader: 'Flooring'}, {cellValue: '2,000.00', translatedHeader: 'Roofing'}], deleteRow: false },
+        subContractors_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):', deleteRow: false },
+        subContractors_subtotal: { cellValue: '15.00', translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):', deleteRow: false },
+        subContractors_adjustment: { cellValue: '11.5%', translatedHeader: 'en.estimateExport.finalPricing.adjustment (%):', deleteRow: false }
+      });
+    });
+
+    it('should delete sub contractor related data', () => {
+      const subContractorsSection = TestBed.inject(SubContractorsSection);
+      const closeOutState = <any>{
+        labor: {
+          totalHours: 10,
+        },
+        breakdown: {
+          totalLaborHours: 15,
+          unfactoredLaborHours: 5,
+        },
+        finalPricing: <any>{
+          footerProjectTotal: 215.65,
+          footerTax: 0.15,
+          footerOverhead: 0.2357,
+          footerMarkup: 0.58968,
+          subContractorsPricing: {
+            total: 20.15,
+            subtotal: 15.0,
+            adjustment: 0.115,
+            tax: 0.2001,
+            overhead: 0.23789,
+            markup: 0.198745,
+
+          },
+        },
+        sub: {
+          groups: [
+            { name: "Flooring", 
+              subContractors: [ 
+                ]
+            },
+            { name: "Roofing", 
+              subContractors: [ 
+                ]
+            }
+          ]
+        }
+      };
+      const estimate = <any>{
+        estimateid: '123456',
+        currency: Currency.USD,
+        name: 'Test estimate',
+        contentLanguage: 'english',
+        dueDate: new Date(),
+      };
+
+      const subContractorsData = subContractorsSection.getData(closeOutState, estimate);
+
+      expect(subContractorsData).toEqual(<any>{
+        subContractors: { translatedHeader: 'en.estimateExport.finalPricing.subContractors', childRows: [], deleteRow: true },
+        subContractors_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):', deleteRow: true },
+        subContractors_subtotal: { cellValue: '15.00', translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):', deleteRow: true },
+        subContractors_adjustment: { cellValue: '11.5%', translatedHeader: 'en.estimateExport.finalPricing.adjustment (%):', deleteRow: true }
       });
     });
   });
