@@ -13,12 +13,12 @@ describe('SearchEditToolComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
-      declarations: [ SearchEditToolComponent ],
+      declarations: [SearchEditToolComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(SearchEditToolComponent);
     component = fixture.componentInstance;
