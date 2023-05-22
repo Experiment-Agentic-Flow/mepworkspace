@@ -29,15 +29,13 @@ export class EditComponentService {
 
     for (let i = 0; i < pageSize; i++) {
       const id = (pageNumber * pageSize) + (i + 1);
-      const price = this.getRandomInt(100, 200);
       const size = this.getRandomInt(1, 4);
-      const itemType = "";
       testData.push({
         id,
         itemDescription: `description-${pageNumber}-${i + 1}`,
         manufacturer: `manufacturer-${pageNumber}-${i + 1}`,
         catalogNumber: `EMTELB1-1/2X30-${pageNumber}-${i + 1}`,
-        itemType: `${itemType}`,
+        itemType: `item-${pageNumber}-${i + 1}`,
         size: `${size}"`
       } as EditComponenent);
     }
