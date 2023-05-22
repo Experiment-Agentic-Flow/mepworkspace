@@ -30,9 +30,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { AnnotationClipboard } from '../../../../../../../canvas-framework/feature/src/lib/services/annotation.clipboard';
-import { LegendProcessor } from '../../../../../../../canvas-framework/feature/src/lib/services/legend.processor';
 import { ToolsService } from '../../../../../../../canvas-framework/feature/src/lib/services/tools.service';
 import { StateService } from '../../application-services/state.service';
+import { LegendProcessor } from '../../services/legend.processor';
 
 @Component({
   selector: 'mep-canvas',

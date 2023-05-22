@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
-import AnnotationsHelper from '../../../../util/test/annotations/annotations-helper.spec';
+import AnnotationsHelper from '../../../../../../canvas-framework/util/test/annotations/annotations-helper.spec';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 
 describe('LegendAnnotationProcessor', () => {

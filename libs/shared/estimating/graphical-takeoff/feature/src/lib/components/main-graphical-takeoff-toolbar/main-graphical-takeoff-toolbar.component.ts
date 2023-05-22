@@ -16,10 +16,10 @@ import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/data
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { LegendProcessor } from 'libs/shared/canvas-framework/feature/src/lib/services/legend.processor';
 import { takeUntil } from 'rxjs/operators';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
 import { StateService } from '../../application-services/state.service';
+import { LegendProcessor } from '../../services/legend.processor';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
 
 @Component({

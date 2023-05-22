@@ -26,6 +26,7 @@ export abstract class StateService {
   abstract drawingOverlays$: Observable<DrawingOverlay[]>;
   abstract drawingsListFilterText$: Observable<string>;
   abstract enableAddersElevation$: Observable<boolean>;
+  abstract enableLegend$: Observable<boolean>;
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableMultiPageRuns$: Observable<boolean>;
   abstract enableRenderPDFOnCanvas$: Observable<boolean>;

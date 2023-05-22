@@ -44,6 +44,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
+  enableLegend$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_DrawingLegend || environment.features.drawingLegend)
+  );
   enableMergeSplitAnnotations$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
   );

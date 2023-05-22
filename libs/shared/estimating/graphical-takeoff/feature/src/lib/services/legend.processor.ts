@@ -2,7 +2,13 @@ import { Injectable } from '@angular/core';
 import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { Drawing, Legend, LegendPosition, SortItem, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  Drawing,
+  Legend,
+  LegendPosition,
+  SortItem,
+  SORT_DIRECTION,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import cloneDeep from 'lodash/cloneDeep';
@@ -12,6 +18,7 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 export enum LEGEND_CONSTANTS {
@@ -49,6 +56,7 @@ export class LegendProcessor {
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private canvasManager: CanvasManager,
+    private drawingsFacade: DrawingsFacade,
     private legendAnnotationProcessor: LegendAnnotationProcessor,
     private legendItemProcessor: LegendItemProcessor,
     private stateService: StateService,
@@ -580,7 +588,7 @@ export class LegendProcessor {
       return;
     }
 
-    this.stateService.saveLegend(drawing.id, updatedLegend);
+    this.drawingsFacade.saveLegend(drawing.id, updatedLegend);
   }
 
   isLegendActive(drawing: Drawing) {

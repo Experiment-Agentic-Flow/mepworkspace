@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { ExportProcessor } from '@hcworkspace/shared/canvas-framework/feature';
 import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -7,6 +6,7 @@ import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings
 import JSZip from 'jszip';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { ExportProcessor } from './export.processor';
 import { ExportService, libs } from './export.service';
 
 describe('ExportService', () => {
