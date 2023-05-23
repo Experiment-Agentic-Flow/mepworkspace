@@ -23,6 +23,11 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
     private CustomItemHelper _customItemHelper;
+    private CustomItemsData _countCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[8];
+    private CustomItemsData _countCustomItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[11];
+    private CustomItemsData _lengthCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[9];
+    private CustomItemsData _lengthCustomItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[10];
+    private int lineItemRowindex = 0;
     private List<CustomItemsData> customItemsList = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
@@ -60,6 +65,39 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then(@"the count based Custom item should replace the count based Trade service item in the Audit Trail")]
+    public void ThenTheCountBasedCustomItemShouldReplaceTheCountBasedTradeServiceItemInTheAuditTrail()
+    {
+      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countCustomItem, 0);
+    }
+
+    [Then(@"the count based Custom item should replace the length based Trade service item in the Audit Trail")]
+    public void ThenTheCountBasedCustomItemShouldReplaceTheLengthBasedTradeServiceItemInTheAuditTrail()
+    {
+      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lengthCustomItem, 0);
+    }
+
+    [Then(@"the length based Custom item should replace the count based Trade service item in the Audit Trail")]
+    public void ThenTheLengthBasedCustomItemShouldReplaceTheCountBasedTradeServiceItemInTheAuditTrail()
+    {
+      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _countCustomItem02, 0);
+    }
+
+    [Then(@"the length based Custom item should replace the length based Trade service item in the Audit Trail")]
+    public void ThenTheLengthBasedCustomItemShouldReplaceTheLengthBasedTradeServiceItemInTheAuditTrail()
+    {
+      VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lengthCustomItem02, 0);
+    }
+
+    [When(@"the estimator choose to replace the length based Trade service item with length based Custom item")]
+    [When(@"the estimator choose to replace the count based Trade service item with length based Custom item")]
+    [When(@"the estimator choose to replace the count based Trade service item with count based Custom item")]
+    [When(@"the estimator choose to replace the length based Trade service item with count based Custom item")]
+    public void WhenTheEstimatorChooseToReplaceTheCountBasedTradeServiceItemWithCountBasedCustomItem()
+    {
+      ReplaceItem(lineItemRowindex);
+    }
+
     [When(@"the estimator navigates to custom item tab in search and replace panel")]
     public void WhenTheEstimatorNavigatesToCustomItemTabInSearchAndReplacePanel()
     {
@@ -79,5 +117,28 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     {
       _auditTrailHelper.SelectAnItemToReplace(0);
     }
+
+    #region private methods
+
+    private void ReplaceItem(int lineItemRowindex)
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      WhenTheEstimatorSelectsAnItemToReplaceAndClickOnReplaceIcon();
+      WhenTheEstimatorNavigatesToCustomItemTabInSearchAndReplacePanel();
+      _searchAndReplacePage.ClickOnLineItem(lineItemRowindex);
+      _searchAndReplacePage.ClickReplaceItemButton();
+    }
+
+    private void VerifyAfterReplaceInTheAuditGrid(string region, CustomItemsData customItemData, int lineItemRowindex)
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(region, customItemData, lineItemRowindex);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    #endregion private methods
   }
 }
