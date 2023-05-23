@@ -30,7 +30,7 @@ describe('DrawingCompareSidePanelComponent', () => {
     fixture.detectChanges();
 
     spyOn(component.drawingAutoRenamePanelCancelled, 'emit');
-    component.onPanelClosed();
+    component.onPanelClosedClicked();
 
     expect(component.isOpen).toBeFalse();
     expect(component.drawingAutoRenamePanelCancelled.emit).toHaveBeenCalled();

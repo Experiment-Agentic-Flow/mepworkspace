@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AutoRenameSelectionPanelComponent } from './auto-rename-selection-panel.component';
+import { AutoRenameSelectionPreviewComponent } from './auto-rename-selection-preview.component';
 
 
 describe('DrawingCompareSidePanelComponent', () => {
@@ -9,13 +9,13 @@ describe('DrawingCompareSidePanelComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
-        AutoRenameSelectionPanelComponent,
+        AutoRenameSelectionPreviewComponent,
       ]
     }).compileComponents();
   });
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(AutoRenameSelectionPanelComponent);
+    const fixture = TestBed.createComponent(AutoRenameSelectionPreviewComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
