@@ -58,7 +58,9 @@ export class ProjectSummaryComponent implements OnInit {
   }
 
   delete(component: ViewComponent): void{
-    this.store.dispatch(deleteComponent({projectId: this.projectId, componentId: component.Id!}));
+    if (component.Id != null){
+      this.store.dispatch(deleteComponent({projectId: this.projectId, componentId: component.Id}));
+    }
   }
 
   add(type: string): void{

@@ -31,14 +31,17 @@ const reducer = createReducer(
                                                                     loaded: true, 
                                                                     projectId: projectId,                                                                
                                                                     project: project})),
+  on(ProjectActions.initializeProjectFailure, (state, {error}) => ({...state, error: error, loaded: true})),
   on(ProjectActions.deleteComponentSuccess, (state, {projectId, componentId}) => {
     
     let components: IViewComponentDictionary = {};
-    Object.entries(state.project!.components).forEach(([key, value]) => {
-      if (key != componentId){
-        components[key] = value as ViewComponent;
-      }
-    });
+    if (state.project != null){
+      Object.entries(state.project.components).forEach(([key, value]) => {
+        if (key != componentId){
+          components[key] = value as ViewComponent;
+        }
+      });
+    }
     return ({...state,
           project: {
             ...state.project,

@@ -4,15 +4,25 @@
   "sourceRoot": "libs/electricaldomain/controlpanel/feature/src",
   "prefix": "mep",
   "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/electricaldomain/controlpanel/feature/**/*.ts",
+          "libs/electricaldomain/controlpanel/feature/**/*.html"
+        ]
+      }
+    },
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
       "options": {
         "main": "libs/electricaldomain/controlpanel/feature/src/test.ts",
         "tsConfig": "libs/electricaldomain/controlpanel/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/electricaldomain/controlpanel/feature/karma.conf.js",
-        "polyfills": ["zone.js", "zone.js/testing"]
-      }
+        "karmaConfig": "libs/electricaldomain/controlpanel/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/electricaldomain-controlpanel-feature"]
     }
   },
+  "generators": { "@schematics/angular:component": { "style": "scss" } },
   "tags": ["scope:electricaldomain", "type:feature"]
 }
