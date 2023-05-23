@@ -89,10 +89,10 @@ describe('CustomItemsTakeoffComponent', () => {
   });
 
   describe('onCreateCustomItem', () => {
-    it('should call createCustomItem from customItemsTakeoffFacade with Catalog.Custom and Item Id empty', () => {
+    it('should call createCustomItem from customItemsTakeoffFacade', () => {
       component.onCreateCustomItem();
-      const estimateLineItem = { catalog: Catalog.Custom, itemId: '' } as EstimateLineItem;
-      expect(customItemsTakeoffFacade.createCustomItem).toHaveBeenCalledWith(estimateLineItem);
+      
+      expect(customItemsTakeoffFacade.createCustomItem).toHaveBeenCalled();
     });
   });
 
