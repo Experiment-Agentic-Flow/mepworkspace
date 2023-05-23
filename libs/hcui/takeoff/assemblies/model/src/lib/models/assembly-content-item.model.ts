@@ -5,6 +5,7 @@ export interface AssemblyContentItem {
   assemblyType?: AssemblyType;
   catalog: string;
   catalogNumber: string;
+  children?: AssemblyContentItem[];
   assemblyItemFrequency?: number;
   itemDescription: string;
   itemId: string;

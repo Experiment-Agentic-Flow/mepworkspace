@@ -12,7 +12,7 @@ import { AssemblyTakeoffEffects } from './assembly-takeoff.effects';
 import { AssemblyTakeoffFacade } from './assembly-takeoff.facade';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 import { MockService } from 'ng-mocks';
-import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/shared/model';
+import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { hot, cold, getTestScheduler } from 'jasmine-marbles';
 import { AssemblyTakeoffPartialState, AssemblyTakeoffState } from './assembly-takeoff.reducer';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
