@@ -28,21 +28,17 @@ export class ExportService {
   ) {}
 
   async exportDrawings(drawingIds: string[], estimateName: string) {
-    try {
-      if (drawingIds.length === 1) {
-        return this.exportDrawing(drawingIds[0]);
-      }
-
-      const zip = new libs.JSZip();
-
-      const pExportedDrawings = drawingIds.map((did) => this.exportDrawing(did, zip));
-      await Promise.all(pExportedDrawings);
-
-      const content = await zip.generateAsync({ type: 'blob' });
-      libs.saveAs(content, `${estimateName}.zip`);
-    } finally {
-      window.alert = this.WINDOW_ALERT;
+    if (drawingIds.length === 1) {
+      return this.exportDrawing(drawingIds[0]);
     }
+
+    const zip = new libs.JSZip();
+
+    const pExportedDrawings = drawingIds.map((did) => this.exportDrawing(did, zip));
+    await Promise.all(pExportedDrawings);
+
+    const content = await zip.generateAsync({ type: 'blob' });
+    libs.saveAs(content, `${estimateName}.zip`);
   }
 
   async exportDrawingWithAnnotations(drawingId: string, annotations: AnnotationGroup[]) {
@@ -55,12 +51,18 @@ export class ExportService {
     await this.processFile(drawing, annotations, zipFile);
   }
 
-  exportOverlay(overlay: DrawingOverlay): Promise<void> {
-    return this.processOverlay(overlay);
+  async exportOverlay(overlay: DrawingOverlay): Promise<void> {
+    await this.processOverlay(overlay);
   }
 
-  exportMultipleOverlays(overlays: DrawingOverlay[]): Promise<void> {
-    return this.processMultipleOverlays(overlays);
+  async exportMultipleOverlays(overlays: DrawingOverlay[]): Promise<void> {
+    const zipFile = new JSZip();
+    for (let overlay of overlays) {
+      await this.processOverlay(overlay, zipFile);
+    }
+    zipFile.generateAsync({ type: 'blob' }).then((content) => {
+      saveAs(content, 'DrawingOverlays.zip');
+    });
   }
 
   private async processFile(drawing: Drawing, annotations: AnnotationGroup[], zipFile: JSZip) {
@@ -69,24 +71,11 @@ export class ExportService {
     this.saveOrZipDoc(doc, `${drawing.name}.pdf`, zipFile);
   }
 
-  private async processOverlay(overlay: DrawingOverlay) {
+  private async processOverlay(overlay: DrawingOverlay, zipFile: JSZip = undefined) {
     const canvas = await this.exportProcessor.createCanvasForOverlayExport(overlay);
     const doc = this.exportCanvasToPdfAndDispose(canvas);
-    this.saveOrZipDoc(doc, `${overlay.name}.pdf`, undefined);
+    this.saveOrZipDoc(doc, `${overlay.name}.pdf`, zipFile);
   }
-
-  private async processMultipleOverlays(overlays: DrawingOverlay[]) {
-    const zipFile = new JSZip();
-    for (let overlay of overlays) {
-      const canvas = await this.exportProcessor.createCanvasForOverlayExport(overlay);
-      const doc = this.exportCanvasToPdfAndDispose(canvas);
-      this.saveOrZipDoc(doc, `${overlay.name}.pdf`, zipFile);
-    }
-    zipFile.generateAsync({ type: 'blob' }).then((content) => {
-      saveAs(content, 'DrawingOverlays.zip');
-    });
-  }
-
   private exportCanvasToPdfAndDispose(canvas: fabric.Canvas) {
     let doc: jsPDF;
     try {
@@ -112,6 +101,8 @@ export class ExportService {
         }
       } catch {
         doc.save(fileName);
+      } finally {
+        window.alert = this.WINDOW_ALERT;
       }
     } else {
       doc.save(fileName);
