@@ -1,0 +1,78 @@
+<ng-container *transloco="let t; read: 'qtyTakeoffFeature.addTakeoff.addTakeoffPanel.takeoffQuantities'">
+    <div id="takeoff-quantities">
+        <div #headerTitleTemplate class="row">
+            <h2 class="col-12 col-md-10" id="headerTitle">{{ t('header') }}</h2>
+            <div class="col-12 col-md-2" id="takeoffQuantities-expandCollapseIcon">
+                <i #expandCollapseIcon id="expandCollapseIcon" class="cursor-pointer" style="font-size: 24px;"
+                    [ngClass]="takeoffQuantitiesExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_up'"
+                    click-on-enter-or-space (click)="expandOrCollapseTakeoffQuantities()" tabindex="0"></i>
+            </div>
+        </div>
+
+        <div *ngIf="takeoffQuantitiesExpanded">
+            <form [formGroup]="takeoffQuantitiesForm" id="takeoffQuantitiesForm" autocomplete="off"
+                class="takeoff-quantities-Form" [class.submitted]="isFormSubmitted">
+                <div class="form-group" [formGroup]="takeoffQuantitiesForm">
+                    <label for="count">{{ t('count') }}</label>
+                    <div class="input-container">
+                        <dx-number-box #count id="count" class="theme-input input-with-clear quantity-input"
+                            mepClearButton [ngClass]="{ invalid: count.errors && (count.dirty || count.touched) }"
+                            [readOnly]="false" (onValueChanged)="onCountChange($event)" formControlName="count"
+                            format="#,##0.##">
+                        </dx-number-box>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group col-12 col-md-6" [formGroup]="takeoffQuantitiesForm">
+                        <label for="width">{{ t('width') }}</label>
+                        <div class="input-container">
+                            <dx-number-box #width id="width" class="theme-input input-with-clear quantity-input"
+                                mepClearButton [ngClass]="{ invalid: width.errors && (width.dirty || width.touched) }"
+                                [readOnly]="false" (onValueChanged)="onWidthChange($event)" formControlName="width"
+                                format="#,##0.##">
+                            </dx-number-box>
+                        </div>
+                    </div>
+
+                    <div class="form-group col-12 col-md-6" [formGroup]="takeoffQuantitiesForm">
+                        <label for="height">{{ t('height') }}</label>
+                        <div class="input-container">
+                            <dx-number-box #height id="height" class="theme-input input-with-clear quantity-input"
+                                mepClearButton
+                                [ngClass]="{ invalid: height.errors && (height.dirty || height.touched) }"
+                                [readOnly]="false" (onValueChanged)="onHeightChange($event)" formControlName="height"
+                                format="#,##0.##">
+                            </dx-number-box>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="form-group" [formGroup]="takeoffQuantitiesForm">
+                    <label for="perimeter">{{ t('perimeter') }}</label>
+                    <div class="input-container">
+                        <dx-number-box #perimeter id="perimeter" class="theme-input input-with-clear quantity-input"
+                            mepClearButton
+                            [ngClass]="{ invalid: perimeter.errors && (perimeter.dirty || perimeter.touched) }"
+                            [readOnly]="false" (onValueChanged)="onPerimeterChange($event)" formControlName="perimeter"
+                            format="#,##0.##">
+                        </dx-number-box>
+                    </div>
+                </div>
+
+                <div class="form-group" [formGroup]="takeoffQuantitiesForm">
+                    <label for="elementSurfaceArea">{{ t('elementSurfaceArea') }}</label>
+                    <div class="input-container">
+                        <dx-number-box #elementSurfaceArea id="elementSurfaceArea"
+                            class="theme-input input-with-clear quantity-input" mepClearButton
+                            [ngClass]="{ invalid: elementSurfaceArea.errors && (elementSurfaceArea.dirty || elementSurfaceArea.touched) }"
+                            [readOnly]="false" (onValueChanged)="onElementSurfaceAreaChange($event)"
+                            formControlName="elementSurfaceArea" format="#,##0.##">
+                        </dx-number-box>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</ng-container>

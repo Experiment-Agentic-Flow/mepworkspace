@@ -52,7 +52,15 @@
       "itemDescriptionPlaceHolder": "Description",
       "itemTypePlaceHolder": "Select Item Type",
       "cancel": "Cancel",
-      "addTakeoff": "Add Takeoff"
+      "addTakeoff": "Add Takeoff",
+      "takeoffQuantities":{
+        "header": "Takeoff Quantities",
+        "count": "Count",
+        "width": "Width",
+        "height": "Height",
+        "perimeter": "Perimeter",
+        "elementSurfaceArea": "Element surface area"
+      }
     }
   }
 }
