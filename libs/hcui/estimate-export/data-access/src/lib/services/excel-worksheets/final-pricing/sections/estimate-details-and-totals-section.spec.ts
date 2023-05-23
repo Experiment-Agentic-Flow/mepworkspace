@@ -66,7 +66,7 @@ describe('EstimateDetailsAndTotalsSection', () => {
           translatedHeader: 'en.estimateExport.finalPricing.measurementUnits',
           removableRowForRegion: ['UK', 'CH'],
         },
-        totalLabourHours: { cellValue: '20.000', translatedHeader: 'en.estimateExport.finalPricing.totalLaborHours' },
+        totalLabourHours: { cellValue: '20.000', translatedHeader: 'en.estimateExport.finalPricing.totalDirectLabourHours' },
         projectTotal: { cellValue: '215.65', translatedHeader: 'en.estimateExport.finalPricing.projectTotal ($):' },
       });
     });

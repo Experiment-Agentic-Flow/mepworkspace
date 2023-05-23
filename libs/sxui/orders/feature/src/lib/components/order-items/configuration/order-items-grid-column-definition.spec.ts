@@ -52,7 +52,6 @@ describe('OrderItemsGridColumnDefinitions', () => {
           dataField: 'totalCost',
           alignment: 'right',
           name: 'totalCost',
-          cellTemplate: 'precisionTwoCell',
         },
       },
       {
