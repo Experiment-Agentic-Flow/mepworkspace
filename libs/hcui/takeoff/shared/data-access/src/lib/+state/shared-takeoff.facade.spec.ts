@@ -146,4 +146,17 @@ describe('SharedTakeoffFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.commitTakeoff());
     });
   });
+
+  describe('loadEmptyPriceLabor', () => {
+    it('should dispatch actions to load default values for pricing and labor', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(SharedTakeoffFacade);
+      subject.loadEmptyPriceLabor();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.takeoffLaborLoaded(null));
+      expect(storeMock.dispatch).toHaveBeenCalledWith(TakeoffActions.takeoffPriceLoaded(null));
+    });
+  });
 });
