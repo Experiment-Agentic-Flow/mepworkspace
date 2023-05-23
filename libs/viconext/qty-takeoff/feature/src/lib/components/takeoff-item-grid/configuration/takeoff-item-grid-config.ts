@@ -6,35 +6,36 @@ import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-defi
 export class TakeoffItemGridConfig {
   options: MEPGridOptions;
 
+  
   manual = [ColumnNames.count]
   beamProfiled = [ColumnNames.count, ColumnNames.length, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.bottomSurfaceArea, ColumnNames.topSurfaceArea, ColumnNames.endsSurfaceArea, ColumnNames.holeSurfaceArea, ColumnNames.referenceSideSurfaceArea, ColumnNames.oppositeReferenceSideSurfaceArea]
   beamRectangular = [ColumnNames.count, ColumnNames.length, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.bottomSurfaceArea, ColumnNames.topSurfaceArea, ColumnNames.endsSurfaceArea, ColumnNames.holeSurfaceArea, ColumnNames.referenceSideSurfaceArea, ColumnNames.oppositeReferenceSideSurfaceArea]
   cableTray = [ColumnNames.count, ColumnNames.length]
   cableTrayFitting = [ColumnNames.count]
   columnProfiled = [ColumnNames.count, ColumnNames.height, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.bottomSurfaceArea, ColumnNames.topSurfaceArea, ColumnNames.holeSurfaceArea, ColumnNames.verticalSurfaceArea]
-  columnRectangular = [ColumnNames.count, ColumnNames.height, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.bottomSurfaceArea, ColumnNames.topSurfaceArea, ColumnNames.holeSurfaceArea, ColumnNames.verticalSurfaceArea]
+  columnRectangular = [ColumnNames.count,  ColumnNames.height, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.bottomSurfaceArea, ColumnNames.topSurfaceArea, ColumnNames.holeSurfaceArea, ColumnNames.verticalSurfaceArea]
   curtainWall = [ColumnNames.count]
   curtainWallFrame = [ColumnNames.count, ColumnNames.length, ColumnNames.verticalMullions, ColumnNames.horizontalMullions]
   curtainWallPanel = [ColumnNames.count, ColumnNames.surfaceArea]
-  door = [ColumnNames.count, ColumnNames.width, ColumnNames.height, ColumnNames.perimeter, ColumnNames.elementSurfaceArea]
+  door = [ColumnNames.count, ColumnNames.width, ColumnNames.height, ColumnNames.perimeter, ColumnNames.elementSurface]
   ductFitting = [ColumnNames.count]
   ductRectangular = [ColumnNames.count, ColumnNames.length]
   ductRound = [ColumnNames.count, ColumnNames.length]
   equipment = [ColumnNames.count]
   lightFixture = [ColumnNames.count]
   object = [ColumnNames.count]
-  opening = [ColumnNames.count, ColumnNames.width, ColumnNames.height, ColumnNames.perimeter, ColumnNames.elementSurfaceArea]
+  opening = [ColumnNames.count, ColumnNames.width, ColumnNames.height, ColumnNames.perimeter, ColumnNames.elementSurface]
   pipeAndConduit = [ColumnNames.count, ColumnNames.length]
   pipeFitting = [ColumnNames.count]
   railing = [ColumnNames.count, ColumnNames.length]
   rebar = [ColumnNames.count]
-  roof = [ColumnNames.count, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.edgePerimeter, ColumnNames.netBottomSurfaceArea, ColumnNames.netTopSurfaceArea, ColumnNames.edgeSurfaceArea, ColumnNames.holeCount, ColumnNames.holePerimeter, ColumnNames.holeSurfaceArea]
+  roof = [ColumnNames.count, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.edgePerimeter, ColumnNames.netBottomSurfaceArea, ColumnNames.netTopSurfaceArea,	ColumnNames.edgeSurfaceArea, ColumnNames.holeCount,	ColumnNames.holePerimeter, ColumnNames.holeSurfaceArea]
   room = [ColumnNames.count, ColumnNames.height, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.perimeter, ColumnNames.floorSurfaceArea]
-  slab = [ColumnNames.count, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.edgePerimeter, ColumnNames.netBottomSurfaceArea, ColumnNames.netTopSurfaceArea, ColumnNames.edgeSurfaceArea, ColumnNames.holeCount, ColumnNames.holePerimeter, ColumnNames.holeSurfaceArea]
+  slab = [ColumnNames.count, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.edgePerimeter, ColumnNames.netBottomSurfaceArea, ColumnNames.netTopSurfaceArea,	ColumnNames.edgeSurfaceArea, ColumnNames.holeCount,	ColumnNames.holePerimeter, ColumnNames.holeSurfaceArea]
   stair = [ColumnNames.count, ColumnNames.height, ColumnNames.netVolume, ColumnNames.treadSurfaceArea, ColumnNames.sideSurfaceArea]
   surface = [ColumnNames.count, ColumnNames.netVolume, ColumnNames.bottomSurfaceArea, ColumnNames.topSurfaceArea, ColumnNames.endsSurfaceArea, ColumnNames.perimeter, ColumnNames.holeSurfaceArea]
-  wall = [ColumnNames.count, ColumnNames.length, ColumnNames.netVolume, ColumnNames.topSurfaceArea, ColumnNames.endsSurfaceArea, ColumnNames.netReferenceSideSurfaceArea, ColumnNames.netOppositeReferenceSideSurfaceArea, ColumnNames.referenceSideOpeningSurfaceArea, ColumnNames.oppositeReferenceSideOpeningSurfaceArea]
-  window = [ColumnNames.count, ColumnNames.width, ColumnNames.height, ColumnNames.perimeter, ColumnNames.elementSurfaceArea]
+  wall = [ColumnNames.count, ColumnNames.length, ColumnNames.netVolume, ColumnNames.topSurfaceArea, ColumnNames.endsSurfaceArea, ColumnNames.netReferenceSideSurfaceArea, ColumnNames.netOppositeReferenceSideSurfaceArea, ColumnNames.referenceSideOpeningSurface, ColumnNames.oppositeReferenceSideOpeningSurfaceArea]
+  window = [ColumnNames.count, ColumnNames.width, ColumnNames.height, ColumnNames.perimeter, ColumnNames.elementSurface]
 
   constructor(private columnDefinitions: TakeoffItemGridColumnDefinition) {
     this.options = createGridOptions({
