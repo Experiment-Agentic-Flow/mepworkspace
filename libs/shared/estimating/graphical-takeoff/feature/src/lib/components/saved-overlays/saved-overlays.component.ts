@@ -31,13 +31,15 @@ export class SavedOverlaysComponent {
     })
   }
 
-  // isolate this ugly DevExtreme stuff
+  // DevExtreme 'switch' does seem to initialize from a value property binding, but it does not seem to respond to 
+  // value property binding *changes*, so we talk to it directly.
   setCurrentOverlayToggleState(state: boolean) {
     if (this.currentOverlayToggleComponent?.option)
       this.currentOverlayToggleComponent.option('value', state);
   }
 
-  // isolate this ugly DevExtreme stuff
+  // DevExtreme 'switch' does seem to initialize from a value property binding, but it does not seem to respond to 
+  // value property binding *changes*, so we talk to it directly.
   getCurrentOverlayToggleState(): boolean {
     let state = false;
     if (this.currentOverlayToggleComponent?.option)
