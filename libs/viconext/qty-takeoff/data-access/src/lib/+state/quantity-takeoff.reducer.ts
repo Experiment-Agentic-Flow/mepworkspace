@@ -4,6 +4,7 @@ import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
 import { quantityTakeoffPanelReducer, QuantityTakeoffPanelState } from './quantity-takeoff-panel/quantity-takeoff-panel.reducer';
 import { quantityTakeoffItemDetailReducer, QuantityTakeoffItemDetailsState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
+import { QuantityTakeoffItemQuantitiesState, quantityTakeoffItemQuantitiesReducer } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
 
 export const QUANTITY_TAKEOFF_FEATURE_KEY = 'quantityTakeoff';
 export const getQuantityTakeoffState = createFeatureSelector<QuantityTakeoffState>(QUANTITY_TAKEOFF_FEATURE_KEY);
@@ -28,12 +29,14 @@ export interface QuantityTakeoffState {
   id: QuantityTakeoffIdState;
   quantityTakeoffItemDetails: QuantityTakeoffItemDetailsState;
   quantityTakeoffPanel: QuantityTakeoffPanelState;
+  qunatityTakeoffItemQuantities: QuantityTakeoffItemQuantitiesState;
 }
 
 export const quantityTakeoffReducer = combineReducers<QuantityTakeoffState>({
   id: quantityTakeoffIdReducer,
   quantityTakeoffItemDetails: quantityTakeoffItemDetailReducer,
   quantityTakeoffPanel: quantityTakeoffPanelReducer,
+  qunatityTakeoffItemQuantities: quantityTakeoffItemQuantitiesReducer
 });
 
 const clearStateActionTypes = [

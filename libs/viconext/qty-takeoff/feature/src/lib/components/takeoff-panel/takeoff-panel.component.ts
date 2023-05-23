@@ -8,7 +8,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
-import { QuantityTakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
@@ -34,8 +34,9 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   description: string;
   itemType: QuantityTakeoffItemType;
   isFormSubmitted = false;
+  showTakeoffQuantitiesSection = false;
 
-  constructor(formBuilder: FormBuilder, private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade) {
+  constructor(formBuilder: FormBuilder, private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade, private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade) {
     this.takeoffPanelForm = formBuilder.group({});
   }
 
@@ -48,6 +49,17 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.quantityTakeoffPanelFacade.cancelQuantityTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.handlePanelCancelled();
     });
+
+    // this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType)=>{
+    //   this.onItemTypeChange(itemType);
+    // })
+  }
+
+  onItemTypeChange(itemType){
+    if(itemType){
+      this.itemType = itemType;
+      this.showTakeoffQuantitiesSection = true;
+    }
   }
 
   onPanelCloseClick() {
