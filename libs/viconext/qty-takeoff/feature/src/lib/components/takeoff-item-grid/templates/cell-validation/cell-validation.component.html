@@ -1,0 +1,10 @@
+<div
+*dxTemplate="let cell of 'cellValidationTemplate'"
+[attr.data-test-row]="cell.rowIndex"
+[attr.data-test-field]="cell.column.dataField"
+IsReadOnly = true
+>
+{{ cell.data[cell.column.dataField] }}
+</div>
+
+<!-- {{ cellBinding(cell.data[cell.column.dataField]) }} -->

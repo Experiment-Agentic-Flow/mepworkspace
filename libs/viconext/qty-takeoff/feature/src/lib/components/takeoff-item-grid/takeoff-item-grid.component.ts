@@ -109,6 +109,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.trimValues = true;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.selection.mode = 'single';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.onSelectionChanged = (e) => this.onGridRowSelectionChange(e);
@@ -117,6 +118,23 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
   refreshGrid() {
     this.mepGrid.dxGrid?.instance?.refresh();
   }
+  onEditorPreparing(e) {
+    let dataField = e.dataField;
+    let itemType = e.row?.data.itemType;
+
+    if (dataField !== 'itemDescription' && dataField !== 'itemType') {
+      let allValues = this.getValues(itemType);
+      let enable;
+      if (allValues) {
+        enable = allValues.find(f => f === dataField);
+      }
+
+      if (!enable) {
+        e.editorOptions.disabled = true;
+      }
+    }
+  }
+
 
   onGridRowSelectionChange(e){
     this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
@@ -176,4 +194,70 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     return result;
   }
 
+}
+
+export enum ItemType {
+  manual = "Manual",
+  beamProfiled = "Beam Profiled",
+  beamRectangular = "Beam Rectangular",
+  cableTray = "Cable Tray",
+  cableTrayFitting = "Cable Tray Fitting",
+  columnProfiled = "Column Profiled",
+  columnRectangular = "Column Rectangular",
+  curtainWall = "Curtain Wall",
+  curtainWallFrame = "Curtain Wall Frame",
+  curtainWallPanel = "Curtain Wall Panel",
+  door = "Door",
+  ductFitting = "Duct Fitting",
+  ductRectangular = "Duct Rectangular",
+  ductRound = "Duct Round",
+  equipment = "Equipment",
+  lightFixture = "Light Fixture",
+  object = "Object",
+  opening = "Opening",
+  pipeAndConduit = "Pipe and Conduit",
+  pipeFitting = "Pipe Fitting",
+  railing = "Railing",
+  rebar = "Rebar",
+  roof = "Roof",
+  room = "Room",
+  slab = "Slab",
+  stair = "Stair",
+  surface = "Surface",
+  wall = "Wall",
+  window = "Window",
+}
+
+export enum ColumnNames {
+  count = "count",
+  length = "length",
+  width = "width",
+  height = "height",
+  netVolume = "netVolume",
+  grossVolume = "grossVolume",
+  bottomSurfaceArea = "bottomSurfaceArea",
+  topSurfaceArea = "topSurfaceArea",
+  endsSurfaceArea = "endsSurfaceArea",
+  netReferenceSideSurfaceArea = "netReferenceSideSurfaceArea",
+  netOppositeReferenceSideSurfaceArea = "netOppositeReferenceSideSurfaceArea",
+  referenceSideOpeningSurface = "referenceSideOpeningSurface",
+  oppositeReferenceSideOpeningSurfaceArea = "oppositeReferenceSideOpeningSurfaceArea",
+  perimeter = "perimeter",
+  edgePerimeter = "edgePerimeter",
+  netBottomSurfaceArea = "netBottomSurfaceArea",
+  netTopSurfaceArea = "netTopSurfaceArea",
+  edgeSurfaceArea = "edgeSurfaceAreaHoleCount",
+  holeCount = "holeCount",
+  holePerimeter = "holePerimeter",
+  holeSurfaceArea = "holeSurfaceArea",
+  referenceSideSurfaceArea = "referenceSideSurfaceArea",
+  oppositeReferenceSideSurfaceArea = "oppositeReferenceSideSurfaceArea",
+  verticalSurfaceArea = "verticalSurfaceArea",
+  elementSurface = "elementSurface",
+  surfaceArea = "surfaceArea",
+  floorSurfaceArea = "floorSurfaceArea",
+  treadSurfaceArea = "treadSurfaceArea",
+  sideSurfaceArea = "sideSurfaceArea",
+  verticalMullions = "verticalMullions",
+  horizontalMullions = " horizontalMullions",
 }

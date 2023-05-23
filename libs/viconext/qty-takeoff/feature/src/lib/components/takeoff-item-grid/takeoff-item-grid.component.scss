@@ -74,3 +74,12 @@
     }
   }
 }
+
+// :host ::ng-deep .dx-texteditor.dx-state-readonly {
+//   background-color: #fffae4;
+// }
+
+:host ::ng-deep #contentSearchResultsGrid tr.dx-data-row:not(.dx-selection):not(.dx-state-hover) td {
+  // Cell
+  background-color: white;
+}
