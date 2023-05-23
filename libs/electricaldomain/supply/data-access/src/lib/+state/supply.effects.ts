@@ -115,7 +115,7 @@ this.actions$.pipe(
         // console.log("type: " + action.typeOfFaultLevel);
         // console.log("systemEarthing: " + (isTnSystemEarthing(supply!.systemEarthing!) ? "TN" : "TT"));
         // console.log("phase: " + (isThreePhase(supply!.phase!) ? 3 : 1));
-        // console.log("supply!.nominalSinglePhaseVoltage!: " + supply!.nominalSinglePhaseVoltage!);
+        // console.log("nominalVoltage: " + (isThreePhase(supply!.phase!) ? supply!.nominalThreePhaseVoltage! : supply!.nominalSinglePhaseVoltage!));
         // console.log("supply!.phaseFaultLevels!.faultCurrent!: " + supply!.phaseFaultLevels!.faultCurrent!);
         // console.log("supply!.phaseFaultLevels!.powerFactor!: " + supply!.phaseFaultLevels!.powerFactor!);
         // console.log("supply!.phaseFaultLevels!.ze!: " + supply!.phaseFaultLevels!.ze!);
@@ -127,7 +127,7 @@ this.actions$.pipe(
           type: action.typeOfFaultLevel,
           systemEarthing: isTnSystemEarthing(supply!.systemEarthing!) ? "TN" : "TT",
           phase: isThreePhase(supply!.phase!) ? 3 : 1,
-          nominalVoltage: supply!.nominalSinglePhaseVoltage!,
+          nominalVoltage: isThreePhase(supply!.phase!) ? supply!.nominalThreePhaseVoltage! : supply!.nominalSinglePhaseVoltage!,
           faultCurrent: supply!.phaseFaultLevels!.faultCurrent!,
           powerFactor: supply!.phaseFaultLevels!.powerFactor!,
           ze: supply!.phaseFaultLevels!.ze!,
@@ -140,7 +140,7 @@ this.actions$.pipe(
         // console.log("type: " + action.typeOfFaultLevel);
         // console.log("systemEarthing: " + (isTnSystemEarthing(supply!.systemEarthing!) ? "TN" : "TT"));
         // console.log("phase: " + (isThreePhase(supply!.phase!) ? 3 : 1));
-        // console.log("supply!.nominalSinglePhaseVoltage!: " + supply!.nominalSinglePhaseVoltage!);
+        // console.log("nominalVoltage: " + (isThreePhase(supply!.phase!) ? supply!.nominalThreePhaseVoltage! : supply!.nominalSinglePhaseVoltage!));
         // console.log("supply!.earthFaultLevels!.faultCurrent!: " + supply!.earthFaultLevels!.faultCurrent!);
         // console.log("supply!.earthFaultLevels!.powerFactor!: " + supply!.earthFaultLevels!.powerFactor!);
         // console.log("supply!.earthFaultLevels!.ze!: " + supply!.earthFaultLevels!.ze!);
@@ -152,7 +152,7 @@ this.actions$.pipe(
           type: action.typeOfFaultLevel,
           systemEarthing: isTnSystemEarthing(supply!.systemEarthing!) ? "TN" : "TT",
           phase: isThreePhase(supply!.phase!) ? 3 : 1,
-          nominalVoltage: supply!.nominalSinglePhaseVoltage!,
+          nominalVoltage: isThreePhase(supply!.phase!) ? supply!.nominalThreePhaseVoltage! : supply!.nominalSinglePhaseVoltage!,
           faultCurrent: supply!.earthFaultLevels!.faultCurrent!,
           powerFactor: supply!.earthFaultLevels!.powerFactor!,
           ze: supply!.earthFaultLevels!.ze!,
