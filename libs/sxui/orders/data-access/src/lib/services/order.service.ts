@@ -73,6 +73,9 @@ export class OrderService {
       billing: this.allPropertiesAreNull(orderResponse.billing) ? null : orderResponse.billing,
       internalNotes: orderResponse.internalNotes,
       erpSync: {
+        status: orderResponse.erpSync.status,
+        syncDateTime: new Date(orderResponse.erpSync.syncDateTime).toString() === new Date("0001-01-01T00:00:00.0000000Z").toString() ? null : orderResponse.erpSync.syncDateTime,
+        //NOTE: without the condition from syncDateTime property the save is not working but in the future we will remove this
         erpJobCode: orderResponse.erpSync.erpJobCode,
         glCode: orderResponse.erpSync.glCode,
         vendorCode: orderResponse.erpSync.vendorCode
