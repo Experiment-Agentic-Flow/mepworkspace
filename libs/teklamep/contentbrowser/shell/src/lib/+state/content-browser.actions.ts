@@ -64,6 +64,8 @@ export const changeSelectedEntity = createAction('[Entity] CHANGE_SELECTED_ENTIT
 
 export const changeEditEntity = createAction('[Entity] CHANGE_EDIT_ENTITY', props<{ editEntity: any }>());
 
+export const resetEditEntity = createAction('[Entity] RESET_EDIT_ENTITY');
+
 export const changeEditEntityFail = createAction(
   '[Entity] CHANGE_EDIT_ENTITY_FAIL',
   props<{ errorObject: any; errorType: any }>()

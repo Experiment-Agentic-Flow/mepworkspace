@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
+import { AltItem, PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { AltItemsSearchConfigFactory } from '../../search-config/alt-items-search-config.factory';
@@ -11,7 +11,7 @@ import { AltItemsSearchConfigFactory } from '../../search-config/alt-items-searc
   styleUrls: ['./add-alternate-item.component.scss'],
 })
 export class AddAlternateItemComponent implements OnInit {
-  
+
   breadcrumbList: Breadcrumb[];
   jobRequestDetailsData: PriceRequestDetails;
   contentSearchOptions = new ContentSearchOptions();
@@ -68,6 +68,8 @@ export class AddAlternateItemComponent implements OnInit {
         };
       });
       const mergedArray = data.altItems.concat(modifiedArray);
+      // Reassigning id for duplicate issue as we are using mock data for grid
+      mergedArray.forEach((altItem: AltItem, i: number) => (altItem.id = i + 1));
       data.altItems = mergedArray;
       this.router.navigate(['/jobAnalysis/priceRequestDetails/alternateItemManagement'], {
         state: {

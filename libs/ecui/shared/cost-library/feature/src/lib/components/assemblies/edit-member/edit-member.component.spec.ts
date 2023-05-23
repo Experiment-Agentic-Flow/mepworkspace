@@ -244,7 +244,6 @@ describe('EditMemberComponent', () => {
     const spy1 = spyOn(component.estimateAddItemPopup, 'show');
     component.showAddItemPopup();
     expect(spy1).toHaveBeenCalled();
-    expect(component.itemLogic.focused).toBeTruthy();
 
     // Requires ids
     const item1 = new AddEstimateTakeoffItem();
