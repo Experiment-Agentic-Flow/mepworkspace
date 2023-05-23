@@ -89,9 +89,11 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lengthCustomItem02, 0);
     }
 
-    [When(@"the estimator choose to replace the count based Trade service item to count based Custom item")]
-    [When(@"the estimator choose to replace the length based Trade service item to count based Custom item")]
-    public void WhenTheEstimatorChooseToReplaceTheCountBasedTradeServiceItemToCountBasedCustomItem()
+    [When(@"the estimator choose to replace the length based Trade service item with length based Custom item")]
+    [When(@"the estimator choose to replace the count based Trade service item with length based Custom item")]
+    [When(@"the estimator choose to replace the count based Trade service item with count based Custom item")]
+    [When(@"the estimator choose to replace the length based Trade service item with count based Custom item")]
+    public void WhenTheEstimatorChooseToReplaceTheCountBasedTradeServiceItemWithCountBasedCustomItem()
     {
       ReplaceItem(lineItemRowindex);
     }
