@@ -323,6 +323,8 @@
   },
   "jobManagement": {
     "jobConfiguration": "Job Configuration",
-    "jobConfigurationPreview": "Job Configuration Preview"
+    "jobConfigurationPreview": "Job Configuration Preview",
+    "headerMappingAndBusinessReview": "Header Mapping And Business Rule Review",
+    "headerMappingAndBusinessRework": "Header Mapping And Business Rule Rework"
   }
 }
