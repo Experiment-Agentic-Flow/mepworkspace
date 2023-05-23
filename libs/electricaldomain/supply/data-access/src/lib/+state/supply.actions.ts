@@ -31,6 +31,8 @@ export const updateSupply = createAction('[Update Supply]', props<{projectId: st
 export const updateSupplySuccess = createAction('[Supply/Apply] Update Success', props<{applyResponse: ApplyResponse}>());
 export const updateSupplyFailure = createAction('[Supply/Apply] Update Failure', props<{error: any}>());
 
+// The "typeOfFaultLevel" can have the value "Earth" for earth type or "Phase" for phase (line) type.
+// The "changedFaultLevelsProperty" represents the Fault Levels property that is being changed by the user, can be either FaultCurrent, PowerFactor, Ze, Re or Xe.
 export const getFaultLevels = createAction('[Get Fault Levels]', props<{typeOfFaultLevel: string, changedFaultLevelsProperty: string}>());
 export const getFaultLevelsSuccess = createAction('Get Fault Levels Upd Success', props<{typeOfFaultLevel: string, faultLevels: FaultLevels}>());
 export const getFaultLevelsFailure = createAction('Get Fault Levels Upd Failure', props<{error: any}>());
@@ -44,6 +46,7 @@ export const setNumberInParallel = createAction('[Set number in parallel]', prop
 export const setSystemEarthing = createAction('[Set system earthing]', props<{systemEarthing: SystemEarthing}>());
 export const setProtectiveEquipotentialBonding = createAction('[Set protective equipotential bonding]', props<{protectiveEquipotentialBonding: boolean}>());
 
+// The "typeOfFaultLevel" can have the value "Earth" for earth type or "Phase" for phase (line) type.
 export const setFaultLevelFaultCurrent = createAction('[Set fault level fault current]', props<{typeOfFaultLevel: string, faultLevelFaultCurrent: number}>());
 export const setFaultLevelPowerFactor = createAction('[Set fault level power factor]', props<{typeOfFaultLevel: string, faultLevelPowerFactor: number}>());
 export const setFaultLevelZe = createAction('[Set fault level ze]', props<{typeOfFaultLevel: string, faultLevelZe: number}>());

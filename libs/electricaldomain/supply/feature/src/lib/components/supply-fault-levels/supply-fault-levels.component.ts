@@ -74,14 +74,14 @@ export class SupplyFaultLevelsComponent implements OnInit {
   }
 
   hideEarthFaultLevelsForm(): boolean {
-    return this.anyUnavailableOptionsInFaultLevelOptions(this.phaseFaultLevelsOptions!)
+    return this.anyUnavailableOptionsInFaultLevelOptions(this.earthFaultLevelsOptions!)
   }
 
   anyUnavailableOptionsInFaultLevelOptions(faultLevelOptions: FaultLevelOptions): boolean {
     let property: keyof FaultLevelOptions;
     
     for (property in faultLevelOptions) {
-      //console.log(`${property}: ${faultLevelOptions[property]} ${faultLevelOptions[property].available}`);
+      //console.log(`${property}: ${faultLevelOptions[property].available}`);
       if(!faultLevelOptions[property].available){
         return true;
       }
