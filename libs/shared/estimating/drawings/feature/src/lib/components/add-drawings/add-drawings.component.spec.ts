@@ -1,8 +1,8 @@
-import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -56,10 +56,6 @@ describe('AddDrawingsComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
-    createComponent();
-  });
-
   function createComponent() {
     fixture = TestBed.createComponent(AddDrawingsComponent);
     component = fixture.componentInstance;
@@ -69,29 +65,355 @@ describe('AddDrawingsComponent', () => {
   }
 
   it('should create', () => {
+    createComponent();
     expect(component).toBeTruthy();
   });
 
   it('should take the estimate name', () => {
     stateService.selectedEstimate$ = of({ name: 'AddDrawingEstimate' } as Estimate);
 
-    fixture = TestBed.createComponent(AddDrawingsComponent);
-    component = fixture.componentInstance;
+    createComponent();
 
     expect(component.selectedEstimateName).toEqual('AddDrawingEstimate');
   });
 
+  describe('drawingsFilesOrFolders$', () => {
+    it('should not include folders which do not contain files', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      component.drawingsFilesOrFolders$.pipe(take(1)).subscribe((drawingsFilesOrFolders) => {
+        expect(drawingsFilesOrFolders).toEqual([
+          {
+            id: 'Folder_1_Id',
+            name: 'Folder_1',
+            parentId: undefined, // should discard root project id
+            type: FOLDER_TYPE,
+            selected: false,
+          },
+          { id: 'File_1_Id', name: 'File_1.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
+          { id: 'File_2_Id', name: 'File_2.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
+        ] as DrawingFileOrFolder[]);
+        done();
+      });
+    });
+
+    it('should not include files with unsupported extension', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.jpg', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.jpg', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      component.drawingsFilesOrFolders$.pipe(take(1)).subscribe((drawingsFilesOrFolders) => {
+        expect(drawingsFilesOrFolders).toEqual([
+          {
+            id: 'Folder_1_Id',
+            name: 'Folder_1',
+            parentId: undefined, // should discard root project id
+            type: FOLDER_TYPE,
+            selected: false,
+          },
+          { id: 'File_1_Id', name: 'File_1.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
+        ] as DrawingFileOrFolder[]);
+        done();
+      });
+    });
+  });
+
+  describe('activeFiles$', () => {
+    it('should show only the files from the active folder', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+      component.activateFolder('Folder_1_Id');
+      // selecting file to later assert selected value
+      component.onFileSelectionChanged({
+        id: 'File_1_Id',
+        name: 'File_1.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+
+      component.activeFiles$.pipe(take(1)).subscribe((activeFiles) => {
+        expect(activeFiles).toEqual([
+          { id: 'File_1_Id', name: 'File_1.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: true },
+          { id: 'File_2_Id', name: 'File_2.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
+        ]);
+        done();
+      });
+    });
+  });
+
+  describe('allActiveFilesSelected$', () => {
+    it('should emit true if all the files from the active folder are selected', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+      component.activateFolder('Folder_1_Id');
+      component.onFileSelectionChanged({
+        id: 'File_1_Id',
+        name: 'File_1.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+      component.onFileSelectionChanged({
+        id: 'File_2_Id',
+        name: 'File_2.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+
+      component.allActiveFilesSelected$.pipe(take(1)).subscribe((allActiveFilesSelected) => {
+        expect(allActiveFilesSelected).toEqual(true);
+        done();
+      });
+    });
+
+    it('should emit false if only some of the files from the active folder are selected', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+      component.activateFolder('Folder_1_Id');
+      component.onFileSelectionChanged({
+        id: 'File_1_Id',
+        name: 'File_1.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+
+      component.allActiveFilesSelected$.pipe(take(1)).subscribe((allActiveFilesSelected) => {
+        expect(allActiveFilesSelected).toEqual(false);
+        done();
+      });
+    });
+  });
+
+  describe('activateFolder', () => {
+    it('should activate the folder', (done) => {
+      createComponent();
+      component.activateFolder('Folder_1_Id');
+
+      component.activeFolderId$.pipe(take(1)).subscribe((activeFolderId) => {
+        expect(activeFolderId).toEqual('Folder_1_Id');
+        done();
+      });
+    });
+  });
+
+  describe('onFileSelectionChanged', () => {
+    it(`should select if not already selected`, (done) => {
+      createComponent();
+      component.onFileSelectionChanged({
+        id: 'File_1_Id',
+        name: 'File_1.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+      component.onFileSelectionChanged({
+        id: 'File_2_Id',
+        name: 'File_2.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual(['File_1_Id', 'File_2_Id']);
+        done();
+      });
+    });
+
+    it(`should deselect if already selected`, (done) => {
+      createComponent();
+      component.onFileSelectionChanged({
+        id: 'File_1_Id',
+        name: 'File_1.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+      component.onFileSelectionChanged({
+        id: 'File_2_Id',
+        name: 'File_2.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: true,
+      } as DrawingFileOrFolder);
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual(['File_1_Id']);
+        done();
+      });
+    });
+  });
+
+  describe('onFolderSelectionChanged', () => {
+    it(`should select all the files from the folder and from the subfolders if folder was not selected before`, (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FILE_TYPE },
+        { id: 'Folder_3_Id', nm: 'Folder_3', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_4_Id', nm: 'File_4.pdf', pid: 'Folder_3_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+
+      // selecting one file before to verify that this will not appear twice in selectedFileIds$
+      component.onFileSelectionChanged({
+        id: 'File_1_Id',
+        name: 'File_1.pdf',
+        parentId: 'Folder_1_Id',
+        type: FILE_TYPE,
+        selected: false,
+      } as DrawingFileOrFolder);
+
+      component.onFolderSelectionChanged({
+        id: 'Folder_3_Id',
+        name: 'Folder_3',
+        parentId: undefined,
+        type: FOLDER_TYPE,
+        selected: true,
+      });
+      component.onFolderSelectionChanged({
+        id: 'Folder_1_Id',
+        name: 'Folder_1',
+        parentId: undefined,
+        type: FOLDER_TYPE,
+        selected: true,
+      });
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual(['File_1_Id', 'File_4_Id', 'File_2_Id', 'File_3_Id']);
+        done();
+      });
+    });
+
+    it(`should deselect all the files from the folder and from the subfolders if folder was selected before`, (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FILE_TYPE },
+        { id: 'Folder_3_Id', nm: 'Folder_3', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_4_Id', nm: 'File_4.pdf', pid: 'Folder_3_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+      component.onFolderSelectionChanged({
+        id: 'Folder_3_Id',
+        name: 'Folder_3',
+        parentId: undefined,
+        type: FOLDER_TYPE,
+        selected: true,
+      });
+      component.onFolderSelectionChanged({
+        id: 'Folder_1_Id',
+        name: 'Folder_1',
+        parentId: undefined,
+        type: FOLDER_TYPE,
+        selected: false,
+      });
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual(['File_4_Id']);
+        done();
+      });
+    });
+  });
+
+  describe('toggleActiveFilesSelection', () => {
+    it('should select all the files from the active folder if not all files are selected', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+      component.activateFolder('Folder_1_Id');
+      component.toggleActiveFilesSelection();
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual(['File_1_Id', 'File_2_Id']);
+        done();
+      });
+    });
+
+    it('should deselect all the files from the active folder if all files are selected', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_2_Id', tp: FILE_TYPE },
+      ] as FSObject[]);
+
+      createComponent();
+      component.activateFolder('Folder_1_Id');
+      component.toggleActiveFilesSelection();
+      component.toggleActiveFilesSelection();
+
+      component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
+        expect(selectedFileIds).toEqual([]);
+        done();
+      });
+    });
+  });
+
   describe('cancelAddDrawingsModal', () => {
     it('should close the Add Drawings modal', () => {
+      createComponent();
       component.cancelAddDrawingsModal();
 
-      expect(component.activeTabId).toEqual('addFromFileId');
+      expect(component.activeTabId).toEqual(component.addFromFileTabId);
       expect(component.close.emit).toHaveBeenCalled();
     });
   });
 
   describe('onTabChange', () => {
     it('should change the tab', () => {
+      createComponent();
+
       component.activeTabId = 'tab1';
       const event = { detail: 'tab2' };
 
