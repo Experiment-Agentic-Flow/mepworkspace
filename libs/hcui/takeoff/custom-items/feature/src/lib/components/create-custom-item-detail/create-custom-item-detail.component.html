@@ -11,4 +11,8 @@
   <div class="theme-form-group">
     <mep-item-catalog-number [isEditable]="true" formControlName="catalogNumber"></mep-item-catalog-number>
   </div>
+
+  <div class="theme-form-group">
+    <mep-takeoff-measure [minCountValue]="1" [minLengthValue]="0.01" [takeoffForm]="takeoffForm"></mep-takeoff-measure>
+  </div>
 </form>
