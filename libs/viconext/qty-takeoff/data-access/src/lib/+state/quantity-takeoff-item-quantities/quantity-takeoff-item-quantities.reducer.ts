@@ -1,4 +1,4 @@
-import { createReducer, on } from '@ngrx/store';
+import { Action, ActionReducer, INIT, createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 
 export interface QuantityTakeoffItemQuantitiesState {
@@ -38,5 +38,9 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
   on(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated, (state, action) => ({
     ...state,
     elementSurfaceArea: action.value
+  })),
+  on(quantityTakeoffItemQuantitiesAction.clearState,(state,action)=>({
+    ...state,
+    ...initialQuantitiesState
   }))
 );

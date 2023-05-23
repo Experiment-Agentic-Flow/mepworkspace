@@ -40,4 +40,7 @@ export class QuantityTakeoffItemQuantitiesFacade {
   elementSurfaceAreaUpdated(value: number) {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value }));
   }
+  clearState() {
+    this.store.dispatch(quantityTakeoffItemQuantitiesAction.clearState());
+  }
 }
