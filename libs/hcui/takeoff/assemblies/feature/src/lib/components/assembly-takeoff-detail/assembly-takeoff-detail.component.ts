@@ -14,8 +14,6 @@ import { filter, map, takeUntil } from 'rxjs/operators';
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
   isDestroyed$ = new Subject<void>();
-  count: number;
-  length: number;
 
   isCountDisabled$ = this.assemblyTakeoffFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
@@ -29,8 +27,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.setupTakeoffForm();
-
-    this.sharedTakeoffFacade.loadEmptyPriceLabor();
 
     this.sharedTakeoffFacade.activeTakeoff$
       .pipe(
@@ -47,12 +43,10 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   }
 
   countChanged(count) {
-    this.count = count;
     this.assemblyTakeoffFacade.countChanged(count);
   }
 
-  lengthChanged(length) {    
-    this.length = length;
+  lengthChanged(length) {
     this.assemblyTakeoffFacade.lengthChanged(length);
   }
 

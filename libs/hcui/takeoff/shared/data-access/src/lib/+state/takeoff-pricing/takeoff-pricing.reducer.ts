@@ -6,7 +6,7 @@ import * as TakeoffMeasureAction from '../takeoff-measure/takeoff-measure.action
 export interface TakeoffPricingState extends TakeoffPricing {}
 
 export const initialPricingState: TakeoffPricingState = {
-  price: null,
+  price: 0,
   priceQuantity: 1,
   priceTotal: 0,
 };
