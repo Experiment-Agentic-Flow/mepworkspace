@@ -148,23 +148,6 @@ export class AddDrawingsComponent implements OnDestroy {
     });
   }
 
-  toggleActiveFilesSelection() {
-    combineLatest([this.activeFiles$, this.allActiveFilesSelected$])
-      .pipe(take(1))
-      .subscribe(([activeFiles, allActiveFilesSelected]) => {
-        const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
-        const shouldSelectActiveFiles = !allActiveFilesSelected;
-        activeFiles.forEach((activeFile) => {
-          if (shouldSelectActiveFiles) {
-            uniqueSelectedFileIds.add(activeFile.id);
-          } else {
-            uniqueSelectedFileIds.delete(activeFile.id);
-          }
-        });
-        this.selectedFileIds$.next([...uniqueSelectedFileIds]);
-      });
-  }
-
   private isFileOrFolderInFolderOrNestedFolder(
     fileOrFolder: DrawingFileOrFolder,
     folderId: string,
@@ -180,6 +163,23 @@ export class AddDrawingsComponent implements OnDestroy {
     }
 
     return false;
+  }
+
+  toggleActiveFilesSelection() {
+    combineLatest([this.activeFiles$, this.allActiveFilesSelected$])
+      .pipe(take(1))
+      .subscribe(([activeFiles, allActiveFilesSelected]) => {
+        const uniqueSelectedFileIds = new Set(this.selectedFileIds$.value);
+        const shouldSelectActiveFiles = !allActiveFilesSelected;
+        activeFiles.forEach((activeFile) => {
+          if (shouldSelectActiveFiles) {
+            uniqueSelectedFileIds.add(activeFile.id);
+          } else {
+            uniqueSelectedFileIds.delete(activeFile.id);
+          }
+        });
+        this.selectedFileIds$.next([...uniqueSelectedFileIds]);
+      });
   }
 
   cancelAddDrawingsModal() {
