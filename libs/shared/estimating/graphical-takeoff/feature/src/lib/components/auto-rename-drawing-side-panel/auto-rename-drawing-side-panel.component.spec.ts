@@ -36,5 +36,17 @@ describe('DrawingCompareSidePanelComponent', () => {
     expect(component.drawingAutoRenamePanelCancelled.emit).toHaveBeenCalled();
   });
 
+  it('should emit drawingComparePanelCancelled when cancel button is pressed', () => {
+    const fixture = TestBed.createComponent(DrawingAutoRenameSidePanelComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    spyOn(component.drawingAutoRenamePanelCancelled, 'emit');
+    component.onCancelButtonClicked();
+
+    expect(component.isOpen).toBeFalse();
+    expect(component.drawingAutoRenamePanelCancelled.emit).toHaveBeenCalled();
+  });
+
  
 });
