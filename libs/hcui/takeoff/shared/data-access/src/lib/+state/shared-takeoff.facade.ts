@@ -67,9 +67,4 @@ export class SharedTakeoffFacade {
   updateTakeoffCatalogNumber(catalogNumber: string) {
     this.store.dispatch(SharedTakeoffAction.updateTakeoffCatalogNumber({ catalogNumber }));
   }
-
-  loadEmptyPriceLabor() {
-    this.store.dispatch(SharedTakeoffAction.takeoffPriceLoaded(null));
-    this.store.dispatch(SharedTakeoffAction.takeoffLaborLoaded(null));
-  }
 }

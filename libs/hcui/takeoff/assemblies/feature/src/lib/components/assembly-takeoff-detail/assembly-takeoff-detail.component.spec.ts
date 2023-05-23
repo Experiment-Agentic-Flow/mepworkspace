@@ -194,9 +194,8 @@ describe('AssemblyTakeoffDetailComponent', () => {
       spyOn(assemblyTakeoffFacade, 'lengthChanged');
   
       const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
-      const component = fixture.componentInstance;
+      const component = fixture.componentInstance;  
 
-      component.count = 42;
       component.lengthChanged(7.77);
   
       expect(assemblyTakeoffFacade.lengthChanged).toHaveBeenCalledWith(7.77);

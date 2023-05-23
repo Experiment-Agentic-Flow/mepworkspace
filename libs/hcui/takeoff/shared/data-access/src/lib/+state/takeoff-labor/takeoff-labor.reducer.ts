@@ -6,7 +6,7 @@ import { measureTypeSelected, takeoffCountCleared, takeoffLengthCleared } from '
 export interface TakeoffLaborState extends TakeoffLabor {}
 
 export const initialLaborState: TakeoffLaborState = {
-  labor: null,
+  labor: 0,
   laborQuantity: 1,
   laborTotal: 0,
 };

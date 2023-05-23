@@ -28,11 +28,11 @@ export class AssemblyTakeoffFacade {
     this.store.dispatch(AssemblyTakeoffAction.takeoffCommitted());
   }
 
-  countChanged(count?: number) {
+  countChanged(count: number) {
     this.store.dispatch(AssemblyTakeoffAction.assemblyCountChanged({ count: count }));
   }
 
-  lengthChanged(length?: number) {
+  lengthChanged(length: number) {
     this.store.dispatch(AssemblyTakeoffAction.assemblyLengthChanged({ length: length }));
   }
 }
