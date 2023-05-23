@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { act, Actions, createEffect, ofType } from '@ngrx/effects';
 import { debounceTime, map, switchMap, withLatestFrom } from 'rxjs/operators';
