@@ -1329,7 +1329,7 @@
       "measurementUnits": "Mengeneinheiten",
       "contentLanguage": "Katalogsprache",
       "totalLaborHours": "Arbeitsstunden insgesamt",
-      "totalDirectLabourHours": "Total Direct Labour Hours",
+      "totalDirectLabourHours": "[Total Direct Labour Hours]",
       "projectTotal": "Projekt insgesamt",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
       "material": "Material",
@@ -1349,6 +1349,7 @@
       "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden",
       "averageCrewRate": "[Direct Labor Rate (Average Crew Rate)]",
       "directLabourSubTotal": "[Direct Labor Sub-Total]",
+      "labourSubTotal": "[Labor Sub-Total]",
       "quantityAtRate": "({{ quantity }} @ {{ rate }})"
     },
     "drawings": {

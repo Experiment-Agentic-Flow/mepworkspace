@@ -1351,6 +1351,7 @@
       "readExcelTemplateError": "Failed to read Excel template",
       "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
       "directLabourSubTotal": "Direct Labor Sub-Total",
+      "labourSubTotal": "Labour Sub-Total",
       "quantityAtRate": "({{ quantity }} @ {{ rate }})"      
     },
     "drawings": {

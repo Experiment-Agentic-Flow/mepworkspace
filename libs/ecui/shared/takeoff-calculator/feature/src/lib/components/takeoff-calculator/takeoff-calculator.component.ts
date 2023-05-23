@@ -327,7 +327,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   isAHeaderRow = false;
   @Input() isAnEmptyRow = false;
   @Input() enableTakeoff2D: boolean;
-  @Input() itemPickerVisible = false;
   @Input() itemTitleVisible = false;
   @Output() onAdd = new EventEmitter<TakeoffCalculatorResult>();
   @Output() onSubtract = new EventEmitter<TakeoffCalculatorResult>();
@@ -1692,6 +1691,14 @@ export class AnnotationsChange {
     public annotationsBefore: string[],
     public annotationsAfter: string[]) {
 
+    }
+}
+
+export class AddEstimateItemFromTakeoffCalculator {
+  constructor (
+    public costLibraryId: string,
+    public costLibraryItemId: string,
+    public costCenterId: string) {
     }
 }
 
