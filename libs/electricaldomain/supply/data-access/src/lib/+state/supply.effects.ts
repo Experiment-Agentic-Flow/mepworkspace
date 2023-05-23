@@ -111,16 +111,16 @@ this.actions$.pipe(
       let getFaultLevelsRequest = {} as GetFaultLevelsRequest;
       
       if(action.typeOfFaultLevel === "Phase"){
-        console.log("action.changedFaultLevelsProperty: " + action.changedFaultLevelsProperty);
-        console.log("type: " + action.typeOfFaultLevel);
-        console.log("systemEarthing: " + (isTnSystemEarthing(supply!.systemEarthing!) ? "TN" : "TT"));
-        console.log("phase: " + (isThreePhase(supply!.phase!) ? 3 : 1));
-        console.log("supply!.nominalSinglePhaseVoltage!: " + supply!.nominalSinglePhaseVoltage!);
-        console.log("supply!.phaseFaultLevels!.faultCurrent!: " + supply!.phaseFaultLevels!.faultCurrent!);
-        console.log("supply!.phaseFaultLevels!.powerFactor!: " + supply!.phaseFaultLevels!.powerFactor!);
-        console.log("supply!.phaseFaultLevels!.ze!: " + supply!.phaseFaultLevels!.ze!);
-        console.log("supply!.phaseFaultLevels!.re!: " + supply!.phaseFaultLevels!.re!);
-        console.log("supply!.phaseFaultLevels!.xe!: " + supply!.phaseFaultLevels!.xe!);
+        // console.log("action.changedFaultLevelsProperty: " + action.changedFaultLevelsProperty);
+        // console.log("type: " + action.typeOfFaultLevel);
+        // console.log("systemEarthing: " + (isTnSystemEarthing(supply!.systemEarthing!) ? "TN" : "TT"));
+        // console.log("phase: " + (isThreePhase(supply!.phase!) ? 3 : 1));
+        // console.log("supply!.nominalSinglePhaseVoltage!: " + supply!.nominalSinglePhaseVoltage!);
+        // console.log("supply!.phaseFaultLevels!.faultCurrent!: " + supply!.phaseFaultLevels!.faultCurrent!);
+        // console.log("supply!.phaseFaultLevels!.powerFactor!: " + supply!.phaseFaultLevels!.powerFactor!);
+        // console.log("supply!.phaseFaultLevels!.ze!: " + supply!.phaseFaultLevels!.ze!);
+        // console.log("supply!.phaseFaultLevels!.re!: " + supply!.phaseFaultLevels!.re!);
+        // console.log("supply!.phaseFaultLevels!.xe!: " + supply!.phaseFaultLevels!.xe!);
 
         getFaultLevelsRequest = {
           changedFaultLevelsProperty: action.changedFaultLevelsProperty,
@@ -136,16 +136,16 @@ this.actions$.pipe(
         };
       }
       else if(action.typeOfFaultLevel === "Earth"){
-        console.log("action.changedFaultLevelsProperty: " + action.changedFaultLevelsProperty);
-        console.log("type: " + action.typeOfFaultLevel);
-        console.log("systemEarthing: " + (isTnSystemEarthing(supply!.systemEarthing!) ? "TN" : "TT"));
-        console.log("phase: " + (isThreePhase(supply!.phase!) ? 3 : 1));
-        console.log("supply!.nominalSinglePhaseVoltage!: " + supply!.nominalSinglePhaseVoltage!);
-        console.log("supply!.earthFaultLevels!.faultCurrent!: " + supply!.earthFaultLevels!.faultCurrent!);
-        console.log("supply!.earthFaultLevels!.powerFactor!: " + supply!.earthFaultLevels!.powerFactor!);
-        console.log("supply!.earthFaultLevels!.ze!: " + supply!.earthFaultLevels!.ze!);
-        console.log("supply!.earthFaultLevels!.re!: " + supply!.earthFaultLevels!.re!);
-        console.log("supply!.earthFaultLevels!.xe!: " + supply!.earthFaultLevels!.xe!);
+        // console.log("action.changedFaultLevelsProperty: " + action.changedFaultLevelsProperty);
+        // console.log("type: " + action.typeOfFaultLevel);
+        // console.log("systemEarthing: " + (isTnSystemEarthing(supply!.systemEarthing!) ? "TN" : "TT"));
+        // console.log("phase: " + (isThreePhase(supply!.phase!) ? 3 : 1));
+        // console.log("supply!.nominalSinglePhaseVoltage!: " + supply!.nominalSinglePhaseVoltage!);
+        // console.log("supply!.earthFaultLevels!.faultCurrent!: " + supply!.earthFaultLevels!.faultCurrent!);
+        // console.log("supply!.earthFaultLevels!.powerFactor!: " + supply!.earthFaultLevels!.powerFactor!);
+        // console.log("supply!.earthFaultLevels!.ze!: " + supply!.earthFaultLevels!.ze!);
+        // console.log("supply!.earthFaultLevels!.re!: " + supply!.earthFaultLevels!.re!);
+        // console.log("supply!.earthFaultLevels!.xe!: " + supply!.earthFaultLevels!.xe!);
 
         getFaultLevelsRequest = {
           changedFaultLevelsProperty: action.changedFaultLevelsProperty,
@@ -164,11 +164,11 @@ this.actions$.pipe(
       return this.supplyService.getFaultLevels(getFaultLevelsRequest!).pipe(
         map(
           (response: FaultLevels) => {
-            console.log("response.faultCurrent: " + response.faultCurrent);
-            console.log("response.powerFactor: " + response.powerFactor);
-            console.log("response.ze: " + response.ze);
-            console.log("response.re: " + response.re);
-            console.log("response.xe: " + response.xe);
+            // console.log("response.faultCurrent: " + response.faultCurrent);
+            // console.log("response.powerFactor: " + response.powerFactor);
+            // console.log("response.ze: " + response.ze);
+            // console.log("response.re: " + response.re);
+            // console.log("response.xe: " + response.xe);
 
             return SupplyActions.getFaultLevelsSuccess({typeOfFaultLevel: action.typeOfFaultLevel, faultLevels: response})
           }

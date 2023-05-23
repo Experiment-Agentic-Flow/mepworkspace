@@ -6,42 +6,45 @@
     <br>
     </div>
     <div *ngIf="!hidePhaseFaultLevelsForm()">
-        <div class='page-wrapper'>
+        <div class='table'>
             <div class='row'>
-                <div class='columnFlex1Point3'>
+                <div class='col1st'>
                     <form>
                         <label>Line Fault</label>
-                        &nbsp;&nbsp;
+                        &nbsp;
                         <input type="number" step="0.1" [(ngModel)]="phaseFaultLevels!.faultCurrent" name="PhaseFaultLevelFaultCurrent" (change)="onUpdatePhaseFaultLevelFaultCurrent()" 
-                        [ngStyle]="{'background-color': isValidPhaseFaultLevelFaultCurrent ? 'white' : 'pink'}" />
+                        [ngStyle]="{'background-color': isValidPhaseFaultLevelFaultCurrent ? 'white' : 'pink'}"
+                        class='with5pxMarginLeft' />
                         &nbsp;
                         <label>kA</label>
                     </form>
                 </div>
-                <div class='column'>
+                <div class='col'>
                     <form>
                         <label>Ze</label>
                         &nbsp;
                         <input type="number" step="0.1" [(ngModel)]="phaseFaultLevels!.ze" name="PhaseFaultLevelZe" (change)="onUpdatePhaseFaultLevelZe()" 
-                        [ngStyle]="{'background-color': isValidPhaseFaultLevelZe ? 'white' : 'pink'}" />
+                        [ngStyle]="{'background-color': isValidPhaseFaultLevelZe ? 'white' : 'pink'}"
+                        class='with1pxMarginLeft' />
                         &nbsp;
                         <label>Ω</label>
                     </form>
                 </div>
-                <div class='column'>
+                <div class='col'>
                     <form>
                         <label>PF</label>
                         &nbsp;
                         <input type="number" step="0.1" [(ngModel)]="phaseFaultLevels!.powerFactor" name="PhaseFaultLevelPowerFactor" (change)="onUpdatePhaseFaultLevelPowerFactor()" 
-                        [ngStyle]="{'background-color': isValidPhaseFaultLevelPowerFactor ? 'white' : 'pink'}" />
+                        [ngStyle]="{'background-color': isValidPhaseFaultLevelPowerFactor ? 'white' : 'pink'}"
+                        class='with1pxMarginLeft' />
                     </form>
                 </div>
             </div>
             <!--End of row 1-->     
             <div class='row'>
-                <div class='columnFlex1Point3'>
+                <div class='col1st'>
                 </div>
-                <div class='column'>
+                <div class='col'>
                     <form>
                         <label>Re</label>
                         &nbsp;
@@ -51,7 +54,7 @@
                         <label>Ω</label>
                     </form>
                 </div>
-                <div class='column'>
+                <div class='col'>
                     <form>
                         <label>Xe</label>
                         &nbsp;
@@ -71,12 +74,15 @@
         <div *ngIf="!isValidPhaseFaultLevelPowerFactor" class="validationErrorFaultLevels">{{numberValidationError("Power Factor", false, "", phaseFaultLevelsOptions!.powerFactor)}}</div>
         <div *ngIf="!isValidPhaseFaultLevelRe" class="validationErrorFaultLevels">{{numberValidationError("Re", true, "Ω", phaseFaultLevelsOptions!.re)}}</div>
         <div *ngIf="!isValidPhaseFaultLevelXe" class="validationErrorFaultLevels">{{numberValidationError("Xe", true, "Ω", phaseFaultLevelsOptions!.xe)}}</div>
+        
+        <div *ngIf="!hideEarthFaultLevelsForm()">
+            <mat-divider class="faultLevels"></mat-divider>
+        </div>
     </div>
     <div *ngIf="!hideEarthFaultLevelsForm()">
-        <mat-divider class="faultLevels"></mat-divider>
-        <div class='page-wrapper'>
+        <div class='table'>
             <div class='row'>
-                <div class='columnFlex1Point3'>
+                <div class='col1st'>
                     <form>
                         <label>Earth Fault</label>
                         &nbsp;
@@ -86,30 +92,32 @@
                         <label>kA</label>
                     </form>
                 </div>
-                <div class='column'>
+                <div class='col'>
                     <form>
                         <label>Ze</label>
                         &nbsp;
                         <input type="number" step="0.1" [(ngModel)]="earthFaultLevels!.ze" name="EarthFaultLevelZe" (change)="onUpdateEarthFaultLevelZe()" 
-                        [ngStyle]="{'background-color': isValidEarthFaultLevelZe ? 'white' : 'pink'}" />
+                        [ngStyle]="{'background-color': isValidEarthFaultLevelZe ? 'white' : 'pink'}"
+                        class='with1pxMarginLeft' />
                         &nbsp;
                         <label>Ω</label>
                     </form>
                 </div>
-                <div class='column'>
+                <div class='col'>
                     <form>
                         <label>PF</label>
                         &nbsp;
                         <input type="number" step="0.1" [(ngModel)]="earthFaultLevels!.powerFactor" name="EarthFaultLevelPowerFactor" (change)="onUpdateEarthFaultLevelPowerFactor()" 
-                        [ngStyle]="{'background-color': isValidEarthFaultLevelPowerFactor ? 'white' : 'pink'}" />             
+                        [ngStyle]="{'background-color': isValidEarthFaultLevelPowerFactor ? 'white' : 'pink'}"
+                        class='with1pxMarginLeft' />             
                     </form>
                 </div>
             </div>
             <!--End of row 1-->     
             <div class='row'>
-                <div class='columnFlex1Point3'>
+                <div class='col1st'>
                 </div>
-                <div class='column'>
+                <div class='col'>
                     <form>
                         <label>Re</label>
                         &nbsp;
@@ -119,7 +127,7 @@
                         <label>Ω</label>
                     </form>
                 </div>
-                <div class='column'>
+                <div class='col'>
                     <form>
                         <label>Xe</label>
                         &nbsp;
