@@ -1349,8 +1349,9 @@
       "subContractors": "Sous-traitants",
       "estimateExportError": "Échec de l'exportation de l'offre",
       "readExcelTemplateError": "Échec de lecture du template Excel",
-      "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
-      "directLabourSubTotal": "Direct Labor Sub-Total"
+      "averageCrewRate": "[Direct Labor Rate (Average Crew Rate)]",
+      "directLabourSubTotal": "[Direct Labor Sub-Total]",
+      "quantityAtRate": "( {{quantity}} @ {{rate}} )"      
     },
     "drawings": {
       "drawingsSheet": "Dessins",

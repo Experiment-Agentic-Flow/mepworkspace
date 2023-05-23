@@ -1347,8 +1347,9 @@
       "subContractors": "Subunternehmer",
       "estimateExportError": "Offerte konnte nicht exportiert werden",
       "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden",
-      "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
-      "directLabourSubTotal": "Direct Labor Sub-Total"
+      "averageCrewRate": "[Direct Labor Rate (Average Crew Rate)]",
+      "directLabourSubTotal": "[Direct Labor Sub-Total]",
+      "quantityAtRate": "({{ quantity }} @ {{ rate }})"
     },
     "drawings": {
       "drawingsSheet": "Zeichnungen",
