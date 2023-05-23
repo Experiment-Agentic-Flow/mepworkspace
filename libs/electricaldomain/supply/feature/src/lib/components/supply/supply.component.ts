@@ -34,8 +34,8 @@ export class SupplyComponent implements OnInit {
     this.isValid1pVoltage = true;
     this.isValidPhaseConductorSizingMode = true;
     this.isValidNumberInParallel = true;
-    this.isValidSystemEarthing = true;
     this.isValidVoltageDropLimit = true;
+    this.isValidSystemEarthing = true;
     this.isValidPhaseFaultLevels = true;
     this.isValidEarthFaultLevels = true;
   }
@@ -68,8 +68,8 @@ export class SupplyComponent implements OnInit {
   isValid1pVoltage: boolean;
   isValidPhaseConductorSizingMode: boolean;
   isValidNumberInParallel: boolean;
-  isValidSystemEarthing: boolean;
   isValidVoltageDropLimit : boolean;
+  isValidSystemEarthing: boolean;
   isValidPhaseFaultLevels: boolean;
   isValidEarthFaultLevels: boolean;
 
@@ -112,7 +112,7 @@ export class SupplyComponent implements OnInit {
 
   isFormValid(): boolean {
     var isFormValid = this.isValidPhase && this.isValidFrequency && this.isValid1pVoltage && this.isValidPhaseConductorSizingMode && 
-    this.isValidNumberInParallel && this.isValidSystemEarthing && this.isValidVoltageDropLimit && this.isValidPhaseFaultLevels && this.isValidEarthFaultLevels;
+    this.isValidNumberInParallel && this.isValidVoltageDropLimit && this.isValidSystemEarthing && this.isValidPhaseFaultLevels && this.isValidEarthFaultLevels;
 
     if(isThreePhase(this.supply.phase!)){
       isFormValid = isFormValid && this.isValid3pVoltage;
