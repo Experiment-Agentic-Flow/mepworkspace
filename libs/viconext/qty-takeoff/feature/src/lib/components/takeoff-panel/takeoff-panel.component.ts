@@ -32,9 +32,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   isPanelBusy$: Observable<boolean>
   takeoffPanelForm: FormGroup;
   description: string;
-  itemType: QuantityTakeoffItemType;
   isFormSubmitted = false;
   showTakeoffQuantitiesSection = false;
+  isWindowItemType = false;
+  windowItemType = "Window";
+  pipeFittingItemType= "Pipe Fitting";
 
   constructor(formBuilder: FormBuilder, private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade, private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade) {
     this.takeoffPanelForm = formBuilder.group({});
@@ -50,15 +52,20 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       this.handlePanelCancelled();
     });
 
-    // this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType)=>{
-    //   this.onItemTypeChange(itemType);
-    // })
+    this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType)=>{
+      this.onItemTypeChange(itemType);
+    });
   }
 
   onItemTypeChange(itemType){
     if(itemType){
-      this.itemType = itemType;
-      this.showTakeoffQuantitiesSection = true;
+      if(itemType === this.windowItemType || itemType === this.pipeFittingItemType){
+        this.showTakeoffQuantitiesSection = true;
+        this.isWindowItemType = itemType === this.windowItemType;
+      }
+      else{
+        this.showTakeoffQuantitiesSection = false;
+      }
     }
   }
 

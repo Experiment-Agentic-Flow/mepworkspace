@@ -23,7 +23,7 @@
                     </div>
                 </div>
 
-                <div class="row">
+                <div class="row" *ngIf="!isWindowItemType">
                     <div class="form-group col-12 col-md-6" [formGroup]="takeoffQuantitiesForm">
                         <label for="width">{{ t('width') }}</label>
                         <div class="input-container">
@@ -35,7 +35,7 @@
                         </div>
                     </div>
 
-                    <div class="form-group col-12 col-md-6" [formGroup]="takeoffQuantitiesForm">
+                    <div class="form-group col-12 col-md-6" *ngIf="!isWindowItemType" [formGroup]="takeoffQuantitiesForm">
                         <label for="height">{{ t('height') }}</label>
                         <div class="input-container">
                             <dx-number-box #height id="height" class="theme-input input-with-clear quantity-input"
@@ -49,7 +49,7 @@
                 </div>
 
 
-                <div class="form-group" [formGroup]="takeoffQuantitiesForm">
+                <div class="form-group" *ngIf="!isWindowItemType" [formGroup]="takeoffQuantitiesForm">
                     <label for="perimeter">{{ t('perimeter') }}</label>
                     <div class="input-container">
                         <dx-number-box #perimeter id="perimeter" class="theme-input input-with-clear quantity-input"
@@ -61,7 +61,7 @@
                     </div>
                 </div>
 
-                <div class="form-group" [formGroup]="takeoffQuantitiesForm">
+                <div class="form-group" *ngIf="!isWindowItemType" [formGroup]="takeoffQuantitiesForm">
                     <label for="elementSurfaceArea">{{ t('elementSurfaceArea') }}</label>
                     <div class="input-container">
                         <dx-number-box #elementSurfaceArea id="elementSurfaceArea"

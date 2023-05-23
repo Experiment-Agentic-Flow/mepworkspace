@@ -13,6 +13,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   @Input() isOpen: boolean;
   @Input() isFormSubmitted: boolean;
   @Input() selectedItemType: QuantityTakeoffItemType;
+  @Input() isWindowItemType: boolean;
 
   takeoffQuantitiesExpanded = true;
   readonly takeoffQuantitiesForm = this.formBuilder.group(

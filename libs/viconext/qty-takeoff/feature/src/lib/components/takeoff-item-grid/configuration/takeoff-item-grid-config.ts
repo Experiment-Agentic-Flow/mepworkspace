@@ -13,6 +13,6 @@ export class TakeoffItemGridConfig {
   }
 
   private getGridColumns() {
-    return [this.columnDefinitions.itemDescription, this.columnDefinitions.itemType, this.columnDefinitions.length, this.columnDefinitions.count, this.columnDefinitions.width, this.columnDefinitions.height,this.columnDefinitions.netVolume,this.columnDefinitions.grossVolume,this.columnDefinitions.bottomSurfacingArea];
+    return [this.columnDefinitions.itemDescription, this.columnDefinitions.itemType];
   }
 }

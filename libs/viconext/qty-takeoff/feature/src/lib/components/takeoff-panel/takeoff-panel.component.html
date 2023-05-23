@@ -13,9 +13,9 @@
           <mep-add-takeoff-item-details id="takeoffAddCustomItem" [takeoffItemForm]="takeoffPanelForm"
             [isFormSubmitted]="isFormSubmitted" [isOpen]="isOpen" (itemTypeChanged)="onItemTypeChange($event)"></mep-add-takeoff-item-details>
           <div class="panel-bottom-spacing"></div>
-          <div id="takeoffQuantitiesSection">
+          <div id="takeoffQuantitiesSection" *ngIf="showTakeoffQuantitiesSection">
             <div class="divider"></div>
-            <mep-add-takeoff-item-quantities [takeoffItemForm]="takeoffPanelForm" [isFormSubmitted]="isFormSubmitted"
+            <mep-add-takeoff-item-quantities [takeoffItemForm]="takeoffPanelForm" [isFormSubmitted]="isFormSubmitted" [isWindowItemType]="isWindowItemType"
               [isOpen]="isOpen"></mep-add-takeoff-item-quantities>
           </div>
         </div>
