@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   GetSession,
-  MepAuthenticateActionTypes,
-  MepAuthenticateFacade,
+  MepAuthenticateActionTypes
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -19,7 +20,8 @@ export class LoginOrchestrationEffects {
     private actions$: Actions,
     private router: Router,
     private customerFacade: CustomerFacade,
-    private authenticateFacade: MepAuthenticateFacade
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private applicationSettingsService: ApplicationSettingsService,
   ) {}
 
   sameCustomerSelection$ = createEffect(
@@ -84,6 +86,29 @@ export class LoginOrchestrationEffects {
         ]),
 
         tap(() => this.router.navigate(['']))
+      ),
+    { dispatch: false }
+  );
+
+  ensureHVACIndustryIsSelected$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(
+          ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
+          ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
+        ),
+        tap((action) => {
+          let appSettings = action.applicationSettings;
+          console.log('ensureHVACIndustryIsSelected$', 'tap', 'appSettings:', appSettings);
+          const includesHvac = appSettings.selectedIndustries.includes(DiscriminatorIndustry.HVAC);
+          console.log('ensureHVACIndustryIsSelected$', 'tap', 'includesHvac$', includesHvac);
+          if (appSettings && appSettings.selectedIndustries && !appSettings.selectedIndustries.includes(DiscriminatorIndustry.HVAC)) {
+            appSettings.selectedIndustries.push(DiscriminatorIndustry.HVAC);
+            console.log('ensureHVACIndustryIsSelected$', 'tap', 'pushed HVAC', appSettings);
+
+            this.applicationSettingsFacade.buildApplicationSettingsByRegion(appSettings);
+          }
+        })
       ),
     { dispatch: false }
   );

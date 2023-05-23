@@ -2,7 +2,7 @@ import { CommonModule, Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG, TRANSLOCO_SCOPE, ProviderScope } from '@ngneat/transloco';
@@ -56,6 +56,14 @@ describe('RegionSelectionComponent', () => {
       navigate: () => {},
     };
 
+    const activatedRouteStub: ActivatedRoute = <any>{
+      snapshot: {
+        data: {
+          regionAndIndustries: undefined
+        },
+      },
+    };
+
     location = MockService(Location);
     spyOnAllFunctions(location);
 
@@ -84,6 +92,7 @@ describe('RegionSelectionComponent', () => {
         },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: Location, useValue: location },
       ],
     });
@@ -296,8 +305,12 @@ describe('RegionSelectionComponent', () => {
           industry: testData.industry,
         } as ApplicationSettings);
 
+        const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
+        activatedRoute.snapshot.data.regionAndIndustries = {
+          preSelectedIndustries: testData.preSelectedIndustries
+        };
+
         const appSettingsStateService = TestBed.inject(StateService);
-        appSettingsStateService.preSelectedIndustries = testData.preSelectedIndustries;
         appSettingsStateService.hvacIndustryEnabled$ = of(testData.isHvacEnabled);
 
         const fixture = TestBed.createComponent(RegionSelectionComponent);
@@ -334,14 +347,61 @@ describe('RegionSelectionComponent', () => {
           industry: null,
         } as ApplicationSettings);
 
-        const appSettingsStateService = TestBed.inject(StateService);
-        appSettingsStateService.isIndustrySelectionEnabled = testData.inputIsIndustrySelectionEnabled;
+        const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
+        activatedRoute.snapshot.data.regionAndIndustries = {
+          isIndustrySelectionEnabled: testData.inputIsIndustrySelectionEnabled
+        };
 
         const fixture = TestBed.createComponent(RegionSelectionComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
         expect(component.isIndustrySelectionEnabled ).toEqual(testData.expectedIsIndustrySelectionEnabled );
+      })
+    });
+
+    [
+      {
+        industry: DiscriminatorIndustry.Mechanical,
+        selectedIndustries: [DiscriminatorIndustry.Mechanical],
+        expectedIndustry: DiscriminatorIndustry.Mechanical,
+      },
+      {
+        industry: DiscriminatorIndustry.HVAC,
+        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC],
+        expectedIndustry: DiscriminatorIndustry.HVAC,
+      },
+      {
+        industry: DiscriminatorIndustry.Mechanical,
+        selectedIndustries: [DiscriminatorIndustry.Electrical],
+        expectedIndustry: DiscriminatorIndustry.Electrical,
+      },
+      {
+        industry: null,
+        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
+        expectedIndustry: DiscriminatorIndustry.Mechanical,
+      },
+      {
+        industry: undefined,
+        selectedIndustries: [DiscriminatorIndustry.HVAC, DiscriminatorIndustry.Electrical],
+        expectedIndustry: DiscriminatorIndustry.HVAC,
+      },
+    ].forEach((testData) => {
+      it('onRegionSelectionFormSubmit should make sure applicationSettingsModel.industry is one of selectedIndustries', () => {
+        const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        const facadeSpy = spyOn(appSettingsFacade, 'buildApplicationSettingsByRegion');
+
+        const fixture = TestBed.createComponent(RegionSelectionComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.applicationSettingsModel.region = 'UK';
+        component.applicationSettingsModel.industry = testData.industry;
+        component.applicationSettingsModel.selectedIndustries = testData.selectedIndustries;
+        component.onRegionSelectionFormSubmit({ preventDefault() {} });
+
+        component.applicationSettingsModel.industry = testData.expectedIndustry;
+        expect(facadeSpy).toHaveBeenCalledWith(component.applicationSettingsModel);
       })
     });
   });
@@ -488,21 +548,6 @@ describe('RegionSelectionComponent', () => {
       component.onSelectClicked(event);
 
       expect(eventSpy).not.toHaveBeenCalled();
-    });
-
-    it('onRegionSelectionFormSubmit should call facade.buildApplicationSettingsByRegion() ', () => {
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      const facadeSpy = spyOn(appSettingsFacade, 'buildApplicationSettingsByRegion');
-
-      const fixture = TestBed.createComponent(RegionSelectionComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.applicationSettingsModel.region = 'UK';
-      component.applicationSettingsModel.industry = DiscriminatorIndustry.Mechanical;
-      component.onRegionSelectionFormSubmit({ preventDefault() {} });
-
-      expect(facadeSpy).toHaveBeenCalledWith(component.applicationSettingsModel);
     });
 
     it('goToHome() should navigate back when clicking on cancel button', () => {

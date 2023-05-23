@@ -21,6 +21,7 @@ export class MepFeatureService {
   requestFeatureFlags(): Observable<string[]> {
     return this.httpClient.get<string[]>(this.env.featureFlagURI + '/v3/flags/listavailable').pipe(
       switchMap((data) => {
+        console.log('requestFeatureFlags', data);
         if (data == null || data.length === 0) {
           return throwError({ message: this.noFlagLoadedError });
         } else if (data.indexOf('TruEst_App') === -1) {
@@ -36,6 +37,8 @@ export class MepFeatureService {
     // this should retrieve the feature flags specific to the group (in this case region) along with all flags not associated with a group
     return this.httpClient.get<string[]>(this.env.featureFlagURI + '/v3/flags/listavailable/' + group).pipe(
       switchMap((data) => {
+        console.log('getFeatureFlagsByGroup', data);
+
         if (data == null || data.length === 0) {
           return throwError({ message: this.noFlagLoadedError });
         } else if (data.indexOf('TruEst_App') === -1) {
