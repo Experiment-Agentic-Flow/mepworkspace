@@ -13,28 +13,51 @@ namespace sxui_e2e.Steps
   [Binding]
   public class OrderSteps
   {
-    public string actualDate;
-    public string expectedOrder;
-    public int numberOfOrders;
     public int previousItemCount;
+    private BOMDetailPage _bomdetailPage;
+    private BOMFieldsData _bOMFieldsData;
     private MyOrdersPage _myOrdersPage;
     private OrderDetailPage _orderDetailPage;
     private OrderHelper _orderHelper;
     private ITestOutputHelper _outputHelper;
+    private string expectedOrder;
 
-    public OrderSteps(ITestOutputHelper outputHelper, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper)
+    public OrderSteps(ITestOutputHelper outputHelper, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, BOMDetailPage bomdetailPage)
     {
       _myOrdersPage = myOrdersPage;
       _orderDetailPage = orderDetailPage;
       _orderHelper = orderHelper;
       _outputHelper = outputHelper;
+      _bomdetailPage = bomdetailPage;
+      _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
+    }
+
+    [Then(@"BOM greater quantities are accurate")]
+    public void ThenBOMGreaterQuantitiesAreAccurate()
+    {
+      Assert.Equal(_bOMFieldsData.BOMItemRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
+      Assert.Equal(_bOMFieldsData.BOMItemGreaterQuantity, _bomdetailPage.ReturnOrderedQuantity());
+      Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity());
+      Assert.Equal(_bOMFieldsData.BOMItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
+
+      //_orderHelper.DeleteAllOrders();
+    }
+
+    [Then(@"BOM lesser quantities are accurate")]
+    public void ThenBOMLesserQuantitiesAreAccurate()
+    {
+      Assert.Equal(_bOMFieldsData.BOMItemRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
+      Assert.Equal(_bOMFieldsData.BOMItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity());
+      Assert.Equal(_bOMFieldsData.BOMItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity());
+      Assert.Equal(_bOMFieldsData.BOMItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
+
+      //_orderHelper.DeleteAllOrders();
     }
 
     [Then(@"the digital order is submitted")]
     public void ThenTheDigitalOrderIsSubmitted()
     {
-      var orderStatus = _orderDetailPage.ReturnDigitalOrderStatus();
-      Assert.Equal("Submitted", orderStatus);
+      Assert.Equal("Submitted", _orderDetailPage.ReturnDigitalOrderStatus());
       //_orderHelper.DeleteAllOrders();
     }
 
@@ -89,8 +112,7 @@ namespace sxui_e2e.Steps
     [Then(@"the order is submitted")]
     public void ThenTheOrderIsSubmitted()
     {
-      var orderStatus = _orderDetailPage.ReturnOrderStatus();
-      Assert.Equal("Submitted", orderStatus);
+      Assert.Equal("Submitted", _orderDetailPage.ReturnOrderStatus());
       //_orderHelper.DeleteAllOrders();
     }
 
@@ -104,6 +126,18 @@ namespace sxui_e2e.Steps
     public void WhenTheItemQuantityIsZeroedOut()
     {
       _orderHelper.EnterQuantity("0");
+    }
+
+    [When(@"the user changes the quantity to a larger quantity")]
+    public void WhenTheUserChangesTheQuantityToALargerQuantity()
+    {
+      _orderHelper.EditItemQuantity("greater");
+    }
+
+    [When(@"the user changes the quantity to a lesser quantity")]
+    public void WhenTheUserChangesTheQuantityToALesserQuantity()
+    {
+      _orderHelper.EditItemQuantity("lesser");
     }
 
     [When(@"the user creates an order")]

@@ -1,10 +1,10 @@
 import { createAction, props } from '@ngrx/store';
-import { Phase, TnEarthingSettings, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Phase, PhaseConductorSizingMode, TnEarthingSettings, TtEarthingSettings, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyResponse, SupplyEntity, ViewSupply } from './supply.models';
 
 export const initPage = createAction('[Supply Page] Init'); //TODO: Check if this can be removed too.
 export const initializeSupply = createAction('[Initialize Supply Options] Initialize', props<{projectId: string, supplyId: string}>());
-export const initializeSupplySuccess = createAction('[Supply/GetSupplyOptions] Init Success', props<{supply: SupplyEntity}>());
+export const initializeSupplySuccess = createAction('[Supply/GetSupplyOptions] Init Success', props<{projectId: string, supplyId: string, supply: SupplyEntity}>());
 export const initializeSupplyFailure = createAction('[Supply/GetSupplyOptions] Init Failure', props<{error: any}>());
 
 export const updateSupplyOptions = createAction('[Update Supply Options] Initialize', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
@@ -30,3 +30,12 @@ export const updateTtFaultLevelsFailure = createAction('[Calculation/CalculateTt
 export const updateSupply = createAction('[Update Supply]', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
 export const updateSupplySuccess = createAction('[Supply/Apply] Update Success', props<{applyResponse: ApplyResponse}>());
 export const updateSupplyFailure = createAction('[Supply/Apply] Update Failure', props<{error: any}>());
+
+export const setPhase = createAction('[Set phase]', props<{phase: Phase}>());
+export const setFrequency = createAction('[Set frequency]', props<{frequency: number}>());
+export const set3PhaseVoltage = createAction('[Set 3 phase voltage]', props<{voltage: number}>());
+export const set1PhaseVoltage = createAction('[Set 1 phase voltage]', props<{voltage: number}>());
+export const setPhaseConductorSizingMode = createAction('[Set phase conductor sizing mode]', props<{phaseConductorSizingMode: PhaseConductorSizingMode}>());
+export const setNumberInParallel = createAction('[Set number in parallel]', props<{numberInParallel: number}>());
+export const setSystemEarthing = createAction('[Set system earthing]', props<{systemEarthing: SystemEarthing}>());
+export const setProtectiveEquipotentialBonding = createAction('[Set protective equipotential bonding]', props<{protectiveEquipotentialBonding: boolean}>());

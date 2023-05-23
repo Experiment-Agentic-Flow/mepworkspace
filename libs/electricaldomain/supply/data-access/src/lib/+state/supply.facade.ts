@@ -11,6 +11,8 @@ export class SupplyFacade {
    * Combine pieces of state using createSelector,
    * and expose them as observables through the facade.
    */
+  fetchedProjectId$ = this.store.pipe(select(SupplySelectors.fetchedProjectId));
+  fetchedSupplyId$ = this.store.pipe(select(SupplySelectors.fetchedSupplyId));
   fetchedSupply$ = this.store.pipe(select(SupplySelectors.fetchedSupply));
   fetchedPhaseOptions$ = this.store.pipe(select(SupplySelectors.fetchedPhaseOptions));
   fetchedFrequencyOptions$ = this.store.pipe(select(SupplySelectors.fetchedFrequencyOptions));
@@ -18,6 +20,8 @@ export class SupplyFacade {
   fetchedSystemEarthingOptions$ = this.store.pipe(select(SupplySelectors.fetchedSystemEarthingOptions));
   fetchedNominalThreePhaseVoltageOptions$ = this.store.pipe(select(SupplySelectors.fetchedNominalThreePhaseVoltageOptions));
   fetchedNominalSinglePhaseVoltageOptions$ = this.store.pipe(select(SupplySelectors.fetchedNominalSinglePhaseVoltageOptions));
+  fetchedPhaseConductorSizingModeOptions$ = this.store.pipe(select(SupplySelectors.fetchedPhaseConductorSizingModeOptions));
+  fetchedNumberInParallelOptions$ = this.store.pipe(select(SupplySelectors.fetchedNumberInParallelOptions));
 
   constructor(private readonly store: Store) {
     this.init();

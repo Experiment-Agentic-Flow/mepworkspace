@@ -22,6 +22,7 @@ namespace sxui_e2e.Pages
     private By _byBillingState = By.CssSelector(".state-item");
     private By _byBillingStateDropDownArrow = By.Id("dropDownBillingState");
     private By _byBillingStateEntry = By.Id("inputBillingState");
+    private By _byBreadcrumbBom = By.Id("bomName");
     private By _byConfirmationButton = By.Id("modalSubmit");
     private By _byConfirmationPopUp = By.Id("modalContainer");
     private By _byContactEmail = By.CssSelector("[data-test-field='inputContactEmail']");
@@ -65,6 +66,8 @@ namespace sxui_e2e.Pages
     public void ClickBillingState(string state) => ActionsHelper.ClickOnEqualText(_byBillingState, state);
 
     public void ClickBillingStateDropDownArrow() => ActionsHelper.Click(_byBillingStateDropDownArrow);
+
+    public void ClickBreadcrumbBom() => ActionsHelper.Click(_byBreadcrumbBom);
 
     public void ClickConfirmationButton() => ActionsHelper.Click(_byConfirmationButton);
 
@@ -120,6 +123,8 @@ namespace sxui_e2e.Pages
 
     public int ReturnItemCount() => ActionsHelper.ReturnCount(_byItemRowSelector, Times.FIVE_SECONDS);
 
+    public string ReturnItemQuantity() => ActionsHelper.ReturnText(_byItemQuantity);
+
     public string ReturnOrderNumber() => ActionsHelper.ReturnText(_byOrderNumber);
 
     public string ReturnOrderStatus() => ActionsHelper.ReturnText(_byOrderStatus);
@@ -127,6 +132,8 @@ namespace sxui_e2e.Pages
     public string ReturnRequiredByDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byRequiredDateInput, attributeValue);
 
     public void WaitUntilConfirmationPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byConfirmationPopUp);
+
+    public void WaitUntilItemQuantityVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemQuantity);
 
     public void WaitUntilTotalOrderCostVisible() => WaitHelper.WaitUntilElementIsVisible(_byTotalOrderCost);
 

@@ -47,6 +47,10 @@ export class ContentBrowserFacade {
     this.entityStore.dispatch(ContentBrowserActions.changeSelectedEntity({ selectedEntity }));
   }
 
+  resetEditEntity(): void {
+    this.entityStore.dispatch(ContentBrowserActions.resetEditEntity());
+  }
+
   updateFilters(filters: FilterProperties): void {
     this.entityStore.dispatch(ContentBrowserActions.changeFilterProperties({ filters }));
   }

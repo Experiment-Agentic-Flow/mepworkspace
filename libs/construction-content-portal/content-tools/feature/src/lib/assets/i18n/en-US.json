@@ -40,5 +40,20 @@
   "enterDescription": "Enter Description...",
   "manufacturerNameRequired": "Manufacturer name is required",
   "manufacturerUrlRequired": "URL is required",
-  "parentManufacturerRequired": "Parent manufacturer name is required"
+  "parentManufacturerRequired": "Parent manufacturer name is required",
+  "editClassification": "Edit Classification",
+  "componentGroups": "Component Groups",
+  "move": "Move",
+  "moveRequest": "Move Request",
+  "select": "Select...",
+  "moveTo": "Move To",
+  "typeInKeywordToSearch": "Type in keyword to search"  ,
+  "thisItemIsMoved": "This item is moved from",
+  "searchEditComponent": "Search & Edit Component",
+  "catalogNumber": "Catalog Number",
+  "itemDescription": "Item Description",
+  "size": "Size",
+  "itemType": "Item Type",
+  "manufacturer": "Manufacturer",
+  "editComponent": "Edit Component"
 }
