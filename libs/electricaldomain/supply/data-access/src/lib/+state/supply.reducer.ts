@@ -316,6 +316,36 @@ on(SupplyActions.setProtectiveEquipotentialBonding,(state, {protectiveEquipotent
     }
     return state;
   }),
+
+  on(SupplyActions.setFaultLevelXe,(state, {typeOfFaultLevel, faultLevelXe}) =>{
+    if(typeOfFaultLevel === "Phase"){
+      return ({...state, 
+        supplyEntity: 
+          {...state.supplyEntity, 
+            currentState: 
+            {...state.supplyEntity?.currentState,
+              phaseFaultLevels:
+              {...state.supplyEntity?.currentState?.phaseFaultLevels!, xe: faultLevelXe
+              }
+            }
+          }
+        });
+    }
+    else if(typeOfFaultLevel === "Earth"){
+      return ({...state, 
+        supplyEntity: 
+          {...state.supplyEntity, 
+            currentState: 
+            {...state.supplyEntity?.currentState,
+              earthFaultLevels:
+              {...state.supplyEntity?.currentState?.earthFaultLevels!, xe: faultLevelXe
+              }
+            }
+          }
+        });
+    }
+    return state;
+  }),
 );
 
 export function supplyReducer(state: SupplyState | undefined, action: Action) {

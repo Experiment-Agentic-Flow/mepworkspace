@@ -35,6 +35,7 @@ export class SupplyComponent implements OnInit {
     this.isValidPhaseConductorSizingMode = true;
     this.isValidNumberInParallel = true;
     this.isValidSystemEarthing = true;
+    this.isValidVoltageDropLimit = true;
     this.isValidPhaseFaultLevels = true;
     this.isValidEarthFaultLevels = true;
   }
