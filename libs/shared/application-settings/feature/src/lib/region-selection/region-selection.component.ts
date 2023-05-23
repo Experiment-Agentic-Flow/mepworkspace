@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
 import { Component, Inject, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import {
   ApplicationSettings,
@@ -35,6 +35,7 @@ export class RegionSelectionComponent implements OnInit {
   industryRegions = ['UK', 'US', 'CA', 'CH'];
   industries = [];
   isIndustrySelectionEnabled = true;
+  preSelectedIndustries: DiscriminatorIndustry[] = [];
   isRegionSaved = false;
   isSubmitEnabled = false;
   isEditOrReset = false;
@@ -48,15 +49,25 @@ export class RegionSelectionComponent implements OnInit {
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
     private translocoService: TranslocoService,
+    private activatedRoute: ActivatedRoute,
     private location: Location,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
 
-    if (appSettingsStateService.isIndustrySelectionEnabled === false) {
-      // The industry selection is enabled by default, so disable it if explicitly requested by the app
-      this.isIndustrySelectionEnabled = appSettingsStateService.isIndustrySelectionEnabled;
+    const regionAndIndustriesRouteSnapshot = this.activatedRoute.snapshot.data['regionAndIndustries'];
+    console.log('RegionSelectionComponent', 'constructor', 'regionAndIndustriesRouteSnapshot', regionAndIndustriesRouteSnapshot);
+
+    if (regionAndIndustriesRouteSnapshot) {
+      if (regionAndIndustriesRouteSnapshot.isIndustrySelectionEnabled === false) {
+        // The industry selection is enabled by default, so disable it if explicitly requested by the app
+        this.isIndustrySelectionEnabled = regionAndIndustriesRouteSnapshot.isIndustrySelectionEnabled;
+      }
+
+      if (regionAndIndustriesRouteSnapshot.preSelectedIndustries) {
+        this.preSelectedIndustries = regionAndIndustriesRouteSnapshot.preSelectedIndustries;
+      }
     }
   }
 
@@ -77,11 +88,9 @@ export class RegionSelectionComponent implements OnInit {
         this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
       }
 
-      if (this.applicationSettingsModel.selectedIndustries.length === 0
-        && this.appSettingsStateService.preSelectedIndustries
-        && this.appSettingsStateService.preSelectedIndustries.length > 0) {
-        // If there is no industry selection, fill the selected industries with the preselection
-        this.applicationSettingsModel.selectedIndustries = cloneDeep(this.appSettingsStateService.preSelectedIndustries);
+      if (!this.hasSelectedIndustry() && this.preSelectedIndustries.length > 0) {
+        // If at this point there is no industry selection, fill the selected industries with the preselection
+        this.applicationSettingsModel.selectedIndustries = [...this.preSelectedIndustries];
       }
 
       this.isRegionSaved = Boolean(appSettings.region);
@@ -149,8 +158,10 @@ export class RegionSelectionComponent implements OnInit {
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
 
-    //put first selected industry as default
-    this.applicationSettingsModel.industry = this.applicationSettingsModel.selectedIndustries[0];
+    //put first selected industry as default if the previous default is not in the selection
+    if (!this.applicationSettingsModel.selectedIndustries.includes(this.applicationSettingsModel.industry)) {
+      this.applicationSettingsModel.industry = this.applicationSettingsModel.selectedIndustries[0];
+    }
 
     this.applicationSettingsModel.isEditMode = this.isEditOrReset;
     this.appSettingsFacade.buildApplicationSettingsByRegion(this.applicationSettingsModel);

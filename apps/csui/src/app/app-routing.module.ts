@@ -14,6 +14,7 @@ import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shar
 import { MaterialsComponent, ShellComponent, UnderConstructionComponent, StandardsComponent } from '@hcworkspace/shared/hvac/standards/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 import { menuType } from './menu/menu-type';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -134,6 +135,12 @@ const routes: Routes = [
         isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
+      regionAndIndustries: {
+        //isIndustrySelectionEnabled: false,
+        preSelectedIndustries: [
+          //DiscriminatorIndustry.HVAC,
+        ]
+      }
     },
   },
   {
