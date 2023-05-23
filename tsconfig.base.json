@@ -84,6 +84,10 @@
       ],
       "@hcworkspace/ecui/ui-common": ["libs/ecui/ui-common/src/index.ts"],
       "@hcworkspace/ecui/utils-common": ["libs/ecui/utils-common/src/index.ts"],
+      "@hcworkspace/electricaldomain/controlpanel/data-access": [
+        "libs/electricaldomain/controlpanel/data-access/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/controlpanel/feature": ["libs/electricaldomain/controlpanel/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/data-access": ["libs/electricaldomain/supply/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/feature": ["libs/electricaldomain/supply/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/supply/model": ["libs/electricaldomain/supply/model/src/index.ts"],
