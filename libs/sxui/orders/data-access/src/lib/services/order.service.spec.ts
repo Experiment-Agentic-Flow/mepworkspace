@@ -67,6 +67,7 @@ describe('OrderService', () => {
     supplierName: 'supplier-name-2',
     totalCost: 1000,
     totalQuantity: 10,
+    erpSync: new ErpSync()
   } as OrderResponse;
 
   const mockOrderViews = [mockOrder1, mockOrder2] as OrderResponse[];
@@ -193,17 +194,20 @@ describe('OrderService', () => {
         const subject = TestBed.inject(OrderService);
 
         const results = [];
-        mockOrder1.erpSync.status = { value: event.status };
+        mockOrder2.erpSync = {
+          status: { value: event.status },
+          syncDateTime: new Date()
+        } as ErpSync,
         subject
-          .updateOrder(mockOrder1)
+          .updateOrder(mockOrder2)
           .subscribe((result) => results.push(result));
 
-        const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orders/${mockOrder1.id}`);
+        const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orders/${mockOrder2.id}`);
         request.flush(true);
 
         expect(results[0]).toBeTruthy();
         expect(request.request.method).toEqual('PUT');
-        expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orders/${mockOrder1.id}`);
+        expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orders/${mockOrder2.id}`);
       });
     });
 
@@ -215,26 +219,27 @@ describe('OrderService', () => {
       const subject = TestBed.inject(OrderService);
 
       const results = [];
-      Object.keys(mockOrder1.billing).forEach(key => {
-        mockOrder1.billing[key as keyof CivicAddress] = null;
+      Object.keys(mockOrder2.billing).forEach(key => {
+        mockOrder2.billing[key as keyof CivicAddress] = null;
       });
 
-      Object.keys(mockOrder1.delivery).forEach(key => {
-        mockOrder1.delivery[key as keyof CivicAddress] = null;
+      Object.keys(mockOrder2.delivery).forEach(key => {
+        mockOrder2.delivery[key as keyof CivicAddress] = null;
       });
 
-      mockOrder1.requiredByDate = undefined;
+      mockOrder2.requiredByDate = undefined;
+      mockOrder2.erpSync.syncDateTime = new Date('0001-01-01T00:00:00.0000000Z');
 
       subject
-        .updateOrder(mockOrder1)
+        .updateOrder(mockOrder2)
         .subscribe((result) => results.push(result));
 
-      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orders/${mockOrder1.id}`);
+      const request = httpTestingController.expectOne(`http://procurementorderuri/${secondVersion}/orders/${mockOrder2.id}`);
       request.flush(true);
 
       expect(results[0]).toBeTruthy();
       expect(request.request.method).toEqual('PUT');
-      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orders/${mockOrder1.id}`);
+      expect(request.request.url).toEqual(`http://procurementorderuri/${secondVersion}/orders/${mockOrder2.id}`);
     });
   });
 
