@@ -19,9 +19,10 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     private ItemsPage _itemsPage;
     private string _noItemFound = "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.";
 
-    ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+    private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
 
-    ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+    private ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+
     public ItemLibrarySteps(ItemsPage itemsPage, ItemHelper itemHelper, ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
     {
       _itemLibraryHelper = itemLibraryHelper;
@@ -128,6 +129,24 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
+    [When(@"the estimator creates a subfolder in a folder")]
+    public void WhenTheEstimatorCreatesASubfolderInAFolder()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateFolder(_itemLibrary.FolderName);
+      _itemsPage.DoubleClickFolderDisplayed();
+      _itemLibraryHelper.CreateSubfolder(_itemLibrary.SubfolderName);
+    }
+
+    [Then(@"the subfolder is created inside the folder")]
+    public void ThenTheSubfolderIsCreatedInsideTheFolder()
+    {
+      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _itemLibrary.SubfolderName);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
     [When(@"the estimator creates an item in an item list")]
     public void WhenTheEstimatorCreatesAnItemInAnItemList()
     {
@@ -165,7 +184,5 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.CreateItemListFromFolder(_itemLibrary.ItemListName);
       _itemHelper.CreateItem(naElecItem_lengthBased, true);
     }
-
   }
 }
-

@@ -89,6 +89,7 @@ const treeViewReducer = createReducer(
     ContentBrowserActions.loadPreselectedManufacturerForDirectRouting,
     ContentBrowserActions.loadPreselectedComponentGroupForDirectRouting,
     ContentBrowserActions.loadPreselectedProductTypeForDirectRouting,
+    ContentBrowserActions.initializeEditMode,
     (state): TreeViewState => ({
       ...state,
       selectedFilterKeys: [],
@@ -104,6 +105,16 @@ export function reducerTreeView(state: TreeViewState | undefined, action: Action
 // --------ENTITY
 const entityReducer = createReducer(
   initialEntityState,
+  on(
+    ContentBrowserActions.loadPreselectedManufacturerForDirectRouting,
+    ContentBrowserActions.loadPreselectedComponentGroupForDirectRouting,
+    ContentBrowserActions.loadPreselectedProductTypeForDirectRouting,
+    ContentBrowserActions.resetEditEntity,
+    (state): EntityState => ({
+      ...state,
+      editEntity: undefined,
+    })
+  ),
   on(
     ContentBrowserActions.changeEditEntity,
     (state, { editEntity }): EntityState => ({

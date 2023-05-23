@@ -44,6 +44,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
 
   database: LabEqDbDto;
   isEquipment = false;
+  tableLoading = false;
 
   databaseNameLogic: TextInputLogic = new TextInputLogic();
   databaseNameMaxLength = LabEqDbDto.constraints.name.maxLength;
@@ -136,6 +137,12 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   ngOnInit(): void {
     this.initTables();
     this.setBreadcrumbs();
+
+    this.labEqDbsFacade.deletedTrade$.subscribe(deletedTradeId => {
+      if(deletedTradeId) {
+        this.tableLoading = false;
+      }
+    });
   }
 
   initTables() {
@@ -237,8 +244,8 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     this.labEqDbsFacade.updateTrade(dto);
     this.updateLastModifiedDate();
   }
-
   onTradeDeleteItem(id: string) {
+    this.tableLoading = true;
     this.labEqDbsFacade.deleteTrade(id);
     this.updateLastModifiedDate();
   }

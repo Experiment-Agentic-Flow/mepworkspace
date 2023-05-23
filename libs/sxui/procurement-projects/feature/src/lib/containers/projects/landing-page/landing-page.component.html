@@ -25,6 +25,9 @@
     <mep-manage-procurement-project-address
       manageProjectFirstColumnAdditionalFields
     ></mep-manage-procurement-project-address>
-    <mep-manage-procurement-project manageProjectSecondColumnAdditionalFields></mep-manage-procurement-project>
+    <mep-manage-procurement-project
+      [loadErpProjectsEvent]="loadErpProjectsEvent"
+      manageProjectSecondColumnAdditionalFields>
+    </mep-manage-procurement-project>
   </mep-manage-project>
 </div>

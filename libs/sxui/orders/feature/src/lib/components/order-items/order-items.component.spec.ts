@@ -1536,7 +1536,7 @@ describe('OrderItemsComponent', () => {
     it('should show total cost of order', () => {
       const totalOrderCost = fixture.debugElement.query(By.css('#orderTotalCost .order-total-value'))
         .nativeElement as HTMLLabelElement;
-      expect(totalOrderCost.innerText).toEqual('500.00');
+      expect(totalOrderCost.innerText).toEqual('$500.00');
     });
 
     it('should show total quantity of order', () => {
