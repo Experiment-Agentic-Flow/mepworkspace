@@ -1,21 +1,26 @@
-import { Component, OnInit } from '@angular/core';
-import { MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, ViewChild, SimpleChanges } from '@angular/core';
+import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
-import mockTakeoffItems from '../../assets/mock-data/takeoff-items.json';
 import defaultItemTypes from '../../assets/default-data/item-types.json';
+import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
+import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import mockTakeoffItems from '../../assets/mock-data/takeoff-items.json';
 
 @Component({
   selector: 'mep-takeoff-item-grid',
   templateUrl: './takeoff-item-grid.component.html',
   styleUrls: ['./takeoff-item-grid.component.scss'],
 })
-export class TakeoffItemGridComponent implements OnInit {
-  gridOptions: MEPGridOptions;
-  mockTakeoffItems: { id: string; itemDescription: string; itemType: string }[];
-  itemTypes: { id: string; name: string }[];
+export class TakeoffItemGridComponent implements OnInit, OnChanges {
+  @Input() takeoffItems: QuantityTakeoffItem[] = [];
 
+  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  gridOptions: MEPGridOptions;
+  itemTypes: QuantityTakeoffItemType[];
+
+  @Output() addTakeoff = new EventEmitter();
   constructor(
     private gridConfig: TakeoffItemGridConfig,
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
@@ -37,11 +42,19 @@ export class TakeoffItemGridComponent implements OnInit {
       mockItem['bottomSurfacingArea'] = 50;      
     })
 
-    this.mockTakeoffItems = [...mockTakeoffItems];
+    this.takeoffItems = [...mockTakeoffItems];
   }
 
   ngOnInit(): void {
     this.setUpGridOptions();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+
+    const keys = Object.keys(changes);
+    if (keys.includes("takeoffItems")){
+      this.refreshGrid();
+    }
   }
 
   loadCellLookupData = (cell) => {
@@ -61,8 +74,19 @@ export class TakeoffItemGridComponent implements OnInit {
     this.gridOptions.extensionMethods = createExtensionMethods({
       loadCellLookupData: this.loadCellLookupData,
     });
-
-    this.gridOptions.dataSource = this.mockTakeoffItems;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCreateToolbarItem,
+        text: this.translocoService.translate('qtyTakeoffFeature.addTakeoff.addTakeoffButtonText'),
+        itemClicked: (_) => this.addTakeoff.emit(),
+      },
+    ];
+    this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.trimValues = true;
+    this.gridOptions.toolbarOptions.visible = true;
+  }
+
+  refreshGrid() {
+    this.mepGrid.dxGrid?.instance?.refresh();
   }
 }
