@@ -1,4 +1,4 @@
-<div class="drawingCompareSidePanelContainer" *transloco="let t; read: 'sharedAnnotations.autoRenamePanel'">
+<div class="drawingAutoRenameSidePanelContainer" *transloco="let t; read: 'sharedAnnotations.autoRenamePanel'">
   <mep-slider-panel
     id="drawingAutoRenameSlider"
     [canTrapFocus]="false"
@@ -10,31 +10,31 @@
     [showCloseBtn]="true"
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
-    (close)="onPanelClosed()"
+    (close)="onPanelClosedClicked()"
   >
     <ng-template #headerTitleTemplate>
-      <h2 class="title" id="drawingComparePanelHeaderTitle">{{ t('title') }}</h2>
+      <h2 class="title" id="drawingAutoRenamePanelHeaderTitle">{{ t('title') }}</h2>
     </ng-template>
 
     <ng-template #panelContent>
-      <mep-auto-rename-selection-panel
+      <mep-auto-rename-selection-preview
         [title]="t('drawingNameTitle')"
         [description]="t('drawingNameDescription')"
         [tooltip]="t('drawingNameTooltip')"
       >
-      </mep-auto-rename-selection-panel>
+      </mep-auto-rename-selection-preview>
 
-      <mep-auto-rename-selection-panel
+      <mep-auto-rename-selection-preview
         [title]="t('sheetNumberTitle')"
         [description]="t('sheetNumberDescription')"
         [tooltip]="t('sheetNumberTooltip')"
       >
-      </mep-auto-rename-selection-panel>
+      </mep-auto-rename-selection-preview>
     </ng-template>
 
     <ng-template #panelFooter>
       <div class="panel-footer">
-        <button class="theme-button-outline" (click)="onPanelClosed()">{{ t('cancel') }}</button>
+        <button class="theme-button-secondary" (click)="onPanelClosedClicked()">{{ t('cancel') }}</button>
         <button class="theme-button-primary">{{ t('continue') }}</button>
       </div>
     </ng-template>

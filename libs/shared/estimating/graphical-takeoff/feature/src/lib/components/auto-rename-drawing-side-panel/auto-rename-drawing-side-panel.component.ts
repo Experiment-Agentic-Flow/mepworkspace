@@ -12,7 +12,7 @@ export class DrawingAutoRenameSidePanelComponent {
 
   constructor() {}
 
-  onPanelClosed() {
+  onPanelClosedClicked() {
     this.isOpen = false;
     this.drawingAutoRenamePanelCancelled.emit();
   }

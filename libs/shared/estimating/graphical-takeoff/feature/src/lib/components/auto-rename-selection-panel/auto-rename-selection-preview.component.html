@@ -1,0 +1,11 @@
+<div class="selection-container" *transloco="let t; read: 'sharedAnnotations.autoRenamePanel'">
+  <div id="drawingName">{{ title }}</div>
+  <div id="drawingDescription">
+    {{ description }}
+    <img src="/assets/estimation/images/question-tooltip.svg" title="{{ tooltip }}" />
+  </div>
+  <img src="/assets/estimation/images/auto-rename-selection-box.svg" class="selection-box" />
+  <div class="edit-container">
+    <button class="theme-button-secondary" disabled="true">{{ t('edit') }}</button>
+  </div>
+</div>
