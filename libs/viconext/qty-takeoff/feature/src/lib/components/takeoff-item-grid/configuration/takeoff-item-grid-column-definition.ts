@@ -47,61 +47,7 @@ export class TakeoffItemGridColumnDefinition {
     },
   });
 
-  length = createColumnOptions({
-    dataField: 'length',
-    caption: "Length",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
-
-  count = createColumnOptions({
-    dataField: 'count',
-    caption: "Count",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
-
-  width = createColumnOptions({
-    dataField: 'width',
-    caption: "Width",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
-
-  height = createColumnOptions({
-    dataField: 'height',
-    caption: "Height",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
-
-  netVolume = createColumnOptions({
-    dataField: 'netVolume',
-    caption: "Net volume",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
-
-  grossVolume = createColumnOptions({
-    dataField: 'grossVolume',
-    caption: "Gross volume",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
-
-  bottomSurfacingArea = createColumnOptions({
-    dataField: 'bottomSurfacingArea',
-    caption: "Bottom surfacing area",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
+  
 
   private validateItemDescriptionUnique(event) {
     let takeoffItems: { id: string; itemDescription: string; itemType: string }[] = mockTakeoffItems;
