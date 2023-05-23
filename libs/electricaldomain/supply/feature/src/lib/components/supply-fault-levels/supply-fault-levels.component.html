@@ -69,7 +69,7 @@
         </div>
 
         <!-- Validations for PhaseFaultLevels -->
-        <div *ngIf="!isValidPhaseFaultLevelFaultCurrent" class="validationErrorFaultLevels">{{numberValidationError("Line Fault", true, "kA", phaseFaultLevelsOptions!.faultCurrent)}}</div>
+        <div *ngIf="!isValidPhaseFaultLevelFaultCurrent" class="validationErrorFaultLevels">{{numberValidationError("Line Fault Current", true, "kA", phaseFaultLevelsOptions!.faultCurrent)}}</div>
         <div *ngIf="!isValidPhaseFaultLevelZe" class="validationErrorFaultLevels">{{numberValidationError("Ze", true, "Ω", phaseFaultLevelsOptions!.ze)}}</div>
         <div *ngIf="!isValidPhaseFaultLevelPowerFactor" class="validationErrorFaultLevels">{{numberValidationError("Power Factor", false, "", phaseFaultLevelsOptions!.powerFactor)}}</div>
         <div *ngIf="!isValidPhaseFaultLevelRe" class="validationErrorFaultLevels">{{numberValidationError("Re", true, "Ω", phaseFaultLevelsOptions!.re)}}</div>
@@ -142,7 +142,7 @@
         </div>
 
         <!-- Validations for EarthFaultLevels -->
-        <div *ngIf="!isValidEarthFaultLevelFaultCurrent" class="validationErrorFaultLevels">{{numberValidationError("Line Fault", true, "kA", earthFaultLevelsOptions!.faultCurrent)}}</div>
+        <div *ngIf="!isValidEarthFaultLevelFaultCurrent" class="validationErrorFaultLevels">{{numberValidationError("Line Fault Current", true, "kA", earthFaultLevelsOptions!.faultCurrent)}}</div>
         <div *ngIf="!isValidEarthFaultLevelZe" class="validationErrorFaultLevels">{{numberValidationError("Ze", true, "Ω", earthFaultLevelsOptions!.ze)}}</div>
         <div *ngIf="!isValidEarthFaultLevelPowerFactor" class="validationErrorFaultLevels">{{numberValidationError("Power Factor", false, "", earthFaultLevelsOptions!.powerFactor)}}</div>
         <div *ngIf="!isValidEarthFaultLevelRe" class="validationErrorFaultLevels">{{numberValidationError("Re", true, "Ω", earthFaultLevelsOptions!.re)}}</div>
