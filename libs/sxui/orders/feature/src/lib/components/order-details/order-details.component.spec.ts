@@ -283,6 +283,9 @@ describe('OrderDetailsComponent', () => {
 
   it('should update the erpJobCode value from form with the erpJobCod from project procurement', () => {
     component.orderForm.patchValue = jasmine.createSpy('patchValue');
+
+    fixture.detectChanges();
+
     orderBehaviorSubject$.next(mockOrder);
 
     selectedProjectBehaviorSubject$.next({
@@ -299,17 +302,16 @@ describe('OrderDetailsComponent', () => {
       }
     })
 
-    fixture.detectChanges();
-
     expect(component.erpJobCode).toEqual('erpJobCode');
   });
 
   it('should update the erpJobCode value from form with the erpJobCode from database', () => {
     component.orderForm.patchValue = jasmine.createSpy('patchValue');
-    mockOrder.erpSync.erpJobCode = '1234';
-    orderBehaviorSubject$.next(mockOrder);
 
     fixture.detectChanges();
+
+    mockOrder.erpSync.erpJobCode = '1234';
+    orderBehaviorSubject$.next(mockOrder);
 
     expect(component.erpJobCode).toEqual('1234');
   });
