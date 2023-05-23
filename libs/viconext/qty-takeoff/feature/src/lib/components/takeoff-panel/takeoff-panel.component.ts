@@ -8,7 +8,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
-import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffItemQuantitiesFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
@@ -38,7 +38,8 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   windowItemType = "Window";
   pipeFittingItemType= "Pipe Fitting";
 
-  constructor(formBuilder: FormBuilder, private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade, private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade) {
+  constructor(formBuilder: FormBuilder, private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade, private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,
+    private itemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade) {
     this.takeoffPanelForm = formBuilder.group({});
   }
 
@@ -58,6 +59,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   onItemTypeChange(itemType){
+    this.itemQuantitiesFacade.clearState();
     if(itemType){
       if(itemType === this.windowItemType || itemType === this.pipeFittingItemType){
         this.showTakeoffQuantitiesSection = true;
