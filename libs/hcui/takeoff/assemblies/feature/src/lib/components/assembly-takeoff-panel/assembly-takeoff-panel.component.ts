@@ -1,5 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -9,12 +8,11 @@ import { AssemblyTakeoffFacade } from '@hcworkspace/hcui/takeoff/assemblies/data
   templateUrl: './assembly-takeoff-panel.component.html',
   styleUrls: ['./assembly-takeoff-panel.component.scss'],
 })
-export class AssemblyTakeoffPanelComponent implements OnDestroy {
+export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();
   currency$: Observable<string>;
 
   constructor(
-    private translocoService: TranslocoService,
     private stateService: TakeoffAssembliesFeatureStateServiceInterface,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade
   ) { }

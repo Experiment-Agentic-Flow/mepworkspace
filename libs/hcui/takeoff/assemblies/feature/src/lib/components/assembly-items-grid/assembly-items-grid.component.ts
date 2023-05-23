@@ -7,9 +7,8 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { map, tap } from 'rxjs/operators';
-import { ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Component({
   selector: 'mep-assembly-items',
@@ -19,7 +18,7 @@ import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 export class AssemblyItemsGridComponent implements OnInit {
 
   gridOptions: MEPGridOptions;
-  assemblyItems: ContentItem[];
+  assemblyItems: AssemblyContentItem[];
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,

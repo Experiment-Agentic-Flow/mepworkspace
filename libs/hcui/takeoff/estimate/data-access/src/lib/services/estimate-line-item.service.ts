@@ -10,7 +10,6 @@ import { HttpClient } from '@angular/common/http';
 import { Guid } from 'guid-typescript';
 import { RequestOptions } from '../models/request-options';
 import { map, take, tap } from 'rxjs/operators';
-import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/shared/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { Store } from '@ngrx/store';
@@ -19,6 +18,7 @@ import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer'
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { EstimateLineItem, EstimateLineItemCreationConfig, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { StateService } from '../application-services/state.service';
+import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Injectable({
   providedIn: 'root',

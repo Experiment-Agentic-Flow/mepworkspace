@@ -30,6 +30,8 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.setupTakeoffForm();
 
+    this.sharedTakeoffFacade.loadEmptyPriceLabor();
+
     this.sharedTakeoffFacade.activeTakeoff$
       .pipe(
         filter((takeoff) => !!takeoff),
@@ -46,12 +48,12 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
   countChanged(count) {
     this.count = count;
-    this.assemblyTakeoffFacade.quantityChanged(count, this.length);
+    this.assemblyTakeoffFacade.countChanged(count);
   }
 
   lengthChanged(length) {    
     this.length = length;
-    this.assemblyTakeoffFacade.quantityChanged(this.count, length);
+    this.assemblyTakeoffFacade.lengthChanged(length);
   }
 
   ngOnDestroy() {

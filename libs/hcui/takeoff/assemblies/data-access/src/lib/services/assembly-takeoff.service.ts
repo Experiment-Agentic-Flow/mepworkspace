@@ -1,9 +1,8 @@
 import { Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
-import { ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffConfig } from '../config/assembly-takeoff.config';
 import { HttpClient } from '@angular/common/http';
-import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/shared/model';
+import { AssemblyContentItem, AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Injectable({
   providedIn: 'root',
@@ -18,7 +17,7 @@ export class AssemblyTakeoffService {
   calculateLengthCountAssemblyPriceLabor(
     assemblyLength: number,
     assemblyCount: number,
-    assemblyItems: ContentItem[]
+    assemblyItems: AssemblyContentItem[]
   ): Observable<AssemblyPriceLabor> {
     const request = <CalculateAssemblyPriceLaborRequest> {
       assemblyCount: assemblyCount,
