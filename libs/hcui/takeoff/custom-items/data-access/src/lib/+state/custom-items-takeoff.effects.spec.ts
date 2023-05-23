@@ -81,18 +81,34 @@ describe('CustomItemsTakeoffEffects', () => {
 
   describe('createCustomItem$', () => {
     it('should dispatch a SharedTakeoffActions.takeoffContentLoading action when create new custom item', () => {
-      const content = {
-        catalog: Catalog.Custom,
-        itemId: '',
-      } as EstimateLineItem;
-
-      actions$.next(CustomItemsTakeoffAction.createCustomItem({ content }));
+      actions$.next(CustomItemsTakeoffAction.createCustomItem());
       const effect = TestBed.inject(CustomItemsTakeoffEffects);
       const emits = [];
       effect.createCustomItem$.subscribe((action) => emits.push(action));
 
+      expect(emits[0]).toEqual(SharedTakeoffAction.takeoffContentLoading({ catalog: Catalog.Custom, itemId: '' }));
+    });
+  });
+
+  describe('loadContentCreateCustomItem$', () => {
+    it('should dispatch a SharedTakeoffActions.takeoffDetailsLoaded action with the default values', () => {
+      actions$.next(CustomItemsTakeoffAction.createCustomItem());
+      const effect = TestBed.inject(CustomItemsTakeoffEffects);
+
+      const emits = [];
+      effect.loadContentCreateCustomItem$.subscribe((action) => emits.push(action));
+
       expect(emits[0]).toEqual(
-        SharedTakeoffAction.takeoffContentLoading({ catalog: content.catalog, itemId: content.itemId })
+        SharedTakeoffAction.takeoffDetailsLoaded({
+          details: {
+            catalog: 'Custom',
+            catalogNumber: '',
+            description: '',
+            itemId: '',
+            measureType: ItemMeasureType.Count,
+            manufacturer: '',
+          },
+        })
       );
     });
   });

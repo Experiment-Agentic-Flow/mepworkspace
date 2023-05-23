@@ -1,0 +1,73 @@
+@import 'trimbleThemes/theme.scss';
+
+.row {
+  margin-left: 0px !important;
+  margin-right: 0px !important;
+}
+
+.edit-component {
+  background-color: $col_neutral_gray_light;
+  height: 100%;
+  &-header {
+    padding: 10px 0px;
+    &-text {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 400;
+      font-size: 24px;
+      line-height: 36px;
+      color: $col_gray_13;
+    }
+  }
+  .edit-component-search-wrapper {
+    height: calc(100% - 56px) !important;
+    background-color: $col_neutral_white;
+  }
+}
+
+::ng-deep #editComponentSearch {
+  .search-panel {
+    border-top: 1px solid $col_gray_3;
+  }
+  #action-panel-view {
+    padding-top: 0px !important;
+    border-top: 1px solid $col_gray_3;
+  }
+  .action-items {
+    padding: 10px;
+  }
+  .ticons-filter {
+    font-size: 18px
+  }
+  #beginYourSearch {
+    border: none !important;
+  }
+  .dx-datagrid-rowsview .dx-row {
+    border-top: none;
+  }
+
+  .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+    border: none !important;
+  }
+
+  .dx-row {
+    .dx-treelist-text-content {
+      font-family: 'Open Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 20px;
+      color: $col_gray_14;
+    }
+  }
+
+  .dx-treelist-text-content,
+  td {
+    font-family: 'Open Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+    color: $col_gray_14;
+  }
+}
