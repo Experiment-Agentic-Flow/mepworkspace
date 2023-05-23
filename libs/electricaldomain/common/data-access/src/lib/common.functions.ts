@@ -95,8 +95,6 @@ export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPer
   return (limitPercent * singlePhaseVoltage) / 100;
 }
 
-
-
 /**
  * Formatting number input with specified decimal places
  * @param value Input value

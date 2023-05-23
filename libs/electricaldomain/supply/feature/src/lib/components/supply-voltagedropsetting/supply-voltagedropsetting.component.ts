@@ -2,7 +2,6 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { VoltageDropMode, VoltageDropSettings, VoltageDropSettingsOptions,  SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyEntity, fetchVoltageDropSettingsOptions, setVoltageDropSettings } from '@hcworkspace/electricaldomain/supply/data-access';
-import { MatRadioChange } from '@angular/material/radio';
 import { isNumberValid, numberValidationError, calcVoltageDropLimitPercent, calcVoltageDropMinVoltageLimit, calcVoltageDropVoltageLimit, decimalPlaceFormatter } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Component({
