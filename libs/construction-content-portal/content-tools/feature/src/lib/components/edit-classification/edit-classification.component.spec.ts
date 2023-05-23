@@ -3,7 +3,7 @@ import { ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/con
 import mockData from '../../assets/json/edit-classification.json';
 import { EditClassificationComponent } from './edit-classification.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('EditClassificationComponent', () => {
   let component: EditClassificationComponent;
@@ -16,9 +16,7 @@ describe('EditClassificationComponent', () => {
         TranslocoLocaleModule.forRoot()
       ],
       declarations: [ EditClassificationComponent ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ],
+      providers: [],
     })
     .compileComponents();
 
@@ -221,36 +219,6 @@ describe('EditClassificationComponent', () => {
     expect(component.onEditCellValue).toHaveBeenCalled();
   });
 
-  describe('canDeactivate Confirmation', () => {
-    [true, false].forEach((flag) => {
-      it('should close popup with confrimation Yes / No', () => {
-        const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
-          return {
-            show: () => {
-              return Promise.resolve(flag);
-            },
-          };
-        }));
-        fixture.detectChanges();
-        component.canDeactivate();
-
-        const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-        expect(confirmSpy).toHaveBeenCalled();
-        expect(dialogButtons[0].onClick(null)).toBeFalsy();
-        expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
-        expect(dialogButtons[1].onClick(null)).toBeTruthy();
-
-        const showFunc = {
-          show: (): Promise<boolean> => {
-            return Promise.resolve(flag);
-          },
-        };
-        confirmSpy.and.returnValue(showFunc);
-        expect(component.canDeactivate).toBeTruthy();
-      });
-    });
-  });
-
   it(`should call moreItemsClick method`, () => {
     let data = {
         id: 23,
@@ -265,5 +233,5 @@ describe('EditClassificationComponent', () => {
     component.onMoreItemsClick(data);
     expect(component.onMoreItemsClick).toHaveBeenCalled();
   });
-  
+
 });

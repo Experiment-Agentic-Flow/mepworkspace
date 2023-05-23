@@ -37,12 +37,19 @@
         (changeIsValid3pVoltage)="isValid3pVoltage=$event"
         (changeIsValid1pVoltage)="isValid1pVoltage=$event">
       </mep-supply-voltage>
-      <br>
+<br>
       <mep-supply-phase-conductor-sizing
       [phaseConductorSizingMode]="supply.phaseConductorSizingMode"
       [phaseConductorSizingModeOptions]="phaseConductorSizingModeOptions"
       (isValid)="isValidPhaseConductorSizingMode=$event">
       </mep-supply-phase-conductor-sizing>
+ <br />
+      <mep-supply-voltagedropsetting
+      [voltageDropSettings]="supply.voltageDropSettings"
+      [voltageDropSettingsOptions]="voltageDropSettingsOptions"
+      [nominalSinglePhaseVoltage]="supply.nominalSinglePhaseVoltage"
+      (changeIsValidVoltageLimitPercent)="isValidVoltageDropLimit=$event">
+      </mep-supply-voltagedropsetting>
     </section>
     <section id="parallel-supplies">
       <mep-supply-parallel-supplies
