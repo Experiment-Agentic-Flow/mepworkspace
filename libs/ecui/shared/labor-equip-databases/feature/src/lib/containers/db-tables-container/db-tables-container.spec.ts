@@ -53,6 +53,9 @@ describe(LabEqDatabaseTablesContainer.name, () => {
             return of(selectedDb);
         },
 
+        get deletedTrade$() {
+            return of([]);
+        },
         updateLabEqDb: () => { },
         setSelectedDbID: () => { },
         
