@@ -3,7 +3,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimatesTakeoffReducer, EstimateTakeoffState, initialState } from './estimate-takeoff.reducer';
-import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/shared/model';
+import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 describe('EstimateTakeoff Reducer', () => {
   it('should set the selectedEstimateLineItem in state when setSelectedLineItem is executed', () => {
