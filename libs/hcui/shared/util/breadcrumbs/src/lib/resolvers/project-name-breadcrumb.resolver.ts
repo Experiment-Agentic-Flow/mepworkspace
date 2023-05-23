@@ -12,26 +12,28 @@ import { BreadcrumbsStateService } from '../application-services/state.service';
 })
 export class ProjectNameBreadcrumbResolver implements Resolve<BreadcrumbData[]> {
 
-  private projectsTranslated$: Observable<string>;
+  private projectsTranslated$: Observable<string[]>;
 
   constructor(@Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[], private stateService: BreadcrumbsStateService, private translocoService: TranslocoService) {
-    this.projectsTranslated$ = this.translocoService.selectTranslate('projectsText', {}, scopes.find(x => x.scope === featureScopeName));
+    this.projectsTranslated$ = this.translocoService.selectTranslate(['projectsText', 'noProjectText'], {}, scopes.find(x => x.scope === featureScopeName));
   };
 
   resolve() {
     const result$ = combineLatest([
       this.projectsTranslated$,
-      this.stateService.selectedProject$
+      this.stateService.selectedProject$,
     ]).pipe(
       map(([projectTranslated, selectedProject]) => {
+        const projectsText = projectTranslated[0];
+        const noProjectText = projectTranslated[1];
         let projectBreadCrumb: BreadcrumbData = {
           path: '/projects',
-          name: projectTranslated,
+          name: projectsText,
         };
 
         let projectNameBreadCrumb: BreadcrumbData = {
-          name: selectedProject.name,
-          path: `${selectedProject.id}/estimates`,
+          name: selectedProject && selectedProject.id ? selectedProject.name : noProjectText,
+          path: selectedProject && selectedProject.id ? `${selectedProject.id}/estimates` : 'noproject/estimates',
         };
 
         return [projectBreadCrumb, projectNameBreadCrumb];

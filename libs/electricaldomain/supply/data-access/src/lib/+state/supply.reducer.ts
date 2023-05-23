@@ -188,6 +188,15 @@ on(SupplyActions.setProtectiveEquipotentialBonding,(state, {protectiveEquipotent
     }
   })),
 
+  on(SupplyActions.setVoltageDropSettings,(state, {voltageDropSettings}) =>({...state, 
+    supplyEntity: 
+      {...state.supplyEntity, 
+        currentState: 
+        {...state.supplyEntity?.currentState, voltageDropSettings: voltageDropSettings
+        }
+      }
+    })),
+    
   on(SupplyActions.setFaultLevelFaultCurrent,(state, {typeOfFaultLevel, faultLevelFaultCurrent}) =>{
     if(typeOfFaultLevel === "Phase"){
       return ({...state, 
