@@ -6,11 +6,15 @@
     </div>
     <div class="col-2">
       <label id="crossReferenceManufacturerTitle" class="data-detail-label">{{ t('manufacturer') }}</label>
-      <div id="crossReferenceManufacturerValue" class="data-detail-value">{{ jobRequestDetailsData?.resManufacturer }}</div>
+      <div id="crossReferenceManufacturerValue" class="data-detail-value">
+        {{ jobRequestDetailsData?.resManufacturer }}
+      </div>
     </div>
     <div class="col-2">
       <label id="crossReferenceCatalogCodeTitle" class="data-detail-label">{{ t('manufacturerCatalogCode') }}</label>
-      <div id="crossReferenceCatalogCodeValue" class="data-detail-value">{{ jobRequestDetailsData?.resManufacturerCatalogCode }}</div>
+      <div id="crossReferenceCatalogCodeValue" class="data-detail-value">
+        {{ jobRequestDetailsData?.resManufacturerCatalogCode }}
+      </div>
     </div>
   </div>
   <div class="row distributor-div">
@@ -63,13 +67,18 @@
             name="columnChooserButton"
             [options]="{ icon: 'assets/shared/images/column-picker.svg', hint: t('showHideColumns') }"
           ></dxi-item>
-          <dxi-item  id="alternateItemsCount" location="before" cssClass="list-count" name="listCount">
+          <dxi-item id="alternateItemsCount" location="before" cssClass="list-count" name="listCount">
             {{ getAlternateItemsCountText() }}
           </dxi-item>
           <dxi-item location="after">
             <div class="actions-container">
               <span [ngClass]="disableDeleteIcon ? 'btn-disabled' : ''" (click)="onDeleteIconClick()">
-                <img id="deleteAlternateItemBtn" class="delte-icon" src="/assets/images/delete.svg" alt="{{ t('deleteIcon') }}" />
+                <img
+                  id="deleteAlternateItemBtn"
+                  class="delte-icon"
+                  src="/assets/images/delete.svg"
+                  alt="{{ t('deleteIcon') }}"
+                />
               </span>
               <dx-button
                 id="addAlternateItemBtn"
@@ -116,10 +125,11 @@
         ></dxi-column>
         <dxi-column
           dataField="price"
+          [alignment]="'left'"
           [allowSorting]="false"
           caption="{{ t('price') }}"
           [allowHeaderFiltering]="false"
-          cellTemplate="customCellTemplate"
+          cellTemplate="customCurrencyCellTemplate"
         ></dxi-column>
         <dxi-column
           dataField="alternateSource"
@@ -129,9 +139,21 @@
           filterType="exclude"
           cellTemplate="customCellTemplate"
         ></dxi-column>
-      <div *dxTemplate="let cell of 'customCellTemplate'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
-        {{ cell.data[cell.column.dataField] }}
-       </div>
+        <div
+          *dxTemplate="let cell of 'customCellTemplate'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+        >
+          {{ cell.data[cell.column.dataField] }}
+        </div>
+
+        <div
+          *dxTemplate="let cell of 'customCurrencyCellTemplate'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+        >
+          {{ cell.data[cell.column.dataField] | currency: 'USD' }}
+        </div>
       </dx-data-grid>
     </div>
   </div>

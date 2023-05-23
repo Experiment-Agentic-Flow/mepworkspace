@@ -46,10 +46,11 @@ const applicationSettingsReducer = createReducer(
     error: null,
     isApplicationSettingsPending: true,
   })),
-  on(ApplicationSettingsActions.selectRegionForApplicationSettings, (state) => ({
+  on(ApplicationSettingsActions.selectRegionForApplicationSettings, (state, action) => ({
     ...state,
     error: null,
     isApplicationSettingsPending: false,
+    applicationSettings: action.applicationSettings
   })),
   on(ApplicationSettingsActions.loadApplicationSettingsFailure, (state, { error }) => ({
     ...state,

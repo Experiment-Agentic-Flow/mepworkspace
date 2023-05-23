@@ -66,14 +66,14 @@ export class MenuDefinition {
         {
           id: 'menuSearchEditComponent',
           text: this.translocoService.translate('leftNavigation.editComponent'),
-          link: '',
+          link: '/contentTools/searchEditComponent',
           icon: '',
           items: [],
         },
         {
-          id: 'menuSearchEditClassificationComponent',
+          id: 'menuSearchEditClassification',
           text: this.translocoService.translate('leftNavigation.editClassification'),
-          link: '',
+          link: '/contentTools/editClassification',
           icon: '',
           items: [],
         }
@@ -84,17 +84,10 @@ export class MenuDefinition {
   contentEnhancementRequest(): Menu {
     return {
       id: 'menuContentEnhancementRequests',
-      text: this.translocoService.translate('leftNavigation.contentEnhancementRequests'),
+      text: this.translocoService.translate('leftNavigation.enhancementRequests'),
       link: '',
       icon: 'requests.svg',
       items: [
-        {
-          id: 'menuChangeSummary',
-          text: this.translocoService.translate('leftNavigation.changeSummary'),
-          link: '',
-          icon: '',
-          items: [],
-        },
         {
           id: 'menuContentLifecycleRequest',
           text: this.translocoService.translate('leftNavigation.contentLifecycle'),

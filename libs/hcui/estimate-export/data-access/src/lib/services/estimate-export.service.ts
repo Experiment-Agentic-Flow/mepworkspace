@@ -43,7 +43,12 @@ export class EstimateExportService {
 
  
   getExcelTemplate(): Observable<Blob> {
-    return this.httpClient.get('/assets/excel_templates/EstimateExportTemplate.xlsx', { responseType: 'blob' });
+    if (!this.improveFinalPricing){
+      return this.httpClient.get('/assets/excel_templates/EstimateExportTemplate.xlsx', { responseType: 'blob' });
+    }
+    else{
+      return this.httpClient.get('/assets/excel_templates/EstimateExportTemplateNew.xlsx', { responseType: 'blob' });
+    }
   }
 
   exportEstimate(

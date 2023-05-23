@@ -3,6 +3,28 @@
  */
 
 import { Injectable } from '@angular/core';
+import { DataInput, PortalConfigBase, PortalConfigurationManager } from './portal-configuration';
+
+export interface ElementSelectorConfig extends PortalConfigBase {
+  openMode: OpenMode;
+  isEditMode: boolean;
+  discipline: string;
+  shape: string;
+  trimbleIdForEdit: string;
+  commonProperties: Record<string, string>;
+}
+
+export interface ContentBrowserConfig extends PortalConfigBase {
+  isEditMode: boolean;
+  preselectedProductType: string;
+  preselectedComponentGroup: string;
+  trimbleIdForEdit: string;
+}
+
+export interface SystemManagerConfig extends PortalConfigBase {
+  content: string | Record<string, string>;
+  preselectedDiscipline: string;
+}
 
 export enum OpenMode {
   /// Pipes and Ducts
@@ -17,28 +39,30 @@ export enum OpenMode {
 
 @Injectable()
 export class UserConfig {
+  //Use '' instead of stringEmpty because the self-statically instantiating is not supported in Angular 15+
   private static readonly stringEmpty = '';
   private static readonly wpfDisciplineUrlParam = 'discipline';
   private static readonly wpfShapeUrlParam = 'shape';
   private static openMode = OpenMode.ForFittings;
-  private static discipline = UserConfig.stringEmpty;
-  private static shape = UserConfig.stringEmpty;
-  private static editTrimbleId = UserConfig.stringEmpty;
-  private static preselectedProductType = UserConfig.stringEmpty;
-  private static preselectedComponentGroup = UserConfig.stringEmpty;
-  private static protractorTrimbleId = UserConfig.stringEmpty;
-  private static protractorAccessToken = UserConfig.stringEmpty;
-  private static accessToken = UserConfig.stringEmpty;
+  private static discipline = '';
+  private static shape = '';
+  private static editTrimbleId = '';
+  private static preselectedProductType = '';
+  private static preselectedComponentGroup = '';
+  private static protractorTrimbleId = '';
+  private static protractorAccessToken = '';
+  private static accessToken = '';
   private static featureFlags: Record<string, boolean> = {};
   private static commonProperties: Record<string, string> = {};
-  private static inputObjectName = UserConfig.stringEmpty;
+  private static portalConfig: PortalConfigBase;
+  private static inputObjectName = '';
   private static resultBoundObjectName: string;
   private static isDisciplineGiven = false;
   private static isShapeGiven = false;
   private static isEditMode = false;
-  private static consent = UserConfig.stringEmpty;
-  private static content = UserConfig.stringEmpty;
-  private static preselectedDiscipline = UserConfig.stringEmpty;
+  private static consent = '';
+  private static content = '';
+  private static preselectedDiscipline = '';
   private static clearCache = false;
   private static possibleCommonPropertiesFromURL = [
     'commonShape', //this property is used only for getting shape common properties from URL
@@ -68,6 +92,18 @@ export class UserConfig {
   ];
 
   public static showSearchBar = 'ShowSearchBar';
+
+  static get BasePortalConfig(): PortalConfigBase {
+    return UserConfig.portalConfig;
+  }
+
+  static getPortalConfig<T extends PortalConfigBase>(): T {
+    return UserConfig.portalConfig as T;
+  }
+
+  static setPortalConfig<T extends PortalConfigBase>(portalConfig: T): void {
+    UserConfig.portalConfig = portalConfig;
+  }
 
   static get StringEmpty(): string {
     return UserConfig.stringEmpty;
@@ -171,6 +207,12 @@ export class UserConfig {
 
   static resetPreselectedProductType() {
     this.preselectedProductType = UserConfig.stringEmpty;
+  }
+
+  static setCommunicationConfig<T extends PortalConfigBase>(params: URL, input: DataInput<T>): void {
+    this.getParametersFromURL(params);
+    const configurationManager = new PortalConfigurationManager();
+    this.portalConfig = configurationManager.getConfig<T>(input);
   }
 
   static setBoundObject(params: URL): string {
@@ -285,7 +327,8 @@ export class UserConfig {
     }
 
     this.openMode = openModeClientKey
-      ? (openModeClientKey.toString().toLowerCase() as OpenMode) : OpenMode.ForFlowpaths;
+      ? (openModeClientKey.toString().toLowerCase() as OpenMode)
+      : OpenMode.ForFlowpaths;
 
     this.featureFlags = window[this.inputObjectName][wpfFeatureFlags]
       ? JSON.parse(window[this.inputObjectName][wpfFeatureFlags])
@@ -374,7 +417,7 @@ export class UserConfig {
    * Initialize parameters with the default values
    */
   private static initializeParameters() {
-    this.resultBoundObjectName = undefined; 
+    this.resultBoundObjectName = undefined;
     this.accessToken = this.protractorAccessToken ? this.protractorAccessToken : undefined;
     this.editTrimbleId = this.protractorTrimbleId ? this.protractorTrimbleId : undefined;
   }

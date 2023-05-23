@@ -44,3 +44,26 @@ Scenario: Delete All Items
 Examples:
       | user           |
       | ProjectOwner   |
+
+@OrderItems
+Scenario: Exceed Order Quantity
+	Given the <user> has logged in
+	When the user creates an order
+    And the user changes the quantity to a larger quantity
+	Then BOM greater quantities are accurate
+
+Examples:
+      | user           |
+      | ProjectOwner   |
+
+@OrderItems
+Scenario: Lesser Order Quantity
+	Given the <user> has logged in
+	When the user creates an order
+    And the user changes the quantity to a lesser quantity
+	Then BOM lesser quantities are accurate
+
+Examples:
+      | user           |
+      | ProjectOwner   |
+

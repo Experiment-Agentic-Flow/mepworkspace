@@ -37,13 +37,6 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     AnnotationProperties annotationPropertiesImperialCustomLayerStyle = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[45];
     AnnotationProperties annotationPropertiesMetricCustomLayerStyle = JsonConvert.DeserializeObject<List<AnnotationProperties>>(File.ReadAllText(@"TestData/AnnotationProperties.json"))[46];
 
-    // Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-    CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-    CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
-
     private DrawingsHelper _drawingsHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
@@ -108,15 +101,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 
   [When(@"the estimator draws a rectangle annotation on default layer with default style")]
     public void WhenIDrawARectangleAnnotationOnDefaultLayerWithDefaultStyle()
-    {
-      int[] xyCoords = {
-        //start xy
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        //end xy
-        xy200CanvasCoordinates.xCoord,
-        xy200CanvasCoordinates.yCoord
-      };
+    {                    
+      int[] xyCoords = { 85, 85, 200, 200 };
 
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
@@ -124,9 +110,10 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 
 
     [When(@"the estimator selects the annotation")]
+    [Then(@"the estimator selects the annotation")]
     public void WhenISelectTheAnnotation()
     {
-      int[] xyCoords = { xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoords = { 85, 88 };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
@@ -172,14 +159,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the estimator draws a rectangle annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsARectangleAnnotationOnCustomLayerWithCustomStyle()
     {
-      int[] xyCoords = {
-        //start xy
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-        //end xy
-        xy200CanvasCoordinates.xCoord,
-        xy200CanvasCoordinates.yCoord
-      };
+      int[] xyCoords = { 85, 85, 200, 200 };
+
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
@@ -227,10 +208,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the estimator deletes the annotation via delete key")]
     public void WhenTheEstimatorDeletesTheAnnotationWithDeleteKey()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,
-        xy200CanvasCoordinates.yCoord,
-      };
+      int[] xyCoords = { 85, 200 };
       _canvasAnnotationHelper.DeleteAnnotationWithDelete(xyCoords); 
     }
 
@@ -244,10 +222,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the estimator deletes the annotation via shift delete keys")]
     public void WhenTheEstimatorDeletesTheAnnotationWithShiftDeleteKeys()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,
-        xy200CanvasCoordinates.yCoord,
-      };
+      int[] xyCoords = { 85, 200 };
 
       _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(xyCoords);
     }
@@ -255,23 +230,15 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the estimator deletes the annotation via context menu")]
     public void WhenTheEstimatorDeletesTheAnnotationWithContextMenu()
     {
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, "delete");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption( 85 , 200, "delete");
     }
 
     [When(@"the estimator moves the annotation to a new location, leaves and returns to the canvas")]
     public void WhenTheEstimatorMovesTheAnnotationToANewLocationLeavesAndReturnsToTheCanvas()
     {
-      int[] xyCoordsSelectAnnotation = {
-        xy250CanvasCoordinates.xCoord,
-        xy300CanvasCoordinates.yCoord,
-      };
+      int[] xyCoordsSelectAnnotation = { 250, 300 };
 
-      int[] xyCoordsMoveAnnotation = {
-        xy85CanvasCoordinates.xCoord,
-        xy200CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord,
-        xy300CanvasCoordinates.yCoord,
-      };
+      int[] xyCoordsMoveAnnotation = { 85, 200, 250, 300 };
 
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoordsMoveAnnotation);
       _leftHandNavigationPanelPage.ClickDrawingsLink();
@@ -282,10 +249,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the estimator updates layer and style to new value")]
     public void WhenTheEstimatorUpdatesLayerAndStyleToNewValue()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
-      };
+      int[] xyCoords = { 85, 85 };
+
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel();
       Thread.Sleep(300);
@@ -318,8 +283,6 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
           break;
       }
     }
-
-
   }
 }
 
