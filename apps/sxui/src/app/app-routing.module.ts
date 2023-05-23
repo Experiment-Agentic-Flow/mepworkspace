@@ -169,6 +169,15 @@ const routes: Routes = [
     },
   },
   {
+    path: 'settings',
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    loadChildren: () => import('@hcworkspace/sxui/settings/feature').then((m) => m.SxuiSettingsFeatureModule),
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuSettings'],
+    },
+  },
+  {
     path: 'apiError',
     loadChildren: () =>
       import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
