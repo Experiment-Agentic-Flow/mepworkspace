@@ -11,8 +11,6 @@
       [showColumnLines]="true"
       >
 
-      <dxo-scrolling mode="infinite"></dxo-scrolling>
-
       <dxo-toolbar>
         <dxi-item location="before">
           <p class="header-name">{{ t('contentLifecycle') }}</p>
@@ -80,7 +78,7 @@
       <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy" [width]="165">
       </dxi-column>
 
-      <dxi-column caption="{{ t('status') }}" dataField="status" [width]="130" cellTemplate="statusCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false">
+      <dxi-column caption="{{ t('status') }}" dataField="status" [width]="130" cellTemplate="statusCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false">
       </dxi-column>
 
       <div *dxTemplate="let cell of 'softDeleteBeforeCellTemplate'" class="before-cell">
