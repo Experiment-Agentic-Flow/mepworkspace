@@ -31,11 +31,13 @@ export class SavedOverlaysComponent {
     })
   }
 
+  // isolate this ugly DevExtreme stuff
   setCurrentOverlayToggleState(state: boolean) {
     if (this.currentOverlayToggleComponent?.option)
       this.currentOverlayToggleComponent.option('value', state);
   }
 
+  // isolate this ugly DevExtreme stuff
   getCurrentOverlayToggleState(): boolean {
     let state = false;
     if (this.currentOverlayToggleComponent?.option)
@@ -54,11 +56,12 @@ export class SavedOverlaysComponent {
       }
 
       this.currentOverlayToggleComponent = e.component;
-      if (this.getCurrentOverlayToggleState())
+      if (this.getCurrentOverlayToggleState()) {
         this.currentToggledOnId = itemId;
-      else
+      } else {
         this.currentToggledOnId = undefined;
-
+      }
+      
       this.showOverlayClicked.emit({ show: e.value, overlayId: itemId });
     }
   }
