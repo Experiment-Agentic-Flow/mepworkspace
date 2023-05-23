@@ -97,16 +97,10 @@ export class AssemblyTakeoffEffects {
       withLatestFrom(this.assemblyTakeoffFacade.assemblyCount$, this.assemblyTakeoffFacade.assemblyLength$, this.assemblyTakeoffFacade.assemblyItems$),
       debounceTime(100), // Length/count can both be updated simultaneously for length/count assemblies. We only want to make one request if possible
       switchMap(([action, count, length, items]) => { 
-        return this.assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor(length, count, this.hydrateItemPriceLaborQuantities(items)).pipe(
+        return this.assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor(length, count, items).pipe(
           map( (response) => SharedTakeoffActions.takeoffPriceAndLaborCalculated({ price: response.unitPrice, priceQuantity: 1, priceTotal: response.totalPrice, labor: response.unitLabor, laborQuantity: 1, laborTotal: response.totalLabor })
         ))
       })
     )
   );
-
-  private hydrateItemPriceLaborQuantities(items: ContentItem[]) {
-    return items.map((item) => {
-      return {...item, priceQuantity: item.priceQuantity ?? 1, laborQuantity: item.laborQuantity ?? 1 }
-    });
-  }
 }

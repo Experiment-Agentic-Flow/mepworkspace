@@ -55,4 +55,9 @@ export class SharedTakeoffFacade {
   commitTakeoff() {
     this.store.dispatch(SharedTakeoffAction.commitTakeoff());
   }
+
+  loadEmptyPriceLabor() {
+    this.store.dispatch(SharedTakeoffAction.takeoffPriceLoaded(null));
+    this.store.dispatch(SharedTakeoffAction.takeoffLaborLoaded(null));
+  }
 }

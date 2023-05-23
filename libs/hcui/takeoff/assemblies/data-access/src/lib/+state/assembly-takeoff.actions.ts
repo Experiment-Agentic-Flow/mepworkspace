@@ -13,8 +13,6 @@ export const assemblyCountChanged = createAction('[Assembly Takeoff] Assembly Co
 
 export const assemblyLengthChanged = createAction('[Assembly Takeoff] Assembly Length Changed', props<{ length: number }>());
 
-export const assemblyQuantityChanged = createAction('[Assembly Takeoff] Assembly Length Changed', props<{ count?: number, length?: number }>());
-
 export const calculateAssemblyPriceLaborSuccess = createAction('[Assembly Takeoff] Calculate Assembly Price Labor Success');
 
 export const calculateAssemblyPriceLaborError = createAction('[Assembly Takeoff] Calculate Assembly Price Labor Error');

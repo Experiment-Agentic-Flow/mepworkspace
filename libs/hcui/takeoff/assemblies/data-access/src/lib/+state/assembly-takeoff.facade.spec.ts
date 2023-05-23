@@ -67,17 +67,27 @@ describe('AssemblyTakeoffFacade', () => {
     });
   });
 
-  describe('quantityChanged', () => {
+  describe('countChanged', () => {
     it('should dispatch the assemblyCountChanged action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AssemblyTakeoffFacade);
-      subject.quantityChanged(42, 84);
+      subject.countChanged(123);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyTakeoffAction.assemblyQuantityChanged({ count: 42, length: 84 })
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyCountChanged({ count: 123 }));
+    });
+  });
+
+  describe('lengthChanged', () => {
+    it('should dispatch the assemblyLengthChanged action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AssemblyTakeoffFacade);
+      subject.lengthChanged(111);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyTakeoffAction.assemblyLengthChanged({ length: 111 }));
     });
   });
 });

@@ -30,7 +30,6 @@ export const takeoffPricingReducer = createReducer<TakeoffPricingState>(
   on(SharedTakeoffAction.takeoffPriceLoaded, (state, action) => {
     return {
       ...state,
-
       price: action.price || 0,
       priceQuantity: action.priceQuantity || 1,
       priceTotal: 0,
