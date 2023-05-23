@@ -1,16 +1,8 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import {
-  CanvasCommand,
-  CanvasCommandRequest,
   CANVAS_OBJECT_GROUP_TYPE,
-  COMMAND,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
+  CanvasCommand
 } from '@hcworkspace/shared/canvas-framework/model';
-import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { TranslocoService } from '@ngneat/transloco';
-import { Guid } from 'guid-typescript';
-import { Observable, of } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
@@ -32,8 +24,7 @@ export class ToolsService implements OnDestroy {
 
   constructor(
     private toolsProvider: ToolsProvider,
-    stateService: StateService,
-    private translocoService: TranslocoService
+    stateService: StateService
   ) {
     stateService.enableManualCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableManualCountTool) => {
       this.enableManualCountTool = enableManualCountTool;
