@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json;
@@ -14,19 +13,14 @@ namespace sxui_e2e.Steps
   [Binding]
   public class OrderSteps
   {
-    public string actualDate;
-    public string expectedOrder;
-    public string initialQuantity;
-    public string newQuantity;
-    public int numberOfOrders;
-    public decimal numericInitialQuantity;
-    public decimal numericNewQuantity;
     public int previousItemCount;
     private BOMDetailPage _bomdetailPage;
+    private BOMFieldsData _bOMFieldsData;
     private MyOrdersPage _myOrdersPage;
     private OrderDetailPage _orderDetailPage;
     private OrderHelper _orderHelper;
     private ITestOutputHelper _outputHelper;
+    private string expectedOrder;
 
     public OrderSteps(ITestOutputHelper outputHelper, MyOrdersPage myOrdersPage, OrderDetailPage orderDetailPage, OrderHelper orderHelper, BOMDetailPage bomdetailPage)
     {
@@ -35,17 +29,27 @@ namespace sxui_e2e.Steps
       _orderHelper = orderHelper;
       _outputHelper = outputHelper;
       _bomdetailPage = bomdetailPage;
+      _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
     }
 
-    [Then(@"outstanding quantity equals zero and ordered quantity is accurate")]
-    public void ThenOutstandingQuantityEqualsZeroAndOrderedQuantityIsAccurate()
+    [Then(@"BOM greater quantities are accurate")]
+    public void ThenBOMGreaterQuantitiesAreAccurate()
     {
-      initialQuantity = initialQuantity.Replace(",", "");
-      initialQuantity = initialQuantity.Replace(".00", "");
-      Assert.Equal(initialQuantity, _bomdetailPage.ReturnRequiredQuantity());
-      newQuantity = newQuantity.Replace(".00", "");
-      Assert.Equal(newQuantity, _bomdetailPage.ReturnOrderedQuantity());
+      Assert.Equal(_bOMFieldsData.BOMItemRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
+      Assert.Equal(_bOMFieldsData.BOMItemGreaterQuantity, _bomdetailPage.ReturnOrderedQuantity());
       Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity());
+      Assert.Equal(_bOMFieldsData.BOMItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
+
+      //_orderHelper.DeleteAllOrders();
+    }
+
+    [Then(@"BOM lesser quantities are accurate")]
+    public void ThenBOMLesserQuantitiesAreAccurate()
+    {
+      Assert.Equal(_bOMFieldsData.BOMItemRequiredQuantity, _bomdetailPage.ReturnRequiredQuantity());
+      Assert.Equal(_bOMFieldsData.BOMItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity());
+      Assert.Equal(_bOMFieldsData.BOMItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity());
+      Assert.Equal(_bOMFieldsData.BOMItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
 
       //_orderHelper.DeleteAllOrders();
     }
@@ -53,8 +57,7 @@ namespace sxui_e2e.Steps
     [Then(@"the digital order is submitted")]
     public void ThenTheDigitalOrderIsSubmitted()
     {
-      var orderStatus = _orderDetailPage.ReturnDigitalOrderStatus();
-      Assert.Equal("Submitted", orderStatus);
+      Assert.Equal("Submitted", _orderDetailPage.ReturnDigitalOrderStatus());
       //_orderHelper.DeleteAllOrders();
     }
 
@@ -109,8 +112,7 @@ namespace sxui_e2e.Steps
     [Then(@"the order is submitted")]
     public void ThenTheOrderIsSubmitted()
     {
-      var orderStatus = _orderDetailPage.ReturnOrderStatus();
-      Assert.Equal("Submitted", orderStatus);
+      Assert.Equal("Submitted", _orderDetailPage.ReturnOrderStatus());
       //_orderHelper.DeleteAllOrders();
     }
 
@@ -129,13 +131,13 @@ namespace sxui_e2e.Steps
     [When(@"the user changes the quantity to a larger quantity")]
     public void WhenTheUserChangesTheQuantityToALargerQuantity()
     {
-      initialQuantity = _orderDetailPage.ReturnItemQuantity();
-      numericInitialQuantity = Decimal.Parse(initialQuantity);
-      numericNewQuantity = numericInitialQuantity + 100;
-      newQuantity = numericNewQuantity.ToString();
-      _orderHelper.EnterQuantity(newQuantity);
-      _orderHelper.SendOrder();
-      _orderDetailPage.ClickBreadcrumbBom();
+      _orderHelper.EditItemQuantity("greater");
+    }
+
+    [When(@"the user changes the quantity to a lesser quantity")]
+    public void WhenTheUserChangesTheQuantityToALesserQuantity()
+    {
+      _orderHelper.EditItemQuantity("lesser");
     }
 
     [When(@"the user creates an order")]
