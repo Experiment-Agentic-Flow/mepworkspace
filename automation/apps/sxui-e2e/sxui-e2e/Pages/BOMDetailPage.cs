@@ -15,6 +15,7 @@ namespace sxui_e2e.Pages
     private By _byCheckbox = By.CssSelector(".dx-checkbox-icon");
     private By _byColumnGrouping = By.Id("columnGrouping");
     private By _byGetPricesButton = By.Id("bom-get-supplier-pricesContainer");
+    private By _byNumberOfOrders = By.CssSelector("[data-test-field='orders']");
     private By _byOrderButton = By.Id("bom-open-order-page");
     private By _byOrderedQuantity = By.CssSelector("[data-test-field='orderedQuantity']");
     private By _byOutstandingQuantity = By.CssSelector("[data-test-field='outstandingQuantity']");
@@ -29,6 +30,8 @@ namespace sxui_e2e.Pages
     public void ClickGetPricesButton() => ActionsHelper.Click(_byGetPricesButton);
 
     public void ClickOrderButton() => ActionsHelper.Click(_byOrderButton);
+
+    public string ReturnNumberOfOrders() => ActionsHelper.ReturnText(_byNumberOfOrders);
 
     public string ReturnOrderedQuantity() => ActionsHelper.ReturnText(_byOrderedQuantity);
 
