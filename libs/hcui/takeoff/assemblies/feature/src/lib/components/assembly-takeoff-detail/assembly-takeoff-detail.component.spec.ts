@@ -177,30 +177,29 @@ describe('AssemblyTakeoffDetailComponent', () => {
   describe('countChanged', () => {
     it('should emit count changed to assemblyTakeoffFacade and update count', () => {
       const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
-      spyOn(assemblyTakeoffFacade, 'quantityChanged');
+      spyOn(assemblyTakeoffFacade, 'countChanged');
   
       const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
       const component = fixture.componentInstance;
 
-      component.length = 42.42;
       component.countChanged(4);
   
-      expect(assemblyTakeoffFacade.quantityChanged).toHaveBeenCalledWith(4, 42.42);
+      expect(assemblyTakeoffFacade.countChanged).toHaveBeenCalledWith(4);
     });
   });
 
   describe('lengthChanged', () => {
     it('should emit length changed to assemblyTakeoffFacade and update length', () => {
       const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
-      spyOn(assemblyTakeoffFacade, 'quantityChanged');
+      spyOn(assemblyTakeoffFacade, 'lengthChanged');
   
       const fixture = TestBed.createComponent(AssemblyTakeoffDetailComponent);
       const component = fixture.componentInstance;
 
       component.count = 42;
-      component.lengthChanged(7);
+      component.lengthChanged(7.77);
   
-      expect(assemblyTakeoffFacade.quantityChanged).toHaveBeenCalledWith(42, 7);
+      expect(assemblyTakeoffFacade.lengthChanged).toHaveBeenCalledWith(7.77);
     });
   });
 });
