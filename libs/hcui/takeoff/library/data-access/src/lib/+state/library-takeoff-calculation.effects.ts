@@ -9,7 +9,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { filter, switchMap, withLatestFrom } from 'rxjs/operators';
 import { LibraryTakeoffFacade } from './library-takeoff.facade';
-import { PriceAndLaborTotals } from '@hcworkspace/hcui/takeoff/shared/util';
+import * as PriceAndLaborTotals from '@hcworkspace/hcui/takeoff/shared/util';
 
 @Injectable()
 export class LibraryTakeoffCalculationEffects {
