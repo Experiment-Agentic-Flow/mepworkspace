@@ -89,15 +89,41 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     }
   };
 
+  readOnlyCellLookupData = (cell) => {
+    let dataField = cell.column.dataField;
+    let itemType = cell.row.data.itemType;
+    let isReadOnlyCell = false;
+
+    if (dataField !== 'itemDescription' && dataField !== 'itemType') {
+      let allValues = this.gridConfig.getValues(itemType);
+      let enable;
+      if (allValues) {
+        enable = allValues.find(f => f === dataField);
+      }
+// console.log("cell",cell);
+      if (!enable) {
+        isReadOnlyCell = true;
+        // cell.column.dataField
+        return {
+          cellText: cell.value,
+          isReadOnly: isReadOnlyCell,
+          // showAnnotationIcon: showAnnotation,
+        };
+        // return isReadOnlyCell;
+      }
+  }
+}
+
   setUpGridOptions() {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.disabled = false;
-    this.gridOptions.allowColumnResizing = false;
-    this.gridOptions.extensionMethods = createExtensionMethods({
+    this.gridOptions.allowColumnResizing = false ;
+    this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.loadCellLookupData,
+      readOnlyCellLookupData: this.readOnlyCellLookupData,
     });
     this.gridOptions.toolbarOptions.items = [
       {
@@ -194,4 +220,6 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
 
 }
 
-
+export interface QuantityTakeoffGridExtensionMethods extends MEPExtensionMethods {
+  readOnlyCellLookupData?: (cell: { data?: any; column?: Column }) => any;
+}

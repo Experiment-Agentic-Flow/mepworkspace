@@ -1,10 +1,11 @@
 <div
+class="cell-validation-template"
 *dxTemplate="let cell of 'cellValidationTemplate'"
 [attr.data-test-row]="cell.rowIndex"
 [attr.data-test-field]="cell.column.dataField"
-IsReadOnly = true
+[ngClass]="{
+    'read-only-cell': extensionMethods.readOnlyCellLookupData(cell)?.isReadOnly
+  }"
 >
 {{ cell.data[cell.column.dataField] }}
 </div>
-
-<!-- {{ cellBinding(cell.data[cell.column.dataField]) }} -->
