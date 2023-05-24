@@ -1351,7 +1351,13 @@
       "readExcelTemplateError": "Échec de lecture du template Excel",
       "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
       "directLabourSubTotal": "Direct Labor Sub-Total",
-      "labourSubTotal": "Labor Sub-Total"
+      "labourSubTotal": "Labor Sub-Total",
+      "rateTypeList": {
+        "hours": "Heures",
+        "days": "Jours",
+        "weeks": "Semaines",
+        "months": "Mois"
+      }
     },
     "drawings": {
       "drawingsSheet": "Dessins",

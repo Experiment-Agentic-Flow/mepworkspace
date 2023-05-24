@@ -1349,9 +1349,15 @@
       "subContractors": "Sub-contractors",
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read Excel template",
-      "averageCrewRate": "Direct Labour Rate (Average Crew Rate)",
-      "directLabourSubTotal": "Direct Labour Sub-Total",
-      "labourSubTotal": "Labour Sub-Total"
+      "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
+      "directLabourSubTotal": "Direct Labor Sub-Total",
+      "labourSubTotal": "Labour Sub-Total",
+      "rateTypeList": {
+        "hours": "Hours",
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months"
+      }      
     },
     "drawings": {
       "drawingsSheet": "Drawings",
