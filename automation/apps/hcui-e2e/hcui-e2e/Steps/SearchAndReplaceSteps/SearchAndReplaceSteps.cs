@@ -28,11 +28,13 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     private CustomItemsData _countCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[8];
     private CustomItemsData _countCustomItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[11];
     private CustomItemsData _countItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[4];
+    private CustomItemsData _countItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[6];
     private CustomItemHelper _customItemHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private CustomItemsData _lengthCustomItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[9];
     private CustomItemsData _lengthCustomItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[10];
     private CustomItemsData _lengthItem = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[5];
+    private CustomItemsData _lengthItem02 = JsonConvert.DeserializeObject<List<CustomItemsData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[7];
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
@@ -89,11 +91,25 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       VerifyAfterReplaceInTheAuditGrid(_scenarioRegionIndustry, _lengthCustomItem, 0);
     }
 
+    [Then(@"the length based Item Library item should replace the count based Custom item in the Audit Trail")]
+    [Then(@"the count based Item Library item should replace the count based Custom item in the Audit Trail")]
+    public void ThenTheCountBasedItemLibraryItemShouldReplaceTheCountBasedCustomItemInTheAuditTrail()
+    {
+      VerifyAfterReplaceWithItemLibraryInTheAuditGrid(_scenarioRegionIndustry, _countItem02, 0);
+    }
+
     [Then(@"the length based Item Library item should replace the count based Trade service item in the Audit Trail")]
     [Then(@"the count based Item Library item should replace the count based Trade service item in the Audit Trail")]
     public void ThenTheCountBasedItemLibraryItemShouldReplaceTheCountBasedTradeServiceItemInTheAuditTrail()
     {
       VerifyAfterReplaceWithItemLibraryInTheAuditGrid(_scenarioRegionIndustry, _countItem, 0);
+    }
+
+    [Then(@"the length based Item Library item should replace the length based Custom item in the Audit Trail")]
+    [Then(@"the count based Item Library item should replace the length based Custom item in the Audit Trail")]
+    public void ThenTheCountBasedItemLibraryItemShouldReplaceTheLengthBasedCustomItemInTheAuditTrail()
+    {
+      VerifyAfterReplaceWithItemLibraryInTheAuditGrid(_scenarioRegionIndustry, _lengthItem02, 0);
     }
 
     [Then(@"the length based Item Library item should replace the length based Trade service item in the Audit Trail")]
@@ -124,6 +140,10 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       ReplaceItem(lineItemRowindex);
     }
 
+    [When(@"the estimator choose to replace the count based Custom item with length based Item Library item")]
+    [When(@"the estimator choose to replace the length based Custom item with length based Item Library item")]
+    [When(@"the estimator choose to replace the length based Custom item with count based Item Library item")]
+    [When(@"the estimator choose to replace the count based Custom item with count based Item Library item")]
     [When(@"the estimator choose to replace the count based Trade service item with length based Item Library item")]
     [When(@"the estimator choose to replace the length based Trade service item with length based Item Library item")]
     [When(@"the estimator choose to replace the length based Trade service item with count based Item Library item")]
