@@ -1350,7 +1350,13 @@
       "averageCrewRate": "[Direct Labor Rate (Average Crew Rate)]",
       "directLabourSubTotal": "[Direct Labor Sub-Total]",
       "labourSubTotal": "[Labor Sub-Total]",
-      "quantityAtRate": "({{quantity}} @ {{rate}})"
+      "quantityAtRate": "({{quantity}} @ {{rate}})",
+      "rateTypeList": {
+        "hours": "Stunden",
+        "days": "Tage",
+        "weeks": "Wochen",
+        "months": "Monate"
+      }
     },
     "drawings": {
       "drawingsSheet": "Zeichnungen",
