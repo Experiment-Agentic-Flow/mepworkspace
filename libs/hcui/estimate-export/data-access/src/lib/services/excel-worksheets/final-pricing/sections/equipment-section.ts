@@ -85,13 +85,13 @@ export class EquipmentSection {
   getRentalRateType(rateType: RateType) {
     switch (rateType) {
       case RateType.Hourly:
-        return 'closeout.rentalEquipmentTab.rateTypeList.hours';
+        return this.translocoService.translate('estimateExport.finalPricing.rateTypeList.hours');
       case RateType.Daily:
-        return 'closeout.rentalEquipmentTab.rateTypeList.days';
+        return this.translocoService.translate('estimateExport.finalPricing.rateTypeList.days');
       case RateType.Weekly:
-        return 'closeout.rentalEquipmentTab.rateTypeList.weeks';
+        return this.translocoService.translate('estimateExport.finalPricing.rateTypeList.weeks');
       case RateType.Monthly:
-        return 'closeout.rentalEquipmentTab.rateTypeList.months';
+        return this.translocoService.translate('estimateExport.finalPricing.rateTypeList.months');
     }
   }
 }

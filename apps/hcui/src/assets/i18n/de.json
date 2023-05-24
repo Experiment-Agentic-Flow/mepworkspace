@@ -1348,7 +1348,13 @@
       "estimateExportError": "Offerte konnte nicht exportiert werden",
       "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden",
       "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
-      "directLabourSubTotal": "Direct Labor Sub-Total"
+      "directLabourSubTotal": "Direct Labor Sub-Total",
+      "rateTypeList": {
+        "hours": "Stunden",
+        "days": "Tage",
+        "weeks": "Wochen",
+        "months": "Monate"
+      }
     },
     "drawings": {
       "drawingsSheet": "Zeichnungen",
