@@ -57,8 +57,6 @@ export class RegionSelectionComponent implements OnInit {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
 
     const regionAndIndustriesRouteSnapshot = this.activatedRoute.snapshot.data['regionAndIndustries'];
-    console.log('RegionSelectionComponent', 'constructor', 'regionAndIndustriesRouteSnapshot', regionAndIndustriesRouteSnapshot);
-
     if (regionAndIndustriesRouteSnapshot) {
       if (regionAndIndustriesRouteSnapshot.isIndustrySelectionEnabled === false) {
         // The industry selection is enabled by default, so disable it if explicitly requested by the app

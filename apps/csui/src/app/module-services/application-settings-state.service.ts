@@ -16,6 +16,6 @@ export class ApplicationSettingsStateService extends StateService {
     super();
 
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
-    this.hvacIndustryEnabled$ = of(true); //TODO - tie this with the HCUI feature flag
+    this.hvacIndustryEnabled$ = of(true); //TODO - when there is an agreement, integrate this with the TruEst HVAC feature flag
   }
 }
