@@ -30,7 +30,7 @@
       [allowSorting]="false"
     ></dxi-column>
     <dxi-column caption="{{t('edit')}}" type="buttons">
-      <dxi-button name="edit" [visible]="isEditIconVisible"></dxi-button>
+      <dxi-button id="editClassificationEditBtn" name="edit" [visible]="isEditIconVisible" [disabled]="isEditIconDisabled"></dxi-button>
     </dxi-column>
 
     <div *dxTemplate="let cell of 'componentGroupTemplate'">
