@@ -368,6 +368,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           var linkSnackBarDetails = {
             isOpen: false,
             lineItemId: linkedLineItem.id,
+            isAnnotationDetailsPanelVisible: true
           };
           this.linkAnnotationClicked.emit(linkSnackBarDetails);
         }
@@ -481,9 +482,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   linkAnnotation() {
+
     var linkSnackBarDetails = {
       isOpen: true,
-      lineItemId: this.selectedRows.value[0].id
+      lineItemId: this.selectedRows.value[0].id,
+      isAnnotationDetailsPanelVisible: false
     }
     this.linkAnnotationClicked.emit(linkSnackBarDetails);
   }

@@ -78,6 +78,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
   isAutoFittingsToggled: boolean;
+  isAnnotationDetailsPanelOpen = true;
   estimateLineItem: EstimateLineItem;
   userId: string;
   username: string;
@@ -534,9 +535,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onLinkChange(linkSnackBarDetails: { isOpen: boolean; lineItemId: string }) {
+  onLinkChange(linkSnackBarDetails: { isOpen: boolean; lineItemId: string; isAnnotationDetailsPanelVisible: boolean}) {
     this.selectedLineItemId = linkSnackBarDetails.lineItemId;
     this.drawingSnackbarService.toggleAnnotationLink(linkSnackBarDetails.isOpen);
+    this.isAnnotationDetailsPanelOpen = linkSnackBarDetails.isAnnotationDetailsPanelVisible;
   }
 
   onAnnotationLinkBtnClicked() {
@@ -559,6 +561,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onAnnotationLinkCancelled(): void {
     this.drawingSnackbarService.toggleAnnotationLink(false);
+    this.isAnnotationDetailsPanelOpen = true;
+
   }
 
   onTakeoffPanelOpenChange(isOpen) {

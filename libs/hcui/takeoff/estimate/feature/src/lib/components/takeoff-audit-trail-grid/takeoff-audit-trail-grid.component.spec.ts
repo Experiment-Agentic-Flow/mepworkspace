@@ -2061,6 +2061,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const expectedLinkSnackBarDetails = <any>{
         isOpen: true,
         lineItemId: '1',
+        isAnnotationDetailsPanelVisible: false
       };
 
       expect(component.linkAnnotationClicked.emit).toHaveBeenCalledOnceWith(expectedLinkSnackBarDetails);
@@ -2230,6 +2231,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const expectedLinkSnackBarDetails = <any>{
       isOpen: true,
       lineItemId: '123456',
+      isAnnotationDetailsPanelVisible: false
     };
     expect(linkAnnotationClickSpy).toHaveBeenCalledWith(expectedLinkSnackBarDetails);
   });
@@ -2257,6 +2259,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const expectedLinkSnackBarDetails = <any>{
       isOpen: false,
       lineItemId: lineItemId,
+      isAnnotationDetailsPanelVisible: true
     };
     expect(linkAnnotationClickedSpy).toHaveBeenCalledWith(expectedLinkSnackBarDetails);
   });

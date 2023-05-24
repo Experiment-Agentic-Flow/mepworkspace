@@ -2255,8 +2255,8 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('linkAnnotation', () => {
     [
-      { isOpen: true, lineItemId: 'estimate-id' },
-      { isOpen: false, lineItemId: 'estimate-id' }
+      { isOpen: true, lineItemId: 'estimate-id', isAnnotationDetailsPanelVisible: false },
+      { isOpen: false, lineItemId: 'estimate-id',  isAnnotationDetailsPanelVisible: true}
     ].forEach((testCase) => {
       it('should call toggleAnnotationLink with isOpen value on onLinkChange', () => {
         const drawingSnackBarService = TestBed.inject(DrawingCanvasSnackbarService);
@@ -2279,7 +2279,8 @@ describe('GraphicalTakeoffComponent', () => {
         fixture.detectChanges();
         const linkSnackBarDetailsMock = <any>{
           isOpen: isOpen,
-          lineItemId: "1235678"
+          lineItemId: "1235678",
+          isAnnotationDetailsPanelVisible: false
         };
 
         component.onLinkChange(linkSnackBarDetailsMock);
