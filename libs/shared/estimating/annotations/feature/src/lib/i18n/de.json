@@ -225,17 +225,5 @@
     "noScale": "Kein Masstab",
     "drawingHasAnnotations": "Diese Zeichnung enthält Stücklisten-Anmerkungen",
     "detachedWindowTooltip": "In neuem Tab öffnen"
-  },
-  "autoRenamePanel": {
-    "title": "Automatisches Umbenennen",
-    "drawingNameTitle": "Zeichnungsname",
-    "drawingNameDescription": "Markieren Sie den Zeichnungsnamen in Ihrem Dokument",
-    "drawingNameTooltip": "",
-    "sheetNumberTitle": "Blattnummer",
-    "sheetNumberDescription": "Markieren Sie die Blattnummer in Ihrem Dokument",
-    "sheetNumberTooltip": "",
-    "edit": "Auswahl bearbeiten",
-    "continue": "Fortsetzen",
-    "cancel": "Abbrechen"
   }
 }

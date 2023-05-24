@@ -35,8 +35,7 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
 import { OverlaySettingsComponent } from './components/overlay-settings/overlay-settings.component';
 import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
-import { DrawingAutoRenameSidePanelComponent } from './components/auto-rename-drawing-side-panel/auto-rename-drawing-side-panel.component';
-import { AutoRenameSelectionPreviewComponent } from './components/auto-rename-selection-panel/auto-rename-selection-preview.component';
+import { SharedEstimatingAutoRenameFeatureModule } from '@hcworkspace/shared/estimating/auto-rename/feature';
 
 @NgModule({
   imports: [
@@ -62,7 +61,8 @@ import { AutoRenameSelectionPreviewComponent } from './components/auto-rename-se
     TranslocoLocaleModule.forRoot(),
     SharedUserInterfaceMepInfographicModule,
     SharedUserInterfaceToggleButtonModule,
-    SharedUserInterfaceDirectivesModule
+    SharedUserInterfaceDirectivesModule,
+    SharedEstimatingAutoRenameFeatureModule
   ],
   declarations: [
     MainGraphicalTakeoffComponent,
@@ -72,8 +72,6 @@ import { AutoRenameSelectionPreviewComponent } from './components/auto-rename-se
     DrawingsListPanelComponent,
     CompareDrawingsComponent,
     DrawingCompareSidePanelComponent,
-    DrawingAutoRenameSidePanelComponent,
-    AutoRenameSelectionPreviewComponent,
     SavedOverlaysComponent,
     SaveOverlayModalComponent,
     CompareDrawingsToolbarComponent,

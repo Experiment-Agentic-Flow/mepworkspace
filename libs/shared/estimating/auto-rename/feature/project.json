@@ -1,0 +1,36 @@
+{
+  "name": "shared-estimating-auto-rename-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/auto-rename/feature/src",
+  "prefix": "hcworkspace",
+  "targets": {
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/auto-rename/feature/src/test.ts",
+        "tsConfig": "libs/shared/estimating/auto-rename/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/auto-rename/feature/karma.conf.js"
+      },
+      "outputs": ["testreports/shared-estimating-auto-rename-feature"]
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/auto-rename/feature/**/*.ts",
+          "libs/shared/estimating/auto-rename/feature/**/*.html"
+        ]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    },
+    "@nrwl/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}
