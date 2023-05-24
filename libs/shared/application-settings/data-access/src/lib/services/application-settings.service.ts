@@ -27,14 +27,12 @@ export class ApplicationSettingsService {
   }
 
   saveApplicationSettings(settings: ApplicationSettings): Observable<ApplicationSettings> {
-    console.log('ApplicationSettingsService', 'saveApplicationSettings', settings);
     return this.httpClient
       .post<ApplicationSettings>(this.serviceURI, settings)
       .pipe(catchError((error) => this.handleError('save Application Settings', error, !settings.isEditMode)));
   }
 
   private handleError(operation, error, displayToast = true): Observable<any> {
-    console.log('ApplicationSettingsService', 'handleError', operation, error);
     if (displayToast) {
       this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
     }

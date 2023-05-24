@@ -20,8 +20,7 @@ export class LoginOrchestrationEffects {
     private actions$: Actions,
     private router: Router,
     private customerFacade: CustomerFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
-    private applicationSettingsService: ApplicationSettingsService,
+    private applicationSettingsFacade: ApplicationSettingsFacade
   ) {}
 
   sameCustomerSelection$ = createEffect(
@@ -90,19 +89,21 @@ export class LoginOrchestrationEffects {
     { dispatch: false }
   );
 
+  // This effect ensures the HVAC industry is checked and saved to the selected industries whenever 
+  // a user visits this application. This scenario covers users which used other MEP applications beforehand
+  // and they will not see the region & industry selection screen when logging in
   ensureHVACIndustryIsSelected$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(
-          ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
-          ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
+          ApplicationSettingsActionTypes.loadApplicationSettingsSuccess
         ),
         tap((action) => {
-          let appSettings = action.applicationSettings;
+          const appSettings = action.applicationSettings;
           console.log('ensureHVACIndustryIsSelected$', 'tap', 'appSettings:', appSettings);
           const includesHvac = appSettings.selectedIndustries.includes(DiscriminatorIndustry.HVAC);
           console.log('ensureHVACIndustryIsSelected$', 'tap', 'includesHvac$', includesHvac);
-          if (appSettings && appSettings.selectedIndustries && !appSettings.selectedIndustries.includes(DiscriminatorIndustry.HVAC)) {
+          if (appSettings.selectedIndustries && !appSettings.selectedIndustries.includes(DiscriminatorIndustry.HVAC)) {
             appSettings.selectedIndustries.push(DiscriminatorIndustry.HVAC);
             console.log('ensureHVACIndustryIsSelected$', 'tap', 'pushed HVAC', appSettings);
 

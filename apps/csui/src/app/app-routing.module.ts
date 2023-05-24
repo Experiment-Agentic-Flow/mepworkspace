@@ -136,9 +136,9 @@ const routes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
       regionAndIndustries: {
-        //isIndustrySelectionEnabled: false,
+        isIndustrySelectionEnabled: false,
         preSelectedIndustries: [
-          //DiscriminatorIndustry.HVAC,
+          DiscriminatorIndustry.HVAC,
         ]
       }
     },
