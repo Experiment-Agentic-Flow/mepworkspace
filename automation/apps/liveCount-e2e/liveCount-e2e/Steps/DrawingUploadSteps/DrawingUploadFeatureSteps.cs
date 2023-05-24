@@ -39,7 +39,10 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
     public void GivenTheUserCreatesANewJob(string unitOfMeasure)
     {
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _jobsHelper.DeleteAllJobs();
+      if (_jobsPage.IsFirstJobDisplayed())
+      {
+        _jobsHelper.DeleteAllJobs();
+      }      
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _jobsHelper.CreateJob(unitOfMeasure);
       _jobsPage.IsFirstJobDisplayed();
@@ -47,18 +50,12 @@ namespace liveCount_e2e.Steps.DrawingUploadSteps
       _jobsPage.DoubleClickFirstJobDisplayed();
     }
 
-    [When(@"the estimator uploads a (.*)")]
-    public void WhenTheEstimatorUploadsA(string drawingFileName, FileExtension extensionFile)
+    [Then(@"the single page drawing populates the drawings list")]
+    public void ThenTheSinglePageDrawingPopulatesTheDrawingsList()
     {
-      _drawingsHelper.UploadAnyDrawing(drawingFileName, extensionFile);
-      _drawingsHelper.WaitForAllDrawingsToBeUploaded(drawingFileName);
+      Assert.Equal("SinglePage", _drawingsPage.ReturnTextDrawingName(0));
     }
 
-    [Then(@"the named (.*) populates the drawings list")]
-    public void ThenTheNamedPopulatesTheDrawingsList(string drawing)
-    {
-      Assert.Equal(drawing, _drawingsPage.ReturnTextDrawingName(0));
-    }
 
     [Then(@"the uploaded date is defined")]
     public void ThenTheUploadedDateIsDefined()

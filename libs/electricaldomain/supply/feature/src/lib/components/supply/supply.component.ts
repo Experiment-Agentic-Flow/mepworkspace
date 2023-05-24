@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply} from '@hcworkspace/electricaldomain/supply/data-access';
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { accessTokenConstant, NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { accessTokenConstant, NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, VoltageDropMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isThreePhase } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ActivatedRoute } from '@angular/router';
 
@@ -35,6 +35,7 @@ export class SupplyComponent implements OnInit {
     this.isValidPhaseConductorSizingMode = true;
     this.isValidNumberInParallel = true;
     this.isValidSystemEarthing = true;
+    this.isValidVoltageDropLimit = true;
   }
 
   supplies: SupplyEntity[];
@@ -53,6 +54,7 @@ export class SupplyComponent implements OnInit {
   nominalThreePhaseVoltageOptions: NumberOptions | undefined;
   nominalSinglePhaseVoltageOptions: NumberOptions | undefined;
   phaseConductorSizingModeOptions: SelectionOptions<PhaseConductorSizingMode> | undefined;
+  voltageDropSettingsOptions: VoltageDropSettingsOptions | undefined;
   numberInParallelOptions: NumberOptions | undefined;
 
   // Proprieties used for Validation
@@ -63,6 +65,7 @@ export class SupplyComponent implements OnInit {
   isValidPhaseConductorSizingMode: boolean;
   isValidNumberInParallel: boolean;
   isValidSystemEarthing: boolean;
+  isValidVoltageDropLimit : boolean;
 
   ngOnInit(): void {
     // this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
@@ -90,21 +93,18 @@ export class SupplyComponent implements OnInit {
     this.supplyFacade.fetchedNominalThreePhaseVoltageOptions$.pipe().subscribe(nominal3pVoltageOpts => {this.nominalThreePhaseVoltageOptions = nominal3pVoltageOpts});
     this.supplyFacade.fetchedNominalSinglePhaseVoltageOptions$.pipe().subscribe(nominal1pVoltageOpts => {this.nominalSinglePhaseVoltageOptions = nominal1pVoltageOpts});
     this.supplyFacade.fetchedPhaseConductorSizingModeOptions$.pipe().subscribe(phaseConductorSizingModeOpts => {this.phaseConductorSizingModeOptions = phaseConductorSizingModeOpts});
+    this.supplyFacade.fetchedVoltageDropSettingOptions$.pipe().subscribe(voltageDropSettingsOpt => {this.voltageDropSettingsOptions = voltageDropSettingsOpt});
     this.supplyFacade.fetchedNumberInParallelOptions$.pipe().subscribe(numberInParallelOpts => {this.numberInParallelOptions = numberInParallelOpts});
   }
 
   saveSupply(projectId: string, supplyId: string, supply: ViewSupply): void {
-    
-    //TODO: Remove VoltageDropSettings. These are only added since these dont have corresponding UI at the moment.
-    supply.voltageDropSettings = { };
-
     this.store.dispatch(updateSupply({projectId: projectId, supplyId: supplyId, viewSupply: supply}));
     console.log(supply);
   }
 
   isFormValid(): boolean {
     var isFormValid = this.isValidPhase && this.isValidFrequency && this.isValid1pVoltage && this.isValidPhaseConductorSizingMode && 
-    this.isValidNumberInParallel && this.isValidSystemEarthing;
+    this.isValidNumberInParallel && this.isValidSystemEarthing && this.isValidVoltageDropLimit;
 
     if(isThreePhase(this.supply.phase!)){
       isFormValid = isFormValid && this.isValid3pVoltage;
