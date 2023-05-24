@@ -56,11 +56,9 @@ describe('ErrorHandlerComponent', () => {
   it('closeWebAddressNotFoundWarning', () => {
     component.keyError = { name: 'Web Address Not Found', type: 'warning' };
     fixture.detectChanges();
-    spyOn(component, 'closeWebAdressNotFoundWarning').and.callThrough();
 
-    component.closeWebAdressNotFoundWarning();
-
-    expect(component.closeWebAdressNotFoundWarning).toHaveBeenCalled();
+    component.reset();
+    
     expect(component.keyError).toEqual(null);
   });
 

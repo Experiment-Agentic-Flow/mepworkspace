@@ -16,6 +16,7 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
   errorType: string;
   subError: Subscription;
   subWarning: Subscription;
+  subReset: Subscription;
   toRedirectUrl: string;
   warningName: string;
   warningType: string;
@@ -23,7 +24,7 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
   keyError: any;
   keyWarning: { [key: string]: any } = {};
 
-  constructor(private readonly service: ErrorHandlerService) {}
+  constructor(private readonly service: ErrorHandlerService) { }
 
   /**
    * on init
@@ -53,6 +54,12 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
       this.errorName = error ? error.name : this.emptyString;
       this.errorType = error ? error.type : this.emptyString;
     });
+
+    this.subReset = this.service.ResetErrorsAndWarnings.subscribe(shouldClose => {
+      if (shouldClose) {
+        this.reset();
+      }
+    });
   }
 
   /**
@@ -65,9 +72,9 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Closes web adress not found warning
-   */
-  closeWebAdressNotFoundWarning() {
+  * Closes error
+  */
+  reset() {
     this.keyError = null;
   }
 
@@ -80,6 +87,9 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
     }
     if (this.subWarning) {
       this.subWarning.unsubscribe();
+    }
+    if (this.subReset) {
+      this.subReset.unsubscribe();
     }
   }
 }
