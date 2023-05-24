@@ -11,6 +11,7 @@ import { QuantityTakeoffManagerFacade } from '@hcworkspace/viconext/qty-takeoff/
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
+import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 
 @Component({
   selector: 'mep-takeoff-item-grid',
@@ -100,19 +101,15 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
       if (allValues) {
         enable = allValues.find(f => f === dataField);
       }
-// console.log("cell",cell);
+
       if (!enable) {
         isReadOnlyCell = true;
-        // cell.column.dataField
         return {
-          cellText: cell.value,
-          isReadOnly: isReadOnlyCell,
-          // showAnnotationIcon: showAnnotation,
+          isReadOnly: isReadOnlyCell
         };
-        // return isReadOnlyCell;
       }
+    }
   }
-}
 
   setUpGridOptions() {
     this.gridOptions = this.gridConfig.options;
@@ -156,7 +153,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
       }
 
       if (!enable) {
-        e.editorOptions.disabled = true;
+        e.component.cancelEditData();
       }
 
 
@@ -218,8 +215,4 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     return result;
   }
 
-}
-
-export interface QuantityTakeoffGridExtensionMethods extends MEPExtensionMethods {
-  readOnlyCellLookupData?: (cell: { data?: any; column?: Column }) => any;
 }
