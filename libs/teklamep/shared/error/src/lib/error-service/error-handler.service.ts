@@ -17,7 +17,7 @@ import * as util from '@hcworkspace/teklamep/shared/utils/error-config';
 @Injectable()
 export class ErrorHandlerService implements ErrorHandler {
   keyError = new BehaviorSubject(null);
-  resetBehaviourSubject = new BehaviorSubject<boolean>(null);
+  resetBehaviourSubject = new BehaviorSubject<void>(null);
   keyWarning = new BehaviorSubject<{
     warning: { name: string; type: string };
     close: boolean;
@@ -45,7 +45,7 @@ export class ErrorHandlerService implements ErrorHandler {
   }
 
     /**
-   * Gets current key error
+   * Gets reset errors and warnings 
    */
     get ResetErrorsAndWarnings(): Observable<any> {
       return this.resetBehaviourSubject;
@@ -138,7 +138,7 @@ export class ErrorHandlerService implements ErrorHandler {
   }
 
     public resetErrorsAndWarnings() {
-      this.resetBehaviourSubject.next(true);
+      this.resetBehaviourSubject.next();
     }
 
 }
