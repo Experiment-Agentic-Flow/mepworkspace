@@ -11,13 +11,13 @@ import {
   NOT_FOUND,
   FORBIDDEN
 } from 'http-status-codes';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import * as util from '@hcworkspace/teklamep/shared/utils/error-config';
 
 @Injectable()
 export class ErrorHandlerService implements ErrorHandler {
   keyError = new BehaviorSubject(null);
-  resetBehaviourSubject = new BehaviorSubject<void>(null);
+  resetBehaviourSubject = new Subject();
   keyWarning = new BehaviorSubject<{
     warning: { name: string; type: string };
     close: boolean;
