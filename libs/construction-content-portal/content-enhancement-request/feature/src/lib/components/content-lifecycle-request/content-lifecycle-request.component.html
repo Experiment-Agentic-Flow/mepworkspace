@@ -42,8 +42,7 @@
             stylingMode="contained"
             text="{{ t('submit') }}"
             type="default"
-            [disabled]="submitButtonStatus"
-        >
+          >
           </dx-button>
         </dxi-item>
       </dxo-toolbar>
@@ -78,7 +77,7 @@
       <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy" [width]="165">
       </dxi-column>
 
-      <dxi-column caption="{{ t('status') }}" dataField="status" [width]="130" cellTemplate="statusCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false">
+      <dxi-column caption="{{ t('status') }}" dataField="status" [width]="170" cellTemplate="statusCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false">
       </dxi-column>
 
       <div *dxTemplate="let cell of 'softDeleteBeforeCellTemplate'" class="before-cell">
