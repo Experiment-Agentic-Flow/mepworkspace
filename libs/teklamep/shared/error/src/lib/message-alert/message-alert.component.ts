@@ -13,10 +13,8 @@ import { ErrorHandlerService } from '../error-service/error-handler.service';
 })
 export class MessageAlertComponent implements OnInit, OnDestroy {
   errorName: string;
-  errorType: string;
-  subError: Subscription;
-  subWarning: Subscription;
-  subReset: Subscription;
+  errorType: string; 
+  subscriptionList: Subscription[] = [];
   toRedirectUrl: string;
   warningName: string;
   warningType: string;
@@ -32,7 +30,7 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.toRedirectUrl = window.location.href;
 
-    this.subWarning = this.service.CurrentKeyWarning.subscribe(warning => {
+    let subWarning = this.service.CurrentKeyWarning.subscribe(warning => {
       if (!warning || !warning.warning) {
         return;
       }
@@ -49,15 +47,20 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
         }
       }
     });
-    this.subError = this.service.CurrentKeyError.subscribe(error => {
+
+    let subError = this.service.CurrentKeyError.subscribe(error => {
       this.keyError = error;
       this.errorName = error ? error.name : this.emptyString;
       this.errorType = error ? error.type : this.emptyString;
     });
 
-    this.subReset = this.service.ResetErrorsAndWarnings.subscribe(() => {
+    let subReset = this.service.ResetErrorsAndWarnings.subscribe(() => {
         this.reset();
     });
+
+    this.subscriptionList.push(subWarning);
+    this.subscriptionList.push(subError);
+    this.subscriptionList.push(subReset);
   }
 
   /**
@@ -80,14 +83,6 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
    * on destroy
    */
   ngOnDestroy() {
-    if (this.subError) {
-      this.subError.unsubscribe();
-    }
-    if (this.subWarning) {
-      this.subWarning.unsubscribe();
-    }
-    if (this.subReset) {
-      this.subReset.unsubscribe();
-    }
+   this.subscriptionList.forEach(sub => sub.unsubscribe());
   }
 }
