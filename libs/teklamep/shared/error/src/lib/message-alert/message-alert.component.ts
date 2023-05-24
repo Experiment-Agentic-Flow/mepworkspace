@@ -55,10 +55,8 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
       this.errorType = error ? error.type : this.emptyString;
     });
 
-    this.subReset = this.service.ResetErrorsAndWarnings.subscribe(shouldClose => {
-      if (shouldClose) {
+    this.subReset = this.service.ResetErrorsAndWarnings.subscribe(() => {
         this.reset();
-      }
     });
   }
 
@@ -72,7 +70,7 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
   }
 
   /**
-  * Closes error
+  * Closes errors and warnings
   */
   reset() {
     this.keyError = null;
