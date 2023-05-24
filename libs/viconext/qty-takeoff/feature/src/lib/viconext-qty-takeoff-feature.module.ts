@@ -47,6 +47,7 @@ export const takeoffRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     AngularSplitModule,
+    DxNumberBoxModule
   ],
   declarations: [
     TakeoffManagerOverviewComponent,
