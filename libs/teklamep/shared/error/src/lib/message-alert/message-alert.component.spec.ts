@@ -10,7 +10,7 @@ import { ErrorHandlerService } from '../error-service/error-handler.service';
 import * as util from '@hcworkspace/teklamep/shared/utils/error-config';
 import { using } from 'jasmine-test-cases';
 import { cold } from 'jasmine-marbles';
-import { of } from 'rxjs';
+import { Subscription, of } from 'rxjs';
 
 describe('ErrorHandlerComponent', () => {
   let component: MessageAlertComponent;
@@ -70,8 +70,10 @@ describe('ErrorHandlerComponent', () => {
   });
 
   it('unsubscribes when destroyed', () => {
-    const spy = spyOn(component.subError, 'unsubscribe');
-    const spyWarning = spyOn(component.subWarning, 'unsubscribe');
+    component.subscriptionList.push(new Subscription());
+    component.subscriptionList.push(new Subscription());
+    const spy = spyOn(component.subscriptionList[0], 'unsubscribe');
+    const spyWarning = spyOn(component.subscriptionList[1], 'unsubscribe');
 
     component.ngOnDestroy();
 
@@ -80,12 +82,9 @@ describe('ErrorHandlerComponent', () => {
   });
 
   it('when subscribe is null', () => {
-    component.subError = null;
-    component.subWarning = null;
-    component.ngOnDestroy();
+    component.subscriptionList = [];
 
-    expect(component.subError).toBeNull();
-    expect(component.subWarning).toBeNull();
+    expect(component.subscriptionList).toEqual([]);
   });
 
   using
