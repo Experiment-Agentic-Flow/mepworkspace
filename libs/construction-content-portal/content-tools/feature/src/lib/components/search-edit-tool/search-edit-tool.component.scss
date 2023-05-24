@@ -29,6 +29,9 @@
   .search-panel {
     border-top: 1px solid $col_gray_3;
   }
+  .action-panel{
+    border-left: none !important;
+  }
   #action-panel-view {
     padding-top: 0px !important;
     border-top: 1px solid $col_gray_3;

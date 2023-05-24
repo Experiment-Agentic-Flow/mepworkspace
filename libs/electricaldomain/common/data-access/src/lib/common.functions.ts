@@ -61,3 +61,46 @@ export const numberValidationError = (propertyName: string, includePropertyMeasu
     (numberOptions.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions.maxValue +
     measurementUnitText + ".";
   };
+
+
+/**
+ * Calculate the value for voltage drop setting limit percent
+ * @param actual1PhaseVoltage Single phase actual voltage
+ * @param inputValue User value
+ * @param isMinVoltChanged Determine if user changed minimum voltage at load termimals
+ * @returns Limit percent calculated value
+ */
+export const calcVoltageDropLimitPercent = (actual1PhaseVoltage: number, inputValue: number, isMinVoltChanged: boolean): number =>{
+  var value = isMinVoltChanged? (actual1PhaseVoltage - inputValue) : inputValue;
+  return (value / actual1PhaseVoltage * 100);
+}
+
+/**
+ * Calculated the value for minimum voltage at load termimals
+ * @param actual1PhaseVoltage Single phase actual voltage
+ * @param limitPercent Limit percent value
+ * @returns Calculated value
+ */
+export const calcVoltageDropMinVoltageLimit = (actual1PhaseVoltage: number, limitPercent: number): number =>{
+  return actual1PhaseVoltage - (limitPercent * actual1PhaseVoltage) / 100;
+}
+
+/**
+ * Calculated the value for voltage drop limit voltage
+ * @param singlePhaseVoltage Single phase voltage
+ * @param limitPercent Limit percent value
+ * @returns Calculated value
+ */
+export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPercent: number): number =>{
+  return (limitPercent * singlePhaseVoltage) / 100;
+}
+
+/**
+ * Formatting number input with specified decimal places
+ * @param value Input value
+ * @param allowedDecimalPlaces Maximum allowed decimal places
+ * @returns return formatted value e.g. value is 123.45678 and allowedDecimalPlaces is 4 then formatted value is 123.4568
+ */
+export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: number): number =>{
+  return Number(value.toFixed(allowedDecimalPlaces));
+}
