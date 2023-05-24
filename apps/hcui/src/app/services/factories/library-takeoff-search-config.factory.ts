@@ -41,7 +41,12 @@ export class LibraryTakeoffSearchConfigFactory {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         if (isUKLicense) {
           if (isTopazUKEnabled) {
-            configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
+            if (industry === DiscriminatorIndustry.Electrical) {
+              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalUK));
+            }
+            if (industry === DiscriminatorIndustry.Mechanical) {
+              configs.push(this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalUK));
+            }
           } else {
             configs.push(this.luckinsSearchConfigFactory.getSearchConfig(LuckinsComponentProvider.Luckins));
           }

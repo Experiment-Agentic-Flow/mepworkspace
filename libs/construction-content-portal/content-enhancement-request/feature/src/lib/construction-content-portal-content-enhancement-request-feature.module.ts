@@ -1,15 +1,36 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { featureScopeName, featureScopeLoader } from '@hcworkspace/hcui/takeoff/shared/feature';
+import { featureScopeName, featureScopeLoader } from './transloco.scope';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ContentLifecycleRequestComponent } from './components/content-lifecycle-request/content-lifecycle-request.component';
 import { Route, RouterModule } from '@angular/router';
-
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  DxTooltipModule,
+  DxTreeListModule,
+  DxTemplateModule,
+  DxButtonModule,
+  DxPopoverModule,
+  DxPopupModule,
+  DxScrollViewModule,
+  DxSelectBoxModule,
+  DxTextBoxModule,
+  DxDateBoxModule,
+  DxTextAreaModule,
+  DxDataGridModule,
+  DxAccordionModule,
+  DxDropDownButtonModule,
+  DxRadioGroupModule
+} from 'devextreme-angular';
 export const contentEnhancementRequestFeatureRoutes: Route[] = [
   {
     path: 'contentLifeCycleRequest',
     component: ContentLifecycleRequestComponent,
+    canDeactivate: [CanDeactivateGuard],
     data:{
       menuType: "Home",
       menuItemIds: ['menuContentLifecycleRequest']
@@ -22,7 +43,22 @@ export const contentEnhancementRequestFeatureRoutes: Route[] = [
     CommonModule,
     RouterModule.forChild(contentEnhancementRequestFeatureRoutes),
     TranslocoModule,
-    TranslocoLocaleModule,
+    TranslocoLocaleModule,  
+    DxTooltipModule,
+    DxTreeListModule,
+    DxTemplateModule,
+    DxButtonModule,
+    DxPopoverModule,
+    DxPopupModule,
+    DxScrollViewModule,
+    DxSelectBoxModule,
+    DxTextBoxModule,
+    DxDateBoxModule,
+    DxTextAreaModule,
+    DxDataGridModule,
+    DxAccordionModule,
+    DxDropDownButtonModule,
+    DxRadioGroupModule
   ],
   declarations: [
     ContentLifecycleRequestComponent

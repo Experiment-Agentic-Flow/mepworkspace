@@ -26,6 +26,11 @@
             (polarSettingsChanged)="onPolarSettingsChanged($event)"
           >
           </mep-polar-settings>
+          <mep-maximum-zoom-level
+            [value]="canvasSettingsData?.maxZoomLevel"
+            (maximumZoomLevelChanged)="onMaximumZoomLevelChanged($event)"
+          >
+          </mep-maximum-zoom-level>
         </div>
       </div>
 

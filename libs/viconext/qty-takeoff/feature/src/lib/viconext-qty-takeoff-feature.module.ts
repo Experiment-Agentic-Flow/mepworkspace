@@ -9,6 +9,13 @@ import { featureScopeName, featureScopeLoader } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemTypeCellTemplateComponent } from './components/takeoff-item-grid/templates/item-type-cell-template/item-type-cell-template.component';
 import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.component';
+import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-details/add-takeoff-item-details.component';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { DxDropDownBoxModule, DxListModule} from 'devextreme-angular';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AngularSplitModule } from 'angular-split';
 import { TakeoffContainerComponent } from './containers/takeoff-container/takeoff-container.component';
 
@@ -28,9 +35,16 @@ export const takeoffRoutes: Route[] = [
     DxTemplateModule,
     DxSelectBoxModule,
     SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepSliderPanelModule,
+    HcuiSharedLegacyUiModule,
+    DxDropDownBoxModule,
+    DxListModule,
+    NgSelectModule,
+    FormsModule,
+    ReactiveFormsModule,
     AngularSplitModule
   ],
-  declarations: [TakeoffManagerOverviewComponent, TakeoffItemGridComponent, ItemTypeCellTemplateComponent, TakeoffContainerComponent],
+  declarations: [TakeoffManagerOverviewComponent, TakeoffItemGridComponent, ItemTypeCellTemplateComponent, TakeoffContainerComponent, TakeoffPanelComponent, AddTakeoffItemDetailsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

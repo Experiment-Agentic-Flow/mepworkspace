@@ -26,7 +26,7 @@ export class CustomItemsTakeoffFacade {
     this.store.dispatch(CustomItemsTakeoffAction.contentSelected({ content }));
   }
 
-  createCustomItem(content: EstimateLineItem) {
-    this.store.dispatch(CustomItemsTakeoffAction.createCustomItem({ content }));
+  createCustomItem() {
+    this.store.dispatch(CustomItemsTakeoffAction.createCustomItem());
   }
 }
