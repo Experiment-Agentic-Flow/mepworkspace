@@ -12,6 +12,7 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
 import { CreateCustomItemDetailComponent } from './create-custom-item-detail.component';
+import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 
 describe('CreateCustomItemDetailComponent', () => {
   let component: CreateCustomItemDetailComponent;
@@ -29,6 +30,7 @@ describe('CreateCustomItemDetailComponent', () => {
         CreateCustomItemDetailComponent,
         MockComponent(ItemDescriptionComponent),
         MockComponent(ItemCatalogNumberComponent),
+        MockComponent(TakeoffMeasureComponent),
       ],
       providers: [
         { provide: SharedTakeoffFacade, useFactory: () => sharedTakeoffFacade },
@@ -104,7 +106,6 @@ describe('CreateCustomItemDetailComponent', () => {
 
       expect(sharedTakeoffFacade.updateTakeoffDescription).toHaveBeenCalledWith(description);
     });
-
   });
 
   describe('takeoff catalog number', () => {
@@ -135,7 +136,7 @@ describe('CreateCustomItemDetailComponent', () => {
     it('should update state when catalog number is changed', () => {
       const catalogNumber = '1234';
       fixture.componentInstance.takeoffForm.controls.catalogNumber.setValue(catalogNumber, { emitEvent: true });
-      
+
       expect(sharedTakeoffFacade.updateTakeoffCatalogNumber).toHaveBeenCalledWith(catalogNumber);
     });
   });
@@ -148,4 +149,5 @@ describe('CreateCustomItemDetailComponent', () => {
 
     expect(takeoffSubject.observers.length).toEqual(0);
   });
+
 });
