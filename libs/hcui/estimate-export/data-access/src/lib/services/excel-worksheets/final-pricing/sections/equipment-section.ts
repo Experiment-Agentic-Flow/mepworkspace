@@ -1,4 +1,4 @@
-import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutState, FinalPricingPayloadModel, RateType } from '@hcworkspace/hcui/closeout/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { TranslocoService } from '@ngneat/transloco';
@@ -14,18 +14,26 @@ export class EquipmentSection {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
 
     const childRows = [];
-
     closeoutState.equipment?.equipmentList?.forEach((rentalEquipment) => {
-      const rentalRate = this.translocoLocaleService.localizeNumber(rentalEquipment.rentalRate, 'decimal', undefined, {
-        minimumFractionDigits: 2,
-      });
-      const childRow = {
-        cellValue: this.translocoLocaleService.localizeNumber(rentalEquipment.initialTotal, 'decimal', undefined, {
-          minimumFractionDigits: 2,
-        }),
-        translatedHeader: `${rentalEquipment.equipment} (${rentalEquipment.quantity} X ${rentalEquipment.rentalLength} ${rentalEquipment.rateType} @ ${rentalRate})`,
-      };
-      childRows.push(childRow);
+      if (rentalEquipment.adjustedTotal > 0) {
+        const rentalRate = this.translocoLocaleService.localizeNumber(
+          rentalEquipment.rentalRate,
+          'decimal',
+          undefined,
+          {
+            minimumFractionDigits: 2,
+          }
+        );
+        const childRow = {
+          cellValue: this.translocoLocaleService.localizeNumber(rentalEquipment.initialTotal, 'decimal', undefined, {
+            minimumFractionDigits: 2,
+          }),
+          translatedHeader: `${rentalEquipment.equipment} (${rentalEquipment.quantity} X ${
+            rentalEquipment.rentalLength
+          } ${this.getRentalRateType(rentalEquipment.rateType)} @ ${rentalRate})`,
+        };
+        childRows.push(childRow);
+      }
     });
 
     const deleteThisRow = childRows.length == 0;
@@ -72,5 +80,18 @@ export class EquipmentSection {
       },
     } as FinalPricingSheetTemplate;
     return data;
+  }
+
+  getRentalRateType(rateType: RateType) {
+    switch (rateType) {
+      case RateType.Hourly:
+        return 'closeout.rentalEquipmentTab.rateTypeList.hours';
+      case RateType.Daily:
+        return 'closeout.rentalEquipmentTab.rateTypeList.days';
+      case RateType.Weekly:
+        return 'closeout.rentalEquipmentTab.rateTypeList.weeks';
+      case RateType.Monthly:
+        return 'closeout.rentalEquipmentTab.rateTypeList.months';
+    }
   }
 }
