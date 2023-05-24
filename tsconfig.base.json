@@ -280,6 +280,7 @@
       "@hcworkspace/shared/estimating/annotations/model": ["libs/shared/estimating/annotations/model/src/index.ts"],
       "@hcworkspace/shared/estimating/annotations/util": ["libs/shared/estimating/annotations/util/src/index.ts"],
       "@hcworkspace/shared/estimating/attachments/feature": ["libs/shared/estimating/attachments/feature/src/index.ts"],
+      "@hcworkspace/shared/estimating/auto-rename/feature": ["libs/shared/estimating/auto-rename/feature/src/index.ts"],
       "@hcworkspace/shared/estimating/autocount/data-access": [
         "libs/shared/estimating/autocount/data-access/src/index.ts"
       ],
@@ -483,8 +484,8 @@
       "@hcworkspace/teklamep/shared/warning-message-box": ["libs/teklamep/shared/warning-message-box/src/index.ts"],
       "@hcworkspace/teklamep/systemmanager/shell": ["libs/teklamep/systemmanager/shell/src/index.ts"],
       "@hcworkspace/teklamep/systemmanager/util": ["libs/teklamep/systemmanager/util/src/index.ts"],
-      "@hcworkspace/viconext/qty-takeoff/feature": ["libs/viconext/qty-takeoff/feature/src/index.ts"],
       "@hcworkspace/viconext/qty-takeoff/data-access": ["libs/viconext/qty-takeoff/data-access/src/index.ts"],
+      "@hcworkspace/viconext/qty-takeoff/feature": ["libs/viconext/qty-takeoff/feature/src/index.ts"],
       "@hcworkspace/viconext/qty-takeoff/model": ["libs/viconext/qty-takeoff/model/src/index.ts"],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"]
