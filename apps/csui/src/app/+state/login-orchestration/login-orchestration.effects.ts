@@ -100,13 +100,9 @@ export class LoginOrchestrationEffects {
         ),
         tap((action) => {
           const appSettings = action.applicationSettings;
-          console.log('ensureHVACIndustryIsSelected$', 'tap', 'appSettings:', appSettings);
-          const includesHvac = appSettings.selectedIndustries.includes(DiscriminatorIndustry.HVAC);
-          console.log('ensureHVACIndustryIsSelected$', 'tap', 'includesHvac$', includesHvac);
           if (appSettings.selectedIndustries && !appSettings.selectedIndustries.includes(DiscriminatorIndustry.HVAC)) {
+            // If HVAC industry is not already selected, add it and save it in the database
             appSettings.selectedIndustries.push(DiscriminatorIndustry.HVAC);
-            console.log('ensureHVACIndustryIsSelected$', 'tap', 'pushed HVAC', appSettings);
-
             this.applicationSettingsFacade.buildApplicationSettingsByRegion(appSettings);
           }
         })
