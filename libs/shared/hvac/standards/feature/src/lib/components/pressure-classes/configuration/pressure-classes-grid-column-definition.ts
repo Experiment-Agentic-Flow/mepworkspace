@@ -3,7 +3,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Injectable } from '@angular/core';
 import { featureScopeName } from '../../../transloco.scope';
 import { DimensionCellTemplateComponent } from '../templates/dimension-cell-template.component';
-import { createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @Injectable()
 export class PressureClassesGridColumnDefinition {
@@ -53,14 +52,14 @@ export class PressureClassesGridColumnDefinition {
     return caption;
   }
 
-  private getDefaultEditorOptions() {
+  getDefaultEditorOptions() {
     return {
       elementAttr: { class: 'right-align' },
       inputAttr: { class: 'right-align' }
     };
   }
 
-  private getDimensionEditorOptions() {
+  getDimensionEditorOptions() {
     return {
       ...this.getDefaultEditorOptions(),
       format: '###0',
@@ -68,15 +67,44 @@ export class PressureClassesGridColumnDefinition {
       max: 1000,
       min: 1,
       showSpinButtons: false,
+      onKeyDown: (event) => this.dimensionKeyDown(event),
+      onEditorPreparing: (event) => this.dimensionEditorPreparing(event),
     };
   }
 
-  private getLookupEditorOptions() {
+  getLookupEditorOptions() {
     return {
       ...this.getDefaultEditorOptions(),
       showDataBeforeSearch: true,
       searchTimeout: 0,
       placeholder: '',
     };
+  }
+
+  dimensionKeyDown(event) {
+    // if the 'key' value is longer than 1 character, it is a system key descriptor and should be fine
+    if (event.event.key.length > 1) {
+      return;
+    }
+
+    // if the value has only one character but is not a number, do not allow the keypress to propagate
+    const numbers = /[0-9]/;
+    if (!numbers.test(event.event.key)) {
+      event.event.preventDefault();
+    }
+  }
+
+  // the value changed event needs to be overwritten to disallow saving empty cells:
+  // https://supportcenter.devexpress.com/ticket/details/t537027/dxnumberbox-null-value
+  dimensionEditorPreparing(event): void {
+    // store the original value changed event so that we can call it later
+    const valueChangedEvent = event.editorOptions.onValueChanged;
+    event.editorOptions.onValueChanged = function (e) {
+      if (e.value === null) {
+        e.component.option('value', 1);
+      }
+      // call the original value changed event
+      valueChangedEvent(e);
+    }
   }
 }
