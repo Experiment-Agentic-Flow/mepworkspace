@@ -1349,6 +1349,7 @@
       "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden",
       "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
       "directLabourSubTotal": "Direct Labor Sub-Total",
+      "labourSubTotal": "Labor Sub-Total",
       "rateTypeList": {
         "hours": "Stunden",
         "days": "Tage",

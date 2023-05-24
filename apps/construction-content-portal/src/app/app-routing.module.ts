@@ -17,6 +17,7 @@ const routes: Routes = [
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: '', redirectTo: 'jobManagement', pathMatch: 'full' },
+  { path: 'customers', redirectTo: 'jobManagement', pathMatch: 'full' },
   {
     path: 'logout',
     component: LogoutComponent,
