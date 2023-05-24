@@ -108,7 +108,7 @@ this.actions$.pipe(
 callSupplyActionsUpdateSupplyOptions$ = createEffect(() =>
 
 this.actions$.pipe(
-  ofType(SupplyActions.update3PhaseVoltageSuccess, SupplyActions.update1PhaseVoltageSuccess, SupplyActions.setPhaseConductorSizingMode, SupplyActions.setNumberInParallel,
+  ofType(SupplyActions.update3PhaseVoltageSuccess, SupplyActions.update1PhaseVoltageSuccess,
     SupplyActions.setSystemEarthing, SupplyActions.setProtectiveEquipotentialBonding, SupplyActions.fetchVoltageDropSettingsOptions),
   withLatestFrom(this.supplyFacade.fetchedProjectId$),
   withLatestFrom(this.supplyFacade.fetchedSupplyId$),
