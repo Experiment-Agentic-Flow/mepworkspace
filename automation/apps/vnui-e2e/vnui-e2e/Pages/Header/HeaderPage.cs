@@ -9,12 +9,16 @@ namespace vnui_e2e.Pages.TakeoffManager
     {
     }
 
-    // By Elements
+    #region By Elements
 
     private By _byUserProfileButton = By.Id("userSettings");
 
-    // Methods
+    #endregion By Elements
+
+    #region Methods
 
     public void WaitUntilUserProfileButtonIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byUserProfileButton);
+
+    #endregion Methods
   }
 }
