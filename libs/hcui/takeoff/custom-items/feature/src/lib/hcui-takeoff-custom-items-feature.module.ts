@@ -13,13 +13,14 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
-import { CreateCustomItemPanelComponent } from './components/create-custom-item-panel/create-custom-item-panel.component';
 import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemsTakeoffDetailComponent } from './components/custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './components/custom-items-takeoff-panel/custom-items-takeoff-panel.component';
 import { CustomItemsTakeoffComponent } from './components/custom-items-takeoff/custom-items-takeoff.component';
 import { featureScopeLoader, scopeName } from './transloco.scope';
+import { CreateCustomItemPanelComponent } from './components/create-custom-item-panel/create-custom-item-panel.component';
+import { CreateCustomItemDetailComponent } from './components/create-custom-item-detail/create-custom-item-detail.component';
 
 export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
@@ -32,6 +33,7 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
   imports: [
     CommonModule,
     FormsModule,
+    ReactiveFormsModule,
     TranslocoModule,
     DxDataGridModule,
     SharedUserInterfaceMepGridModule,
@@ -47,6 +49,7 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
     CustomItemGridComponent,
     CustomItemsTakeoffPanelComponent,
     CreateCustomItemPanelComponent,
+    CreateCustomItemDetailComponent,
     CustomItemsTakeoffDetailComponent,
   ],
   providers: [
