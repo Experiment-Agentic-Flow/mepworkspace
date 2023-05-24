@@ -67,7 +67,7 @@ describe('EquipmentSection', () => {
           childRows: [
             {
               cellValue: '225.00',
-              translatedHeader: 'Forklift (1 X 3 closeout.rentalEquipmentTab.rateTypeList.hours @ 75.00)',
+              translatedHeader: 'Forklift (1 X 3 en.estimateExport.finalPricing.rateTypeList.hours @ 75.00)',
             },
           ],
           deleteRow: false,
@@ -143,20 +143,18 @@ describe('EquipmentSection', () => {
 
       const equipmentData = equipmentSection.getData(closeOutState, estimate);
 
-      console.log(equipmentData.equipment.childRows);
-
       expect(equipmentData.equipment.childRows).toEqual(<any>[
         {
           cellValue: '250.00',
-          translatedHeader: 'Forklift (1 X 1 closeout.rentalEquipmentTab.rateTypeList.weeks @ 250.00)',
+          translatedHeader: 'Forklift (1 X 1 en.estimateExport.finalPricing.rateTypeList.weeks @ 250.00)',
         },
         {
           cellValue: '840.00',
-          translatedHeader: 'Portaloo (1 X 7 closeout.rentalEquipmentTab.rateTypeList.days @ 120.00)',
+          translatedHeader: 'Portaloo (1 X 7 en.estimateExport.finalPricing.rateTypeList.days @ 120.00)',
         },
         {
           cellValue: '375.00',
-          translatedHeader: 'Fence (5 X 1 closeout.rentalEquipmentTab.rateTypeList.months @ 75.00)',
+          translatedHeader: 'Fence (5 X 1 en.estimateExport.finalPricing.rateTypeList.months @ 75.00)',
         },
       ]);
     });
