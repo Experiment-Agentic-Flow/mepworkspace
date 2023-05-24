@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply} from '@hcworkspace/electricaldomain/supply/data-access';
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { accessTokenConstant, NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, VoltageDropMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { accessTokenConstant, NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, VoltageDropMode, FaultLevelOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isThreePhase } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ActivatedRoute } from '@angular/router';
 
@@ -34,8 +34,10 @@ export class SupplyComponent implements OnInit {
     this.isValid1pVoltage = true;
     this.isValidPhaseConductorSizingMode = true;
     this.isValidNumberInParallel = true;
-    this.isValidSystemEarthing = true;
     this.isValidVoltageDropLimit = true;
+    this.isValidSystemEarthing = true;
+    this.isValidPhaseFaultLevels = true;
+    this.isValidEarthFaultLevels = true;
   }
 
   supplies: SupplyEntity[];
@@ -50,12 +52,14 @@ export class SupplyComponent implements OnInit {
   phaseOptions: SelectionOptions<Phase> | undefined;
   frequencyOptions: SelectionOptions<number> | undefined;
   isLoaded$ : Observable<boolean>;
-  systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
   nominalThreePhaseVoltageOptions: NumberOptions | undefined;
   nominalSinglePhaseVoltageOptions: NumberOptions | undefined;
   phaseConductorSizingModeOptions: SelectionOptions<PhaseConductorSizingMode> | undefined;
   voltageDropSettingsOptions: VoltageDropSettingsOptions | undefined;
   numberInParallelOptions: NumberOptions | undefined;
+  systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
+  phaseFaultLevelsOptions: FaultLevelOptions | undefined;
+  earthFaultLevelsOptions: FaultLevelOptions | undefined;
 
   // Proprieties used for Validation
   isValidPhase: boolean;
@@ -64,8 +68,10 @@ export class SupplyComponent implements OnInit {
   isValid1pVoltage: boolean;
   isValidPhaseConductorSizingMode: boolean;
   isValidNumberInParallel: boolean;
-  isValidSystemEarthing: boolean;
   isValidVoltageDropLimit : boolean;
+  isValidSystemEarthing: boolean;
+  isValidPhaseFaultLevels: boolean;
+  isValidEarthFaultLevels: boolean;
 
   ngOnInit(): void {
     // this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
@@ -89,12 +95,14 @@ export class SupplyComponent implements OnInit {
     }));
     this.supplyFacade.fetchedPhaseOptions$.pipe().subscribe(phaseOptions => {this.phaseOptions = phaseOptions});
     this.supplyFacade.fetchedFrequencyOptions$.pipe().subscribe(frqOpts => {this.frequencyOptions = frqOpts});
-    this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarth => {this.systemEarthingOptions = sysEarth});
     this.supplyFacade.fetchedNominalThreePhaseVoltageOptions$.pipe().subscribe(nominal3pVoltageOpts => {this.nominalThreePhaseVoltageOptions = nominal3pVoltageOpts});
     this.supplyFacade.fetchedNominalSinglePhaseVoltageOptions$.pipe().subscribe(nominal1pVoltageOpts => {this.nominalSinglePhaseVoltageOptions = nominal1pVoltageOpts});
     this.supplyFacade.fetchedPhaseConductorSizingModeOptions$.pipe().subscribe(phaseConductorSizingModeOpts => {this.phaseConductorSizingModeOptions = phaseConductorSizingModeOpts});
     this.supplyFacade.fetchedVoltageDropSettingOptions$.pipe().subscribe(voltageDropSettingsOpt => {this.voltageDropSettingsOptions = voltageDropSettingsOpt});
     this.supplyFacade.fetchedNumberInParallelOptions$.pipe().subscribe(numberInParallelOpts => {this.numberInParallelOptions = numberInParallelOpts});
+    this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarth => {this.systemEarthingOptions = sysEarth});
+    this.supplyFacade.fetchedPhaseFaultLevelsOptions$.pipe().subscribe(phaseFaultLevelsOpts => {this.phaseFaultLevelsOptions = phaseFaultLevelsOpts});
+    this.supplyFacade.fetchedEarthFaultLevelsOptions$.pipe().subscribe(earthFaultLevelsOpts => {this.earthFaultLevelsOptions = earthFaultLevelsOpts});
   }
 
   saveSupply(projectId: string, supplyId: string, supply: ViewSupply): void {
@@ -104,7 +112,7 @@ export class SupplyComponent implements OnInit {
 
   isFormValid(): boolean {
     var isFormValid = this.isValidPhase && this.isValidFrequency && this.isValid1pVoltage && this.isValidPhaseConductorSizingMode && 
-    this.isValidNumberInParallel && this.isValidSystemEarthing && this.isValidVoltageDropLimit;
+    this.isValidNumberInParallel && this.isValidVoltageDropLimit && this.isValidSystemEarthing && this.isValidPhaseFaultLevels && this.isValidEarthFaultLevels;
 
     if(isThreePhase(this.supply.phase!)){
       isFormValid = isFormValid && this.isValid3pVoltage;
