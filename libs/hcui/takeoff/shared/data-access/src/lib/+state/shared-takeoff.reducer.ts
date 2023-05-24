@@ -25,7 +25,7 @@ export const takeoffIdReducer = createReducer(
   on(SharedTakeoffAction.takeoffContentLoading, (state) => ({
     ...state,
     value: Guid.create().toString(),
-  }))
+  })),
 );
 
 export interface SharedTakeoffState {

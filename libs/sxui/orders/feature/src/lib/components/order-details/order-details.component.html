@@ -43,7 +43,7 @@
               <div id="bomName" class="order-field-value">{{ order.bomName }}</div>
             </div>
 
-            <div class="fx-flex-19 order-details-column" #erpJobCode>
+            <div class="fx-flex-19 order-details-column" #tooltipTarget>
               <label
                 class="theme-input-label"
                 [class.theme-input-required-asterisk]="!orderForm.get('erpJobCode').value && (isSendToERPEnabled$ | async) && isSyncSubmitted"
@@ -51,13 +51,10 @@
               >
                 {{ t('erpJobCode') }}
               </label>
-              <div id="erpJobCode" class="order-field-value">{{selectedProject?.procurement?.erpJobCode}}&nbsp;</div>
+              <div id="erpJobCode" class="order-field-value">{{ erpJobCode }}&nbsp;</div>
 
-
-              <dx-tooltip [target]="erpJobCode" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-                <p>
-                  {{ t('orderItems.enterErpJobCodeOnProjectPage') }}
-                </p>
+              <dx-tooltip [target]="tooltipTarget" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                {{ t('orderItems.enterErpJobCodeOnProjectPage') }}
               </dx-tooltip>
 
               <label

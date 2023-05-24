@@ -1,6 +1,6 @@
 <div *transloco="let tl" style="padding: 0px 1em 1em 1em; height: fit-content;">
     <div *ngIf="variablesList && ! (isLoading || ! takeoffCalculatorEstimateItem); else noCalculator">
-      <div *ngIf="!itemPickerVisible && itemTitleVisible" class="row">
+      <div *ngIf="itemTitleVisible" class="row">
         <div class="col-4">
           <span class="item-details">{{takeoffCalculatorEstimateItem.code}}</span>
         </div>

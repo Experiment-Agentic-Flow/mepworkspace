@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { Phase, PhaseConductorSizingMode, TnEarthingSettings, TtEarthingSettings, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Phase, PhaseConductorSizingMode, TnEarthingSettings, TtEarthingSettings, SystemEarthing, VoltageDropSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyResponse, SupplyEntity, ViewSupply } from './supply.models';
 
 export const initPage = createAction('[Supply Page] Init'); //TODO: Check if this can be removed too.
@@ -39,3 +39,5 @@ export const setPhaseConductorSizingMode = createAction('[Set phase conductor si
 export const setNumberInParallel = createAction('[Set number in parallel]', props<{numberInParallel: number}>());
 export const setSystemEarthing = createAction('[Set system earthing]', props<{systemEarthing: SystemEarthing}>());
 export const setProtectiveEquipotentialBonding = createAction('[Set protective equipotential bonding]', props<{protectiveEquipotentialBonding: boolean}>());
+export const setVoltageDropSettings = createAction('[Set voltage drop limit settings]', props<{voltageDropSettings: VoltageDropSettings}>());
+export const fetchVoltageDropSettingsOptions = createAction('[Fetch voltage drop limit settings options]', props<{voltageDropSettings: VoltageDropSettings}>());
