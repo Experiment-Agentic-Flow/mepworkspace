@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { PriceAndLaborTotals } from './price-labor';
+import * as PriceAndLaborTotals from './price-labor';
 
 describe('PriceAndLaborTotals', () => {
   beforeEach(() => {
