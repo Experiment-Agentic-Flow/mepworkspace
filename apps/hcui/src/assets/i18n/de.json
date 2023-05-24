@@ -1350,7 +1350,7 @@
       "averageCrewRate": "[Direct Labor Rate (Average Crew Rate)]",
       "directLabourSubTotal": "[Direct Labor Sub-Total]",
       "labourSubTotal": "[Labor Sub-Total]",
-      "quantityAtRate": "({{ quantity }} @ {{ rate }})"
+      "quantityAtRate": "({{quantity}} @ {{rate}})"
     },
     "drawings": {
       "drawingsSheet": "Zeichnungen",
