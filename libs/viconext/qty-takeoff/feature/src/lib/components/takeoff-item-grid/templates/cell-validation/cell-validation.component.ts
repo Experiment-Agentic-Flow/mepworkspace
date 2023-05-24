@@ -13,14 +13,5 @@ export class CellValidationComponent extends BaseCellTemplateComponent {
   constructor() {
     super();
   }
-
-  ngOnInit(): void {}
-
-  public cellBinding = (value) => {
-    console.log("value",value);
-
-    return true;
-  };
-
   
 }

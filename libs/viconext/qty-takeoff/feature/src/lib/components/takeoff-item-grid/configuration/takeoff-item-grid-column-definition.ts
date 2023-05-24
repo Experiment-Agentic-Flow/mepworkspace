@@ -3,6 +3,8 @@ import { createAsyncRule, createColumnOptions, createRequiredRule } from '@hcwor
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
 import mockTakeoffItems from '../../../assets/mock-data/takeoff-items.json';
+import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
+import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
