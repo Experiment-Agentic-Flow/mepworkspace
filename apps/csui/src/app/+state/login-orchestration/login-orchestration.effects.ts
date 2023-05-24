@@ -5,7 +5,7 @@ import {
   MepAuthenticateActionTypes
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettingsService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
