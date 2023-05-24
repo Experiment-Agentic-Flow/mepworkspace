@@ -32,6 +32,14 @@ describe('CBShell Reducer', () => {
       expect(result).toEqual(initialTreeViewState);
     });
 
+    it('reset selectFilterKeys when we initialize edit mode with success', () => {
+      const action = CBActions.initializeEditMode({ trimbleId: '' });
+
+      const result = reducerTreeView({ ...initialTreeViewState, selectedFilterKeys: ['test'] }, action);
+
+      expect(result.selectedFilterKeys).toEqual([]);
+    });
+
     it('update category or manufacturer  with success', () => {
       const action = CBActions.updateSelectedFilters({
         selection: testHelperUtil.newValue,
@@ -149,7 +157,7 @@ describe('CBShell Reducer', () => {
     });
 
     it('start creating view', () => {
-      const action = CBActions.createView({filters: null});
+      const action = CBActions.createView({ filters: null });
 
       const result = reducerEntity(initialEntityState, action);
 
@@ -233,13 +241,40 @@ describe('CBShell Reducer', () => {
     });
 
     it('reset details filters with success', () => {
+      const manufacturers = ['test'];
       const action = CBActions.resetDetailsFilters();
 
-      const result = reducerEntity(initialEntityState, action);
+      const result = reducerEntity(
+        { ...initialEntityState, filters: { ...initialEntityState.filters, manufacturers: manufacturers } },
+        action
+      );
 
       expect(result.filters.discipline).toEqual(empty);
+      expect(result.filters.manufacturers).toEqual(manufacturers);
       expect(result.filters.componentGroup).toEqual(empty);
       expect(result.filters.productType).toEqual(empty);
+    });
+
+    it('reset details filters with success when discipline is populated', () => {
+      const action = CBActions.resetDetailsFilters();
+
+      const result = reducerEntity(
+        {
+          ...initialEntityState,
+          filters: { ...initialEntityState.filters, discipline: 'discipline', manufacturers: ['test'] },
+        },
+        action
+      );
+
+      expect(result.filters.manufacturers).toEqual([]);
+    });
+
+    it('reset entity with success', () => {
+      const action = CBActions.resetEditEntity();
+
+      const result = reducerEntity({ ...initialEntityState, editEntity: {} }, action);
+
+      expect(result.editEntity).toEqual(undefined);
     });
   });
 });

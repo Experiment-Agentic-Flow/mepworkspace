@@ -29,6 +29,8 @@ describe('Assemblies Reducer', () => {
       assembliesLoaded: false,
       splitterConfigurations: [],
       selectedFolders: {} as { [key: string]: string },
+      isEditingAssemblyItem: false,
+      isSavingAssembly: false,
     };
   });
 
@@ -642,6 +644,35 @@ describe('Assemblies Reducer', () => {
         assemblies: expectedAssemblies,
       });
     });
+
+    it('should set isSavingAssembly on false (saving assembly finalized) ', () => {
+      const expectedItem = { id: '1', path: 'path' } as Assembly;
+      const assemblies = [
+        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+
+      initialState.assemblies = assemblies;
+      initialState.isSavingAssembly = true;
+      const state = Object.freeze({ ...initialState });
+
+      const expectedAssemblies = [
+        expectedItem,
+        { id: '254815', path: 'Folder1/Dimmer', assetName: 'Dimmer Assembly' },
+        { id: '741292', path: 'Folder2/Pipe', assetName: 'Pipe Assembly' },
+      ] as Assembly[];
+
+      const selectAssemblyAction = AssembliesActions.saveAssemblySuccess({ assembly: expectedItem });
+
+      const newState = reducer(state, selectAssemblyAction);
+      expect(newState).toEqual({
+        ...state,
+        selectedAssembly: expectedItem,
+        isSpinnerVisible: false,
+        isSavingAssembly: false,
+        assemblies: expectedAssemblies,
+      });
+    });
   });
 
   describe('saveAssembly', () => {
@@ -739,12 +770,103 @@ describe('Assemblies Reducer', () => {
       ];
 
       initialState.assemblyItems = assemblyItems;
+      const state = Object.freeze({ ...initialState });
       const action = AssembliesActions.updateAssemblyItems({ assemblyItems: expectedAssemblyItems });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
-        ...initialState,
+        ...state,
         assemblyItems: expectedAssemblyItems,
+      });
+    });
+
+    it('should set isEditingAssemblyItems to false (edit finalized) when save assembly button was clicked and the assembly items have been updated via the creator', () => {
+      initialState.isEditingAssemblyItem = true;
+      initialState.isSavingAssembly = true;
+      const assemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 4,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 4,
+          topazId: '2topazId',
+        },
+      ];
+
+      const expectedAssemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 40,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 50,
+          topazId: '2topazId',
+        },
+      ];
+
+      initialState.assemblyItems = assemblyItems;
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.updateAssemblyItems({ assemblyItems: expectedAssemblyItems });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...state,
+        assemblyItems: expectedAssemblyItems,
+        isEditingAssemblyItem: false,
+      });
+    });
+
+    it('should keep isEditingAssemblyItems to true (edit not yet finalized) when an item/multiple items have been edited, save assembly button was not clicked and the assembly items have been updated via the creator', () => {
+      initialState.isEditingAssemblyItem = true;
+      initialState.isSavingAssembly = false;
+      const assemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 4,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 4,
+          topazId: '2topazId',
+        },
+      ];
+
+      const expectedAssemblyItems: AssemblyItem[] = [
+        {
+          id: '1',
+          base: 'Count',
+          quantity: 40,
+          topazId: '1topazId',
+        },
+        {
+          id: '2',
+          base: 'Count',
+          quantity: 50,
+          topazId: '2topazId',
+        },
+      ];
+
+      initialState.assemblyItems = assemblyItems;
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.updateAssemblyItems({ assemblyItems: expectedAssemblyItems });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...state,
+        assemblyItems: expectedAssemblyItems,
+        isEditingAssemblyItem: true,
       });
     });
   });

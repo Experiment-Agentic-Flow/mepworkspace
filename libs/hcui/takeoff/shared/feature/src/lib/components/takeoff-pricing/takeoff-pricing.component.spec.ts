@@ -125,6 +125,66 @@ describe('TakeoffPricingComponent', () => {
         done();
       });
     });
+
+    it('should hide the priceQuantity column and change column sizes if showPricingQuantity is false', (done) => {
+      const fixture = TestBed.createComponent(TakeoffPricingComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.currency = 'USD';
+
+      takeoffPricingSubject.next({ price: 38.79, priceQuantity: 9, priceTotal: 78.45 });
+      component.showPriceQuantity = false;
+
+      component.ngOnInit();
+
+      expect(component.gridOptions.columns[0]).toEqual(
+        jasmine.objectContaining({
+          allowEditing: false,
+          caption: 'en.sharedTakeoffFeature.takeoffPricing.price  ($)',
+          width: '50%',
+        })
+      );
+      expect(component.gridOptions.columns[1]).toEqual(
+        jasmine.objectContaining({
+          allowEditing: false,
+          caption: 'en.sharedTakeoffFeature.takeoffPricing.totalPrice  ($)',
+          width: '50%',
+        })
+      );
+
+      (component.gridOptions.dataSource as DataSource).load().then(() => {
+        expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
+          { price: 38.79, priceQuantity: 9, priceTotal: 78.45 },
+        ]);
+        done();
+      });
+    });
+
+    it('shouldupdate the priceColumn caption if priceColumnCaption has a value', (done) => {
+      const fixture = TestBed.createComponent(TakeoffPricingComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.currency = 'USD';
+
+      takeoffPricingSubject.next({ price: 38.79, priceQuantity: 9, priceTotal: 78.45 });
+      component.priceColumnCaption = 'new caption';
+
+      component.ngOnInit();
+
+      expect(component.gridOptions.columns[0]).toEqual(
+        jasmine.objectContaining({
+          allowEditing: false,
+          caption: 'new caption  ($)',
+        })
+      );
+
+      (component.gridOptions.dataSource as DataSource).load().then(() => {
+        expect((component.gridOptions.dataSource as DataSource).items()).toEqual([
+          { price: 38.79, priceQuantity: 9, priceTotal: 78.45 },
+        ]);
+        done();
+      });
+    });
   });
 
   describe('ngOnDestroy', () => {

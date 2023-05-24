@@ -139,8 +139,9 @@ describe('LoginOrchestrationEffects', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    const settings: ApplicationSettings = {} as ApplicationSettings;
 
-    actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings() });
+    actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings({ applicationSettings: settings }) });
 
     expect(subject.selectRegion$).toBeObservable(actions$ as TestObservable);
     expect(routerSpy).toHaveBeenCalledWith(['region']);

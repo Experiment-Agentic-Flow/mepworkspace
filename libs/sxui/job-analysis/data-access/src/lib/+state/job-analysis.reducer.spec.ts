@@ -15,7 +15,7 @@ describe('JobAnalysis Reducer', () => {
     resManufacturer: 'ArlingtonIndustries',
     resManufacturerCatalogCode: 'SG38',
     description: '1/8 Saddle Grip',
-    price: '$54.84',
+    price: 54,
     uom: 'M',
     matchStatus: 'Main Price',
     responseStatus: 'Alternate Match',
