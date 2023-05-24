@@ -6,7 +6,7 @@
   <ng-container *ngIf="extensionMethods.readOnlyCellLookupData(cell)?.isReadOnly; else unlinkedQuantity">
     <div disabled="true" class="row">
       <div class="cell-text">
-        {{ extensionMethods.readOnlyCellLookupData(cell)?.cellText }}
+        {{ cell.data[cell.column.dataField] }}
       </div>
     </div>
   </ng-container>
