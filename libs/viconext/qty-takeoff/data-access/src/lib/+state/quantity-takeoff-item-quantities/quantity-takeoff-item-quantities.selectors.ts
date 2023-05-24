@@ -13,27 +13,27 @@ export const getQuantityTakeoffItemDetails = createSelector(getQuantityTakeoffIt
     return itemQuantities as QuantityTakeoffItemQuantities;
 });
 
-export const getIsItemQuantitiesCount = createSelector(
+export const getItemQuantitiesCount = createSelector(
   getQuantityTakeoffItemQuantitiesState,
   (state: QuantityTakeoffItemQuantitiesState) => state.count
 );
 
-export const getIsItemQuantitiesWidth = createSelector(
+export const getItemQuantitiesWidth = createSelector(
   getQuantityTakeoffItemQuantitiesState,
   (state: QuantityTakeoffItemQuantitiesState) => state.width
 );
 
-export const getIsItemQuantitiesHeight = createSelector(
+export const getItemQuantitiesHeight = createSelector(
   getQuantityTakeoffItemQuantitiesState,
   (state: QuantityTakeoffItemQuantitiesState) => state.height
 );
 
-export const getIsItemQuantitiesPerimeter = createSelector(
+export const getItemQuantitiesPerimeter = createSelector(
   getQuantityTakeoffItemQuantitiesState,
   (state: QuantityTakeoffItemQuantitiesState) => state.perimeter
 );
 
-export const getIsItemQuantitiesElementSurfaceArea = createSelector(
+export const getItemQuantitiesElementSurfaceArea = createSelector(
   getQuantityTakeoffItemQuantitiesState,
   (state: QuantityTakeoffItemQuantitiesState) => state.elementSurfaceArea
 );
