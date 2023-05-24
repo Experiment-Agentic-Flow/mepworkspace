@@ -23,7 +23,7 @@ export class ExpensesSection {
       if (expense.adjustedTotal) { 
         const name = expense.generalExpense;
         const quantityText = this.translocoLocaleService.localizeNumber(expense.quantity, 'decimal');
-        const rateText = this.translocoLocaleService.localizeNumber(expense.cost, 'decimal');
+        const rateText = this.translocoLocaleService.localizeNumber(expense.cost, 'decimal', undefined, { minimumFractionDigits: 2 });
         const totalText = this.translocoLocaleService.localizeNumber(expense.adjustedTotal, 'decimal', undefined, { minimumFractionDigits: 2 });
         
         const suffix = this.translocoService.translate('estimateExport.finalPricing.quantityAtRate', { quantity: quantityText, rate: rateText});
