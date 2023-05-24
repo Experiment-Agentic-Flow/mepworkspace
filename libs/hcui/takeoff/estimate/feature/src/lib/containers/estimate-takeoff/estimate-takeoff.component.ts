@@ -31,7 +31,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
     ]).pipe(
       filter(([hvacIndustryEnabled, selectedEstimate]) => Boolean(selectedEstimate)),
       map(([hvacIndustryEnabled, selectedEstimate]) => {
-        return hvacIndustryEnabled && selectedEstimate && selectedEstimate.industry === DiscriminatorIndustry.HVAC;
+        return hvacIndustryEnabled && selectedEstimate.industry === DiscriminatorIndustry.HVAC;
       })
     );
 
