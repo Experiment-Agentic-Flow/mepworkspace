@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace liveCount_e2e.Pages.Jobs
@@ -32,7 +33,7 @@ namespace liveCount_e2e.Pages.Jobs
     public bool NoJobsCardDisplayed() => ActionsHelper.IsElementVisible(_byNoItemsCard);
     public string ReturnTextCreatedDate() => ActionsHelper.ReturnText(_byAllJobsCreatedDate, index: 0);
     public string ReturnTextJobName(int index) => ActionsHelper.ReturnText( _byAllJobsDisplayed, index: index);
-    public void WaitForCountOfJobsToBe(int jobCount) => WaitHelper.WaitUntilCountIs(_JobRows, jobCount);
+    public void WaitForCountOfJobsToBe(int jobCount) => WaitHelper.WaitUntilCountIs(_JobRows, jobCount, Times.FIVE_SECONDS);
 
     #endregion
   }
