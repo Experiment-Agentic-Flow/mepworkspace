@@ -1,10 +1,11 @@
 namespace hcui_e2e.Helpers.ItemLibrary
 {
- public class ItemLibrary
+  public class ItemLibrary
 
   {
     public string FolderName { get; set; }
     public string ItemListName { get; set; }
+    public string SubfolderName { get; set; }
     public string CatalogNumber { get; set; }
     public string ItemDescription { get; set; }
     public string Price { get; set; }
@@ -29,9 +30,5 @@ namespace hcui_e2e.Helpers.ItemLibrary
     public string Size { get; set; }
     public string TotalLaborHrs { get; set; }
     public string TotalPrice { get; set; }
-
-
-
-
   }
 }

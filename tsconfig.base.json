@@ -21,6 +21,9 @@
       "@hcworkspace/construction-content-portal/content-enhancement-request/model": [
         "libs/construction-content-portal/content-enhancement-request/model/src/index.ts"
       ],
+      "@hcworkspace/construction-content-portal/content-tools/data-access": [
+        "libs/construction-content-portal/content-tools/data-access/src/index.ts"
+      ],
       "@hcworkspace/construction-content-portal/content-tools/feature": [
         "libs/construction-content-portal/content-tools/feature/src/index.ts"
       ],
@@ -151,6 +154,7 @@
       "@hcworkspace/hcui/summary/feature": ["libs/hcui/summary/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/data-access": ["libs/hcui/takeoff/assemblies/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/assemblies/feature": ["libs/hcui/takeoff/assemblies/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/assemblies/model": ["libs/hcui/takeoff/assemblies/model/src/index.ts"],
       "@hcworkspace/hcui/takeoff/automatic-fittings/data-access": [
         "libs/hcui/takeoff/automatic-fittings/data-access/src/index.ts"
       ],
@@ -435,6 +439,8 @@
       "@hcworkspace/sxui/procurement-projects/model": ["libs/sxui/procurement-projects/model/src/index.ts"],
       "@hcworkspace/sxui/quotes-and-orders/feature": ["libs/sxui/quotes-and-orders/feature/src/index.ts"],
       "@hcworkspace/sxui/quotes-and-orders/model": ["libs/sxui/quotes-and-orders/model/src/index.ts"],
+      "@hcworkspace/sxui/settings/feature": ["libs/sxui/settings/feature/src/index.ts"],
+      "@hcworkspace/sxui/settings/model": ["libs/sxui/settings/model/src/index.ts"],
       "@hcworkspace/sxui/utils-common": ["libs/sxui/utils-common/src/index.ts"],
       "@hcworkspace/takeoff/estimate/data-access": ["libs/hcui/takeoff/estimate/data-access/src/index.ts"],
       "@hcworkspace/takeoff/estimate/feature": ["libs/hcui/takeoff/estimate/feature/src/index.ts"],
@@ -479,6 +485,8 @@
       "@hcworkspace/teklamep/systemmanager/shell": ["libs/teklamep/systemmanager/shell/src/index.ts"],
       "@hcworkspace/teklamep/systemmanager/util": ["libs/teklamep/systemmanager/util/src/index.ts"],
       "@hcworkspace/viconext/qty-takeoff/feature": ["libs/viconext/qty-takeoff/feature/src/index.ts"],
+      "@hcworkspace/viconext/qty-takeoff/data-access": ["libs/viconext/qty-takeoff/data-access/src/index.ts"],
+      "@hcworkspace/viconext/qty-takeoff/model": ["libs/viconext/qty-takeoff/model/src/index.ts"],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"]
     }

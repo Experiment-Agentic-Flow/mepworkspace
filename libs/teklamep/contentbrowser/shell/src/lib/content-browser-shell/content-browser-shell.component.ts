@@ -6,7 +6,12 @@ import { Component, HostListener, Inject, OnInit } from '@angular/core';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { Store, select } from '@ngrx/store';
-import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import {
+  ContentBrowserConfig,
+  DataTransformationType,
+  RequestController,
+  UserConfig,
+} from '@hcworkspace/teklamep/shared/utils/user-config';
 import { FORBIDDEN, UNAUTHORIZED } from 'http-status-codes';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { combineLatest, Observable, of } from 'rxjs';
@@ -23,6 +28,8 @@ import {
 } from '@hcworkspace/teklamep/shared/content-service';
 import { map } from 'rxjs/operators';
 import { CacheService } from '@hcworkspace/teklamep/shared/cache-db';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { ContentBrowserReceiveController } from '../content-browser-receive-controller';
 
 @Component({
   selector: 'mep-content-browser-shell',
@@ -89,9 +96,12 @@ export class ContentBrowserShellComponent implements OnInit {
     private readonly gainsightHelper: GainsightHelper,
     private readonly cacheService: CacheService,
     private readonly dataService: ContentDataService,
+    private readonly receiveMessageService: ReceiveMessageHandler,
+    private readonly requestController: RequestController,
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
   ) {
+    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade));
     this.gainsightKey = gainsightKey;
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
@@ -104,7 +114,19 @@ export class ContentBrowserShellComponent implements OnInit {
 
   ngOnInit(): void {
     const url = new URL(window.location.href);
-    this.boundObjectName = UserConfig.setBoundObject(url);
+    UserConfig.setCommunicationConfig<ContentBrowserConfig>(url, {
+      accessToken: DataTransformationType.Default,
+      consent: DataTransformationType.Default,
+      featureFlags: DataTransformationType.JsonParse,
+      isEditMode: DataTransformationType.Default,
+      preselectedComponentGroup: DataTransformationType.Default,
+      preselectedProductType: DataTransformationType.Default,
+      trimbleIdForEdit: DataTransformationType.Default,
+    });
+
+    if (!UserConfig.BasePortalConfig?.accessToken) {
+      this.boundObjectName = UserConfig.setBoundObject(url);
+    }
     if (UserConfig.ClearCache) {
       this.cacheService.clearCache();
     }
@@ -112,28 +134,37 @@ export class ContentBrowserShellComponent implements OnInit {
     this.setError();
     this.setSelectedItem();
     this.setFilterProperties();
-    if (UserConfig.FeatureFlags[UserConfig.showSearchBar]) {
+    if (
+      UserConfig.getPortalConfig<ContentBrowserConfig>()?.featureFlags[UserConfig.showSearchBar] ||
+      UserConfig.FeatureFlags[UserConfig.showSearchBar]
+    ) {
       this.showSearchBar = true;
     }
-    if (UserConfig.PreselectedProductType && !UserConfig.IsEditMode) {
+    if (
+      (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType &&
+        !UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode) ||
+      (UserConfig.PreselectedProductType && !UserConfig.IsEditMode)
+    ) {
       this.navbarDisabled = true;
     }
-    if (UserConfig.IsEditMode) {
+    if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode || UserConfig.IsEditMode) {
       this.primaryButtonTextName = 'edit';
     }
-    
-    this.trimbleIdForEdit = UserConfig.TrimbleIdForEdit;
+
+    this.trimbleIdForEdit =
+      UserConfig.getPortalConfig<ContentBrowserConfig>()?.trimbleIdForEdit ?? UserConfig.TrimbleIdForEdit;
   }
 
   /**
    * Show the modal for collecting data and store the consent
    */
   private setupDataSharing() {
+    const consent = UserConfig.getPortalConfig<ContentBrowserConfig>()?.consent ?? UserConfig.Consent;
     this.gainsightHelper.consent.subscribe((userConsent) => (this.consent = userConsent));
     this.gainsightHelper.setupDataSharing(
       this.gainsightKey,
       IdentifyService.defaultCBAccount,
-      UserConfig.Consent,
+      consent,
       this.boundObjectName
     );
   }
@@ -194,6 +225,7 @@ export class ContentBrowserShellComponent implements OnInit {
     this.router.navigate(['/selector']).then(() => {
       this.contentBrowserFacade.updateSelectedFilters(selectedIds);
       this.contentBrowserFacade.changeSelectedEntity({});
+      this.contentBrowserFacade.resetEditEntity();
     });
   }
 
@@ -289,11 +321,15 @@ export class ContentBrowserShellComponent implements OnInit {
   }
 
   closeWindow(): void {
+    this.requestController.place(this.parsedValue);
+    this.requestController.closeWindow();
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByCloseButton, {});
     this.alreadyClosed = true;
   }
 
   closeWindowByPlacing(): void {
+    this.requestController.place(this.parsedValue);
+    this.requestController.closeWindow();
     this.aptrinsicService.aptrinsicTrack(AptrinsicConstants.ClosedByPlaceButton, {});
     this.alreadyClosed = true;
   }

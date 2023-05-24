@@ -13,32 +13,12 @@ import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
       *dxTemplate="let cell of 'purchaseOrderTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
-      class="text-wrap"
     >
       <a href="javascript:;" (click)="navigateToOrders(cell.data)">{{ cell.data.number }}</a>
-
-      <div>
-        <dx-tooltip
-          *ngIf="cell.data.number"
-          [target]="purchaseOrderElement"
-          position="bottom"
-          animation="{show: {delay:300}}"
-          showEvent="dxhoverstart"
-          hideEvent="dxhoverend"
-        >
-          <div class="multiline">{{ cell.data.number }}</div>
-        </dx-tooltip>
-      </div>
     </div>
   `,
   styles: [
     `
-      .text-wrap {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
       .multiline {
         max-width: 200px;
         white-space: normal;
