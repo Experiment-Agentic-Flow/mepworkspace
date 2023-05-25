@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { Observable } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-custom-items-takeoff-panel',
@@ -6,7 +8,11 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./custom-items-takeoff-panel.component.scss'],
 })
 export class CustomItemsTakeoffPanelComponent implements OnInit {
-  constructor() {}
+  currency$: Observable<string>;
 
-  ngOnInit() {}
+  constructor(private takeoffStateService: StateService) {}
+
+  ngOnInit() {
+    this.currency$ = this.takeoffStateService.currencySymbol$;
+  }
 }
