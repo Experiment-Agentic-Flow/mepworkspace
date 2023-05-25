@@ -17,6 +17,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { BehaviorSubject } from 'rxjs';
+import { UserConfig as SharedUserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 describe('QuickConnectorShellComponent', () => {
   let component: QuickConnectorShellComponent;
@@ -211,7 +212,7 @@ describe('QuickConnectorShellComponent', () => {
 
   it('initializeWhenLayoutIsChanged', () => {
     spyOn((component as any).handlerService, 'resetErrorsAndWarnings');
-    spyOn((component as any).storeSolutions, "dispatch");
+    spyOn((component as any).storeSolutions, 'dispatch');
 
     component.initializeWhenLayoutIsChanged();
 
