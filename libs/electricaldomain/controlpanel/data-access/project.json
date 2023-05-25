@@ -1,0 +1,27 @@
+{
+  "name": "electricaldomain-controlpanel-data-access",
+  "projectType": "library",
+  "sourceRoot": "libs/electricaldomain/controlpanel/data-access/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/electricaldomain/controlpanel/data-access/**/*.ts",
+          "libs/electricaldomain/controlpanel/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/electricaldomain/controlpanel/data-access/src/test.ts",
+        "tsConfig": "libs/electricaldomain/controlpanel/data-access/tsconfig.spec.json",
+        "karmaConfig": "libs/electricaldomain/controlpanel/data-access/karma.conf.js"
+      },
+      "outputs": ["testreports/electricaldomain-controlpanel-data-access"]
+    }
+  },
+  "tags": ["scope:electricaldomain", "type:data-access"]
+}
