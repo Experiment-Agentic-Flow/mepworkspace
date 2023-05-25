@@ -13,6 +13,7 @@ import { StateService } from '../aplication-services/state.service';
 import { PricedItem, TakeoffSummary } from '@hcworkspace/hcui/summary/data-access';
 import { Bom } from '../models/bom.model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { MockService } from 'ng-mocks';
 
 describe('ExportEstimateEffects', () => {
   let actions$: Observable<any>;
@@ -29,7 +30,7 @@ describe('ExportEstimateEffects', () => {
       getBomListSummaryV2() {},
     };
 
-    const stateServiceStub: StateService = {
+    const stateServiceStub: StateService = MockService(StateService,{
       closeoutState$: of(<any>{}),
       allDrawings$: of(<any>{}),
       getSummaryWithDrawings() {
@@ -39,7 +40,7 @@ describe('ExportEstimateEffects', () => {
         return of(<any>{});
       },
       featureImproveFinalPricing$: of(false)
-    };
+    });
 
     TestBed.configureTestingModule({
       imports: [TranslocoLocaleModule.forRoot(), TranslocoTestingModule],
