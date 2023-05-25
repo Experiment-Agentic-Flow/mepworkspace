@@ -1,7 +1,9 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { QuantityTakeoffItemQuantitiesFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffItemQuantitiesFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-add-takeoff-item-quantities',
@@ -25,10 +27,17 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
       elementSurfaceArea: new FormControl<number>(null,  [Validators.required])
     }
   );
+  private unsubscribe$ = new Subject();
   
-  constructor( private formBuilder: FormBuilder, private itemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade) {}
+  constructor( private formBuilder: FormBuilder, private itemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
+    private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,) {  }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
+      this.takeoffQuantitiesForm.reset();
+      this.itemQuantitiesFacade.clearState();
+    });
+  }
 
   public get count() {
     return this.takeoffItemForm.get('count') || null;

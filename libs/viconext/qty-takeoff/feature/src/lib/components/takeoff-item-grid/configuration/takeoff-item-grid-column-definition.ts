@@ -58,4 +58,18 @@ export class TakeoffItemGridColumnDefinition {
     );
     return Promise.resolve(!duplicateItemFound);
   }
+
+  getDefaultColumnDefinitions(field: string, caption: string){
+    return createColumnOptions({
+      dataField: field,
+      caption: this.translocoService.translate('qtyTakeoffFeature.columnHeaders.'+caption),
+      allowSorting: false,
+      allowSearch: true,
+      allowFiltering: false,
+      minWidth: 200,
+      width: '30%',
+      visible: false
+    });
+  }
+
 }
