@@ -22,10 +22,13 @@ import {
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 
 export const settingsFeatureRoute: Route[] = [
   {
     path: '',
+    canDeactivate: [CanDeactivateGuard],
     component: SettingsComponent,
   },
 ];
@@ -49,6 +52,8 @@ export const settingsFeatureRoute: Route[] = [
     SharedUserInterfaceToggleButtonModule,
     DxRadioGroupModule,
     DxPopupModule,
+    FormsModule,
+    ReactiveFormsModule
   ],
   declarations: [SettingsComponent, NotificationSettingsComponent, IntegrationSettingsComponent],
   providers: [
