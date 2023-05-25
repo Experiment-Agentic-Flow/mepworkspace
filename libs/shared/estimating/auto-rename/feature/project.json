@@ -3,7 +3,7 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/auto-rename/feature/src",
-  "prefix": "hcworkspace",
+  "prefix": "mep",
   "targets": {
     "test": {
       "executor": "@angular-devkit/build-angular:karma",
@@ -26,9 +26,6 @@
   },
   "generators": {
     "@schematics/angular:component": {
-      "style": "scss"
-    },
-    "@nrwl/angular:component": {
       "style": "scss"
     }
   },
