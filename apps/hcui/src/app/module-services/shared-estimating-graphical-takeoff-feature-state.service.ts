@@ -68,7 +68,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
   );
-  enableRenderPDFOnCanvas$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_RenderPdfOnCanvas));
   featureMeasurementSummary$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MeasurementSummary || environment.features.measurementSummary)
   );

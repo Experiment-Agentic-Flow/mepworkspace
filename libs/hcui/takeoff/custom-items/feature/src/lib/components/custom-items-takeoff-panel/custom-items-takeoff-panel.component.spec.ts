@@ -1,16 +1,21 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/shared/feature';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MEPFormTemplateDirective } from 'libs/hcui/takeoff/shared/feature/src/lib/directives/mep-form-template.directive';
-import { MockComponent, MockDirective, ngMocks } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { CustomItemsTakeoffDetailComponent } from '../custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './custom-items-takeoff-panel.component';
-import { FormGroup } from '@angular/forms';
 
 describe('CustomItemsTakeoffPanelComponent', () => {
   let component: CustomItemsTakeoffPanelComponent;
   let fixture: ComponentFixture<CustomItemsTakeoffPanelComponent>;
+  let stateServiceStub = MockService(StateService, {
+    currencySymbol$: of('USD'),
+  });
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
@@ -21,7 +26,10 @@ describe('CustomItemsTakeoffPanelComponent', () => {
         MockComponent(CustomItemsTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
       ],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useValue: () => stateServiceStub },
+      ],
     }).compileComponents();
   }));
 
@@ -55,5 +63,18 @@ describe('CustomItemsTakeoffPanelComponent', () => {
 
     expect(detailComponent).toBeTruthy();
     expect(detailComponent.takeoffForm).toBe(expectedForm);
+  });
+
+  it('should set currency value from stateService', () => {
+    const expectedCurrency = 'USD';
+    let stateService = TestBed.inject(StateService);
+    stateService.currencySymbol$ = of(expectedCurrency);
+    initComponent();
+
+    component.ngOnInit();
+    let result;
+    component.currency$.subscribe((currency) => (result = currency));
+
+    expect(result).toEqual(expectedCurrency);
   });
 });

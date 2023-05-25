@@ -7,16 +7,16 @@ import { EditComponentAdapterFactory } from '@hcworkspace/construction-content-p
 
 @Injectable({ providedIn: 'root' })
 export class EditComponentSearchConfigFactory {
-  private ALT_ITEMS_PROVIDER_KEY = 'Alt_Items-Provider-key';
-  private ALT_ITEMS_PROVIDER_NAME = 'Alt_Items-Provider-name';
+  private EDIT_COMPONENT_PROVIDER_KEY = 'Edit-component-Provider-key';
+  private EDIT_COMPONENT_PROVIDER_NAME = 'Edit-component-Provider-name';
 
   constructor(private adapterFactory: EditComponentAdapterFactory, private columnFactory: ColumnFactory) {}
 
   getSearchConfig() {
-    const config$ = forkJoin([this.columnFactory.getColumns(), of(this.ALT_ITEMS_PROVIDER_NAME)]).pipe(
+    const config$ = forkJoin([this.columnFactory.getColumns(), of(this.EDIT_COMPONENT_PROVIDER_NAME)]).pipe(
       map(([columns, name]) => {
         return new EditComponentSearchConfig(
-          this.ALT_ITEMS_PROVIDER_KEY,
+          this.EDIT_COMPONENT_PROVIDER_KEY,
           name,
           this.adapterFactory.createAdapter(),
           columns
