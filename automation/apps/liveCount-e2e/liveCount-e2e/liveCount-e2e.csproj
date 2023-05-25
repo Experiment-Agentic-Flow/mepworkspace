@@ -136,6 +136,9 @@
     <Compile Update="TestData\NamedViews\Common\Common.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
+    <Compile Update="TestData\Note\BasicDraw\Common.cs">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Compile>
     <Compile Update="TestData\PolygonWorkspace\BasicDraw\Imperial.cs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Compile>
@@ -382,6 +385,9 @@
     <None Update="TestData\NamedViews\Common\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\Note\BasicDraw\Common.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\PolygonWorkspace\BasicDraw\Imperial.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -533,6 +539,8 @@
     <Folder Include="Features\Annotations\Dimension\Modify\" />
     <Folder Include="Features\Annotations\LinkedArea\CopyPaste\" />
     <Folder Include="Features\Annotations\LinkedLength\Isometric\" />
+    <Folder Include="Features\Annotations\Note\BasicDraw\" />
+    <Folder Include="Features\Annotations\Note\CopyPaste\" />
     <Folder Include="Features\Annotations\UnlinkedLength\Isometric\" />
     <Folder Include="Features\DrawingRename\Canvas\" />
     <Folder Include="Features\DrawingRename\DrawingsPageList\" />
