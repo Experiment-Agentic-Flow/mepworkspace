@@ -29,9 +29,22 @@
   .search-panel {
     border-top: 1px solid $col_gray_3;
   }
+  .action-panel{
+    border-left: none !important;
+  }
   #action-panel-view {
     padding-top: 0px !important;
     border-top: 1px solid $col_gray_3;
+  }
+  #filterSearch {
+    height: 45px !important;
+    width: 40px !important;
+  }
+  .search-box-label {
+    font-size: 12px !important;
+  }
+  .ticons-filter {
+    font-size: 18px
   }
   #beginYourSearch {
     border: none !important;
@@ -63,5 +76,10 @@
     font-size: 14px;
     line-height: 21px;
     color: $col_gray_14;
+  }
+
+  .dx-datagrid-header-panel{
+    border: 1px solid #ddd !important;
+    border-bottom: none !important
   }
 }
