@@ -16,6 +16,12 @@ export class EstimateDetailsAndTotalsSection {
   
   getData(closeoutState: CloseoutState, estimate: Estimate) {   
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
+    const projectSubTotal = 
+      finalPricingState.materialPricing.total +
+      finalPricingState.laborPricing.total +
+      finalPricingState.rentalEquipmentPricing.total +
+      finalPricingState.generalExpensePricing.total +
+      finalPricingState.subContractorsPricing.total;
     const totalLabourHours =
       closeoutState.labor.totalHours +
       closeoutState.breakdown.totalLaborHours -
@@ -55,6 +61,13 @@ export class EstimateDetailsAndTotalsSection {
         cellValue: estimate.measurementSystem,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.measurementUnits'),
         removableRowForRegion: ['UK', 'CH'],
+      },
+      projectSubTotal: {
+        cellValue: this.translocoLocaleService.localizeNumber(projectSubTotal, 'decimal', undefined, {
+          minimumFractionDigits: 2 
+        }),
+        translatedHeader: this.translocoService.translate('Project Sub-Total') +
+        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       totalLabourHours: {
         cellValue: this.translocoLocaleService.localizeNumber(totalLabourHours, 'decimal', undefined, {

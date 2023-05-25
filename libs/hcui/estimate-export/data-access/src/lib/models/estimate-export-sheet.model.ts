@@ -11,6 +11,7 @@ export interface FinalPricingSheetTemplate {
   contentLanguage: RowTemplate;
   laborUnits: RowTemplate;
   measurementUnits: RowTemplate;
+  projectSubTotal: RowTemplate;
   totalLabourHours: RowTemplate;
   projectTotal: RowTemplate;
   finalTotalMarkup: RowTemplate;
