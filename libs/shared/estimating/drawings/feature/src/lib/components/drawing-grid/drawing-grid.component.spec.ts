@@ -24,6 +24,8 @@ import { ScalesService } from '../../services/scales.service';
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { DrawingGridComponent } from './drawing-grid.component';
+import { take } from 'rxjs/operators';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -101,6 +103,8 @@ describe('DrawingGridComponent', () => {
 
   let stateService: StateService;
 
+  let toastService: ToastService;
+
   const partialExpectedGridOptions = {
     keyExpr: 'id',
     sorting: {
@@ -144,6 +148,9 @@ describe('DrawingGridComponent', () => {
     spyOnAllFunctions(stateService);
     (stateService.exportDrawings as jasmine.Spy).and.returnValue(Promise.resolve());
 
+    toastService = MockService(ToastService);
+    spyOnAllFunctions(toastService);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [
@@ -162,6 +169,7 @@ describe('DrawingGridComponent', () => {
         { provide: DrawingGridConfig, useFactory: () => scalesGridConfigMock },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: TranslocoService },
+        { provide: ToastService, useValue: toastService },
         { provide: StateService, useFactory: () => stateService },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: Router, useFactory: () => router },
@@ -1537,6 +1545,37 @@ describe('DrawingGridComponent', () => {
         sub.unsubscribe();
       }
     }));
+
+    it('should log error and reset progress', (done) => {
+      (stateService.exportDrawings as jasmine.Spy).and.callFake(() => Promise.reject());
+      createComponent();
+      component.drawings = [
+        { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
+        { id: 'drawing-2', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
+        { id: 'drawing-3', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
+        { id: 'drawing-4', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
+      ] as Drawing[];
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getSelectedRowKeys: () => ['drawing-1'],
+          },
+        },
+      } as MEPGridComponent;
+      component.mepGrid.dxGrid.selectedRowKeys = ['drawing-1'];
+      fixture.detectChanges();
+
+      component.download();
+
+      // asserting after timeout to let the promise reject
+      setTimeout(() => {
+        expect(toastService.error).toHaveBeenCalledWith('en.drawings.drawingExportError');
+        component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
+          expect(isBusy).toBe(false);
+          done();
+        });
+      });
+    });
   });
 
   describe('ngOnInit', () => {
