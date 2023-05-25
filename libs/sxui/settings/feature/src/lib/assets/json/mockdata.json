@@ -22,11 +22,15 @@
     "sxVisibilityOptionsData": [
         {
             "id": 1,
-            "name": "Visible"
+            "name": "Not Participating"
         },
         {
             "id": 2,
-            "name": "Hide"
+            "name": "Participating"
+        },
+        {
+            "id": 3,
+            "name": "Refused"
         }
     ],
     "contactsList": [
@@ -76,19 +80,11 @@
     "xRefOptionsData": [
         {
             "id": 1,
-            "xRefMatchName": "Trade Service and Distributor XRefs-1"
+            "xRefMatchName": "Trade Service and Distributor XRefs"
         },
         {
             "id": 2,
-            "xRefMatchName": "Trade Service and Distributor XRefs-2"
-        },
-        {
-            "id": 3,
-            "xRefMatchName": "Trade Service and Distributor XRefs-3"
-        },
-        {
-            "id": 4,
-            "xRefMatchName": "Trade Service and Distributor XRefs-4"
+            "xRefMatchName": "Distributor Only XRefs"
         }
     ],
     "integrationStatusOptions": [
