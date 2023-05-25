@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.ItemLibrary;
 using Newtonsoft.Json;
@@ -11,6 +12,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
   [Binding]
   public sealed class ItemLibrarySteps
   {
+    private CommonHelper _commonHelper;
     private ItemHelper _itemHelper;
     private ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
     private ItemLibrary _updatedItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[1];
@@ -23,8 +25,9 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
 
     private ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
 
-    public ItemLibrarySteps(ItemsPage itemsPage, ItemHelper itemHelper, ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
+    public ItemLibrarySteps(CommonHelper commonHelper, ItemsPage itemsPage, ItemHelper itemHelper, ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
     {
+      _commonHelper = commonHelper;
       _itemLibraryHelper = itemLibraryHelper;
       _itemLibraryPage = itemLibraryPage;
       _itemsPage = itemsPage;
@@ -152,6 +155,20 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     {
       WhenTheEstimatorCreatesAnItemList();
       _itemHelper.CreateItem(naElecItem);
+    }
+
+    [Given(@"the estimator creates a count based Item Library item")]
+    public void GivenTheEstimatorCreatesACountBasedItemLibraryItem()
+    {
+      WhenTheEstimatorCreatesAnItemInAnItemList();
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+    }
+
+    [Given(@"the estimator creates a length based Item Library item")]
+    public void GivenTheEstimatorCreatesALengthBasedItemLibraryItem()
+    {
+      WhenTheEstimatorCreatesALengthBasedItemInAnItemList();
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
     }
 
     [When(@"the estimator creates and take off an item without drawing")]

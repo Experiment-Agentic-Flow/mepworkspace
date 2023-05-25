@@ -1,6 +1,5 @@
 import { Component, Input } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Component({
   selector: 'mep-dimension-cell-template',
@@ -19,7 +18,7 @@ export class DimensionCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  constructor(private translocoLocaleService: TranslocoLocaleService) {
+  constructor() {
     super();
   }
 }

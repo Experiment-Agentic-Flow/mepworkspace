@@ -601,13 +601,13 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  async loadDrawing(drawing: Drawing, renderOnPdfCanvas: boolean) {
+  async loadDrawing(drawing: Drawing) {
     if (!drawing) {
       return;
     }
 
     const backgroundSource = {
-      pdfPath: renderOnPdfCanvas ? drawing.pdfPath : undefined,
+      pdfPath: drawing.pdfPath,
       pngPath: drawing.pngPath,
       svgPath: drawing.imagePath,
       rotation: drawing.rotation || 0,
