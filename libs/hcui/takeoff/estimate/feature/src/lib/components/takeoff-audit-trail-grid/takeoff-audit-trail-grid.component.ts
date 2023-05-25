@@ -67,7 +67,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
   isLinkUnlinkAnnotationEnabled: boolean;
-  isDeleteTakeoffSagaEnabled: boolean;
+  isDeleteTakeoffSagaEnabled: boolean = false;
   isSpinnerVisible: boolean;
   unsubscribe$ = new Subject();
 
@@ -381,7 +381,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             isDeleteTakeoffSagaEnabled && isDeleteTakeoffSuccessfully
         )
       )
-      .subscribe(() => this.refreshGrid());
+      .subscribe(() => {
+        this.refreshGrid();
+        this.onToggleSpinner(false);
+      });
 
     this.stateService.isDeleteTakeoffSagaEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isDeleteTakeoffSagaEnabled = enabled;
@@ -449,6 +452,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         annotationGroupId: estimateLineItem.annotationGroupId,
         estimateId: estimateLineItem.estimateId,
       });
+      this.onToggleSpinner(true);
       return;
     }
 
