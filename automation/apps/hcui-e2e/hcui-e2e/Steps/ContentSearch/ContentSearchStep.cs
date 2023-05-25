@@ -1,8 +1,8 @@
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Content;
 using hcui_e2e.Helpers.CustomAssembly;
-using hcui_e2e.Helpers.CustomItemHelper;
 using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.ContentSearch;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections;
@@ -37,6 +37,7 @@ namespace hcui_e2e.Steps.ContentSearch
     private Content naMechContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
     private Content ukContent = JsonConvert.DeserializeObject<List<Content>>(File.ReadAllText(@"TestData/ContentSearch.json"))[2];
     private ContentSearchHelper _contentSearchHelper;
+    private ContentSearchPage _contentSearchPage;
     private CustomAssemblyHelper _customAssemblyHelper;
     private int index = 0;
     private ProjectHelper _projectHelper;
@@ -44,11 +45,12 @@ namespace hcui_e2e.Steps.ContentSearch
     private string _scenarioRegionIndustry;
     private string quantity = "  10  ";
 
-    public ContenteSearchStep(AuditTrailPage auditTrailPage, CommonHelper commonHelper, CustomAssemblyHelper customAssemblyHelper, ContentSearchHelper contentSearchHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
+    public ContenteSearchStep(AuditTrailPage auditTrailPage, CommonHelper commonHelper, ContentSearchPage contentSearchPage, CustomAssemblyHelper customAssemblyHelper, ContentSearchHelper contentSearchHelper, ProjectHelper projectHelper, ScenarioContext scenarioContext)
     {
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
       _contentSearchHelper = contentSearchHelper;
+      _contentSearchPage = contentSearchPage;
       _customAssemblyHelper = customAssemblyHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
@@ -396,6 +398,22 @@ namespace hcui_e2e.Steps.ContentSearch
     public void WhenTheEstimatorSearchesForLengthBasedTradeServiceItem()
     {
       _contentSearchHelper.SearchContent(naElecTradeServiceItem, _scenarioRegionIndustry);
+    }
+
+    [When(@"the estimator takes off a count based Trade service item")]
+    public void WhenTheEstimatorTakesOffACountBasedTradeServiceItem()
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      WhenTheEstimatorSearchesForContent();
+      WhenTheEstimatorTakesOffTheContent();
+    }
+
+    [When(@"the estimator takes off a length based Trade service item")]
+    public void WhenTheEstimatorTakesOffALengthBasedTradeServiceItem()
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      WhenTheEstimatorSearchesForLengthBasedTradeServiceItem();
+      WhenTheEstimatorTakesOffTheLengthBasedTradeServiceItem();
     }
 
     [When(@"the estimator take off the item")]
