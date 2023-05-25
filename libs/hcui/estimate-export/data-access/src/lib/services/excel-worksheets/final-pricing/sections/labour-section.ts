@@ -34,8 +34,8 @@ export class LabourSection {
     });
 
     const data: FinalPricingSheetTemplate = {
-      labor: {
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.labor'),
+      directLabour: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.directLabour'),
       },
       averageCrewRate: {
         cellValue: this.translocoLocaleService.localizeNumber(

@@ -1334,6 +1334,7 @@
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
       "material": "Material",
       "labor": "Arbeit",
+      "directLabour":"Direct Labor",
       "indirectLabour": "Indirect Labour",
       "equipment": "Mietausrüstung",
       "expenses": "Allgemeine Kosten",
