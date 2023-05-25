@@ -1336,6 +1336,7 @@
       "finalTotalMarkup": "Total final des suppléments et des taxes",
       "material": "Matériel",
       "labor": "Main d'œuvre",
+      "directLabour":"Direct Labor",
       "indirectLabour": "Indirect Labour",
       "equipment": "Matériel de location",
       "expenses": "Frais généraux",

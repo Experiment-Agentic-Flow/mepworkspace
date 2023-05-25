@@ -281,6 +281,7 @@ export class OldEstimateExportService {
     const language = this.translocoService.getActiveLang();
     const data: FinalPricingSheetTemplate = {
       averageCrewRate: null,
+      directLabour: null,
       directLabourSubTotal: null,
       indirectLabour: null,
       indirectLabourSubTotal: null,
