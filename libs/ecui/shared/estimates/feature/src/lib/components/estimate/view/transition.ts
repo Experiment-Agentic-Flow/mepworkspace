@@ -224,28 +224,45 @@ export class Transition {
         }
     }
 
-    refreshGridAfterAddingItems(firstItemId: string) {
+    refreshGridAfterAddingItems(itemIdOrIds: string | string[], focusedItemRowCallback?: (rowIndex: number) => void) {
+        let itemIds = Array.isArray(itemIdOrIds) ? itemIdOrIds : [itemIdOrIds];
+      
         // inform the view state.  This will case the new view to be built using the records in the estimate and
         //this.viewState.setViewRecsImmediate("EstimateItem", this.estimate.estimateItems.getAll(), EstimateItemGroupRow.factory);
         this.viewState.refreshGrid(ViewTableRowsChangedReason.rows, () => {
 
-            // try to set the focus on the takeoff column of the first row that was added
-            // TODO: this needs work
-            const rowIndex = this.viewState.viewTable.getRowIndexFromId(firstItemId);
+            // try to set the focus on the takeoff column (or desrip column if not takeoff column available) of the first row that was added and is in this view
 
-            let colIndex = 0
+            // find the first item that is in this view
+            let rowIndex = -1;
+            for (let ix = 0; ix < itemIds.length; ++ix) {
+              rowIndex = this.viewState.viewTable.getRowIndexFromId(itemIds[ix]);
+              if (rowIndex >= 0)
+                break;
+            }
+
+            let colIndex = 0;
             for (let ix = 0; ix < this.viewState.columns.length; ++ix) {
-                if (this.viewState.columns[ix].fieldName === EstimateItem.nameof("takeoffQuantity")) {
+                const fieldName = this.viewState.columns[ix].fieldName;
+                if (fieldName === EstimateItem.nameof("takeoffQuantity")) {
                     colIndex = ix;
                     break;
+                } else if (fieldName === EstimateItem.nameof("description")) {
+                    colIndex = ix;
                 }
             }
 
             if (rowIndex >= 0 && colIndex >= 0) {
                 this.viewState.setSelectionToCell(rowIndex, colIndex);
-                // Simulate focus to start editing
                 this.viewState.setFocusOnGrid();
-                const res = this.viewState.grid.grid.startEditing();
+            }
+
+            if (rowIndex >= 0) {
+                this.viewState.gridSelectedItemChangedHandler();
+            } 
+            
+            if (focusedItemRowCallback) {
+              focusedItemRowCallback(rowIndex);
             }
         });
     }
