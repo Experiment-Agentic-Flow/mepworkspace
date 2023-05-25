@@ -5,4 +5,9 @@
       data-test="customItemTakeoffDetail"
     ></mep-custom-items-takeoff-detail>
   </div>
+
+  <div *mepFormTemplate="let form of 'priceLaborDetails'">
+    <mep-takeoff-pricing [currency]="currency$ | async"></mep-takeoff-pricing>
+    <mep-takeoff-labor></mep-takeoff-labor>
+  </div>
 </mep-takeoff-panel>

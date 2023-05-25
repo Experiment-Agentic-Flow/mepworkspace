@@ -40,7 +40,6 @@ import { ToolsService } from '../../services/tools.service';
   styleUrls: ['./canvas.component.css'],
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
-  private renderPdfOnCanvas = false;
   private unsubscribe$ = new Subject();
 
   foregroundCanvasVisible: boolean;
@@ -56,10 +55,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private activeCanvasService: ActiveCanvasService,
     private toolsService: ToolsService
   ) {
-    stateService.enableRenderPDFOnCanvas$.pipe(takeUntil(this.unsubscribe$)).subscribe((enableRenderPDFOnCanvas) => {
-      this.renderPdfOnCanvas = enableRenderPDFOnCanvas;
-    });
-
     stateService.polarSettings$.pipe(takeUntil(this.unsubscribe$)).subscribe((polarSettings) => {
       this.polarSettings = polarSettings;
     });
@@ -239,7 +234,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
     if (changes.activeDrawing) {
       this.activeCanvasService.whenViewportIsSet(() => {
-        this.canvasManager.loadDrawing({ ...this.activeDrawing }, this.renderPdfOnCanvas);
+        this.canvasManager.loadDrawing({ ...this.activeDrawing });
       });
     }
 
