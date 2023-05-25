@@ -19,7 +19,7 @@ export class LabourSection {
 
     const childRows = [];
     closeoutState.labor.indirectLaborCrewItemList?.forEach((indirectLabourItem) => {
-      if (indirectLabourItem.cost > 0) {
+      if (indirectLabourItem.total > 0) {
         const description = indirectLabourItem.description;
         const hours = this.translocoLocaleService.localizeNumber(indirectLabourItem.hours, 'decimal');
         const indirectLabourItemRate = this.translocoLocaleService.localizeNumber(indirectLabourItem.hourlyCost,'decimal', undefined, { minimumFractionDigits: 2 });
