@@ -11,6 +11,8 @@ import { Observable, of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ColumnNames, TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
+import { By } from '@angular/platform-browser';
+import { ItemType } from './configuration/takeoff-item-grid-config';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;

@@ -95,20 +95,14 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     let itemType = cell.row.data.itemType;
     let isReadOnlyCell = false;
 
-    if (dataField !== 'itemDescription' && dataField !== 'itemType') {
-      let allValues = this.gridConfig.getValues(itemType);
-      let enable;
-      if (allValues) {
-        enable = allValues.find(f => f === dataField);
-      }
+    let validatedResult = this.validateIsReadOnlyField(dataField, itemType);
 
-      if (!enable) {
-        isReadOnlyCell = true;
-        return {
-          isReadOnly: isReadOnlyCell
-        };
-      }
+    if (!validatedResult) {
+      isReadOnlyCell = true;
     }
+    return {
+      isReadOnly: isReadOnlyCell
+    };
   }
 
   setUpGridOptions() {
@@ -145,16 +139,21 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     let dataField = e.dataField;
     let itemType = e.row?.data.itemType;
 
-    if (dataField !== 'itemDescription' && dataField !== 'itemType') {
-      let allValues = this.gridConfig.getValues(itemType);
-      let enable;
-      if (allValues) {
-        enable = allValues.find(f => f === dataField);
-      }
+    let validatedResult = this.validateIsReadOnlyField(dataField, itemType);
+    if (!validatedResult) {
+      e.component.cancelEditData();
+    }
+  }
 
-      if (!enable) {
-        e.component.cancelEditData();
+  validateIsReadOnlyField(dataField, itemType) {
+    if (dataField !== 'itemDescription' && dataField !== 'itemType') {
+      let appropriateTakeoffQuantities  = this.gridConfig.acquireReleventTakeoffQuantities(itemType);
+      let isExists;
+      if (appropriateTakeoffQuantities) {
+        isExists = appropriateTakeoffQuantities.find(tq => tq === dataField);
       }
+      return isExists;
+    }
 
 
   onGridRowSelectionChange(e){
