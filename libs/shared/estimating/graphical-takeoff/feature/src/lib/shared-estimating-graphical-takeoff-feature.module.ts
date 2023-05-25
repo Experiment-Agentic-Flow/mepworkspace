@@ -35,6 +35,7 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
 import { OverlaySettingsComponent } from './components/overlay-settings/overlay-settings.component';
 import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
+import { SharedEstimatingAutoRenameFeatureModule } from '@hcworkspace/shared/estimating/auto-rename/feature';
 
 @NgModule({
   imports: [
@@ -60,7 +61,8 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     TranslocoLocaleModule.forRoot(),
     SharedUserInterfaceMepInfographicModule,
     SharedUserInterfaceToggleButtonModule,
-    SharedUserInterfaceDirectivesModule
+    SharedUserInterfaceDirectivesModule,
+    SharedEstimatingAutoRenameFeatureModule
   ],
   declarations: [
     MainGraphicalTakeoffComponent,
