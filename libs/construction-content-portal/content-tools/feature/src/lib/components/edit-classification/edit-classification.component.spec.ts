@@ -68,6 +68,27 @@ describe('EditClassificationComponent', () => {
     });
   });
 
+  describe('edit icon disable behaviour', () => {
+    const cases = [
+      {
+        data: { event : { row: { data: { status: ApprovalStatusEnum.PendingApproval } } } },
+        expected: true
+      },
+      {
+        data: { event : { row: { data: { status: ApprovalStatusEnum.Approved } } } },
+        expected: false
+      }
+    ]
+
+    cases.forEach(c=>{
+      it('should view/hide edit icon', () => {
+        spyOn(component, 'isEditIconDisabled').and.callThrough();
+        const result = component.isEditIconDisabled(c.data.event);
+        expect(result).toEqual(c.expected);
+      });
+    });
+  });
+
   describe('getClass', () => {
     const cases = [
       {
