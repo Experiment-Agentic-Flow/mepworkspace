@@ -1336,6 +1336,7 @@
       "finalTotalMarkup": "Final Total Markups and Taxes",
       "material": "Material",
       "labor": "Labor",
+      "indirectLabour": "Indirect Labour",
       "equipment": "Rental Equipment",
       "expenses": "General Expenses",
       "tax": "Tax",
@@ -1351,6 +1352,7 @@
       "readExcelTemplateError": "Failed to read Excel template",
       "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
       "directLabourSubTotal": "Direct Labor Sub-Total",
+      "indirectLabourSubTotal": "Indirect Labour Sub-Total",
       "labourSubTotal": "Labor Sub-Total",
       "quantityAtRate": "({{quantity}} @ {{rate}})",
       "rateTypeList": {
