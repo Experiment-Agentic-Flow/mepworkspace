@@ -208,4 +208,14 @@ describe('QuickConnectorShellComponent', () => {
     expect(spy).toHaveBeenCalled();
     expect(emittedConsent).toBeTruthy();
   });
+
+  it('initializeWhenLayoutIsChanged', () => {
+    spyOn((component as any).handlerService, 'resetErrorsAndWarnings');
+    spyOn((component as any).storeSolutions, "dispatch");
+
+    component.initializeWhenLayoutIsChanged();
+
+    expect((component as any).handlerService.resetErrorsAndWarnings).toHaveBeenCalledTimes(1);
+    expect((component as any).storeSolutions.dispatch).toHaveBeenCalledTimes(2);
+  });
 });

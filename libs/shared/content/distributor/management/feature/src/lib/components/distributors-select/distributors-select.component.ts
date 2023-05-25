@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { DistributorsSelectGridColumnDefinition } from './configuration/distributors-select-grid-column-defenition';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
@@ -30,37 +30,35 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.gridOptions = this.setupGridOptions();
-    this.setupDataSource();
+    this.loadApprovedDistributors();
   }
 
-  private setupDataSource() {
-    this.gridOptions.dataSource = new DataSource(
-      new CustomStore({
-        load: this.loadApprovedDistributors
-      })
-    );
-  };
+  async loadApprovedDistributors() {
+    let distributors: MyDistributor[] = [];
+    const response = await this.loadDistributorsByPage();
+    distributors = [...response.distributors];
 
-  loadApprovedDistributors = (loadOptions): Promise<{ data: MyDistributor[], totalCount: number }> => {
-    const pageNumber = loadOptions['skip'] === 0 ? 1 : Math.floor(loadOptions['skip'] / loadOptions['take'] + 1);
-    const pageSize = loadOptions['take'];
+    for (let index = 2; index <= response.totalPages; index++) {
+      const nextPageResponse = await this.loadDistributorsByPage(index);
+      distributors = [...distributors, ...nextPageResponse.distributors];
+    }
 
-    this.distributorManagementFacade.loadMyDistributors(pageNumber, pageSize);
+    this.gridOptions.dataSource = distributors;
+  }
 
-    return new Promise((resolve, reject) => {
-      this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe))
-        .subscribe((response) => {
-          if(response) {
-            let approvedDistributors = response.items.filter((distributor) => distributor.status === DistributorStatus.Approved);
-            resolve({data: approvedDistributors, totalCount: response.totalItems})
+  async loadDistributorsByPage(pageNumber = 1): Promise<{distributors: MyDistributor[], totalPages: number}> {
+    return new Promise((resolve) => {
+      this.distributorManagementFacade.loadMyDistributors(pageNumber);
+
+      combineLatest([this.distributorManagementFacade.myDistributors$, this.distributorManagementFacade.approvedDistributors$])
+        .pipe(takeUntil(this.unsubscribe))
+        .subscribe(([response, approvedDistributors]) => {
+          if(response && approvedDistributors) {
+            resolve({ distributors: approvedDistributors, totalPages: response.totalPages });
           }
-        }
-      ),
-      (error) => {
-        reject({data: [], totalCount: 0})
-      }
+        });
     });
-  };
+  }
 
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
@@ -83,7 +81,7 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
     };
     options.remoteOperations = true;
     options.scrolling.rowRenderingMode = 'virtual';
-    options.scrolling.mode = 'standard';
+    options.scrolling.mode = 'virtual';
     options.paging.pageSize = 100;
 
     return options;

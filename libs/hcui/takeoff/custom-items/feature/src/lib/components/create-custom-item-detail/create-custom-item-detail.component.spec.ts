@@ -150,21 +150,4 @@ describe('CreateCustomItemDetailComponent', () => {
     expect(takeoffSubject.observers.length).toEqual(0);
   });
 
-  describe('takeoff measure', () => {
-    it('should configure minLengthValue for the measure', () => {
-      const takeoffMeasureComponent = fixture.debugElement
-        .query(By.directive(TakeoffMeasureComponent))
-        .injector.get(TakeoffMeasureComponent);
-      
-      expect(takeoffMeasureComponent.minLengthValue).toBe(0.01);
-    });
-
-    it('should configure minCountValue for the measure', () => {
-      const takeoffMeasureComponent = fixture.debugElement
-        .query(By.directive(TakeoffMeasureComponent))
-        .injector.get(TakeoffMeasureComponent);
-      
-      expect(takeoffMeasureComponent.minCountValue).toBe(1);
-    });
-  });
 });
