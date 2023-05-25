@@ -19,4 +19,16 @@ describe('CellValidationEditTemplateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+  
+  it('onDataChange() should  call setValue()', () => {
+    const fixture = TestBed.createComponent(CellValidationEditTemplateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const cellInfo: any = { value: ['1', '2', '3'], data: { sizes: ['1', '2', '3'] }, setValue: () => {} };
+    const setSpy = spyOn(cellInfo, 'setValue');
+    component.onDataChange({value: 2}, cellInfo);
+
+    expect(setSpy).toHaveBeenCalled();
+  });
 });
