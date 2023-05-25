@@ -14,6 +14,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { AptrinsicService, GainsightHelper, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { AptrinsicConstants } from '../gainsight/aptrinsic-constants';
+import * as fromQCShellAction from './../+state/quick-connector-shell.actions';
 
 @Component({
   selector: 'hcworkspace-quick-connector-shell',
@@ -69,6 +70,15 @@ export class QuickConnectorShellComponent implements OnInit {
     this.setupDataSharing();
     // Check for errors
     this.setError();
+  }
+
+    /**
+   * Initialize the state when  layout will be changed
+   */
+  initializeWhenLayoutIsChanged(){
+    this.handlerService.resetErrorsAndWarnings();
+    this.storeSolutions.dispatch(fromQCShellAction.refreshState());
+    this.storeSolutions.dispatch(fromQCShellAction.loadSolutions());
   }
 
   /**
