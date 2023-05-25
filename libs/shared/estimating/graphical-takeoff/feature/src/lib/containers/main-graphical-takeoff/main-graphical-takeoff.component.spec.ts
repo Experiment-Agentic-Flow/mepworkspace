@@ -1616,6 +1616,29 @@ describe('MainGraphicalTakeoffComponent', () => {
           expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
           expect(component.processCommand).not.toHaveBeenCalled();
         }));
+
+        it('should show toaster on error', fakeAsync(() => {
+          let rejectPromise;
+          const promise = new Promise<void>((_resolve, reject) => {
+            rejectPromise = reject;
+          });
+          (exportService.exportDrawingWithAnnotations as jasmine.Spy).and.callFake(() => promise);
+
+          const canvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.downloadActiveDrawing,
+          };
+          component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
+          spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
+
+          component.onToolSelected(canvasCommand);
+          expect(toastService.error).not.toHaveBeenCalled();
+
+          rejectPromise('😢');
+          tick();
+
+          expect(toastService.error).toHaveBeenCalledWith('en.drawings.drawingExportError');
+        }));
       });
 
       it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
