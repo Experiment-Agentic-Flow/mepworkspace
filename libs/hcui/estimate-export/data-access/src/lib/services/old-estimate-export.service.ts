@@ -282,6 +282,8 @@ export class OldEstimateExportService {
     const data: FinalPricingSheetTemplate = {
       averageCrewRate: null,
       directLabourSubTotal: null,
+      indirectLabour: null,
+      indirectLabourSubTotal: null,
       estimateExport: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateExport'),
       },

@@ -1334,6 +1334,7 @@
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
       "material": "Material",
       "labor": "Arbeit",
+      "indirectLabour": "Indirect Labour",
       "equipment": "Mietausrüstung",
       "expenses": "Allgemeine Kosten",
       "tax": "MWST",
@@ -1349,6 +1350,7 @@
       "readExcelTemplateError": "Excel-Vorlage konnte nicht gelesen werden",
       "averageCrewRate": "[Direct Labor Rate (Average Crew Rate)]",
       "directLabourSubTotal": "[Direct Labor Sub-Total]",
+      "indirectLabourSubTotal": "Indirect Labour Sub-Total",
       "labourSubTotal": "[Labor Sub-Total]",
       "quantityAtRate": "({{quantity}} @ {{rate}})",
       "rateTypeList": {

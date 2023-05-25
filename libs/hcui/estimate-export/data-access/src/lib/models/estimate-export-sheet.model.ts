@@ -29,6 +29,8 @@ export interface FinalPricingSheetTemplate {
   laborPricing_overhead: RowTemplate;
   laborPricing_markup: RowTemplate;
   laborPricing_total: RowTemplate;
+  indirectLabour: RowTemplate,
+  indirectLabourSubTotal: RowTemplate,
   equipment: RowTemplate;
   equipment_total: RowTemplate;
   equipment_subtotal: RowTemplate;

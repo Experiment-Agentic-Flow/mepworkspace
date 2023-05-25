@@ -16,6 +16,23 @@ export class LabourSection {
   
   getData(closeoutState: CloseoutState, estimate: Estimate) {   
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;   
+
+    const childRows = [];
+    closeoutState.labor.indirectLaborCrewItemList?.forEach((indirectLabourItem) => {
+      if (indirectLabourItem.cost > 0) {
+        const description = indirectLabourItem.description;
+        const hours = this.translocoLocaleService.localizeNumber(indirectLabourItem.hours, 'decimal');
+        const indirectLabourItemRate = this.translocoLocaleService.localizeNumber(indirectLabourItem.hourlyCost,'decimal', undefined, { minimumFractionDigits: 2 });
+        const totalText = this.translocoLocaleService.localizeNumber(indirectLabourItem.total, 'decimal', undefined, { minimumFractionDigits: 2 });
+        const translatedHours = this.translocoService.translate('estimateExport.finalPricing.rateTypeList.hours');
+       
+        const translatedHeader = `${description} (${hours} ${translatedHours} @ ${indirectLabourItemRate})`;
+        const childRow = { cellValue: totalText, translatedHeader: translatedHeader}; 
+       
+        childRows.push(childRow);
+      }
+    });
+
     const data: FinalPricingSheetTemplate = {
       labor: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.labor'),
@@ -40,6 +57,21 @@ export class LabourSection {
         ),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.directLabourSubTotal') +
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+      },
+      indirectLabour: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.indirectLabour'),
+        childRows: childRows,
+      },
+      indirectLabourSubTotal: {
+        cellValue: this.translocoLocaleService.localizeNumber(
+          finalPricingState.laborPricing.indirectLaborTotalCost,
+          'decimal',
+          undefined,
+          { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        ),
+        translatedHeader:
+          this.translocoService.translate('estimateExport.finalPricing.indirectLabourSubTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       laborPricing_subtotal: {
