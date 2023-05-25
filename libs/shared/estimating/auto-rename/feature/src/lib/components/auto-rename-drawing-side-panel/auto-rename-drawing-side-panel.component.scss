@@ -2,9 +2,6 @@
 
 :host ::ng-deep .drawingAutoRenameSidePanelContainer #drawingAutoRenameSlider {
   #sidePanel {
-    z-index: 10012;
-    height: 100vh;
-
     .header {
       background-color: $col_gray_light;
       height: 48px;
@@ -24,14 +21,10 @@
       margin: 4px 0 0 0;
     }
 
-    .panel-content {
-      height: calc(100% - 48px);
-    }
-
     .panel-footer {
       display: flex;
       padding-right: 5px;
-      gap:8px;
+      gap: 8px;
     }
   }
 }
