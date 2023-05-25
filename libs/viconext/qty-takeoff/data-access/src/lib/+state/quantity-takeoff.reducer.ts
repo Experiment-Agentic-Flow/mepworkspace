@@ -1,10 +1,11 @@
-import { Action, ActionReducer, combineReducers, createFeatureSelector, createReducer, INIT, on } from '@ngrx/store';
+import { Action, ActionReducer, combineReducers, createFeatureSelector, createReducer, INIT, on, State } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
-import { quantityTakeoffPanelReducer, QuantityTakeoffPanelState } from './quantity-takeoff-panel/quantity-takeoff-panel.reducer';
-import { quantityTakeoffItemDetailReducer, QuantityTakeoffItemDetailsState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
-import { QuantityTakeoffItemQuantitiesState, quantityTakeoffItemQuantitiesReducer } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
+import { initialPanelState, quantityTakeoffPanelReducer, QuantityTakeoffPanelState } from './quantity-takeoff-panel/quantity-takeoff-panel.reducer';
+import { initialDetailState, quantityTakeoffItemDetailReducer, QuantityTakeoffItemDetailsState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
+import { QuantityTakeoffItemQuantitiesState, initialQuantitiesState, quantityTakeoffItemQuantitiesReducer } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
+import { QuantityTakeoffManagerState, quantityTakeoffManagerReducer } from './quantity-takeoff-manager/quantity-takeoff-manager.reducer';
 
 export const QUANTITY_TAKEOFF_FEATURE_KEY = 'quantityTakeoff';
 export const getQuantityTakeoffState = createFeatureSelector<QuantityTakeoffState>(QUANTITY_TAKEOFF_FEATURE_KEY);
@@ -29,14 +30,16 @@ export interface QuantityTakeoffState {
   id: QuantityTakeoffIdState;
   quantityTakeoffItemDetails: QuantityTakeoffItemDetailsState;
   quantityTakeoffPanel: QuantityTakeoffPanelState;
-  qunatityTakeoffItemQuantities: QuantityTakeoffItemQuantitiesState;
+  quantityTakeoffItemQuantities: QuantityTakeoffItemQuantitiesState;
+  quantityTakeoffManager: QuantityTakeoffManagerState
 }
 
 export const quantityTakeoffReducer = combineReducers<QuantityTakeoffState>({
   id: quantityTakeoffIdReducer,
   quantityTakeoffItemDetails: quantityTakeoffItemDetailReducer,
   quantityTakeoffPanel: quantityTakeoffPanelReducer,
-  qunatityTakeoffItemQuantities: quantityTakeoffItemQuantitiesReducer
+  quantityTakeoffItemQuantities: quantityTakeoffItemQuantitiesReducer,
+  quantityTakeoffManager: quantityTakeoffManagerReducer
 });
 
 const clearStateActionTypes = [
@@ -45,10 +48,17 @@ const clearStateActionTypes = [
   QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled.type,
   QuantityTakeoffPanelAction.quantityTakeoffPanelClosed.type,
 ] as string[];
-export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
-  return (state: T, action: Action) => {
+export const clearPanelRelatedFeatureState = <T>(reducer: ActionReducer<QuantityTakeoffState, Action>) => {
+  return (state: QuantityTakeoffState, action: Action) => {
     if (clearStateActionTypes.includes(action?.type)) {
       return reducer(undefined, { type: INIT });
+      return reducer({
+        id: undefined,
+        quantityTakeoffPanel: initialPanelState,
+        quantityTakeoffItemDetails: initialDetailState,
+        quantityTakeoffItemQuantities: initialQuantitiesState,
+        quantityTakeoffManager: state.quantityTakeoffManager
+      }, { type: INIT });
     }
     return reducer(state, action);
   };

@@ -19,5 +19,55 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
+  describe('quantityTakeoffItemCountUpdated', () => {
+    it('should update count', () => {
+      const value = 1;
+      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value: value }));
+
+      expect(result.count).toEqual(value);
+    });
+  });
+
+  describe('quantityTakeoffItemElementSurfaceAreaUpdated', () => {
+    it('should update elementSurfaceArea', () => {
+      const value = 1;
+      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value: value }));
+
+      expect(result.elementSurfaceArea).toEqual(value);
+    });
+  });
   
+  describe('quantityTakeoffItemHeightUpdated', () => {
+    it('should update height', () => {
+      const value = 1;
+      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value: value }));
+
+      expect(result.height).toEqual(value);
+    });
+  });
+  
+  describe('quantityTakeoffItemPerimeterUpdated', () => {
+    it('should update perimeter', () => {
+      const value = 1;
+      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value: value }));
+
+      expect(result.perimeter).toEqual(value);
+    });
+  });
+  
+  describe('quantityTakeoffItemWidthUpdated', () => {
+    it('should update width', () => {
+      const value = 1;
+      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value: value }));
+
+      expect(result.width).toEqual(value);
+    });
+  });
+
+  describe('clearState', () => {
+    it('shouldclear state on item type change', () => {
+      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.clearState());
+      expect(result).toEqual(initialQuantitiesState);
+    });
+  });
 });

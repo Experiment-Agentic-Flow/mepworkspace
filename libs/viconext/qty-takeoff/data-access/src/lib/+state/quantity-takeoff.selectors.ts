@@ -10,6 +10,6 @@ export const getQuantityTakeoff = createSelector(getQuantityTakeoffState, (state
   return {
     id: state.id.value,
     ...state.quantityTakeoffItemDetails,
-    ...state.qunatityTakeoffItemQuantities
+    ...state.quantityTakeoffItemQuantities
   } as QuantityTakeoffItem;
 });

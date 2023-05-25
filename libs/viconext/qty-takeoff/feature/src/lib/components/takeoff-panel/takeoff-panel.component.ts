@@ -11,7 +11,6 @@ import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffItemQuantitiesFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
-import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 
 @Component({
   selector: 'mep-takeoff-panel',
@@ -36,10 +35,9 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   showTakeoffQuantitiesSection = false;
   isWindowItemType = false;
   windowItemType = "Window";
-  pipeFittingItemType= "Pipe Fitting";
+  pipeFittingItemType = "Pipe Fitting";
 
-  constructor(formBuilder: FormBuilder, private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade, private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,
-    private itemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade) {
+  constructor(formBuilder: FormBuilder, private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade, private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade) {
     this.takeoffPanelForm = formBuilder.group({});
   }
 
@@ -53,21 +51,18 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
       this.handlePanelCancelled();
     });
 
-    this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType)=>{
+    this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
       this.onItemTypeChange(itemType);
     });
   }
 
   onItemTypeChange(itemType){
-    this.itemQuantitiesFacade.clearState();
-    if(itemType){
       if(itemType === this.windowItemType || itemType === this.pipeFittingItemType){
         this.showTakeoffQuantitiesSection = true;
         this.isWindowItemType = itemType === this.windowItemType;
         return;
-      }
     }
-      this.showTakeoffQuantitiesSection = false;
+    this.showTakeoffQuantitiesSection = false;
   }
 
   onPanelCloseClick() {
@@ -84,7 +79,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   private handlePanelCancelled() {
-   this.quantityTakeoffPanelFacade.quantityTakeoffPanelCancelled();
+    this.quantityTakeoffPanelFacade.quantityTakeoffPanelCancelled();
     this.isOpen = false;
   }
 

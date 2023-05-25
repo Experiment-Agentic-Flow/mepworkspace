@@ -5,10 +5,10 @@ import { QuantityTakeoffItemQuantities } from '@hcworkspace/viconext/qty-takeoff
 
 export const getQuantityTakeoffItemQuantitiesState = createSelector(
   getQuantityTakeoffState,
-  (state: QuantityTakeoffState) => state.qunatityTakeoffItemQuantities
+  (state: QuantityTakeoffState) => state.quantityTakeoffItemQuantities
 );
 
-export const getQuantityTakeoffItemDetails = createSelector(getQuantityTakeoffItemQuantitiesState, (state: QuantityTakeoffItemQuantities) => {
+export const getQuantityTakeoffItemQuantities = createSelector(getQuantityTakeoffItemQuantitiesState, (state: QuantityTakeoffItemQuantities) => {
     const { ...itemQuantities } = state
     return itemQuantities as QuantityTakeoffItemQuantities;
 });
