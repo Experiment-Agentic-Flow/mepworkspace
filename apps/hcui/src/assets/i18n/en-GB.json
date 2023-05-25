@@ -1356,12 +1356,13 @@
       "indirectLabourSubTotal": "Indirect Labour Sub-Total",
       "labourSubTotal": "Labour Sub-Total",
       "quantityAtRate": "({{quantity}} @ {{rate}})", 
+      "hrs": "hrs", 
       "rateTypeList": {
         "hours": "Hours",
         "days": "Days",
         "weeks": "Weeks",
         "months": "Months"
-      }      
+      }
     },
     "drawings": {
       "drawingsSheet": "Drawings",

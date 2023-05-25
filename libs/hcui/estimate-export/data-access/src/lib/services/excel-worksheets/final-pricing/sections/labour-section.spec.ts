@@ -100,11 +100,11 @@ describe('LabourSection', () => {
           translatedHeader: 'en.estimateExport.finalPricing.indirectLabour',
           childRows: [
             {
-              translatedHeader: 'foreman (10 en.estimateExport.finalPricing.rateTypeList.hours @ 35.25)',
+              translatedHeader: 'foreman (10 en.estimateExport.finalPricing.hrs @ 35.25)',
               cellValue: '352.50',
             },
             {
-              translatedHeader: 'Project Manager (5 en.estimateExport.finalPricing.rateTypeList.hours @ 49.56)',
+              translatedHeader: 'Project Manager (5 en.estimateExport.finalPricing.hrs @ 49.56)',
               cellValue: '247.80',
             },
           ],
