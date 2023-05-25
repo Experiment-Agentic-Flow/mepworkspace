@@ -448,8 +448,8 @@ describe('TakeoffAuditTrailComponent', () => {
 
   describe('onAnnotationLinkClicked', () => {
     [
-      { isOpen: false, lineItemId: "12384", isAnnotationDetailsPanelVisible: false},
-      { isOpen: true, lineItemId: "987634", isAnnotationDetailsPanelVisible: false},
+      { isOpen: false, lineItemId: "12384", isAnnotationDetailsPanelVisible: false },
+      { isOpen: true, lineItemId: "987634", isAnnotationDetailsPanelVisible: false },
     ].forEach((testCase) => {
       it('should emit onLinkAnnotationClicked event with the isOpen value', () => {
         const annotationLinkIconClickedSpy = spyOn(component.onLinkAnnotationClicked, 'emit');

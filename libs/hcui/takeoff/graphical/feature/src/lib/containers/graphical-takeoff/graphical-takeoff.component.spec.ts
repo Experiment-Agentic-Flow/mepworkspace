@@ -2256,7 +2256,7 @@ describe('GraphicalTakeoffComponent', () => {
   describe('linkAnnotation', () => {
     [
       { isOpen: true, lineItemId: 'estimate-id', isAnnotationDetailsPanelVisible: false },
-      { isOpen: false, lineItemId: 'estimate-id',  isAnnotationDetailsPanelVisible: true}
+      { isOpen: false, lineItemId: 'estimate-id', isAnnotationDetailsPanelVisible: false }
     ].forEach((testCase) => {
       it('should call toggleAnnotationLink with isOpen value on onLinkChange', () => {
         const drawingSnackBarService = TestBed.inject(DrawingCanvasSnackbarService);
