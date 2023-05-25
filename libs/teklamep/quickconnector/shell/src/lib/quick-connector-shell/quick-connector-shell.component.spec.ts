@@ -17,7 +17,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TeklamepSharedDataSharingModule } from '@hcworkspace/teklamep/shared/data-sharing';
 import { AptrinsicService, IdentifyService } from '@hcworkspace/teklamep/shared/gainsight';
 import { BehaviorSubject } from 'rxjs';
-import { UserConfig as SharedUserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { MockComponent } from 'ng-mocks';
 
 describe('QuickConnectorShellComponent', () => {
   let component: QuickConnectorShellComponent;
@@ -44,7 +44,11 @@ describe('QuickConnectorShellComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [QuickConnectorShellComponent, SolutionDetailsComponent, SolutionListComponent],
+      declarations: [
+        QuickConnectorShellComponent,
+        MockComponent(SolutionDetailsComponent),
+        MockComponent(SolutionListComponent),
+      ],
       imports: [
         TeklamepSharedButtonsModule,
         TranslocoTestingModule,
