@@ -1,13 +1,9 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { EditClassificationModel, ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
 import { DxTreeListComponent } from 'devextreme-angular';
-import { custom } from 'devextreme/ui/dialog';
-import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import mockData from '../../assets/json/edit-classification.json';
 import componentGroupsMock from '../../assets/json/component-groups.json';
 import productClassesMock from '../../assets/json/product-classes.json';
-import { TranslocoService } from '@ngneat/transloco';
-
 @Component({
   selector: 'mep-edit-classification',
   templateUrl: './edit-classification.component.html',
@@ -27,14 +23,13 @@ export class EditClassificationComponent implements OnInit {
   public addNewGroupPopupLabel: string;
   public newGroupValue: string;
   public newGroupObj: EditClassificationModel;
-  public dialogFns: DialogFnsType = { alert, custom };
   public popoverVisible: boolean = false;
   public selectedRow;
   public popoverTarget: string;
   public selectedParentName: string;
   public approvalStatusEnum = ApprovalStatusEnum;
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor() {}
 
   ngOnInit(): void {
     this.editClassificationDataSource = mockData;
@@ -49,6 +44,10 @@ export class EditClassificationComponent implements OnInit {
 
   public isEditIconVisible(e) {
     return e.row.data.isGroup ? false : true;
+  }
+
+  public isEditIconDisabled(e) {
+    return e.row.data.status === ApprovalStatusEnum.PendingApproval ? true : false;
   }
 
   public getStatusColorClass = (status: string) => {
@@ -114,34 +113,6 @@ export class EditClassificationComponent implements OnInit {
 
   public onEditCellValue(data) {
     data.changes[0].data.status = ApprovalStatusEnum.PendingApproval;
-  }
-
-  public canDeactivate() {
-    const result = this.dialogFns
-      .custom({
-        title: this.translocoService.translate(`contentTools.confirmation`),
-        messageHtml: this.translocoService.translate(`contentTools.exitScreenConfirmMessage`),
-        buttons: [
-          {
-            text: this.translocoService.translate(`contentTools.no`),
-            elementAttr: { class: 'modal-blue-button' },
-            onClick: () => {
-              return false;
-            },
-          },
-          {
-            text: this.translocoService.translate(`contentTools.yes`),
-            onClick: () => {
-              return true;
-            },
-          }
-        ],
-        showTitle: true,
-      })
-      .show();
-    return result.then((dialogResult) => {
-      return dialogResult;
-    });
   }
 
   public onMoreItemsClick(data){
