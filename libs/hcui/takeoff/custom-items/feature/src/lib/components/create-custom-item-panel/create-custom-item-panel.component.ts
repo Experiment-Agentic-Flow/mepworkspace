@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input } from '@angular/core';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -8,6 +8,7 @@ import { Subject } from 'rxjs';
 })
 export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject();
+  @Input() isAutoFittingsEnabled = false;
 
   constructor() {}
 
