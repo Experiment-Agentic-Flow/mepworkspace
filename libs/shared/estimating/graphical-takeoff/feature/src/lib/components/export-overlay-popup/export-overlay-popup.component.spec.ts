@@ -108,5 +108,32 @@ describe('ExportOverlayDialogComponent', () => {
       tick();
       expect(component.exportInProgress).toBe(false);
     }));
+
+    it('should reset progress on error', fakeAsync(() => {
+      let rejectPromise;
+      const promise = new Promise<void>((_resolve, reject) => {
+        rejectPromise = reject;
+      });
+      (exportService.exportOverlay as jasmine.Spy).and.callFake(() => promise);
+
+      component.selectedOverlays = new Set(['5678']);
+      component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
+
+      expect(component.exportInProgress).toBe(false);
+
+      component.exportSelectedOverlays();
+      expect(component.exportInProgress).toBe(true);
+
+      tick();
+      expect(component.exportInProgress).toBe(true);
+
+      spyOn(console, 'error');
+
+      rejectPromise('😢');
+      tick();
+      expect(component.exportInProgress).toBe(false);
+
+      expect(console.error).toHaveBeenCalledWith('😢');
+    }));
   });
 });
