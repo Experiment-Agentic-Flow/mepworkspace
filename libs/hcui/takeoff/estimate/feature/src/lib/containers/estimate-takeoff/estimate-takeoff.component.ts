@@ -30,6 +30,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.selectedEstimate$,
     ]).pipe(
       filter(([hvacIndustryEnabled, selectedEstimate]) => Boolean(selectedEstimate)),
+      takeUntil(this.isDestroyed$),
       map(([hvacIndustryEnabled, selectedEstimate]) => {
         return hvacIndustryEnabled && selectedEstimate.industry === DiscriminatorIndustry.HVAC;
       })
@@ -42,6 +43,7 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
       this.stateService.selectedEstimate$,
     ]).pipe(
       filter(([hvacIndustryEnabled, selectedEstimate]) => Boolean(selectedEstimate)),
+      takeUntil(this.isDestroyed$),
       map(([isAssembliesTakeoffEnabled, selectedEstimate]) => {
         return isAssembliesTakeoffEnabled && selectedEstimate.industry !== DiscriminatorIndustry.HVAC;
       })
