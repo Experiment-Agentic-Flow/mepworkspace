@@ -25,3 +25,18 @@ label {
     left: calc(50% - 15px); /*'15px'-same as your required circle radius*/
     top: calc(50% - 15px); /*'15px'-same as your required circle radius*/
 }
+
+.mat-icon {
+    font-size: 23px;
+    height: 23px;
+    width: 23px;
+}
+
+input[type='number']{
+    width: 70px;
+} 
+
+.custom-tooltip {
+    font-size: 12px;
+    max-width: 500px !important;
+}
