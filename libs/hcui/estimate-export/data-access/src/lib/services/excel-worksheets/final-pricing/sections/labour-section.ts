@@ -24,9 +24,9 @@ export class LabourSection {
         const hours = this.translocoLocaleService.localizeNumber(indirectLabourItem.hours, 'decimal');
         const indirectLabourItemRate = this.translocoLocaleService.localizeNumber(indirectLabourItem.hourlyCost,'decimal', undefined, { minimumFractionDigits: 2 });
         const totalText = this.translocoLocaleService.localizeNumber(indirectLabourItem.total, 'decimal', undefined, { minimumFractionDigits: 2 });
-        const translatedHours = this.translocoService.translate('estimateExport.finalPricing.rateTypeList.hours');
+        const translatedHrs = this.translocoService.translate('estimateExport.finalPricing.hrs');
        
-        const translatedHeader = `${description} (${hours} ${translatedHours} @ ${indirectLabourItemRate})`;
+        const translatedHeader = `${description} (${hours} ${translatedHrs} @ ${indirectLabourItemRate})`;
         const childRow = { cellValue: totalText, translatedHeader: translatedHeader}; 
        
         childRows.push(childRow);

@@ -1353,7 +1353,8 @@
       "directLabourSubTotal": "[Direct Labor Sub-Total]",
       "indirectLabourSubTotal": "Indirect Labour Sub-Total",
       "labourSubTotal": "[Labor Sub-Total]",
-      "quantityAtRate": "({{quantity}} @ {{rate}})",
+      "quantityAtRate": "({{quantity}} @ {{rate}})",           
+      "hrs": "hrs", 
       "rateTypeList": {
         "hours": "Stunden",
         "days": "Tage",
