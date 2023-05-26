@@ -85,7 +85,6 @@ describe('CanvasComponent', () => {
       showSegmentLength$: EMPTY,
       showVerticalLength$: EMPTY,
       showPointText$: EMPTY,
-      enableRenderPDFOnCanvas$: of(false),
       polarSettings$: of(polarSettings),
       canvasSettings$: of({
         maxZoomLevel: 5,
@@ -226,52 +225,45 @@ describe('CanvasComponent', () => {
       expect(component.processStateChange).toHaveBeenCalled();
     });
 
-    [true, false].forEach((renderPdfFeatureFlag) =>
-      it(`should handle activeDrawing changes and render pdf feature flag is ${renderPdfFeatureFlag}`, () => {
-        (activeCanvasService.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
-          callback();
-        });
-        stateService.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
+    it('should handle activeDrawing changes and load drawing', () => {
+      (activeCanvasService.whenViewportIsSet as jasmine.Spy).and.callFake((callback) => {
+        callback();
+      });
 
-        const fixture = TestBed.createComponent(CanvasComponent);
-        const component = fixture.componentInstance;
-        component.activeDrawing = {
-          id: '1',
-          name: 'MockSVGDrawing',
-          imagePath: '../assets/testDrawings/testPlan.svg',
-        } as Drawing;
-        spyOn(component, 'calculateCanvasSize');
+      const fixture = TestBed.createComponent(CanvasComponent);
+      const component = fixture.componentInstance;
+      component.activeDrawing = {
+        id: '1',
+        name: 'MockSVGDrawing',
+        imagePath: '../assets/testDrawings/testPlan.svg',
+      } as Drawing;
+      spyOn(component, 'calculateCanvasSize');
 
-        component.ngOnChanges({
-          activeDrawing: new SimpleChange(null, component.activeDrawing, true),
-        });
+      component.ngOnChanges({
+        activeDrawing: new SimpleChange(null, component.activeDrawing, true),
+      });
 
-        fixture.detectChanges();
-        expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing, renderPdfFeatureFlag);
-      })
-    );
+      fixture.detectChanges();
+      expect(canvasManager.loadDrawing).toHaveBeenCalledWith(component.activeDrawing);
+    });
 
-    [true, false].forEach((renderPdfFeatureFlag) =>
-      it('should not load drawings if viewport was not set', () => {
-        stateService.enableRenderPDFOnCanvas$ = of(renderPdfFeatureFlag);
+    it('should not load drawings if viewport was not set', () => {
+      const fixture = TestBed.createComponent(CanvasComponent);
+      const component = fixture.componentInstance;
+      component.activeDrawing = {
+        id: '1',
+        name: 'MockSVGDrawing',
+        imagePath: '../assets/testDrawings/testPlan.svg',
+      } as Drawing;
+      spyOn(component, 'calculateCanvasSize');
 
-        const fixture = TestBed.createComponent(CanvasComponent);
-        const component = fixture.componentInstance;
-        component.activeDrawing = {
-          id: '1',
-          name: 'MockSVGDrawing',
-          imagePath: '../assets/testDrawings/testPlan.svg',
-        } as Drawing;
-        spyOn(component, 'calculateCanvasSize');
+      component.ngOnChanges({
+        activeDrawing: new SimpleChange(null, component.activeDrawing, true),
+      });
 
-        component.ngOnChanges({
-          activeDrawing: new SimpleChange(null, component.activeDrawing, true),
-        });
-
-        fixture.detectChanges();
-        expect(canvasManager.loadDrawing).not.toHaveBeenCalledWith(component.activeDrawing, renderPdfFeatureFlag);
-      })
-    );
+      fixture.detectChanges();
+      expect(canvasManager.loadDrawing).not.toHaveBeenCalledWith(component.activeDrawing);
+    });
 
     describe('activeAnnotations', () => {
       it('should handle changes (even if first change)', fakeAsync(() => {

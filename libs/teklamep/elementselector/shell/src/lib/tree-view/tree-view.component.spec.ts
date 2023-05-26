@@ -855,13 +855,13 @@ describe('TreeViewComponent', () => {
 
   using
     .cases(
-      [true, true, true, [], 1, true, false],
       [false, true, false, [], 1, true, true],
+      [true, true, true, [], 1, true, false],
       [true, false, true, testManufacturers, 0, true, false],
       [true, false, false, testManufacturers, 0, false, true]
     )
     .it(
-      'test set treeView focus state',
+      'test set treeView loading screen ',
       (
         isEditMode,
         showTreeVLoading,
@@ -870,7 +870,7 @@ describe('TreeViewComponent', () => {
         expectedDesCalls,
         expectedShowTreeVLoading,
         expectFirstLoad
-      ) => {
+      ) => { 
         spyOnProperty(UserConfig, 'IsEditMode').and.returnValue(isEditMode);
         spyOn(component, 'deselectElement');
         store.setState({
