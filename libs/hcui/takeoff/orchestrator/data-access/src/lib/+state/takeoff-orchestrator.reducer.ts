@@ -47,6 +47,12 @@ export const takeoffOrchestratorReducer = createReducer(
     ...state,
     linkInformation: action.linkInformation,
   })),
+  on(TakeoffOrchestratorActions.linkLineItemAnnotationError, (state, _) => ({
+    ...state,
+    linkInformation: {
+      success: false,
+    },
+  })),
   on(TakeoffOrchestratorActions.linkLineItemAnnotationCompleted, (state, _) => ({
     ...state,
     linkInformation: undefined,
