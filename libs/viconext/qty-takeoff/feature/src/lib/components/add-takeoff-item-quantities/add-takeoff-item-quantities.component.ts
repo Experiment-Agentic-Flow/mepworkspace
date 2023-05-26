@@ -15,48 +15,57 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
   @Input() isOpen: boolean;
   @Input() isFormSubmitted: boolean;
   @Input() selectedItemType: QuantityTakeoffItemType;
-  @Input() isWindowItemType: boolean;
-
+  
+  windowItemType = "Window";
+  isWindowItemType: boolean;
   takeoffQuantitiesExpanded = true;
   readonly takeoffQuantitiesForm = this.formBuilder.group(
     {
-      count: new FormControl<number>(null, [Validators.required]),
-      width: new FormControl<number>(null,  [Validators.required]),
-      height: new FormControl<number>(null,  [Validators.required]),
-      perimeter: new FormControl<number>(null,  [Validators.required]),
-      elementSurfaceArea: new FormControl<number>(null,  [Validators.required])
+      count: new FormControl<number>(null),
+      width: new FormControl<number>(null),
+      height: new FormControl<number>(null),
+      perimeter: new FormControl<number>(null),
+      elementSurfaceArea: new FormControl<number>(null)
     }
   );
+  private withoutEmit = { emitEvent: false };
+  readonly formControlName = 'takeoffItemQuantities';
+  
   private unsubscribe$ = new Subject();
   
   constructor( private formBuilder: FormBuilder, private itemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,) {  }
 
   ngOnInit(): void {
+    this.takeoffItemForm.addControl(this.formControlName, this.takeoffQuantitiesForm, this.withoutEmit);
+
     this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
+      if(itemType){
+        this.isWindowItemType = itemType === this.windowItemType;
+      }
       this.takeoffQuantitiesForm.reset();
       this.itemQuantitiesFacade.clearState();
     });
   }
 
   public get count() {
-    return this.takeoffItemForm.get('count') || null;
+    return this.takeoffQuantitiesForm.get('count').value || null;
   }
 
   public get width() {
-    return this.takeoffItemForm.get('width') || null;
+    return this.takeoffQuantitiesForm.get('width').value || null;
   }
 
   public get height() {
-    return this.takeoffItemForm.get('height') || null;
+    return this.takeoffQuantitiesForm.get('height').value || null;
   }
 
   public get perimeter() {
-    return this.takeoffItemForm.get('perimeter') || null;
+    return this.takeoffQuantitiesForm.get('perimeter').value || null;
   }
 
   public get elementSurfaceArea() {
-    return this.takeoffItemForm.get('elementSurfaceArea') || null;
+    return this.takeoffQuantitiesForm.get('elementSurfaceArea').value || null;
   }
 
   expandOrCollapseTakeoffQuantities(){
@@ -73,7 +82,6 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit {
 
   onHeightChange(height){
     this.itemQuantitiesFacade.heightUpdated(height.value);
-
   }
 
   onPerimeterChange(perimeter){
