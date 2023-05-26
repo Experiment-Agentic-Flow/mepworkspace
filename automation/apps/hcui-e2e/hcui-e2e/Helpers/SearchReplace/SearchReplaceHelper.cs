@@ -17,7 +17,7 @@ namespace hcui_e2e.Helpers.SearchReplace
       _waitHelper = waitHelper;
     }
 
-    public void SearchForReplaceItemLibrary(string contentSource)
+    public void ChooseToReplaceWithItemLibrary(string contentSource)
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _searchAndReplacePage.ClickLibraryLink();
@@ -35,7 +35,7 @@ namespace hcui_e2e.Helpers.SearchReplace
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void SearchForReplaceTradeService(string contentSource, string catalogNumber)
+    public void ChooseToReplaceWithTradeService(string contentSource, string catalogNumber)
     {
       _waitHelper.WaitUntilUrlContains("audit-trail");
       _searchAndReplacePage.ClickLibraryLink();

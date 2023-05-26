@@ -174,8 +174,8 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace the count based Custom item with length based Item Library item")]
     public void WhenTheEstimatorChooseToReplaceTheCountBasedCustomItemWithLengthBasedItemLibraryItem()
     {
-      ReplaceTradeServiceItemWithItemLibrary();
-      _searchReplaceHelper.SearchForReplaceItemLibrary(naElecLengthItem.Source);
+      SelectAnItemToReplace();
+      _searchReplaceHelper.ChooseToReplaceWithItemLibrary(naElecLengthItem.Source);
     }
 
     [When(@"the estimator choose to replace the length based Trade service item with length based Custom item")]
@@ -191,15 +191,15 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
     [When(@"the estimator choose to replace the count based Trade service item with count based Item Library item")]
     public void WhenTheEstimatorChooseToReplaceTheCountBasedTradeServiceItemWithCountBasedItemLibraryItem()
     {
-      ReplaceTradeServiceItemWithItemLibrary();
-      _searchReplaceHelper.SearchForReplaceTradeService(naElecItem.Source, naElecItem.CatalogNumber);
+      SelectAnItemToReplace();
+      _searchReplaceHelper.ChooseToReplaceWithTradeService(naElecItem.Source, naElecItem.CatalogNumber);
     }
 
     [When(@"the estimator choose to replace the Custom item with count based Item Library item")]
     public void WhenTheEstimatorChooseToReplaceTheCustomItemWithCountBasedItemLibraryItem()
     {
-      ReplaceTradeServiceItemWithItemLibrary();
-      _searchReplaceHelper.SearchForReplaceItemLibrary(naElecItem.Source);
+      SelectAnItemToReplace();
+      _searchReplaceHelper.ChooseToReplaceWithItemLibrary(naElecItem.Source);
     }
 
     [When(@"the estimator choose to replace the Custom item with count based Trade Service item")]
@@ -209,14 +209,14 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       WhenTheEstimatorSelectsAnItemToReplaceAndClickOnReplaceIcon();
-      _searchReplaceHelper.SearchForReplaceTradeService(naElecTradeServiceCountBasedItem.Source, naElecTradeServiceCountBasedItem.CatalogNumber);
+      _searchReplaceHelper.ChooseToReplaceWithTradeService(naElecTradeServiceCountBasedItem.Source, naElecTradeServiceCountBasedItem.CatalogNumber);
     }
 
     [When(@"the estimator choose to replace the Custom item with length based Item Library item")]
     public void WhenTheEstimatorChooseToReplaceTheCustomItemWithLengthBasedItemLibraryItem()
     {
-      ReplaceTradeServiceItemWithItemLibrary();
-      _searchReplaceHelper.SearchForReplaceItemLibrary(naElecLengthItem.Source);
+      SelectAnItemToReplace();
+      _searchReplaceHelper.ChooseToReplaceWithItemLibrary(naElecLengthItem.Source);
     }
 
     [When(@"the estimator choose to replace the Custom item with length based Trade Service item")]
@@ -226,15 +226,15 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       WhenTheEstimatorSelectsAnItemToReplaceAndClickOnReplaceIcon();
-      _searchReplaceHelper.SearchForReplaceTradeService(naElecTradeServiceLengthBasedItem.Source, naElecTradeServiceLengthBasedItem.CatalogNumber);
+      _searchReplaceHelper.ChooseToReplaceWithTradeService(naElecTradeServiceLengthBasedItem.Source, naElecTradeServiceLengthBasedItem.CatalogNumber);
     }
 
     [When(@"the estimator choose to replace the length based Trade service item with length based Item Library item")]
     [When(@"the estimator choose to replace the count based Trade service item with length based Item Library item")]
     public void WhenTheEstimatorChooseToReplaceTheLengthBasedTradeServiceItemWithLengthBasedItemLibraryItem()
     {
-      ReplaceTradeServiceItemWithItemLibrary();
-      _searchReplaceHelper.SearchForReplaceTradeService(naElecLengthItem.Source, naElecLengthItem.CatalogNumber);
+      SelectAnItemToReplace();
+      _searchReplaceHelper.ChooseToReplaceWithTradeService(naElecLengthItem.Source, naElecLengthItem.CatalogNumber);
     }
 
     [When(@"the estimator navigates to custom item tab in search and replace panel")]
@@ -271,7 +271,7 @@ namespace hcui_e2e.Steps.SearchAndReplaceSteps
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    private void ReplaceTradeServiceItemWithItemLibrary()
+    private void SelectAnItemToReplace()
     {
       _contentSearchPage.ClickAuditTrailLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
