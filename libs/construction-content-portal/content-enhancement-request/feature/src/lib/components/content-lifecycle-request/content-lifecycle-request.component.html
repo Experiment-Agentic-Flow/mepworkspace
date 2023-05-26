@@ -22,7 +22,6 @@
             stylingMode="outlined"
             type="outlined"
             text="{{ t('cancel') }}"
-            (click)="canDeactivate()"
           >
           </dx-button>
       </dxi-item>
@@ -120,13 +119,13 @@
         <div class="showBordersRows">
           <div class="close-div">
             <button [ngClass]="getNotApprovedStatusClass(cell.data.status)"
-            id="contentLifeCycleNotApproved" (click)="approvalStatus(cell, 'Not Approved')">
+            id="contentLifeCycleNotApproved">
             <i class="modus-icons">close</i>
           </button>  
           </div>
           <div class="check-div">
             <button [ngClass]="getApprovedStatusClass(cell.data.status)"
-            id="contentLifeCycleApproved" (click)="approvalStatus(cell,'Approved')">
+            id="contentLifeCycleApproved">
             <i class="modus-icons">check</i>
           </button>
           </div>

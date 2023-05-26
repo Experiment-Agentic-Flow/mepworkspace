@@ -31,54 +31,6 @@ describe('ManufactureRequestComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('should toggle approval status', () => {
-    const cases = [
-      {
-        data: {
-          id: 1,
-          manufacturer: 'Manufacturer 1',
-          requestSource: [],
-          header: [],
-          before: [],
-          after: [],
-          status: [
-            {
-              state: 'Approved',
-            },
-            {
-              state: 'Approved',
-            }
-          ]
-        },
-      },
-      {
-       data: {
-          id: 2,
-          manufacturer: 'Manufacturer 2',
-          requestSource: [],
-          header: [],
-          before: [],
-          after: [ ],
-          status: [
-            {
-              state: 'Not Approved',
-            },
-            {
-              state: 'Not Approved',
-            }
-          ]
-        },
-      }
-    ];
-    cases.forEach((data, i) => {
-      it('should change the approval status', () => {
-        spyOn(component, 'approvalStatus').and.callThrough();
-        component.approvalStatus(data, i);
-        expect(component.approvalStatus).toHaveBeenCalled();
-      });
-    });
-  });
-
   describe('canDeactivate Confirmation', () => {
     [true, false].forEach((flag) => {
       it('should close popup with confrimation Yes / No', () => {
@@ -109,24 +61,42 @@ describe('ManufactureRequestComponent', () => {
     });
   });
 
-  describe('should get the class name for not approved ', () => {
-    const status = ["", "Not Approved"];
+  describe('should get the class name not approved status', () => {
+    const status: any = [
+      {
+        value: "",
+        expected: "close-icon"
+      },
+      {
+        value: "Not Approved",
+        expected: "close-icon-reject"
+      }
+    ]
     status.forEach((data) => {
-      it('should get the class name', () => {
+      it('should get the class name column', () => {
         spyOn(component, 'getNotApprovedStatusClass').and.callThrough();
-        component.getNotApprovedStatusClass(data);
-        expect(component.getNotApprovedStatusClass).toHaveBeenCalled();
+        const result = component.getNotApprovedStatusClass(data.value);
+        expect(result).toEqual(data.expected);
       });
     });
   });
 
-  describe('should get the class name for approved', () => {
-    const status = ["", "Approved"];
+  describe('should get the class name approved status', () => {
+    const status: any = [
+      {
+        value: "",
+        expected: "check-icon"
+      },
+      {
+        value: "Approved",
+        expected: "check-icon-approve"
+      }
+    ]
     status.forEach((data) => {
-      it('should get the class name', () => {
+      it('should get the class name column', () => {
         spyOn(component, 'getApprovedStatusClass').and.callThrough();
-        component.getApprovedStatusClass(data);
-        expect(component.getApprovedStatusClass).toHaveBeenCalled();
+        const result = component.getApprovedStatusClass(data.value);
+        expect(result).toEqual(data.expected);
       });
     });
   });
