@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -128,7 +128,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Update="Features\MyContent\ItemLibraryCRUD - Copy.feature.cs">
+    <Compile Update="Features\MyContent\ItemLibrary - Copy.feature.cs">
       <Visible>true</Visible>
       <DependentUpon>ItemLibraryStageTesting.feature</DependentUpon>
       <DesignTime>true</DesignTime>
