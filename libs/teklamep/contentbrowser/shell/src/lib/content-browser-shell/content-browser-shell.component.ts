@@ -78,7 +78,7 @@ export class ContentBrowserShellComponent implements OnInit {
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
   isPrimaryButtonEnabled = false;
-  navbarDisabled = false;
+  navbarDisabled:boolean = false;
   selectedFilterIds: string[] = [];
   breadCrumbs: Breadcrumb[] = [{ name: 'test' }, { name: 'test' }];
   alreadyClosed = false;
@@ -101,7 +101,7 @@ export class ContentBrowserShellComponent implements OnInit {
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
   ) {
-    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade));
+    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade, this.initwhenLayoutChange, router));
     this.gainsightKey = gainsightKey;
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
@@ -112,6 +112,39 @@ export class ContentBrowserShellComponent implements OnInit {
     });
   }
 
+
+  initwhenLayoutChange(){
+    if (UserConfig.ClearCache) {
+      this.cacheService.clearCache();
+    }
+    if (
+      UserConfig.getPortalConfig<ContentBrowserConfig>()?.featureFlags[UserConfig.showSearchBar] ||
+      UserConfig.FeatureFlags[UserConfig.showSearchBar]
+    ) {
+      this.showSearchBar = true;
+    }
+   
+    if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType ||
+      UserConfig.PreselectedProductType
+    ) {
+      this.navbarDisabled = true;
+    }else{
+      alert(this.navbarDisabled)
+      this.router.navigate(['/selector']).then(() => {
+        this.navbarDisabled = false;
+      });
+ 
+  }
+    if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode || UserConfig.IsEditMode) {
+      this.primaryButtonTextName = 'edit';
+    }
+    this.trimbleIdForEdit =
+      UserConfig.getPortalConfig<ContentBrowserConfig>()?.trimbleIdForEdit ?? UserConfig.TrimbleIdForEdit;
+
+      alert(this.navbarDisabled)
+  }
+  
+  
   ngOnInit(): void {
     const url = new URL(window.location.href);
     UserConfig.setCommunicationConfig<ContentBrowserConfig>(url, {
@@ -140,12 +173,14 @@ export class ContentBrowserShellComponent implements OnInit {
     ) {
       this.showSearchBar = true;
     }
-    if (
-      (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType &&
-        !UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode) ||
-      (UserConfig.PreselectedProductType && !UserConfig.IsEditMode)
+   
+    if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.preselectedProductType ||
+      UserConfig.PreselectedProductType
     ) {
       this.navbarDisabled = true;
+      alert("here")
+    }else{
+      this.navbarDisabled = false;
     }
     if (UserConfig.getPortalConfig<ContentBrowserConfig>()?.isEditMode || UserConfig.IsEditMode) {
       this.primaryButtonTextName = 'edit';
@@ -180,8 +215,8 @@ export class ContentBrowserShellComponent implements OnInit {
 
       this.handlerService.handleError(error);
 
-      this.isPrimaryButtonEnabled = false;
-      this.navbarDisabled = true;
+      //this.isPrimaryButtonEnabled = false;
+     // this.navbarDisabled = true;
 
       if (!error.status) {
         return;
@@ -260,9 +295,9 @@ export class ContentBrowserShellComponent implements OnInit {
       this.selectedItem = selectedEntity;
       this.isPrimaryButtonEnabled =
         this.selectedItem &&
-        Object.keys(this.selectedItem).length !== 0 &&
-        !this.selectedItem.displayText &&
-        this.selectedItem.componentId !== this.trimbleIdForEdit
+          Object.keys(this.selectedItem).length !== 0 &&
+          !this.selectedItem.displayText &&
+          this.selectedItem.componentId !== this.trimbleIdForEdit
           ? true
           : false;
 

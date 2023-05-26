@@ -17,12 +17,8 @@
       </div>
     </div>
     <div id ="navbar-area">
-      <mep-navbar-selector
-        class="navbar-selector"
-        [breadcrumbs]="breadCrumbs"
-        (selectedItem)="selectionIndexChanged($event)"
-        [ngClass]="{ disabled: navbarDisabled }"
-      ></mep-navbar-selector>
+      <mep-navbar-selector class="navbar-selector" [breadcrumbs]="breadCrumbs" (selectedItem)="selectionIndexChanged($event)"
+        [ngClass]="navbarDisabled === true?'disabled':'enabled'"></mep-navbar-selector>
     </div>
     <div class="router-area">
       <router-outlet></router-outlet>
