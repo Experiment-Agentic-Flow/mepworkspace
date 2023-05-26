@@ -1,0 +1,270 @@
+@import 'trimbleThemes/theme.scss';
+
+:host ::ng-deep #integrationSettingsOuterWrapper {
+  // height: 120vh;
+  background-color: white;
+
+  .header-title {
+    font-size: $font-size-18;
+    font-weight: $font-weight-semi-bold;
+    color: $col_gray_13;
+    font-family: $sans-serif;
+    padding: 16px 24px;
+    border-bottom: 1px solid $col_gray_11;
+  }
+}
+
+:host ::ng-deep #generalDistributorProfile {
+  padding: 16px 24px;
+
+  .general-distributor-profile-title {
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+    color: $col_gray_13;
+    font-family: $sans-serif;
+  }
+
+  .general-distributor-profile-content {
+    padding: 20px 30px 20px 0px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    border-bottom: 1px solid $col_gray_11;
+
+    #nationalDistributor {
+      display: block;
+      margin-bottom: 16px;
+    }
+    .sxVisibility-select-box {
+      width: 250px;
+    }
+
+    .sx-industries-checkbox-container {
+      .sx-industries-checkboxes {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .dx-checkbox-text {
+        padding-left: 10px;
+      }
+
+      .dx-checkbox-container {
+        padding: 10px 5px;
+      }
+
+      .dx-checkbox .dx-checkbox-icon {
+        border: 2px solid #aeaeb6;
+        border-radius: 2px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .sxItemMatch-container {
+      .dx-checkbox-text {
+        padding-left: 10px;
+      }
+
+      .dx-checkbox-container {
+        padding: 10px 5px;
+      }
+
+      .dx-checkbox .dx-checkbox-icon {
+        border: 2px solid #aeaeb6;
+        border-radius: 2px;
+        width: 20px;
+        height: 20px;
+      }
+
+      .xRef-match {
+        margin-top: 20px;
+      }
+
+      #xRefMatchSelectBox {
+        width: 300px;
+      }
+    }
+  }
+}
+
+:host ::ng-deep #pricingOrdersWrapper {
+  padding: 16px 24px;
+
+  #pricingStockQuantityContainer {
+    border-right: 1px solid $col_gray_11;
+    padding-right: 16px;
+
+    .pricing-stock-quantity-title {
+      font-size: $font-size-16;
+      font-weight: $font-weight-semi-bold;
+      color: $col_gray_13;
+      font-family: $sans-serif;
+      margin-bottom: 20px;
+    }
+
+    .direct-connect-pricing,
+    .stock-quantity {
+      .toggle-container {
+        display: flex;
+        justify-content: space-between;
+        width: 220px;
+
+        .toggle-label {
+          font-size: $font-size-12;
+          font-weight: 800;
+          color: $col_gray_13;
+          font-family: $sans-serif;
+        }
+      }
+    }
+  }
+
+  #ordersContainer {
+    padding-left: 16px;
+
+    .orders-header {
+      .toggle-container {
+        display: flex;
+        justify-content: space-between;
+        width: 120px;
+
+        .toggle-label {
+          font-size: $font-size-16;
+          font-weight: $font-weight-semi-bold;
+          color: $col_gray_13;
+          font-family: $sans-serif;
+        }
+      }
+    }
+
+    .procurement-title {
+      font-size: $font-size-16;
+      font-weight: $font-weight-semi-bold;
+      color: $col_gray_13;
+      font-family: $sans-serif;
+      margin-bottom: 20px;
+    }
+
+    .quotes,
+    .orders {
+      .toggle-container {
+        display: flex;
+        justify-content: space-between;
+        width: 220px;
+
+        .toggle-label {
+          font-size: $font-size-12;
+          font-weight: 800;
+          color: $col_gray_13;
+          font-family: $sans-serif;
+        }
+      }
+    }
+  }
+
+  .erp-login {
+    font-size: $font-size-14;
+    font-weight: $font-weight-semi-bold;
+    color: $col_gray_13;
+    font-family: $sans-serif;
+    margin: 15px 0px;
+  }
+
+  .text-account-caption {
+    font-size: $font-size-12;
+    font-weight: 800;
+    color: $col_gray_13;
+    font-family: $sans-serif;
+    margin-top: 20px;
+  }
+
+  .account-number-container {
+    margin-top: 10px;
+
+    dx-text-box {
+      width: 50%;
+    }
+  }
+
+  #integrationStatusTitle {
+    font-size: $font-size-12;
+    font-weight: 800;
+    color: $col_gray_13;
+    font-family: $sans-serif;
+    margin: 20px 0px;
+  }
+  #pricingIntegrationStatusTitle,
+  #ordersIntegrationStatusTitle {
+    margin-top: 10px;
+    margin-bottom: 0.5rem;
+  }
+}
+
+:host ::ng-deep #integrationSettingsCancelBtn {
+  color: #fff;
+  background-color: #6a6e79;
+  border: none;
+  margin-right: 8px;
+}
+
+::ng-deep .confirmation-Off-wrapper {
+  .dx-popup-title {
+    border-bottom: none;
+  }
+
+  .dx-popup-title.dx-toolbar .dx-toolbar-label {
+    font-size: $font-size-16;
+    font-weight: 600;
+    color: #252a2e;
+    font-family: $sans-serif;
+  }
+
+  .dx-popup-bottom.dx-toolbar {
+    margin-top: 25px;
+  }
+
+  .dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-overlay-content,
+  .dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal.dx-overlay-shader .dx-overlay-content,
+  .dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-shader .dx-overlay-content {
+    margin-top: 50px !important;
+  }
+}
+
+:host ::ng-deep .status-chip-wrapper {
+  .completed .colored-chip {
+    color: #006638 !important;
+    background-color: #e0eccf !important;
+    border-color: #e0eccf !important;
+  }
+
+  .inprogress .colored-chip {
+    color: #e49325 !important;
+    background-color: #fff5e4 !important;
+    border-color: #fff5e4 !important;
+  }
+
+  .disabled .colored-chip {
+    color: #ab1f26 !important;
+    background-color: #fbd4d7 !important;
+    border-color: #fbd4d7 !important;
+  }
+}
+
+.fx-flex-50 {
+  @include fx-flex-width(50%);
+}
+
+.margin-right-10 {
+  margin-right: 10px;
+}
+
+.margin-top-15 {
+  margin-top: 15px;
+}
+
+::ng-deep .theme-input {
+  &::placeholder {
+    font-style: normal !important;
+  }
+}
