@@ -306,7 +306,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
-    activeCanvasService.activeTool$ = new BehaviorSubject('');
+    activeCanvasService.activeToolName$ = new BehaviorSubject('');
     activeCanvasService.reviewOnDrawingInProgress$ = of(false);
     activeCanvasService.nextTakeoff$ = EMPTY;
     activeCanvasService.takeoffEditingDisabled$ = of(false);
@@ -430,7 +430,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: StylesFacade, useFactory: () => stylesFacade },
         { provide: LinkedViewService, useFactory: () => linkedViewService },
         { provide: AnnotationFiltersService, useValue: annotationFiltersService },
-        { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
+        { provide: DrawingCanvasSnackbarService, useFactory: () => drawingCanvasSnackbarService },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
@@ -445,6 +445,10 @@ describe('MainGraphicalTakeoffComponent', () => {
     fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    
   });
 
   it('should create', () => {
@@ -949,16 +953,16 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('activeCanvasService.activeTool$', () => {
       it('should set the activeTool to the active canvas service activetool$', () => {
-        activeCanvasService.activeTool$.next('testTool');
+        activeCanvasService.activeToolName$.next('testTool');
 
-        expect(component.activeTool).toEqual('testTool');
+        expect(component.activeCanvasToolName).toEqual('testTool');
       });
 
       it('should close the adder-elevation panel and disable adder mode when activeTool is not connectedLine', () => {
         spyOn(component, 'toggleAdderMode');
         spyOn(component, 'toggleAdderElevationPane');
 
-        activeCanvasService.activeTool$.next('testTool');
+        activeCanvasService.activeToolName$.next('testTool');
 
         expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
         expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
@@ -969,7 +973,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 25;
 
-        activeCanvasService.activeTool$.next('connectedLine');
+        activeCanvasService.activeToolName$.next('connectedLine');
 
         expect(component.adderElevationPane.enableCommitButton).toHaveBeenCalled();
       });
@@ -979,7 +983,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = null;
 
-        activeCanvasService.activeTool$.next('connectedLine');
+        activeCanvasService.activeToolName$.next('connectedLine');
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
@@ -989,7 +993,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 0;
 
-        activeCanvasService.activeTool$.next('connectedLine');
+        activeCanvasService.activeToolName$.next('connectedLine');
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
@@ -999,7 +1003,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.adderElevationMode = 'Adder';
         component.adderOrElevationValue = 25;
 
-        activeCanvasService.activeTool$.next('connectedLine');
+        activeCanvasService.activeToolName$.next('connectedLine');
 
         expect(component.adderElevationPane.enableCommitButton).not.toHaveBeenCalled();
       });
@@ -1008,53 +1012,701 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'toggleAdderMode');
         spyOn(component, 'toggleAdderElevationPane');
 
-        activeCanvasService.activeTool$.next('connectedLine');
+        activeCanvasService.activeToolName$.next('connectedLine');
 
         expect(component.toggleAdderMode).not.toHaveBeenCalled();
         expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
       });
+    });
 
-      it('should show the AutoCount draw snackbar if the active tool is AutoCount for new search', () => {
-        spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
+    describe('AutoCount', () => {
+      describe('Snackbar', () => {
+        it('should show ONLY the primary search snackbar when a new search is initiated', () => {
+          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
+          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
 
-        activeCanvasService.activeTool$.next(TOOLS.autoCount);
+          activeCanvasService.activeToolName$.next('');
+          activeCanvasService.activeToolName$.next(TOOLS.patternSearch);
+  
+          expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(true);
+          expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).not.toHaveBeenCalled();
+        });
 
-        expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(true);
-      });
+        it('should hide the primary search snackbar when the search has finished', () => {
+          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(false);
 
-      it('should show the AutoCount draw secondary snackbar if the active tool is AutoCount for secondary search', () => {
-        spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
+          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
 
-        activeCanvasService.activeTool$.next(TOOLS.autoCount);
+          activeCanvasService.activeToolName$.next(TOOLS.patternSearch);
+          activeCanvasService.activeToolName$.next('');
+  
+          expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(false);
+        });
 
-        expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(true);
-      });
+        it('should show ONLY the secondary search snackbar when a secondary search is initiated', () => {
+          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
+          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
 
-      it('should hide the AutoCount snackbars if the active tool is not AutoCount', () => {
-        activeCanvasService.activeTool$.next('connectedLine');
+          activeCanvasService.activeToolName$.next('');
+          activeCanvasService.activeToolName$.next(TOOLS.patternSearch);
+  
+          expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(true);
+          expect(drawingCanvasSnackbarService.toggleAutoCountDraw).not.toHaveBeenCalled();
+        });
 
-        expect(drawingCanvasSnackbarService.toggleAutoCountDraw).toHaveBeenCalledWith(false);
-        expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(false);
-        expect(drawingCanvasSnackbarService.toggleAutoCountReview).toHaveBeenCalledWith(false);
-      });
+        it('should hide the secondary search snackbar when the search has finished', () => {
+          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
 
-      it('should hide the auto count search result if the active tool is AutoCount', (done) => {
-        component.isAutoCountSearchResultVisibleSubject.next(true);
-        activeCanvasService.activeTool$.next(TOOLS.autoCount);
+          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
 
-        component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-          expect(value).toEqual(false);
-          done();
+          activeCanvasService.activeToolName$.next(TOOLS.patternSearch);
+          activeCanvasService.activeToolName$.next('');
+  
+          expect(drawingCanvasSnackbarService.toggleAutoCountDrawSecondary).toHaveBeenCalledWith(false);
         });
       });
 
-      it('should hide the AutoCountPanel dialog if AutoCount tool is activated again', () => {
-        component.isAutoCountPanelOpen = true;
-        activeCanvasService.activeTool$.next(TOOLS.autoCount);
-
-        expect(component.isAutoCountPanelOpen).toEqual(false);
+      describe('Search Results Panel', () => {
+        it('should hide the auto count search result if the active tool is AutoCount', (done) => {
+          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
+          component.isAutoCountSearchResultVisibleSubject.next(true);
+          activeCanvasService.activeToolName$.next(TOOLS.patternSearch);
+  
+          component.isAutoCountSearchPatternVisible$.subscribe((value) => {
+            expect(value).toEqual(false);
+            done();
+          });
+        });
+  
+        it('should hide the AutoCountPanel if the AutoCount tool is activated again', () => {
+          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
+          component.isAutoCountPanelOpen = true;
+          activeCanvasService.activeToolName$.next(TOOLS.patternSearch);
+  
+          expect(component.isAutoCountPanelOpen).toEqual(false);
+        });
+        
+        it('should set isAutoCountPanelOpen to false on panel cancelled', () => {
+          component.onAutoCountPanelCancelled();
+          expect(component.isAutoCountPanelOpen).toBeFalsy();
+        });
+        
       });
-    });
+    
+      describe('activateAutoCountTool', () => {
+        it('should call setActiveCommand with the Auto Count tool', () => {
+          const setActiveCommandSpy = spyOn(component, 'processCommand');
+          const autoCountSearchTool = toolsProvider.autoCountSearch;
+  
+          component.activateAutoCountTool();
+  
+          expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
+        });
+  
+        it('should set secondarySearchArea property on auto count tool', () => {
+          const setActiveCommandSpy = spyOn(component, 'processCommand');
+          const autoCountSearchTool = toolsProvider.autoCountSearch;
+  
+          const secondarySearchArea: SecondarySearchArea = {
+            centerX: 10,
+            centerY: 12,
+            searchId: 'searchId',
+            width: 100,
+            height: 200,
+            orientation: 0,
+          };
+  
+          component.activateAutoCountTool(secondarySearchArea);
+          autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
+  
+          expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
+        });
+  
+        it('should remove review annotations if review on drawing is in progress', () => {
+          const searchId = '_searchId_';
+          spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+          stateService.selectedSearchId$ = of(searchId);
+  
+          component.ngOnInit();
+          fixture.detectChanges();
+  
+          component.activateAutoCountTool();
+  
+          expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
+        });
+      });
+  
+      describe('onAutoCountSnackbarCancelled', () => {
+        it('should call setActiveCommand with resetActiveTool', () => {
+          const setActiveCommandSpy = spyOn(component, 'processCommand');
+          const expectedValue = <CanvasCommand>{
+            id: 'test-command-id',
+            commandArgs: {},
+            executeImmediately: false,
+            category: TOOL_CATEGORY.annotations,
+          };
+          const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(expectedValue as any);
+  
+          component.onAutoCountSnackbarCancelled();
+  
+          expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
+          expect(setActiveCommandSpy).toHaveBeenCalledWith(expectedValue as CanvasCommand);
+        });
+  
+        it('should show AutocountPanel when no review on drawing in progress', () => {
+          component.isAutoCountPanelOpen = false;
+          spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
+  
+          component.onAutoCountSnackbarCancelled();
+  
+          expect(component.isAutoCountPanelOpen).toEqual(true);
+        });
+  
+        it('should remove review annotations if review on drawing is in progress', () => {
+          const searchId = '_searchId_';
+          spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+  
+          stateService.selectedSearchId$ = of(searchId);
+  
+          component.ngOnInit();
+          fixture.detectChanges();
+  
+          component.onAutoCountSnackbarCancelled();
+  
+          expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
+        });
+  
+        it('should make AutoCountSearchResult dialog visible if review on drawing is in progress', (done) => {
+          component.isAutoCountSearchResultVisibleSubject.next(false);
+          spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+  
+          component.onAutoCountSnackbarCancelled();
+  
+          component.isAutoCountSearchResultVisible$.subscribe((value) => {
+            expect(value).toEqual(true);
+            done();
+          });
+        });
+  
+        it('should make AutoCountSearchResult dialog visible if define secondary search area is in progress', (done) => {
+          component.isAutoCountSearchResultVisibleSubject.next(false);
+          spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
+  
+          component.onAutoCountSnackbarCancelled();
+  
+          component.isAutoCountSearchResultVisible$.subscribe((value) => {
+            expect(value).toEqual(true);
+            done();
+          });
+        });
+      });
+  
+      describe('AutoCountSearchResult', () => {
+        describe('onCloseAutoCountSearchResult', () => {
+          it('should close search result dialog', (done) => {
+            component.isAutoCountSearchResultVisibleSubject.next(true);
+    
+            component.onCloseAutoCountSearchResult();
+    
+            component.isAutoCountSearchResultVisible$.subscribe((value) => {
+              expect(value).toEqual(false);
+              done();
+            });
+          });
+        });
+    
+        describe('onShowAutoCountSearchResult', () => {
+          const searchResult: SearchResult = {
+            searchId: '_searchId_',
+            userId: '_userId_',
+            url: '_url_',
+            name: '_name_',
+            workspaceName: '_workspaceName_',
+            isAbandoned: false,
+            isDone: true,
+            isRepeatable: true,
+            startDate: '11/02/2021 07:20',
+            confidence: 0.8,
+            delta: 1,
+            height: 1,
+            width: 1,
+            matches: [],
+            rotations: [],
+            styleId: '_styleId_',
+            subSearches: [],
+            totalCounted: 0,
+          };
+    
+          it('should open search result dialog', (done) => {
+            component.isAutoCountSearchResultVisibleSubject.next(false);
+    
+            spyOn(component.autoCountSearchResultComponent, 'init');
+    
+            component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
+    
+            component.isAutoCountSearchResultVisible$.subscribe((value) => {
+              expect(value).toEqual(true);
+              done();
+            });
+          });
+    
+          it('should initialize search result dialog', () => {
+            spyOn(component.autoCountSearchResultComponent, 'init');
+            component.activeDrawing.rotation = 90;
+    
+            component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId' });
+    
+            expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(
+              searchResult.searchId,
+              'subSearchId',
+              90
+            );
+          });
+    
+          it('should remove review annotations if review on drawing is in progress', () => {
+            const previousSearchId = '_previousSearchId_';
+    
+            spyOn(component.autoCountSearchResultComponent, 'init');
+            spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+    
+            stateService.selectedSearchId$ = of(previousSearchId);
+    
+            component.ngOnInit();
+            fixture.detectChanges();
+    
+            component.onShowAutoCountSearchResult(searchResult);
+    
+            expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(previousSearchId);
+          });
+    
+          it('should reset active tool if not review on drawing is in progress', () => {
+            spyOn(component.autoCountSearchResultComponent, 'init');
+            spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
+            const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
+    
+            component.onShowAutoCountSearchResult(searchResult);
+    
+            expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
+          });
+    
+          it('should setSelectedSearchId as subSearchId when it is defined', () => {
+            const subSearchId = '_subSearchId_';
+    
+            component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId });
+    
+            expect(stateService.setSelectedSearchId).toHaveBeenCalledWith(subSearchId);
+          });
+        });
+      });
+    
+      describe('onCloseAutoCountSearchPattern', () => {
+        it('if NOT given a parent search id, should close create popup and NOT open results popup', (done) => {
+          component.isAutoCountSearchPatternVisibleSubject.next(true);
+          component.isAutoCountSearchResultVisibleSubject.next(false);
+    
+          component.onCloseAutoCountSearchPattern(undefined);
+    
+          component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
+            expect(createValue).toEqual(false);
+            component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
+              expect(stateService.setSelectedSearchId).not.toHaveBeenCalled();
+              expect(resultsValue).toEqual(false);
+              done();
+            });
+          });
+        });
+    
+        it('if given a parent search id, should close create popup and open results popup', (done) => {
+          component.isAutoCountSearchPatternVisibleSubject.next(true);
+          component.isAutoCountSearchResultVisibleSubject.next(false);
+    
+          component.onCloseAutoCountSearchPattern('parent-search-id');
+    
+          component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
+            expect(createValue).toEqual(false);
+            component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
+              expect(stateService.setSelectedSearchId).toHaveBeenCalledWith('parent-search-id');
+              expect(resultsValue).toEqual(true);
+              done();
+            });
+          });
+        });
+    
+        it('should set isAutoCountSearchPopupShown to false', () => {
+          component.onCloseAutoCountSearchPattern(undefined);
+    
+          expect(component.isAutoCountSearchPopupShown).toEqual(false);
+        });
+      });
+  
+      describe('onEditPrimarySearch', () => {
+        const matches = [
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.8,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.95,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+        ];
+    
+        const searchResult: SearchResult = {
+          searchId: '_searchId_',
+          userId: '_userId_',
+          url: '_url_',
+          name: '_name_',
+          workspaceName: '_workspaceName_',
+          isAbandoned: false,
+          isDone: true,
+          isRepeatable: true,
+          startDate: '11/02/2021 07:20',
+          confidence: 0.8,
+          delta: 1,
+          height: 1,
+          width: 1,
+          matches: matches,
+          rotations: [],
+          styleId: '_styleId_',
+          subSearches: [],
+          totalCounted: 0,
+        };
+    
+        const groups = [
+          {
+            id: '1',
+            annotations: [{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
+          },
+          {
+            id: '2',
+            annotations: [{ id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 }],
+          },
+        ] as AnnotationGroup[];
+        beforeEach(() => {
+          component.activeDrawing.id = 'test-drawing-id';
+          component.activeDrawing.pngPath = '_imagePath_';
+          component.activeDrawing.rotation = 90;
+          canvasManager.loadedDrawingId$ = of('test-drawing-id');
+          stateService.isCountedUpdated$ = of(false);
+          annotationsFacade.annotationGroups$ = of(groups);
+          stateService.activeDrawingSearches$ = of([searchResult]);
+          stateService.selectedSearchId$ = of('_searchId_');
+          spyOn(component.autoCountSearchPopupComponent, 'init');
+        });
+    
+        it('should hide autocount search result dialog', (done) => {
+          component.isAutoCountSearchResultVisibleSubject.next(true);
+    
+          component.ngOnInit();
+          fixture.detectChanges();
+          component.onEditPrimarySearch();
+    
+          component.isAutoCountSearchResultVisible$.subscribe((value) => {
+            expect(value).toEqual(false);
+            done();
+          });
+        });
+    
+        it('should show autocount search pattern dialog', (done) => {
+          component.isAutoCountSearchPatternVisibleSubject.next(false);
+    
+          component.ngOnInit();
+          fixture.detectChanges();
+          component.onEditPrimarySearch();
+    
+          component.isAutoCountSearchPatternVisible$.subscribe((value) => {
+            expect(value).toEqual(true);
+            done();
+          });
+        });
+    
+        it('should initialize autocount search pattern dialog', () => {
+          component.ngOnInit();
+          fixture.detectChanges();
+          component.onEditPrimarySearch();
+    
+          const area: PatternSearchArea = {
+            patternHeight: matches[1].height,
+            patternWidth: matches[1].width,
+            patternX: matches[1].centerX,
+            patternY: matches[1].centerY,
+          };
+          expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith('_imagePath_', area, 90, searchResult);
+        });
+      });
+
+      describe('patternSearchAreaCallBack', () => {
+        it('should init autocount search popup for the active drawing', () => {
+          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
+          component.activeDrawing = {
+            pngPath: 'test-url',
+            rotation: 90,
+          } as Drawing;
+          const area: PatternSearchArea = {
+            patternHeight: 5,
+            patternWidth: 6,
+            patternX: 7,
+            patternY: 8,
+          };
+          const popup: AutoCountSearchPopupComponent = fixture.debugElement.query(
+            By.directive(AutoCountSearchPopupComponent)
+          ).componentInstance;
+          spyOn(popup, 'init');
+  
+          component.onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+            data: { ...area },
+          } as CanvasCallback);
+  
+          expect(popup.init).toHaveBeenCalledWith('test-url', { ...area }, 90);
+        });
+  
+        it('should display autocount search popup for the active drawing', (done) => {
+          component.selectedTakeoffTool = { id: 'canvasToolAutoCount' } as CanvasCommand;
+          const area: PatternSearchArea = {
+            patternHeight: 5,
+            patternWidth: 6,
+            patternX: 7,
+            patternY: 8,
+          };
+  
+          component.onNotifyUser({
+            name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
+            data: { ...area },
+          } as CanvasCallback);
+  
+          component.isAutoCountSearchPatternVisible$.subscribe((value) => {
+            expect(value).toEqual(true);
+            done();
+          });
+        });
+      });
+
+      describe('onReviewOnDrawing', () => {
+        let resultsToDraw: ResultsToDraw;
+        beforeEach(() => {
+          const matches = [
+            {
+              innerX: 20,
+              innerY: 20,
+              levelName: '',
+              className: '',
+              centerX: 10,
+              centerY: 10,
+              parentCenterX: 10,
+              parentCenterY: 10,
+              hasSubMatch: false,
+              minX: 10,
+              minY: 10,
+              maxX: 10,
+              maxY: 10,
+              confidence: 0.8,
+              orientation: 10,
+              height: 10,
+              width: 10,
+              counted: true,
+              selected: true,
+              imgDataURL: '',
+            },
+            {
+              innerX: 20,
+              innerY: 20,
+              levelName: '',
+              className: '',
+              centerX: 10,
+              centerY: 10,
+              parentCenterX: 10,
+              parentCenterY: 10,
+              hasSubMatch: false,
+              minX: 10,
+              minY: 10,
+              maxX: 10,
+              maxY: 10,
+              confidence: 0.95,
+              orientation: 10,
+              height: 10,
+              width: 10,
+              counted: true,
+              selected: true,
+              imgDataURL: '',
+            },
+          ];
+    
+          resultsToDraw = {
+            searchId: '_searchId_',
+            matches: matches,
+          };
+        });
+    
+        it('should hide auto count search result dialog', (done) => {
+          component.isAutoCountSearchResultVisibleSubject.next(true);
+          component.onReviewOnDrawing(resultsToDraw);
+    
+          component.isAutoCountSearchResultVisible$.subscribe((value) => {
+            expect(value).toEqual(false);
+            done();
+          });
+        });
+    
+        it('should call drawReviewResults command', () => {
+          const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
+    
+          component.onReviewOnDrawing(resultsToDraw);
+    
+          expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, resultsToDraw);
+        });
+    
+        it('should call drawSearchResults command', () => {
+          const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
+    
+          component.onDrawAutoCountResults(resultsToDraw);
+    
+          expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawSearchResults, resultsToDraw);
+        });
+      });
+    
+      describe('reviewOnDrawingInProgress$', () => {
+        it('should show Autocount review snackbar when review on drawing is in progress', () => {
+          component.activeCanvasToolName = '_test_';
+          activeCanvasService.reviewOnDrawingInProgress$ = of(true);
+    
+          component.ngOnInit();
+          fixture.detectChanges();
+    
+          expect(drawingCanvasSnackbarService.toggleAutoCountReview).toHaveBeenCalledWith(true);
+        });
+    
+        it('should hide AutocountPanel when review on drawing is in progress', () => {
+          component.isAutoCountPanelOpen = true;
+          activeCanvasService.reviewOnDrawingInProgress$ = of(true);
+    
+          component.ngOnInit();
+          fixture.detectChanges();
+    
+          expect(component.isAutoCountPanelOpen).toEqual(false);
+        });
+    
+        it('should disable toolbar when review on drawing is in progress', () => {
+          component.isReviewOnDrawing = false;
+          activeCanvasService.reviewOnDrawingInProgress$ = of(true);
+    
+          component.ngOnInit();
+          fixture.detectChanges();
+    
+          expect(component.isReviewOnDrawing).toEqual(true);
+        });
+      });
+    
+      describe('isAutoCountSearchPatternVisible$', () => {
+        using
+          .cases([true], [false])
+          .it('should show/hide AutoCountPanel when AutoCountSearchPattern change visibility', (value) => {
+            component.isAutoCountPanelOpen = value;
+            component.isAutoCountSearchPatternVisibleSubject.next(value);
+    
+            expect(component.isAutoCountPanelOpen).toEqual(!value);
+          });
+      });
+    
+      describe('isAutoCountSearchResultVisible$', () => {
+        using
+          .cases([true], [false])
+          .it('should show/hide AutoCountPanel when AutoCountSearchResult change visibility', (value) => {
+            component.isAutoCountPanelOpen = value;
+            component.isAutoCountSearchResultVisibleSubject.next(value);
+    
+            expect(component.isAutoCountPanelOpen).toEqual(!value);
+          });
+      });
+
+      describe('onShowRepeatSearch()', () => {
+        it('should display auto count repeat search dialog and reset active tool', () => {
+          component.isAutoCountRepeatSearchVisible = false;
+    
+          const command: CanvasCommand = { id: 'testCommand' } as CanvasCommand;
+          spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(command);
+          const setActiveCommandSpy = spyOn(component, 'processCommand');
+    
+          component.onShowRepeatSearch();
+    
+          expect(component.isAutoCountRepeatSearchVisible).toBeTruthy();
+          expect(setActiveCommandSpy).toHaveBeenCalledWith(command);
+        });
+    
+        it('should hide AutoCountPanel', () => {
+          component.isAutoCountPanelOpen = true;
+    
+          component.onShowRepeatSearch();
+    
+          expect(component.isAutoCountPanelOpen).toEqual(false);
+        });
+      });
+    
+      describe('onCloseAutoCountRepeatSearch()', () => {
+        it('should hide auto count repeat search dialog', () => {
+          component.isAutoCountRepeatSearchVisible = true;
+    
+          component.onCloseAutoCountRepeatSearch();
+    
+          expect(component.isAutoCountRepeatSearchVisible).toBeFalsy();
+        });
+    
+        it('should show AutoCountPanel', () => {
+          component.isAutoCountPanelOpen = false;
+    
+          component.onCloseAutoCountRepeatSearch();
+    
+          expect(component.isAutoCountPanelOpen).toEqual(true);
+        });
+      });
+
+      describe('Search Pattern Popup', () => {
+        it('should set isAutoCountSearchPopupShown to true when shown', () => {
+          const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
+            .componentInstance as DxPopupComponent;
+    
+          popup.onShown.emit();
+    
+          expect(component.isAutoCountSearchPopupShown).toEqual(true);
+        });
+      });
+    })
 
     it('should set the currentScale when currentDrawingScale$ emits a value on ngOnInit', () => {
       stateService.currentDrawingScale$ = of(<any>{ id: 'test-scale-1' });
@@ -1696,7 +2348,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           };
           spyOn(component, 'toggleAdderElevationPane');
 
-          component.activeTool = 'connectedLine';
+          component.activeCanvasToolName = 'connectedLine';
           component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.onToolSelected(dummyCanvasCommand);
@@ -1712,7 +2364,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           };
           const showPaneSpy = spyOn(component, 'toggleAdderElevationPane');
 
-          component.activeTool = 'connectedLine';
+          component.activeCanvasToolName = 'connectedLine';
           component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.showAdderElevationPane = false;
@@ -1728,7 +2380,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           };
           const adderModeSpy = spyOn(component, 'toggleAdderMode');
 
-          component.activeTool = 'connectedLine';
+          component.activeCanvasToolName = 'connectedLine';
           component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.adderElevationMode = 'Adder';
@@ -1746,7 +2398,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           };
           const adderModeSpy = spyOn(component, 'toggleAdderMode');
 
-          component.activeTool = 'connectedLine';
+          component.activeCanvasToolName = 'connectedLine';
           component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.adderElevationMode = 'Elevation';
@@ -2611,7 +3263,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it(`should toggle the adder-elevation pane visibility`, () => {
         const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
         const showPaneSpy = spyOn(component, 'toggleAdderElevationPane');
-        component.activeTool = 'connectedLine';
+        component.activeCanvasToolName = 'connectedLine';
         component.isAddersAndElevationsEnabled = true;
         component.showAdderElevationPane = false;
 
@@ -2622,7 +3274,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should toggle the adder mode if Adder Mode', () => {
         const adderModeSpy = spyOn(component, 'toggleAdderMode');
-        component.activeTool = 'connectedLine';
+        component.activeCanvasToolName = 'connectedLine';
         component.isAddersAndElevationsEnabled = true;
         component.adderElevationMode = 'Adder';
         component.isInAdderMode = false;
@@ -2635,7 +3287,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should set adder mode to false if in Elevation Mode', () => {
         const adderModeSpy = spyOn(component, 'toggleAdderMode');
-        component.activeTool = 'connectedLine';
+        component.activeCanvasToolName = 'connectedLine';
         component.isAddersAndElevationsEnabled = true;
         component.adderElevationMode = 'Elevation';
 
@@ -2735,51 +3387,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       }));
     });
 
-    describe('patternSearchAreaCallBack', () => {
-      it('should init autocount search popup for the active drawing', () => {
-        component.activeDrawing = {
-          pngPath: 'test-url',
-          rotation: 90,
-        } as Drawing;
-        const area: PatternSearchArea = {
-          patternHeight: 5,
-          patternWidth: 6,
-          patternX: 7,
-          patternY: 8,
-        };
-        const popup: AutoCountSearchPopupComponent = fixture.debugElement.query(
-          By.directive(AutoCountSearchPopupComponent)
-        ).componentInstance;
-        spyOn(popup, 'init');
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: { ...area },
-        } as CanvasCallback);
-
-        expect(popup.init).toHaveBeenCalledWith('test-url', { ...area }, 90);
-      });
-
-      it('should display autocount search popup for the active drawing', (done) => {
-        const area: PatternSearchArea = {
-          patternHeight: 5,
-          patternWidth: 6,
-          patternX: 7,
-          patternY: 8,
-        };
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.patternSearchAreaCallBack,
-          data: { ...area },
-        } as CanvasCallback);
-
-        component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-          expect(value).toEqual(true);
-          done();
-        });
-      });
-    });
-
     describe('filterAnnotationByTakeoffIds Callback', () => {
       it('should set filterTakeoffIds in DrawingFiltersService and filter annotations', () => {
         const filterTakeoffIds = ['takeoffId1', 'takeoffId2'];
@@ -2872,7 +3479,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it(`should do nothing when key is ${keyCode}, activeTool is ${activeTool}, and addersEnabled is ${addersEnabled}`, () => {
         const adderModeSpy = spyOn(component, 'toggleAdderMode');
         const showPaneSpy = spyOn(component, 'toggleAdderElevationPane');
-        component.activeTool = activeTool;
+        component.activeCanvasToolName = activeTool;
         component.isAddersAndElevationsEnabled = addersEnabled;
 
         window.dispatchEvent(new KeyboardEvent('keyup', { code: keyCode, cancelable: true }));
@@ -3867,125 +4474,12 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    describe('onAutoCountPanelCancelled', () => {
-      it('should set isAutoCountPanelOpen to false on panel cancelled', () => {
-        component.onAutoCountPanelCancelled();
-        expect(component.isAutoCountPanelOpen).toBeFalsy();
-      });
-    });
+   
 
     describe('onAutomateTakeoffPanelCancelled', () => {
       it('should set isAutomateTakeoffPanelOpen to false on panel cancelled', () => {
         component.onAutomateTakeoffPanelCancelled();
         expect(component.isAutomateTakeoffPanelOpen).toBeFalsy();
-      });
-    });
-
-    describe('activateAutoCountTool', () => {
-      it('should call setActiveCommand with the Auto Count tool', () => {
-        const setActiveCommandSpy = spyOn(component, 'processCommand');
-        const autoCountSearchTool = toolsProvider.autoCountSearchTool;
-
-        component.activateAutoCountTool();
-
-        expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
-      });
-
-      it('should set secondarySearchArea property on auto count tool', () => {
-        const setActiveCommandSpy = spyOn(component, 'processCommand');
-        const autoCountSearchTool = toolsProvider.autoCountSearchTool;
-
-        const secondarySearchArea: SecondarySearchArea = {
-          centerX: 10,
-          centerY: 12,
-          searchId: 'searchId',
-          width: 100,
-          height: 200,
-          orientation: 0,
-        };
-
-        component.activateAutoCountTool(secondarySearchArea);
-        autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
-
-        expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
-      });
-
-      it('should remove review annotations if review on drawing is in progress', () => {
-        const searchId = '_searchId_';
-        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
-        stateService.selectedSearchId$ = of(searchId);
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        component.activateAutoCountTool();
-
-        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
-      });
-    });
-
-    describe('onAutoCountSnackbarCancelled', () => {
-      it('should call setActiveCommand with resetActiveTool', () => {
-        const setActiveCommandSpy = spyOn(component, 'processCommand');
-        const expectedValue = <CanvasCommand>{
-          id: 'test-command-id',
-          commandArgs: {},
-          executeImmediately: false,
-          category: TOOL_CATEGORY.annotations,
-        };
-        const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(expectedValue as any);
-
-        component.onAutoCountSnackbarCancelled();
-
-        expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
-        expect(setActiveCommandSpy).toHaveBeenCalledWith(expectedValue as CanvasCommand);
-      });
-
-      it('should show AutocountPanel when no review on drawing in progress', () => {
-        component.isAutoCountPanelOpen = false;
-        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
-
-        component.onAutoCountSnackbarCancelled();
-
-        expect(component.isAutoCountPanelOpen).toEqual(true);
-      });
-
-      it('should remove review annotations if review on drawing is in progress', () => {
-        const searchId = '_searchId_';
-        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
-
-        stateService.selectedSearchId$ = of(searchId);
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        component.onAutoCountSnackbarCancelled();
-
-        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
-      });
-
-      it('should make AutoCountSearchResult dialog visible if review on drawing is in progress', (done) => {
-        component.isAutoCountSearchResultVisibleSubject.next(false);
-        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
-
-        component.onAutoCountSnackbarCancelled();
-
-        component.isAutoCountSearchResultVisible$.subscribe((value) => {
-          expect(value).toEqual(true);
-          done();
-        });
-      });
-
-      it('should make AutoCountSearchResult dialog visible if define secondary search area is in progress', (done) => {
-        component.isAutoCountSearchResultVisibleSubject.next(false);
-        spyOnProperty(activeCanvasService, 'isSecondarySearchAreaInProgress', 'get').and.returnValue(true);
-
-        component.onAutoCountSnackbarCancelled();
-
-        component.isAutoCountSearchResultVisible$.subscribe((value) => {
-          expect(value).toEqual(true);
-          done();
-        });
       });
     });
 
@@ -4021,276 +4515,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(setElevationSpy).toHaveBeenCalledWith(10.25);
         expect(component.adderCanvasValue).toBe(42);
       });
-    });
-  });
-
-  describe('AutoCountSearchResult', () => {
-    describe('onCloseAutoCountSearchResult', () => {
-      it('should close search result dialog', (done) => {
-        component.isAutoCountSearchResultVisibleSubject.next(true);
-
-        component.onCloseAutoCountSearchResult();
-
-        component.isAutoCountSearchResultVisible$.subscribe((value) => {
-          expect(value).toEqual(false);
-          done();
-        });
-      });
-    });
-
-    describe('onShowAutoCountSearchResult', () => {
-      const searchResult: SearchResult = {
-        searchId: '_searchId_',
-        userId: '_userId_',
-        url: '_url_',
-        name: '_name_',
-        workspaceName: '_workspaceName_',
-        isAbandoned: false,
-        isDone: true,
-        isRepeatable: true,
-        startDate: '11/02/2021 07:20',
-        confidence: 0.8,
-        delta: 1,
-        height: 1,
-        width: 1,
-        matches: [],
-        rotations: [],
-        styleId: '_styleId_',
-        subSearches: [],
-        totalCounted: 0,
-      };
-
-      it('should open search result dialog', (done) => {
-        component.isAutoCountSearchResultVisibleSubject.next(false);
-
-        spyOn(component.autoCountSearchResultComponent, 'init');
-
-        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
-
-        component.isAutoCountSearchResultVisible$.subscribe((value) => {
-          expect(value).toEqual(true);
-          done();
-        });
-      });
-
-      it('should initialize search result dialog', () => {
-        spyOn(component.autoCountSearchResultComponent, 'init');
-        component.activeDrawing.rotation = 90;
-
-        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId' });
-
-        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(
-          searchResult.searchId,
-          'subSearchId',
-          90
-        );
-      });
-
-      it('should remove review annotations if review on drawing is in progress', () => {
-        const previousSearchId = '_previousSearchId_';
-
-        spyOn(component.autoCountSearchResultComponent, 'init');
-        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
-
-        stateService.selectedSearchId$ = of(previousSearchId);
-
-        component.ngOnInit();
-        fixture.detectChanges();
-
-        component.onShowAutoCountSearchResult(searchResult);
-
-        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(previousSearchId);
-      });
-
-      it('should reset active tool if not review on drawing is in progress', () => {
-        spyOn(component.autoCountSearchResultComponent, 'init');
-        spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
-        const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
-
-        component.onShowAutoCountSearchResult(searchResult);
-
-        expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
-      });
-
-      it('should setSelectedSearchId as subSearchId when it is defined', () => {
-        const subSearchId = '_subSearchId_';
-
-        component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId });
-
-        expect(stateService.setSelectedSearchId).toHaveBeenCalledWith(subSearchId);
-      });
-    });
-  });
-
-  describe('onCloseAutoCountSearchPattern', () => {
-    it('if NOT given a parent search id, should close create popup and NOT open results popup', (done) => {
-      component.isAutoCountSearchPatternVisibleSubject.next(true);
-      component.isAutoCountSearchResultVisibleSubject.next(false);
-
-      component.onCloseAutoCountSearchPattern(undefined);
-
-      component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
-        expect(createValue).toEqual(false);
-        component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
-          expect(stateService.setSelectedSearchId).not.toHaveBeenCalled();
-          expect(resultsValue).toEqual(false);
-          done();
-        });
-      });
-    });
-
-    it('if given a parent search id, should close create popup and open results popup', (done) => {
-      component.isAutoCountSearchPatternVisibleSubject.next(true);
-      component.isAutoCountSearchResultVisibleSubject.next(false);
-
-      component.onCloseAutoCountSearchPattern('parent-search-id');
-
-      component.isAutoCountSearchPatternVisible$.subscribe((createValue) => {
-        expect(createValue).toEqual(false);
-        component.isAutoCountSearchResultVisible$.subscribe((resultsValue) => {
-          expect(stateService.setSelectedSearchId).toHaveBeenCalledWith('parent-search-id');
-          expect(resultsValue).toEqual(true);
-          done();
-        });
-      });
-    });
-
-    it('should set isAutoCountSearchPopupShown to false', () => {
-      component.onCloseAutoCountSearchPattern(undefined);
-
-      expect(component.isAutoCountSearchPopupShown).toEqual(false);
-    });
-  });
-
-  describe('onEditPrimarySearch', () => {
-    const matches = [
-      {
-        innerX: 20,
-        innerY: 20,
-        levelName: '',
-        className: '',
-        centerX: 10,
-        centerY: 10,
-        parentCenterX: 10,
-        parentCenterY: 10,
-        hasSubMatch: false,
-        minX: 10,
-        minY: 10,
-        maxX: 10,
-        maxY: 10,
-        confidence: 0.8,
-        orientation: 10,
-        height: 10,
-        width: 10,
-        counted: true,
-        selected: true,
-        imgDataURL: '',
-      },
-      {
-        innerX: 20,
-        innerY: 20,
-        levelName: '',
-        className: '',
-        centerX: 10,
-        centerY: 10,
-        parentCenterX: 10,
-        parentCenterY: 10,
-        hasSubMatch: false,
-        minX: 10,
-        minY: 10,
-        maxX: 10,
-        maxY: 10,
-        confidence: 0.95,
-        orientation: 10,
-        height: 10,
-        width: 10,
-        counted: true,
-        selected: true,
-        imgDataURL: '',
-      },
-    ];
-
-    const searchResult: SearchResult = {
-      searchId: '_searchId_',
-      userId: '_userId_',
-      url: '_url_',
-      name: '_name_',
-      workspaceName: '_workspaceName_',
-      isAbandoned: false,
-      isDone: true,
-      isRepeatable: true,
-      startDate: '11/02/2021 07:20',
-      confidence: 0.8,
-      delta: 1,
-      height: 1,
-      width: 1,
-      matches: matches,
-      rotations: [],
-      styleId: '_styleId_',
-      subSearches: [],
-      totalCounted: 0,
-    };
-
-    const groups = [
-      {
-        id: '1',
-        annotations: [{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
-      },
-      {
-        id: '2',
-        annotations: [{ id: '12', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 }],
-      },
-    ] as AnnotationGroup[];
-    beforeEach(() => {
-      component.activeDrawing.id = 'test-drawing-id';
-      component.activeDrawing.pngPath = '_imagePath_';
-      component.activeDrawing.rotation = 90;
-      canvasManager.loadedDrawingId$ = of('test-drawing-id');
-      stateService.isCountedUpdated$ = of(false);
-      annotationsFacade.annotationGroups$ = of(groups);
-      stateService.activeDrawingSearches$ = of([searchResult]);
-      stateService.selectedSearchId$ = of('_searchId_');
-      spyOn(component.autoCountSearchPopupComponent, 'init');
-    });
-
-    it('should hide autocount search result dialog', (done) => {
-      component.isAutoCountSearchResultVisibleSubject.next(true);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-      component.onEditPrimarySearch();
-
-      component.isAutoCountSearchResultVisible$.subscribe((value) => {
-        expect(value).toEqual(false);
-        done();
-      });
-    });
-
-    it('should show autocount search pattern dialog', (done) => {
-      component.isAutoCountSearchPatternVisibleSubject.next(false);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-      component.onEditPrimarySearch();
-
-      component.isAutoCountSearchPatternVisible$.subscribe((value) => {
-        expect(value).toEqual(true);
-        done();
-      });
-    });
-
-    it('should initialize autocount search pattern dialog', () => {
-      component.ngOnInit();
-      fixture.detectChanges();
-      component.onEditPrimarySearch();
-
-      const area: PatternSearchArea = {
-        patternHeight: matches[1].height,
-        patternWidth: matches[1].width,
-        patternX: matches[1].centerX,
-        patternY: matches[1].centerY,
-      };
-      expect(component.autoCountSearchPopupComponent.init).toHaveBeenCalledWith('_imagePath_', area, 90, searchResult);
     });
   });
 
@@ -4387,143 +4611,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onReviewOnDrawing', () => {
-    let resultsToDraw: ResultsToDraw;
-    beforeEach(() => {
-      const matches = [
-        {
-          innerX: 20,
-          innerY: 20,
-          levelName: '',
-          className: '',
-          centerX: 10,
-          centerY: 10,
-          parentCenterX: 10,
-          parentCenterY: 10,
-          hasSubMatch: false,
-          minX: 10,
-          minY: 10,
-          maxX: 10,
-          maxY: 10,
-          confidence: 0.8,
-          orientation: 10,
-          height: 10,
-          width: 10,
-          counted: true,
-          selected: true,
-          imgDataURL: '',
-        },
-        {
-          innerX: 20,
-          innerY: 20,
-          levelName: '',
-          className: '',
-          centerX: 10,
-          centerY: 10,
-          parentCenterX: 10,
-          parentCenterY: 10,
-          hasSubMatch: false,
-          minX: 10,
-          minY: 10,
-          maxX: 10,
-          maxY: 10,
-          confidence: 0.95,
-          orientation: 10,
-          height: 10,
-          width: 10,
-          counted: true,
-          selected: true,
-          imgDataURL: '',
-        },
-      ];
-
-      resultsToDraw = {
-        searchId: '_searchId_',
-        matches: matches,
-      };
-    });
-
-    it('should hide auto count search result dialog', (done) => {
-      component.isAutoCountSearchResultVisibleSubject.next(true);
-      component.onReviewOnDrawing(resultsToDraw);
-
-      component.isAutoCountSearchResultVisible$.subscribe((value) => {
-        expect(value).toEqual(false);
-        done();
-      });
-    });
-
-    it('should call drawReviewResults command', () => {
-      const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
-
-      component.onReviewOnDrawing(resultsToDraw);
-
-      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, resultsToDraw);
-    });
-
-    it('should call drawSearchResults command', () => {
-      const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
-
-      component.onDrawAutoCountResults(resultsToDraw);
-
-      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawSearchResults, resultsToDraw);
-    });
-  });
-
-  describe('reviewOnDrawingInProgress$', () => {
-    it('should show Autocount review snackbar when review on drawing is in progress', () => {
-      component.activeTool = '_test_';
-      activeCanvasService.reviewOnDrawingInProgress$ = of(true);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(drawingCanvasSnackbarService.toggleAutoCountReview).toHaveBeenCalledWith(true);
-    });
-
-    it('should hide AutocountPanel when review on drawing is in progress', () => {
-      component.isAutoCountPanelOpen = true;
-      activeCanvasService.reviewOnDrawingInProgress$ = of(true);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(component.isAutoCountPanelOpen).toEqual(false);
-    });
-
-    it('should disable toolbar when review on drawing is in progress', () => {
-      component.isReviewOnDrawing = false;
-      activeCanvasService.reviewOnDrawingInProgress$ = of(true);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(component.isReviewOnDrawing).toEqual(true);
-    });
-  });
-
-  describe('isAutoCountSearchPatternVisible$', () => {
-    using
-      .cases([true], [false])
-      .it('should show/hide AutoCountPanel when AutoCountSearchPattern change visibility', (value) => {
-        component.isAutoCountPanelOpen = value;
-        component.isAutoCountSearchPatternVisibleSubject.next(value);
-
-        expect(component.isAutoCountPanelOpen).toEqual(!value);
-      });
-  });
-
-  describe('isAutoCountSearchResultVisible$', () => {
-    using
-      .cases([true], [false])
-      .it('should show/hide AutoCountPanel when AutoCountSearchResult change visibility', (value) => {
-        component.isAutoCountPanelOpen = value;
-        component.isAutoCountSearchResultVisibleSubject.next(value);
-
-        expect(component.isAutoCountPanelOpen).toEqual(!value);
-      });
-  });
-
   describe('onMergeModeActivated', () => {
     it('should call toggleAnnotationMerge with true', () => {
       component.onMergeModeActivated();
@@ -4585,47 +4672,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalled();
-  });
-
-  describe('onShowRepeatSearch()', () => {
-    it('should display auto count repeat search dialog and reset active tool', () => {
-      component.isAutoCountRepeatSearchVisible = false;
-
-      const command: CanvasCommand = { id: 'testCommand' } as CanvasCommand;
-      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(command);
-      const setActiveCommandSpy = spyOn(component, 'processCommand');
-
-      component.onShowRepeatSearch();
-
-      expect(component.isAutoCountRepeatSearchVisible).toBeTruthy();
-      expect(setActiveCommandSpy).toHaveBeenCalledWith(command);
-    });
-
-    it('should hide AutoCountPanel', () => {
-      component.isAutoCountPanelOpen = true;
-
-      component.onShowRepeatSearch();
-
-      expect(component.isAutoCountPanelOpen).toEqual(false);
-    });
-  });
-
-  describe('onCloseAutoCountRepeatSearch()', () => {
-    it('should hide auto count repeat search dialog', () => {
-      component.isAutoCountRepeatSearchVisible = true;
-
-      component.onCloseAutoCountRepeatSearch();
-
-      expect(component.isAutoCountRepeatSearchVisible).toBeFalsy();
-    });
-
-    it('should show AutoCountPanel', () => {
-      component.isAutoCountPanelOpen = false;
-
-      component.onCloseAutoCountRepeatSearch();
-
-      expect(component.isAutoCountPanelOpen).toEqual(true);
-    });
   });
 
   describe('onQuantitySubmitted()', () => {
@@ -5380,27 +5426,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('isAutoRenameDrawingEnabled', () => {
-    [true, false].forEach((value) => {
-      it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
-        stateService.autoRenameDrawingEnabled$ = of(value);
-        component.startSubscriptions();
-        expect(component.isAutoRenameDrawingEnabled).toEqual(value);
-      });
-    });
-  });
-
-  describe('onShown', () => {
-    it('should set isAutoCountSearchPopupShown to true', () => {
-      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
-        .componentInstance as DxPopupComponent;
-
-      popup.onShown.emit();
-
-      expect(component.isAutoCountSearchPopupShown).toEqual(true);
-    });
-  });
-
   describe('onCloseCurrentOverlay', () => {
     it('should set currentDrawingOverlay to null and call savedOverlaysService', () => {
       const overlaysService = TestBed.inject(SavedOverlaysService);
@@ -5414,13 +5439,31 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onSelectRenameMenuOption', () => {
-    it('should set showManualRenameDrawing to false with the ManualRename option ', () => {
-      component.onSelectRenameMenuOption(RenameMenuOptions.ManualRename);
+  describe('Auto Rename' ,() => {
+    describe('isAutoRenameDrawingEnabled', () => {
+      [true, false].forEach((value) => {
+        it(`should set the isAutoRenameDrawingEnabled to ${value} when state is ${value}`, () => {
+          stateService.autoRenameDrawingEnabled$ = of(value);
+          component.startSubscriptions();
+          expect(component.isAutoRenameDrawingEnabled).toEqual(value);
+        });
+      });
+    });
 
-      fixture.detectChanges();
+    describe('onSelectRenameMenuOption', () => {
+      [
+        { option: RenameMenuOptions.ManualRename, expected: true },
+        { option: RenameMenuOptions.AutoRename, expected: false },
+        { option: null, expected: false }
+      ].forEach((testCase) => {
+          it('should ONLY set showManualRenameDrawing when the ManualRename option is selected', () => {
+            component.onSelectRenameMenuOption(testCase.option);
 
-      expect(component.showManualRenameDrawing).toBeTrue();
+            fixture.detectChanges();
+
+            expect(component.showManualRenameDrawing).toBe(testCase.expected);
+          });
+      });
     });
   });
 });

@@ -960,7 +960,7 @@ export class CanvasManager {
     }
 
     if (ActiveTool.tool.name !== '') {
-      if (ActiveTool.tool.name === TOOLS.autoCount) {
+      if (ActiveTool.tool.name === TOOLS.patternSearch) {
         this.utilities.hideAnnotations([
           AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
           AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
@@ -1018,7 +1018,7 @@ export class CanvasManager {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveTool.tool?.name !== TOOLS.autoCount && !this.activeCanvasService.hideAnnotations) {
+    if (ActiveTool.tool?.name !== TOOLS.patternSearch && !this.activeCanvasService.hideAnnotations) {
       Utilities.showAnnotations();
     }
 

@@ -65,11 +65,11 @@ describe('ActiveCanvasService', () => {
   describe('setActiveTool()', () => {
     ['', '__TEST__'].forEach((value) => {
       it(`should set the active tool to ${value}`, () => {
-        spyOn(activeCanvasService.activeTool$, 'next');
+        spyOn(activeCanvasService.activeToolName$, 'next');
 
         activeCanvasService.setActiveTool(value);
 
-        expect(activeCanvasService.activeTool$.next).toHaveBeenCalledWith(value);
+        expect(activeCanvasService.activeToolName$.next).toHaveBeenCalledWith(value);
       });
     });
   });
