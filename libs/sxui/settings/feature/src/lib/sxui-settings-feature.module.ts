@@ -24,6 +24,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
+import { ConfirmationPopupComponent } from './components/confirmation-popup/confirmation-popup.component';
 
 export const settingsFeatureRoute: Route[] = [
   {
@@ -55,7 +56,7 @@ export const settingsFeatureRoute: Route[] = [
     FormsModule,
     ReactiveFormsModule
   ],
-  declarations: [SettingsComponent, NotificationSettingsComponent, IntegrationSettingsComponent],
+  declarations: [SettingsComponent, NotificationSettingsComponent, IntegrationSettingsComponent, ConfirmationPopupComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

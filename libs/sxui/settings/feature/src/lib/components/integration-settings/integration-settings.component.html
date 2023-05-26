@@ -1,1 +1,357 @@
-<p>Integration Setting</p>
+<div
+  id="integrationSettingsOuterWrapper"
+  [formGroup]="integrationSettingsForm"
+  *transloco="let t; read: translationBaseSelector"
+>
+  <div id="integrationSettingsHeaderTitle" class="header-title">
+    {{ t('integrationSettings') }}
+  </div>
+  <div id="generalDistributorProfile">
+    <div id="generalDistributorProfileTitle" class="general-distributor-profile-title">
+      {{ t('generalDistributorProfile') }}
+    </div>
+    <div class="general-distributor-profile-content">
+      <div class="sxVisibility-select-box">
+        <dx-check-box
+          id="nationalDistributor"
+          name="nationalDistributor"
+          formControlName="nationalDistributor"
+          text="{{ t('nationalDistributor') }}"
+        ></dx-check-box>
+
+        <label id="generalDistributorSXVisibilityTitle"
+          >{{ t('sxVisibility') }}<span class="dx-field-item-required-mark">&nbsp;*</span></label
+        >
+        <div>
+          <dx-select-box
+            id="generalDistributorSxVisibilityValue"
+            [dataSource]="sxVisibilityOptionsData"
+            displayExpr="name"
+            valueExpr="id"
+            name="sxVisibility"
+            formControlName="sxVisibility"
+          ></dx-select-box>
+        </div>
+      </div>
+      <div class="sx-industries-checkbox-container">
+        <label id="generalDistributorSxIndustriesLabel"
+          >{{ t('sxIndustries') }}<span class="dx-field-item-required-mark">&nbsp;*</span></label
+        >
+        <div class="sx-industries-checkboxes" formGroupName="sxIndustries">
+          <dx-check-box
+            id="sxIndustriesElectrical"
+            name="electrical"
+            formControlName="electrical"
+            text="{{ t('electrical') }}"
+          ></dx-check-box>
+          <dx-check-box
+            id="sxIndustriesPlumbing"
+            name="plumbing"
+            formControlName="plumbing"
+            text="{{ t('plumbing') }}"
+          ></dx-check-box>
+          <dx-check-box id="sxIndustriesHvac" name="hvac" formControlName="hvac" text="{{ t('hvac') }}"></dx-check-box>
+        </div>
+      </div>
+      <div class="sxItemMatch-container">
+        <div class="check-parent-checkbox">
+          <dx-check-box
+            id="checkParentForSxItemMatch"
+            name="checkParentForSxItemMatch"
+            formControlName="checkParentForSxItemMatch"
+            text="{{ t('checkParentForSxItemMatch') }}"
+          ></dx-check-box>
+        </div>
+        <div class="xRef-match">
+          <label id="XRefMatchTitle"
+            >{{ t('xRefMatch') }}<span class="dx-field-item-required-mark">&nbsp;*</span></label
+          >
+          <div>
+            <dx-select-box
+              id="xRefMatchValue"
+              name="xRefMatch"
+              formControlName="xRefMatch"
+              [dataSource]="xRefOptionsData"
+              displayExpr="xRefMatchName"
+              valueExpr="id"
+            >
+            </dx-select-box>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="fx-layout-row" id="pricingOrdersWrapper">
+    <div id="pricingStockQuantityContainer" class="fx-flex-50" formGroupName="pricingStockQuantity">
+      <div id="pricingStockQuantityTitle" class="pricing-stock-quantity-title">
+        {{ t('pricingStockQuantity') }}
+      </div>
+      <div class="direct-connect-pricing">
+        <mep-toggle-button
+          id="directConnectPricing"
+          labelValue="{{ t('directConnectPricing') }}"
+          (valueChanged)="onDirectPricingToggleChanged($event)"
+          [value]="isDirectConnectPricingEnabled"
+        ></mep-toggle-button>
+      </div>
+      <div class="stock-quantity">
+        <mep-toggle-button
+          id="stockQuantity"
+          labelValue="{{ t('stockQuantity') }}"
+          (valueChanged)="onStockQuantityToggleChanged($event)"
+          [isDisabled]="!directConnectPricingControl.value"
+          [value]="isStockQuantityEnabled"
+        ></mep-toggle-button>
+      </div>
+      <div>
+        <label for="erpSystemUrlValue" id="erpSystemUrlTitle">{{ t('erpSystemUrl') }}</label>
+        <input
+          id="erpSystemUrlValue"
+          type="text"
+          placeholder="Enter"
+          name="erpSystemUrl"
+          formControlName="erpSystemUrl"
+          [attr.disabled]="!directConnectPricingControl.value ? true : undefiend"
+          class="theme-input"
+        />
+      </div>
+      <div id="pricingErpLoginTitle" class="erp-login">
+        {{ t('erpLogin') }}
+      </div>
+      <div class="fx-layout-row">
+        <div class="fx-flex-50 margin-right-10">
+          <label id="pricingErpLoginUsernameTitle">{{ t('username') }}</label>
+          <input
+            type="text"
+            id="pricingErpLoginUsernameValue"
+            placeholder="Enter"
+            name="username"
+            formControlName="username"
+            [attr.disabled]="!directConnectPricingControl.value ? true : undefiend"
+            class="theme-input"
+          />
+        </div>
+        <div class="fx-flex-50">
+          <label id="pricingErpLoginPasswordTitle">{{ t('password') }}</label>
+          <input
+            id="pricingErpLoginPasswordValue"
+            type="text"
+            placeholder="Enter"
+            name="password"
+            formControlName="password"
+            [attr.disabled]="!directConnectPricingControl.value ? true : undefiend"
+            class="theme-input"
+          />
+        </div>
+      </div>
+      <div id="pricingTestAccountForTrimbleTitle" class="text-account-caption">
+        {{ t('testAccountForTrimbleSetUpInTheDistributor') }}
+      </div>
+      <div class="account-number-container">
+        <label id="pricingAccountNumberTitle" for="accountNumberValue">{{ t('accountNumber') }}</label>
+        <input
+          id="pricingAccountNumberValue"
+          type="text"
+          placeholder="Enter"
+          name="accountNumber"
+          formControlName="accountNumber"
+          [attr.disabled]="!directConnectPricingControl.value ? true : undefiend"
+          class="theme-input"
+        />
+      </div>
+      <div id="pricingIntegrationStatusTitle">
+        {{ t('integrationStatus') }}
+      </div>
+      <div class="Pricing-Integration-Status status-chip-wrapper">
+        <mep-chip
+          id="pricingIntegrationStatus"
+          [text]="pricingIntegrationStatusText"
+          [ngClass]="getStatusColorClass(pricingIntegrationStatusText)"
+          [showClearButton]="false"
+        ></mep-chip>
+      </div>
+    </div>
+    <div id="ordersContainer" class="fx-flex-50" formGroupName="procurement">
+      <div id="procurementTitle" class="procurement-title">
+        {{ t('procurement') }}
+      </div>
+      <div class="quotes">
+        <mep-toggle-button
+          id="quotes"
+          labelValue="{{ t('quotes') }}"
+          (valueChanged)="onQuotesToggleChanged($event)"
+          [value]="isQuotesEnabled"
+        ></mep-toggle-button>
+      </div>
+      <div class="orders">
+        <mep-toggle-button
+          id="orders"
+          labelValue="{{ t('orders') }}"
+          (valueChanged)="onOrdersToggleChanged($event)"
+          [value]="isOrdersEnabled"
+        ></mep-toggle-button>
+      </div>
+      <div class="fx-layout-row">
+        <div class="fx-flex-50 margin-right-10">
+          <label id="ordersIsaQualifiersTitle"
+            >{{ t('isaQualifiers')
+            }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
+          >
+          <input
+            id="ordersIsaQualifiersValue"
+            type="text"
+            placeholder="Enter"
+            name="isaQualifiers"
+            formControlName="isaQualifiers"
+            [attr.disabled]="!isProcurementFieldsDisabled ? undefiend : true"
+            class="theme-input"
+          />
+        </div>
+        <div class="fx-flex-50">
+          <label id="ordersGsApplicationCodeTitle"
+            >{{ t('gsApplicationCode')
+            }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
+          >
+          <input
+            id="ordersGsApplicationCodeValue"
+            type="text"
+            placeholder="Enter"
+            name="gsApplicationCode"
+            formControlName="gsApplicationCode"
+            [attr.disabled]="!isProcurementFieldsDisabled ? undefiend : true"
+            class="theme-input"
+          />
+        </div>
+      </div>
+      <div class="fx-layout-row margin-top-15">
+        <div class="fx-flex-50 margin-right-10">
+          <label id="ordersInterchangedQualifierTitle"
+            >{{ t('interchangedQualifier')
+            }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
+          >
+          <input
+            id="ordersInterchangedQualifierValue"
+            type="text"
+            placeholder="Enter"
+            name="interchangedQualifier"
+            formControlName="interchangedQualifier"
+            [attr.disabled]="!isProcurementFieldsDisabled ? undefiend : true"
+            class="theme-input"
+          />
+        </div>
+        <div class="fx-flex-50">
+          <label id="ordersInterchangeIdTitle"
+            >{{ t('interchangeId')
+            }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
+          >
+          <input
+            id="ordersInterchangeIdValue"
+            type="text"
+            placeholder="Enter"
+            name="interchangeId"
+            formControlName="interchangeId"
+            [attr.disabled]="!isProcurementFieldsDisabled ? undefiend : true"
+            class="theme-input"
+          />
+        </div>
+      </div>
+      <div id="ordersErpLogin" class="erp-login">
+        {{ t('erpLogin') }}
+      </div>
+      <div class="fx-layout-row">
+        <div class="fx-flex-50 margin-right-10">
+          <label id="ordersErpLoginUsernameTitle"
+            >{{ t('username')
+            }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
+          >
+          <input
+            id="ordersErpLoginUsernameValue"
+            type="text"
+            placeholder="Enter"
+            name="username"
+            formControlName="username"
+            [attr.disabled]="!isProcurementFieldsDisabled ? undefiend : true"
+            class="theme-input"
+          />
+        </div>
+        <div class="fx-flex-50">
+          <label id="ordersErpLoginPasswordTitle"
+            >{{ t('password')
+            }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
+          >
+          <input
+            id="ordersErpLoginPasswordValue"
+            type="text"
+            placeholder="Enter"
+            name="password"
+            formControlName="password"
+            [attr.disabled]="!isProcurementFieldsDisabled ? undefiend : true"
+            class="theme-input"
+          />
+        </div>
+      </div>
+      <div id="ordersTestAccountForTrimbleTitle" class="text-account-caption">
+        {{ t('testAccountForTrimbleSetUpInTheDistributor') }}
+      </div>
+      <div class="account-number-container">
+        <label id="ordersAccountNumberTitle"
+          >{{ t('accountNumber')
+          }}<span class="dx-field-item-required-mark" *ngIf="isQuotesEnabled || isOrdersEnabled">&nbsp;*</span></label
+        >
+        <input
+          id="ordersAccountNumberValue"
+          type="text"
+          placeholder="Enter"
+          name="accountNumber"
+          formControlName="accountNumber"
+          [attr.disabled]="!isProcurementFieldsDisabled ? undefiend : true"
+          class="theme-input"
+        />
+      </div>
+      <div id="ordersIntegrationStatusTitle">
+        {{ t('integrationStatus') }}
+      </div>
+      <div class="status-chip-wrapper">
+        <mep-chip
+          id="ordersIntegrationStatus"
+          [text]="pricingIntegrationStatusText"
+          [ngClass]="getStatusColorClass(pricingIntegrationStatusText)"
+          [showClearButton]="false"
+        ></mep-chip>
+      </div>
+    </div>
+  </div>
+  <dx-toolbar id="toolbarContainer">
+    <dxi-item location="after">
+      <button id="integrationSettingsCancelBtn" class="theme-button-secondary" (click)="onCancelIntergrationSettings()">
+        {{ t('cancel') }}
+      </button>
+    </dxi-item>
+    <dxi-item location="after">
+      <button
+        id="integrationSettingsSaveBtn"
+        class="theme-button-primary"
+        [disabled]="!integrationSettingsForm.valid"
+        (click)="onSaveIntergrationSettings()"
+      >
+        {{ t('save') }}
+      </button>
+    </dxi-item>
+  </dx-toolbar>
+
+  <mep-settings-confirmation-popup
+    id="disablePricingPopup"
+    [popUpData]="confirmationPopUpData"
+    (cancel)="onPricingCancel()"
+    (confirm)="onPricingDisable()"
+    *ngIf="isDisablePricingPopUpVisible"
+  ></mep-settings-confirmation-popup>
+
+  <mep-settings-confirmation-popup
+    id="disableOrderingingPopup"
+    [popUpData]="confirmationPopUpData"
+    (cancel)="onOrderingCancel()"
+    (confirm)="onOrderingDisable()"
+    *ngIf="isDisableOrderingPopUpVisible"
+  ></mep-settings-confirmation-popup>
+</div>
