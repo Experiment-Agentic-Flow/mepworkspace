@@ -1,15 +1,16 @@
-import { Action } from '@ngrx/store';
 import { ContentToolsState, ContentToolsPartialState, contentToolsReducer } from './content-tools.reducer';
 import * as contentToolsActions from './content-tools.actions';
 
-
 describe('ContentTools Reducer', () => {
   let state: ContentToolsPartialState;
-
-  describe('open job import dialog', () => {
-    it('should open job import dialog', () => {
-      let action = contentToolsActions.loaded({flag: true});
-      const result = contentToolsReducer({ loaded: true } as ContentToolsState, action);
+  const data = {
+    flag: false,
+    productName: "abcdef"
+  }
+  describe('open content tools import', () => {
+    it('should open content tools import', () => {
+      let action = contentToolsActions.handleRowClickEditComponent({ EditComponentDetails: data } );
+      const result = contentToolsReducer({ rowClickEditComponent: data} as ContentToolsState, action);
 
       expect(result).toBeTruthy();
     });
