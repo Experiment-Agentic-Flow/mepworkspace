@@ -23,7 +23,7 @@ export interface IEnvironment {
   readonly logRocketKey: string;
 
   readonly ampURI: string;
-  readonly autocountURI: string;
+  readonly patternURI: string;
   readonly annotationsURI: string;
   readonly annotationsStylesURI: string;
   readonly applicationSettingsURI: string;
@@ -145,7 +145,7 @@ export class IEnvironmentTest implements IEnvironment {
   features = null;
 
   ampURI = null;
-  autocountURI = null;
+  patternURI = null;
   annotationsURI = null;
   annotationsStylesURI = null;
   applicationSettingsURI = null;
