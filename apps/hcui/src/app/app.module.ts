@@ -177,6 +177,7 @@ import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcw
 import { SharedEstimatingAttachmentsFeatureModule } from '@hcworkspace/shared/estimating/attachments/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
+import { StateService as SharedQuickcountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import {
@@ -264,7 +265,6 @@ import { applicationSettingsConfig } from './module-configs/application-settings
 import { assembliesDataAccessConfig } from './module-configs/assemblies-data-access.config';
 import { assembliesFeatureConfig } from './module-configs/assemblies-feature.config';
 import { assembliesConfig } from './module-configs/assemblies.config';
-import { assemblyTakeoffConfig } from './module-configs/takeoff-assemblies-data-access.config';
 import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { autoFittingsConfig } from './module-configs/automatic-fittings.config';
@@ -302,6 +302,7 @@ import { sitesConfig } from './module-configs/sites.config';
 import { stylesConfig } from './module-configs/styles.config';
 import { summaryConfig } from './module-configs/summary-data-access.config';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
+import { assemblyTakeoffConfig } from './module-configs/takeoff-assemblies-data-access.config';
 import { takeoffOrchestratorConfig } from './module-configs/takeoff-orchestrator.config';
 import { takeoffConfig } from './module-configs/takeoff.config';
 import { termsConfig } from './module-configs/terms.config';
@@ -359,6 +360,7 @@ import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-se
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
+import { SharedQuickcountFeatureStateService } from './module-services/shared-quickcount-feature-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
@@ -469,6 +471,10 @@ import { defaultsTranslocoConfig, translocoLoader } from './transloco.loader';
     {
       provide: SharedAutocountFeatureStateServiceInterface,
       useExisting: SharedAutocountFeatureStateService,
+    },
+    {
+      provide: SharedQuickcountFeatureStateServiceInterface,
+      useExisting: SharedQuickcountFeatureStateService,
     },
     {
       provide: layersStateServiceInterface,
