@@ -20,7 +20,7 @@ export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
     return super.loadCellLookupData(rowData);
   };
 
-  itemTypeChanged(itemType, cellInfo){
+  itemTypeChanged(itemType){
     this.quantityTakeoffManagerFacade.itemTypeUpdated(itemType.value);
   }
 }

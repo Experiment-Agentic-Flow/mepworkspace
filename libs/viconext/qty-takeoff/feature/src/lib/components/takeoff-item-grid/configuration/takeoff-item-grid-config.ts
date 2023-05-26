@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { MEPColumnOptions, MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
-import { QuantityTakeoffManagerFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -37,7 +36,7 @@ export class TakeoffItemGridConfig {
   wall = [ColumnNames.count, ColumnNames.length, ColumnNames.netVolume, ColumnNames.topSurfaceArea, ColumnNames.endsSurfaceArea, ColumnNames.netReferenceSideSurfaceArea, ColumnNames.netOppositeReferenceSideSurfaceArea, ColumnNames.referenceSideOpeningSurfaceArea, ColumnNames.oppositeReferenceSideOpeningSurfaceArea]
   window = [ColumnNames.count, ColumnNames.width, ColumnNames.height, ColumnNames.perimeter, ColumnNames.elementSurfaceArea]
 
-  constructor(private columnDefinitions: TakeoffItemGridColumnDefinition, private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade) {
+  constructor(private columnDefinitions: TakeoffItemGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),

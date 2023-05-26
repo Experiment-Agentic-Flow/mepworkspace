@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { QuantityTakeoffFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { Subject } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { take, takeLast, takeUntil } from 'rxjs/operators';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 import mockTakeoffItems from '../../assets/mock-data/takeoff-items.json';
 
@@ -10,7 +10,7 @@ import mockTakeoffItems from '../../assets/mock-data/takeoff-items.json';
   templateUrl: './takeoff-manager-overview.component.html',
   styleUrls: ['./takeoff-manager-overview.component.scss'],
 })
-export class TakeoffManagerOverviewComponent {
+export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
 
   newlyAddedTakeoffItem: QuantityTakeoffItem;
   takeoffItems: QuantityTakeoffItem[];
@@ -32,12 +32,15 @@ export class TakeoffManagerOverviewComponent {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
     this.quantityTakeoffFacade.quantityTakeoffItem$.pipe(take(1)).subscribe((newTakeoffItem) => {
       this.newlyAddedTakeoffItem = newTakeoffItem;
-      this.takeoffItems.push(this.newlyAddedTakeoffItem);
       this.quantityTakeoffFacade.commitSuccess();
     });
   }
 
   onTakeoffPanelClose(){
     this.isAddTakeoffItemSliderOpened = false;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }

@@ -22,6 +22,8 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
 
   @Input('newTakeoffItem') set setTakeoffItem(takeoffItem: QuantityTakeoffItem) {
     if (takeoffItem) {
+      this.takeoffItems.push(takeoffItem);
+      this.gridOptions.dataSource = this.takeoffItems;
       this.setUpColumnsByRowsItemType();
     }
   }

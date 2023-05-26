@@ -33,7 +33,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   description: string;
   isFormSubmitted = false;
   showTakeoffQuantitiesSection = false;
-  isWindowItemType = false;
   windowItemType = "Window";
   pipeFittingItemType = "Pipe Fitting";
 
@@ -59,7 +58,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   onItemTypeChange(itemType){
       if(itemType === this.windowItemType || itemType === this.pipeFittingItemType){
         this.showTakeoffQuantitiesSection = true;
-        this.isWindowItemType = itemType === this.windowItemType;
         return;
     }
     this.showTakeoffQuantitiesSection = false;
