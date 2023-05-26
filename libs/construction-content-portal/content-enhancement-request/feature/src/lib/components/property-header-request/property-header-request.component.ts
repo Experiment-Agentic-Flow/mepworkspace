@@ -31,17 +31,6 @@ export class PropertyHeaderRequestComponent implements OnInit {
     cell.data.status[i].state === ApprovalStatusEnum.Approved
       ? (cell.data.status[i].state = ApprovalStatusEnum.NotApproved)
       : (cell.data.status[i].state = ApprovalStatusEnum.Approved);
-
-      this.submitButtonStatus = false;
-      this.propertyHeaderRequestData.filter(res=>{
-        res.status.filter(r=>{
-          if(r.state === ApprovalStatusEnum.NotApproved){
-            this.submitButtonStatus = true;
-            return
-          }
-        })
-      })
-
   }
 
   public canDeactivate() {
