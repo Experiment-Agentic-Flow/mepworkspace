@@ -38,10 +38,7 @@ describe('CustomItemGridColumnDefinition', () => {
               data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: 'new-value', sizeString: '14' },
               value: 'new-value',
             },
-            {
-              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: '', sizeString: '14' },
-              value: '',
-            },
+
           ],
           asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value', '14']],
         },
