@@ -4,7 +4,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, switchMap, map, withLatestFrom } from 'rxjs/operators';
+import { catchError, switchMap, map, withLatestFrom, take } from 'rxjs/operators';
 import { EstimateExportService } from '../services/estimate-export.service';
 import * as EstimateActions from './estimate-export.actions';
 
@@ -53,6 +53,7 @@ export class ExportEstimateEffects {
         return this.estimateExportService
           .exportEstimate(action.resource, closeutState, action.selectedEstimate, allDrawings, action.bomItems)
           .pipe(
+            take(1),
             map((data) => {
               this.estimateExportService.downloadEstimateReport(data, action.resource.type);
               return EstimateActions.ExportEstimateSuccess();
