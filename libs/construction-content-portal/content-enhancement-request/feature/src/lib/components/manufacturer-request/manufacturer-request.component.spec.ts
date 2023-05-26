@@ -36,113 +36,53 @@ describe('ManufactureRequestComponent', () => {
       {
         data: {
           id: 1,
-          manufacturer: 'Manufacturer 1',
-          requestSource: [],
-          header: [],
-          before: [],
-          after: [],
-          status: [
-            {
-              state: 'Approved',
-            },
-            {
-              state: 'Approved',
-            }
-          ]
-        },
-        expected: "Not Approved",
-        status: 'Not Approved'
-      },
-      {
-       data: {
-          id: 2,
-          manufacturer: 'Manufacturer 2',
-          requestSource: [],
-          header: [],
-          before: [],
-          after: [ ],
-          status: [
-            {
-              state: 'Not Approved',
-            },
-            {
-              state: 'Not Approved',
-            }
-          ],
+          status: 'Pending Approval',
         },
         expected: 'Approved',
         status: 'Approved'
       },
       {
         data: {
-          id: 3,
-          manufacturer: 'Manufacturer 3',
-          requestSource: [],
-          header: [],
-          before: [],
-          after: [],
-          status: [
-            {
-              state: 'Pending Approval',
-            },
-            {
-              state: 'Pending Approval',
-            }
-          ]
+          id: 2,
+          status: 'Pending Approval',
         },
-        expected: "Not Approved",
+        expected: 'Not Approved',
         status: 'Not Approved'
       },
       {
         data: {
-          id: 4,
-          manufacturer: 'Manufacturer 4',
-          requestSource: [],
-          header: [],
-          before: [],
-          after: [],
-          status: [
-            {
-              state: 'Pending Approval',
-            },
-            {
-              state: 'Pending Approval',
-            }
-          ]
+          id: 3,
+          status: 'Pending Approval',
         },
-        expected: "Approved",
-        status: 'Approved'
-      },{
+        expected: 'Pending Approval',
+        status: 'Pending Approval'
+      },
+      {
+        data: {
+          id: 4,
+          status: 'Approved',
+        },
+        expected: 'Not Approved',
+        status: 'Not Approved'
+      },
+      {
         data: {
           id: 5,
-          manufacturer: 'Manufacturer 5',
-          requestSource: [],
-          header: [],
-          before: [],
-          after: [],
-          status: [
-            {
-              state: 'Pending Approval',
-            },
-            {
-              state: 'Pending Approval',
-            }
-          ]
+          status: 'Not Approved',
         },
-        expected: "Pending Approval",
-        status: 'Pending Approval'
+        expected: 'Approved',
+        status: 'Approved'
       }
     ];
-    cases.forEach((data, i) => {
+    cases.forEach((data) => {
       it('should change the approval status', () => {
         spyOn(component, 'approvalStatus').and.callThrough();
-        component.approvalStatus(data, i, data.status);
-        expect(data.data.status[i].state).toEqual(data.expected);;
+        component.approvalStatus(data, data.status);
+        expect(data.data.status).toEqual(data.expected);
       });
     });
   });
   
-
   describe('canDeactivate Confirmation', () => {
     [true, false].forEach((flag) => {
       it('should close popup with confrimation Yes / No', () => {
