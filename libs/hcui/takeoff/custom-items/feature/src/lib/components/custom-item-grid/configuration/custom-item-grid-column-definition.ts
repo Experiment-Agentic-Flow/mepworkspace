@@ -1,5 +1,3 @@
-import { promise } from 'protractor';
-import { ItemDescriptionComponent } from './../../../../../../../../../shared/estimating/user-interface/content/src/lib/components/item-description/item-description.component';
 import { Injectable } from '@angular/core';
 import { map, take } from 'rxjs/operators';
 import { CustomItemValidationService } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
