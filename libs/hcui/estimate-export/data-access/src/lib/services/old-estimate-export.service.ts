@@ -282,6 +282,8 @@ export class OldEstimateExportService {
     const data: FinalPricingSheetTemplate = {
       averageCrewRate: null,
       directLabourSubTotal: null,
+      globalFinalMarkupsAndTotal: null,
+      projectSubTotal: null,
       estimateExport: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateExport'),
       },
@@ -315,11 +317,6 @@ export class OldEstimateExportService {
         cellValue: estimate.measurementSystem,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.measurementUnits'),
         removableRowForRegion: ['UK', 'CH'],
-      },
-      projectSubTotal: {
-        cellValue: 'TEST',
-        translatedHeader: this.translocoService.translate('Project Sub-Total') +
-        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       totalLabourHours: {
         cellValue: this.translocoLocaleService.localizeNumber(totalLabourHours, 'decimal', undefined, {
