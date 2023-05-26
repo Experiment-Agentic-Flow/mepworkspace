@@ -442,6 +442,29 @@ export class ToolsProvider {
     };
   }
 
+  get autoCountSearch() : CanvasCommand {
+    return {
+      id: 'canvasToolAutoCountSearch',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      invisible: true,
+      name: this.translocoService.translate('takeoff.footer.autoCountSearch'),
+      tool: {
+        name: TOOLS.patternSearch,
+        isAddition: false,
+        groupId: '',
+        hoverCursor: 'default',
+        secondarySearchArea: null,
+      },
+      svgIcon: this.assetPath('autoCount.svg'),
+      enabled: true,
+      active: false,
+      hotkey: KEY_BINDING_ACTION.search,
+    }
+  }
+
   get automateTakeoff(): CanvasCommand {
     return {
       id: 'canvasToolAutomateTakeoff',
@@ -536,29 +559,6 @@ export class ToolsProvider {
       enabled: true,
       active: false,
       state: false,
-    };
-  }
-
-  get autoCountSearchTool() {
-    return {
-      id: 'canvasToolAutoCount',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
-      category: TOOL_CATEGORY.annotations,
-      executeImmediately: true,
-      invisible: true,
-      name: this.translocoService.translate('takeoff.footer.autoCountSearch'),
-      tool: {
-        name: TOOLS.autoCount,
-        isAddition: false,
-        groupId: '',
-        hoverCursor: 'default',
-        secondarySearchArea: null,
-      },
-      svgIcon: this.assetPath('autoCount.svg'),
-      enabled: true,
-      active: false,
-      hotkey: KEY_BINDING_ACTION.search,
     };
   }
 

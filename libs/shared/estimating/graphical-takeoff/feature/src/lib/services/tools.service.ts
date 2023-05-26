@@ -184,7 +184,7 @@ export class ToolsService implements OnDestroy {
     tools.push(this.toolsProvider.combineTools([this.toolsProvider.uncount, this.toolsProvider.disconnect]));
     tools.push(this.toolsProvider.togglePolarOverride);
     tools.push(this.toolsProvider.combineTools([this.toolsProvider.togglePolarOverride, this.toolsProvider.uncount]));
-    !detached && tools.push(this.toolsProvider.autoCountSearchTool);
+    !detached && tools.push(this.toolsProvider.autoCountSearch);
     tools.push(this.toolsProvider.addToRun);
     !detached && tools.push(this.toolsProvider.nextDrawing);
     !detached && tools.push(this.toolsProvider.previousDrawing);
