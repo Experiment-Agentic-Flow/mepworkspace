@@ -281,37 +281,22 @@ describe('OrderDetailsComponent', () => {
     );
   });
 
-  it('should update form after project procurement information is obtained', () => {
-    component.orderForm.patchValue = jasmine.createSpy('patchValue');
+  [
+    null,
+    '',
+    undefined
+  ].forEach((erpJobCode) =>
+  it('should update the erpJobCode value from form with the erpJobCod from project procurement', () => {
+    const fixture = TestBed.createComponent(OrderDetailsComponent);
+    const component = fixture.componentInstance;
 
-    const requiredByDate = new Date();
-    orderBehaviorSubject$.next({
-      accountNumber: 'account-no-1',
-      billing: {
-        address1: 'address-1'
-      } as CivicAddress ,
-      bomName: 'bom-name-1',
-      contactEmails: ['contact-email-1'],
-      id: 'id-1',
-      internalNotes: 'internal-notes-1',
-      isDigital: false,
-      isEmailToSupplier: false,
-      projectName: 'project-name-1',
-      projectId: 'project-id-1',
-      number: 'purchase-order-no-1',
-      requiredByDate,
-      erpSync: mockErp,
-      status: { value: OrderStatusEnum.Draft },
-      supplierId: 'supplierId',
-      supplierName: 'supplier-name-1',
-      totalCost: 1000,
-      totalQuantity: 10,
-      delivery: {
-        address1: 'address-1'
-      } as CivicAddress ,
-      lastModified: new Date()
-    });
+    fixture.detectChanges();
 
+    mockOrder.erpSync = {
+      erpJobCode: erpJobCode
+    } as ErpSync;
+
+    orderBehaviorSubject$.next(mockOrder);
     selectedProjectBehaviorSubject$.next({
       id: "id",
       name: "name",
@@ -326,9 +311,22 @@ describe('OrderDetailsComponent', () => {
       }
     })
 
+    expect(component.erpJobCode).toEqual('erpJobCode');
+  }));
+
+  it('should update the erpJobCode value from form with the erpJobCode from database', () => {
+    const fixture = TestBed.createComponent(OrderDetailsComponent);
+    const component = fixture.componentInstance;
+
     fixture.detectChanges();
 
-    expect(component.selectedProject.procurement.erpJobCode).toEqual('erpJobCode');
+    mockOrder.erpSync = {
+      erpJobCode: '1234'
+    } as ErpSync;
+
+    orderBehaviorSubject$.next(mockOrder);
+
+    expect(component.erpJobCode).toEqual('1234');
   });
 
   it('should show status as label for digital orders', () => {
@@ -338,8 +336,6 @@ describe('OrderDetailsComponent', () => {
 
     fixture = TestBed.createComponent(OrderDetailsComponent);
     component = fixture.componentInstance;
-    component.selectedProject = mockSelectedProject;
-
 
     fixture.detectChanges();
 
@@ -399,7 +395,6 @@ describe('OrderDetailsComponent', () => {
     fixture = TestBed.createComponent(OrderDetailsComponent);
 
     component = fixture.componentInstance;
-    component.selectedProject = mockSelectedProject;
     fixture.detectChanges();
 
     spyOn(fixture.componentInstance.orderForm, 'patchValue');
@@ -635,7 +630,6 @@ describe('OrderDetailsComponent', () => {
 
       fixture = TestBed.createComponent(OrderDetailsComponent);
       component = fixture.componentInstance;
-      component.selectedProject = project;
       fixture.detectChanges();
 
       orderBehaviorSubject$.next(order);

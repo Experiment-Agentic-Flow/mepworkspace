@@ -1,6 +1,8 @@
 {
   "takeoffPanel": {
-    "takeoffAssembly": " Start-Baugruppe"
+    "takeoffAssembly": " Start-Baugruppe",
+    "priceColumnCaption": "Preis pro Einheit",
+    "laborColumnCaption": "Arbeitsleistung pro Einheit"
   },
   "assemblyItems": {
     "header": "Details",

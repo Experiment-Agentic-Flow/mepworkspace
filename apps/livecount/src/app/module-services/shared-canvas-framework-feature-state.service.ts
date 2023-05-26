@@ -44,7 +44,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableDebugTool$: Observable<boolean>;
   keyboardShortcuts$: Observable<KeyboardShortcuts>;
   featureMeasurementSummary$: Observable<boolean>;
-  enableRenderPDFOnCanvas$: Observable<boolean>;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -126,10 +125,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
     this.featureMeasurementSummary$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MeasurementSummary || environmentFeatures.measurementSummary)
-    );
-
-    this.enableRenderPDFOnCanvas$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_RenderPdfOnCanvas || environmentFeatures.renderPDFOnCanvas)
     );
   }
 

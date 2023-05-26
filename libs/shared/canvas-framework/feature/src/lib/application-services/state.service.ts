@@ -40,7 +40,6 @@ export abstract class StateService {
   abstract selectedDrawing$: Observable<Drawing>;
   abstract enableDebugTool$: Observable<boolean>;
   abstract featureMeasurementSummary$: Observable<boolean>;
-  abstract enableRenderPDFOnCanvas$: Observable<boolean>;
 
   abstract saveLegend(drawingId: string, legend: Legend): void;
   abstract selectNextDrawing(): void;
