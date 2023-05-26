@@ -1,46 +1,28 @@
 import { Injectable } from '@angular/core';
-import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
-import { ImageUtil } from '@hcworkspace/shared/legacy/util';
 
 @Injectable({
   providedIn: 'root',
 })
-export class CropImageService {
+export class ImageService {
   private dataUrlCache: { [key: string]: string } = {};
   private imageCache: { [url: string]: HTMLImageElement } = {};
 
-  constructor(private imageUtil: ImageUtil) {}
-
-  async generatePatternDataUrl(search: SearchResult, subSearchId?: string, rotation: number = 0): Promise<string> {
-    if (!search || !search.url || !search.matches || search.matches.length < 1) {
-      return;
-    }
-
-    const targetSearch = subSearchId ? search.subSearches.find((s) => s.searchId === subSearchId) : search;
-
-    const match = targetSearch.matches.reduce((maxConfidenceMatch, currentMatch) => {
-      return maxConfidenceMatch.confidence > currentMatch.confidence ? maxConfidenceMatch : currentMatch;
+  async loadImage(url: string) {
+    return new Promise<HTMLImageElement>((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = url;
+      img.onload = () => resolve(img);
     });
-
-    const area = <PatternSearchArea>{
-      patternWidth: targetSearch.width,
-      patternHeight: targetSearch.height,
-      patternX: match.centerX,
-      patternY: match.centerY,
-    };
-
-    const imageUrls = await this.getDataUrls([area], targetSearch.url, 0, rotation);
-
-    return imageUrls[0];
   }
 
-  async getDataUrls(areas: PatternSearchArea[], url: string, padding: number, rotation: number = 0): Promise<string[]> {
+  async getCroppedImageDataURLs(areas: any[], url: string, padding: number, rotation: number = 0): Promise<string[]> {
     const result: string[] = [];
     let img = this.imageCache[url];
 
     if (!img) {
       this.invalidateCache();
-      img = await this.imageUtil.loadImage(url);
+      img = await this.loadImage(url);
       this.imageCache[url] = img;
     }
 
@@ -84,6 +66,7 @@ export class CropImageService {
         result.push(dataUrl);
       }
     });
+    
     return result;
   }
 
