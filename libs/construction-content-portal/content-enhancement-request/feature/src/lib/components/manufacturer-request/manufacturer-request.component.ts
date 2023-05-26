@@ -27,10 +27,12 @@ export class ManufacturerRequestComponent implements OnInit {
     this.manufacturerRequestData = manufacturerRequestMock;
   }
 
-  public approvalStatus(cell, i, status): void {
-    cell.data.status[i].state === ApprovalStatusEnum.Approved
-      ? (cell.data.status[i].state = ApprovalStatusEnum.NotApproved)
-      : (cell.data.status[i].state = ApprovalStatusEnum.Approved);
+  public approvalStatus(cell, status: string): void {
+    cell.data.status === ApprovalStatusEnum.PendingApproval
+    ? (cell.data.status = status)
+    :  cell.data.status === ApprovalStatusEnum.Approved
+    ? (cell.data.status = ApprovalStatusEnum.NotApproved)
+    : (cell.data.status = ApprovalStatusEnum.Approved);
   }
 
   public canDeactivate() {
