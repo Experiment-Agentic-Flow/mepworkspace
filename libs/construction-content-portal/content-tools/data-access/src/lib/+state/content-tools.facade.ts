@@ -19,6 +19,6 @@ export class ContentToolsFacade {
   isRowClicked$ = this.store.select(ContentToolsSelectors.isRowClicked);
   constructor(private readonly store: Store) {}
 
-  rowClicked = (EditComponentDetails : EditComponentDetailsModel) => this.store.dispatch(ContentToolsActions.handleRowClickEditComponent({EditComponentDetails}));
+  rowClicked = (editComponentDetails : EditComponentDetailsModel) => this.store.dispatch(ContentToolsActions.handleRowClickEditComponent({editComponentDetails}));
 
 }

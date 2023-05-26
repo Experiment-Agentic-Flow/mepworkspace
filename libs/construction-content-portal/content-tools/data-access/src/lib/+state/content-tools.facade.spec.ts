@@ -41,7 +41,7 @@ describe('ContentToolsFacade', () => {
 
         expect(storeMock.dispatch).toHaveBeenCalledWith(
           ContentToolsActions.handleRowClickEditComponent({
-            EditComponentDetails: data,
+            editComponentDetails: data,
           })
         );
       });

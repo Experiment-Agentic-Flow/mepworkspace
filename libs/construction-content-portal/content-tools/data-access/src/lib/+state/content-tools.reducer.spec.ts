@@ -9,7 +9,7 @@ describe('ContentTools Reducer', () => {
   }
   describe('open content tools import', () => {
     it('should open content tools import', () => {
-      let action = contentToolsActions.handleRowClickEditComponent({ EditComponentDetails: data } );
+      let action = contentToolsActions.handleRowClickEditComponent({ editComponentDetails: data } );
       const result = contentToolsReducer({ rowClickEditComponent: data} as ContentToolsState, action);
 
       expect(result).toBeTruthy();

@@ -25,7 +25,7 @@ export const initialContentToolsState: ContentToolsState = {
 
 const reducer = createReducer(
   initialContentToolsState,
-  on(ContentoolsActions.handleRowClickEditComponent, (state, action) => ({ ...state, rowClickEditComponent: action.EditComponentDetails })),
+  on(ContentoolsActions.handleRowClickEditComponent, (state, action) => ({ ...state, rowClickEditComponent: action.editComponentDetails })),
 );
 
 export function contentToolsReducer(state: ContentToolsState | undefined, action: Action) {
