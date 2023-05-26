@@ -10,7 +10,7 @@ describe('Content Tools Actions', () => {
 
 describe('Content Tools Actions', () => {
   it('should handle content tools import action', () => {
-    expect(contentToolsActions.handleRowClickEditComponent).toEqual(
+    expect(contentToolsActions.handleRowClickEditComponent.type).toEqual(
       '[ContentTools Page] HandleRowClickEditComponent'
     );
   });
