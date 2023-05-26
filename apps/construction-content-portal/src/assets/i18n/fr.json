@@ -315,11 +315,15 @@
     "noCountriesFound": "Kein Land gefunden"
   },
   "contentTools":{
-    "catalogNumber": "Catalog Number",
-    "itemDescription": "Item Description",
-    "size": "Size",
-    "itemType": "Item Type",
-    "manufacturer": "Manufacturer"
+    "productName": "Product Name",
+    "class": "Class",
+    "type": "Type",
+    "manufactureName": "Manufacture Name",
+    "componentGroup": "Component Group",
+    "continentCode": "Continent Code",
+    "countryCode": "Country Code",
+    "tradeDiscipline": "Trade Discipline",
+    "description": "Description"
   },
   "jobManagement": {
     "jobConfiguration": "Job Configuration",
