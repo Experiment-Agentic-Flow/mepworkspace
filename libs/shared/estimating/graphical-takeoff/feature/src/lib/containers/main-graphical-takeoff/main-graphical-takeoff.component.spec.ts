@@ -3904,6 +3904,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
+    describe('onDrawingAutoRenamePanelCancelled', () => {
+      it('should toggle the rename drawing form on panel cancelled', () => {
+        component.onDrawingAutoRenamePanelCancelled();
+        expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      });
+    });
+
     describe('activateAutoCountTool', () => {
       it('should call setActiveCommand with the Auto Count tool', () => {
         const setActiveCommandSpy = spyOn(component, 'processCommand');
@@ -5047,16 +5054,43 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('showRenameMenu', () => {
     [
-      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: true, result: false },
-      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: false, result: true },
-      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, result: false },
-      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: false, result: false },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: true, showAutoRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: true, showAutoRenameDrawing: false, result: false },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: false, showAutoRenameDrawing: false, result: true },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: false, showAutoRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, showAutoRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: false, showAutoRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, showAutoRenameDrawing: false, result: false },
+      {
+        isAutoRenameDrawingEnabled: false,
+        showManualRenameDrawing: false,
+        showAutoRenameDrawing: false,
+        result: false,
+      },
     ].forEach((value) => {
-      it(`should show/hide renameMenuOptions based on the feature flag ${value.isAutoRenameDrawingEnabled} and showManualRenameDrawing ${value.showManualRenameDrawing} `, () => {
+      it(`should show/hide renameMenuOptions based on the feature flag ${value.isAutoRenameDrawingEnabled}, showManualRenameDrawing ${value.showManualRenameDrawing} 
+      and showAutoRenameDrawing ${value.showAutoRenameDrawing}`, () => {
         stateService.autoRenameDrawingEnabled$ = of(value.isAutoRenameDrawingEnabled);
         component.showManualRenameDrawing = value.showManualRenameDrawing;
+        component.showAutoRenameDrawing = value.showAutoRenameDrawing;
         component.startSubscriptions();
         expect(component.showRenameMenu).toEqual(value.result);
+      });
+    });
+  });
+
+  describe('showManualRename', () => {
+    [
+      { showManualRenameDrawing: true, isAutoRenameDrawingEnabled: true, result: true },
+      { showManualRenameDrawing: true, isAutoRenameDrawingEnabled: false, result: true },
+      { showManualRenameDrawing: false, isAutoRenameDrawingEnabled: true, result: false },
+      { showManualRenameDrawing: false, isAutoRenameDrawingEnabled: false, result: true },
+    ].forEach((value) => {
+      it(`should show/hide the manual rename panel based on the FF ${value.isAutoRenameDrawingEnabled} and showManualRenameDrawing ${value.showManualRenameDrawing} `, () => {
+        stateService.autoRenameDrawingEnabled$ = of(value.isAutoRenameDrawingEnabled);
+        component.startSubscriptions();
+        component.showManualRenameDrawing = value.showManualRenameDrawing;
+        expect(component.showManualRename).toEqual(value.result);
       });
     });
   });
@@ -5400,6 +5434,24 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.startSubscriptions();
         expect(component.showRenameCurrentDrawingForm).toEqual(value);
       });
+    });
+  });
+
+  describe('onSelectRenameMenuOption', () => {
+    it('should set showManualRenameDrawing to true with the ManualRename option ', () => {
+      component.onSelectRenameMenuOption(RenameMenuOptions.ManualRename);
+
+      fixture.detectChanges();
+
+      expect(component.showManualRenameDrawing).toBeTrue();
+    });
+
+    it('should set showAutoRenameDrawing to true with the AutoRename option ', () => {
+      component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
+
+      fixture.detectChanges();
+
+      expect(component.showAutoRenameDrawing).toBeTrue();
     });
   });
 

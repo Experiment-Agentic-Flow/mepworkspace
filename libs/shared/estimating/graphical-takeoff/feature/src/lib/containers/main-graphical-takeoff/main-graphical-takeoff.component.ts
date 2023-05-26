@@ -168,6 +168,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   filterAndViewsPanelTitleText: string;
   isReviewOnDrawing = false;
   showManualRenameDrawing = false;
+  showAutoRenameDrawing = false;
   isAutoRenameDrawingEnabled: boolean;
 
   takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
@@ -829,8 +830,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
   }
   get showRenameMenu() {
-    return this.isAutoRenameDrawingEnabled && !this.showManualRenameDrawing;
+    return this.isAutoRenameDrawingEnabled && !this.showManualRenameDrawing && !this.showAutoRenameDrawing;
   }
+  get showManualRename() {
+    return this.showManualRenameDrawing || !this.isAutoRenameDrawingEnabled;
+  }
+
   //canvas toolbar code
   processCommand(command: CanvasCommand) {
     if (!command) {
@@ -858,6 +863,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     if (command.command === COMMAND.renameCurrentDrawing) {
       this.showManualRenameDrawing = false;
+      this.showAutoRenameDrawing = false;
       this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
@@ -942,6 +948,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.showManualRenameDrawing = true;
         break;
       case RenameMenuOptions.AutoRename:
+        this.showAutoRenameDrawing = true;
         break;
       default:
         break;
@@ -1462,6 +1469,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       command.commandArgs = false;
       this.processCommand(command);
     }
+  }
+
+  onDrawingAutoRenamePanelCancelled(): void {
+    this.annotationsFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
   }
 
   private toggleAutoCountPanel() {
