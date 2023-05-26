@@ -498,6 +498,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
+    component.hasGraphicalTakeoff = false;
     fixture.detectChanges();
 
     expect(createTakeoffHubConnectionSpy).toHaveBeenCalledWith(selectedEstimateId, userId);
@@ -505,23 +506,30 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component.isDeleteTakeoffSagaEnabled).toEqual(true);
   });
 
-  it('should not call createTakeoffHubConnection when isDeleteTakeoffSagaEnabled is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(false));
-    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate112'));
-    spyOnProperty(stateService, 'userId$').and.returnValue(of('userId1'));
-    const createTakeoffHubConnectionSpy = spyOn(stateService, 'createTakeoffHubConnection');
+  [
+    { isDeleteTakeoffSagaEnabled: false, hasGraphicalTakeoff: false },
+    { isDeleteTakeoffSagaEnabled: false, hasGraphicalTakeoff: true },
+    { isDeleteTakeoffSagaEnabled: true, hasGraphicalTakeoff: false },
+  ].forEach((testCase) => {
+    it(`should not call createTakeoffHubConnection when isDeleteTakeoffSagaEnabled is ${testCase.isDeleteTakeoffSagaEnabled} or hasGraphicalTakeoff is ${testCase.hasGraphicalTakeoff}`, () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(false));
+      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate112'));
+      spyOnProperty(stateService, 'userId$').and.returnValue(of('userId1'));
+      const createTakeoffHubConnectionSpy = spyOn(stateService, 'createTakeoffHubConnection');
 
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      component.hasGraphicalTakeoff = testCase.hasGraphicalTakeoff;
+      fixture.detectChanges();
 
-    expect(createTakeoffHubConnectionSpy).not.toHaveBeenCalled();
-    expect(component.isDeleteTakeoffSagaEnabled).toEqual(false);
+      expect(createTakeoffHubConnectionSpy).not.toHaveBeenCalled();
+      expect(component.isDeleteTakeoffSagaEnabled).toEqual(false);
+    });
   });
 
   describe('onDestroy', () => {
-    it('should call disconnectTakeoffHub with the selectedEstimateId and userId when isDeleteTakeoffSagaEnabled is true', () => {
+    it('should call disconnectTakeoffHub with the selectedEstimateId and userId when isDeleteTakeoffSagaEnabled is true and it is not a graphical takeoff', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const selectedEstimateId = 'estimate112';
       const userId = 'userId1';
@@ -532,6 +540,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const component = fixture.componentInstance;
+      component.hasGraphicalTakeoff = false;
       fixture.detectChanges();
 
       component.ngOnDestroy();
@@ -540,20 +549,27 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(disconnectTakeoffHubSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should not call disconnectTakeoffHub when isDeleteTakeoffSagaEnabled is false', () => {
-      const stateService: StateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(false));
-      spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate112'));
-      spyOnProperty(stateService, 'userId$').and.returnValue(of('userId1'));
-      const disconnectTakeoffHubSpy = spyOn(stateService, 'disconnectTakeoffHub');
+    [
+      { isDeleteTakeoffSagaEnabled: false, hasGraphicalTakeoff: false },
+      { isDeleteTakeoffSagaEnabled: false, hasGraphicalTakeoff: true },
+      { isDeleteTakeoffSagaEnabled: true, hasGraphicalTakeoff: false },
+    ].forEach((testCase) => {
+      it(`should not call disconnectTakeoffHub when isDeleteTakeoffSagaEnabled is ${testCase.isDeleteTakeoffSagaEnabled} or hasGraphicalTakeoff is ${testCase.hasGraphicalTakeoff}`, () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'isDeleteTakeoffSagaEnabled$').and.returnValue(of(testCase.hasGraphicalTakeoff));
+        spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate112'));
+        spyOnProperty(stateService, 'userId$').and.returnValue(of('userId1'));
+        const disconnectTakeoffHubSpy = spyOn(stateService, 'disconnectTakeoffHub');
 
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+        const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+        const component = fixture.componentInstance;
+        component.hasGraphicalTakeoff = testCase.hasGraphicalTakeoff;
+        fixture.detectChanges();
 
-      component.ngOnDestroy();
+        component.ngOnDestroy();
 
-      expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
+        expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
+      });
     });
   });
 });
