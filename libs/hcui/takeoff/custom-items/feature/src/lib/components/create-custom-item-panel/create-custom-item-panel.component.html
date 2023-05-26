@@ -5,5 +5,10 @@
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-create-custom-item-detail [takeoffForm]="form"></mep-create-custom-item-detail>
+    
+    <div class="theme-form-group" *ngIf="isAutoFittingsEnabled">
+      <mep-takeoff-auto-fittings></mep-takeoff-auto-fittings>
+    </div>
+    
   </div>
 </mep-takeoff-panel>
