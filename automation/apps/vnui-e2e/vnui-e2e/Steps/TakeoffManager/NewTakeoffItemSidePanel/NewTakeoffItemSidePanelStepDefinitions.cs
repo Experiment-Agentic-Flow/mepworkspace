@@ -1,0 +1,80 @@
+using MEP.automation.core;
+using MEP.automation.core.Helpers;
+using Newtonsoft.Json;
+using OpenQA.Selenium;
+using Shouldly;
+using System;
+using System.Diagnostics;
+using System.Xml.Linq;
+using TechTalk.SpecFlow;
+using vnui_e2e.Helper.Common;
+using vnui_e2e.Helper.TakeoffManager;
+using vnui_e2e.Models;
+using vnui_e2e.Pages.TakeoffManager;
+using Xunit;
+using static vnui_e2e.Hooks.Hooks;
+
+namespace vnui_e2e.Steps.TakeoffManager.NewTakeoffItemSidePanel
+{
+  [Binding]
+  public class NewTakeoffItemSidePanelStepDefinitions
+  {
+    private TakeoffManagerTablePage _takeoffManagerTablePage;
+    private NewTakeoffItemSidePanelPage _newTakeoffItemSidePanelPage;
+    private TakeoffItemHelper _takeoffItemHelper;
+    private WebDriverManager _driverManager;
+
+    private TakeoffItemDto? _takeoffItemDataJson;
+
+    public NewTakeoffItemSidePanelStepDefinitions(TakeoffManagerTablePage takeoffManagerTablePage, NewTakeoffItemSidePanelPage newTakeoffItemSidePanelPage, TakeoffItemHelper takeoffItemHelper, WebDriverManager driverManager)
+    {
+      _takeoffManagerTablePage = takeoffManagerTablePage;
+      _newTakeoffItemSidePanelPage = newTakeoffItemSidePanelPage;
+      _takeoffItemHelper = takeoffItemHelper;
+      _driverManager = driverManager;
+
+      _takeoffItemDataJson = JsonConvert.DeserializeObject<TakeoffItemDto>(File.ReadAllText(@"../../../TestData/TakeoffManager/AddNewTakeoffItemData.json"));
+    }
+
+    [When(@"the estimator clicks the Add Takeoff button")]
+    public void WhenTheEstimatorClicksTheAddTakeoffButton()
+    {
+      _takeoffManagerTablePage.ClickAddTakeoffButton();
+    }
+
+    [When(@"enters the Takeoff Item details")]
+    public void WhenEntersTheTakeoffItemDetails()
+    {
+      if (_takeoffItemDataJson != null)
+      {
+        _takeoffItemHelper.EnterItemDetails(_takeoffItemDataJson);
+      }
+    }
+
+    [When(@"clicks the Create Takeoff button")]
+    public void WhenClicksTheCreateTakeoffButton()
+    {
+      _newTakeoffItemSidePanelPage.ClickCreateTakeoffButton();
+    }
+
+    [Then(@"the Takeoff Item should be added to the Takeoff Manager Table")]
+    public void ThenTheTakeoffItemShouldBeAddedToTheTakeoffManagerTable()
+    {
+      if (_takeoffItemDataJson != null)
+      {
+        int index = _takeoffManagerTablePage.ReturnListOfTakeoffItemDescription().FindIndex(x => x == _takeoffItemDataJson.Description);
+        if (!(index == -1))
+        {
+          TakeoffItemDto takeoffItemDataReturnedFromTakeoffManagerTable = new TakeoffItemDto();
+          takeoffItemDataReturnedFromTakeoffManagerTable.Description = _takeoffManagerTablePage.ReturnTakeoffItemDescriptionByIndex(index);
+          takeoffItemDataReturnedFromTakeoffManagerTable.ItemType = _takeoffManagerTablePage.ReturnItemTypeSelectedByIndex(index);
+          _takeoffItemDataJson.ShouldBeEquivalentTo(takeoffItemDataReturnedFromTakeoffManagerTable);
+        }
+        else
+        {
+          throw new Exception($"Added Takeoff Item not found in the Takeoff Manager Table");
+        }
+      }
+    }
+  }
+}

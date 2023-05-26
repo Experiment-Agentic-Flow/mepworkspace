@@ -111,10 +111,10 @@ describe('ContentLifecycleRequestComponent', () => {
     ];
     const statusChanges = ['Approved', 'Not Approved', ''];
     statusChanges.forEach((val) => {
-      cases.forEach((data) => {
+      cases.forEach((cell) => {
         it('should change the approval status', () => {
           spyOn(component, 'approvalStatus').and.callThrough();
-          component.approvalStatus(data, val);
+          component.approvalStatus({ data: {...cell.data} }, val);
           expect(component.approvalStatus).toHaveBeenCalled();
         });
       });

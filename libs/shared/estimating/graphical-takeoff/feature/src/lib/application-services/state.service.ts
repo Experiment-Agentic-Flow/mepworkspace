@@ -35,7 +35,6 @@ export abstract class StateService {
   abstract enableManualCountTool$: Observable<boolean>;
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableMultiPageRuns$: Observable<boolean>;
-  abstract enableRenderPDFOnCanvas$: Observable<boolean>;
   abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract featureMeasurementSummary$: Observable<boolean>;
   abstract featureSaveOverlays$: Observable<boolean>;
