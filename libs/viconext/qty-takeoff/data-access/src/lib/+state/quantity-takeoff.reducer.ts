@@ -51,7 +51,6 @@ const clearStateActionTypes = [
 export const clearPanelRelatedFeatureState = <T>(reducer: ActionReducer<QuantityTakeoffState, Action>) => {
   return (state: QuantityTakeoffState, action: Action) => {
     if (clearStateActionTypes.includes(action?.type)) {
-      return reducer(undefined, { type: INIT });
       return reducer({
         id: undefined,
         quantityTakeoffPanel: initialPanelState,
