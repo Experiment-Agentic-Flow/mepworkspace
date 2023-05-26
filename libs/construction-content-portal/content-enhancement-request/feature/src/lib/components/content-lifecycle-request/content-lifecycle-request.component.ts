@@ -55,6 +55,15 @@ export class ContentLifecycleRequestComponent implements OnInit {
     });
   }
 
+  public approvalStatus(cell, status: string): void {
+
+    cell.data.status === ApprovalStatusEnum.PendingApproval
+    ? (cell.data.status = status)
+    :  cell.data.status === ApprovalStatusEnum.Approved
+    ? (cell.data.status = ApprovalStatusEnum.NotApproved)
+    : (cell.data.status = ApprovalStatusEnum.Approved);
+  }
+
   public getBeforeAfterClass(value: string){
     return value !== '-' ? 'cell-color' : 'empty-cell';
   }

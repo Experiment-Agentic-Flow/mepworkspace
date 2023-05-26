@@ -61,6 +61,103 @@ describe('ContentLifecycleRequestComponent', () => {
     });
   });
 
+  describe('should toggle approval status', () => {
+    const cases = [
+      {
+        data: {
+          id: 1,
+          manufacturer: 'Manufacturer 1',
+          softDeleteBefore: 'ON',
+          softDeleteAfter: 'OFF',
+          discontinuedBefore: '-',
+          discontinuedAfter: '-',
+          disabledBefore: 'OFF',
+          disabledAfter: 'ON',
+          submittedOn: '04/05/23',
+          submittedBy: 'Jane Trimble',
+          status: 'Pending Approval',
+        },
+        expected: 'Approved',
+        status: 'Approved'
+      },
+      {
+        data: {
+          id: 2,
+          manufacturer: 'Manufacturer 1',
+          softDeleteBefore: 'ON',
+          softDeleteAfter: 'OFF',
+          discontinuedBefore: '-',
+          discontinuedAfter: '-',
+          disabledBefore: 'OFF',
+          disabledAfter: 'ON',
+          submittedOn: '04/05/23',
+          submittedBy: 'Jane Trimble',
+          status: 'Pending Approval',
+        },
+        expected: 'Not Approved',
+        status: 'Not Approved'
+      },
+      {
+        data: {
+          id: 3,
+          manufacturer: 'Manufacturer 3',
+          softDeleteBefore: 'ON',
+          softDeleteAfter: 'OFF',
+          discontinuedBefore: '-',
+          discontinuedAfter: '-',
+          disabledBefore: 'OFF',
+          disabledAfter: 'ON',
+          submittedOn: '04/05/23',
+          submittedBy: 'Jane Trimble',
+          status: 'Pending Approval',
+        },
+        expected: 'Pending Approval',
+        status: 'Pending Approval'
+      },
+      {
+        data: {
+          id: 4,
+          manufacturer: 'Manufacturer 3',
+          softDeleteBefore: 'ON',
+          softDeleteAfter: 'OFF',
+          discontinuedBefore: '-',
+          discontinuedAfter: '-',
+          disabledBefore: 'OFF',
+          disabledAfter: 'ON',
+          submittedOn: '04/05/23',
+          submittedBy: 'Jane Trimble',
+          status: 'Approved',
+        },
+        expected: 'Not Approved',
+        status: 'Not Approved'
+      },
+      {
+        data: {
+          id: 5,
+          manufacturer: 'Manufacturer 3',
+          softDeleteBefore: 'ON',
+          softDeleteAfter: 'OFF',
+          discontinuedBefore: '-',
+          discontinuedAfter: '-',
+          disabledBefore: 'OFF',
+          disabledAfter: 'ON',
+          submittedOn: '04/05/23',
+          submittedBy: 'Jane Trimble',
+          status: 'Not Approved',
+        },
+        expected: 'Approved',
+        status: 'Approved'
+      }
+    ];
+    cases.forEach((data) => {
+      it('should change the approval status', () => {
+        spyOn(component, 'approvalStatus').and.callThrough();
+        component.approvalStatus(data, data.status);
+        expect(data.data.status).toEqual(data.expected);
+      });
+    });
+  });
+
   describe('should get the class name for before and after', () => {
     const status: any = [
       {

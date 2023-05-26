@@ -27,6 +27,12 @@ export class ManufacturerRequestComponent implements OnInit {
     this.manufacturerRequestData = manufacturerRequestMock;
   }
 
+  public approvalStatus(cell, i, status): void {
+    cell.data.status[i].state === ApprovalStatusEnum.Approved
+      ? (cell.data.status[i].state = ApprovalStatusEnum.NotApproved)
+      : (cell.data.status[i].state = ApprovalStatusEnum.Approved);
+  }
+
   public canDeactivate() {
     const result = this.dialogFns
       .custom({
