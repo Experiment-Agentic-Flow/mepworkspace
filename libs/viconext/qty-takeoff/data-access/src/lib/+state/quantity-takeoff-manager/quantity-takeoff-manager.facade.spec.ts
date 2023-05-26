@@ -2,18 +2,19 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
-import * as QuantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
-import { QuantityTakeoffItemQuantitiesFacade } from './quantity-takeoff-manager.facade';
-import * as QuantityTakeoffItemQuantitiesSelector from './quantity-takeoff-manager.selectors';
+import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
+import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
+import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
+import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 
-describe('QuantityTakeoffItemQuantitiesFacade', () => {
+describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [QuantityTakeoffItemQuantitiesFacade, provideMockStore({}), provideMockActions(() => actions$)],
+      providers: [QuantityTakeoffManagerFacade, provideMockStore({}), provideMockActions(() => actions$)],
     });
   });
 
@@ -21,133 +22,68 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('takeoffItemQuantitiesCount$', () => {
-    it('should provide the takeoff quantity Count in state', () => {
-      const expectedResult= 1;
+  describe('selectedRowItem$', () => {
+    it('should provide the selected row from state', () => {
+      const expectedResult= {id: '1', itemDescription: 'item', itemType: 'cable'} as QuantityTakeoffItem;
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getIsItemQuantitiesCount, expectedResult);
+      storeMock.overrideSelector(QuantityTakeoffManagerSelector.getSelectedRowItem, expectedResult);
 
-      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       let actualResult;
-      subject.takeoffItemQuantitiesCount$.subscribe((count) => (actualResult = count));
+      subject.selectedRowItem$.subscribe((row) => (actualResult = row));
 
       expect(actualResult).toEqual(expectedResult);
     });
   });
 
-  describe('takeoffItemQuantitiesElementSurfaceArea$', () => {
-    it('should provide the takeoff quantity element surface area in state', () => {
-      const expectedResult= 1;
+  describe('getUpdatedItemType$', () => {
+    it('should provide the updated Item type from state', () => {
+      const expectedResult= 'manual';
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getIsItemQuantitiesElementSurfaceArea, expectedResult);
+      storeMock.overrideSelector(QuantityTakeoffManagerSelector.getUpdatedItemType, expectedResult);
 
-      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
       let actualResult;
-      subject.takeoffItemQuantitiesElementSurfaceArea$.subscribe((sa) => (actualResult = sa));
+      subject.getUpdatedItemType$.subscribe((it) => (actualResult = it));
 
       expect(actualResult).toEqual(expectedResult);
     });
   });
 
-  describe('takeoffItemQuantitiesHeight$', () => {
-    it('should provide the takeoff quantity height in state', () => {
-      const expectedResult= 1;
+  describe('rowSelected', () => {
+    it('should update Selected row', () => {
       const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getIsItemQuantitiesHeight, expectedResult);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const row = {id: '1', itemDescription: 'item', itemType: 'cable'} as QuantityTakeoffItem;
 
-      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      let actualResult;
-      subject.takeoffItemQuantitiesHeight$.subscribe((height) => (actualResult = height));
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.rowSelected(row);
 
-      expect(actualResult).toEqual(expectedResult);
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.rowSelected({ value: row }));
     });
   });
 
-  describe('takeoffItemQuantitiesPerimeter$', () => {
-    it('should provide the takeoff quantity perimeter in state', () => {
-      const expectedResult= 1;
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getIsItemQuantitiesPerimeter, expectedResult);
-
-      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      let actualResult;
-      subject.takeoffItemQuantitiesPerimeter$.subscribe((p) => (actualResult = p));
-
-      expect(actualResult).toEqual(expectedResult);
-    });
-  });
-
-  describe('takeoffItemQuantitiesWidth$', () => {
-    it('should provide the takeoff quantity width in state', () => {
-      const expectedResult= 1;
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getIsItemQuantitiesWidth, expectedResult);
-
-      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      let actualResult;
-      subject.takeoffItemQuantitiesWidth$.subscribe((w) => (actualResult = w));
-
-      expect(actualResult).toEqual(expectedResult);
-    });
-  });
-
-  describe('countUpdated', () => {
-    it('should update count', () => {
+  describe('itemTypeUpdated', () => {
+    it('should update Item Type', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.countUpdated(1);
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.itemTypeUpdated('manual');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value: 1 }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemTypeUpdated({ value: 'manual' }));
     });
   });
 
-  describe('widthUpdated', () => {
-    it('should update width', () => {
+  describe('clearItemTypeSelection', () => {
+    it('should clear Item Type selection', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
-      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.widthUpdated(1);
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.clearItemTypeSelection();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value: 1 }));
-    });
-  });
-
-  describe('elementSurfaceAreaUpdated', () => {
-    it('should update element surface area', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.elementSurfaceAreaUpdated(1);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({value : 1}));
-    });
-  });
-
-  describe('heightUpdated', () => {
-    it('should update height', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.heightUpdated(1);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({value: 1}));
-    });
-  });
-
-  describe('cancelQuantityTakeoff', () => {
-    it('should update perimeter', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.perimeterUpdated(1);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({value: 1}));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearItemType());
     });
   });
 });

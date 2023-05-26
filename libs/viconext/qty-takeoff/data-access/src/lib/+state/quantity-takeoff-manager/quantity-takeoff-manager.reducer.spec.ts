@@ -1,73 +1,48 @@
-import * as QuantityTakeoffAction from '../quantity-takeoff.actions';
-import { QuantityTakeoffItemQuantitiesState, initialQuantitiesState, quantityTakeoffItemQuantitiesReducer } from './quantity-takeoff-item-quantities.reducer';
+import { QuantityTakeoffManagerState, initialTakeoffManagerState, quantityTakeoffManagerReducer } from './quantity-takeoff-manager.reducer';
 import cloneDeep from 'lodash/cloneDeep';
-import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
+import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
+import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 
 describe('QunatityTakeoffItemDetailReducer', () => {
-  let state: QuantityTakeoffItemQuantitiesState;
+  let state: QuantityTakeoffManagerState;
 
   beforeEach(() => {
-    state = cloneDeep(initialQuantitiesState);
+    state = cloneDeep(initialTakeoffManagerState);
   });
 
   describe('unknown action', () => {
     it('should return the previous state', () => {
       const action = {} as any;
 
-      const result = quantityTakeoffItemQuantitiesReducer(state, action);
+      const result = quantityTakeoffManagerReducer(state, action);
       expect(result).toBe(state);
     });
   });
 
-  describe('quantityTakeoffItemCountUpdated', () => {
-    it('should update count', () => {
-      const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemCountUpdated({ value: value }));
+  describe('clearItemType', () => {
+    it('should clear ItemType', () => {
+      state.updatedItemType = 'manual';
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearItemType());
 
-      expect(result.count).toEqual(value);
+      expect(result.updatedItemType).toBeUndefined;
     });
   });
 
-  describe('quantityTakeoffItemElementSurfaceAreaUpdated', () => {
-    it('should update elementSurfaceArea', () => {
-      const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemElementSurfaceAreaUpdated({ value: value }));
+  describe('itemTypeUpdated', () => {
+    it('should update item type', () => {
+      const value = 'manual';
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.itemTypeUpdated({ value: value }));
 
-      expect(result.elementSurfaceArea).toEqual(value);
+      expect(result.updatedItemType).toEqual(value);
     });
   });
   
   describe('quantityTakeoffItemHeightUpdated', () => {
     it('should update height', () => {
-      const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemHeightUpdated({ value: value }));
+      const row = {id: '1', itemDescription: 'item', itemType: 'cable'} as QuantityTakeoffItem;
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.rowSelected({ value: row }));
 
-      expect(result.height).toEqual(value);
-    });
-  });
-  
-  describe('quantityTakeoffItemPerimeterUpdated', () => {
-    it('should update perimeter', () => {
-      const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({ value: value }));
-
-      expect(result.perimeter).toEqual(value);
-    });
-  });
-  
-  describe('quantityTakeoffItemWidthUpdated', () => {
-    it('should update width', () => {
-      const value = 1;
-      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.quantityTakeoffItemWidthUpdated({ value: value }));
-
-      expect(result.width).toEqual(value);
-    });
-  });
-
-  describe('clearState', () => {
-    it('shouldclear state on item type change', () => {
-      const result = quantityTakeoffItemQuantitiesReducer(state, quantityTakeoffItemQuantitiesAction.clearState());
-      expect(result).toEqual(initialQuantitiesState);
+      expect(result.selectedRowTakeoffItem).toEqual(row);
     });
   });
 });
