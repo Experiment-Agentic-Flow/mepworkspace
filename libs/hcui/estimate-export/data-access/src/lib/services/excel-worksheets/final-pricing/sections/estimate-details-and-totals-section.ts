@@ -62,11 +62,14 @@ export class EstimateDetailsAndTotalsSection {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.measurementUnits'),
         removableRowForRegion: ['UK', 'CH'],
       },
+      globalFinalMarkupsAndTotal: {
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.globalFinalMarkupsAndTotal'),
+      },
       projectSubTotal: {
         cellValue: this.translocoLocaleService.localizeNumber(projectSubTotal, 'decimal', undefined, {
           minimumFractionDigits: 2 
         }),
-        translatedHeader: this.translocoService.translate('Project Sub-Total') +
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.projectSubTotal') +
         ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       totalLabourHours: {

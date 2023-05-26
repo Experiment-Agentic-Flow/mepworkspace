@@ -1333,6 +1333,8 @@
       "totalLaborHours": "Total Labor Hours",
       "totalDirectLabourHours": "Total Direct Labor Hours",
       "projectTotal": "Project Total",
+      "globalFinalMarkupsAndTotal": "Global Final Markups and Project Total",
+      "projectSubTotal": "Project Sub-Total",
       "finalTotalMarkup": "Final Total Markups and Taxes",
       "material": "Material",
       "labor": "Labor",
