@@ -408,14 +408,6 @@ namespace hcui_e2e.Steps.ContentSearch
       WhenTheEstimatorTakesOffTheContent();
     }
 
-    [Given(@"the estimator creates a count based Trade service item")]
-    public void GivenTheEstimatorCreatesACountBasedTradeServiceItem()
-    {
-      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _contentSearchPage.ClickAuditTrailLink();
-      WhenTheEstimatorSearchesForContent();
-    }
-
     [When(@"the estimator takes off a length based Trade service item")]
     public void WhenTheEstimatorTakesOffALengthBasedTradeServiceItem()
     {
