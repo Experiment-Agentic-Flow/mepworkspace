@@ -1,0 +1,163 @@
+import { TestBed } from '@angular/core/testing';
+import { ImageService } from './image.service';
+
+describe('ImageService', () => {
+  let imageService: ImageService;
+  const areas = <any>[
+    {
+      patternHeight: 4,
+      patternWidth: 5,
+      patternX: 6,
+      patternY: 7,
+    },
+  ];
+
+  let spyOnToDataURL;
+  const url = '__Test__';
+  const padding = 0;
+  const dataUrl = '_Test_Data_URL_';
+  const canvasRenderingContext2dMock = {
+    drawImage: jasmine.createSpy('canvas2D.drawImage'),
+    rotate: jasmine.createSpy('canvas2D.rotate'),
+    translate: jasmine.createSpy('canvas2D.translate'),
+  };
+
+  const canvas = {
+    getContext: () => {
+      return canvasRenderingContext2dMock;
+    },
+    toDataURL: () => {
+      return dataUrl;
+    },
+    width: 0,
+    height: 0,
+  };
+
+  beforeEach(() => {
+    spyOn(canvas, 'getContext').and.callThrough();
+    spyOnToDataURL = spyOn(canvas, 'toDataURL').and.callThrough();
+
+    spyOn(document, 'createElement').and.returnValue(<any>canvas);
+
+    imageService = TestBed.inject(ImageService);
+  });
+
+  describe('loadImage', () => {
+    it('should resolve a new image after it was loaded', async () => {
+      const img = {
+        set onload(value) {
+          value();
+        },
+      } as HTMLImageElement;
+      spyOn(window, 'Image').and.callFake(function () {
+        return img;
+      });
+
+      const result = await imageService.loadImage('test-url');
+
+      expect(result).toBe(img);
+      expect(result.src).toBe('test-url');
+      expect(result.crossOrigin).toBe('anonymous');
+    });
+  });
+
+  describe('getCroppedImageDataURLs()', () => {
+    beforeEach(() => {
+      spyOn(imageService, 'loadImage').and.returnValue(<any>{});
+    });
+
+    [0, 90, 180, 270, 306].forEach((rotation) => {
+      it(`should create image url for rotation = "${rotation}"`, async () => {
+        const dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding, rotation);
+        expect(dataUrls.length).toEqual(1);
+        expect(dataUrls[0]).toEqual(dataUrl);
+      });
+    });
+
+    it('should invalidate cache on change url', async () => {
+      const spyInvalidateCache = spyOn<any>(imageService, 'invalidateCache');
+      await imageService.getCroppedImageDataURLs(areas, url, padding);
+      expect(spyInvalidateCache).toHaveBeenCalledTimes(1);
+
+      spyInvalidateCache.calls.reset();
+
+      //change url
+      await imageService.getCroppedImageDataURLs(areas, url + '_', padding);
+      expect(spyInvalidateCache).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not invalidate cache when url remains the same', async () => {
+      const sypInvalidateCache = spyOn<any>(imageService, 'invalidateCache');
+      await imageService.getCroppedImageDataURLs(areas, url, padding);
+      expect(sypInvalidateCache).toHaveBeenCalledTimes(1);
+
+      sypInvalidateCache.calls.reset();
+
+      await imageService.getCroppedImageDataURLs(areas, url, padding);
+      expect(sypInvalidateCache).not.toHaveBeenCalled();
+    });
+
+    it('should create image on change url', async () => {
+      await imageService.getCroppedImageDataURLs(areas, url, padding);
+      expect(imageService.loadImage).toHaveBeenCalledTimes(1);
+
+      //change url
+      await imageService.getCroppedImageDataURLs(areas, url + '_', padding);
+      expect(imageService.loadImage).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not create image when url remains the same', async () => {
+      await imageService.getCroppedImageDataURLs(areas, url, padding);
+      expect(imageService.loadImage).toHaveBeenCalledTimes(1);
+
+      //change url
+      await imageService.getCroppedImageDataURLs(areas, url, padding);
+      expect(imageService.loadImage).toHaveBeenCalledTimes(1);
+    });
+
+    it('should create data url when change area', async () => {
+      let dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding);
+      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(dataUrls.length).toEqual(1);
+
+      spyOnToDataURL.calls.reset();
+
+      const secondAreas = <any>[
+        {
+          patternHeight: 8,
+          patternWidth: 9,
+          patternX: 10,
+          patternY: 11,
+        },
+      ];
+
+      dataUrls = await imageService.getCroppedImageDataURLs(secondAreas, url, padding);
+      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(dataUrls.length).toEqual(1);
+    });
+
+    it('should create data url when change rotation', async () => {
+      let dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding, 0);
+      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(dataUrls.length).toEqual(1);
+
+      spyOnToDataURL.calls.reset();
+
+      dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding, 90);
+      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(dataUrls.length).toEqual(1);
+    });
+
+    it('should not create data url when not change area and rotation', async () => {
+      let dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding);
+      expect(spyOnToDataURL).toHaveBeenCalledTimes(1);
+      expect(dataUrls.length).toEqual(1);
+
+      spyOnToDataURL.calls.reset();
+
+      dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding);
+      expect(spyOnToDataURL).not.toHaveBeenCalled();
+      expect(dataUrls.length).toEqual(1);
+    });
+  });
+});

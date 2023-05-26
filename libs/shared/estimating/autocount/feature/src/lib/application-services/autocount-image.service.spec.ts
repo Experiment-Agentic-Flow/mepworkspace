@@ -1,0 +1,127 @@
+import { TestBed } from '@angular/core/testing';
+
+import { AutocountImageService } from './autocount-image.service';
+import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { MockService } from 'ng-mocks';
+import { ImageService } from '@hcworkspace/shared/utilities/image';
+
+describe('AutocountImageService', () => {
+  let service: AutocountImageService;
+  let imageService: ImageService;
+  let searchResult;
+  const dataUrl = '_Test_Data_URL_';
+
+  beforeEach(() => {
+    searchResult = {
+      searchId: 'searchId:1',
+      url: 'test-Url',
+      width: 10,
+      height: 11,
+      matches: [
+        { centerX: 1, centerY: 2, confidence: 1 },
+        { centerX: 3, centerY: 4, confidence: 2 },
+        { centerX: 5, centerY: 6, confidence: 1 },
+      ],
+    } as SearchResult;
+
+    imageService = MockService(ImageService);
+    spyOn(imageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve([dataUrl]));
+
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [{ provide: ImageService, useFactory: () => imageService }],
+    });
+    service = TestBed.inject(AutocountImageService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  describe('generatePatternDataUrl()', () => {
+    it('should not generate pattern data URL for undefined search ', async () => {
+      searchResult = undefined;
+
+      const patternDataURL = await service.generatePatternDataUrl(searchResult);
+      expect(imageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
+      expect(patternDataURL).toEqual(undefined);
+    });
+
+    it('should not generate pattern data URL for undefined search url ', async () => {
+      searchResult.url = undefined;
+
+      const patternDataURL = await service.generatePatternDataUrl(searchResult);
+      expect(imageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
+      expect(patternDataURL).toEqual(undefined);
+    });
+
+    it('should not generate pattern data URL for undefined matches ', async () => {
+      searchResult.matches = undefined;
+
+      const patternDataURL = await service.generatePatternDataUrl(searchResult);
+      expect(imageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
+      expect(patternDataURL).toEqual(undefined);
+    });
+
+    it('should generate pattern data url', async () => {
+      const patternDataURL = await service.generatePatternDataUrl(searchResult);
+
+      expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
+        [{ patternWidth: 10, patternHeight: 11, patternX: 3, patternY: 4 }],
+        searchResult.url,
+        0,
+        0
+      );
+      expect(patternDataURL).toEqual(dataUrl);
+    });
+
+    it('should generate pattern data url for search with subsearches', async () => {
+      searchResult.subSearches = [
+        {
+          searchId: 'subSearchId:1',
+          url: 'test-Url-subsearch1',
+          width: 20,
+          height: 31,
+          matches: [
+            { centerX: 1, centerY: 2, confidence: 1 },
+            { centerX: 3, centerY: 4, confidence: 2 },
+            { centerX: 5, centerY: 6, confidence: 1 },
+          ],
+        },
+        {
+          searchId: 'subSearchId:2',
+          url: 'test-Url-subsearch2',
+          width: 20,
+          height: 31,
+          matches: [
+            { centerX: 1, centerY: 2, confidence: 1 },
+            { centerX: 3, centerY: 4, confidence: 2 },
+            { centerX: 5, centerY: 6, confidence: 1 },
+          ],
+        },
+      ];
+
+      const patternDataURL = await service.generatePatternDataUrl(searchResult, 'subSearchId:2');
+
+      expect(imageService.getCroppedImageDataURLs).toHaveBeenCalledWith(
+        [{ patternWidth: 20, patternHeight: 31, patternX: 3, patternY: 4 }],
+        searchResult.subSearches[1].url,
+        0,
+        0
+      );
+      expect(patternDataURL).toEqual(dataUrl);
+    });
+  });
+
+  describe('getCroppedImageDataURLs', () => {
+    it('should call image service to get the cropped image data urls', async () => {
+      const croppedImageDataURLs = await service.getCroppedImageDataURLs(
+        [{ patternWidth: 10, patternHeight: 11, patternX: 3, patternY: 4 }],
+        searchResult.url,
+        0
+      );
+
+      expect(croppedImageDataURLs).toEqual([dataUrl]);
+    });
+  });
+});

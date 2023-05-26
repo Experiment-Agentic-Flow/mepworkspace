@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { RepeatSearchTarget, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { ImageUtil } from '@hcworkspace/shared/legacy/util';
+import { ImageService } from '@hcworkspace/shared/utilities/image';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import Calculate from './calculate';
@@ -15,7 +15,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
   providedIn: 'root',
 })
 export class PatternUtils {
-  constructor(private utilities: Utilities, private imageUtil: ImageUtil) {}
+  constructor(private utilities: Utilities, private imageService: ImageService) {}
 
   createSecondarySearchAreaRectangle(secondarySearchArea: SecondarySearchArea): fabric.Rect {
     const options = {
@@ -107,7 +107,7 @@ export class PatternUtils {
     const imgPath = svgPath ? svgPath : pngPath;
     const imageDPI = svgPath ? Config.SVG_IMAGE_DPI : Config.PNG_IMAGE_DPI;
 
-    const img = await this.imageUtil.loadImage(imgPath);
+    const img = await this.imageService.loadImage(imgPath);
 
     const workspaceLabel = workspace ? workspace.label : '';
     const workspacePoints = this.buildSubRegionPoints(workspace);
