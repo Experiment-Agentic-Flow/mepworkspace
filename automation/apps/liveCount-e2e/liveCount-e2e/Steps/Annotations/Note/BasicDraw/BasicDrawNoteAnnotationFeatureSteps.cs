@@ -59,6 +59,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
 
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Note", "Click", xyCoords);
+      _waitHelper.PowerNap();
       _graphicalTakeoffAnnotationDrawHelper.EnterNoteTextCanvasAnnotation(annotationPropertiesNote.noteText);
       _waitHelper.PowerNap();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
@@ -83,8 +84,9 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Note", "Click", xyCoords);
+      _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationDrawHelper.EnterNoteTextCanvasAnnotation(annotationPropertiesNote.noteText);
-      _waitHelper.PowerNap();
+      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
     }
 
