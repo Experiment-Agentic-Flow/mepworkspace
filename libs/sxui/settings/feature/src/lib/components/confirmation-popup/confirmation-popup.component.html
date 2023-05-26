@@ -1,0 +1,43 @@
+<div *transloco="let t; read: translationBaseSelector">
+  <dx-popup
+    id="confirmOffPopUp"
+    [width]="400"
+    [height]="225"
+    [wrapperAttr]="{ class: 'confirmation-Off-wrapper' }"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    [position]="'center'"
+    title="{{ popUpData.title }}"
+    [visible]="true"
+    contentTemplate="popup-content"
+    (onHiding)="OnCancelBtnClick()"
+  >
+    <div *dxTemplate="let data of 'popup-content'">
+      <div class="content-text row">
+        <div class="col-2">
+          <img id="warningIcon" class="" src="/assets/images/warning-icon.svg" alt="{{ t('warningIcon') }}" />
+        </div>
+        <div id="ConfirmText" class="col-10">
+          <div>
+            {{ popUpData.primaryText }}
+          </div>
+          <div>
+            {{ popUpData.secondaryText }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button id="popUpCancelBtn" class="theme-button-outline" (click)="OnCancelBtnClick()">
+        {{ popUpData.primaryButtonText }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button id="popUpConfirmBtn" class="theme-button-primary" (click)="onConfirmBtnClick()">
+        {{ popUpData.secondaryButtonText }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
+</div>
