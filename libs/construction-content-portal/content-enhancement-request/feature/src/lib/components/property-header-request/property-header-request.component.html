@@ -22,7 +22,6 @@
           stylingMode="outlined"
           type="outlined"
           text="{{ t('cancel') }}"
-          (click)="canDeactivate()"
         >
         </dx-button>
     </dxi-item>
@@ -42,13 +41,10 @@
           stylingMode="contained"
           text="{{ t('submit') }}"
           type="default"
-          [disabled]="submitButtonStatus"
       >
         </dx-button>
       </dxi-item>
     </dxo-toolbar>
-
-      <dxo-scrolling mode="infinite"></dxo-scrolling>
 
       <dxi-column [minWidth]="270" caption="{{ t('propertyGroup') }}" dataField="propertyGroup" [allowEditing]="false"></dxi-column>
       <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" cellTemplate="requestSourceCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
