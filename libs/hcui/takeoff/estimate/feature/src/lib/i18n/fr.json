@@ -186,6 +186,7 @@
     "successUnlink": "[Successfully unlinked item from annotation]"
   },
   "linkAnnotation": {
-    "successLink": "L'article a bien été associé à l'annotation"
+    "successLink": "L'article a bien été associé à l'annotation",
+    "failedLink": "Erreur lors de l'association de l'article à l'annotation"
   }
 }
