@@ -54,6 +54,7 @@ import {
   AnnotationSerializer,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { DrawingAutoRenameSidePanelComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import {
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
@@ -394,6 +395,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(CompareDrawingsListComponent),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(DebugToolsPanelComponent),
+        MockComponent(DrawingAutoRenameSidePanelComponent),
         MockComponent(DrawingCompareSidePanelComponent),
         MockComponent(DrawingTabComponent),
         MockComponent(CanvasNavigationToolbarComponent),
