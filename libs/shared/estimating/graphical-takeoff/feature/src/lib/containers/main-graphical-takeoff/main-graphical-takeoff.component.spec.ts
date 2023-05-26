@@ -54,6 +54,7 @@ import {
   AnnotationSerializer,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { DrawingAutoRenameSidePanelComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import {
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
@@ -394,6 +395,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(CompareDrawingsListComponent),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(DebugToolsPanelComponent),
+        MockComponent(DrawingAutoRenameSidePanelComponent),
         MockComponent(DrawingCompareSidePanelComponent),
         MockComponent(DrawingTabComponent),
         MockComponent(CanvasNavigationToolbarComponent),
@@ -2267,6 +2269,29 @@ describe('MainGraphicalTakeoffComponent', () => {
 
           expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
           expect(component.processCommand).not.toHaveBeenCalled();
+        }));
+
+        it('should show toaster on error', fakeAsync(() => {
+          let rejectPromise;
+          const promise = new Promise<void>((_resolve, reject) => {
+            rejectPromise = reject;
+          });
+          (exportService.exportDrawingWithAnnotations as jasmine.Spy).and.callFake(() => promise);
+
+          const canvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.downloadActiveDrawing,
+          };
+          component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
+          spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
+
+          component.onToolSelected(canvasCommand);
+          expect(toastService.error).not.toHaveBeenCalled();
+
+          rejectPromise('😢');
+          tick();
+
+          expect(toastService.error).toHaveBeenCalledWith('en.drawings.drawingExportError');
         }));
       });
 
@@ -5070,17 +5095,62 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('showRenameMenu', () => {
     [
-      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: true, result: false },
-      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: false, result: true },
-      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, result: false },
-      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: false, result: false },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: true, showAutoRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: true, showAutoRenameDrawing: false, result: false },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: false, showAutoRenameDrawing: false, result: true },
+      { isAutoRenameDrawingEnabled: true, showManualRenameDrawing: false, showAutoRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, showAutoRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: false, showAutoRenameDrawing: true, result: false },
+      { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, showAutoRenameDrawing: false, result: false },
+      {
+        isAutoRenameDrawingEnabled: false,
+        showManualRenameDrawing: false,
+        showAutoRenameDrawing: false,
+        result: false,
+      },
     ].forEach((value) => {
-      it(`should show/hide renameMenuOptions based on the feature flag ${value.isAutoRenameDrawingEnabled} and showManualRenameDrawing ${value.showManualRenameDrawing} `, () => {
+      it(`should show/hide renameMenuOptions based on the feature flag ${value.isAutoRenameDrawingEnabled}, showManualRenameDrawing ${value.showManualRenameDrawing} 
+      and showAutoRenameDrawing ${value.showAutoRenameDrawing}`, () => {
         stateService.autoRenameDrawingEnabled$ = of(value.isAutoRenameDrawingEnabled);
         component.showManualRenameDrawing = value.showManualRenameDrawing;
+        component.showAutoRenameDrawing = value.showAutoRenameDrawing;
         component.startSubscriptions();
         expect(component.showRenameMenu).toEqual(value.result);
       });
+    });
+  });
+
+  describe('showManualRename', () => {
+    [
+      { showManualRenameDrawing: true, isAutoRenameDrawingEnabled: true, result: true },
+      { showManualRenameDrawing: true, isAutoRenameDrawingEnabled: false, result: true },
+      { showManualRenameDrawing: false, isAutoRenameDrawingEnabled: true, result: false },
+      { showManualRenameDrawing: false, isAutoRenameDrawingEnabled: false, result: true },
+    ].forEach((value) => {
+      it(`should show/hide the manual rename panel based on the FF ${value.isAutoRenameDrawingEnabled} and showManualRenameDrawing ${value.showManualRenameDrawing} `, () => {
+        stateService.autoRenameDrawingEnabled$ = of(value.isAutoRenameDrawingEnabled);
+        component.startSubscriptions();
+        component.showManualRenameDrawing = value.showManualRenameDrawing;
+        expect(component.showManualRename).toEqual(value.result);
+      });
+    });
+
+    describe('onSelectRenameMenuOption', () => {
+      [
+        { option: RenameMenuOptions.ManualRename, expected: true },
+        { option: RenameMenuOptions.AutoRename, expected: false },
+        { option: null, expected: false }
+      ].forEach((testCase) => {
+          it('should ONLY set showManualRenameDrawing when the ManualRename option is selected', () => {
+            component.onSelectRenameMenuOption(testCase.option);
+  
+            fixture.detectChanges();
+  
+            expect(component.showManualRenameDrawing).toBe(testCase.expected);
+          });
+      });
+  
+      
     });
   });
 
@@ -5450,19 +5520,18 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
-    describe('onSelectRenameMenuOption', () => {
-      [
-        { option: RenameMenuOptions.ManualRename, expected: true },
-        { option: RenameMenuOptions.AutoRename, expected: false },
-        { option: null, expected: false }
-      ].forEach((testCase) => {
-          it('should ONLY set showManualRenameDrawing when the ManualRename option is selected', () => {
-            component.onSelectRenameMenuOption(testCase.option);
+    it('should set showAutoRenameDrawing to true with the AutoRename option ', () => {
+      component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
+      
+      fixture.detectChanges();
 
-            fixture.detectChanges();
+      expect(component.showAutoRenameDrawing).toBeTrue();
+    });
 
-            expect(component.showManualRenameDrawing).toBe(testCase.expected);
-          });
+    describe('AutoRenamePanel', () => {
+      it('should toggle the rename drawing form on panel cancelled', () => {
+        component.onDrawingAutoRenamePanelCancelled();
+        expect(component.annotationsFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
       });
     });
   });

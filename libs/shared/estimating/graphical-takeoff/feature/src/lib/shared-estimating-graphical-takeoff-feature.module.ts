@@ -6,6 +6,7 @@ import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-f
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
+import { SharedEstimatingAutoRenameFeatureModule } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
 import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
@@ -72,10 +73,11 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     AngularSvgIconModule.forRoot(),
-    NgxResizeObserverModule,
+    NgxResizeObserverModule, // required by CanvasComponent for use of "onResize" directive
     SharedUserInterfaceMepInfographicModule,
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceDirectivesModule,
+    SharedEstimatingAutoRenameFeatureModule,
   ],
   declarations: [
     CanvasComponent,

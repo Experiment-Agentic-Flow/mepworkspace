@@ -4,14 +4,12 @@ import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framew
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        SharedCanvasFrameworkFeatureStateService,
-     ],
+      providers: [SharedCanvasFrameworkFeatureStateService],
     });
   });
 
   it('should exist', () => {
     const stateService = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
     expect(stateService).toBeDefined();
-  })
+  });
 });

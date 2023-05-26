@@ -228,7 +228,9 @@ describe('OrderService', () => {
       });
 
       mockOrder2.requiredByDate = undefined;
-      mockOrder2.erpSync.syncDateTime = new Date('0001-01-01T00:00:00.0000000Z');
+      mockOrder2.erpSync.status = {
+        value: ProgressStatusEnum.Pending
+      }
 
       subject
         .updateOrder(mockOrder2)
