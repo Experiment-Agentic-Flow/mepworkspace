@@ -72,7 +72,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
     AngularSvgIconModule.forRoot(),
-    NgxResizeObserverModule,
+    NgxResizeObserverModule, // required by CanvasComponent for use of "onResize" directive
     SharedUserInterfaceMepInfographicModule,
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceDirectivesModule,
