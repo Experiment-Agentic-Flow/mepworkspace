@@ -14,39 +14,45 @@ import { EditComponentDetailsModel } from '@hcworkspace/construction-content-por
 })
 export class SearchEditComponent implements OnInit {
   readonly translationBaseSelector = 'contentTools';
-  isEditMode: boolean = false;
+  public isEditMode: boolean = false;
   public tabs: any[];
   public activeTab = SearchEditTabs.Dimensions;
-  currentSearchEdit = {};
+  private currentSearchEdit = {};
   public dialogFns: DialogFnsType = { alert, custom };
-  public editproductName: string = "";
-  constructor(private translocoService: TranslocoService, private contentToolsFacade: ContentToolsFacade
-  ) { }
+  public editProductName: string = '';
+  public activeFormData = {};
+  
+  constructor(private translocoService: TranslocoService, private contentToolsFacade: ContentToolsFacade) {}
 
   ngOnInit(): void {
-    this.loadEditData();
     this.loadTabs();
-    this.contentToolsFacade.isRowClicked$.subscribe(res => {
-      this.editproductName = res.productName;
-    })
+    this.loadFormData();
   }
 
-  activeEditMode(): void {
+  public loadFormData(): void {
+    this.contentToolsFacade.isRowClicked$.subscribe((res) => {
+      this.editProductName = res.productName;
+    });
+    this.currentSearchEdit = editComponentData;
+    this.activeFormData = this.currentSearchEdit[this.activeTab.toLowerCase()];
+  }
+
+  public activeEditMode(): void {
     this.isEditMode = true;
   }
 
   public onTabChange(event) {
     this.activeTab = event.detail;
+    this.activeFormData = this.currentSearchEdit[event.detail.toLowerCase()];
   }
 
   public closeSearchEditValues(): void {
     let editComponentDetails: EditComponentDetailsModel = {
       flag: false,
-      productName: null
+      productName: null,
     };
     this.contentToolsFacade.rowClicked(editComponentDetails);
   }
-
 
   public canDiscardChanges() {
     const result = this.dialogFns
@@ -110,33 +116,29 @@ export class SearchEditComponent implements OnInit {
     this.tabs = [
       {
         id: SearchEditTabs.Dimensions,
-        label: SearchEditTabs.Dimensions, //this.translocoService.translate(`contentTools.dimensions`),
-        active: true
+        label: this.translocoService.translate(`contentTools.dimensions`),
+        active: true,
       },
       {
         id: SearchEditTabs.Opening,
-        label: SearchEditTabs.Opening, //this.translocoService.translate(`contentTools.opening`),
+        label: this.translocoService.translate(`contentTools.opening`),
       },
       {
         id: SearchEditTabs.Pricing,
-        label: SearchEditTabs.Pricing, //this.translocoService.translate(`contentTools.pricing`),
+        label: this.translocoService.translate(`contentTools.pricing`),
       },
       {
         id: SearchEditTabs.Attribution,
-        label: SearchEditTabs.Attribution, //this.translocoService.translate(`contentTools.attribution`),
+        label: this.translocoService.translate(`contentTools.attribution`),
       },
       {
         id: SearchEditTabs.Specification,
-        label: SearchEditTabs.Specification, //this.translocoService.translate(`contentTools.specification`),
+        label: this.translocoService.translate(`contentTools.specification`),
       },
       {
         id: SearchEditTabs.Extension,
-        label: SearchEditTabs.Extension, //this.translocoService.translate(`contentTools.extension`),
-      }
-    ]
-  }
-
-  private loadEditData() {
-    this.currentSearchEdit = editComponentData;
+        label: this.translocoService.translate(`contentTools.extension`),
+      },
+    ];
   }
 }
