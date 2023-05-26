@@ -9,6 +9,7 @@ import { CustomItemsTakeoffEffects } from './+state/custom-items-takeoff.effects
 import { CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY, customItemsTakeoffReducer } from './+state/custom-items-takeoff.reducer';
 import { CustomItemsConfig } from './config/custom-items.config';
 import { CustomItemDataSourceBuilderService } from './services/custom-item-datasource-builder.service';
+import { CustomItemsTakeoffCalculationEffects } from './+state/custom-items-takeoff-calculation.effects';
 
 @NgModule({
   imports: [
@@ -18,7 +19,7 @@ import { CustomItemDataSourceBuilderService } from './services/custom-item-datas
     StoreModule.forFeature(CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY, customItemsTakeoffReducer, {
       metaReducers: [clearTakeoffFeatureState],
     }),
-    EffectsModule.forFeature([CustomItemsTakeoffEffects]),
+    EffectsModule.forFeature([CustomItemsTakeoffEffects, CustomItemsTakeoffCalculationEffects]),
   ],
   providers: [CustomItemDataSourceBuilderService],
 })

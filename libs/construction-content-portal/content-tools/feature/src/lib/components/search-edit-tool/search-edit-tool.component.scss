@@ -29,12 +29,19 @@
   .search-panel {
     border-top: 1px solid $col_gray_3;
   }
+  .action-panel{
+    border-left: none !important;
+  }
   #action-panel-view {
     padding-top: 0px !important;
     border-top: 1px solid $col_gray_3;
   }
-  .action-items {
-    padding: 10px;
+  #filterSearch {
+    height: 45px !important;
+    width: 40px !important;
+  }
+  .search-box-label {
+    font-size: 12px !important;
   }
   .ticons-filter {
     font-size: 18px
@@ -70,4 +77,19 @@
     line-height: 21px;
     color: $col_gray_14;
   }
+
+  .dx-datagrid-header-panel{
+    border: 1px solid #ddd !important;
+    border-bottom: none !important
+  }
+}
+
+.dispaly-block{
+  display: block !important;
+  height: 100% !important;
+}
+
+.dispaly-none{
+  display: none !important;
+  height: 100% !important;
 }

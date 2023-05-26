@@ -2,6 +2,7 @@ using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using OpenQA.Selenium;
+using System.Collections;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Infrastructure;
 using vnui_e2e.Pages.TakeoffManager;
@@ -28,26 +29,26 @@ namespace vnui_e2e.Hooks
     }
 
     [BeforeScenario()]
-    public void BeforeScenarioRun()
+    public void BeforeScenarioRun(ScenarioContext scenarioContext)
     {
-      var testAccount = TestAccount.VnQAPoovin.ToString();
+      var scenarioTestAccount = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
 
-      if (!ConfigurationHelper.EnvironmentConfiguration.Logins.Exists(login => login.RegionIndustryId == testAccount))
+      if (!Enum.GetValues(typeof(TestAccount)).Cast<TestAccount>().Any(ri => ri.ToString() == scenarioTestAccount))
       {
-        throw new Exception($"The specified testAccount does not exist: {testAccount}");
+        throw new Exception($"The specified regionIndustry is invalid: {scenarioTestAccount}");
       }
       else
       {
-        _webDriverManager.StartWebDriver(testAccount);
+        _webDriverManager.StartWebDriver(scenarioTestAccount);
 
-        if (!_webDriverManager.IsWebDriverLoggedin(testAccount))
+        if (!_webDriverManager.IsWebDriverLoggedin(scenarioTestAccount))
         {
-          var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == testAccount);
+          var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioTestAccount);
           new LoginHelper(_webDriverManager).LoginToSite(login.UserName,
                                                          login.Password);
           var headerPage = new HeaderPage(_webDriverManager);
           headerPage.WaitUntilUserProfileButtonIsVisible();
-          _webDriverManager.SetDriverLoggedIn(testAccount);
+          _webDriverManager.SetDriverLoggedIn(scenarioTestAccount);
         }
         else
         {
