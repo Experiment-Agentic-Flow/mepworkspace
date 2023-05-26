@@ -53,6 +53,8 @@ namespace hcui_e2e.Pages.SearchAndReplace
 
     public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumberHeader);
 
+    public void WaitForReplaceItemButtontoBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byReplaceItemButton);
+
     #endregion Methods
   }
 }
