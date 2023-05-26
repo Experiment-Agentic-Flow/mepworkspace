@@ -27,17 +27,6 @@ export class ContentLifecycleRequestComponent implements OnInit {
     this.contentLifeCycleRequestData = contentLifeCycleRequestMock;
   }
 
-  public approvalStatus(cell, changesStatus): void {
-    cell.data.status = cell.data.status === changesStatus ? '' : changesStatus;
-    this.submitButtonStatus = false;
-    this.contentLifeCycleRequestData.filter(val=>{
-      if (val.status !== this.approvalStatusEnum.Approved ) {
-        this.submitButtonStatus = true;
-        return;
-      }
-    })
-  }
-
   public canDeactivate() {
     const result = this.dialogFns
       .custom({

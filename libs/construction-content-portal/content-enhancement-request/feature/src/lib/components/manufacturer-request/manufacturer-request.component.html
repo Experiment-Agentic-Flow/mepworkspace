@@ -46,8 +46,6 @@
       </dxi-item>
     </dxo-toolbar>
 
-      <dxo-scrolling mode="infinite"></dxo-scrolling>
-
       <dxi-column [minWidth]="270" caption="{{ t('manufacturer') }}" dataField="manufacturer" [allowEditing]="false"></dxi-column>
       <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" cellTemplate="requestSourceCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
       <dxi-column caption="{{ t('header') }}" dataField="header" cellTemplate="headersCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
@@ -90,11 +88,11 @@
       <div *dxTemplate="let cell of 'statusCellTemplate'" class="approval-status">
         <div class="showBordersRows" *ngFor="let col of cell.data.status; let i = index">
           <button [ngClass]="getNotApprovedStatusClass(col.state)"
-            id="jobReviewPublishNotApproved" (click)="approvalStatus(cell, i)">
+            id="jobReviewPublishNotApproved">
             <i class="modus-icons">close</i>
           </button>
           <button [ngClass]="getApprovedStatusClass(col.state)"
-            id="jobReviewPublishApproved" (click)="approvalStatus(cell, i)">
+            id="jobReviewPublishApproved">
             <i class="modus-icons">check</i>
           </button>
         </div>
