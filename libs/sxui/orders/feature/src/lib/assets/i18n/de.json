@@ -154,6 +154,7 @@
     "ok": "OK"
   },
   "requiredByDateWarning": "Es muss ein Benötigt-bis-Datum eingegeben werden",
+  "requiredByDateFutureDateWarning": "Required By Date must be in the future",
   "shippingAddressWarning": "Es muss eine Lieferadresse angegeben werden",
   "countryWarning": "A country must be entered",
   "address1Warning": "An address line 1 must be entered",

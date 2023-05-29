@@ -247,6 +247,11 @@
                 >
                   {{ t('requiredByDateWarning') }}
                 </label>
+
+                <label *ngIf="orderForm.get('requiredByDate').errors?.futureDate && !orderForm.get('requiredByDate').errors?.required && (isSendSubmitted || isSyncSubmitted)"
+                   class="theme-input-error-message" data-test-error="required-future-date">
+                  {{ t('requiredByDateFutureDateWarning') }}
+                </label>
               </div>
 
               <div class="margin-top-10">

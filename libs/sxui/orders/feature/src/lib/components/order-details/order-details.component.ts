@@ -301,6 +301,17 @@ export class OrderDetailsComponent implements OnInit {
     return null;
   }
 
+  minDateValidator(control: AbstractControl) {
+    const value = control?.value;
+    const isFutureDate = value < new Date();
+
+    if (isFutureDate === true && this.isFormValidationEnabled()) {
+      return { futureDate: true };
+    }
+
+    return null;
+  }
+
   maxLenghtValidator(control: AbstractControl) {
     const value = control?.value;
     const validation = typeof value === 'string' && value.length > 50;
@@ -367,7 +378,7 @@ export class OrderDetailsComponent implements OnInit {
       status: null,
       isEmailToSupplier: false,
       contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
-      requiredByDate: [null, [this.requiredValidator.bind(this)]],
+      requiredByDate: [null, [this.requiredValidator.bind(this), this.minDateValidator.bind(this)]],
       glCode: [null, [ERPFieldRequiredValidator]],
       vendorCode: [null, [ERPFieldRequiredValidator]],
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
