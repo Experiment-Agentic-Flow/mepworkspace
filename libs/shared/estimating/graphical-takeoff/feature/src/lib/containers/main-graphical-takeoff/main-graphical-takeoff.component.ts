@@ -1726,7 +1726,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   /* istanbul ignore next */
   onDrawQuickCountResults(e: { items: QuickcountResultItem[]; imageHeight: number }): void {
-    const command = this.toolsService.buildSimpleCommand(COMMAND.drawQuickCountResults, e);
+    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawQuickCountResults, e);
     this.processCommand(command);
   }
 
