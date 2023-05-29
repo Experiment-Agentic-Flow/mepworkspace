@@ -43,7 +43,6 @@ import {
   HcuiTakeoffEstimateFeatureModule,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { itemManagerFeatureConfig } from './module-configs/item-manager-feature.config';
-import { EstimatesDataAccessStateService } from './module-services/estimates-data-access-state.service';
 
 import {
   CtuiContentProvidersFeatureModule,
@@ -61,7 +60,6 @@ import {
 } from '@hcworkspace/hcui/content-provider/luckins/data-access';
 import { HcuiContentProviderLuckinsFeatureModule } from '@hcworkspace/hcui/content-provider/luckins/feature';
 import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
-import { StateService as EstimatesDataAccessStateServiceInterface } from '@hcworkspace/hcui/estimates/data-access';
 import {
   HcuiItemManagerDataAccessModule,
   StateService as ItemManagerDataAccessStateServiceInterface,
@@ -526,10 +524,6 @@ import { BreadcrumbsApiStateService } from './module-services/hcui-shared-util-b
     {
       provide: TakeoffOrchestratorDataAccessStateServiceInterface,
       useExisting: TakeoffOrchestratorDataAccessStateService,
-    },
-    {
-      provide: EstimatesDataAccessStateServiceInterface,
-      useExisting: EstimatesDataAccessStateService,
     },
     { provide: TakeoffCustomItemsDataAccessStateServiceInterface, useExisting: TakeoffCustomItemsDataAccessStateService },
     { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
