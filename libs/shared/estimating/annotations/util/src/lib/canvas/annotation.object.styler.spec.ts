@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '@hcworkspace/shared/canvas-framework/model';
+import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import { AnnotationsConstants } from '../config/annotation-constants';
@@ -110,7 +110,7 @@ describe('AnnotationObjectStyler', () => {
 
     it('if rendering shadows, should set unlinked shadow for unlinked takeoff', () => {
       spyOn(annotationObjectStyler, 'createUnlinkedShadow').and.returnValue('unlinked-shadow' as any);
-      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(true);
+      (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(true);
 
       const unlinkedTakeoff = {
         groupType: 'pointGroup',
@@ -132,7 +132,7 @@ describe('AnnotationObjectStyler', () => {
         fill: '#FFFF33',
         set: jasmine.createSpy('set'),
       };
-      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(true);
+      (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(true);
 
       annotationObjectStyler.setSpecialStyle(obj);
 
@@ -153,7 +153,7 @@ describe('AnnotationObjectStyler', () => {
         groupType: 'pointGroup',
         set: jasmine.createSpy('set'),
       };
-      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(true);
+      (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(true);
 
       annotationObjectStyler.setSpecialStyle(obj);
 
@@ -166,12 +166,12 @@ describe('AnnotationObjectStyler', () => {
     });
 
     [
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace, type: 'type', expected: true },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon, type: 'type', expected: true },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.rectangle, type: 'type', expected: true },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace, type: 'type', expected: true },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.areaAnnotation, type: 'type', expected: true },
-      { groupType: CANVAS_OBJECT_GROUP_TYPE.arrowLine, type: 'triangle', expected: true },
+      { groupType: AnnotationGroupType.polygonWorkspace, type: 'type', expected: true },
+      { groupType: AnnotationGroupType.polygon, type: 'type', expected: true },
+      { groupType: AnnotationGroupType.rectangle, type: 'type', expected: true },
+      { groupType: AnnotationGroupType.rectangularWorkspace, type: 'type', expected: true },
+      { groupType: AnnotationGroupType.areaTakeoff, type: 'type', expected: true },
+      { groupType: AnnotationGroupType.arrow, type: 'triangle', expected: true },
       { groupType: 'other', expected: false },
     ].forEach((testCase) => {
       it(`should set stroke as vertexStroke when groupType = ${testCase.groupType}`, () => {
@@ -193,9 +193,9 @@ describe('AnnotationObjectStyler', () => {
       });
     });
 
-    it(`should set stroke to vertexStroke value when type = '${CANVAS_OBJECT_TYPE.amorphousVertex}' or '${CANVAS_OBJECT_TYPE.circle}'`, () => {
+    it(`should set stroke to vertexStroke value when type = '${AnnotationType.amorphousVertex}' or '${AnnotationType.circle}'`, () => {
       let obj = {
-        type: CANVAS_OBJECT_TYPE.amorphousVertex,
+        type: AnnotationType.amorphousVertex,
         groupType: 'group-Type',
         stroke: '#FF5733',
         baseVertexStroke: '#CEFF33',
@@ -211,7 +211,7 @@ describe('AnnotationObjectStyler', () => {
       );
 
       obj = {
-        type: CANVAS_OBJECT_TYPE.circle,
+        type: AnnotationType.circle,
         stroke: '#FF5733',
         groupType: 'group-Type',
         baseVertexStroke: '#CEFF33',
@@ -227,10 +227,10 @@ describe('AnnotationObjectStyler', () => {
       );
     });
 
-    it(`set backgroundColor as baseFill for groupType = '${CANVAS_OBJECT_GROUP_TYPE.stickyNote}'`, () => {
+    it(`set backgroundColor as baseFill for groupType = '${AnnotationGroupType.note}'`, () => {
       const obj = {
         baseFill: 'baseFill',
-        groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+        groupType: AnnotationGroupType.note,
         backgroundColor: undefined,
         set: jasmine.createSpy('set'),
       };

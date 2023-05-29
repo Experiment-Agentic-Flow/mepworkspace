@@ -1,7 +1,7 @@
-import { ObjectConnectionIds } from '@hcworkspace/shared/canvas-framework/util';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { LinkedView } from '../server/annotation-domain/annotations/linked-view-annotation';
 
-export interface Annotation {
+/** @deprecated use Annotation or UngroupedAnnotation instead */
+export interface LegacyAnnotation {
   id: string;
   adder?: number;
   angle?: number;
@@ -91,11 +91,19 @@ export interface Annotation {
   layerId?: string;
   pointText?: string;
   multiDrawingLink?: MultiDrawingLink;
-  linkedView?: LinkedView;
+  linkedView?: LinkedView & {
+    linkedViewPartnerDrawingName?: string;
+  };
   multiPageId?: string;
   subJobId?: string;
   objects?: any;
   points?: { x: number; y: number }[];
+}
+
+export interface ObjectConnectionIds {
+  attach: 'start' | 'end';
+  lineId: string;
+  mirrorObjId?: string;
 }
 
 export interface MultiDrawingLink {
@@ -116,13 +124,6 @@ export interface DrawingCount {
   length: number;
   count: number;
   segment: number;
-}
-
-export interface LinkedView {
-  linkedViewPartnerGroupId: string;
-  viewport: TransformMatrix;
-  linkedViewPartnerDrawingName?: string;
-  linkedViewPartnerDrawingId: string;
 }
 
 export interface AnnotationPropertiesToUpdate {

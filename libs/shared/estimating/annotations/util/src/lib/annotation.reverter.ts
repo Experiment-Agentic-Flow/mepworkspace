@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Subject } from 'rxjs';
 import { AnnotationObjectLoader } from './annotation-object.loader';
 import { AnnotationSerializer } from './annotation.serializer';
@@ -8,7 +8,7 @@ import { AnnotationSerializer } from './annotation.serializer';
   providedIn: 'root',
 })
 export class AnnotationReverter {
-  private readonly annotationsToRevertById = new Map<string, Partial<AnnotationGroup>>();
+  private readonly annotationsToRevertById = new Map<string, Partial<LegacyAnnotationGroup>>();
 
   /** The canvas where reversion will be applied. */
   private canvas: fabric.Canvas;
@@ -37,7 +37,7 @@ export class AnnotationReverter {
 
     const serialized = this.annotationSerializer.serializeObject(object);
     const annotation = this.annotationSerializer.groupRawShapes([serialized.rawShape]);
-    this.annotationsToRevertById.set(object.id, annotation);
+    this.annotationsToRevertById.set(object.id, annotation as LegacyAnnotationGroup);
   }
 
   /**

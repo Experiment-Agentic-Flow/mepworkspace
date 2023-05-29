@@ -1,21 +1,21 @@
-import sortBy from 'lodash/sortBy';
 import { Injectable } from '@angular/core';
 import {
-  ClipboardRulesService,
-  AnnotationsConstants,
-  AnnotationObjectStyler,
-  AnnotationObjectInfo,
-  ObjectUtils,
-} from '@hcworkspace/shared/estimating/annotations/util';
-import {
   CanvasManager,
-  ObjectFactory,
   CursorEventsProcessor,
-  ObjectConnectionIds,
+  ObjectFactory,
   WorkspaceUtil,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { fabric } from 'fabric';
+import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationObjectInfo,
+  AnnotationObjectStyler,
+  AnnotationsConstants,
+  ClipboardRulesService,
+  ObjectUtils,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
+import { fabric } from 'fabric';
+import sortBy from 'lodash/sortBy';
 
 @Injectable({
   providedIn: 'root',

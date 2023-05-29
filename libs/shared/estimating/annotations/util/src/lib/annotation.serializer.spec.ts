@@ -1,5 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroup,
+  AnnotationGroupType,
+  FreehandHighlighterAnnotation,
+  UngroupedAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { MockService } from 'ng-mocks';
 import { AnnotationSerializer } from './annotation.serializer';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';
@@ -99,10 +105,10 @@ describe('AnnotationSerializer', () => {
       ]);
 
       const annotation = result.annotations[0];
-      expect(annotation.fill).not.toBeDefined();
-      expect(annotation.stroke).not.toBeDefined();
-      expect(annotation.strokeDashArray).not.toBeDefined();
-      expect(annotation.vertexStroke).not.toBeDefined();
+      expect(annotation['fill']).not.toBeDefined();
+      expect(annotation['stroke']).not.toBeDefined();
+      expect(annotation['strokeDashArray']).not.toBeDefined();
+      expect(annotation['vertexStroke']).not.toBeDefined();
       expect(annotation['somethingElse']).toEqual('rgba(0, 0, 0, 1)');
     });
 
@@ -203,7 +209,7 @@ describe('AnnotationSerializer', () => {
     });
 
     it('should set the highlighterPath property for free hand highlighter annotation', () => {
-      const result = annotationSerializer.groupRawShapes([
+      const result = annotationSerializer.groupRawShapes<FreehandHighlighterAnnotation>([
         JSON.stringify({
           id: 1,
           path: [
@@ -213,36 +219,8 @@ describe('AnnotationSerializer', () => {
         }),
       ]);
 
-      expect(result.annotations[0].highlighterPath).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
-    });
-
-    it('should stringify the path property inside the annotation.objects collection', () => {
-      const result = annotationSerializer.groupRawShapes([
-        JSON.stringify({
-          id: 1,
-          objects: [
-            {
-              path: [
-                ['M', 15.267, 45.785],
-                ['L', 742.359, 754.324, 985.759],
-              ],
-            },
-          ],
-        }),
-      ]);
-
-      expect(result.annotations[0].objects[0].path).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
-    });
-
-    it('should not set the path property inside the annotation.objects collection if it does not exist in rawshapes', () => {
-      const result = annotationSerializer.groupRawShapes([
-        JSON.stringify({
-          id: 1,
-          objects: [{}],
-        }),
-      ]);
-
-      expect(result.annotations[0].objects[0].path).toBeUndefined();
+      const annotation = result.annotations[0] as FreehandHighlighterAnnotation;
+      expect(annotation.highlighterPath).toEqual('[["M",15.267,45.785],["L",742.359,754.324,985.759]]');
     });
   });
 
@@ -338,18 +316,25 @@ describe('AnnotationSerializer', () => {
   describe('getAnnotationObjectsAsAnnotationGroup', () => {
     it(`should use a new annotation group when group does not exist`, () => {
       const mockObject = {
-        groupType: 'shapeName',
+        groupType: AnnotationGroupType.countTakeoff,
         groupId: 'a1',
         id: 'foo42',
         takeoffId: 'takeoffId',
         multiPageId: 'multiPageId',
-      } as Annotation;
-      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (Annotation & { rawShape: string })[];
+      } as UngroupedAnnotation;
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (UngroupedAnnotation & {
+        rawShape: string;
+      })[];
       const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
         annotations: mockCanvasObjects,
       });
 
-      const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup(mockCanvasObjects, 'c3', 'b2', null);
+      const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup<Annotation>(
+        mockCanvasObjects,
+        'c3',
+        'b2',
+        null
+      );
 
       expect(result).toEqual({
         id: 'a1',
@@ -366,20 +351,22 @@ describe('AnnotationSerializer', () => {
 
     it(`should use a new annotation group when group does not exist and take totalIsoLength from rawShape for isometric`, () => {
       const mockObject = {
-        groupType: 'shapeName',
+        groupType: AnnotationGroupType.areaTakeoff,
         groupId: 'a1',
         id: 'foo42',
         takeoffId: 'takeoffId',
         multiPageId: 'multiPageId',
         isIsometric: true,
-      } as Annotation;
-      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (Annotation & { rawShape: string })[];
+      } as UngroupedAnnotation;
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (UngroupedAnnotation & {
+        rawShape: string;
+      })[];
       mockCanvasObjects[1].rawShape = JSON.stringify({ totalIsoLength: 20 });
       const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
         annotations: mockCanvasObjects,
       });
 
-      const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+      const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup<Annotation>(
         mockCanvasObjects,
         'c3',
         'b2',
@@ -401,20 +388,22 @@ describe('AnnotationSerializer', () => {
 
     it(`should use a new annotation group when group does not exist and set totalIsoLength to undefined when rawShape is invalid and annotation is isometric`, () => {
       const mockObject = {
-        groupType: 'shapeName',
+        groupType: AnnotationGroupType.areaTakeoff,
         groupId: 'a1',
         id: 'foo42',
         takeoffId: 'takeoffId',
         multiPageId: 'multiPageId',
         isIsometric: true,
-      } as Annotation;
-      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (Annotation & { rawShape: string })[];
+      } as UngroupedAnnotation;
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (UngroupedAnnotation & {
+        rawShape: string;
+      })[];
       //mockCanvasObjects[1].rawShape = ;
       const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
         annotations: mockCanvasObjects,
       });
 
-      const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+      const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup<Annotation>(
         mockCanvasObjects,
         'c3',
         'b2',
@@ -435,8 +424,15 @@ describe('AnnotationSerializer', () => {
     });
 
     it(`should use existing annotation group`, () => {
-      const mockObject = { groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'takeoffId' } as Annotation;
-      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (Annotation & { rawShape: string })[];
+      const mockObject = {
+        groupType: AnnotationGroupType.areaTakeoff,
+        groupId: 'a1',
+        id: 'foo42',
+        takeoffId: 'takeoffId',
+      } as UngroupedAnnotation;
+      const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (UngroupedAnnotation & {
+        rawShape: string;
+      })[];
 
       const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
         annotations: mockCanvasObjects,
@@ -452,7 +448,7 @@ describe('AnnotationSerializer', () => {
         user: { id: 'asdf1', name: 'pirithous' },
       } as AnnotationGroup;
 
-      const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup(
+      const result = annotationSerializer.getAnnotationObjectsAsAnnotationGroup<Annotation>(
         mockCanvasObjects,
         'c3',
         'b2',

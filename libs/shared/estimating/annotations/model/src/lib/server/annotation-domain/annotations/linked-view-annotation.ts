@@ -1,0 +1,36 @@
+import { AnnotationGroupType } from '../types/annotation-group-type';
+import { AnnotationType } from '../types/annotation-type';
+import { CommonAnnotationProps } from './common-annotation-props';
+
+export type LinkedViewAnnotation = CommonAnnotationProps & {
+  type: AnnotationType.linkedView;
+  groupType: AnnotationGroupType.linkedView;
+  linkedView: LinkedView;
+};
+
+export type LinkedView = {
+  linkedViewPartnerDrawingId: string;
+  linkedViewPartnerGroupId: string;
+  viewport: LinkedViewTransformMatrix;
+};
+
+/**
+ * The transformation matrix is described by:
+ * * a c tx
+ * * b d ty
+ * * 0 0 1
+ */
+export interface LinkedViewTransformMatrix {
+  /** (m11) Horizontal scaling. A value of 1 results in no scaling. */
+  a: number;
+  /** (m12) Vertical skewing. */
+  b: number;
+  /** (m21) Horizontal skewing. */
+  c: number;
+  /** (m22) Vertical scaling. A value of 1 results in no scaling. */
+  d: number;
+  /** (dx) (e) Horizontal translation (moving). */
+  tx: number;
+  /** (dy) (f) Vertical translation (moving). */
+  ty: number;
+}

@@ -1,10 +1,18 @@
 import { Injectable } from '@angular/core';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationsConstants } from '../config/annotation-constants';
-const { GROUP_TYPE } = AnnotationsConstants;
+import {
+  Annotation,
+  AnnotationGroup,
+  AnnotationGroupType,
+  AnnotationType,
+  AreaTakeoffAnnotation,
+  AutoCountTakeoffAnnotation,
+  CountTakeoffAnnotation,
+  LengthTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { PENDING_MULTI_DRAWING_LINK_ID } from 'libs/shared/estimating/annotations/model/src/lib/server/annotation-domain/annotations/common-annotation-props';
 
 /**
- * Provides information about annotation objects (fabric canvas objects that represent annotations).
+ * Provides information about annotations, annotation groups or annotation objects (fabric canvas objects that represent annotations).
  *
  * @note This class's functions should have no side effects.
  */
@@ -12,16 +20,22 @@ const { GROUP_TYPE } = AnnotationsConstants;
   providedIn: 'root',
 })
 export class AnnotationObjectInfo {
-  isTakeoffType(obj: { groupType?: string }) {
-    if (!obj?.groupType) {
+  isTakeoffType(
+    annotation: Annotation
+  ): annotation is
+    | AreaTakeoffAnnotation
+    | LengthTakeoffAnnotation
+    | CountTakeoffAnnotation
+    | AutoCountTakeoffAnnotation {
+    if (!annotation?.groupType) {
       return false;
     }
 
-    switch (obj.groupType) {
-      case 'areaAnnotation':
-      case 'connectedLine':
-      case 'pointGroup':
-      case 'searchResults':
+    switch (annotation.groupType) {
+      case AnnotationGroupType.areaTakeoff:
+      case AnnotationGroupType.lengthTakeoff:
+      case AnnotationGroupType.countTakeoff:
+      case AnnotationGroupType.autoCountTakeoff:
         return true;
       default:
         return false;
@@ -33,34 +47,34 @@ export class AnnotationObjectInfo {
       return false;
     }
 
-    const countableGroupTypes = [
-      AnnotationsConstants.GROUP_TYPE.connectedLine,
-      AnnotationsConstants.GROUP_TYPE.pointGroup,
-      AnnotationsConstants.GROUP_TYPE.searchResults,
+    const countableGroupTypes: string[] = [
+      AnnotationGroupType.lengthTakeoff,
+      AnnotationGroupType.countTakeoff,
+      AnnotationGroupType.autoCountTakeoff,
     ];
     return countableGroupTypes.includes(obj.groupType);
   }
 
-  isLinked(obj: Annotation) {
-    return this.isTakeoffType(obj) && Boolean(obj.takeoffId);
+  isLinked(annotation: Annotation) {
+    return this.isTakeoffType(annotation) && Boolean(annotation.takeoffId);
   }
 
-  canBeLinkedWithEstimating(obj: Annotation, estimatingGroupType: string) {
-    if (!obj || this.isLinked(obj)) {
+  canBeLinkedWithEstimating(annotation: Annotation, estimatingGroupType) {
+    if (!annotation || this.isLinked(annotation)) {
       return false;
     }
 
-    const { groupType } = obj;
+    const { groupType } = annotation;
 
     switch (estimatingGroupType) {
-      case GROUP_TYPE.connectedLine: {
-        return groupType === GROUP_TYPE.connectedLine;
+      case AnnotationGroupType.lengthTakeoff: {
+        return groupType === AnnotationGroupType.lengthTakeoff;
       }
-      case GROUP_TYPE.pointGroup: {
-        return groupType === GROUP_TYPE.pointGroup || groupType === GROUP_TYPE.searchResults;
+      case AnnotationGroupType.countTakeoff: {
+        return groupType === AnnotationGroupType.countTakeoff || groupType === AnnotationGroupType.autoCountTakeoff;
       }
-      case GROUP_TYPE.areaAnnotation: {
-        return groupType === GROUP_TYPE.areaAnnotation;
+      case AnnotationGroupType.areaTakeoff: {
+        return groupType === AnnotationGroupType.areaTakeoff;
       }
       default: {
         return false;
@@ -68,31 +82,24 @@ export class AnnotationObjectInfo {
     }
   }
 
-  isMultiPageRun(obj: AnnotationGroup) {
-    return obj?.multiPageId ? true : false;
+  isMultiPageRun(group: AnnotationGroup) {
+    return group?.multiPageId ? true : false;
   }
 
   private isPotentialCount(annotation: Annotation): boolean {
-    const potentialCountGroupTypes = [
-      AnnotationsConstants.GROUP_TYPE.pointGroup,
-      AnnotationsConstants.GROUP_TYPE.searchResults,
-    ];
+    const potentialCountGroupTypes = [AnnotationGroupType.countTakeoff, AnnotationGroupType.autoCountTakeoff];
     return potentialCountGroupTypes.includes(annotation.groupType);
   }
 
   private getCountableAnnotationsByGroupTypes(annotations: Annotation[]): Annotation[] {
-    const potentialCountedAnnotations = [];
-
-    annotations.forEach((annotation) => {
-      if (annotation.type !== AnnotationsConstants.TYPE.circleReview && this.isPotentialCount(annotation)) {
-        potentialCountedAnnotations.push(annotation);
-      }
+    const potentialCountedAnnotations = annotations.filter((annotation) => {
+      const isPotentialCount = this.isPotentialCount(annotation);
+      return isPotentialCount;
     });
-
     return potentialCountedAnnotations;
   }
 
-  public getCountableAnnotationsForGroups(annotationGroups: AnnotationGroup[]) {
+  getCountableAnnotationsForGroups(annotationGroups: AnnotationGroup[]) {
     const annotations: Annotation[] = [];
     annotationGroups.forEach((annotationGroup) => {
       annotations.push(...annotationGroup.annotations);
@@ -106,8 +113,8 @@ export class AnnotationObjectInfo {
     }
 
     switch (obj.groupType.toLowerCase()) {
-      case AnnotationsConstants.GROUP_TYPE.rectangleWorkspace.toLowerCase():
-      case AnnotationsConstants.GROUP_TYPE.polygonWorkspace.toLowerCase():
+      case AnnotationGroupType.rectangularWorkspace.toLowerCase():
+      case AnnotationGroupType.polygonWorkspace.toLowerCase():
         return true;
       default:
         return false;
@@ -120,71 +127,71 @@ export class AnnotationObjectInfo {
     }
 
     switch (obj.groupType) {
-      case GROUP_TYPE.areaAnnotation:
-      case GROUP_TYPE.arrow:
-      case GROUP_TYPE.circle:
-      case GROUP_TYPE.connectedLine:
-      case GROUP_TYPE.connectedPolygon:
-      case GROUP_TYPE.dimensionLine:
-      case GROUP_TYPE.highlighter:
-      case GROUP_TYPE.highlighterLine:
-      case GROUP_TYPE.linkedView:
-      case GROUP_TYPE.pointGroup:
-      case GROUP_TYPE.polygonWorkspace:
-      case GROUP_TYPE.rectangle:
-      case GROUP_TYPE.rectangleWorkspace:
-      case GROUP_TYPE.searchResults:
-      case GROUP_TYPE.stickyNote:
+      case AnnotationGroupType.areaTakeoff:
+      case AnnotationGroupType.arrow:
+      case AnnotationGroupType.autoCountTakeoff:
+      case AnnotationGroupType.circle:
+      case AnnotationGroupType.countTakeoff:
+      case AnnotationGroupType.dimension:
+      case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.lengthTakeoff:
+      case AnnotationGroupType.lineHighlighter:
+      case AnnotationGroupType.linkedView:
+      case AnnotationGroupType.note:
+      case AnnotationGroupType.polygon:
+      case AnnotationGroupType.polygonWorkspace:
+      case AnnotationGroupType.rectangle:
+      case AnnotationGroupType.rectangularWorkspace:
         return true;
       default:
         return false;
     }
   }
 
-  static supportAddToRun(obj) {
-    if (!obj || !obj.groupType) {
+  static supportAddToRun(annotation: Annotation) {
+    if (!annotation || !annotation.groupType) {
       return false;
     }
 
-    switch (obj.groupType.toLowerCase()) {
-      case AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase():
-      case AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase():
-      case AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase():
+    switch (annotation.groupType.toLowerCase()) {
+      case AnnotationGroupType.lengthTakeoff.toLowerCase():
+      case AnnotationGroupType.countTakeoff.toLowerCase():
+      case AnnotationGroupType.autoCountTakeoff.toLowerCase():
         return true;
       default:
         return false;
     }
   }
 
-  static supportAddPointToLine(obj) {
-    if (!obj || !obj.type || !obj.groupType) {
+  static supportAddPointToLine(annotation: Annotation) {
+    if (!annotation || !annotation.type || !annotation.groupType) {
       return false;
     }
 
     const isLine =
-      obj.type === AnnotationsConstants.TYPE.line && obj.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
+      annotation.type === AnnotationType.line && annotation.groupType === AnnotationGroupType.lengthTakeoff;
 
-    return !obj.isIsometric && isLine;
+    return !annotation.isIsometric && isLine;
   }
 
-  supportSplit(obj, group, subGroup) {
+  supportSplit(obj, group: any[], subGroup: any[]) {
     if (!obj || !obj.groupType || !Array.isArray(group)) {
       return false;
     }
 
-    if (this.haveMultipageLink(group)) {
+    if (this.haveNonPendingMultiDrawingLink(group)) {
       return false;
     }
 
     switch (obj.groupType.toLowerCase()) {
-      case AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase():
+      case AnnotationGroupType.lengthTakeoff.toLowerCase():
         // Prevent split on first or last points in length run
         if (group[0].id === obj.id || group[group.length - 1].id === obj.id) {
           return false;
         }
         return !obj.isIsometric;
-      case AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase():
-      case AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase():
+      case AnnotationGroupType.countTakeoff.toLowerCase():
+      case AnnotationGroupType.autoCountTakeoff.toLowerCase():
         // Prevent split if all points in group are selected
         return Array.isArray(subGroup) && subGroup.length > 0 && subGroup.length < group.length;
       default:
@@ -192,33 +199,35 @@ export class AnnotationObjectInfo {
     }
   }
 
-  supportMerge(group) {
+  supportMerge(group: any[]) {
     if (!Array.isArray(group) || group.length < 1) {
       return false;
     }
 
-    const isMultipage = this.haveMultipageLink(group);
-    if (isMultipage) {
+    const isMultiPage = this.haveNonPendingMultiDrawingLink(group);
+    if (isMultiPage) {
       return false;
     }
 
     const allowedTypes = [
-      AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase(),
-      AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase(),
-      AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase(),
+      AnnotationGroupType.lengthTakeoff.toLowerCase(),
+      AnnotationGroupType.countTakeoff.toLowerCase(),
+      AnnotationGroupType.autoCountTakeoff.toLowerCase(),
     ];
 
     return group.every((obj) => obj && allowedTypes.includes(obj.groupType.toLowerCase()));
   }
 
-  supportIncludeInCount(obj: Annotation) {
+  supportIncludeInCount(annotation: Annotation) {
     const allowedTypes = [
-      AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase(),
-      AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase(),
-      AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase(),
+      AnnotationGroupType.lengthTakeoff.toLowerCase(),
+      AnnotationGroupType.countTakeoff.toLowerCase(),
+      AnnotationGroupType.autoCountTakeoff.toLowerCase(),
     ];
     return Boolean(
-      obj && obj.type !== AnnotationsConstants.TYPE.line && allowedTypes.includes(obj.groupType?.toLowerCase())
+      annotation &&
+        annotation.type !== AnnotationType.line &&
+        allowedTypes.includes(annotation.groupType?.toLowerCase())
     );
   }
 
@@ -248,20 +257,33 @@ export class AnnotationObjectInfo {
     return { left, top };
   }
 
-  haveMultipageLink(objects) {
-    return (
-      Array.isArray(objects) &&
-      objects.some((obj) => {
-        const linkId = obj?.multiDrawingLink?.linkRevisionId;
-        return linkId && linkId !== 'PENDING';
-      })
-    );
+  haveNonPendingMultiDrawingLink(annotations: Annotation[]) {
+    return Boolean(this.getNonPendingMultiDrawingLink(annotations));
   }
 
-  isValidMultiPageRun(obj: AnnotationGroup) {
-    // if multi page run is cancelled, annotation groups and annotation have leftover multilink properties
-    // in this case, we should treat the annotation group and its annotations as non-multipage ones
+  private getNonPendingMultiDrawingLink(annotations: Annotation[]) {
+    if (!Array.isArray(annotations)) {
+      return undefined;
+    }
 
-    return this.isMultiPageRun(obj) && this.haveMultipageLink(obj.annotations);
+    for (let annotation of annotations) {
+      if (annotation && 'multiDrawingLink' in annotation) {
+        const linkId = annotation.multiDrawingLink?.linkRevisionId;
+        if (linkId && linkId !== PENDING_MULTI_DRAWING_LINK_ID) {
+          return annotation.multiDrawingLink;
+        }
+      }
+    }
+
+    return undefined;
+  }
+
+  /**
+   * @returns `undefined` if the group is not multi-page or if it does not have a valid multi-drawing link
+   * @remarks If a multi-page run is cancelled, annotations have leftover multi-link properties. In this case, we
+   * should the annotation group and its annotations as non-multi-page ones.
+   */
+  getValidMultiDrawingLink(group: AnnotationGroup) {
+    return this.isMultiPageRun(group) ? this.getNonPendingMultiDrawingLink(group.annotations) : undefined;
   }
 }
