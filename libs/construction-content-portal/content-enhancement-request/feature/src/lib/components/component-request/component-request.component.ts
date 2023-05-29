@@ -19,10 +19,10 @@ export class ComponentRequestComponent implements OnInit {
   constructor( private translocoService: TranslocoService  ) { }
 
   ngOnInit(): void {
-    this.onmanufacturerRequestPopulateData();
+    this.onComponentRequestPopulateData();
   }
 
-  public onmanufacturerRequestPopulateData(){
+  public onComponentRequestPopulateData(): void {
     this.componentRequestDataSource = componentRequestMock;
   }
 
@@ -34,7 +34,7 @@ export class ComponentRequestComponent implements OnInit {
     : (cell.data.status[i].state = ApprovalStatusEnum.Approved);
   }
 
-  public canDeactivate() {
+  public canDeactivate(): void {
     const result = this.dialogFns
       .custom({
         title: this.translocoService.translate(`contentEnhancementRequest.confirmation`),
