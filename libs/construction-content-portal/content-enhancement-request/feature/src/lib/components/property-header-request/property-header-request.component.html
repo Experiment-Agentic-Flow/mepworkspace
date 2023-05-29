@@ -1,6 +1,5 @@
 <div *transloco="let t; read: translationBaseSelector">
   <div class="manufacture-grid">
-    <div></div>
     <dx-data-grid 
       id="propertyHeaderRequest" 
       [dataSource]="propertyHeaderRequestData" 
@@ -14,10 +13,10 @@
       [hoverStateEnabled]="true"
     >
     <dxo-toolbar>
-      <dxi-item location="before"><div class="header-name">{{ t('propertyHeader') }}</div></dxi-item>
+      <dxi-item location="before"><div class="header-name">{{ t('property.header') }}</div></dxi-item>
       <dxi-item>
         <dx-button
-          id="summaryCancelBtn"
+          id="cancelBtn"
           class="clear-filter-btn"
           stylingMode="outlined"
           type="outlined"
@@ -27,7 +26,7 @@
     </dxi-item>
       <dxi-item>
           <dx-button
-            id="summarySaveBtn"
+            id="saveBtn"
             class="save-btn"
             stylingMode="contained"
             text="{{ t('save') }}"
@@ -36,7 +35,7 @@
       </dxi-item>
       <dxi-item>
         <dx-button
-          id="summarySubmitBtn"
+          id="submitBtn"
           class="create-btn"
           stylingMode="contained"
           text="{{ t('submit') }}"
@@ -46,10 +45,10 @@
       </dxi-item>
     </dxo-toolbar>
 
-      <dxi-column [minWidth]="270" caption="{{ t('propertyGroup') }}" dataField="propertyGroup" [allowEditing]="false"></dxi-column>
+      <dxi-column [minWidth]="270" caption="{{ t('property.group') }}" dataField="propertyGroup" [allowEditing]="false"></dxi-column>
       <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" cellTemplate="requestSourceCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-      <dxi-column caption="{{ t('propertyHeaderBefore') }}" dataField="propertyHeaderBefore" cellTemplate="beforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-      <dxi-column caption="{{ t('propertyHeaderAfter') }}" dataField="propertyHeaderAfter" cellTemplate="afterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+      <dxi-column caption="{{ t('property.headerBefore') }}" dataField="propertyHeaderBefore" cellTemplate="beforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+      <dxi-column caption="{{ t('property.headerAfter') }}" dataField="propertyHeaderAfter" cellTemplate="afterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
       <dxi-column caption="{{ t('submittedOn') }}" dataField="submittedOn" cellTemplate="submittedCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
       <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy"  cellTemplate="submittedByCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
       <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
