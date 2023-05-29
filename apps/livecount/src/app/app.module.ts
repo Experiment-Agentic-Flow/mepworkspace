@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import {
-  StateService as EstimatesDataAccessStateServiceInterface,
   HcuiEstimatesConfig,
   HcuiEstimatesDataAccessModule,
 } from '@hcworkspace/hcui/estimates/data-access';
@@ -141,7 +140,6 @@ import { ApplicationSettingsDataAccessStateService } from './module-services/app
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
-import { EstimatesDataAccessStateService } from './module-services/estimates-data-access-state.service';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { LiveCountGraphicalTakeoffStateService } from './module-services/livecount-graphical-takeoff-state.service';
@@ -322,10 +320,6 @@ import { SetJobComponent } from './set-job/set-job.component';
     {
       provide: ProjectSharedFeatureStateServiceInterface,
       useExisting: ProjectsSharedFeatureStateService,
-    },
-    {
-      provide: EstimatesDataAccessStateServiceInterface,
-      useExisting: EstimatesDataAccessStateService,
     },
   ],
   bootstrap: [AppComponent],
