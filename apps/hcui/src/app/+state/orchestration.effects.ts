@@ -528,17 +528,6 @@ export class OrchestrationEffects {
     )
   );
 
-  linkLineItemAnnotationFailed$ = createEffect(() => 
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.linkLineItemAnnotationError),
-      withLatestFrom(this.licenseFacade.featureLinkUnlinkAnnotation$),
-      filter(([_, isLinkUnlinkAnnotationEnabled]) => isLinkUnlinkAnnotationEnabled),
-      map(() => {
-        return AnnotationsActions.linkAnnotationError();
-      })
-    )
-  );
-
   deleteTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
