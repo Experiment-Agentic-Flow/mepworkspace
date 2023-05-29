@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { ConfirmationPopupService } from '../../services/confirmation-popup.service';
+import { take } from 'rxjs/operators';
 @Component({
   selector: 'mep-settings',
   templateUrl: './settings.component.html',
@@ -23,8 +24,10 @@ export class SettingsComponent {
 
   public canDeactivate() {
     const result = this.confirmationPopupService.showConfirmationDialog();
-    return result.show().then((dialogResult) => {
-      return dialogResult;
+    return new Promise((resolve) => {
+      result.afterClosed$.pipe(take(1)).subscribe((dialogResult) => {
+        resolve(dialogResult);
+      });
     });
   }
 }
