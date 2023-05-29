@@ -83,11 +83,11 @@
       <div *dxTemplate="let cell of 'statusCellTemplate'" class="approval-status">
         <div class="showBordersRows" *ngFor="let col of cell.data.status; let i = index">
           <button [ngClass]="getNotApprovedStatusClass(col.state)"
-            id="jobReviewPublishNotApproved" (click)="approvalStatus(cell, i, 'Not Approved')">
+            id="propyHeaderRequestNotApproved" (click)="approvalStatus(cell, i, 'Not Approved')">
             <i class="modus-icons">close</i>
           </button>
           <button [ngClass]="getApprovedStatusClass(col.state)"
-            id="jobReviewPublishApproved" (click)="approvalStatus(cell, i, 'Approved')">
+            id="propyHeaderRequestApproved" (click)="approvalStatus(cell, i, 'Approved')">
             <i class="modus-icons">check</i>
           </button>
         </div>

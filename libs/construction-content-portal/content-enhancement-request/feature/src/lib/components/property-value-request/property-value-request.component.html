@@ -22,7 +22,6 @@
           stylingMode="outlined"
           type="outlined"
           text="{{ t('cancel') }}"
-          (click)="canDeactivate()"
         >
         </dx-button>
     </dxi-item>
@@ -42,13 +41,10 @@
           stylingMode="contained"
           text="{{ t('submit') }}"
           type="default"
-          [disabled]="submitButtonStatus"
       >
         </dx-button>
       </dxi-item>
     </dxo-toolbar>
-
-      <dxo-scrolling mode="infinite"></dxo-scrolling>
 
       <dxi-column [minWidth]="270" caption="{{ t('propertyValueType') }}" dataField="propertyValueType" [allowEditing]="false"></dxi-column>
       <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" cellTemplate="requestSourceCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
@@ -87,11 +83,11 @@
       <div *dxTemplate="let cell of 'statusCellTemplate'" class="approval-status">
         <div class="showBordersRows" *ngFor="let col of cell.data.status; let i = index">
           <button [ngClass]="getNotApprovedStatusClass(col.state)"
-            id="jobReviewPublishNotApproved" (click)="approvalStatus(cell, i)">
+            id="propyValueRequestNotApproved" (click)="approvalStatus(cell, i)">
             <i class="modus-icons">close</i>
           </button>
           <button [ngClass]="getApprovedStatusClass(col.state)"
-            id="jobReviewPublishApproved" (click)="approvalStatus(cell, i)">
+            id="propyValueRequestApproved" (click)="approvalStatus(cell, i)">
             <i class="modus-icons">check</i>
           </button>
         </div>
