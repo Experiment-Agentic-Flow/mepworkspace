@@ -87,12 +87,12 @@
       </div>
       <div *dxTemplate="let cell of 'statusCellTemplate'" class="approval-status">
         <div class="showBordersRows" *ngFor="let col of cell.data.status; let i = index">
-          <button [ngClass]="getNotApprovedStatusClass(col.state)"
-            id="jobReviewPublishNotApproved">
+          <button [ngClass]="getNotApprovedStatusClass(col.state)" (click)="approvalStatus(cell, i, 'Not Approved')"
+            id="mfrRequestNotApprovedBtn">
             <i class="modus-icons">close</i>
           </button>
-          <button [ngClass]="getApprovedStatusClass(col.state)"
-            id="jobReviewPublishApproved">
+          <button [ngClass]="getApprovedStatusClass(col.state)" (click)="approvalStatus(cell, i, 'Approved')"
+            id="mfrRequestApprovedBtn">
             <i class="modus-icons">check</i>
           </button>
         </div>

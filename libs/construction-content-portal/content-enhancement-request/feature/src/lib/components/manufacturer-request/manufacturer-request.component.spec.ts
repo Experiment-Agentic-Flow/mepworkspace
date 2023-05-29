@@ -31,6 +31,58 @@ describe('ManufactureRequestComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('should toggle approval status', () => {
+    const cases = [
+      {
+        data: {
+          id: 1,
+          status: 'Pending Approval',
+        },
+        expected: 'Approved',
+        status: 'Approved'
+      },
+      {
+        data: {
+          id: 2,
+          status: 'Pending Approval',
+        },
+        expected: 'Not Approved',
+        status: 'Not Approved'
+      },
+      {
+        data: {
+          id: 3,
+          status: 'Pending Approval',
+        },
+        expected: 'Pending Approval',
+        status: 'Pending Approval'
+      },
+      {
+        data: {
+          id: 4,
+          status: 'Approved',
+        },
+        expected: 'Not Approved',
+        status: 'Not Approved'
+      },
+      {
+        data: {
+          id: 5,
+          status: 'Not Approved',
+        },
+        expected: 'Approved',
+        status: 'Approved'
+      }
+    ];
+    cases.forEach((data) => {
+      it('should change the approval status', () => {
+        spyOn(component, 'approvalStatus').and.callThrough();
+        component.approvalStatus(data, data.status);
+        expect(data.data.status).toEqual(data.expected);
+      });
+    });
+  });
+  
   describe('canDeactivate Confirmation', () => {
     [true, false].forEach((flag) => {
       it('should close popup with confrimation Yes / No', () => {
