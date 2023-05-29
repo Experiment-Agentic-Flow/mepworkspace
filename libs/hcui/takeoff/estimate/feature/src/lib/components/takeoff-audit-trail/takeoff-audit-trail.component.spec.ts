@@ -11,6 +11,7 @@ import { TakeoffDuplicateItemComponent } from '../takeoff-duplicate-item/takeoff
 import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/shared/ui';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffDuplicateAssemblyItemComponent } from '../takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -448,8 +449,8 @@ describe('TakeoffAuditTrailComponent', () => {
 
   describe('onAnnotationLinkClicked', () => {
     [
-      { isOpen: false, lineItemId: "12384", isAnnotationDetailsPanelVisible: false },
-      { isOpen: true, lineItemId: "987634", isAnnotationDetailsPanelVisible: false },
+      { isOpen: false, lineItem: <EstimateLineItem>{ id: '12384' }, isAnnotationDetailsPanelVisible: false },
+      { isOpen: true, lineItem: <EstimateLineItem>{ id: '987634' }, isAnnotationDetailsPanelVisible: false },
     ].forEach((testCase) => {
       it('should emit onLinkAnnotationClicked event with the isOpen value', () => {
         const annotationLinkIconClickedSpy = spyOn(component.onLinkAnnotationClicked, 'emit');

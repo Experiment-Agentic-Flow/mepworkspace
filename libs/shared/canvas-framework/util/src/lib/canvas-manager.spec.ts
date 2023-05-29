@@ -4945,6 +4945,115 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('disableAnnotationGroupSelection', () => {
+    beforeEach(() => {
+      spyOn(canvasManager, 'clearSelection');
+    });
+
+    it(`should disable all annotations from an annotation group`, () => {
+      const annotationGroupId = 'groupId1';
+      const objects = [
+        {
+          id: 'someObjectId1',
+          groupId: annotationGroupId,
+          selectable: true,
+          hasControls: true,
+          hasBorders: true,
+          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
+            return Object.assign(this, props);
+          }),
+        },
+      ];
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects]);
+
+      canvasManager.disableAnnotationGroupSelection(annotationGroupId);
+
+      expect(canvasManager.clearSelection).toHaveBeenCalledTimes(1);
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
+      expect(objects[0].selectable).toEqual(false);
+      expect(objects[0].hasControls).toEqual(false);
+      expect(objects[0].hasBorders).toEqual(false);
+    });
+
+    it('should do nothing if the annotationGroupId is not found', () => {
+      const annotationGroupId = 'groupId1';
+      const objects = [
+        {
+          id: 'someObjectId',
+          groupId: 'groupId2',
+          selectable: true,
+          hasControls: true,
+          hasBorders: true,
+          locked: false,
+          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
+            return Object.assign(this, props);
+          }),
+        },
+      ];
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects]);
+
+      canvasManager.disableAnnotationGroupSelection(annotationGroupId);
+
+      expect(canvasManager.clearSelection).toHaveBeenCalledTimes(1);
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
+      expect(objects[0].selectable).toEqual(true);
+      expect(objects[0].hasControls).toEqual(true);
+      expect(objects[0].hasBorders).toEqual(true);
+    });
+  });
+
+  describe('enableAllAnnotationsSelection', () => {
+    beforeEach(() => {
+      spyOn(canvasManager, 'clearSelection');
+    });
+
+    it(`should make all annotations selectable`, () => {
+      const objects = [
+        {
+          id: 'someObjectId1',
+          groupId: 'groupId1',
+          selectable: false,
+          hasControls: false,
+          hasBorders: false,
+          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
+            return Object.assign(this, props);
+          }),
+        },
+        {
+          id: 'someObjectId2',
+          groupId: 'groupId1',
+          selectable: false,
+          hasControls: false,
+          hasBorders: false,
+          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
+            return Object.assign(this, props);
+          }),
+        },
+        {
+          id: 'someObjectId3',
+          groupId: 'groupId1',
+          selectable: false,
+          hasControls: false,
+          hasBorders: false,
+          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
+            return Object.assign(this, props);
+          }),
+        },
+      ];
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects]);
+
+      canvasManager.enableAllAnnotationsSelection();
+
+      expect(canvasManager.clearSelection).toHaveBeenCalledTimes(1);
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
+      objects.forEach((object) => {
+        expect(object.selectable).toEqual(true);
+        expect(object.hasControls).toEqual(true);
+        expect(object.hasBorders).toEqual(true);
+      });
+    });
+  });
+
   describe('hideImage()', () => {
     it('should set the Opactiy on the overlay image to 0 and the background image to 1 when the overlay image is the one to be hidden and the background image is currently visible', () => {
       const backgroundImage = {
@@ -4964,8 +5073,8 @@ describe('CanvasManager', () => {
         width: 2048,
         height: 4096,
         originX: 'center',
-        originY: 'center',  
-        opacity: 0.65     
+        originY: 'center',
+        opacity: 0.65
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
@@ -4994,8 +5103,8 @@ describe('CanvasManager', () => {
         width: 2048,
         height: 4096,
         originX: 'center',
-        originY: 'center',  
-        opacity: 0.65     
+        originY: 'center',
+        opacity: 0.65
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
@@ -5024,8 +5133,8 @@ describe('CanvasManager', () => {
         width: 2048,
         height: 4096,
         originX: 'center',
-        originY: 'center',  
-        opacity: 0.65     
+        originY: 'center',
+        opacity: 0.65
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
@@ -5054,8 +5163,8 @@ describe('CanvasManager', () => {
         width: 2048,
         height: 4096,
         originX: 'center',
-        originY: 'center',  
-        opacity: 0   
+        originY: 'center',
+        opacity: 0
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
@@ -5086,8 +5195,8 @@ describe('CanvasManager', () => {
         width: 2048,
         height: 4096,
         originX: 'center',
-        originY: 'center',  
-        opacity: 0     
+        originY: 'center',
+        opacity: 0
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
@@ -5116,8 +5225,8 @@ describe('CanvasManager', () => {
         width: 2048,
         height: 4096,
         originX: 'center',
-        originY: 'center',  
-        opacity: 0     
+        originY: 'center',
+        opacity: 0
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
@@ -5146,8 +5255,8 @@ describe('CanvasManager', () => {
         width: 2048,
         height: 4096,
         originX: 'center',
-        originY: 'center',  
-        opacity: 1    
+        originY: 'center',
+        opacity: 1
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
@@ -5176,8 +5285,8 @@ describe('CanvasManager', () => {
         width: 2048,
         height: 4096,
         originX: 'center',
-        originY: 'center',  
-        opacity: 0     
+        originY: 'center',
+        opacity: 0
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
