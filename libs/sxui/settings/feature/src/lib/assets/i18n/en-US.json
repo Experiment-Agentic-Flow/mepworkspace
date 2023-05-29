@@ -64,6 +64,7 @@
     "settingsSavedSuccessfully": "Settings have been saved successfully",
     "cancelWarningMessage": "Are you sure you want to cancel? All changes will not be saved",
     "yesCancel": "Yes, cancel",
-    "no": "No"
+    "no": "No",
+    "confirmation": "Confirmation"
   }
 }
