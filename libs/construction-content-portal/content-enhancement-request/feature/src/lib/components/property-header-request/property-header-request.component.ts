@@ -27,10 +27,12 @@ export class PropertyHeaderRequestComponent implements OnInit {
     this.propertyHeaderRequestData = propertyHeaderRequestMock;
   }
 
-  public approvalStatus(cell, i): void {
-    cell.data.status[i].state === ApprovalStatusEnum.Approved
-      ? (cell.data.status[i].state = ApprovalStatusEnum.NotApproved)
-      : (cell.data.status[i].state = ApprovalStatusEnum.Approved);
+  public approvalStatus(cell, i , status: string): void {
+    cell.data.status[i].state === ApprovalStatusEnum.PendingApproval
+    ? (cell.data.status[i].state = status)
+    :  cell.data.status[i].state === ApprovalStatusEnum.Approved
+    ? (cell.data.status[i].state = ApprovalStatusEnum.NotApproved)
+    : (cell.data.status[i].state = ApprovalStatusEnum.Approved);
   }
 
   public canDeactivate() {

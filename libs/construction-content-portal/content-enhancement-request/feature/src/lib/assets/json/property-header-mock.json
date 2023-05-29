@@ -65,7 +65,7 @@
                 "state": "Approved"
             },
             {
-                "state": ""
+                "state": "Approved"
             },
             {
                 "state": "Approved"
@@ -151,16 +151,16 @@
         ],
         "status": [
             {
-                "state": "Not Approved"
-            },
-            {
                 "state": "Approved"
             },
             {
                 "state": "Approved"
             },
             {
-                "state": ""
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
             }
         ]
     },
@@ -244,10 +244,10 @@
         ],
         "status": [
             {
-                "state": "Not Approved"
+                "state": "Approved"
             },
             {
-                "state": "Not Approved"
+                "state": "Approved"
             },
             {
                 "state": "Approved"
@@ -387,13 +387,13 @@
         ],
         "status": [
             {
-                "state": "Not Approved"
+                "state": "Approved"
             },
             {
                 "state": "Approved"
             },
             {
-                "state": ""
+                "state": "Approved"
             },
             {
                 "state": "Approved"
@@ -485,7 +485,7 @@
                 "state": "Approved"
             },
             {
-                "state": "Not Approved"
+                "state": "Approved"
             },
             {
                 "state": "Approved"
@@ -558,7 +558,7 @@
         ],
         "status": [
             {
-                "state": "Not Approved"
+                "state": "Approved"
             },
             {
                 "state": "Approved"
