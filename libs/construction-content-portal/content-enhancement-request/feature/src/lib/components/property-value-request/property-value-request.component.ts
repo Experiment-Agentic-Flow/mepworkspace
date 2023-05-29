@@ -27,21 +27,12 @@ export class PropertyValueRequestComponent implements OnInit {
     this.propertyValueRequestData = propertyValueRequestMock;
   }
 
-  public approvalStatus(cell, i): void {
-    cell.data.status[i].state === ApprovalStatusEnum.Approved
-      ? (cell.data.status[i].state = ApprovalStatusEnum.NotApproved)
-      : (cell.data.status[i].state = ApprovalStatusEnum.Approved);
-
-      this.submitButtonStatus = false;
-      this.propertyValueRequestData.filter(res=>{
-        res.status.filter(r=>{
-          if(r.state === ApprovalStatusEnum.NotApproved){
-            this.submitButtonStatus = true;
-            return
-          }
-        })
-      })
-
+  public approvalStatus(cell, i , status: string): void {
+    cell.data.status[i].state === ApprovalStatusEnum.PendingApproval
+    ? (cell.data.status[i].state = status)
+    :  cell.data.status[i].state === ApprovalStatusEnum.Approved
+    ? (cell.data.status[i].state = ApprovalStatusEnum.NotApproved)
+    : (cell.data.status[i].state = ApprovalStatusEnum.Approved);
   }
 
   public canDeactivate() {
