@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import mockData from './../../assets/json/mockdata.json';
 import { TranslocoService } from '@ngneat/transloco';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { distinctUntilChanged } from 'rxjs/operators';
+import { distinctUntilChanged, take } from 'rxjs/operators';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { ConfirmationPopupService } from '../../services/confirmation-popup.service';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -263,8 +263,7 @@ export class IntegrationSettingsComponent implements OnInit {
 
   onCancelIntergrationSettings() {
     const result = this.confirmationPopupService.showConfirmationDialog();
-    result.show().then((dialogResult) => {
-      console.log(dialogResult);
+    result.afterClosed$.pipe(take(1)).subscribe((dialogResult) => {
       if (dialogResult) {
         this.onCancelForm();
       }
