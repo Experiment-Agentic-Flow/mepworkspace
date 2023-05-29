@@ -29,5 +29,8 @@
         "valueType": "Property Value Type",
         "valueBefore": "Property Value Before",
         "valueAfter": "Property Value After"
-    }   
+    },
+  "component": "Component",
+  "product": "Product",
+  "catalogNumber": "Catalog Number"
 }
