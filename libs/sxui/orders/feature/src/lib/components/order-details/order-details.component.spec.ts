@@ -1271,8 +1271,7 @@ describe('OrderDetailsComponent', () => {
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
                 fixture.detectChanges();
 
-                mockOrder.status.value = OrderStatusEnum.Draft;
-                orderSubject.next(mockOrder);
+                orderSubject.next({...mockOrder, status: {value: OrderStatusEnum.Draft}, requiredByDate: null});
                 fixture.detectChanges();
 
                 const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
@@ -1280,17 +1279,18 @@ describe('OrderDetailsComponent', () => {
                 expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
               });
 
-              it(`should display ${field} as required when the "email order" option has been checked`, () => {
+              it(`should display ${field} as required when the "email order" option has been 6checked and ${field} is empty`, () => {
                 const orderSubject = new Subject<OrderResponse>();
                 const ordersFacade = TestBed.inject(OrdersFacade);
                 ordersFacade.order$ = orderSubject.asObservable();
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
                 fixture.detectChanges();
 
-                orderSubject.next(mockOrder);
+                orderSubject.next({...mockOrder, requiredByDate: null, status: {value: OrderStatusEnum.Draft}, isEmailToSupplier: true});
+
                 spyOrderFormGetControl(fixture)
-                  .withArgs('isEmailToSupplier')
-                  .and.returnValue({ value: true } as any);
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
                 fixture.detectChanges();
 
                 const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
