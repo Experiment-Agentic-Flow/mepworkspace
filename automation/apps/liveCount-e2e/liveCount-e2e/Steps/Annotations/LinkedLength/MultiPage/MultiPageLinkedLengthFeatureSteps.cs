@@ -147,12 +147,12 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
       };
 
       _leftHandNavigationPanelPage.ClickSettingsLink();
-      _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("settings");
       _settingsStyleHelper.CreateNewStyleWithParameters();
       _headerPage.ClickGoBackLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("drawings");
       _leftHandNavigationPanelPage.ClickTakeoffLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
       _canvasLayerHelper.SelectLayerByNameFromDropdown();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();

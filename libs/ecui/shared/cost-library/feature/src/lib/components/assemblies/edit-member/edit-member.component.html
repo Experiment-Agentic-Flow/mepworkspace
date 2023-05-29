@@ -36,23 +36,32 @@
         <div class="col-4" style="float: right;"></div>
       </div> -->
       <div class="row justify-content-between textinput">
-        <div class="col">
+        <div class="col-10">
           <text-input
-            [id]="'item'"
+            id="item"
             [textInput]="itemLogic"
             [includeMagicLabel]="true"
             label="{{ tl('costLibrary.createAssembly.general.item') }}"
             placeHolder="{{ tl('costLibrary.createAssembly.general.itemPlaceholder') }}"
-            [maxLength]="256"
             [title]="toolTipItem"
             [isBubbleErrorToolTip]="true"
             [isCssMedium]="true"
-            (focus)="showAddItemPopup()"
             [alwaysShowLabel]="true"
-            [disabled]="isAssemblyNameHasError"
+            [isReadOnly]="true"
+            [disabled]="false"
           >
           </text-input>
         </div>
+        <div class="col-2" [style.padding-top]="'25px'">
+          <icon-button 
+            id="choose-item-button"
+            icon="more_horiz" 
+            title="{{tl('costLibrary.createAssembly.chooseItemButton')}}"              
+            [disabled]="isAssemblyNameHasError"
+            (onButton)="showAddItemPopup()"
+          ></icon-button>          
+      </div>
+
       </div>
       <div class="row justify-content-between textinput">
         <div class="col">

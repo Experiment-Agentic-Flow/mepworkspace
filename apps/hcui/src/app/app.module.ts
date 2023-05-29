@@ -99,7 +99,7 @@ import {
   HcuiSummaryDataAccessModule,
   StateService as SummaryStateServiceInterface,
 } from '@hcworkspace/hcui/summary/data-access';
-import { AssemblyTakeoffDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyTakeoffDataAccessStateServiceInterface, HcuiTakeoffAssembliesDataAccessModule } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import {
   StateService as AutomaticFittingsDataAccessStateServiceInterface,
@@ -254,6 +254,7 @@ import { applicationSettingsConfig } from './module-configs/application-settings
 import { assembliesDataAccessConfig } from './module-configs/assemblies-data-access.config';
 import { assembliesFeatureConfig } from './module-configs/assemblies-feature.config';
 import { assembliesConfig } from './module-configs/assemblies.config';
+import { assemblyTakeoffConfig } from './module-configs/takeoff-assemblies-data-access.config';
 import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { autocountConfig } from './module-configs/autocount.config';
@@ -643,7 +644,8 @@ import { BreadcrumbsApiStateService } from './module-services/hcui-shared-util-b
     CtuiContentProvidersFeatureModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
     HcuiTakeoffCustomItemsDataAccessModule.forRoot(customItemsConfig),
-    HcuiSharedUtilBreadcrumbsModule
+    HcuiSharedUtilBreadcrumbsModule,
+    HcuiTakeoffAssembliesDataAccessModule.forRoot(assemblyTakeoffConfig)
   ],
   bootstrap: [AppComponent],
 })
