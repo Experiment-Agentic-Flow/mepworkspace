@@ -36,7 +36,23 @@ describe('ManufactureRequestComponent', () => {
       {
         data: {
           id: 1,
-          status: 'Pending Approval',
+          status: [
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            }
+          ],
         },
         expected: 'Approved',
         status: 'Approved'
@@ -44,7 +60,23 @@ describe('ManufactureRequestComponent', () => {
       {
         data: {
           id: 2,
-          status: 'Pending Approval',
+          status: [
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            }
+          ],
         },
         expected: 'Not Approved',
         status: 'Not Approved'
@@ -52,7 +84,23 @@ describe('ManufactureRequestComponent', () => {
       {
         data: {
           id: 3,
-          status: 'Pending Approval',
+          status: [
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            }
+          ],
         },
         expected: 'Pending Approval',
         status: 'Pending Approval'
@@ -60,7 +108,23 @@ describe('ManufactureRequestComponent', () => {
       {
         data: {
           id: 4,
-          status: 'Approved',
+          status: [
+            {
+              state: 'Approved'
+            },
+            {
+              state: 'Approved'
+            },
+            {
+              state: 'Approved'
+            },
+            {
+              state: 'Approved'
+            },
+            {
+              state: 'Approved'
+            }
+          ],
         },
         expected: 'Not Approved',
         status: 'Not Approved'
@@ -68,17 +132,33 @@ describe('ManufactureRequestComponent', () => {
       {
         data: {
           id: 5,
-          status: 'Not Approved',
+          status:  [
+            {
+              state: 'Not Approved'
+            },
+            {
+              state: 'Not Approved'
+            },
+            {
+              state: 'Not Approved'
+            },
+            {
+              state: 'Not Approved'
+            },
+            {
+              state: 'Not Approved'
+            }
+          ],
         },
         expected: 'Approved',
         status: 'Approved'
       }
     ];
-    cases.forEach((data) => {
+    cases.forEach((val, i) => {
       it('should change the approval status', () => {
         spyOn(component, 'approvalStatus').and.callThrough();
-        component.approvalStatus(data, data.status);
-        expect(data.data.status).toEqual(data.expected);
+        component.approvalStatus(val, i, val.status);
+        expect(val.data.status[i].state).toEqual(val.expected);
       });
     });
   });

@@ -36,47 +36,129 @@ describe('ManufactureRequestComponent', () => {
       {
         data: {
           id: 1,
-          manufacturer: 'Manufacturer 1',
-          requestSource: [],
-          header: [],
-          before: [],
-          after: [],
           status: [
             {
-              state: 'Approved',
+              state: 'Pending Approval'
             },
             {
-              state: 'Approved',
-            }
-          ]
-        },
-        expected: "Not Approved"
-      },
-      {
-       data: {
-          id: 2,
-          manufacturer: 'Manufacturer 2',
-          requestSource: [],
-          header: [],
-          before: [],
-          after: [ ],
-          status: [
-            {
-              state: 'Not Approved',
+              state: 'Pending Approval'
             },
             {
-              state: 'Not Approved',
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
             }
           ],
         },
-        expected: "Approved"
+        expected: 'Approved',
+        status: 'Approved'
+      },
+      {
+        data: {
+          id: 2,
+          status: [
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            }
+          ],
+        },
+        expected: 'Not Approved',
+        status: 'Not Approved'
+      },
+      {
+        data: {
+          id: 3,
+          status: [
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            },
+            {
+              state: 'Pending Approval'
+            }
+          ],
+        },
+        expected: 'Pending Approval',
+        status: 'Pending Approval'
+      },
+      {
+        data: {
+          id: 4,
+          status: [
+            {
+              state: 'Approved'
+            },
+            {
+              state: 'Approved'
+            },
+            {
+              state: 'Approved'
+            },
+            {
+              state: 'Approved'
+            },
+            {
+              state: 'Approved'
+            }
+          ],
+        },
+        expected: 'Not Approved',
+        status: 'Not Approved'
+      },
+      {
+        data: {
+          id: 5,
+          status:  [
+            {
+              state: 'Not Approved'
+            },
+            {
+              state: 'Not Approved'
+            },
+            {
+              state: 'Not Approved'
+            },
+            {
+              state: 'Not Approved'
+            },
+            {
+              state: 'Not Approved'
+            }
+          ],
+        },
+        expected: 'Approved',
+        status: 'Approved'
       }
     ];
-    cases.forEach((data, i) => {
+    cases.forEach((val, i) => {
       it('should change the approval status', () => {
         spyOn(component, 'approvalStatus').and.callThrough();
-        component.approvalStatus(data, i);
-        expect(data.data.status[i].state).toEqual(data.expected);;
+        component.approvalStatus(val, i, val.status);
+        expect(val.data.status[i].state).toEqual(val.expected);
       });
     });
   });
