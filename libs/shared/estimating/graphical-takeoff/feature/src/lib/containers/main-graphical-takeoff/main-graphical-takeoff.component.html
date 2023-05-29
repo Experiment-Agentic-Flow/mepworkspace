@@ -12,8 +12,8 @@
 </div>
 
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
-  <mep-canvas-toolbar
-    #canvasToolbar
+  <mep-main-graphical-takeoff-toolbar
+    #mainToolbar
     [activeDrawing]="activeDrawing"
     [availableScales]="scales$ | async"
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
@@ -31,7 +31,7 @@
     [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
     mepSpinnerSize="large"
   >
-  </mep-canvas-toolbar>
+  </mep-main-graphical-takeoff-toolbar>
 
   <mep-adder-elevation-pane
     #adderElevationPane
@@ -218,7 +218,7 @@
     </ng-template>
   </mep-slider-panel>
 
-  <mep-drawing-view-toolbar
+  <mep-canvas-navigation-toolbar
     id="sidePanelToolbar"
     [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen || isDebugToolsPanelOpen }"
     [activeDrawing]="activeDrawing"
@@ -230,7 +230,7 @@
     (filterSelected)="onFilterSelected($event)"
     (viewsSelected)="onViewsSelected($event)"
     (drawingsSelected)="onDrawingsSelected($event)"
-  ></mep-drawing-view-toolbar>
+  ></mep-canvas-navigation-toolbar>
 
   <div id="annotation-flyout-container" [class]="(isAnnotationPropertiesOpen$ | async) ? 'properties-panel-open' : ''">
     <mep-annotation-flyout></mep-annotation-flyout>
