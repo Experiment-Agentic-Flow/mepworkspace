@@ -1,7 +1,12 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, DrawingOverlay, Legend, StatusType, UploadRequest } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  Drawing,
+  DrawingOverlay,
+  Legend,
+  StatusType,
+  UploadRequest,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
@@ -10,43 +15,39 @@ import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
   DeleteDrawing,
+  DeleteDrawingOverlay,
   DeleteDrawings,
-  DownloadDrawings,
   EditDrawingName,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
   EditDrawingStatus,
   EditMultipleDrawingsScale,
+  GetDrawingOverlays,
   GetDrawingsWithAnnotations,
-  LoadDrawings,
   LoadDrawingScales,
+  LoadDrawings,
   NextDrawing,
   PreviousDrawing,
-  SelectPreviouslySelectedDrawing,
   QueryUploadedDrawings,
   RefreshDrawings,
+  ReplaceDrawingOverlay,
   RequestUploadDrawingBatch,
   RestoreDrawing,
+  SaveAndSwapDrawingOverlay,
   SaveCalibratedDrawingScale,
   SaveDocumentToConvert,
+  SaveDrawingOverlay,
   SaveLegend,
   SelectDrawing,
   SelectDrawingIds,
   SelectDrawingScale,
-  SetCalibratedDrawingScale,
   SelectNextSelectedDrawing,
+  SelectPreviouslySelectedDrawing,
+  SetCalibratedDrawingScale,
+  SetDrawingsListFilterText,
   SortDrawings,
   SwapDrawings,
-  DownloadDrawingWithAnnotations,
-  SetDrawingsListFilterText,
-  SaveDrawingOverlay,
-  GetDrawingOverlays,
-  DeleteDrawingOverlay,
-  SaveAndSwapDrawingOverlay,
-  ReplaceDrawingOverlay,
-  DownloadDrawingOverlay,
-  DownloadMultipleDrawingOverlays,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -115,8 +116,6 @@ export class DrawingsFacade {
   drawingsListFilterText$ = this.store.select(drawingsQuery.getDrawingsListFilterText);
 
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
-
-  isDownloadDrawingOverlayInProgress$ = this.store.select(drawingsQuery.getIsDownloadDrawingOverlayInProgress);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: File[], estimateId: string) {
@@ -237,16 +236,9 @@ export class DrawingsFacade {
   clearSelectedDrawingIds() {
     this.store.dispatch(new ClearSelectedDrawingIds());
   }
+
   getDrawingsWithAnnotations(estimateId: string) {
     this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));
-  }
-
-  downloadDrawings(drawingIds: string[], estimateName: string) {
-    this.store.dispatch(new DownloadDrawings(drawingIds, estimateName));
-  }
-
-  downloadDrawingWithAnnotations(drawingId: string, annotations: AnnotationGroup[]) {
-    this.store.dispatch(new DownloadDrawingWithAnnotations(drawingId, annotations));
   }
 
   restoreDrawing(drawingId: string) {
@@ -262,10 +254,9 @@ export class DrawingsFacade {
   }
 
   saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
-    if (onCopyAnnotations){
+    if (onCopyAnnotations) {
       this.store.dispatch(new SaveAndSwapDrawingOverlay(overlay));
-    }
-    else{
+    } else {
       this.store.dispatch(new SaveDrawingOverlay(overlay));
     }
   }
@@ -273,20 +264,12 @@ export class DrawingsFacade {
   replaceDrawingOverlay(overlay: DrawingOverlay) {
     this.store.dispatch(new ReplaceDrawingOverlay(overlay));
   }
-  
+
   getDrawingOverlays(estimateId: string) {
     this.store.dispatch(new GetDrawingOverlays(estimateId));
   }
 
   deleteDrawingOverlay(drawingOverlayId: string) {
     this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
-  }
-
-  downloadDrawingOverlay(drawingOverlay: DrawingOverlay) {
-    this.store.dispatch(new DownloadDrawingOverlay(drawingOverlay));
-  }
-
-  downloadMultipleDrawingOverlays(drawingOverlays: DrawingOverlay[]) {
-    this.store.dispatch(new DownloadMultipleDrawingOverlays(drawingOverlays));
   }
 }

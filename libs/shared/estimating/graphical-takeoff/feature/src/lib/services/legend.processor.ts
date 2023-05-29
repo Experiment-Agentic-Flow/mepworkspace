@@ -1,0 +1,679 @@
+import { Injectable } from '@angular/core';
+import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import {
+  Drawing,
+  Legend,
+  LegendPosition,
+  SortItem,
+  SORT_DIRECTION,
+} from '@hcworkspace/shared/estimating/drawings/model';
+import { TranslocoService } from '@ngneat/transloco';
+import { fabric } from 'fabric';
+import cloneDeep from 'lodash/cloneDeep';
+import isArray from 'lodash/isArray';
+import orderBy from 'lodash/orderBy';
+import { take } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
+import { LegendAnnotationProcessor } from './legend.annotation.processor';
+import { LegendItem, LegendItemProcessor } from './legend.item.processor';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+const { GROUP_TYPE } = AnnotationsConstants;
+
+export enum LEGEND_CONSTANTS {
+  STYLE = 'styleItem',
+  QUANTITY = 'quantityItem',
+  DESCRIPTION = 'descriptionItem',
+  TYPE = 'typeItem',
+  ESTIMATOR = 'estimatorItem',
+  SORT_QUANTITY = 'sortLegendQuantity',
+  SORT_DESCRIPTION = 'sortLegendDescription',
+  SORT_TYPE = 'sortLegendType',
+  SORT_ESTIMATOR = 'sortLegendEstimator',
+  ID = 'legendId',
+  GROUP_ID = 'legendGroupId',
+  ESTIMATOR_PROPERTY = 'estimator',
+  QUANTITY_PROPERTY = 'quantity',
+  DESCRIPTION_PROPERTY = 'description',
+  TYPE_PROPERTY = 'type',
+}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class LegendProcessor {
+  private options = {
+    defaultColumnWidth: 125,
+    legendActive: false,
+    defaultLegendPosition: { top: 50, left: 50, angle: 0, scaleX: 1, scaleY: 1 } as LegendPosition,
+    legendPosition: undefined as LegendPosition,
+    legendItems: [],
+    sortItem: undefined as SortItem,
+    quantityAbbreviation: '',
+  };
+
+  constructor(
+    private activeCanvasService: ActiveCanvasService,
+    private canvasManager: CanvasManager,
+    private drawingsFacade: DrawingsFacade,
+    private legendAnnotationProcessor: LegendAnnotationProcessor,
+    private legendItemProcessor: LegendItemProcessor,
+    private stateService: StateService,
+    private translocoService: TranslocoService
+  ) {}
+
+  /**
+   * Generates a legend on the given canvas if active for the given drawing.
+   * @returns legend canvas object
+   */
+  async generateActiveLegendOnCanvas(drawing: Drawing, annotations: Annotation[], canvas: fabric.Canvas) {
+    if (!drawing?.id) {
+      return;
+    }
+
+    const isActive = this.isLegendActive(drawing);
+    if (!isActive) {
+      return;
+    }
+
+    this.readLegendOptions(drawing);
+    return await this.generateLegend(drawing, annotations, canvas);
+  }
+
+  /**
+   * Generates canvas legend from provided annotations
+   */
+  private async generateLegend(drawing: Drawing, annotations: Annotation[], canvas: fabric.Canvas) {
+    if (!annotations || annotations.length <= 0) {
+      return;
+    }
+
+    const groups = this.legendAnnotationProcessor.groupAnnotations(annotations);
+    let items = this.legendItemProcessor.generateLegendItems(groups);
+
+    items = this.sortItems(items, this.options.sortItem);
+    const legendSvg = this.buildSvgLegend(items);
+
+    this.updateDrawingLegendOptions(
+      {
+        active: true,
+        position: this.options.legendPosition,
+        sortItem: this.options.sortItem,
+      },
+      drawing
+    );
+
+    return await this.svgLegendToCanvasLegend(legendSvg, canvas);
+  }
+
+  /**
+   * Loads the legend svg at the mentioned position on canvas if requested.
+   * @returns The generated legend as a canvas element.
+   */
+  private svgLegendToCanvasLegend(legendSvg: string, canvas: fabric.Canvas) {
+    //replace dedicated characters for when converting svg to fabric elements
+    legendSvg = legendSvg.replace(/&/g, '&amp;');
+
+    return new Promise<fabric.Object & Annotation>((resolve) => {
+      fabric.loadSVGFromString(legendSvg, (results, renderOptions) => {
+        this.shiftColumnsByMaxDescription(results);
+        const obj = fabric.util.groupSVGElements(results, renderOptions) as fabric.Group & Annotation;
+
+        this.setLegendProperties(obj);
+        if (canvas) {
+          this.removeCanvasLegend(canvas);
+          canvas.add(obj);
+          canvas.requestRenderAll();
+        }
+
+        resolve(obj);
+      });
+    });
+  }
+
+  /**
+   * Shift columns after description to the right.
+   * This is necessary because svg's don't have word wrap.
+   * Method relies on canvas generated width from svg elements.
+   */
+  private shiftColumnsByMaxDescription(legendItemObjects: fabric.Object[]) {
+    const { descriptionItems, itemsToBePushed } = this.populateDescriptionItemsAndItemsToBePushed(legendItemObjects);
+
+    const MIN_WIDTH = 35;
+    let maxDescriptionWidth = MIN_WIDTH;
+
+    descriptionItems.forEach((textItem) => {
+      if (textItem.width > maxDescriptionWidth) {
+        maxDescriptionWidth = textItem.width;
+      }
+    });
+
+    //fabric adds too much width after generating canvas items from svg
+    //trim the generated max text width here, value was empirically chosen
+    if (maxDescriptionWidth !== MIN_WIDTH) {
+      maxDescriptionWidth -= 70;
+    }
+
+    itemsToBePushed.forEach((itemToBePushed) => {
+      itemToBePushed.left += maxDescriptionWidth;
+    });
+  }
+
+  /**
+   * Searches legend items for description cells and cells that follow it.
+   */
+  private populateDescriptionItemsAndItemsToBePushed(legendItemObjects: fabric.Object[]) {
+    const itemsToBePushed: fabric.Object[] = [];
+
+    const { descriptionItems, descriptionColumn } = this.readDescriptionItemsAndColumn(legendItemObjects);
+
+    legendItemObjects.forEach((legendItem) => {
+      const chunks = this.splitId(legendItem['id']);
+      if (!chunks) {
+        return;
+      }
+
+      const columnNumber = parseInt(chunks[1], 10);
+      if (columnNumber > descriptionColumn && itemsToBePushed.indexOf(legendItem) < 0) {
+        itemsToBePushed.push(legendItem);
+      }
+    });
+
+    return { descriptionItems, itemsToBePushed };
+  }
+
+  /**
+   * Reads first description items and the general column number of descriptions.
+   */
+  private readDescriptionItemsAndColumn(legendItems: fabric.Object[]) {
+    const descriptionItems: fabric.Object[] = [];
+
+    let descriptionColumn: number;
+
+    legendItems.forEach((legendItem) => {
+      const itemId: string = legendItem['id'];
+      if (!itemId || itemId.length <= 0) {
+        return;
+      }
+
+      if (itemId.includes(LEGEND_CONSTANTS.DESCRIPTION)) {
+        const chunks = this.splitId(itemId);
+        if (!chunks) {
+          return;
+        }
+        descriptionItems.push(legendItem);
+
+        const columnNumber = chunks[1];
+        descriptionColumn = parseInt(columnNumber, 10);
+      }
+    });
+
+    return { descriptionItems, descriptionColumn };
+  }
+
+  /**
+   * Splits the id by the '_' separator.
+   * If the id is invalid, an undefined value is returned.
+   */
+  private splitId(id: string) {
+    if (!id) {
+      return undefined;
+    }
+
+    const chunks = id.split('_');
+    if (chunks.length !== 2) {
+      return undefined;
+    }
+
+    return chunks;
+  }
+
+  /**
+   * Creates the legend svg and returns it.
+   */
+  private buildSvgLegend(items: LegendItem[]) {
+    if (!items || items.length <= 0) {
+      return '';
+    }
+
+    let dataLegend = '';
+    const INITIAL_OFFSET_Y = 35;
+    let offsetY = INITIAL_OFFSET_Y;
+
+    // build data legend via legend items
+    items.forEach((legendItem) => {
+      dataLegend += `<g x="0" y="${offsetY}" font-family='Helvetica, Arial, sans-serif' font-size='18px' text-anchor='start'>`;
+
+      /**
+       * Builds an SVG cell item. Increases initialY variable with description height by closure reference!
+       * @param type Type of the currently built item.
+       * @param order Order of the currently built item.
+       */
+      const buildCellItem = (type: string, order: number) => {
+        let content = '';
+
+        const getStyleSVG = () => {
+          let styleSVG = '';
+          if (Array.isArray(legendItem.svgShapes)) {
+            // concatenate svg shapes with applied offset
+            legendItem.svgShapes.forEach((svgShape) => {
+              styleSVG += this.offsetSVGShape(svgShape.svg, svgShape.svgType, offsetY);
+            });
+          }
+          return styleSVG;
+        };
+
+        /**
+         * Fits description chunks in an svg text group.
+         * @param descriptionLines the item's description
+         * @returns the image containing the svg's foreign object
+         */
+        const buildDescriptionSvg = (descriptionLines: string[], currentHeight: number, order: number) => {
+          const textHeight = 40;
+
+          if (!descriptionLines || descriptionLines.length <= 0) {
+            return { descriptionSvg: '', height: textHeight };
+          }
+
+          const startingPoint = this.options.defaultColumnWidth * (order - 1);
+          let descriptionSvg = '<g x="' + startingPoint + '" dy="1.5em">';
+          let chunkY = currentHeight;
+
+          //compose large description from Chunks
+          for (let i = 0; i < descriptionLines.length; i++) {
+            descriptionLines[i] = descriptionLines[i].replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            descriptionSvg += `<text id="${
+              LEGEND_CONSTANTS.DESCRIPTION + '_' + order
+            }" x="${startingPoint}" y="${chunkY}" text-anchor="start">${descriptionLines[i]}</text>`;
+
+            chunkY += textHeight;
+          }
+
+          descriptionSvg += '</g>';
+
+          return { descriptionSvg, height: chunkY - currentHeight };
+        };
+
+        switch (type) {
+          case LEGEND_CONSTANTS.STYLE: {
+            content = `<g id="${LEGEND_CONSTANTS.STYLE}" x="${
+              this.options.defaultColumnWidth * (order - 1)
+            }" >${getStyleSVG()}</g>`;
+            break;
+          }
+          case LEGEND_CONSTANTS.QUANTITY: {
+            let quantityText = `${legendItem.quantity}`;
+            if (legendItem.type.key !== GROUP_TYPE.pointGroup) {
+              quantityText += this.options.quantityAbbreviation;
+            }
+            content = `<text id="${LEGEND_CONSTANTS.QUANTITY + '_' + order}" x="${
+              this.options.defaultColumnWidth * (order - 1)
+            }" dy='1.5em'>${quantityText}</text>`;
+            break;
+          }
+          case LEGEND_CONSTANTS.DESCRIPTION: {
+            const descriptionData = buildDescriptionSvg(legendItem.description, offsetY, order);
+            offsetY += descriptionData.height;
+            content = descriptionData.descriptionSvg;
+            break;
+          }
+          case LEGEND_CONSTANTS.TYPE: {
+            content = `<text id="${LEGEND_CONSTANTS.TYPE + '_' + order}" x="${
+              this.options.defaultColumnWidth * (order - 1)
+            }" dy='1.5em'>${legendItem.type.value}</text>`;
+            break;
+          }
+          case LEGEND_CONSTANTS.ESTIMATOR: {
+            content = `<text id="${LEGEND_CONSTANTS.ESTIMATOR + '_' + order}" x="${
+              this.options.defaultColumnWidth * (order - 1)
+            }" dy='1.5em'>${legendItem.estimator}</text>`;
+            break;
+          }
+        }
+
+        return { content, order };
+      };
+
+      let cellItems = [
+        buildCellItem(LEGEND_CONSTANTS.STYLE, 1),
+        buildCellItem(LEGEND_CONSTANTS.QUANTITY, 2),
+        buildCellItem(LEGEND_CONSTANTS.DESCRIPTION, 3),
+        buildCellItem(LEGEND_CONSTANTS.TYPE, 4),
+        buildCellItem(LEGEND_CONSTANTS.ESTIMATOR, 5),
+      ];
+
+      cellItems = orderBy(cellItems, ['order'], ['asc']);
+      cellItems.forEach((cellItem) => {
+        dataLegend += cellItem.content;
+      });
+
+      //close initial group for this legend item row
+      dataLegend += '</g>';
+    });
+
+    /**
+     * Builds the legend's header region along with its items
+     * @returns legendHeaders
+     */
+    const buildLegendHeader = () => {
+      const headerItems = [
+        {
+          id: '',
+          text: this.translocoService.translate(`canvas.legend.header.style`),
+        },
+        {
+          id: LEGEND_CONSTANTS.SORT_QUANTITY,
+          text: this.translocoService.translate(`canvas.legend.header.quantity`),
+        },
+        {
+          id: LEGEND_CONSTANTS.SORT_DESCRIPTION,
+          text: this.translocoService.translate(`canvas.legend.header.description`),
+        },
+        {
+          id: LEGEND_CONSTANTS.SORT_TYPE,
+          text: this.translocoService.translate(`canvas.legend.header.type`),
+        },
+        {
+          id: LEGEND_CONSTANTS.SORT_ESTIMATOR,
+          text: this.translocoService.translate(`canvas.legend.header.estimator`),
+        },
+      ];
+
+      let legendHeaders = `<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' preserveAspectRatio='xMinYMin'><title>Legend</title><g x='0' font-family='Helvetica, Arial, sans-serif' font-size='18px' font-weight='bold' text-anchor='start'>`;
+
+      for (let k = 0; k < headerItems.length; k++) {
+        const headerItem = headerItems[k];
+        const columnOrder = k + 1;
+        const idField = ` id='${headerItem.id}_${columnOrder}' `;
+        legendHeaders += `<text ${idField} x='${this.options.defaultColumnWidth * k}' dy='1em'>${
+          headerItem.text
+        }</text>`;
+      }
+
+      legendHeaders += `</g>`;
+      return legendHeaders;
+    };
+
+    // docs on svg position attributes https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/x
+    let finalLegend = buildLegendHeader() + dataLegend;
+
+    finalLegend += `<rect x='0' width='700' fill-opacity='0'  height='20' y='${offsetY}'></rect></svg>`;
+
+    return finalLegend;
+  }
+
+  /**
+   * Removes any existing legend items from current canvas,
+   */
+  private removeCanvasLegend(canvas: fabric.Canvas) {
+    const legends = canvas.getObjects().filter((x: any) => x.groupType === GROUP_TYPE.legend);
+    legends.forEach((legend) => {
+      canvas.remove(legend);
+      canvas.requestRenderAll();
+    });
+  }
+
+  /**
+   * Sets the legend as active or inactive.
+   */
+  async toggleLegend(active: boolean, drawing: Drawing, annotations: Annotation[]) {
+    if (!drawing?.id) {
+      return;
+    }
+
+    if (!this.isInitializedCanvasManager()) {
+      console.error('Failed to toggle legend: canvas manager is not initialized.');
+      return;
+    }
+
+    const canvas = this.canvasManager.getActiveCanvas();
+    if (active) {
+      this.readLegendOptions(drawing, () => this.getDefaultLegendPosition());
+      await this.generateLegend(drawing, annotations, canvas);
+    } else {
+      this.removeCanvasLegend(canvas);
+      this.updateDrawingLegendOptions({ active }, drawing);
+    }
+  }
+
+  /**
+   * Refreshes legend drawn on canvas.
+   */
+  refreshLegend(activeDrawing: Drawing, annotations: Annotation[]) {
+    const isActive = this.isLegendActive(activeDrawing);
+    this.toggleLegend(isActive, activeDrawing, annotations);
+  }
+
+  /**
+   * Returns offset style svg for the given shape svg.
+   * @returns offset svg
+   */
+  private offsetSVGShape(svgShape: string, type: 'line' | 'circle', offsetY: number) {
+    const svgXml = new DOMParser().parseFromString(svgShape, 'text/xml');
+    if (!svgXml.children.length) {
+      return;
+    }
+
+    const shapeElement = svgXml.children[0];
+
+    let translationX = 0;
+    let translationY = offsetY;
+
+    // offset values deduced from trial and error
+    if (type === 'line') {
+      translationX += 52.5;
+      translationY += 20;
+    } else {
+      translationX += 15;
+      translationY += 20;
+    }
+
+    shapeElement.setAttribute('transform', `translate(${translationX}, ${translationY})`);
+    return new XMLSerializer().serializeToString(shapeElement);
+  }
+
+  /**
+   * Sets legend position and canvas relative properties.
+   */
+  private setLegendProperties(legendObj: fabric.Group & Annotation) {
+    legendObj.id = LEGEND_CONSTANTS.ID;
+    legendObj.groupId = LEGEND_CONSTANTS.GROUP_ID;
+    legendObj.subTargetCheck = true;
+    legendObj.groupType = GROUP_TYPE.legend;
+    legendObj.selectable = true;
+    legendObj.hidden = false;
+    legendObj.counted = true;
+
+    legendObj
+      .set({
+        left: this.options.legendPosition.left,
+        top: this.options.legendPosition.top,
+        angle: this.options.legendPosition.angle,
+        scaleX: this.options.legendPosition.scaleX,
+        scaleY: this.options.legendPosition.scaleY,
+        originX: 'left',
+        originY: 'top',
+        lockUniScaling: true,
+        lockScalingFlip: true,
+      })
+      .setCoords();
+  }
+
+  saveLegendPosition(position: LegendPosition, drawing: Drawing) {
+    if (!position) return;
+
+    this.options.legendPosition = {
+      top: position.top,
+      left: position.left,
+      angle: position.angle,
+      scaleX: position.scaleX,
+      scaleY: position.scaleY,
+    };
+
+    this.updateDrawingLegendOptions({ position: this.options.legendPosition }, drawing);
+  }
+
+  /**
+   * Sorts legend on canvas and saves sorting on drawing.
+   */
+  public async sortLegend(columnHeaderId: string, drawing: Drawing, annotations: Annotation[]) {
+    if (!drawing || !annotations) {
+      return;
+    }
+
+    if (!this.isInitializedCanvasManager()) {
+      console.error('Failed to sort legend: canvas manager is not initialized.');
+      return;
+    }
+
+    const canvas = this.canvasManager.getActiveCanvas();
+
+    const sortId = this.splitId(columnHeaderId);
+    if (!sortId) {
+      return;
+    }
+
+    const sortableColumns = new Map<string, string>([
+      [LEGEND_CONSTANTS.SORT_QUANTITY, LEGEND_CONSTANTS.QUANTITY_PROPERTY],
+      [LEGEND_CONSTANTS.SORT_DESCRIPTION, LEGEND_CONSTANTS.DESCRIPTION_PROPERTY],
+      [LEGEND_CONSTANTS.SORT_TYPE, LEGEND_CONSTANTS.TYPE_PROPERTY],
+      [LEGEND_CONSTANTS.SORT_ESTIMATOR, LEGEND_CONSTANTS.ESTIMATOR_PROPERTY],
+    ]);
+
+    const property = sortableColumns.get(sortId[0]);
+    if (property) {
+      this.options.sortItem = this.getSortingItem(property, this.options.sortItem);
+      this.generateLegend(drawing, annotations, canvas);
+    }
+  }
+
+  /**
+   * Returns an ascending sort by quantity
+   */
+  private getDefaultSortingItem(): SortItem {
+    return this.getSortingItem(LEGEND_CONSTANTS.QUANTITY_PROPERTY);
+  }
+
+  /**
+   * Produces the sort item that should be applied when sorting.
+   * @param property property used when sorting legend rows.
+   * @param storedOrderItem a stored order item from a previous sort, contains property: string and direction: string
+   */
+  private getSortingItem(property: string, storedOrderItem?: Legend['sortItem']): SortItem {
+    const direction: SORT_DIRECTION = SORT_DIRECTION.Ascending;
+    let orderItem: SortItem = { property, direction };
+
+    if (property && storedOrderItem && storedOrderItem.property === property) {
+      // if we're already ordering by this property, reverse the sorting direction
+      orderItem.direction =
+        storedOrderItem.direction === SORT_DIRECTION.Ascending ? SORT_DIRECTION.Descending : SORT_DIRECTION.Ascending;
+    }
+
+    return orderItem;
+  }
+
+  private isInitializedCanvasManager() {
+    return this.activeCanvasService.isInitializedCanvasManager;
+  }
+
+  private updateDrawingLegendOptions(legendOptions: Partial<Legend>, drawing: Drawing) {
+    const updatedLegend: Legend = {
+      ...cloneDeep(drawing.legend),
+      ...legendOptions,
+    };
+
+    if (JSON.stringify(drawing.legend) === JSON.stringify(updatedLegend)) {
+      // no update required
+      return;
+    }
+
+    this.drawingsFacade.saveLegend(drawing.id, updatedLegend);
+  }
+
+  isLegendActive(drawing: Drawing) {
+    if (!this.isLegendFeatureEnabled()) {
+      return false;
+    }
+
+    return Boolean(drawing?.legend?.active);
+  }
+
+  /**
+   * Sorts legend items based on sort item and items' properties.
+   */
+  private sortItems(items: LegendItem[], sortItem: Legend['sortItem']) {
+    const isAscending = sortItem.direction === SORT_DIRECTION.Ascending;
+
+    items.sort((a, b) => {
+      let propA = a[sortItem.property];
+      if (isArray(propA)) {
+        propA = propA[0];
+      }
+
+      let propB = b[sortItem.property];
+      if (isArray(propB)) {
+        propB = propB[0];
+      }
+
+      const type = typeof propA;
+      switch (type) {
+        case 'string': {
+          if (!propA) {
+            return isAscending ? -1 : 1;
+          }
+          if (!propB) {
+            return isAscending ? 1 : -1;
+          }
+
+          return isAscending ? propA.localeCompare(propB) : -propA.localeCompare(propB);
+        }
+        case 'object':
+          if (propA.hasOwnProperty('value') && propB.hasOwnProperty('value')) {
+            return isAscending ? propA.value.localeCompare(propB.value) : -propA.value.localeCompare(propB.value);
+          }
+          return isAscending ? propA - propB : propB - propA;
+        case 'number':
+        default: {
+          return isAscending ? propA - propB : propB - propA;
+        }
+      }
+    });
+
+    return items;
+  }
+
+  /**
+   * Updates the options variable with annotationManager or annotationManager properties.
+   */
+  private readLegendOptions(drawing: Drawing, getDefaultLegendPositionCallback?: () => LegendPosition) {
+    this.options.legendPosition = drawing.legend?.position || getDefaultLegendPositionCallback?.();
+    this.options.sortItem = drawing.legend?.sortItem || this.getDefaultSortingItem();
+
+    if (drawing.scale && drawing.scale.drawingUoM) {
+      this.options.quantityAbbreviation = drawing.scale.drawingUoM.abbreviation;
+
+      if (this.options.quantityAbbreviation === 'cm') {
+        this.options.quantityAbbreviation = 'm';
+      }
+    }
+  }
+
+  private getDefaultLegendPosition(): LegendPosition {
+    const defaultLegendPositionCopy = { ...this.options.defaultLegendPosition };
+
+    const backgroundCanvasTopAndLeft = this.canvasManager.getBackgroundCanvasTopLeft();
+    defaultLegendPositionCopy.left -= backgroundCanvasTopAndLeft.left;
+    defaultLegendPositionCopy.top -= backgroundCanvasTopAndLeft.top;
+
+    return defaultLegendPositionCopy;
+  }
+
+  private isLegendFeatureEnabled() {
+    let result = false;
+    this.stateService.enableLegend$.pipe(take(1)).subscribe((enabled) => {
+      result = enabled;
+    });
+    return result;
+  }
+}

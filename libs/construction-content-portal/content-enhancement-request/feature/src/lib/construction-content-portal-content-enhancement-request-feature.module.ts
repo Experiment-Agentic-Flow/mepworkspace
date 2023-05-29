@@ -27,7 +27,9 @@ import {
 } from 'devextreme-angular';
 
 import { ContentLifecycleRequestComponent } from './components/content-lifecycle-request/content-lifecycle-request.component';
-import { ManufacturerRequestComponent } from './components/manufacturer-request/manufacturer-request.component'
+import { ManufacturerRequestComponent } from './components/manufacturer-request/manufacturer-request.component';
+import { PropertyHeaderRequestComponent } from './components/property-header-request/property-header-request.component';
+import { PropertyValueRequestComponent } from './components/property-value-request/property-value-request.component';
 export const contentEnhancementRequestFeatureRoutes: Route[] = [
   {
     path: 'contentLifeCycleRequest',
@@ -45,6 +47,24 @@ export const contentEnhancementRequestFeatureRoutes: Route[] = [
     data:{
       menuType: "Home",
       menuItemIds: ['menuManufactureRequest']
+    }
+  },
+  {
+    path: 'propertyHeaderRequest',
+    component: PropertyHeaderRequestComponent,
+    canDeactivate: [CanDeactivateGuard],
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuPropertyHeaderRequest']
+    }
+  },
+  {
+    path: 'propertyValueRequest',
+    component: PropertyValueRequestComponent,
+    canDeactivate: [CanDeactivateGuard],
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuPropertyValueRequest']
     }
   }
 ];
@@ -73,7 +93,9 @@ export const contentEnhancementRequestFeatureRoutes: Route[] = [
   ],
   declarations: [
     ContentLifecycleRequestComponent,
-    ManufacturerRequestComponent
+    ManufacturerRequestComponent,
+    PropertyHeaderRequestComponent,
+    PropertyValueRequestComponent
   ],
   providers: [
     {
