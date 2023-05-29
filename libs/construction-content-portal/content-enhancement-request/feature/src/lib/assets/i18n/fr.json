@@ -23,5 +23,9 @@
     "propertyHeader": "Property Header",
     "propertyGroup": "Property Group",
     "propertyHeaderBefore": "Property Header Before",
-    "propertyHeaderAfter": "Property Header After"
+    "propertyHeaderAfter": "Property Header After",
+    "propertyValue": "Property Value",
+    "propertyValueType": "Property Value Type",
+    "propertyValueBefore": "Property Value Before",
+    "propertyValueAfter": "Property Value After"
 }
