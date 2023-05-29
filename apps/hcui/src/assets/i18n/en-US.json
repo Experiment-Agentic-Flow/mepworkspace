@@ -1350,7 +1350,15 @@
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read Excel template",
       "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
-      "directLabourSubTotal": "Direct Labor Sub-Total"
+      "directLabourSubTotal": "Direct Labor Sub-Total",
+      "labourSubTotal": "Labor Sub-Total",
+      "quantityAtRate": "({{quantity}} @ {{rate}})",
+      "rateTypeList": {
+        "hours": "Hours",
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months"
+      }
     },
     "drawings": {
       "drawingsSheet": "Drawings",
