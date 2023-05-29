@@ -62,14 +62,12 @@
   </mep-calibrate-drawing-pane>
 </div>
 <div *ngIf="showRenameCurrentDrawingForm" id="renameDrawingContainer">
-  <div *ngIf="showRenameMenu; else renameManual" class="rename-drawing-menu-container">
+  <div *ngIf="showRenameMenu" class="rename-drawing-menu-container">
     <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
   </div>
-  <ng-template #renameManual>
-    <div class="rename-drawing-container">
+  <div *ngIf="showManualRename" class="rename-drawing-container">
       <mep-rename-drawing></mep-rename-drawing>
-    </div>
-  </ng-template>
+  </div>
 </div>
 <div
   id="takeoffMasterContainer"
@@ -346,6 +344,12 @@
   (currentOverlayChange)="currentOverlayChanged($event)"
 >
 </mep-drawing-compare-side-panel>
+
+<mep-drawing-auto-rename-side-panel
+  [isOpen]="showAutoRenameDrawing"
+  (drawingAutoRenamePanelCancelled)="onDrawingAutoRenamePanelCancelled()"
+>
+</mep-drawing-auto-rename-side-panel>
 
 <mep-snackbar
   *ngIf="snackbarService.autoCountDrawConfig"

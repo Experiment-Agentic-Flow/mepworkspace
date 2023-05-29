@@ -2,9 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply} from '@hcworkspace/electricaldomain/supply/data-access';
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { accessTokenConstant, NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, VoltageDropMode, FaultLevelOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, VoltageDropMode, FaultLevelOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isThreePhase } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'mep-supply',
@@ -14,7 +14,8 @@ import { ActivatedRoute } from '@angular/router';
 export class SupplyComponent implements OnInit {
   
   
-  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, route: ActivatedRoute) {
+  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>,
+     private route: ActivatedRoute, private readonly router: Router) {
     this.supplies = [];
     this.supply = {};
     this.supplyEntity = {};
@@ -24,8 +25,6 @@ export class SupplyComponent implements OnInit {
     this.systemEarthingOptions = {} as SelectionOptions<SystemEarthing>;
     this.supplyId = route.snapshot.paramMap.get('supplyId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
-    let accessToken = route.snapshot.paramMap.get(accessTokenConstant) ?? '';
-    localStorage.setItem(accessTokenConstant, accessToken );
 
     // Proprieties used for Validation
     this.isValidPhase = true;
@@ -44,8 +43,8 @@ export class SupplyComponent implements OnInit {
   selectedSupply: SupplyEntity | undefined;
   acquiredSupply: SupplyEntity | undefined;
   private ngUnSubscribe = new Subject();
-  public readonly supplyId: string;
-  public readonly projectId: string;
+  public supplyId: string;
+  public projectId: string;
 
   supply: ViewSupply;
   supplyEntity: SupplyEntity;
@@ -74,11 +73,13 @@ export class SupplyComponent implements OnInit {
   isValidEarthFaultLevels: boolean;
 
   ngOnInit(): void {
-    // this.supplyFacade.allSupply$.pipe().subscribe(supplies => {this.supplies = supplies;});
-    this.isLoaded$ = this.supplyFacade.isLoaded$;
-    // this.supplyFacade.selectedSupply$.pipe().subscribe(supply => {this.selectedSupply = supply;});
-    console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
-    this.initializeSupply( this.projectId, this.supplyId);
+    this.route.params.subscribe(routeParams => {
+      this.isLoaded$ = this.supplyFacade.isLoaded$;
+      this.projectId = routeParams['projectId'];
+      this.supplyId = routeParams['supplyId'];
+      console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
+      this.initializeSupply(this.projectId, this.supplyId);
+    });
   }
 
   // selectSupply(id: string | number): void {
