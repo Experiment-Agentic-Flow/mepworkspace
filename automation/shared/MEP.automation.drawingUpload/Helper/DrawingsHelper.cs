@@ -51,8 +51,8 @@ namespace MEP.automation.drawingUpload.Helper
           _drawingsPage.WaitForUploadedDateTextToBePresent(1, uploadedDate);
           break;
 
-        case "4Page":
-          _drawingsPage.WaitForUploadedDateTextToBePresent(3, uploadedDate);
+        case "MultiPageDrawings":
+          _drawingsPage.WaitForUploadedDateTextToBePresent(0, uploadedDate);
           break;
 
         default:
