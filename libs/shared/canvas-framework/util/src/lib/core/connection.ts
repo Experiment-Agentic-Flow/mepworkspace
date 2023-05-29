@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import Calculate from './calculate';
 
@@ -38,12 +39,6 @@ export interface ObjectConnection {
   attach: 'start' | 'end';
   line: any;
   mirrorObj?: any;
-}
-
-export interface ObjectConnectionIds {
-  attach: 'start' | 'end';
-  lineId: string;
-  mirrorObjId?: string;
 }
 
 export type ConnectedObject = {

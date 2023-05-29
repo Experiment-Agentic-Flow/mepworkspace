@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { MockService } from 'ng-mocks';
-import Connection, { ConnectedObject, ObjectConnection, ObjectConnectionIds } from './connection';
+import Connection, { ConnectedObject, ObjectConnection } from './connection';
 
 describe('Connection', () => {
   let annotationObjectInfo: AnnotationObjectInfo;

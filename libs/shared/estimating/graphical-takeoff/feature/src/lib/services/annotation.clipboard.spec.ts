@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import {
   CanvasManager,
   CursorEventsProcessor,
-  ObjectConnectionIds,
   ObjectFactory,
   WorkspaceUtil,
 } from '@hcworkspace/shared/canvas-framework/util';
+import { ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationObjectStyler,

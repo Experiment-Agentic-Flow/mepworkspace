@@ -1,17 +1,30 @@
 import { Injectable } from '@angular/core';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from './canvas/annotation.object.info';
+import {
+  Annotation,
+  AnnotationGroup,
+  AnnotationGroupProps,
+  FreehandHighlighterAnnotation,
+  LegacyAnnotation,
+  UngroupedAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import cloneDeep from 'lodash/cloneDeep';
+import { CommonTakeoffAnnotationProps } from '../../../model/src/lib/server/annotation-domain/annotations/common-annotation-props';
+import { AnnotationObjectInfo } from './canvas/annotation.object.info';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationSerializer {
   /** Keys of temporary properties (like ones reset on load by setting special style) */
-  private readonly TEMP_PROPERTY_KEYS: (keyof Annotation)[] = ['fill', 'stroke', 'strokeDashArray', 'vertexStroke'];
+  private readonly TEMP_PROPERTY_KEYS: (keyof LegacyAnnotation)[] = [
+    'fill',
+    'stroke',
+    'strokeDashArray',
+    'vertexStroke',
+  ];
 
   /** Keys of properties common to every annotation in a group (only saved at group level on server document) */
-  private readonly GROUP_PROPERTY_KEYS: (keyof AnnotationGroup)[] = [
+  private readonly GROUP_PROPERTY_KEYS: (keyof AnnotationGroupProps)[] = [
     'detailScaleMultiplier',
     'workspaceId',
     'multiPageId',
@@ -20,8 +33,6 @@ export class AnnotationSerializer {
     'description',
     'customDescription',
   ];
-
-  private readonly SELECTABLE_PROPERTY_KEY = 'selectable';
 
   /**
    * the path property of fabric.Path annotation
@@ -101,11 +112,14 @@ export class AnnotationSerializer {
    * Creates a partial annotation group from the given raw shapes (serialized fabric objects).
    * @param newTakeoffId if given, sets the takeoffId of every annotation
    */
-  groupRawShapes(rawShapes: string[], newTakeoffId?: string): Partial<AnnotationGroup> {
-    const group: Partial<AnnotationGroup> = {};
+  groupRawShapes<TAnnotation extends Annotation = Annotation>(
+    rawShapes: string[],
+    newTakeoffId?: string
+  ): Partial<AnnotationGroup<TAnnotation>> {
+    const group: Partial<AnnotationGroup<TAnnotation>> = {};
 
     group.annotations = rawShapes.map((rawShape) => {
-      const annotation = this.tryParseRawShape(rawShape);
+      const annotation = this.tryParseRawShape<TAnnotation>(rawShape);
       if (!annotation) {
         return null;
       }
@@ -131,20 +145,11 @@ export class AnnotationSerializer {
       });
 
       if (newTakeoffId) {
-        annotation.takeoffId = newTakeoffId;
+        (annotation as CommonTakeoffAnnotationProps).takeoffId = newTakeoffId;
       }
 
-      // necessary for free hand highlighter
-      if (annotation[this.PATH_PROPERTY_KEY]) {
-        annotation.highlighterPath = JSON.stringify(annotation[this.PATH_PROPERTY_KEY]);
-      }
-
-      if (annotation[this.OBJECTS_PROPERTY_KEY]) {
-        annotation.objects.forEach((object) => {
-          if (object[this.PATH_PROPERTY_KEY]) {
-            object[this.PATH_PROPERTY_KEY] = JSON.stringify(object[this.PATH_PROPERTY_KEY]);
-          }
-        });
+      if (annotation.path) {
+        (annotation as FreehandHighlighterAnnotation).highlighterPath = JSON.stringify(annotation.path);
       }
 
       return annotation;
@@ -156,36 +161,40 @@ export class AnnotationSerializer {
   /**
    * @returns annotations from the given group where each annotation contains the common group level properties
    */
-  ungroup(group: AnnotationGroup) {
+  ungroup<TAnnotation extends Annotation = Annotation>(group: AnnotationGroup<TAnnotation>) {
     const result = group.annotations.map((annotation) => {
-      const annotationClone: Annotation = { ...annotation };
-      this.GROUP_PROPERTY_KEYS.forEach((key) => {
-        annotationClone[key] = group[key];
-      });
-
-      annotationClone.userName = group.user?.name;
+      const annotationClone = {
+        customDescription: group.customDescription,
+        description: group.description,
+        detailScaleMultiplier: group.detailScaleMultiplier,
+        multiPageId: group.multiPageId,
+        subJobId: group.subJobId,
+        totalIsoLength: group.totalIsoLength,
+        workspaceId: group.workspaceId,
+        userName: group.user?.name,
+        ...annotation,
+        selectable: !annotation.locked,
+      } as UngroupedAnnotation<TAnnotation>;
 
       // necessary for free hand highlighter
-      if (annotationClone.highlighterPath) {
-        annotationClone[this.PATH_PROPERTY_KEY] = JSON.parse(annotationClone.highlighterPath);
+      if ('highlighterPath' in annotation && annotation.highlighterPath) {
+        annotationClone.path = JSON.parse(annotation.highlighterPath);
       }
-
-      annotationClone[this.SELECTABLE_PROPERTY_KEY] = !Boolean(annotationClone.locked);
 
       return annotationClone;
     });
     return result;
   }
 
-  public getAnnotationObjectsAsAnnotationGroup(
-    objects: (Annotation & { rawShape: string })[],
+  getAnnotationObjectsAsAnnotationGroup<TAnnotation extends Annotation = Annotation>(
+    objects: (UngroupedAnnotation<TAnnotation> & { rawShape: string })[],
     activeDrawingId: string,
     estimateId: string,
     subJobId: string,
     existingGroup?: AnnotationGroup
-  ): AnnotationGroup {
+  ): AnnotationGroup<TAnnotation> {
     const partialGroup = this.groupObjects(objects);
-    let annotationGroup: AnnotationGroup;
+    let annotationGroup: AnnotationGroup<TAnnotation>;
 
     if (existingGroup) {
       const groupClone = cloneDeep(existingGroup);
@@ -199,20 +208,20 @@ export class AnnotationSerializer {
         id: objects[0].groupId,
         drawingId: activeDrawingId,
         estimateId,
-        estimateLineItemId: objects[0].takeoffId,
+        estimateLineItemId: (objects[0] as CommonTakeoffAnnotationProps).takeoffId,
         multiPageId: objects[0].multiPageId,
         subJobId,
         totalIsoLength: partialGroup?.annotations[1]?.isIsometric
           ? this.tryParseRawShape(objects[1].rawShape)?.totalIsoLength
           : null,
-      } as AnnotationGroup;
+      } as AnnotationGroup<TAnnotation>;
     }
     return annotationGroup;
   }
 
-  private tryParseRawShape(doc: string) {
+  private tryParseRawShape<TAnnotation extends Annotation = Annotation>(doc: string) {
     try {
-      return JSON.parse(doc) as Annotation;
+      return JSON.parse(doc) as UngroupedAnnotation<TAnnotation>;
     } catch (err) {
       return null;
     }

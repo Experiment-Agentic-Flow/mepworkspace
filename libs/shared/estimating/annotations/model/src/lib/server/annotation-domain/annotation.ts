@@ -1,0 +1,37 @@
+import { AreaTakeoffAnnotation } from './annotations/area-takeoff-annotation';
+import { ArrowAnnotation } from './annotations/arrow-annotation';
+import { AutoCountTakeoffAnnotation } from './annotations/auto-count-takeoff-annotation';
+import { CircleAnnotation } from './annotations/circle-annotation';
+import { CountTakeoffAnnotation } from './annotations/count-takeoff-annotation';
+import { DimensionAnnotation } from './annotations/dimension-annotation';
+import { FreehandHighlighterAnnotation } from './annotations/freehand-highlighter-annotation';
+import { LineHighlighterAnnotation } from './annotations/line-highlighter-annotation';
+import { LengthTakeoffAnnotation } from './annotations/length-takeoff-annotation';
+import { LinkedViewAnnotation } from './annotations/linked-view-annotation';
+import { NoteAnnotation } from './annotations/note-annotation';
+import { PolygonAnnotation } from './annotations/polygon-annotation';
+import { PolygonWorkspaceAnnotation } from './annotations/polygon-workspace-annotation';
+import { RectangleAnnotation } from './annotations/rectangle-annotation';
+import { RectangularWorkspaceAnnotation } from './annotations/rectangular-workspace-annotation';
+
+export type Annotation =
+  // workspace
+  | RectangularWorkspaceAnnotation
+  | PolygonWorkspaceAnnotation
+
+  // takeoff
+  | AreaTakeoffAnnotation
+  | CountTakeoffAnnotation
+  | LengthTakeoffAnnotation
+  | AutoCountTakeoffAnnotation
+
+  // non-takeoff
+  | PolygonAnnotation
+  | RectangleAnnotation
+  | CircleAnnotation
+  | NoteAnnotation
+  | ArrowAnnotation
+  | LineHighlighterAnnotation
+  | FreehandHighlighterAnnotation
+  | DimensionAnnotation
+  | LinkedViewAnnotation;

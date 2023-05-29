@@ -1,10 +1,15 @@
 import { Injectable } from '@angular/core';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  AnnotationType,
+  DrawingCount,
+  UngroupedAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import groupBy from 'lodash/groupBy';
 import sortBy from 'lodash/sortBy';
 import { AnnotationSerializer } from './annotation.serializer';
 import { AnnotationObjectInfo } from './canvas/annotation.object.info';
-import { AnnotationsConstants } from './config/annotation-constants';
 
 @Injectable({
   providedIn: 'root',
@@ -13,8 +18,9 @@ export class AnnotationQuantityProcessor {
   constructor(private annotationSerializer: AnnotationSerializer, private annotationObjectInfo: AnnotationObjectInfo) {}
 
   getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false): Quantities {
-        if (this.annotationObjectInfo.isValidMultiPageRun(annotationGroup)) {
-      const multiPageQuantities = this.getGroupQuantitiesFromAllCounts(annotationGroup);
+    const multiDrawingLink = this.annotationObjectInfo.getValidMultiDrawingLink(annotationGroup);
+    if (multiDrawingLink) {
+      const multiPageQuantities = this.getGroupQuantitiesFromAllCounts(multiDrawingLink.allCounts);
 
       if (!includePendingRun) {
         return multiPageQuantities;
@@ -38,7 +44,7 @@ export class AnnotationQuantityProcessor {
     }
   }
 
-  private getGroupQuantitiesFromAllCounts(annotationGroup: AnnotationGroup): Quantities {
+  private getGroupQuantitiesFromAllCounts(allCounts: DrawingCount[]): Quantities {
     let totalCount = 0;
     let countedCount = 0;
     let totalLength = 0;
@@ -46,9 +52,6 @@ export class AnnotationQuantityProcessor {
     let totalSegments = 0;
     let totalArea = 0;
     let countedSegments = 0;
-
-    const allCounts = annotationGroup.annotations.find((annotation) => annotation.multiDrawingLink).multiDrawingLink
-      .allCounts;
 
     const drawingCountsByGroupId = groupBy(allCounts, 'groupId');
     Object.keys(drawingCountsByGroupId).forEach((groupId) => {
@@ -75,7 +78,7 @@ export class AnnotationQuantityProcessor {
     };
   }
 
-  getQuantities(annotations: Annotation[]): Quantities {
+  getQuantities(annotations: UngroupedAnnotation[]): Quantities {
     let totalCount = 0;
     let countedCount = 0;
     let totalLength = 0;
@@ -84,72 +87,75 @@ export class AnnotationQuantityProcessor {
     let totalArea = 0;
     let countedSegments = 0;
     annotations = sortBy(annotations, 'ordinal'); //always count groups in an ordinal order
-    annotations.forEach((thisObject, i) => {
+    annotations.forEach((annotation, i) => {
       const isCountGroup =
-        thisObject.groupType === AnnotationsConstants.GROUP_TYPE.pointGroup ||
-        thisObject.groupType === AnnotationsConstants.GROUP_TYPE.searchResults;
-      const isConnectedLine = thisObject.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
+        annotation.groupType === AnnotationGroupType.countTakeoff ||
+        annotation.groupType === AnnotationGroupType.autoCountTakeoff;
+      const isConnectedLine = annotation.groupType === AnnotationGroupType.lengthTakeoff;
 
-      const isCircle = thisObject.type === AnnotationsConstants.TYPE.circle;
-      const isLine = thisObject.type === AnnotationsConstants.TYPE.line;
+      const isCircle = annotation.type === AnnotationType.circle;
+      const isLine = annotation.type === AnnotationType.line;
 
       const isConnectedLinePoint = isCircle && isConnectedLine;
 
-      const hasLength = thisObject.length && thisObject.length > 0;
-      let addCountedLength = hasLength && !isCountGroup;
-      if (isConnectedLine && !thisObject.type.endsWith('line')) {
-        addCountedLength = false;
+      if (
+        'length' in annotation &&
+        annotation.length > 0 &&
+        annotation.groupType !== AnnotationGroupType.countTakeoff &&
+        annotation.groupType !== AnnotationGroupType.autoCountTakeoff &&
+        !(annotation.groupType === AnnotationGroupType.lengthTakeoff && annotation.type === AnnotationType.circle) &&
+        'counted' in annotation &&
+        annotation.counted
+      ) {
+        totalLength += annotation.length;
+        countedLength += annotation.length;
       }
 
-      if (addCountedLength && thisObject.counted === true) {
-        totalLength = totalLength + thisObject.length;
-        countedLength += thisObject.length;
-      }
-
-      if (!thisObject.elevation) {
-        thisObject.elevation = 0;
-      }
-
-      //only start counting elevation at the second circle
-      if (i >= 2) {
-        if (isConnectedLinePoint && thisObject.elevation !== undefined && thisObject.elevation !== null) {
-          let delta = 0;
+      if (annotation.groupType === AnnotationGroupType.lengthTakeoff && annotation.type === AnnotationType.circle) {
+        //only start counting elevation at the second circle
+        if (i >= 2) {
           if (annotations.length > 2) {
-            delta = Math.abs(thisObject.elevation - annotations[i - 2].elevation);
+            const currentElevation = annotation.elevation || 0;
+            const previousCircle = annotations[i - 2];
+            const previousElevation = ('elevation' in previousCircle && previousCircle.elevation) || 0;
+
+            const delta = Math.abs(currentElevation - previousElevation);
+
+            totalLength += delta;
+            if (annotation.counted) {
+              countedLength += delta;
+              //if point is at an elevation change it counts as 2
+              if (delta > 0) {
+                countedCount++; //elevation change points count as 2
+              }
+            }
           } else {
             // first point elevation doesn't get added
           }
-          totalLength += delta;
-          if (thisObject.counted) {
-            countedLength += delta;
-            //if point is at an elevation change it counts as 2
-            if (delta > 0) {
-              countedCount++; //elevation change points count as 2
-            }
-          }
+        }
+
+        if (annotation.adder && annotation.adder > 0) {
+          totalLength += annotation.adder;
+          countedLength += annotation.adder;
         }
       }
 
-      if (isConnectedLinePoint && thisObject.adder && thisObject.adder > 0) {
-        totalLength += thisObject.adder;
-        countedLength += thisObject.adder;
-      }
-
+      const isCounted = 'counted' in annotation && annotation.counted;
       if (isCircle) {
         totalCount++;
-        if (thisObject.counted) {
+        if (isCounted) {
           countedCount++;
         }
       }
       if (isLine) {
         totalSegments++;
-        if (thisObject.counted) {
+        if (isCounted) {
           countedSegments++;
         }
       }
 
-      if (!isConnectedLinePoint && !isCountGroup && thisObject.area > 0) {
-        totalArea += thisObject.area;
+      if (!isConnectedLinePoint && !isCountGroup && 'area' in annotation && annotation.area > 0) {
+        totalArea += annotation.area;
       }
     });
 
