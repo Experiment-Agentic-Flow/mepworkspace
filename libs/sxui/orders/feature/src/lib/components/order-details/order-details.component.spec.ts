@@ -25,6 +25,9 @@ describe('OrderDetailsComponent', () => {
   let orderBehaviorSubject$: Subject<OrderResponse>;
   let selectedProjectBehaviorSubject$: Subject<ProcurementProjectResponse>;
 
+  const currentDate = new Date();
+  const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
+
   const mockEmptyAddress = {
     address1: "",
     address2: "",
@@ -82,7 +85,7 @@ describe('OrderDetailsComponent', () => {
     projectName: 'project-name-1',
     projectId: 'project-id-1',
     number: 'purchase-order-no-1',
-    requiredByDate: new Date(),
+    requiredByDate: futureDate,
     delivery: mockDeliveryAddress,
     status: { value: OrderStatusEnum.Ordered },
     supplierId: 'supplier-id',
@@ -103,7 +106,7 @@ describe('OrderDetailsComponent', () => {
     projectName: 'project-name-1',
     projectId: 'project-id-1',
     number: 'purchase-order-no-1',
-    requiredByDate: new Date(),
+    requiredByDate: futureDate,
     delivery: mockDeliveryAddress,
     status: { value: OrderStatusEnum.Ordered },
   } as OrderResponse;
@@ -224,7 +227,6 @@ describe('OrderDetailsComponent', () => {
   it('should update form after order details have been received', () => {
     component.orderForm.patchValue = jasmine.createSpy('patchValue');
 
-    const requiredByDate = new Date();
     orderBehaviorSubject$.next({
       accountNumber: 'account-no-1',
       billing: {
@@ -239,7 +241,7 @@ describe('OrderDetailsComponent', () => {
       projectName: 'project-name-1',
       projectId: 'project-id-1',
       number: 'purchase-order-no-1',
-      requiredByDate,
+      requiredByDate: futureDate,
       erpSync: mockErp,
       status: { value: OrderStatusEnum.Draft },
       supplierId: 'supplierId',
@@ -271,7 +273,7 @@ describe('OrderDetailsComponent', () => {
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: false,
         contactEmails: ['contact-email-1'],
-        requiredByDate,
+        requiredByDate: futureDate,
         internalNotes: 'internal-notes-1',
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
@@ -341,7 +343,6 @@ describe('OrderDetailsComponent', () => {
 
     spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
-    const requiredByDate = new Date();
     orderSubject.next({
       accountNumber: 'account-no-2',
       billing: {
@@ -355,7 +356,7 @@ describe('OrderDetailsComponent', () => {
       projectName: 'project-name-1',
       projectId: 'project-id-1',
       number: 'purchase-order-no-2',
-      requiredByDate,
+      requiredByDate: futureDate,
       erpSync: mockErp,
       delivery: {
         address1: 'address-1'
@@ -377,7 +378,7 @@ describe('OrderDetailsComponent', () => {
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: false,
         contactEmails: ['contact-email-2'],
-        requiredByDate,
+        requiredByDate: futureDate,
         internalNotes: 'internal-notes-2',
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
@@ -399,7 +400,6 @@ describe('OrderDetailsComponent', () => {
 
     spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
-    const requiredByDate = new Date();
     orderSubject.next({
       accountNumber: 'account-no-3',
       billing: {
@@ -413,7 +413,7 @@ describe('OrderDetailsComponent', () => {
       projectName: 'project-name-1',
       projectId: 'project-id-1',
       number: 'purchase-order-no-3',
-      requiredByDate,
+      requiredByDate: futureDate,
       erpSync: mockErp,
       delivery: {
         address1: 'address-1'
@@ -435,7 +435,7 @@ describe('OrderDetailsComponent', () => {
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: false,
         contactEmails: ['contact-email-3'],
-        requiredByDate,
+        requiredByDate: futureDate,
         internalNotes: 'internal-notes-3',
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
@@ -451,7 +451,6 @@ describe('OrderDetailsComponent', () => {
       validateSelectedContacts: () => { },
     } as any;
 
-    const requiredByDate = new Date();
     orderBehaviorSubject$.next({
       accountNumber: 'account-no-1',
       billing: mockBillingAddress,
@@ -465,7 +464,7 @@ describe('OrderDetailsComponent', () => {
       projectName: 'project-name-1',
       projectId: 'project-id-1',
       number: 'purchase-order-no-1',
-      requiredByDate,
+      requiredByDate: futureDate,
       delivery: mockDeliveryAddress,
       status: { value: OrderStatusEnum.Draft },
       supplierId: 'supplierId',
@@ -802,7 +801,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Draft,
       isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -832,7 +831,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Submitted,
       isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -852,7 +851,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Submitted,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -862,7 +861,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Submitted,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
@@ -892,7 +891,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Declined,
       isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -912,7 +911,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Declined,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -922,7 +921,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Declined,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
@@ -952,7 +951,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Ordered,
       isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -972,10 +971,20 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Ordered,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      valid: true
+    },
+    {
+      status: OrderStatusEnum.Ordered,
+      isEmailToSupplier: true,
+      contactEmails: ['a@test.com'],
+      requiredByDate: futureDate,
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test',
+      erpJobCode: 'erpJobCode-test',
       valid: true
     },
     {
@@ -986,7 +995,17 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
-      valid: true
+      valid: false
+    },
+    {
+      status: OrderStatusEnum.Ordered,
+      isEmailToSupplier: true,
+      contactEmails: ['a@test.com'],
+      requiredByDate: new Date("2022, 01, 01"),
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test',
+      erpJobCode: 'erpJobCode-test',
+      valid: false
     },
   ].forEach((data) =>
     it('validationChanged event should emit the correct validation status of the order details form as form values are changed', () => {
@@ -1384,7 +1403,7 @@ describe('OrderDetailsComponent', () => {
               // Act
               component.orderForm.patchValue({
                 contactEmails: ['email'],
-                requiredByDate: new Date()
+                requiredByDate: futureDate
               });
               fixture.detectChanges();
 
@@ -1496,7 +1515,7 @@ describe('OrderDetailsComponent', () => {
               component.orderForm.patchValue({
                 isEmailToSupplier: true,
                 contactEmails: [],
-                requiredByDate: new Date()
+                requiredByDate: futureDate
               });
 
               component.submit();
@@ -1516,7 +1535,7 @@ describe('OrderDetailsComponent', () => {
               // Act
               component.orderForm.patchValue({
                 contactEmails: ['email'],
-                requiredByDate: new Date()
+                requiredByDate: futureDate
               });
 
               // Assert
@@ -1539,7 +1558,7 @@ describe('OrderDetailsComponent', () => {
                   // Act
                   component.orderForm.patchValue({
                     contactEmails: ['email'],
-                    requiredByDate: new Date()
+                    requiredByDate: futureDate
                   });
 
                   // Assert
@@ -1559,7 +1578,7 @@ describe('OrderDetailsComponent', () => {
                   component.orderForm.patchValue({
                     isEmailToSupplier: true,
                     contactEmails: [],
-                    requiredByDate: new Date()
+                    requiredByDate: futureDate
                   });
 
                   component.submit();
@@ -1836,7 +1855,7 @@ describe('OrderDetailsComponent', () => {
             // Act
             component.orderForm.patchValue({
               contactEmails: ['email'],
-              requiredByDate: new Date()
+              requiredByDate: futureDate
             });
             fixture.detectChanges();
 
@@ -1863,7 +1882,7 @@ describe('OrderDetailsComponent', () => {
             component.orderForm.patchValue({
               isEmailToSupplier: true,
               contactEmails: [],
-              requiredByDate: new Date()
+              requiredByDate: futureDate
             });
 
             component.submit();
@@ -1883,7 +1902,7 @@ describe('OrderDetailsComponent', () => {
             // Act
             component.orderForm.patchValue({
               contactEmails: ['email'],
-              requiredByDate: new Date()
+              requiredByDate: futureDate
             });
 
             // Assert
@@ -1905,7 +1924,7 @@ describe('OrderDetailsComponent', () => {
               // Act
               component.orderForm.patchValue({
                 contactEmails: ['email'],
-                requiredByDate: new Date()
+                requiredByDate: futureDate
               });
 
               // Assert
