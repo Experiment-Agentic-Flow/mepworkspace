@@ -19,5 +19,15 @@
     "confirmation": "Confirmation",
     "exitScreenConfirmMessage": "You have selected to exit the screen, Please note, Your inputs will not be saved. Do you wish to exit without saving? Please Confirm!",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "property":{
+        "header": "Property Header",
+        "group": "Property Group",
+        "headerBefore": "Property Header Before",
+        "headerAfter": "Property Header After",
+        "value": "Property Value",
+        "valueType": "Property Value Type",
+        "valueBefore": "Property Value Before",
+        "valueAfter": "Property Value After"
+    }   
 }
