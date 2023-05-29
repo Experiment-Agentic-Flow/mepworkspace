@@ -139,7 +139,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
     });
   });
 
-  describe('cancelQuantityTakeoff', () => {
+  describe('perimeterUpdated', () => {
     it('should update perimeter', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
@@ -148,6 +148,18 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       subject.perimeterUpdated(1);
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemQuantitiesAction.quantityTakeoffItemPerimeterUpdated({value: 1}));
+    });
+  });
+
+  describe('clearState', () => {
+    it('should clear quatities state', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
+      subject.clearState();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffItemQuantitiesAction.clearState());
     });
   });
 });
