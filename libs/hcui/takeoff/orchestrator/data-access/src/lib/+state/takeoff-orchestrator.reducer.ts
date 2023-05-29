@@ -11,6 +11,7 @@ export interface TakeoffOrchestratorState {
   unlinkInformation: { success: boolean };
   linkInformation: { success: boolean };
   deleteTakeoffInformation: { success: boolean; annotationGroupId?: string };
+  isUnlinkedFailed: boolean;
 }
 
 export interface TakeoffOrchestratorPartialState {
@@ -23,6 +24,7 @@ export const initialState: TakeoffOrchestratorState = {
   unlinkInformation: undefined,
   linkInformation: undefined,
   deleteTakeoffInformation: undefined,
+  isUnlinkedFailed: false
 };
 
 export const takeoffOrchestratorReducer = createReducer(
@@ -38,10 +40,16 @@ export const takeoffOrchestratorReducer = createReducer(
   on(TakeoffOrchestratorActions.unlinkLineItemAnnotationSuccess, (state, action) => ({
     ...state,
     unlinkInformation: action.unlinkInformation,
+    isUnlinkedFailed: false
   })),
   on(TakeoffOrchestratorActions.unlinkLineItemAnnotationCompleted, (state, _) => ({
     ...state,
     unlinkInformation: undefined,
+    isUnlinkedFailed: false
+  })),
+  on(TakeoffOrchestratorActions.unlinkAnnotationFailed, (state, _) => ({
+    ...state,
+    isUnlinkedFailed: true
   })),
   on(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess, (state, action) => ({
     ...state,

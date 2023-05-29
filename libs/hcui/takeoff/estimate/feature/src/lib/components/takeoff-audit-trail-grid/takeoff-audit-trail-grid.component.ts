@@ -386,6 +386,21 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.isDeleteTakeoffSagaEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isDeleteTakeoffSagaEnabled = enabled;
     });
+
+    combineLatest([
+      this.stateService.featureLinkUnlinkAnnotation$,
+      this.stateService.isUnlinkedFailed$,
+    ])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(
+          ([featureLinkUnlinkAnnotation, isUnlinkedFailed]) => featureLinkUnlinkAnnotation && isUnlinkedFailed 
+        )
+      )
+      .subscribe(() => {
+        this.onToggleSpinner(false);
+        this.refreshGrid();
+      });
   }
 
   private addNoDataText(event: any) {

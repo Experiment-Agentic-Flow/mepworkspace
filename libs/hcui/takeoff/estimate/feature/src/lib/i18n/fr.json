@@ -183,7 +183,8 @@
     "size": "Dimensions"
   },
   "unlinkAnnotation": {
-    "successUnlink": "[Successfully unlinked item from annotation]"
+    "successUnlink": "Article dissocié de l'annotation avec succès",
+    "failedUnlink": "Erreur lors de l'association de l'article à l'annotation"
   },
   "linkAnnotation": {
     "successLink": "L'article a bien été associé à l'annotation"
