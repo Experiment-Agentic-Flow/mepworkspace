@@ -20,6 +20,7 @@ export const ngrxSignalr = {
 export class TakeoffOrchestratorFacade {
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
   isLinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
+  isLinkedFailed$ = this.store.select(takeoffOrchestratorQuery.getLinkFailedResult);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
 
   constructor(

@@ -59,7 +59,6 @@ import {
   updateDescriptionsByTakeoffIdsSuccess,
   updateLinkedViewAnnotationSuccess,
   unlinkAnnotationSuccess,
-  linkAnnotationError,
 } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
@@ -713,14 +712,6 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: annotationGroups
-      };
-      break;
-    }
-
-    case linkAnnotationError.type: {
-      state = {
-        ...state,
-        annotationGroups: [...state.annotationGroups]
       };
       break;
     }

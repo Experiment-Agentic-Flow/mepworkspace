@@ -13,6 +13,11 @@ export const getLinkSuccessResult = createSelector(
   (state: TakeoffOrchestratorState) => state.linkInformation?.success
 );
 
+export const getLinkFailedResult = createSelector(
+  getTakeoffOrchestratorState,
+  (state: TakeoffOrchestratorState) => state.isLinkedFailed
+);
+
 export const getDeleteTakeoffSuccessResult = createSelector(
   getTakeoffOrchestratorState,
   (state: TakeoffOrchestratorState) => state.deleteTakeoffInformation?.success
@@ -21,5 +26,6 @@ export const getDeleteTakeoffSuccessResult = createSelector(
 export const takeoffOrchestratorQuery = {
   getUnlinkSuccessResult,
   getLinkSuccessResult,
-  getDeleteTakeoffSuccessResult
+  getDeleteTakeoffSuccessResult,
+  getLinkFailedResult
 };
