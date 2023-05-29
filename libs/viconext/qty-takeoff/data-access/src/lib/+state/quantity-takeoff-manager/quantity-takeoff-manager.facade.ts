@@ -6,7 +6,7 @@ import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selecto
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 
 /**
- * Ngrx facade for the AddTakeoffItemDetailsComponent
+ * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
  */
 @Injectable({ providedIn: 'any' })

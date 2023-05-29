@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Actions, ofType } from '@ngrx/effects';
+import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
-import * as QuantityTakeoffAction from '../quantity-takeoff.actions';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 import * as quantityTakeoffItemQuantitiesQuery from './quantity-takeoff-item-quantities.selectors';
 
