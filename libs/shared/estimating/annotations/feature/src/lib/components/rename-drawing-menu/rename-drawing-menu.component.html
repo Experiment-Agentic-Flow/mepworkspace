@@ -1,4 +1,4 @@
 <div id="rename-drawing-menu-container" *transloco="let t; read: 'sharedAnnotations.drawings'">
-  <button>{{ t('autoRenameDrawing') }}</button>
+  <button (click)="onSelectAutoRename()">{{ t('autoRenameDrawing') }}</button>
   <button (click)="onSelectManualRename()">{{ t('manualRenameDrawing') }}</button>
 </div>
