@@ -1,35 +1,21 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
-import { custom } from 'devextreme/ui/dialog';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Injectable({ providedIn: 'root' })
 export class ConfirmationPopupService {
   readonly translationBaseSelector = 'settings.settings';
-  public dialogFns: DialogFnsType = { alert, custom };
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService, private dialogService: MepDialogService) {}
 
   showConfirmationDialog() {
-    return this.dialogFns.custom({
-      title: 'Confirmation',
-      messageHtml: this.translocoService.translate(`${this.translationBaseSelector}.cancelWarningMessage`),
-      buttons: [
-        {
-          text: this.translocoService.translate(`${this.translationBaseSelector}.no`),
-          elementAttr: { class: 'modal-blue-button' },
-          onClick: () => {
-            return false;
-          },
-        },
-        {
-          text: this.translocoService.translate(`${this.translationBaseSelector}.yesCancel`),
-          onClick: () => {
-            return true;
-          },
-        },
-      ],
-      showTitle: true,
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${this.translationBaseSelector}.confirmation`),
+      message: this.translocoService.translate(`${this.translationBaseSelector}.cancelWarningMessage`),
+      primaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.yesCancel`),
+      secondaryButtonText: this.translocoService.translate(`${this.translationBaseSelector}.no`),
     });
+
+    return this.dialogService.customDialog(dialogOptions);
   }
 }
