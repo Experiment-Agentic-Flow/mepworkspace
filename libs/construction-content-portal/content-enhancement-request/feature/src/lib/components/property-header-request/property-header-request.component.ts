@@ -20,10 +20,10 @@ export class PropertyHeaderRequestComponent implements OnInit {
   constructor( private translocoService: TranslocoService  ) { }
 
   ngOnInit(): void {
-    this.onpropertyHeaderRequestPopulateData();
+    this.onPropertyHeaderRequestPopulateData();
   }
 
-  public onpropertyHeaderRequestPopulateData(){
+  public onPropertyHeaderRequestPopulateData(){
     this.propertyHeaderRequestData = propertyHeaderRequestMock;
   }
 
