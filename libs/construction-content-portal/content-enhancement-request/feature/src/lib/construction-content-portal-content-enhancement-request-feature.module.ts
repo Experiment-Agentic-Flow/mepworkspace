@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { featureScopeName, featureScopeLoader } from './transloco.scope';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ContentLifecycleRequestComponent } from './components/content-lifecycle-request/content-lifecycle-request.component';
 import { Route, RouterModule } from '@angular/router';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -26,6 +25,9 @@ import {
   DxDropDownButtonModule,
   DxRadioGroupModule
 } from 'devextreme-angular';
+
+import { ContentLifecycleRequestComponent } from './components/content-lifecycle-request/content-lifecycle-request.component';
+import { ManufacturerRequestComponent } from './components/manufacturer-request/manufacturer-request.component'
 export const contentEnhancementRequestFeatureRoutes: Route[] = [
   {
     path: 'contentLifeCycleRequest',
@@ -34,6 +36,15 @@ export const contentEnhancementRequestFeatureRoutes: Route[] = [
     data:{
       menuType: "Home",
       menuItemIds: ['menuContentLifecycleRequest']
+    }
+  },
+  {
+    path: 'manufacturerRequest',
+    component: ManufacturerRequestComponent,
+    canDeactivate: [CanDeactivateGuard],
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuManufactureRequest']
     }
   }
 ];
@@ -61,7 +72,8 @@ export const contentEnhancementRequestFeatureRoutes: Route[] = [
     DxRadioGroupModule
   ],
   declarations: [
-    ContentLifecycleRequestComponent
+    ContentLifecycleRequestComponent,
+    ManufacturerRequestComponent
   ],
   providers: [
     {
