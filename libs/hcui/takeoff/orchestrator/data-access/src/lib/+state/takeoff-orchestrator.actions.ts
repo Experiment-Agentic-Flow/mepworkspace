@@ -50,7 +50,7 @@ export const startDeleteTakeoff = createAction(
 
 export const deleteTakeoff = createAction(
   '[TakeoffOrchestrator] Delete Takeoff',
-  props<{ deleteItem: { estimateLineItemIdList: string []; annotationGroupId: string; estimateId: string } }>()
+  props<{ deleteItem: { estimateLineItemIdList: string[]; annotationGroupId: string; estimateId: string } }>()
 );
 
 export const deleteTakeoffSuccess = createAction(
@@ -58,17 +58,21 @@ export const deleteTakeoffSuccess = createAction(
   props<{ deleteInformation: { success: boolean, annotationGroupId: string }; }>()
 );
 
-export const deleteTakeoffFailed = createAction('[TakeoffOrchestrator] Delete Takeoff Failed');
+export const deleteTakeoffFailed = createAction('[TakeoffOrchestrator] Delete Takeoff Failed',
+  props<{ deleteErrorInformation: { errorMessage?: string } }>());
 export const deleteTakeoffCompleted = createAction('[TakeoffOrchestrator] Delete Takeoff Completed');
 
 export const linkLineItemAnnotation = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation',
-  props<{ linkItem: { 
-    annotationGroupId: string, 
-    count: number,
-    estimateId: string,
-    estimateLineItemId: string,  
-    length: number } }>()
+  props<{
+    linkItem: {
+      annotationGroupId: string,
+      count: number,
+      estimateId: string,
+      estimateLineItemId: string,
+      length: number
+    }
+  }>()
 );
 
 export const linkLineItemAnnotationSuccess = createAction(
