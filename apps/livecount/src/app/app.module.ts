@@ -103,7 +103,6 @@ import { HotkeyModule } from 'angular2-hotkeys';
 import { SignalREffects } from 'ngrx-signalr';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
-import { NgxResizeObserverModule } from 'ngx-resize-observer';
 import * as env from '../environments/environment';
 import { metaReducers } from './+state/app.reducer';
 import { LoginEffects } from './+state/login/login.effects';
@@ -223,7 +222,6 @@ import { SetJobComponent } from './set-job/set-job.component';
     SharedApplicationNavigationFeatureModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
-    NgxResizeObserverModule,
     LivecountProjectsFeatureModule,
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',
