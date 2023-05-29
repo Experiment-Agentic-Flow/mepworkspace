@@ -183,7 +183,8 @@
     "size": "Abmessung"
   },
   "unlinkAnnotation": {
-    "successUnlink": "[Successfully unlinked item from annotation]"
+    "successUnlink": "Verknüpfung zwischen Artikel und Anmerkung wurde erfolgreich aufgehoben",
+    "failedUnlink": "Artikel konnte nicht mit Anmerkung verknüpft werden"
   },
   "linkAnnotation": {
     "successLink": "Artikel erfolgreich mit Anmerkung verknüpft"
