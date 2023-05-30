@@ -217,7 +217,7 @@
                 <label
                   class="theme-input-label margin-bottom-8"
                   data-test-label="required-date"
-                  [class.theme-input-required-asterisk]="(order.isDigital || !isOrderDraft || orderForm.get('isEmailToSupplier').value) && orderForm.get('requiredByDate').errors?.required"
+                  [class.theme-input-required-asterisk]="isRequiredByDateMissing()"
                 >
                   {{ t('requiredDate') }}
                 </label>
