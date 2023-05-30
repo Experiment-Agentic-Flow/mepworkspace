@@ -16,7 +16,12 @@ export class ImageService {
     });
   }
 
-  async getCroppedImageDataURLs(areas: any[], url: string, padding: number, rotation: number = 0): Promise<string[]> {
+  async getCroppedImageDataURLs(
+    areas: { width: number; height: number; x: number; y: number }[],
+    url: string,
+    padding: number,
+    rotation: number = 0
+  ): Promise<string[]> {
     const result: string[] = [];
     let img = this.imageCache[url];
 
@@ -28,16 +33,16 @@ export class ImageService {
 
     const cropCanvas = document.createElement('canvas');
     areas.forEach((item) => {
-      const centerX = item.patternX;
-      const centerY = img.height - item.patternY;
-      const key = this.getDataUrlKey(centerX, centerY, item.patternWidth, item.patternHeight, padding, rotation);
+      const centerX = item.x;
+      const centerY = img.height - item.y;
+      const key = this.getDataUrlKey(centerX, centerY, item.width, item.height, padding, rotation);
       const cachedDataUrl = this.dataUrlCache[key];
       if (cachedDataUrl) {
         result.push(cachedDataUrl);
       } else {
         // draw cropped image
-        const sourceWidth = item.patternWidth + padding;
-        const sourceHeight = item.patternHeight + padding;
+        const sourceWidth = item.width + padding;
+        const sourceHeight = item.height + padding;
 
         const sourceX = centerX - sourceWidth / 2;
         const sourceY = centerY - sourceHeight / 2;
@@ -66,7 +71,7 @@ export class ImageService {
         result.push(dataUrl);
       }
     });
-    
+
     return result;
   }
 
