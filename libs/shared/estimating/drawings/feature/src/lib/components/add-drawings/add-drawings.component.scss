@@ -2,31 +2,25 @@
 
 #addDrawingsAndUploadContainer {
   height: 100%;
-  display: flex;
-  flex-direction: column;
-
-  #container {
-    flex: 1 1 auto;
-    overflow-y: auto;
-  }
 
   #addDrawingsDescription {
-    font-size: 15px;
+    font-size: $font-size-14;
     margin: 18px 0px;
   }
 
-  .file-manager-container {
+  .add-from-file-tab {
     display: flex;
+    border: 1px solid $col_neutral_gray_2;
   }
 
   #tabsContainer {
     display: flex;
     gap: 16px;
-    border-bottom: 1px solid $col_neutral_gray_light;
+    border-bottom: 1px solid $col_neutral_gray_2;
     cursor: default;
 
     div {
-      font-size: 16px;
+      font-size: $font-size-16;
       padding: 0px 24px 13px;
     }
 
@@ -41,7 +35,51 @@
   .add-drawings-modal-buttons {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
     gap: $spacing-02;
     margin-top: $spacing-03;
+  }
+
+  #drawings-file-view-container {
+    height: 360px;
+  }
+
+  #tree-view-container {
+    height: 385px;
+  }
+
+  #drawings-table {
+    width: 100%;
+    border-left: 1px solid $col_neutral_gray_2;
+  }
+
+  #all-drawings-checkbox,
+  .drawing-item-checkbox {
+    accent-color: #217cbb;
+    width: 16px;
+    height: 16px;
+  }
+
+  #all-drawings-label,
+  .drawing-item-label {
+    font-size: $font-size-14;
+    display: flex;
+    align-items: center;
+    gap: $spacing-04;
+    border-bottom: 1px solid $col_neutral_gray_2;
+    padding: 14px;
+    margin: 0;
+  }
+
+  #all-drawings-label {
+    background-color: $col_neutral_gray_light;
+    font-weight: bold;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  #selected-drawings-counter {
+    font-size: $font-size-12;
+    margin-right: 10px;
   }
 }

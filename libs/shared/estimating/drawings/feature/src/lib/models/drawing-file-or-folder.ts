@@ -4,6 +4,7 @@ export type DrawingFileOrFolder = {
   parentId: string;
   type: string;
   selected: boolean;
+  icon: string;
 };
 
 export const FILE_TYPE = 'FILE';

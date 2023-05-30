@@ -34,6 +34,7 @@ export class AddDrawingsComponent implements OnDestroy {
           parentId: fileOrFolder.pid === selectedProject.rootId ? undefined : fileOrFolder.pid,
           type: fileOrFolder.tp,
           selected: false,
+          icon: './assets/shared/images/folder-closed.svg'
         };
       });
 
@@ -71,7 +72,7 @@ export class AddDrawingsComponent implements OnDestroy {
     });
 
     this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      this.stateService.getFilesAndFolders(selectedProject.id);
+      this.stateService.getFilesAndFolders();
     });
   }
 

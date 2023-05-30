@@ -1,8 +1,8 @@
-<div class="file-manager-container">
   <dx-tree-view
     width="300px"
     [items]="drawingsFilesOrFolders"
     [selectByClick]="false"
+    scrollDirection="both"
     showCheckBoxesMode="normal"
     selectionMode="multiple"
     dataStructure="plain"
@@ -15,4 +15,3 @@
     (onItemRendered)="onItemRendered($event)"
   >
   </dx-tree-view>
-</div>

@@ -1,0 +1,32 @@
+:host ::ng-deep {
+  .dx-treeview-item .dx-treeview-item-content > .dx-icon {
+    height: 20px;
+    width: 20px;
+    left: 45px;
+    position: relative;
+  }
+
+  .dx-treeview-item-with-checkbox .dx-checkbox {
+    top: 7px;
+    left: 55px;
+  }
+
+  .dx-treeview-toggle-item-visibility {
+    top: -1px;
+    left: 20px;
+  }
+
+  .dx-checkbox-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .dx-treeview-item .dx-treeview-item-content span {
+    position: relative;
+    left: 47px;
+  }
+
+  .dx-treeview-node {
+    padding-left: 0px;
+  }
+}

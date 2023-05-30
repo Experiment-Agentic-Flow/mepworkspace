@@ -1,19 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { StateService, ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { of, ReplaySubject, throwError } from 'rxjs';
+import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { ProjectsConfig } from '../config/projectsConfig';
 import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsEffects } from './projects.effects';
 import { ProjectsFacade } from './projects.facade';
+import { FSObject } from 'trimble-connect-sdk';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
+  let projectsFacade: ProjectsFacade;
   let effects: ProjectsEffects;
   let projectsServiceStub = {};
 
@@ -24,14 +26,18 @@ describe('ProjectsEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
+    projectsFacade = MockService(ProjectsFacade, {
+      selectedProjectId$: EMPTY,
+    });
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule],
       providers: [
         ProjectsEffects,
         { provide: ProjectsService, useFactory: () => projectsServiceStub },
         { provide: ProjectsConfig, useFactory: () => projectsConfig },
+        { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
-        { provide: ProjectsFacade, useFactory: () => {} },
         provideMockActions(() => actions$),
         {
           provide: TRANSLOCO_CONFIG,
@@ -39,8 +45,6 @@ describe('ProjectsEffects', () => {
         },
       ],
     });
-
-    effects = <ProjectsEffects>TestBed.inject(ProjectsEffects);
   });
 
   it('should be created', () => {
@@ -73,6 +77,8 @@ describe('ProjectsEffects', () => {
         ])
       );
       let result;
+
+      effects = TestBed.inject(ProjectsEffects);
       effects.loadProjects$.subscribe((action) => (result = action));
 
       //Act
@@ -85,6 +91,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should set the currentUserRole to undefined if role is not found for the project', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
 
       const expectedResult = [
@@ -114,6 +121,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch loadProjectsError action when error is thrown from getAllProjects on the service ', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectsData = [{ name: 'Project 1' }];
       service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(throwError('error'));
@@ -138,6 +146,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch loadProjectsError action when error is thrown from getCurrentUserRoleForAllProjects on the service ', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectsData = [{ name: 'Project 1' }];
       service.getAllProjects = jasmine
@@ -160,6 +169,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch loadProjectsError action when error is thrown from both service calls', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectsData = [{ name: 'Project 1' }];
       service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(throwError('error'));
@@ -183,6 +193,7 @@ describe('ProjectsEffects', () => {
   describe('setCustomersConnectLicenseId$', () => {
     it(`should call getUsersConnectLicenses() method and dispatch setCustomersConnectLicenseIdSuccess action with the license Id that has an accountId and sku
         equal to the customers current account id and product sku`, () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const licenses = [
         {
@@ -226,6 +237,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should call getUsersConnectLicenses() method and dispatch setCustomersConnectLicenseIdFailure action if the accountId doesnt match any in the licenses list', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const licenses = [
         {
@@ -268,6 +280,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch setCustomersConnectLicenseIdFailure action when error is thrown from service ', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectsData = [{ name: 'Project 1' }];
       service.getUsersConnectLicenses = jasmine
@@ -287,6 +300,7 @@ describe('ProjectsEffects', () => {
 
   describe('createProject$', () => {
     it('should call createProject() method and dispatch createProjectSuccess action with the created project when service responds', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectCreated = { id: '123456', name: 'Project 1' };
       service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
@@ -306,6 +320,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should call createProject() method and set currentUserRole to ADMIN', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectCreated = { id: '123456', name: 'Project 1' };
       service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
@@ -325,6 +340,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should call addUsersToProject on the service if the project has users and dispatch createProjectSuccess action with the created project when service responds', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectCreated = { id: '123456', name: 'Project 1' };
       service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
@@ -349,6 +365,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should show a toast error for 5 seconds with the user if the user failed to be invited to the project and error to the console but still return project created success', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectCreated = { id: '123456', name: 'Project 1' };
       service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
@@ -384,6 +401,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch createProjectError action when error is thrown from service ', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectsData = [{ name: 'Project 1' }];
       service.createProject = jasmine.createSpy('createProject').and.returnValue(throwError('error'));
@@ -405,6 +423,7 @@ describe('ProjectsEffects', () => {
 
   describe('editProject$', () => {
     it('should call editProject() method and dispatch editProjectSuccess action with the edited project when service responds', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectCreated = { id: '123456', name: 'Project 1' };
       service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectCreated));
@@ -425,6 +444,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should set the currentUserRole after the service has returned the saved project ', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectCreated = { id: '123456', name: 'Project 1' };
       service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectCreated));
@@ -447,6 +467,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should call addUsersToProject on the service if the project has users to add and dispatch editProjectSuccess action with the edited project when service responds', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectEdited = { id: '123456', name: 'Project 1' };
       service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectEdited));
@@ -472,6 +493,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should show a toast error message with failed user info if adding users failed AND return project edited success', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectEdited = { id: '123456', name: 'Project 1' };
       service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectEdited));
@@ -508,6 +530,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should show a toast error message with combined error messages with user info if adding users failed AND removing users failed AND return project edited success', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const projectEdited = { id: '123456', name: 'Project 1' };
       service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectEdited));
@@ -551,6 +574,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch editProjectError action when error is thrown from service and not make calls to add or remove users', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       service.editProject = jasmine.createSpy('editProject').and.returnValue(throwError('error'));
       service.addUsersToProject = jasmine.createSpy('addUsersToProject').and.returnValue(of({ id: 'asdf' }));
@@ -577,6 +601,7 @@ describe('ProjectsEffects', () => {
 
   describe('deleteProject$', () => {
     it('should call deleteProject() method and dispatch deleteProjectSuccess action with the deleted projects id when service responds', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       service.deleteProject = jasmine.createSpy('deleteProject').and.returnValue(of(''));
       let result;
@@ -591,6 +616,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch deleteProjectError action when error is thrown from service ', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       service.deleteProject = jasmine.createSpy('deleteProject').and.returnValue(throwError('error'));
       let result;
@@ -607,6 +633,7 @@ describe('ProjectsEffects', () => {
 
   describe('loadUsersForProject$', () => {
     it('should call getUsersForProject() method and dispatch loadUsersForProjectSuccess action with the object from service response', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       service.getUsersForProject = jasmine.createSpy('getUsersForProject').and.returnValue(of(<any>[]));
       let result;
@@ -621,6 +648,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch loadUsersForProjectFailure action when an error occurs on service side', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       service.getUsersForProject = jasmine.createSpy('getUsersForProject').and.returnValue(throwError('error'));
       let result;
@@ -637,6 +665,7 @@ describe('ProjectsEffects', () => {
 
   describe('loadProject$', () => {
     it('should get the project and dispatch a getProjectSucess action', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const mockProject1 = { id: 'proj1', name: 'Project 1', license: { accounts: [{ accountId: 'abc42' }] } };
       const service = TestBed.inject(ProjectsService);
       service.getProject = jasmine.createSpy('getProject').and.returnValue(of(mockProject1));
@@ -650,6 +679,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch loadProjectsError action when error is thrown', () => {
+      effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       service.getProject = jasmine.createSpy('getProject').and.returnValue(throwError('error'));
 
@@ -659,6 +689,52 @@ describe('ProjectsEffects', () => {
 
       expect(service.getProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.getProjectFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('getFilesAndFolders$', () => {
+    it('should get files and folders for current project', (done) => {
+      projectsFacade.selectedProjectId$ = of('selected-project-id');
+      const service = TestBed.inject(ProjectsService);
+      service.getFilesAndFolders = jasmine.createSpy('getFilesAndFolders').and.returnValue(
+        of({
+          items: [
+            { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+            { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+          ] as FSObject[],
+        })
+      );
+
+      effects = TestBed.inject(ProjectsEffects);
+      effects.getFilesAndFolders$.subscribe((result) => {
+        expect(service.getFilesAndFolders).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(
+          ProjectsActions.getFilesAndFoldersSuccess({
+            filesAndFolders: [
+              { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+              { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+            ],
+          })
+        );
+        done();
+      });
+
+      actions$.next(ProjectsActions.getFilesAndFolders());
+    });
+
+    it('should dispatch getFilesAndFoldersFailure action when error is thrown', (done) => {
+      projectsFacade.selectedProjectId$ = of('selected-project-id');
+      const service = TestBed.inject(ProjectsService);
+      service.getFilesAndFolders = jasmine.createSpy('getProject').and.returnValue(throwError('error'));
+
+      effects = TestBed.inject(ProjectsEffects);
+      effects.getFilesAndFolders$.subscribe((result) => {
+        expect(service.getFilesAndFolders).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(ProjectsActions.getFilesAndFoldersFailure({ error: 'error' }));
+        done();
+      });
+
+      actions$.next(ProjectsActions.getFilesAndFolders());
     });
   });
 });

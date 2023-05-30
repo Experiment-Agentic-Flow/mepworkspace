@@ -566,15 +566,4 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   toggleAddDrawingModal() {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
   }
-
-  onContentReady(event) {
-    const contentElement = event.component.content();
-    if (event.element.id === 'addDrawingsModalId') {
-      contentElement.style.padding = '16px 16px 0';
-
-      contentElement.onmousewheel = function (e) {
-        e.stopPropagation();
-      };
-    }
-  }
 }

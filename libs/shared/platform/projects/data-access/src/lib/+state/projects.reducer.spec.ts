@@ -1,6 +1,7 @@
-import { initialState, projectsReducer } from './projects.reducer';
-import * as ProjectsActions from './projects.actions';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { FSObject } from 'trimble-connect-sdk';
+import * as ProjectsActions from './projects.actions';
+import { initialState, projectsReducer } from './projects.reducer';
 
 describe('Projects Reducer', () => {
   describe('loadProjectsSuccess', () => {
@@ -249,6 +250,31 @@ describe('Projects Reducer', () => {
       // Assert
       expect(newState.selectedProjectId).toEqual('test');
       expect(newState.selectedProject).toEqual(<any>{ name: 'test', id: 'test', extraPropertyFromService: 'test' });
+    });
+  });
+
+  describe('getFilesAndFoldersSuccess', () => {
+    it('should set the files and folders', () => {
+      // Act
+      const action = ProjectsActions.getFilesAndFoldersSuccess({
+        filesAndFolders: [
+          { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+          { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+        ] as FSObject[],
+      });
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          filesAndFolders: [],
+        },
+        action
+      );
+
+      // Assert
+      expect(newState.filesAndFolders).toEqual([
+        { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+        { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+      ]);
     });
   });
 });
