@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { FilterOptions, QuantityTakeoffFacade, QuantityTakeoffService, RequestOptions } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { take } from 'rxjs/operators';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
-import mockTakeoffItems from '../../assets/mock-data/takeoff-items.json';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 
