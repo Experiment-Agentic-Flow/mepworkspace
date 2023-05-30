@@ -66,11 +66,20 @@ export class TakeoffItemGridColumnDefinition {
       dataField: field,
       caption: this.translocoService.translate('qtyTakeoffFeature.columnHeaders.'+caption),
       allowSorting: false,
+      allowEditing: true,
       allowSearch: true,
       allowFiltering: false,
       minWidth: 200,
       width: '30%',
-      visible: false
+      visible: false,
+      customCellTemplate: {
+        templateName: 'cellValidationTemplate',
+        component: CellValidationComponent,
+      },
+      customEditCellTemplate: {
+        templateName: 'cellValidationEditTemplate',
+        component: CellValidationEditTemplateComponent,
+      },
     });
   }
 
