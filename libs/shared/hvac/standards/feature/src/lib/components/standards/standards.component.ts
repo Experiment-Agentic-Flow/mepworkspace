@@ -110,15 +110,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   setupBreadcrumbs() {
-    this.defaultBreadcrumbs.push({
+    this.defaultBreadcrumbs = [{
       id: 'landingPageBreadcrumb',
       name: this.translocoService.translate('hvacStandards.navigation.landing'),
       path: '/'
-    });
-    this.defaultBreadcrumbs.push({
+    },
+    {
       id: 'standardsPageBreadcrumb',
       name: this.translocoService.translate('hvacStandards.navigation.standards'),
-    });
+    }];
     this.breadcrumbs = this.defaultBreadcrumbs;
   }
 
