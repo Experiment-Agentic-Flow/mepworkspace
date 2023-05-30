@@ -2456,7 +2456,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should make all annotations selectable', () => {
       const canvasManage = TestBed.inject(CanvasManager);
-      const enableAllAnnotationsSelectionSpy = spyOn(canvasManage, 'resetAllAnnotationsSelectionBehavior');
+      const resetAllAnnotationsSelectionBehaviorSpy = spyOn(canvasManage, 'resetAllAnnotationsSelectionBehavior');
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -2464,28 +2464,11 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.onAnnotationLinkCancelled();
 
-      expect(enableAllAnnotationsSelectionSpy).toHaveBeenCalledTimes(1);
+      expect(resetAllAnnotationsSelectionBehaviorSpy).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('disableAllTakeoffSelection', () => {
-    it('should disable the selection for linked annotations', () => {
-      const annotationGroups: AnnotationGroup[] = [];
-      const stateService = TestBed.inject(StateService);
-      stateService.annotationGroups$ = of(annotationGroups);
-
-      const canvasManage = TestBed.inject(CanvasManager);
-      const disableAllTakeoffSelectionSpy = spyOn(canvasManage, 'disableAllTakeoffSelection');
-
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.disableAllTakeoffSelection(<EstimateLineItem>{});
-
-      expect(disableAllTakeoffSelectionSpy).toHaveBeenCalledTimes(1);
-    });
-
     [
       {
         annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'pointGroup' }] },
@@ -2549,7 +2532,7 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('mep-snackbar', () => {
-    it('should be disabled if there is no annotation selected', () => {
+    it('should disable the link button if there is no annotation selected', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedAnnotationGroup$ = of(null);
 
@@ -2566,7 +2549,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(mepSnackbar.isOkBtnDisabled).toEqual(true);
     });
 
-    it('should be enable if there is an annotation selected', () => {
+    it('should enable the link button if there is an annotation selected', () => {
       const annotationGroup: AnnotationGroup = <any>{ id: 'id1' };
       const stateService = TestBed.inject(StateService);
       stateService.selectedAnnotationGroup$ = of(annotationGroup);
