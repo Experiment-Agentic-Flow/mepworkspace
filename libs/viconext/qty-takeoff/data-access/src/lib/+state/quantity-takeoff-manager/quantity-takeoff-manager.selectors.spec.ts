@@ -1,0 +1,53 @@
+import { QUANTITY_TAKEOFF_FEATURE_KEY, QuantityTakeoffIdState, QuantityTakeoffPartialState, QuantityTakeoffState, getQuantityTakeoffState } from '../quantity-takeoff.reducer';
+import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
+import cloneDeep from 'lodash/cloneDeep';
+import { QuantityTakeoffManagerState, initialTakeoffManagerState, quantityTakeoffManagerReducer } from './quantity-takeoff-manager.reducer';
+import { QuantityTakeoffItem, QuantityTakeoffItemDetails } from '@hcworkspace/viconext/qty-takeoff/model';
+
+describe('Takeoff Labor Selectors', () => {
+  let storeState: QuantityTakeoffPartialState;
+  let quantityTakeoffManagerState: QuantityTakeoffManagerState;
+
+  beforeEach(() => {
+    quantityTakeoffManagerState = cloneDeep(initialTakeoffManagerState);
+    storeState = {
+      [QUANTITY_TAKEOFF_FEATURE_KEY]: { quantityTakeoffManager: quantityTakeoffManagerState } as QuantityTakeoffState,
+    };
+  });
+
+  describe('getquantityTakeoffManagerState', () => {
+    it('should return the takeoff quantity state', () => {
+      quantityTakeoffManagerState.selectedRowTakeoffItem = { id: '1', itemDescription: 'item', itemType: 'cable' } as QuantityTakeoffItem;
+      quantityTakeoffManagerState.updatedItemType = 'manual';
+
+      const result = quantityTakeoffManagerQuery.getQuantityTakeoffManagerState(storeState);
+
+      expect(result).toEqual(quantityTakeoffManagerState);
+    });
+  });
+
+  describe('getQuantityTakeoffItemQuantities', () => {
+    it('should return the takeoff quantities from state', () => {
+      quantityTakeoffManagerState.selectedRowTakeoffItem = { id: '1', itemDescription: 'item', itemType: 'cable' } as QuantityTakeoffItem;
+      quantityTakeoffManagerState.updatedItemType = 'manual';
+
+
+      const result = quantityTakeoffManagerQuery.getSelectedRowItem(storeState);
+
+      expect(result).toEqual(quantityTakeoffManagerState.selectedRowTakeoffItem);
+    });
+  });
+
+  describe('getIsItemQuantitiesCount', () => {
+    it('should return the takeoff quantity count from state', () => {
+      quantityTakeoffManagerState.selectedRowTakeoffItem = { id: '1', itemDescription: 'item', itemType: 'cable' } as QuantityTakeoffItem;
+      quantityTakeoffManagerState.updatedItemType = 'manual';
+
+
+      const result = quantityTakeoffManagerQuery.getUpdatedItemType(storeState);
+
+      expect(result).toEqual(quantityTakeoffManagerState.updatedItemType);
+    });
+  });
+
+});
