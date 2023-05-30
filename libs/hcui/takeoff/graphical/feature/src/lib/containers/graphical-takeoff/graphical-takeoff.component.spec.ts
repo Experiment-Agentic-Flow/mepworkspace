@@ -30,7 +30,7 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 
@@ -123,6 +123,12 @@ describe('GraphicalTakeoffComponent', () => {
       resetAllAnnotationsSelectionBehavior() {},
     });
 
+    const annotationObjectInfoStub = MockService(AnnotationObjectInfo, {
+      canGroupBeLinkedWithEstimating() {
+        return false;
+      },
+    });
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -147,6 +153,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: DrawingCanvasSnackbarService, useValue: drawingSnackbarServiceStub },
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessorStub },
         { provide: CanvasManager, useValue: canvasManagerStub },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfoStub },
       ],
     }).compileComponents();
   });
@@ -2481,38 +2488,38 @@ describe('GraphicalTakeoffComponent', () => {
 
     [
       {
-        totalSegments: 0,
+        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'pointGroup' }] },
         lineItem: { isAssembly: true, assemblyType: AssemblyType.Count },
-        isCorrectType: true,
+        canGroupBeLinkedWithEstimating: true,
       },
       {
-        totalSegments: 0,
+        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'pointGroup' }] },
         lineItem: { measureType: ItemMeasureType.Count },
-        isCorrectType: true,
+        canGroupBeLinkedWithEstimating: true,
       },
       {
-        totalSegments: 5,
+        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'connectedLine' }] },
         lineItem: { isAssembly: true, assemblyType: AssemblyType.Length },
-        isCorrectType: true,
+        canGroupBeLinkedWithEstimating: true,
       },
       {
-        totalSegments: 5,
+        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'connectedLine' }] },
         lineItem: { isAssembly: true, assemblyType: AssemblyType.LengthAndCount },
-        isCorrectType: true,
+        canGroupBeLinkedWithEstimating: true,
       },
       {
-        totalSegments: 5,
+        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'connectedLine' }] },
         lineItem: { measureType: ItemMeasureType.Length },
-        isCorrectType: true,
+        canGroupBeLinkedWithEstimating: true,
       },
       {
-        totalSegments: 5,
+        annotationGroup: <AnnotationGroup>{ id: 'id1', annotations: [{ groupType: 'connectedLine' }] },
         lineItem: { measureType: ItemMeasureType.Count },
-        isCorrectType: false,
+        canGroupBeLinkedWithEstimating: false,
       },
     ].forEach((testCase) => {
-      it('disable selection of an annotationGroup if is the wrong type', () => {
-        const annotationGroups: AnnotationGroup[] = <any>[{ id: 'id1' }];
+      it('disable selection of an annotationGroup if canGroupBeLinkedWithEstimating returns false', () => {
+        const annotationGroups: AnnotationGroup[] = <any>[testCase.annotationGroup];
         const stateService = TestBed.inject(StateService);
         stateService.annotationGroups$ = of(annotationGroups);
 
@@ -2520,11 +2527,11 @@ describe('GraphicalTakeoffComponent', () => {
         const disableAllTakeoffSelectionSpy = spyOn(canvasManage, 'disableAllTakeoffSelection');
         const disableAnnotationGroupSelectionSpy = spyOn(canvasManage, 'disableAnnotationGroupSelection');
 
-        const groupQuantities: Quantities = <any>{
-          totalSegments: testCase.totalSegments,
-        };
-        const annotationQuantityProcessor = TestBed.inject(AnnotationQuantityProcessor);
-        spyOn(annotationQuantityProcessor, 'getGroupQuantities').and.returnValue(groupQuantities);
+        const annotationObjectInfo = TestBed.inject(AnnotationObjectInfo);
+        const canGroupBeLinkedWithEstimatingSpy = spyOn(
+          annotationObjectInfo,
+          'canGroupBeLinkedWithEstimating'
+        ).and.returnValue(testCase.canGroupBeLinkedWithEstimating);
 
         const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         const component = fixture.componentInstance;
@@ -2533,7 +2540,10 @@ describe('GraphicalTakeoffComponent', () => {
         component.disableAllTakeoffSelection(<EstimateLineItem>testCase.lineItem);
 
         expect(disableAllTakeoffSelectionSpy).toHaveBeenCalledTimes(1);
-        expect(disableAnnotationGroupSelectionSpy).toHaveBeenCalledTimes(testCase.isCorrectType ? 0 : 1);
+        expect(canGroupBeLinkedWithEstimatingSpy).toHaveBeenCalledTimes(1);
+        expect(disableAnnotationGroupSelectionSpy).toHaveBeenCalledTimes(
+          testCase.canGroupBeLinkedWithEstimating ? 0 : 1
+        );
       });
     });
   });
