@@ -27,21 +27,6 @@ namespace MEP.automation.core.Pages
 
     public void WaitForBigOrangerSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byBigOrangerSpinner);
 
-    public void WaitForContentSearchSpinnerToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byContentSearchSpinner);
-
-    public void WaitUntilContentSearchSpinnerToBeVisible()
-    {
-      try
-      {
-        WaitHelper.WaitUntilElementIsVisible(_byContentSearchSpinner, Times.TEN_SECONDS);
-      }
-      catch (System.Exception)
-      {
-        // do nothing because it does not matter it cannot find the content search spinner
-        // only that it waits just in case it does appear
-      }
-    }
-
     public void WaitForTinyBlueSpinnerToBeVisible()
     {
       try
