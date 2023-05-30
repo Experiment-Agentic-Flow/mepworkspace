@@ -14,14 +14,13 @@
     *transloco="let t; read: 'drawingsFeature'"
     id="addDrawingsModalId"
     [(visible)]="isAddDrawingsModalVisible"
-    [maxHeight]="'700px'"
     [width]="'700px'"
+    [height]="'auto'"
     [dragEnabled]="false"
     [showCloseButton]="false"
     [closeOnOutsideClick]="false"
     [showTitle]="true"
     title="{{ t('newDrawingList.addDrawingsModalTitle') }}"
-    (onContentReady)="onContentReady($event)"
   >
     <mep-add-drawings *ngIf="isAddDrawingsModalVisible" (close)="toggleAddDrawingModal()"></mep-add-drawings>
   </dx-popup>

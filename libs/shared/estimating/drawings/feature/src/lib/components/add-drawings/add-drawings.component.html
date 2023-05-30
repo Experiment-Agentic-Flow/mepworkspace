@@ -15,45 +15,57 @@
       {{ t('newDrawingList.upload') }}
     </div>
   </div>
-  <div id="container">
-    <div id="addDrawingsContainer" *ngIf="activeTabId === addFromFileTabId">
-      <div id="addDrawingsDescription">
-        {{ t('newDrawingList.addDrawingsTo') }} <b>{{ selectedEstimateName }}</b
-        >{{ t('newDrawingList.canSelectMoreFiles') }}
-      </div>
-      <div class="file-manager-container">
+  <div id="addDrawingsDescription">
+    {{ t('newDrawingList.addDrawingsTo') }} <b>{{ selectedEstimateName }}</b
+    >{{ t('newDrawingList.canSelectMoreFiles') }}
+  </div>
+  <div id="tabs-container">
+    <div class="add-from-file-tab" *ngIf="activeTabId === addFromFileTabId">
+      <div id="tree-view-container">
         <mep-tree-view-folders
           [drawingsFilesOrFolders]="drawingsFilesOrFolders$ | async"
           [selectedFileIds]="selectedFileIds$ | async"
           (onFolderIdActivated)="activateFolder($event)"
           (onFolderSelected)="onFolderSelectionChanged($event)"
         ></mep-tree-view-folders>
-        <div>
-          <h1>Drawings in selected folder</h1>
-          <div id="drawingNameCheckboxField">
-            <label>
-              <input type="checkbox" [checked]="allActiveFilesSelected$ | async" (change)="toggleActiveFilesSelection()" />
-              Drawing Name
-            </label>
-          </div>
-          <hr />
-          <div *ngFor="let file of activeFiles$ | async">
-            <label>
-              <input type="checkbox" [checked]="file.selected" (change)="onFileSelectionChanged(file)" />
-              {{ file.name }}
-            </label>
-          </div>
+      </div>
+      <div id="drawings-table">
+        <label id="all-drawings-label">
+          <input
+            id="all-drawings-checkbox"
+            type="checkbox"
+            [checked]="allActiveFilesSelected$ | async"
+            (change)="toggleActiveFilesSelection()"
+          />
+          Drawing Name
+        </label>
+        <div id="drawings-file-view-container">
+          <dx-scroll-view>
+            <div id="all-files" *ngFor="let file of activeFiles$ | async">
+              <label class="drawing-item-label">
+                <input
+                  class="drawing-item-checkbox"
+                  type="checkbox"
+                  [checked]="file.selected"
+                  (change)="onFileSelectionChanged(file)"
+                />
+                {{ file.name }}
+              </label>
+            </div>
+          </dx-scroll-view>
         </div>
       </div>
     </div>
-    <div id="uploadContainer" *ngIf="activeTabId === uploadTabId">Content for upload drawings tab</div>
+    <div id="upload-tab" *ngIf="activeTabId === uploadTabId">Content for upload drawings tab</div>
   </div>
   <div class="add-drawings-modal-buttons">
-    <span>{{ (selectedFileIds$ | async).length }} {{ t('newDrawingList.drawingsSelected') }}</span>
-    <button class="theme-button-outline" (click)="cancelAddDrawingsModal()">
+    <span id="selected-drawings-counter">
+      {{ (selectedFileIds$ | async).length }} {{ t('newDrawingList.drawingsSelected') }}
+    </span>
+    <button id="add-drawings-cancel" class="theme-button-outline" (click)="cancelAddDrawingsModal()">
       {{ t('newDrawingList.cancel') }}
     </button>
-    <button class="theme-button-primary btn-primary" (click)="addDrawings()">
+    <button id="add-drawings-confirm" class="theme-button-primary btn-primary" (click)="addDrawings()">
       {{ t('newDrawingList.addDrawings') }}
     </button>
   </div>

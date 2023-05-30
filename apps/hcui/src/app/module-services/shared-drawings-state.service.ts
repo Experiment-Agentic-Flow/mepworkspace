@@ -95,7 +95,7 @@ export class SharedDrawingsStateService extends StateService {
     this.projectsFacade.getProject(projectId);
   }
 
-  getFilesAndFolders(projectId: string) {
-    this.projectsFacade.getFilesAndFolders(projectId);
+  getFilesAndFolders() {
+    this.projectsFacade.getFilesAndFolders();
   }
 }

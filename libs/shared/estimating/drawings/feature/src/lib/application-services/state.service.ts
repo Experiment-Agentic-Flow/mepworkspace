@@ -31,5 +31,5 @@ export abstract class StateService {
   abstract loadEstimate(id: string);
   abstract selectPhysicalDrawing(drawingId: string);
   abstract getProject(projectId: string);
-  abstract getFilesAndFolders(projectId: string);
+  abstract getFilesAndFolders();
 }

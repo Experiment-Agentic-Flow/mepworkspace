@@ -16,6 +16,7 @@ describe('ProjectsFacade', () => {
     connectLicenseId: '',
     selectedProjectUsers: undefined,
     selectedProject: undefined,
+    filesAndFolders: [],
   };
 
   let store: MockStore<ProjectsPartialState>;
@@ -92,7 +93,7 @@ describe('ProjectsFacade', () => {
   });
 
   it('getProject should dispatch a getProject action', () => {
-    const projectId = 'projectId'
+    const projectId = 'projectId';
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
@@ -100,7 +101,7 @@ describe('ProjectsFacade', () => {
     subject.getProject(projectId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.getProject(projectId));
-  })
+  });
 
   it('selectProject should dispatch a selectProject action', () => {
     const storeMock = TestBed.inject(Store);
@@ -130,6 +131,18 @@ describe('ProjectsFacade', () => {
     subject.clearSelectedProjectUsers();
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.clearSelectedProjectUsers());
+  });
+
+  describe('getFilesAndFolders', () => {
+    it('should dispatch a getFilesAndFolders action', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(ProjectsFacade);
+
+      subject.getFilesAndFolders();
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.getFilesAndFolders());
+    });
   });
 
   describe('ProjectsFacade Observables', () => {
