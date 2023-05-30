@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { StateService, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
+import { StateService as SharedGraphicalTakeoffFeatureStateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { ActiveCanvasService, CanvasManager, NextTakeoff } from '@hcworkspace/shared/canvas-framework/util';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -12,6 +12,7 @@ import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotation
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateWithCustomerId, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -34,7 +35,7 @@ describe('NotificationsHandler', () => {
   let router: Router;
   let stylesFacade: StylesFacade;
   let licenseFacade: LicenseFacade;
-  let stateService: StateService;
+  let sharedGraphicalTakeoffFeatureStateService: SharedGraphicalTakeoffFeatureStateService;
   let detachedWindowService: DetachedWindowService;
 
   beforeEach(() => {
@@ -80,7 +81,7 @@ describe('NotificationsHandler', () => {
     router = MockService(Router);
     spyOnAllFunctions(router);
 
-    stateService = MockService(StateService);
+    sharedGraphicalTakeoffFeatureStateService = MockService(SharedGraphicalTakeoffFeatureStateService);
 
     detachedWindowService = MockService(DetachedWindowService);
     spyOnAllFunctions(detachedWindowService);
@@ -132,8 +133,8 @@ describe('NotificationsHandler', () => {
           useValue: router,
         },
         {
-          provide: StateService,
-          useValue: stateService,
+          provide: SharedGraphicalTakeoffFeatureStateService,
+          useValue: sharedGraphicalTakeoffFeatureStateService,
         },
         { provide: DetachedWindowService, useValue: detachedWindowService },
         {

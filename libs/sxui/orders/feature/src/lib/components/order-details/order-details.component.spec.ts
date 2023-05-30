@@ -25,54 +25,64 @@ describe('OrderDetailsComponent', () => {
   let orderBehaviorSubject$: Subject<OrderResponse>;
   let selectedProjectBehaviorSubject$: Subject<ProcurementProjectResponse>;
 
+  let mockEmptyAddress: CivicAddress
+  let mockBillingAddress: CivicAddress;
+  let mockDeliveryAddress: CivicAddress;
+  let mockSameAddress: CivicAddress;
+  let mockErp: ErpSync;
+  let mockOrder: OrderResponse;
+  let mockCustomOrder: OrderResponse;
+  let mockSelectedProject: ProcurementProjectResponse;
+
   const currentDate = new Date();
   const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
 
-  const mockEmptyAddress = {
-    address1: "",
-    address2: "",
-    stateProvince: "",
-    city: "",
-    postalCode: "",
-    country: ""
-  } as CivicAddress;
+  beforeEach(waitForAsync(() => {
+    mockEmptyAddress = {
+      address1: "",
+      address2: "",
+      stateProvince: "",
+      city: "",
+      postalCode: "",
+      country: ""
+    } as CivicAddress;
 
-  const mockBillingAddress = {
-    address1: "billing-address-1",
-    address2: "billing-address-2",
-    stateProvince: "billing-state",
-    city: "billing-city",
-    postalCode: "billing-postalCode",
-    country: "billing-country"
-  } as CivicAddress;
+     mockBillingAddress = {
+      address1: "billing-address-1",
+      address2: "billing-address-2",
+      stateProvince: "billing-state",
+      city: "billing-city",
+      postalCode: "billing-postalCode",
+      country: "billing-country"
+    } as CivicAddress;
 
-  const mockDeliveryAddress = {
-    address1: "delivery-address-1",
-    address2: "delivery-address-2",
-    stateProvince: "delivery-state",
-    city: "delivery-city",
-    postalCode: "delivery-postalCode",
-    country: "delivery-country"
-  } as CivicAddress;
+     mockDeliveryAddress = {
+      address1: "delivery-address-1",
+      address2: "delivery-address-2",
+      stateProvince: "delivery-state",
+      city: "delivery-city",
+      postalCode: "delivery-postalCode",
+      country: "delivery-country"
+    } as CivicAddress;
 
-  const mockSameAddress = {
-    address1: "address-1",
-    address2: "address-2",
-    stateProvince: "state",
-    city: "city",
-    postalCode: "postalCode",
-    country: "country"
-  } as CivicAddress;
+     mockSameAddress = {
+      address1: "address-1",
+      address2: "address-2",
+      stateProvince: "state",
+      city: "city",
+      postalCode: "postalCode",
+      country: "country"
+    } as CivicAddress;
 
-  const mockErp = {
-    status: { value: ProgressStatusEnum.Completed },
-    vendorCode: "vendorCode",
-    glCode: "glCode",
-    erpJobCode: "erpJobCode",
-    syncDateTime: new Date()
-  } as ErpSync;
+     mockErp = {
+      status: { value: ProgressStatusEnum.Completed },
+      vendorCode: "vendorCode",
+      glCode: "glCode",
+      erpJobCode: "erpJobCode",
+      syncDateTime: new Date()
+    } as ErpSync;
 
-  const mockOrder = {
+    mockOrder = {
     accountNumber: 'account-no-1',
     billing: mockBillingAddress,
     bomName: 'bom-name-1',
@@ -93,9 +103,9 @@ describe('OrderDetailsComponent', () => {
     totalCost: 1000,
     totalQuantity: 10,
     lastModified: new Date()
-  } as OrderResponse;
+   } as OrderResponse;
 
-  const mockCustomOrder = {
+    mockCustomOrder = {
     accountNumber: 'account-no-1',
     billing: mockBillingAddress,
     bomName: 'bom-name-1',
@@ -109,23 +119,22 @@ describe('OrderDetailsComponent', () => {
     requiredByDate: futureDate,
     delivery: mockDeliveryAddress,
     status: { value: OrderStatusEnum.Ordered },
-  } as OrderResponse;
+   } as OrderResponse;
 
-  const mockSelectedProject = {
-    id: "id",
-    name: "name",
-    rootId: "rootId",
-    procurement: {
-      erpJobCode: "erpJobCode",
-      estimator: "estimator",
-      projectManager: "projectManager",
-      accountProjectId: "accountProjectId",
-      internalProjectId: "internalProjectId",
-      suppliers: []
-    }
-  } as ProcurementProjectResponse
+     mockSelectedProject = {
+      id: "id",
+      name: "name",
+      rootId: "rootId",
+      procurement: {
+        erpJobCode: "erpJobCode",
+        estimator: "estimator",
+        projectManager: "projectManager",
+        accountProjectId: "accountProjectId",
+        internalProjectId: "internalProjectId",
+        suppliers: []
+      }
+    } as ProcurementProjectResponse
 
-  beforeEach(waitForAsync(() => {
     const ordersTranslocoLoadServiceStub = MockService(OrdersTranslocoLoadService, {
       isTranslationLoaded$: of(true),
     });
@@ -606,8 +615,6 @@ describe('OrderDetailsComponent', () => {
   });
 
   describe('Form Pristine', () => {
-    const order: OrderResponse = mockOrder;
-    const project: ProcurementProjectResponse = mockSelectedProject;
     let orderSubject$;
     let projectSubject$;
     let saveOrderSuccess$;
@@ -615,14 +622,14 @@ describe('OrderDetailsComponent', () => {
     beforeEach(() => {
       saveOrderSuccess$ = new Subject();
       sendOrderSuccess$ = new Subject();
-      orderSubject$ = new BehaviorSubject(order);
+      orderSubject$ = new BehaviorSubject(mockOrder);
       orderBehaviorSubject$ = new Subject<OrderResponse>();
       const ordersFacade = TestBed.inject(OrdersFacade);
       ordersFacade.order$ = orderSubject$.asObservable();
       ordersFacade.isSaveOrderSuccess$ = saveOrderSuccess$.asObservable();
       ordersFacade.isSendOrderSuccess$ = sendOrderSuccess$.asObservable();
 
-      projectSubject$ = new BehaviorSubject(project);
+      projectSubject$ = new BehaviorSubject(mockSelectedProject);
       selectedProjectBehaviorSubject$ = new Subject<ProcurementProjectResponse>();
       const stateService = TestBed.inject(StateService);
       stateService.selectedProject$ = projectSubject$.asObservable();
@@ -631,14 +638,14 @@ describe('OrderDetailsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      orderBehaviorSubject$.next(order);
-      selectedProjectBehaviorSubject$.next(project);
+      orderBehaviorSubject$.next(mockOrder);
+      selectedProjectBehaviorSubject$.next(mockSelectedProject);
     });
 
     it('should set submitted as false when order is changed', () => {
       component.isSendSubmitted = true;
 
-      orderSubject$.next({ ...order, id: '2' });
+      orderSubject$.next({ ...mockOrder, id: '2' });
 
       expect(component.isSendSubmitted).toBeFalsy();
     });
@@ -646,7 +653,7 @@ describe('OrderDetailsComponent', () => {
     it('should order form as pristine when order is changed', () => {
       spyOn(component.orderForm, 'markAsPristine');
 
-      orderSubject$.next({ ...order, id: '2' });
+      orderSubject$.next({ ...mockOrder, id: '2' });
 
       expect(component.orderForm.markAsPristine).toHaveBeenCalled();
     });
@@ -668,8 +675,7 @@ describe('OrderDetailsComponent', () => {
     });
 
     it('should emit the saveBillingAddressEvent', () => {
-      let order: OrderResponse = mockOrder;
-      let orderSubject$ = new BehaviorSubject(order);
+      let orderSubject$ = new BehaviorSubject(mockOrder);
       let fixture = TestBed.createComponent(OrderDetailsComponent);
       let component = fixture.componentInstance;
 

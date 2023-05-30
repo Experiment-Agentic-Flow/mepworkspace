@@ -8,7 +8,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { TakeoffPanelComponent } from './takeoff-panel.component';
-import { QuantityTakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { QuantityTakeoffItemDetailsFacade, QuantityTakeoffPanelFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
 
 describe('TakeoffPanelComponent', () => {
@@ -21,6 +21,13 @@ describe('TakeoffPanelComponent', () => {
       isQuantityTakeoffPanelOpen$: of(true),
       commitQuantityTakeoff$: commitTakeoffSubject.asObservable(),
       cancelQuantityTakeoff$: cancelTakeoffSubject.asObservable(),
+    });
+
+    const takeoffItemDetailFacade = MockService(QuantityTakeoffItemDetailsFacade, {
+      isItemDescriptionUniqueError$: of(false),
+      quantityTakeoffItemDetails$: of(null),
+      takeoffItemDescription$: of("test"),
+      takeoffItemTypeUpdated$: of("cable"),
     });
 
     TestBed.configureTestingModule({
@@ -36,6 +43,7 @@ describe('TakeoffPanelComponent', () => {
         { provide: QuantityTakeoffPanelFacade, useFactory: () => takeoffPanelFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         provideMockStore({ initialState }),
+        { provide: QuantityTakeoffItemDetailsFacade, useFactory: () => takeoffItemDetailFacade },
 
       ],
     }).compileComponents();
@@ -159,6 +167,25 @@ describe('TakeoffPanelComponent', () => {
       component.onFormSubmit();
 
       expect(takeoffPanelFacade.quantityTakeoffPanelCommitted).toHaveBeenCalled();
-    });
+    });   
   });
+
+  describe('onItemTypeChange',()=>{
+    it('should show Quantities section only on clicking Window or Pipe Fitting Item Type',()=>{
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.showTakeoffQuantitiesSection).toBeFalsy();
+
+      component.onItemTypeChange("Window");
+      expect(component.showTakeoffQuantitiesSection).toBeTruthy();
+
+      component.onItemTypeChange("manual");
+      expect(component.showTakeoffQuantitiesSection).toBeFalsy();
+
+      component.onItemTypeChange("Pipe Fitting");
+      expect(component.showTakeoffQuantitiesSection).toBeTruthy();
+    })
+  })
 });
