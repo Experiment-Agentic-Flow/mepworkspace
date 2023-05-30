@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
@@ -18,11 +17,11 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
 import { NotificationsHandler } from '../+state/notifications/notifications.handler';
 import { environment } from '../../environments/environment';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
 
 describe('SharedAnnotationStateService', () => {
   const drawingsService = {
@@ -57,8 +56,6 @@ describe('SharedAnnotationStateService', () => {
 
     const scalesFacade = MockService(ScalesFacade);
 
-    const stylesFacade = MockService(StylesFacade);
-
     const sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService);
     sharedGraphicalTakeoffSettingsStateService.userSettings$ = of();
 
@@ -78,7 +75,6 @@ describe('SharedAnnotationStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
-        { provide: StylesFacade, useValue: stylesFacade },
         { provide: DrawingsService, useValue: drawingsService },
         { provide: ViewsFacade, useValue: viewsFacade },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
@@ -292,71 +288,6 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
-  it('should call the setActiveLayer on the layersFacade when setActiveStyle is called', () => {
-    const layersFacadeStub = TestBed.inject(LayersFacade);
-    const facadeSpy = spyOn(layersFacadeStub, 'setActiveLayer');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    subject.setActiveLayer('test');
-
-    expect(facadeSpy).toHaveBeenCalledWith('test');
-  });
-
-  it('should return style id not based on active layer if styleReferenceId is undefined', () => {
-    const mockLayer = { id: 'node-id', metadata: { styleReferenceId: undefined } };
-    const layersFacadeStub = TestBed.inject(LayersFacade);
-    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
-    const stylesFacadeStub = TestBed.inject(StylesFacade);
-    stylesFacadeStub.activeStyleId$ = of('1');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emits = [];
-    subject.activeStyleId$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual('1');
-  });
-
-  it('should return style id not based on active layer if metadata is undefined', () => {
-    const mockLayer = { id: 'node-id', metadata: undefined };
-    const layersFacadeStub = TestBed.inject(LayersFacade);
-    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
-    const stylesFacadeStub = TestBed.inject(StylesFacade);
-    stylesFacadeStub.activeStyleId$ = of('1');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emits = [];
-    subject.activeStyleId$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual('1');
-  });
-
-  it('should return style id not based on active layer if layer is undefined', () => {
-    const layersFacadeStub = TestBed.inject(LayersFacade);
-    layersFacadeStub.activeLayer$ = of(undefined);
-    const stylesFacadeStub = TestBed.inject(StylesFacade);
-    stylesFacadeStub.activeStyleId$ = of('1');
-
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emits = [];
-    subject.activeStyleId$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual('1');
-  });
-
-  it('should return active layer id based on active layer on state', () => {
-    const layersFacadeStub = TestBed.inject(LayersFacade);
-    layersFacadeStub.activeLayerId$ = of('1');
-    const subject = TestBed.inject(SharedAnnotationStateService);
-
-    const emits = [];
-    subject.activeLayerId$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual('1');
-  });
-
   describe('AutocountFacade', () => {
     it('should call the setSelectedSearchId on the AutocountFacade when setSelectedSearchId is called', () => {
       const autocountFacadeStub = TestBed.inject(AutocountFacade);
@@ -509,11 +440,13 @@ describe('SharedAnnotationStateService', () => {
     it('Should throw an error is the message action isnt a known NOTIFICATION_COMMAND', () => {
       const subject = TestBed.inject(SharedAnnotationStateService);
       const debugMessage = {
-        action: "test_action",
-        actionParams: null        
-      }
+        action: 'test_action',
+        actionParams: null,
+      };
 
-      expect(function() {subject.handleDebugMessage(debugMessage);}).toThrow(new Error('test_action is not in NOTIFICATION_COMMANDS'));
+      expect(function () {
+        subject.handleDebugMessage(debugMessage);
+      }).toThrow(new Error('test_action is not in NOTIFICATION_COMMANDS'));
     });
 
     it('Should handle the notification if a known notification type', () => {
@@ -521,16 +454,15 @@ describe('SharedAnnotationStateService', () => {
       const subject = TestBed.inject(SharedAnnotationStateService);
       const debugMessage = {
         action: NOTIFICATION_COMMANDS.changeRouterState,
-        actionParams: "test"        
-      }
+        actionParams: 'test',
+      };
 
       subject.handleDebugMessage(debugMessage);
 
       expect(notificationHandler.handle).toHaveBeenCalledWith(<any>{
         action: NOTIFICATION_COMMANDS.changeRouterState,
-        actionParams: "test"
-      })
+        actionParams: 'test',
+      });
     });
   });
-
 });

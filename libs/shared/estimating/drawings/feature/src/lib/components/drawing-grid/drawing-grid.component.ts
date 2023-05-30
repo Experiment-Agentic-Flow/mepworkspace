@@ -4,6 +4,7 @@ import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimati
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -47,7 +48,12 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
   selectedEstimateName: string;
   uploadButtonId = 'new-drawing-list-upload-button';
   noDigitalDrawingsSelected$ = new BehaviorSubject(true);
-  isBusy$: Observable<boolean>;
+
+  private isExportInProgress$ = new BehaviorSubject(false);
+  isBusy$ = combineLatest([this.drawingsFacade.busy$, this.isExportInProgress$]).pipe(
+    map(([drawingsBusy, isExportInProgress]) => drawingsBusy || isExportInProgress)
+  );
+
   isDialogVisible = false;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
   enableOrganizeDrawings: boolean;
@@ -57,6 +63,7 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private newDrawingsListGridConfig: DrawingGridConfig,
     private scalesService: ScalesService,
+    private toastService: ToastService,
     private translocoService: TranslocoService,
     private stateService: StateService,
     private dialogService: MepDialogService,
@@ -73,8 +80,6 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
         map((userId) => `new-drawing-grid-user-state-${userId}`)
       )
       .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
-
-    this.isBusy$ = this.drawingsFacade.busy$;
 
     this.drawingsFacade.activeSort$
       .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
@@ -544,7 +549,16 @@ export class DrawingGridComponent implements OnInit, OnDestroy {
     );
     const selectedDigitalDrawingIds = selectedDigitalDrawings.map((drawing) => drawing.id);
 
-    this.drawingsFacade.downloadDrawings(selectedDigitalDrawingIds, this.selectedEstimateName);
+    this.isExportInProgress$.next(true);
+    this.stateService
+      .exportDrawings(selectedDigitalDrawingIds, this.selectedEstimateName)
+      .catch((err) => {
+        console.error(err);
+        this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
+      })
+      .then(() => {
+        this.isExportInProgress$.next(false);
+      });
   }
 
   private getDrawingUploadToolbarItem(): MEPToolbarItem {

@@ -29,6 +29,7 @@ export abstract class StateService {
   abstract featureLinkUnlinkAnnotation$: Observable<boolean>;
   abstract isLinkedSuccessfully$: Observable<boolean>;
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
+  abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
 
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);

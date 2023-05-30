@@ -1,0 +1,89 @@
+import { TestBed } from '@angular/core/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ReplaySubject } from 'rxjs';
+import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
+import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
+import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
+import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
+
+describe('QuantityTakeoffManagerFacade', () => {
+  let actions$: ReplaySubject<any>;
+
+  beforeEach(() => {
+    actions$ = new ReplaySubject(1);
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [QuantityTakeoffManagerFacade, provideMockStore({}), provideMockActions(() => actions$)],
+    });
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
+  describe('selectedRowItem$', () => {
+    it('should provide the selected row from state', () => {
+      const expectedResult= {id: '1', itemDescription: 'item', itemType: 'cable'} as QuantityTakeoffItem;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(QuantityTakeoffManagerSelector.getSelectedRowItem, expectedResult);
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      let actualResult;
+      subject.selectedRowItem$.subscribe((row) => (actualResult = row));
+
+      expect(actualResult).toEqual(expectedResult);
+    });
+  });
+
+  describe('getUpdatedItemType$', () => {
+    it('should provide the updated Item type from state', () => {
+      const expectedResult= 'manual';
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(QuantityTakeoffManagerSelector.getUpdatedItemType, expectedResult);
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      let actualResult;
+      subject.getUpdatedItemType$.subscribe((it) => (actualResult = it));
+
+      expect(actualResult).toEqual(expectedResult);
+    });
+  });
+
+  describe('rowSelected', () => {
+    it('should update Selected row', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const row = {id: '1', itemDescription: 'item', itemType: 'cable'} as QuantityTakeoffItem;
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.rowSelected(row);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.rowSelected({ value: row }));
+    });
+  });
+
+  describe('itemTypeUpdated', () => {
+    it('should update Item Type', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.itemTypeUpdated('manual');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemTypeUpdated({ value: 'manual' }));
+    });
+  });
+
+  describe('clearItemTypeSelection', () => {
+    it('should clear Item Type selection', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.clearItemTypeSelection();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearItemType());
+    });
+  });
+});
