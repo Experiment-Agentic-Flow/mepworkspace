@@ -56,6 +56,28 @@
       width: 120%;
       height: 34px;
     }
+    
+    .beforeDiv{
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      background: #FFF5E4;
+      border-width: 0px 0px 1px 1px;
+      border-style: solid;
+      border-color: #FBAD26;
+    }
+
+    .afterDiv{
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      background: #DCEDF9;
+      border-width: 0px 0px 1px 1px;
+      border-style: solid;
+      border-color: #217CBB;
+    }
   }
 
   .approval-status {

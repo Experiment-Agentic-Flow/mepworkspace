@@ -13,8 +13,10 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 describe('SharedDrawingsStateService', () => {
+  let exportService: ExportService;
   let projectsFacade: ProjectsFacade;
 
   const licenseFacadeStub = <any>{
@@ -62,6 +64,9 @@ describe('SharedDrawingsStateService', () => {
     });
     spyOnAllFunctions(projectsFacade);
 
+    exportService = MockService(ExportService);
+    spyOnAllFunctions(exportService);
+
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
@@ -72,6 +77,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: GraphicalTakeoffFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
+        { provide: ExportService, useValue: exportService },
         { provide: Router, useFactory: () => routerStub },
         { provide: ProjectsFacade, useValue: projectsFacade },
       ],

@@ -1,8 +1,12 @@
 export class EditComponent {
   id!: number;
-  catalogNumber!: string;
-  itemDescription!: string;
-  size?: string;
-  itemType!: string;
-  manufacturer!:string;
+  productName!: string;
+  class!: string;
+  type?: string;
+  manufactureName!: string;
+  description!:string;
+  componentGroup!: string;
+  continentCode!: string;
+  countryCode!: string;
+  tradeDiscipline!: string;
 }
