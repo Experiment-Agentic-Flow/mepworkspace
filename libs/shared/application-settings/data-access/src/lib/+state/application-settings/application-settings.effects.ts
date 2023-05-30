@@ -25,7 +25,7 @@ export class ApplicationSettingsEffects {
             if (settings.region && settings.selectedIndustries.length > 0) {
               return ApplicationActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
             } else {
-              return ApplicationActions.selectRegionForApplicationSettings();
+              return ApplicationActions.selectRegionForApplicationSettings({ applicationSettings: settings });
             }
           }),
           catchError((error) => {

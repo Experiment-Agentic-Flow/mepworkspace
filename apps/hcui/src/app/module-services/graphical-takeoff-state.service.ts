@@ -24,6 +24,7 @@ export class GraphicalTakeoffStateService extends StateService {
   isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
+  selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
   currentAnnotationQuantities$ = this.annotationsFacade.currentAnnotationQuantities$;
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   selectedDrawing$: Observable<Drawing>;
@@ -43,6 +44,9 @@ export class GraphicalTakeoffStateService extends StateService {
   companySettings$: Observable<CompanySettings>;
   isDeleteTakeoffSagaEnabled$: Observable<boolean>;
   featureDevRefactorCustomTakeoff$:  Observable<boolean>;
+  featureLinkUnlinkAnnotation$: Observable<boolean>;
+  isLinkedSuccessfully$: Observable<boolean>;
+  isDeleteTakeoffSuccessfully$: Observable<boolean>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -104,6 +108,10 @@ export class GraphicalTakeoffStateService extends StateService {
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
     this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
     this.featureDevRefactorCustomTakeoff$ = this.licenseFacade.featureDevRefactorCustomTakeoff$;
+
+    this.featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
+    this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
+    this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
@@ -125,6 +133,10 @@ export class GraphicalTakeoffStateService extends StateService {
   notifyActiveAnnotationsUpdated() {
     this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
   }
+
+  linkLineItemAnnotation(linkItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string; count: number; length: number; }) {
+    this.takeoffOrchestratorFacade.linkLineItemAnnotation(linkItem);
+  };
 
   ngOnDestroy() {
     this.alive = false;

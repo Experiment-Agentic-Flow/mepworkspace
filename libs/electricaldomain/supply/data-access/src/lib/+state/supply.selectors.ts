@@ -4,10 +4,17 @@ import { SUPPLY_FEATURE_KEY, SupplyState} from './supply.reducer';
 // Lookup the 'Supply' feature state managed by NgRx
 export const getSupplyState = createFeatureSelector<SupplyState>(SUPPLY_FEATURE_KEY);
 
-export const fetchedSupply= createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState);
-export const fetchedPhaseOptions= createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phase);
-export const fetchedFrequencyOptions= createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.frequency);
+export const fetchedProjectId = createSelector(getSupplyState, (state: SupplyState) => state.projectId);
+export const fetchedSupplyId= createSelector(getSupplyState, (state: SupplyState) => state.supplyId);
+export const fetchedSupply = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState);
+export const fetchedPhaseOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phase);
+export const fetchedFrequencyOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.frequency);
 export const isLoaded = createSelector(getSupplyState, (state: SupplyState) => state.loaded);
-export const fetchedSystemEarthingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.systemEarthing);
 export const fetchedNominalThreePhaseVoltageOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.nominalThreePhaseVoltage);
 export const fetchedNominalSinglePhaseVoltageOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.nominalSinglePhaseVoltage);
+export const fetchedPhaseConductorSizingModeOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phaseConductorSizingMode);
+export const fetchedVoltageDropSettingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.voltageDropSettings);
+export const fetchedNumberInParallelOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.numberInParallel);
+export const fetchedSystemEarthingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.systemEarthing);
+export const fetchedPhaseFaultLevelsOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phaseFaultLevels);
+export const fetchedEarthFaultLevelsOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.earthFaultLevels);

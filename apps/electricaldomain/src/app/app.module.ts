@@ -5,10 +5,12 @@ import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
 import { appRoutes } from './app.routes';
 import { supplyConfig } from './module-configs/supply-data-access.config';
+import { projectConfig } from './module-configs/controlpanel-data-access.config';
 import {
   ElectricaldomainSupplyDataAccessModule,
   ElectricalDomainAuthInterceptor
 } from '@hcworkspace/electricaldomain/supply/data-access';
+import { ElectricaldomainControlpanelDataAccessModule } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { StoreModule } from '@ngrx/store';
 import { metaReducers, reducers } from './+state/app.reducer';
 import * as fromOrchestration from './+state/orchestration.reducer';
@@ -24,6 +26,7 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
     BrowserModule,
      RouterModule.forRoot(appRoutes, { initialNavigation: 'enabledBlocking' }),    
      ElectricaldomainSupplyDataAccessModule.forRoot(supplyConfig),
+     ElectricaldomainControlpanelDataAccessModule.forRoot(projectConfig),
      StoreModule.forRoot(reducers, {
        metaReducers,
        runtimeChecks: {

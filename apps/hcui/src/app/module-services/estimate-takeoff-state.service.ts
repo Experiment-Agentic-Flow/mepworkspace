@@ -76,6 +76,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   featureDevRefactorCustomTakeoff$: Observable<boolean>;
   isLinkedSuccessfully$: Observable<boolean>;
+  selectedAnnotationGroup$: Observable<AnnotationGroup>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -188,6 +189,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.featureDevRefactorCustomTakeoff$ = this.licenseFacade.featureDevRefactorCustomTakeoff$;
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
+    this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroup$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
@@ -216,6 +218,14 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
     this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
+  }
+
+  createTakeoffHubConnection(estimateId: string, userId: string) {
+    this.takeoffOrchestratorFacade.createTakeoffHubConnection(estimateId, userId);
+  }
+
+  disconnectTakeoffHub(estimateId: string, userId: string) {
+    this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
   }
 
   ngOnDestroy() {

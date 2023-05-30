@@ -3,9 +3,12 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
+import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
+import { SharedEstimatingAutoRenameFeatureModule } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
+import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedEstimatingGraphicalTakeoffDataAccessModule } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -16,24 +19,32 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxListModule, DxPopupModule } from 'devextreme-angular';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DxContextMenuModule, DxListModule, DxPopupModule } from 'devextreme-angular';
+import { NgxResizeObserverModule } from 'ngx-resize-observer';
+import { CanvasContextMenuComponent } from './components/canvas-context-menu/canvas-context-menu.component';
+import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
+import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
+import { CanvasComponent } from './components/canvas/canvas.component';
 import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
-import { DrawingViewCanvasToolbarComponent } from './components/drawing-view-canvas-toolbar/drawing-view-canvas-toolbar.component';
+import { DetachedGraphicalTakeoffToolbarComponent } from './components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 import { ExportOverlayPopupComponent } from './components/export-overlay-popup/export-overlay-popup.component';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
+import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
+import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
+import { OverlaySettingsComponent } from './components/overlay-settings/overlay-settings.component';
 import { SaveOverlayModalComponent } from './components/save-overlay-modal/save-overlay-modal.component';
 import { SavedOverlaysComponent } from './components/saved-overlays/saved-overlays.component';
 import { CompareDrawingsComponent } from './containers/compare-drawings/compare-drawings.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
-import { OverlaySettingsComponent } from './components/overlay-settings/overlay-settings.component';
-import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
@@ -44,6 +55,8 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     ReactiveFormsModule,
     DxPopupModule,
     DxListModule,
+    DxContextMenuModule,
+    NgSelectModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
     SharedEstimatingAutomateTakeoffFeatureModule,
@@ -51,6 +64,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedDrawingsFeatureModule,
     SharedEstimatingGraphicalTakeoffDataAccessModule,
     SharedLegacyUiModule,
+    SharedLayersFeatureModule,
     SharedStylesFeatureModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSliderPanelModule,
@@ -58,16 +72,25 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     SharedViewsFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule.forRoot(),
+    AngularSvgIconModule.forRoot(),
+    NgxResizeObserverModule, // required by CanvasComponent for use of "onResize" directive
     SharedUserInterfaceMepInfographicModule,
     SharedUserInterfaceToggleButtonModule,
-    SharedUserInterfaceDirectivesModule
+    SharedUserInterfaceDirectivesModule,
+    SharedEstimatingAutoRenameFeatureModule,
   ],
   declarations: [
+    CanvasComponent,
+    CanvasContextMenuComponent,
     MainGraphicalTakeoffComponent,
+    MainGraphicalTakeoffToolbarComponent,
     DetachedGraphicalTakeoffComponent,
-    DrawingViewCanvasToolbarComponent,
+    DetachedGraphicalTakeoffToolbarComponent,
     FiltersAndViewsPanelComponent,
     DrawingsListPanelComponent,
+    CanvasToolbarComponent,
+    CanvasNavigationToolbarComponent,
+    HoverPanelComponent,
     CompareDrawingsComponent,
     DrawingCompareSidePanelComponent,
     SavedOverlaysComponent,
@@ -75,7 +98,7 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
     CompareDrawingsToolbarComponent,
     CompareDrawingsListComponent,
     ExportOverlayPopupComponent,
-    OverlaySettingsComponent
+    OverlaySettingsComponent,
   ],
   exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
   providers: [

@@ -16,6 +16,8 @@ export class TakeoffItemGridColumnDefinition {
     cssClass: 'item-description-class',
     minWidth: 200,
     width: '30%',
+    allowFixing: true,
+    fixed: true,
     validationRules: [
       createRequiredRule({
         type: 'required',
@@ -37,11 +39,15 @@ export class TakeoffItemGridColumnDefinition {
     cssClass: 'item-type-class',
     minWidth: 200,
     width: '30%',
+    allowFixing: true,
+    fixed: true,
     customCellTemplate: {
       templateName: 'itemTypeLookupTemplate',
       component: ItemTypeCellTemplateComponent,
     },
   });
+
+  
 
   private validateItemDescriptionUnique(event) {
     let takeoffItems: { id: string; itemDescription: string; itemType: string }[] = mockTakeoffItems;
@@ -52,4 +58,18 @@ export class TakeoffItemGridColumnDefinition {
     );
     return Promise.resolve(!duplicateItemFound);
   }
+
+  getDefaultColumnDefinitions(field: string, caption: string){
+    return createColumnOptions({
+      dataField: field,
+      caption: this.translocoService.translate('qtyTakeoffFeature.columnHeaders.'+caption),
+      allowSorting: false,
+      allowSearch: true,
+      allowFiltering: false,
+      minWidth: 200,
+      width: '30%',
+      visible: false
+    });
+  }
+
 }

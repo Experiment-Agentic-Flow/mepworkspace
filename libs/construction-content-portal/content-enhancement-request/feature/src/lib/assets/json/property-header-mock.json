@@ -1,0 +1,625 @@
+[
+    {
+        "id": 1,
+        "propertyGroup": "MANUFACTURER_INFO",
+        "requestSource": [
+            {
+                "name": 32323
+            },
+            {
+                "name": 483748
+            },
+            {
+                "name": 48348
+            }
+        ],
+        "propertyHeaderBefore": [
+            {
+                "name": "Manufacturer"
+            },
+            {
+                "name": "Long Description"
+            },
+            {
+                "name": ""
+            }
+        ],
+        "propertyHeaderAfter": [
+            {
+                "name": "Manufacturer1",
+                "isDb": false
+            },
+            {
+                "name": "Short Description",
+                "isDb": false
+            },
+            {
+                "name": "Long Description",
+                "isDb": true
+            }
+        ],
+        "submittedOn": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "propertyGroup": "PRODUCT_LINE_INFO",
+        "requestSource": [
+            {
+                "name": 823923
+            },
+            {
+                "name": 2389392
+            },
+            {
+                "name": 734673
+            },
+            {
+                "name": 734734
+            }
+        ],
+        "propertyHeaderBefore": [
+            {
+                "name": "Connection Count"
+            },
+            {
+                "name": "Material"
+            },
+            {
+                "name": ""
+            },
+            {
+                "name": "Measure Type"
+            }
+        ],
+        "propertyHeaderAfter": [
+            {
+                "name": "Connection Count2",
+                "isDb": false
+            },
+            {
+                "name": "Material ABC",
+                "isDb": false
+            },
+            {
+                "name": "Install Type",
+                "isDb": true
+            },
+            {
+                "name": "Measurement",
+                "isDb": false
+            }
+        ],
+        "submittedOn": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "propertyGroup": "PRODUCT_INFO",
+        "requestSource": [
+            {
+                "name": 82737832
+            },
+            {
+                "name": 7382732
+            },
+            {
+                "name": 32872378
+            },
+            {
+                "name": 23783276
+            }
+        ],
+        "propertyHeaderBefore": [
+            {
+                "name": "Product Class (*)"
+            },
+            {
+                "name": "Product Type"
+            },
+            {
+                "name": "Component Group"
+            },
+            {
+                "name": "Industry Standard"
+            }
+        ],
+        "propertyHeaderAfter": [
+            {
+                "name": "Product Class ",
+                "isDb": false
+            },
+            {
+                "name": "Product Type (*)",
+                "isDb": false
+            },
+            {
+                "name": "Component Group 123",
+                "isDb": false
+            },
+            {
+                "name": "IS",
+                "isDb": false
+            }
+        ],
+        "submittedOn": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 4,
+        "propertyGroup": "PRODUCT_XREF",
+        "requestSource": [
+            {
+                "name": 237237
+            }
+        ],
+        "propertyHeaderBefore": [
+            {
+                "name": "Manufacturer"
+            }
+        ],
+        "propertyHeaderAfter": [
+            {
+                "name": "Manufacturer 1",
+                "isDb": false
+            }
+        ],
+        "submittedOn": [
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 5,
+        "propertyGroup": "COMPONENT_ATTR",
+        "requestSource": [
+            {
+                "name": 2367237
+            },
+            {
+                "name": 2762376
+            },
+            {
+                "name": 23562365
+            },
+            {
+                "name": 2367236
+            },
+            {
+                "name": 26237
+            }
+        ],
+        "propertyHeaderBefore": [
+            {
+                "name": "Long Description"
+            },
+            {
+                "name": ""
+            },
+            {
+                "name": "Connection Count"
+            },
+            {
+                "name": "Material"
+            },
+            {
+                "name": ""
+            }
+        ],
+        "propertyHeaderAfter": [
+            {
+                "name": "Short Description",
+                "isDb": false
+            },
+            {
+                "name": "Long Description",
+                "isDb": true
+            },
+            {
+                "name": "Connection Count 2",
+                "isDb": false
+            },
+            {
+                "name": "Material ABC",
+                "isDb": false
+            },
+            {
+                "name": "Install Type",
+                "isDb": true
+            }
+        ],
+        "submittedOn": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 6,
+        "propertyGroup": "COMPONENT_XREF",
+        "requestSource": [
+            {
+                "name": 236523
+            },
+            {
+                "name": 23652356
+            },
+            {
+                "name": 236236
+            },
+            {
+                "name": 27237623
+            }
+        ],
+        "propertyHeaderBefore": [
+            {
+                "name": "Measure Type"
+            },
+            {
+                "name": "Product Class (*)"
+            },
+            {
+                "name": "Product Type "
+            },
+            {
+                "name": "Component Group"
+            }
+        ],
+        "propertyHeaderAfter": [
+            {
+                "name": "Measurement",
+                "isDb": false
+            },
+            {
+                "name": "Product Class",
+                "isDb": false
+            },
+            {
+                "name": "Product Type (*)",
+                "isDb": false
+            },
+            {
+                "name": "Component Group 123",
+                "isDb": false
+            }
+        ],
+        "submittedOn": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 7,
+        "propertyGroup": "COMPONENT_DIMENSIONS",
+        "requestSource": [
+            {
+                "name": 262367
+            },
+            {
+                "name": 2376237
+            },
+            {
+                "name": 23762367
+            }
+        ],
+        "propertyHeaderBefore": [
+            {
+                "name": "Industry Standard"
+            },
+            {
+                "name": "Product Class (*)"
+            },
+            {
+                "name": "Product Type"
+            }
+        ],
+        "propertyHeaderAfter": [
+            {
+                "name": "IS",
+                "isDb": false
+            },
+            {
+                "name": "Product Class",
+                "isDb": false
+            },
+            {
+                "name": "Product Type (*)",
+                "isDb": false
+            }
+        ],
+        "submittedOn": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 8,
+        "propertyGroup": "COMPONENT_OPENINGS",
+        "requestSource": [
+            {
+                "name": 2367237
+            },
+            {
+                "name": 23652365
+            }
+        ],
+        "propertyHeaderBefore": [
+            {
+                "name": "Component Group"
+            },
+            {
+                "name": "Industry Standard"
+            }
+        ],
+        "propertyHeaderAfter": [
+            {
+                "name": "Component Group 123",
+                "isDb": false
+            },
+            {
+                "name": "IS",
+                "isDb": false
+            }
+        ],
+        "submittedOn": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    }
+]

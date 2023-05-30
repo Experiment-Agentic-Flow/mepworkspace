@@ -1,15 +1,44 @@
 import { MockService } from 'ng-mocks';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ManageProcurementProjectComponent } from './manage-procurement-project.component';
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ErpProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
+import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { EMPTY, of } from 'rxjs';
+import { EventEmitter } from '@angular/core';
 
 describe('ManageProcurementProjectComponent', () => {
 
+  const mockErpProjects1 = {
+    itemCount: 2,
+    items: [
+      {
+        id: 'erpProjectId-1',
+        name: 'erpProjectName-1',
+        erpJobCode: 'erpProjectCode-1'
+      },
+      {
+        id: 'erpProjectId-2',
+        name: 'erpProjectName-2',
+        erpJobCode: 'erpProjectCode-2'
+      }
+  ] as ErpProjectResponse[],
+    pageNumber: 1,
+    pageSize: 1,
+    totalItems: 2,
+    totalPages: 2
+  } as Paginated<ErpProjectResponse>
+
   beforeEach(async () => {
     const formBuilder:FormBuilder = new FormBuilder();
+    const projectsFacadeStub = MockService(SxuiProjectsFacade, {
+      erpProjects$: EMPTY
+    });
+
     await TestBed.configureTestingModule({
       declarations: [ManageProcurementProjectComponent],
       imports: [TranslocoTestingModule,ReactiveFormsModule, FormsModule],
@@ -29,7 +58,8 @@ describe('ManageProcurementProjectComponent', () => {
               },
             }),
         },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: SxuiProjectsFacade, useFactory: () => projectsFacadeStub }
       ],
     }).compileComponents();
   });
@@ -56,5 +86,54 @@ describe('ManageProcurementProjectComponent', () => {
     expect(component.projectForm.controls.accountProjectId).toBeDefined();
     expect(component.projectForm.controls.erpJobCode).toBeDefined();
     expect(getProjectFormSpy).toHaveBeenCalled();
+  });
+
+  it('should get erpProjects from server', fakeAsync(() => {
+    const emitter = new EventEmitter<boolean>();
+    const projectsFacade = TestBed.inject(SxuiProjectsFacade);
+
+    projectsFacade.erpProjects$ = of(mockErpProjects1);
+
+    const fixture = TestBed.createComponent(ManageProcurementProjectComponent);
+    const component = fixture.componentInstance;
+
+    component.loadErpProjectsEvent = emitter;
+    fixture.detectChanges();
+    emitter.emit(true);
+
+    tick(100);
+
+    expect(component.erpProjects).toEqual(mockErpProjects1.items);
+  }));
+
+  describe('AddCustomItem', () => {
+    it('should set value set by user', () => {
+      const data = { text: 'new value', customItem: { erpJobCode: '' } };
+
+      const fixture = TestBed.createComponent(ManageProcurementProjectComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.addCustomItem(data);
+
+      expect(data.customItem.erpJobCode).toEqual(data.text);
+    });
+
+    [
+      { text: null },
+      { text: undefined }
+    ].forEach((testCase) => {
+      it('should not set any value when user didn t eneter a value', () => {
+        const data = { text: testCase.text, customItem: '' };
+
+        const fixture = TestBed.createComponent(ManageProcurementProjectComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.addCustomItem(data);
+
+        expect(data.customItem).toEqual(null);
+      });
+    });
   });
 });

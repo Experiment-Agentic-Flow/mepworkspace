@@ -15,12 +15,12 @@
     <label>1p Voltage</label>
     &nbsp;
     <input type="number" [(ngModel)]="nominalSinglePhaseVoltage" name="1pVoltage" (change)="onUpdate1pVoltage()"
-    [ngStyle]="{'background-color': isValid1pVoltage ? 'white' : 'pink'}"/>
+    [ngStyle]="{'background-color': !show1pVoltageValidationError() ? 'white' : 'pink'}"/>
   </div>
   <!--Validations for 3pVoltage and 1pVoltage-->
-  <div *ngIf="show3pVoltageValidationError() || !isValid1pVoltage">
+  <div *ngIf="show3pVoltageValidationError() || show1pVoltageValidationError()">
     <br>
-    <div *ngIf="show3pVoltageValidationError()" class="validationError">{{voltageValidationError(true, this.optionsNominalThreePhaseVoltage)}}</div>
-    <div *ngIf="!isValid1pVoltage" class="validationError">{{voltageValidationError(false, this.optionsNominalSinglePhaseVoltage)}}</div>
+    <div *ngIf="show3pVoltageValidationError()" class="validationError">{{voltageValidationError(true, optionsNominalThreePhaseVoltage!)}}</div>
+    <div *ngIf="show1pVoltageValidationError()" class="validationError">{{voltageValidationError(false, optionsNominalSinglePhaseVoltage!)}}</div>
   </div>
 </div>

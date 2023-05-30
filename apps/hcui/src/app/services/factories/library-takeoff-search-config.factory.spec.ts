@@ -43,7 +43,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     });
   });
 
-  it('should provide Item Library and Topaz UK configuration when the license is UK and the UK Discovery flag is enabled', () => {
+  it('should provide Item Library and Topaz UK Electrical configuration when the license is UK, the UK Discovery flag is enabled and the estimate industry is Electrical', () => {
     const componentConfig = { provider: 'TopazComponent' } as any;
     const expectedConfigs = [componentConfig, libraryConfig];
 
@@ -54,6 +54,30 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
       .withArgs(TopazComponentProvider.ElectricalUK)
+      .and.returnValue(of(componentConfig));
+
+    const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);
+    let actualConfigs: ContentSearchProviderConfig[];
+    subject.getSearchConfigs().subscribe((result) => (actualConfigs = result));
+
+    expect(actualConfigs.length).toEqual(2);
+    expect(actualConfigs).toEqual(expectedConfigs);
+  });
+
+  it('should provide Item Library and Topaz UK Mechanical configuration when the license is UK, the UK Discovery flag is enabled and the estimate industry is Mechanical', () => {
+    const componentConfig = { provider: 'TopazComponent' } as any;
+    const expectedConfigs = [componentConfig, libraryConfig];
+
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureTopazDiscoveryUK$ = new BehaviorSubject(true);
+    licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
+
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as any);
+
+    const componentSearchConfigFactory = TestBed.inject(ComponentSearchConfigFactory);
+    spyOn(componentSearchConfigFactory, 'getSearchConfig')
+      .withArgs(TopazComponentProvider.MechanicalUK)
       .and.returnValue(of(componentConfig));
 
     const subject = TestBed.inject(LibraryTakeoffSearchConfigFactory);

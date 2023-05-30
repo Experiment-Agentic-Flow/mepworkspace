@@ -1,0 +1,20 @@
+import { Injectable, inject } from '@angular/core';
+import { select, Store, Action } from '@ngrx/store';
+
+import * as FmsconnectActions from './fmsconnect.actions';
+import * as fromFmsconnect from './fmsconnect.reducer';
+import { fmsconnectQuery } from './fmsconnect.selectors';
+import { ExplorerConfig, TokenConfig } from '@hcworkspace/fmsconnect/model';
+
+@Injectable()
+export class FmsconnectFacade {
+  constructor(protected store: Store<fromFmsconnect.FmsconnectState>) {
+  }
+
+  selectExplorerConfig$ = this.store.select(fmsconnectQuery.getExplorerConfig);
+  
+
+  setExplorerConfig(explorerConfig: ExplorerConfig) {
+    this.store.dispatch(FmsconnectActions.setExplorerConfig({ explorerConfig: explorerConfig }));
+  }
+}
