@@ -2,10 +2,8 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { switchMap, take } from 'rxjs/operators';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
-import { QuantityTakeoffState } from './quantity-takeoff.reducer';
 import * as QuantityTakeoffQuery from './quantity-takeoff.selectors';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 

@@ -54,55 +54,48 @@ describe('StylesOverviewComponent', () => {
     },
   ];
 
-  const stylesFacadeStub = {
-    loadCompanyStyles: () => {},
-    loadJobStyles: (jobId) => {},
-    companyStyles$: of(),
-    jobStyles$: of(),
-    isStylesLoaded$: of(),
-    isPopupVisible$: of(),
-    toggleCreateStyleDialog(isOpened) {},
-    isStyleSaving$: of(),
-    clearSelectedStyle: () => {},
-    menuItemDisabled$: of(),
-    setSelectedStyle: () => {},
-    deleteCompanyStyle: () => {},
-    deleteJobStyle: () => {},
-  };
-
-  const stylesGridConfigMock = {
-    getGridOptions() {
-      return {
-        sorting: {
-          mode: '',
-        },
-        editing: {
-          mode: '',
-        },
-        scrolling: {
-          showScrollbar: '',
-        },
-        remoteOperations: false,
-        dataSource: {
-          data: [{ id: 'test' }],
-        },
-        columns: [{ dataField: 'name' }, { dataField: 'industries' }],
-        wordWrapEnabled: false,
-        hoverStateEnabled: false,
-      };
-    },
-  };
-
-  const dialogServiceStub: MepDialogService = <any>{
-    customDialog() {},
-  };
-
-  const stateServiceStub = MockService(StateService, {
-    isIndustrySelectionEnabled$: EMPTY,
-    estimateId$: of('estimateId'),
-  });
-
   beforeEach(async () => {
+    const stylesGridConfigMock = {
+      getGridOptions() {
+        return {
+          sorting: {
+            mode: '',
+          },
+          editing: {
+            mode: '',
+          },
+          scrolling: {
+            showScrollbar: '',
+          },
+          remoteOperations: false,
+          dataSource: {
+            data: [{ id: 'test' }],
+          },
+          columns: [{ dataField: 'name' }, { dataField: 'industries' }],
+          wordWrapEnabled: false,
+          hoverStateEnabled: false,
+        };
+      },
+    };
+
+    const stateServiceStub = MockService(StateService, {
+      isIndustrySelectionEnabled$: EMPTY,
+      estimateId$: of('estimateId'),
+    });
+
+    const dialogServiceStub = MockService(MepDialogService);
+
+    const stylesFacadeStub = MockService(StylesFacade, {
+      companyStyles$: of(),
+      jobStyles$: of([]),
+      isStylesLoaded$: of(),
+      isPopupVisible$: of(),
+      toggleCreateStyleDialog() {},
+      isStyleSaving$: of(),
+      menuItemDisabled$: of(),
+      toggleCreateStyleForLayerDialog: () => {},
+    });
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -157,6 +150,7 @@ describe('StylesOverviewComponent', () => {
     });
 
     it('should clear selected style', () => {
+      const stylesFacadeStub = TestBed.inject(StylesFacade);
       spyOn(stylesFacadeStub, 'clearSelectedStyle');
 
       createComponent();
@@ -165,6 +159,7 @@ describe('StylesOverviewComponent', () => {
     });
 
     it('should close style dialog which remained opened from past interactions', () => {
+      const stylesFacadeStub = TestBed.inject(StylesFacade);
       spyOn(stylesFacadeStub, 'toggleCreateStyleDialog');
 
       createComponent();

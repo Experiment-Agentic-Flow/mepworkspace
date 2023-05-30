@@ -101,7 +101,7 @@ export class ContentBrowserShellComponent implements OnInit {
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
   ) {
-    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade));
+    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade,router));
     this.gainsightKey = gainsightKey;
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
