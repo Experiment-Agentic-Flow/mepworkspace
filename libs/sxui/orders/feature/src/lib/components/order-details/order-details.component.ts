@@ -349,6 +349,10 @@ export class OrderDetailsComponent implements OnInit {
     return ((this.order.contactEmails === null || this.order.contactEmails?.length === 0) && this.orderForm.get('isEmailToSupplier').value);
   }
 
+  requiredByDateIsNotInFuture(): boolean{
+    return this.orderForm.get('requiredByDate').errors?.futureDate && !this.orderForm.get('requiredByDate').errors?.required && (this.isSendSubmitted || this.isSyncSubmitted)
+  }
+
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
