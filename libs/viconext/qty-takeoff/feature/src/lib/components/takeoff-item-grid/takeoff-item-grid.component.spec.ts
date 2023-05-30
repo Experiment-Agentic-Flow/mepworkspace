@@ -140,6 +140,50 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
+  describe('readOnlyCellLookupData() ', () => {
+    it('should set the cell as read only or not bassed on the item type ', () => {
+      const cellData = {
+        column: {
+          dataField: 'count',
+          name: 'Count',
+        },
+        row: {          
+          data: { itemType: 'Manual' },
+        }
+      };
+
+      const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      columnDefinitions.getDefaultColumnDefinitions('count', 'Count');
+
+      const fixture = TestBed.createComponent(TakeoffItemGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const result = component.readOnlyCellLookupData(cellData);
+
+      expect(result).toEqual({isReadOnly: false});
+    });
+  });
+
+  describe('onEditorPreparing', ()=> {
+    it('should cancel edit when takeoffquantity is not relevant', () => {
+      const fixture = TestBed.createComponent(TakeoffItemGridComponent);
+      fixture.detectChanges();
+      
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'length',
+        row: { data: { itemType: 'Manual' } },
+        component: { cancelEditData() {} },
+      };
+      spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+  });
+
   describe('ngOnChanges', () => {
     it('should refresh grid whenever there is a change in takeoff Items list', () => {
       const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);

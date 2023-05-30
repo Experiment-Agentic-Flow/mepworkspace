@@ -135,6 +135,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
   refreshGrid() {
     this.mepGrid.dxGrid?.instance?.refresh();
   }
+  
   onEditorPreparing(e) {
     let dataField = e.dataField;
     let itemType = e.row?.data.itemType;
@@ -147,14 +148,14 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
 
   validateIsReadOnlyField(dataField, itemType) {
     if (dataField !== 'itemDescription' && dataField !== 'itemType') {
-      let appropriateTakeoffQuantities  = this.gridConfig.acquireReleventTakeoffQuantities(itemType);
+      let appropriateTakeoffQuantities  = this.gridConfig.getValues(itemType);
       let isExists;
       if (appropriateTakeoffQuantities) {
         isExists = appropriateTakeoffQuantities.find(tq => tq === dataField);
       }
       return isExists;
     }
-
+  }
 
   onGridRowSelectionChange(e){
     this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);

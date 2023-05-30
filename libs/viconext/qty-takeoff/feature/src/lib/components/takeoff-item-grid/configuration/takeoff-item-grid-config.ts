@@ -7,35 +7,35 @@ export class TakeoffItemGridConfig {
   options: MEPGridOptions;
 
   
-  manual = [TakeOffQuantities.count]
-  beamProfiled = [TakeOffQuantities.count, TakeOffQuantities.length, TakeOffQuantities.netVolume, TakeOffQuantities.grossVolume, TakeOffQuantities.bottomSurfaceArea, TakeOffQuantities.topSurfaceArea, TakeOffQuantities.endsSurfaceArea, TakeOffQuantities.holeSurfaceArea, TakeOffQuantities.referenceSideSurfaceArea, TakeOffQuantities.oppositeReferenceSideSurfaceArea]
-  beamRectangular = [TakeOffQuantities.count, TakeOffQuantities.length, TakeOffQuantities.netVolume, TakeOffQuantities.grossVolume, TakeOffQuantities.bottomSurfaceArea, TakeOffQuantities.topSurfaceArea, TakeOffQuantities.endsSurfaceArea, TakeOffQuantities.holeSurfaceArea, TakeOffQuantities.referenceSideSurfaceArea, TakeOffQuantities.oppositeReferenceSideSurfaceArea]
-  cableTray = [TakeOffQuantities.count, TakeOffQuantities.length]
-  cableTrayFitting = [TakeOffQuantities.count]
-  columnProfiled = [TakeOffQuantities.count, TakeOffQuantities.height, TakeOffQuantities.netVolume, TakeOffQuantities.grossVolume, TakeOffQuantities.bottomSurfaceArea, TakeOffQuantities.topSurfaceArea, TakeOffQuantities.holeSurfaceArea, TakeOffQuantities.verticalSurfaceArea]
-  columnRectangular = [TakeOffQuantities.count,  TakeOffQuantities.height, TakeOffQuantities.netVolume, TakeOffQuantities.grossVolume, TakeOffQuantities.bottomSurfaceArea, TakeOffQuantities.topSurfaceArea, TakeOffQuantities.holeSurfaceArea, TakeOffQuantities.verticalSurfaceArea]
-  curtainWall = [TakeOffQuantities.count]
-  curtainWallFrame = [TakeOffQuantities.count, TakeOffQuantities.length, TakeOffQuantities.verticalMullions, TakeOffQuantities.horizontalMullions]
-  curtainWallPanel = [TakeOffQuantities.count, TakeOffQuantities.surfaceArea]
-  door = [TakeOffQuantities.count, TakeOffQuantities.width, TakeOffQuantities.height, TakeOffQuantities.perimeter, TakeOffQuantities.elementSurface]
-  ductFitting = [TakeOffQuantities.count]
-  ductRectangular = [TakeOffQuantities.count, TakeOffQuantities.length]
-  ductRound = [TakeOffQuantities.count, TakeOffQuantities.length]
-  equipment = [TakeOffQuantities.count]
-  lightFixture = [TakeOffQuantities.count]
-  object = [TakeOffQuantities.count]
-  opening = [TakeOffQuantities.count, TakeOffQuantities.width, TakeOffQuantities.height, TakeOffQuantities.perimeter, TakeOffQuantities.elementSurface]
-  pipeAndConduit = [TakeOffQuantities.count, TakeOffQuantities.length]
-  pipeFitting = [TakeOffQuantities.count]
-  railing = [TakeOffQuantities.count, TakeOffQuantities.length]
-  rebar = [TakeOffQuantities.count]
-  roof = [TakeOffQuantities.count, TakeOffQuantities.netVolume, TakeOffQuantities.grossVolume, TakeOffQuantities.edgePerimeter, TakeOffQuantities.netBottomSurfaceArea, TakeOffQuantities.netTopSurfaceArea,	TakeOffQuantities.edgeSurfaceArea, TakeOffQuantities.holeCount,	TakeOffQuantities.holePerimeter, TakeOffQuantities.holeSurfaceArea]
-  room = [TakeOffQuantities.count, TakeOffQuantities.height, TakeOffQuantities.netVolume, TakeOffQuantities.grossVolume, TakeOffQuantities.perimeter, TakeOffQuantities.floorSurfaceArea]
-  slab = [TakeOffQuantities.count, TakeOffQuantities.netVolume, TakeOffQuantities.grossVolume, TakeOffQuantities.edgePerimeter, TakeOffQuantities.netBottomSurfaceArea, TakeOffQuantities.netTopSurfaceArea,	TakeOffQuantities.edgeSurfaceArea, TakeOffQuantities.holeCount,	TakeOffQuantities.holePerimeter, TakeOffQuantities.holeSurfaceArea]
-  stair = [TakeOffQuantities.count, TakeOffQuantities.height, TakeOffQuantities.netVolume, TakeOffQuantities.treadSurfaceArea, TakeOffQuantities.sideSurfaceArea]
-  surface = [TakeOffQuantities.count, TakeOffQuantities.netVolume, TakeOffQuantities.bottomSurfaceArea, TakeOffQuantities.topSurfaceArea, TakeOffQuantities.endsSurfaceArea, TakeOffQuantities.perimeter, TakeOffQuantities.holeSurfaceArea]
-  wall = [TakeOffQuantities.count, TakeOffQuantities.length, TakeOffQuantities.netVolume, TakeOffQuantities.topSurfaceArea, TakeOffQuantities.endsSurfaceArea, TakeOffQuantities.netReferenceSideSurfaceArea, TakeOffQuantities.netOppositeReferenceSideSurfaceArea, TakeOffQuantities.referenceSideOpeningSurface, TakeOffQuantities.oppositeReferenceSideOpeningSurfaceArea]
-  window = [TakeOffQuantities.count, TakeOffQuantities.width, TakeOffQuantities.height, TakeOffQuantities.perimeter, TakeOffQuantities.elementSurface]
+  manual = [ColumnNames.count]
+  beamProfiled = [ColumnNames.count, ColumnNames.length, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.bottomSurfaceArea, ColumnNames.topSurfaceArea, ColumnNames.endsSurfaceArea, ColumnNames.holeSurfaceArea, ColumnNames.referenceSideSurfaceArea, ColumnNames.oppositeReferenceSideSurfaceArea]
+  beamRectangular = [ColumnNames.count, ColumnNames.length, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.bottomSurfaceArea, ColumnNames.topSurfaceArea, ColumnNames.endsSurfaceArea, ColumnNames.holeSurfaceArea, ColumnNames.referenceSideSurfaceArea, ColumnNames.oppositeReferenceSideSurfaceArea]
+  cableTray = [ColumnNames.count, ColumnNames.length]
+  cableTrayFitting = [ColumnNames.count]
+  columnProfiled = [ColumnNames.count, ColumnNames.height, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.bottomSurfaceArea, ColumnNames.topSurfaceArea, ColumnNames.holeSurfaceArea, ColumnNames.verticalSurfaceArea]
+  columnRectangular = [ColumnNames.count,  ColumnNames.height, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.bottomSurfaceArea, ColumnNames.topSurfaceArea, ColumnNames.holeSurfaceArea, ColumnNames.verticalSurfaceArea]
+  curtainWall = [ColumnNames.count]
+  curtainWallFrame = [ColumnNames.count, ColumnNames.length, ColumnNames.verticalMullions, ColumnNames.horizontalMullions]
+  curtainWallPanel = [ColumnNames.count, ColumnNames.surfaceArea]
+  door = [ColumnNames.count, ColumnNames.width, ColumnNames.height, ColumnNames.perimeter, ColumnNames.elementSurfaceArea]
+  ductFitting = [ColumnNames.count]
+  ductRectangular = [ColumnNames.count, ColumnNames.length]
+  ductRound = [ColumnNames.count, ColumnNames.length]
+  equipment = [ColumnNames.count]
+  lightFixture = [ColumnNames.count]
+  object = [ColumnNames.count]
+  opening = [ColumnNames.count, ColumnNames.width, ColumnNames.height, ColumnNames.perimeter, ColumnNames.elementSurfaceArea]
+  pipeAndConduit = [ColumnNames.count, ColumnNames.length]
+  pipeFitting = [ColumnNames.count]
+  railing = [ColumnNames.count, ColumnNames.length]
+  rebar = [ColumnNames.count]
+  roof = [ColumnNames.count, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.edgePerimeter, ColumnNames.netBottomSurfaceArea, ColumnNames.netTopSurfaceArea,	ColumnNames.edgeSurfaceArea, ColumnNames.holeCount,	ColumnNames.holePerimeter, ColumnNames.holeSurfaceArea]
+  room = [ColumnNames.count, ColumnNames.height, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.perimeter, ColumnNames.floorSurfaceArea]
+  slab = [ColumnNames.count, ColumnNames.netVolume, ColumnNames.grossVolume, ColumnNames.edgePerimeter, ColumnNames.netBottomSurfaceArea, ColumnNames.netTopSurfaceArea,	ColumnNames.edgeSurfaceArea, ColumnNames.holeCount,	ColumnNames.holePerimeter, ColumnNames.holeSurfaceArea]
+  stair = [ColumnNames.count, ColumnNames.height, ColumnNames.netVolume, ColumnNames.treadSurfaceArea, ColumnNames.sideSurfaceArea]
+  surface = [ColumnNames.count, ColumnNames.netVolume, ColumnNames.bottomSurfaceArea, ColumnNames.topSurfaceArea, ColumnNames.endsSurfaceArea, ColumnNames.perimeter, ColumnNames.holeSurfaceArea]
+  wall = [ColumnNames.count, ColumnNames.length, ColumnNames.netVolume, ColumnNames.topSurfaceArea, ColumnNames.endsSurfaceArea, ColumnNames.netReferenceSideSurfaceArea, ColumnNames.netOppositeReferenceSideSurfaceArea, ColumnNames.referenceSideOpeningSurfaceArea, ColumnNames.oppositeReferenceSideOpeningSurfaceArea]
+  window = [ColumnNames.count, ColumnNames.width, ColumnNames.height, ColumnNames.perimeter, ColumnNames.elementSurfaceArea]
 
   constructor(private columnDefinitions: TakeoffItemGridColumnDefinition) {
     this.options = createGridOptions({
@@ -154,7 +154,7 @@ export enum ItemType {
   window = "Window",
 }
 
-export enum TakeOffQuantities {
+export enum ColumnNames {
   count = "count",
   length = "length",
   width = "width",
