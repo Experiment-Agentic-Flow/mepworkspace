@@ -46,6 +46,8 @@ namespace ctui_e2e.Steps.Assemblies
     public void ThenTheAssemblyIsNotDeleted()
     {
       _assertHelper.AssertHelper_AssembliesGrid(_assemblyBuilderDataNames.assemblyName);
+      _assembliesHelper.DeleteAllFolders();
+
     }
 
   }
