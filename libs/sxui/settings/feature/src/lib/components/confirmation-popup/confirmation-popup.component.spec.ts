@@ -20,4 +20,22 @@ describe('ConfirmationPopupComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('OnCancelBtnClick', () => {
+    it('should call method OnCancelBtnClick', () => {
+      const cancelSpy = spyOn(component.cancel, 'emit');
+      component.OnCancelBtnClick();
+
+      expect(cancelSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onConfirmBtnClick', () => {
+    it('should call method onConfirmBtnClick', () => {
+      const confirmSpy = spyOn(component.confirm, 'emit');
+      component.onConfirmBtnClick();
+
+      expect(confirmSpy).toHaveBeenCalled();
+    });
+  });
 });
