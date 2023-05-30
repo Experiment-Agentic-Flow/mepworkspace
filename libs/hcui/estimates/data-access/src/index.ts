@@ -10,5 +10,3 @@ export * from './lib/+state/estimates.reducer';
 export * from './lib/services/estimate.service';
 
 export * from './lib/config/estimates.config';
-
-export * from './lib/application-services/state.service';

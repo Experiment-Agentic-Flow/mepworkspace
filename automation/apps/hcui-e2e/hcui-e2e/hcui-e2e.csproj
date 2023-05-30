@@ -82,6 +82,9 @@
     <None Update="TestData\ItemLibrary.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\SearchReplace.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\Summary\SummaryGridDataEditLabor.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
