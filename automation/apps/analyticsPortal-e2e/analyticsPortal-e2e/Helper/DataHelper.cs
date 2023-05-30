@@ -42,6 +42,13 @@ namespace analyticsPortal_e2e.Helper
       return reportsdata;
     }
 
+    public AlertsDataRoot ReadAlertsData()
+    {
+      var jsondata = File.ReadAllText(@"TestData/AlertsPageData.json");
+      AlertsDataRoot alertsdata = JsonConvert.DeserializeObject<AlertsDataRoot>(jsondata);
+      return alertsdata;
+    }
+
     public List<string> GetHelpData(string role)
     {
       List<string> result;
@@ -153,6 +160,34 @@ namespace analyticsPortal_e2e.Helper
           break;
         default:
           _output.WriteLine("~~~~ Invalid request for Reports data");
+          result = new List<string>();
+          break;
+      }
+      return result;
+    }
+
+
+    public List<string> GetAlertsItemSearch(string role)
+    {
+      List<string> result;
+      AlertsDataRoot adata = ReadAlertsData();
+
+      switch (role)
+      {
+        case "ItemSearchPage1":
+          result = adata.ItemSearchDefault.Page1;
+          break;
+        case "ItemSearchPage2":
+          result = adata.ItemSearchDefault.Page2;
+          break;
+        case "ItemSearchPage3":
+          result = adata.ItemSearchDefault.Page3;
+          break;
+        case "ItemSearchPage4":
+          result = adata.ItemSearchDefault.Page4;
+          break;
+        default:
+          _output.WriteLine("~~~~ Invalid");
           result = new List<string>();
           break;
       }
