@@ -5,10 +5,10 @@ describe('ImageService', () => {
   let imageService: ImageService;
   const areas = <any>[
     {
-      patternHeight: 4,
-      patternWidth: 5,
-      patternX: 6,
-      patternY: 7,
+      height: 4,
+      width: 5,
+      x: 6,
+      y: 7,
     },
   ];
 
@@ -124,10 +124,10 @@ describe('ImageService', () => {
 
       const secondAreas = <any>[
         {
-          patternHeight: 8,
-          patternWidth: 9,
-          patternX: 10,
-          patternY: 11,
+          height: 8,
+          width: 9,
+          x: 10,
+          y: 11,
         },
       ];
 

@@ -32,11 +32,18 @@ export class AutocountImageService {
   }
 
   async getCroppedImageDataURLs(
-    areas: PatternSearchArea[],
+    patternSearchAreas: PatternSearchArea[],
     url: string,
     padding: number,
     rotation: number = 0
   ): Promise<string[]> {
+    const areas = patternSearchAreas.map((patternSearchArea) => ({
+      width: patternSearchArea.patternWidth,
+      height: patternSearchArea.patternHeight,
+      x: patternSearchArea.patternX,
+      y: patternSearchArea.patternY,
+    }));
+
     return await this.imageService.getCroppedImageDataURLs(areas, url, padding, rotation);
   }
 }
