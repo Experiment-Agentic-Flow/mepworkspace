@@ -345,6 +345,10 @@ export class OrderDetailsComponent implements OnInit {
     this.isDeliveryValid = this.addressIsValid(this.shippingComponent?.civicAddressForm);
   }
 
+  contactEmailHasValue(): boolean{
+    return ((this.order.contactEmails === null || this.order.contactEmails?.length === 0) && this.orderForm.get('isEmailToSupplier').value);
+  }
+
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
@@ -475,4 +479,6 @@ export class OrderDetailsComponent implements OnInit {
   private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
     return Object.values(obj).every((val) => val === '' || val === null || val === undefined);
   }
+
+
 }

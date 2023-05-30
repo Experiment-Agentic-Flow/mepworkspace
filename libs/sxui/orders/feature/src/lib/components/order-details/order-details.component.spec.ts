@@ -1271,7 +1271,7 @@ describe('OrderDetailsComponent', () => {
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
                 fixture.detectChanges();
 
-                orderSubject.next({...mockOrder, status: {value: OrderStatusEnum.Draft}, requiredByDate: null});
+                orderSubject.next({...mockOrder, status: {value: OrderStatusEnum.Draft}, requiredByDate: null, contactEmails: []});
                 fixture.detectChanges();
 
                 const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
@@ -1279,14 +1279,14 @@ describe('OrderDetailsComponent', () => {
                 expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
               });
 
-              it(`should display ${field} as required when the "email order" option has been 6checked and ${field} is empty`, () => {
+              it(`should display ${field} as required when the "email order" option has been checked and ${field} is empty`, () => {
                 const orderSubject = new Subject<OrderResponse>();
                 const ordersFacade = TestBed.inject(OrdersFacade);
                 ordersFacade.order$ = orderSubject.asObservable();
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
                 fixture.detectChanges();
 
-                orderSubject.next({...mockOrder, requiredByDate: null, status: {value: OrderStatusEnum.Draft}, isEmailToSupplier: true});
+                orderSubject.next({...mockOrder, requiredByDate: null, status: {value: OrderStatusEnum.Draft}, isEmailToSupplier: true, contactEmails: []});
 
                 spyOrderFormGetControl(fixture)
                 .withArgs('isEmailToSupplier')
@@ -1296,6 +1296,25 @@ describe('OrderDetailsComponent', () => {
                 const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
                   .nativeElement as HTMLLabelElement;
                 expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+              });
+
+              it(`should NOT display ${field} as required when the "email order" option has been checked and ${field} is not empty`, () => {
+                const orderSubject = new Subject<OrderResponse>();
+                const ordersFacade = TestBed.inject(OrdersFacade);
+                ordersFacade.order$ = orderSubject.asObservable();
+                const fixture = TestBed.createComponent(OrderDetailsComponent);
+                fixture.detectChanges();
+
+                orderSubject.next({...mockOrder, requiredByDate: futureDate, status: {value: OrderStatusEnum.Draft}, isEmailToSupplier: true, contactEmails: ["testEmail"]});
+
+                spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+                fixture.detectChanges();
+
+                const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
+                  .nativeElement as HTMLLabelElement;
+              expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
               });
             });
           });
@@ -1316,13 +1335,7 @@ describe('OrderDetailsComponent', () => {
                     fixture = TestBed.createComponent(OrderDetailsComponent);
                     fixture.detectChanges();
 
-                    mockOrder.status = { value: testOrderStatus };
-                    mockOrder.contactEmails = [];
-                    mockOrder.billing.address1 = '';
-                    mockOrder.delivery.address1 = '';
-                    mockOrder.requiredByDate = undefined
-
-                    orderSubject.next(mockOrder);
+                    orderSubject.next({...mockOrder, status: {value: testOrderStatus}, requiredByDate: undefined});
                     projetSubject.next(mockSelectedProject);
                     fixture.detectChanges();
 
@@ -1340,7 +1353,7 @@ describe('OrderDetailsComponent', () => {
                   fixture.detectChanges();
 
                   mockOrder.status = { value: testOrderStatus };
-                  orderSubject.next(mockOrder);
+                  orderSubject.next({...mockOrder, contactEmails: []});
                   spyOrderFormGetControl(fixture)
                     .withArgs('isEmailToSupplier')
                     .and.returnValue({ value: true } as any);
@@ -1369,6 +1382,24 @@ describe('OrderDetailsComponent', () => {
                     .nativeElement as HTMLLabelElement;
                   expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
                 });
+
+                it('should NOT display contact-email field as required when the "email-order" option has been checked and contact emails field is not empty', () => {
+                  const orderSubject = new Subject<OrderResponse>();
+                  const ordersFacade = TestBed.inject(OrdersFacade);
+                  ordersFacade.order$ = orderSubject.asObservable();
+                  fixture = TestBed.createComponent(OrderDetailsComponent);
+                  fixture.detectChanges();
+
+                  orderSubject.next({...mockOrder, contactEmails: ['testEmail']});
+                  spyOrderFormGetControl(fixture)
+                  .withArgs('isEmailToSupplier')
+                  .and.returnValue({ value: true } as any);
+                  fixture.detectChanges();
+
+                  const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='contact-email']`))
+                    .nativeElement as HTMLLabelElement;
+                  expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
+                })
               }
             );
           });
@@ -1864,6 +1895,42 @@ describe('OrderDetailsComponent', () => {
             expect(requiredDateLabel).toBe(null);
           });
         });
+
+        it('should show validation error when form is submited and required-date is in past', () => {
+
+          const orderSubject = new Subject<OrderResponse>();
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.order$ = orderSubject.asObservable();
+
+          fixture = TestBed.createComponent(OrderDetailsComponent);
+          fixture.detectChanges();
+
+          orderSubject.next({
+            isDigital: true,
+            status: { value: OrderStatusEnum.Draft },
+            billing: {
+              address1: ''
+            },
+            delivery: {
+              address1: ''
+            },
+            erpSync: {
+              glCode: 'glCode-test',
+              vendorCode: 'vendorCode-test',
+              erpJobCode: 'erpJobCode-test'
+            },
+            contactEmails: [],
+            requiredByDate: new Date('2022,01,01')
+          } as any);
+          fixture.detectChanges();
+
+          fixture.componentInstance.submit();
+          fixture.detectChanges();
+
+          const futureDateLabel = fixture.debugElement.query(By.css(`[data-test-error='required-future-date']`));
+          expect(futureDateLabel).not.toBe(null);
+          expect(Object.values(futureDateLabel.nativeElement.classList)).toContain('theme-input-error-message');
+        })
       });
 
       describe('Emit Status >', () => {
