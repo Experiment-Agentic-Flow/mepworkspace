@@ -1,19 +1,14 @@
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { Directive, Input } from '@angular/core';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import {
-  CanvasComponent,
-  StateService as CanvasStateService,
-  HoverPanelComponent,
-  ToolsProvider,
-  ToolsService,
-} from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasCommandBuilder, StateService as CanvasStateService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
   CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
   CanvasCallback,
   CanvasCommand,
-  COMMAND,
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
@@ -36,10 +31,8 @@ import {
   AnnotationPropertiesComponent,
   CalibrateDrawingPaneComponent,
   CanvasAlertComponent,
-  CanvasToolbarComponent,
   CreateWorkspacePopupComponent,
   DebugToolsPanelComponent,
-  DrawingViewToolbarComponent,
   LinkTakeoffComponent,
   QuantityPopupComponent,
   RenameDrawingComponent,
@@ -51,21 +44,22 @@ import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
-  defaultKnownLength,
   DetachedMessage,
   MeasurementReportRequest,
   RenameMenuOptions,
+  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationsConstants,
   AnnotationSerializer,
+  AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { DrawingAutoRenameSidePanelComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import {
-  AutocountRepeatSearchComponent,
   AutoCountSearchPopupComponent,
   AutoCountSearchResultComponent,
   AutoCountSidePanelComponent,
+  AutocountRepeatSearchComponent,
 } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   Count,
@@ -87,9 +81,9 @@ import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/gra
 import { SharedLegacyUiModule, SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
-  DxoPositionTestDoubleComponent,
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
+  DxoPositionTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { AutoSelectDirective } from '@hcworkspace/shared/user-interface/auto-select';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
@@ -101,20 +95,26 @@ import { Guid } from 'guid-typescript';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, NEVER, Observable, of, ReplaySubject, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, NEVER, Observable, ReplaySubject, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
+import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { DrawingCompareSidePanelComponent } from '../../components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
+import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
+import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import {
   CanvasCallbackHandler,
   DataHandlerOptions,
   NotifyHandlerOptions,
 } from '../../services/canvas-callback.handler';
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
+import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
+import { ToolsProvider } from '../../services/tools.provider';
+import { ToolsService } from '../../services/tools.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { Directive, Input } from '@angular/core';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let component: MainGraphicalTakeoffComponent;
@@ -124,6 +124,8 @@ describe('MainGraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let canvasStateService: CanvasStateService;
   let annotationsFacade: AnnotationsFacade;
+  let canvasCommandBuilder: CanvasCommandBuilder;
+  let exportService: ExportService;
   let drawingsFacade: DrawingsFacade;
   let scalesService: ScalesService;
   let toolsProvider: ToolsProvider;
@@ -150,10 +152,16 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
 
+    exportService = MockService(ExportService);
+    spyOnAllFunctions(exportService);
+    (exportService.exportDrawingWithAnnotations as jasmine.Spy).and.callFake(() => Promise.resolve());
+
     multiWindowService = MockService(MultiWindowService);
     spyOn(multiWindowService, 'onMessage').and.returnValue(EMPTY as Observable<Message>);
 
     toolsService = MockService(ToolsService);
+
+    canvasCommandBuilder = MockService(CanvasCommandBuilder);
 
     stateService = MockService(StateService, {
       selectedEstimateId$: EMPTY,
@@ -261,7 +269,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       isDrawingsLoaded$: EMPTY,
       autoRenameDrawingEnabled$: EMPTY,
       deleteDrawingOverlay() {},
-      downloadDrawingOverlay() {},
       getDrawingOverlays() {},
     });
 
@@ -369,43 +376,46 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [
-        MainGraphicalTakeoffComponent,
-        MockComponent(CanvasComponent),
-        MockComponent(DrawingTabComponent),
-        MockComponent(CanvasToolbarComponent),
-        MockComponent(AnnotationPropertiesComponent),
-        MockComponent(QuantityPopupComponent),
-        MockComponent(DebugToolsPanelComponent),
+        DxoPositionTestDoubleComponent,
         DxPopupTestDoubleComponent,
         DxTemplateTestDoubleDirective,
-        DxoPositionTestDoubleComponent,
-        MockDirective(SpinnerDirective),
+        MainGraphicalTakeoffComponent,
         MepSpinnerDirectiveStub,
-        MockDirective(AutoSelectDirective),
-        MockComponent(CreateWorkspacePopupComponent),
-        MockComponent(CalibrateDrawingPaneComponent),
-        MockComponent(DrawingViewToolbarComponent),
-        MockComponent(SliderPanelComponent),
+        MockComponent(AdderElevationPaneComponent),
+        MockComponent(AnnotationFlyoutComponent),
+        MockComponent(AnnotationPropertiesComponent),
+        MockComponent(AutocountRepeatSearchComponent),
+        MockComponent(AutoCountSearchPopupComponent),
+        MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutoCountSidePanelComponent),
         MockComponent(AutomateTakeoffSidePanelComponent),
-        MockComponent(AutoCountSearchPopupComponent),
-        MockComponent(AdderElevationPaneComponent),
+        MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(CanvasAlertComponent),
-        MockComponent(LinkTakeoffComponent),
-        MockComponent(AutoCountSearchResultComponent),
-        MockComponent(AutocountRepeatSearchComponent),
+        MockComponent(CanvasComponent),
         MockComponent(CompareDrawingsListComponent),
-        MockComponent(HoverPanelComponent),
-        MockComponent(ScaleChangeNotificationPopUpComponent),
-        MockComponent(MepInfographicComponent),
-        MockComponent(RenameDrawingComponent),
-        MockComponent(AnnotationFlyoutComponent),
+        MockComponent(CreateWorkspacePopupComponent),
+        MockComponent(DebugToolsPanelComponent),
+        MockComponent(DrawingAutoRenameSidePanelComponent),
         MockComponent(DrawingCompareSidePanelComponent),
+        MockComponent(DrawingTabComponent),
+        MockComponent(CanvasNavigationToolbarComponent),
+        MockComponent(HoverPanelComponent),
+        MockComponent(LinkTakeoffComponent),
+        MockComponent(MainGraphicalTakeoffToolbarComponent),
+        MockComponent(MepInfographicComponent),
+        MockComponent(QuantityPopupComponent),
+        MockComponent(RenameDrawingComponent),
+        MockComponent(ScaleChangeNotificationPopUpComponent),
+        MockComponent(SliderPanelComponent),
+        MockDirective(AutoSelectDirective),
+        MockDirective(SpinnerDirective),
       ],
       imports: [TranslocoTestingModule, MultiWindowModule, SharedLegacyUiModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
+        { provide: CanvasCommandBuilder, useValue: canvasCommandBuilder },
+        { provide: ExportService, useValue: exportService },
         { provide: ToolsService, useFactory: () => toolsService },
         { provide: Store, useFactory: () => ({ select: () => EMPTY, dispatch: () => {}, pipe: () => {} }) },
         { provide: StateService, useFactory: () => stateService },
@@ -1541,11 +1551,11 @@ describe('MainGraphicalTakeoffComponent', () => {
           id: 'command-id',
           command: COMMAND.openStyleSelector,
         };
-        spyOn(component.canvasToolbar, 'openStyleSelector');
+        spyOn(component.mainToolbar, 'openStyleSelector');
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(component.canvasToolbar.openStyleSelector).toHaveBeenCalledTimes(1);
+        expect(component.mainToolbar.openStyleSelector).toHaveBeenCalledTimes(1);
       });
 
       it(`should call openLayerSelector when the command is openLayerSelector`, () => {
@@ -1553,11 +1563,11 @@ describe('MainGraphicalTakeoffComponent', () => {
           id: 'command-id',
           command: COMMAND.openLayerSelector,
         };
-        spyOn(component.canvasToolbar, 'openLayerSelector');
+        spyOn(component.mainToolbar, 'openLayerSelector');
 
         component.onToolSelected(dummyCanvasCommand);
 
-        expect(component.canvasToolbar.openLayerSelector).toHaveBeenCalledTimes(1);
+        expect(component.mainToolbar.openLayerSelector).toHaveBeenCalledTimes(1);
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
@@ -1573,35 +1583,64 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
-      it(`should export the active drawing with filtered annotations when the command is downloadActiveDrawing and hide annotations button isn't active`, () => {
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.downloadActiveDrawing,
-        };
-        component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
-        component.filteredAnnotationGroups = [];
-        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+      describe('downloadActiveDrawing', () => {
+        it('should export the active drawing with filtered annotations if annotations are NOT hidden', () => {
+          const canvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.downloadActiveDrawing,
+          };
+          component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
+          spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
+          component.filteredAnnotationGroups = [];
 
-        component.onToolSelected(dummyCanvasCommand);
+          component.onToolSelected(canvasCommand);
 
-        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', []);
-        expect(component.processCommand).not.toHaveBeenCalled();
-      });
+          expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', []);
+          expect(component.processCommand).not.toHaveBeenCalled();
+        });
 
-      it(`should export the active drawing witout any annotations when the command is downloadActiveDrawing and hide annotations button is active`, () => {
-        const dummyCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.downloadActiveDrawing,
-        };
-        component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-        spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
-        spyOn(drawingsFacade, 'downloadDrawingWithAnnotations');
+        it('should export the active drawing without any annotations if annotations are hidden', fakeAsync(() => {
+          let resolvePromise;
+          const promise = new Promise<void>((resolve) => {
+            resolvePromise = resolve;
+          });
+          (exportService.exportDrawingWithAnnotations as jasmine.Spy).and.callFake(() => promise);
 
-        component.onToolSelected(dummyCanvasCommand);
+          const canvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.downloadActiveDrawing,
+          };
+          component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
+          spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
 
-        expect(drawingsFacade.downloadDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
-        expect(component.processCommand).not.toHaveBeenCalled();
+          component.onToolSelected(canvasCommand);
+
+          expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
+          expect(component.processCommand).not.toHaveBeenCalled();
+        }));
+
+        it('should show toaster on error', fakeAsync(() => {
+          let rejectPromise;
+          const promise = new Promise<void>((_resolve, reject) => {
+            rejectPromise = reject;
+          });
+          (exportService.exportDrawingWithAnnotations as jasmine.Spy).and.callFake(() => promise);
+
+          const canvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.downloadActiveDrawing,
+          };
+          component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
+          spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
+
+          component.onToolSelected(canvasCommand);
+          expect(toastService.error).not.toHaveBeenCalled();
+
+          rejectPromise('😢');
+          tick();
+
+          expect(toastService.error).toHaveBeenCalledWith('en.drawings.drawingExportError');
+        }));
       });
 
       it(`should call getMeasurementReportData when the command is measurementSummary`, () => {
@@ -2182,7 +2221,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           drawingLength: 1,
         };
         component.isCalibratePaneVisible = true;
-        spyOn(component.canvasToolbar, 'openScaleSelector');
+        spyOn(component.mainToolbar, 'openScaleSelector');
       });
 
       describe('if workspace is pending calibration', () => {
@@ -2208,7 +2247,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.onCalibrateCancel();
           flush();
 
-          expect(component.canvasToolbar.openScaleSelector).not.toHaveBeenCalled();
+          expect(component.mainToolbar.openScaleSelector).not.toHaveBeenCalled();
         }));
       });
 
@@ -2216,7 +2255,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.onCalibrateCancel();
         flush();
 
-        expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
+        expect(component.mainToolbar.openScaleSelector).toHaveBeenCalled();
       }));
 
       describe('disableCalibrateScaleMode()', () => {
@@ -2906,7 +2945,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       };
 
       const elevation = 10;
-      const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as CanvasCommand);
+      const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(expectedValue as CanvasCommand);
       const setSpy = spyOn(component, 'processCommand');
 
       component.setElevation(elevation);
@@ -3684,14 +3723,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       spyOn(stateService, 'selectDrawing');
       spyOn(stateService, 'loadAllScales');
 
-      spyOn(component.canvasToolbar, 'openScaleSelector');
+      spyOn(component.mainToolbar, 'openScaleSelector');
 
       component.onSelectedDrawingChanged(selectedDrawing);
       flush();
 
       expect(stateService.selectDrawing).toHaveBeenCalled();
       expect(stateService.loadAllScales).toHaveBeenCalled();
-      expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
+      expect(component.mainToolbar.openScaleSelector).toHaveBeenCalled();
     }));
 
     it('should set isScaleSet  to true when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
@@ -3926,7 +3965,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           executeImmediately: false,
           category: TOOL_CATEGORY.annotations,
         };
-        const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
+        const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(expectedValue as any);
 
         component.onAutoCountSnackbarCancelled();
 
@@ -4098,7 +4137,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should reset active tool if not review on drawing is in progress', () => {
         spyOn(component.autoCountSearchResultComponent, 'init');
         spyOnProperty(activeCanvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
-        const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+        const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
 
         component.onShowAutoCountSearchResult(searchResult);
 
@@ -4447,7 +4486,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should call drawReviewResults command', () => {
-      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+      const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
 
       component.onReviewOnDrawing(resultsToDraw);
 
@@ -4455,7 +4494,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should call drawSearchResults command', () => {
-      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+      const toolSpy = spyOn(canvasCommandBuilder, 'buildSimpleCommand');
 
       component.onDrawAutoCountResults(resultsToDraw);
 
@@ -4585,7 +4624,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.isAutoCountRepeatSearchVisible = false;
 
       const command: CanvasCommand = { id: 'testCommand' } as CanvasCommand;
-      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(command);
+      spyOn(canvasCommandBuilder, 'buildSimpleCommand').and.returnValue(command);
       const setActiveCommandSpy = spyOn(component, 'processCommand');
 
       component.onShowRepeatSearch();
@@ -5024,7 +5063,12 @@ describe('MainGraphicalTakeoffComponent', () => {
       { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, showAutoRenameDrawing: true, result: false },
       { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: false, showAutoRenameDrawing: true, result: false },
       { isAutoRenameDrawingEnabled: false, showManualRenameDrawing: true, showAutoRenameDrawing: false, result: false },
-      {isAutoRenameDrawingEnabled: false, showManualRenameDrawing: false, showAutoRenameDrawing: false, result: false },
+      {
+        isAutoRenameDrawingEnabled: false,
+        showManualRenameDrawing: false,
+        showAutoRenameDrawing: false,
+        result: false,
+      },
     ].forEach((value) => {
       it(`should show/hide renameMenuOptions based on the feature flag ${value.isAutoRenameDrawingEnabled}, showManualRenameDrawing ${value.showManualRenameDrawing} 
       and showAutoRenameDrawing ${value.showAutoRenameDrawing}`, () => {
@@ -5398,7 +5442,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onSelectRenameMenuOption', () => {
     it('should set showManualRenameDrawing to true with the ManualRename option ', () => {
       component.onSelectRenameMenuOption(RenameMenuOptions.ManualRename);
-      
+
       fixture.detectChanges();
 
       expect(component.showManualRenameDrawing).toBeTrue();
@@ -5406,7 +5450,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should set showAutoRenameDrawing to true with the AutoRename option ', () => {
       component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
-      
+
       fixture.detectChanges();
 
       expect(component.showAutoRenameDrawing).toBeTrue();
@@ -5450,7 +5494,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onSelectRenameMenuOption', () => {
     it('should set showManualRenameDrawing to false with the ManualRename option ', () => {
       component.onSelectRenameMenuOption(RenameMenuOptions.ManualRename);
-      
+
       fixture.detectChanges();
 
       expect(component.showManualRenameDrawing).toBeTrue();
