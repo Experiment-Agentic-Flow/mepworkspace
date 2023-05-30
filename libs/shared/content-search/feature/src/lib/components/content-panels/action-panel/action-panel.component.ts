@@ -11,6 +11,7 @@ import { ActionsOptions } from './action-panel.options';
 })
 export class ActionPanelComponent implements OnInit, OnDestroy {
   @Input() options: ActionsOptions = new ActionsOptions();
+  @Input() showSelectedSearchResultsCount = false;
 
   @Output() addItem = new EventEmitter<any>();
   @Output() createItem = new EventEmitter<any>();
@@ -22,6 +23,7 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
   isFilterIconVisible = false;
   isResultFilteringActive = false;
   isResultFilterApplied = false;
+  selectedSearchResultsCount: number;
 
   constructor(
     private searchFacade: SearchFacade,
@@ -33,6 +35,11 @@ export class ActionPanelComponent implements OnInit, OnDestroy {
     this.enableAddSearchItemButton$ = this.searchFacade.selectedSearchResults$.pipe(
       map((selected) => selected.length > 0)
     );
+
+    this.searchFacade.selectedSearchResults$.pipe(takeUntil(this.unsubscribe))
+    .subscribe((selectedSearchResults) => {
+      this.selectedSearchResultsCount = selectedSearchResults?.length
+    });
 
     this.searchFacade.searchResults$
       .pipe(

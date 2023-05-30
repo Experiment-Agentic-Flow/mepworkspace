@@ -21,7 +21,10 @@ describe('TakeoffDetailReducer', () => {
 
   describe('takeoffContentLoading', () => {
     it('should set the catalog from where the content originates and the itemId', () => {
-      const result = takeoffDetailReducer(state, SharedTakeoffAction.takeoffContentLoading({ catalog: 'catalog', itemId: 'item-id' }));
+      const result = takeoffDetailReducer(
+        state,
+        SharedTakeoffAction.takeoffContentLoading({ catalog: 'catalog', itemId: 'item-id' })
+      );
 
       expect(result.catalog).toBe('catalog');
       expect(result.itemId).toBe('item-id');
@@ -47,6 +50,36 @@ describe('TakeoffDetailReducer', () => {
       );
 
       expect(result).toEqual(jasmine.objectContaining(loadedDetails));
+    });
+  });
+
+  describe('updateTakeoffDescription', () => {
+    it('should set the description', () => {
+      const description = 'desc';
+
+      const result = takeoffDetailReducer(
+        state,
+        SharedTakeoffAction.updateTakeoffDescription({
+          description: description,
+        })
+      );
+
+      expect(result.description).toEqual(description);
+    });
+  });
+
+  describe('updateTakeoffCatalogNumber', () => {
+    it('should set the catalog number', () => {
+      const catalogNumber = '34234';
+
+      const result = takeoffDetailReducer(
+        state,
+        SharedTakeoffAction.updateTakeoffCatalogNumber({
+          catalogNumber: catalogNumber,
+        })
+      );
+
+      expect(result.catalogNumber).toEqual(catalogNumber);
     });
   });
 });

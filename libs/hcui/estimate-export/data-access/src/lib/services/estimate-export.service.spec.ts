@@ -2,7 +2,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Workbook } from 'exceljs';
+import { Worksheet, Workbook } from 'exceljs';
 import { StateService } from '../aplication-services/state.service';
 import { of } from 'rxjs';
 import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
@@ -15,17 +15,27 @@ import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pr
 import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
 import { BomWorksheet } from './excel-worksheets/bom/bom-worksheet';
 
+
 describe('EstimateExportService', () => {
   let estimateExportStateServiceStub: StateService;
   let oldEstimateExportService: OldEstimateExportService;
+  const finalPricingWorksheet: FinalPricingWorksheet = MockService(FinalPricingWorksheet);
+  const drawingsWorksheet: DrawingsWorksheet = MockService(DrawingsWorksheet);
+  const bomWorksheet: BomWorksheet = MockService(BomWorksheet);
 
   beforeEach(() => {
-    estimateExportStateServiceStub = <any>{
+    estimateExportStateServiceStub = MockService(StateService, <any>{
       allDrawings$: of(),
       closeoutState$: of(),
       pricedItems$: of(),
       featureImproveFinalPricing$: of(false),
-    };
+      loadedSub$: of(true),
+      loadedEquipment$: of(true),
+      loadedGeneralExpense$: of(true),
+      loadSubcontractors(){},
+      loadEquipment(){},
+      loadGeneralExpense(){},
+    });
 
     oldEstimateExportService = MockService(OldEstimateExportService);
 
@@ -33,9 +43,12 @@ describe('EstimateExportService', () => {
       imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       providers: [
         EstimateExportService,
-        { provide: StateService, useValue: estimateExportStateServiceStub },
+        { provide: StateService, useFactory: () => estimateExportStateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: OldEstimateExportService, useFactory: () => oldEstimateExportService },
+        { provide: FinalPricingWorksheet, useFactory: () => finalPricingWorksheet },
+        { provide: DrawingsWorksheet, useFactory: () => drawingsWorksheet },
+        { provide: BomWorksheet, useFactory: () => bomWorksheet },
       ],
     });
   });
@@ -64,7 +77,7 @@ describe('EstimateExportService', () => {
       );
     });
 
-    it('Should continue and create the spreadsheet if improveFinalPricing is true', () => {
+    it('Should continue and create the spreadsheet if improveFinalPricing is true and use the reloaded closeout state when all state is reloaded', () => {
       const stateService = TestBed.inject(StateService);
       stateService.featureImproveFinalPricing$ = of(true);
       const oldEstimateExportService = TestBed.inject(OldEstimateExportService);
@@ -74,6 +87,9 @@ describe('EstimateExportService', () => {
       const estimate = <any>{ id: '9101112' };
       const allDrawings = <any>{ id: '13141516' };
       const bomList = <any>{ id: '171819' };
+      spyOn(stateService, "loadSubcontractors");
+      spyOn(stateService, "loadEquipment");
+      spyOn(stateService, "loadGeneralExpense");
       spyOn(FinalPricingWorksheet.prototype, 'export');
       spyOn(DrawingsWorksheet.prototype, 'export');
       spyOn(BomWorksheet.prototype, 'export');
@@ -89,11 +105,17 @@ describe('EstimateExportService', () => {
         expect(FinalPricingWorksheet.prototype.export).toHaveBeenCalled();
         expect(DrawingsWorksheet.prototype.export).toHaveBeenCalled();
         expect(BomWorksheet.prototype.export).toHaveBeenCalled();
+        expect(stateService.loadSubcontractors).toHaveBeenCalled();
+        expect(stateService.loadEquipment).toHaveBeenCalled();
+        expect(stateService.loadGeneralExpense).toHaveBeenCalled();
+        
       });
     });
   });
   describe('getExcelTemplate()', () => {
-    it('should get the Excel template from the assets folder', () => {
+    it('should get the old Excel template from the assets folder if improveFinalPricing is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureImproveFinalPricing$ = of(false);
       const estimateExportService = TestBed.inject(EstimateExportService);
       estimateExportService.getExcelTemplate().subscribe();
 
@@ -101,6 +123,18 @@ describe('EstimateExportService', () => {
       const req = httpTestingController.expectOne('/assets/excel_templates/EstimateExportTemplate.xlsx');
       expect(req.request.method).toEqual('GET');
       expect(req.request.url).toEqual('/assets/excel_templates/EstimateExportTemplate.xlsx');
+    });
+
+    it('should get the new Excel template from the assets folder if improveFinalPricing is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureImproveFinalPricing$ = of(true);
+      const estimateExportService = TestBed.inject(EstimateExportService);
+      estimateExportService.getExcelTemplate().subscribe();
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const req = httpTestingController.expectOne('/assets/excel_templates/EstimateExportTemplateNew.xlsx');
+      expect(req.request.method).toEqual('GET');
+      expect(req.request.url).toEqual('/assets/excel_templates/EstimateExportTemplateNew.xlsx');
     });
   });
 

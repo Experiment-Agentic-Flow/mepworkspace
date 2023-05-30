@@ -45,7 +45,7 @@ export class ContractorActionsCellTemplateComponent {
   onAssignClick(data: Contractor) {
     const assignPopupRequest: AssignPopupRequest = {
       flag: true,
-      data
+      data: JSON.parse(JSON.stringify(data))
     };
     this.manageContractorsFacade.openAssignPopUp(assignPopupRequest);
   }
@@ -61,7 +61,7 @@ export class ContractorActionsCellTemplateComponent {
   onEditClick(data: Contractor) {
     const editPopupRequest: EditPopupRequest = {
       flag: true,
-      data
+      data: JSON.parse(JSON.stringify(data))
     };
     this.manageContractorsFacade.openEditPopUp(editPopupRequest);
   }

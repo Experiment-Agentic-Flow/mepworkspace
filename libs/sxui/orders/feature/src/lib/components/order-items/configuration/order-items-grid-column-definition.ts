@@ -4,6 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { OrderItemsCellTemplateComponent } from '../templates/order-items-cell-template.component';
 import { OrderItemsResolutionCellTemplateComponent } from '../templates/order-items-resolution-cell-template.component';
+import { TotalCostCellTemplateComponent } from '../templates/total-cost-cell-template.component';
 
 @Injectable()
 export class OrderItemsGridColumnDefinitions {
@@ -16,7 +17,7 @@ export class OrderItemsGridColumnDefinitions {
       dataField: 'id',
       name: 'id',
       visible: false,
-      showInColumnChooser: false,
+      showInColumnChooser: false
     });
   }
 
@@ -24,7 +25,7 @@ export class OrderItemsGridColumnDefinitions {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.itemDescription`),
       dataField: 'componentName',
-      name: 'componentName',
+      name: 'componentName'
     });
   }
 
@@ -32,7 +33,7 @@ export class OrderItemsGridColumnDefinitions {
     return createColumnOptions({
       caption: this.translocoService.translate(`${this.translationBaseSelector}.size`),
       dataField: 'size',
-      name: 'size',
+      name: 'size'
     });
   }
 
@@ -42,7 +43,11 @@ export class OrderItemsGridColumnDefinitions {
       dataField: 'totalCost',
       alignment: 'right',
       name: 'totalCost',
-      cellTemplate: 'precisionTwoCell',
+      customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
+      customCellTemplate: {
+        templateName: 'totalCostCellTemplate',
+        component: TotalCostCellTemplateComponent,
+      },
     });
   }
 
@@ -55,9 +60,9 @@ export class OrderItemsGridColumnDefinitions {
       editorOptions: { format: '#0', step: 0, showClearButton: true },
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent,
+        component: OrderItemsCellTemplateComponent
       },
-      minWidth: 80,
+      minWidth: 80
     });
   }
 
@@ -71,8 +76,8 @@ export class OrderItemsGridColumnDefinitions {
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent,
-      },
+        component: OrderItemsCellTemplateComponent
+      }
     });
   }
 
@@ -85,7 +90,7 @@ export class OrderItemsGridColumnDefinitions {
       dataType: 'number',
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent,
+        component: OrderItemsCellTemplateComponent
       },
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       allowEditing: true,
@@ -101,7 +106,7 @@ export class OrderItemsGridColumnDefinitions {
         }),
       ],
       allowFiltering: true,
-      minWidth: 80,
+      minWidth: 80
     });
   }
 
@@ -111,13 +116,13 @@ export class OrderItemsGridColumnDefinitions {
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       customCellTemplate: {
         templateName: 'orderItemsNotificationCellTemplate',
-        component: OrderItemsCellTemplateComponent,
+        component: OrderItemsCellTemplateComponent
       },
       dataField: 'supplierQuantity',
       alignment: 'right',
       name: 'supplierQuantity',
       visible: false,
-      minWidth: 80,
+      minWidth: 80
     });
   }
 
@@ -126,17 +131,17 @@ export class OrderItemsGridColumnDefinitions {
       caption: this.translocoService.translate(`${this.translationBaseSelector}.resolution`),
       customCellTemplate: {
         templateName: 'orderItemsResolutionCellTemplate',
-        component: OrderItemsResolutionCellTemplateComponent,
+        component: OrderItemsResolutionCellTemplateComponent
       },
       dataField: 'resolution',
       name: 'resolution',
-      visible: false,
+      visible: false
     });
   }
 
   localizeNumber = (value: number, minimumFractionDigits: number, maximumFractionDigits: number) =>
     this.translocoLocaleService.localizeNumber(value, 'decimal', undefined, {
       minimumFractionDigits,
-      maximumFractionDigits,
+      maximumFractionDigits
     });
 }

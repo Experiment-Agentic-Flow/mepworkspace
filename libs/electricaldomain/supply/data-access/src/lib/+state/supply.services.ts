@@ -3,8 +3,8 @@ import { Observable } from "rxjs";
 import {map} from "rxjs/operators";
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { SupplyDataAccessConfig } from "../config/supply.config";
-import { ApplyResponse, SupplyEntity, ViewSupply } from "./supply.models";
-import { ElectrodeType, Phase, RodLayout, SystemEarthing, TnEarthingSupply } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { ApplyResponse, SupplyEntity, ViewSupply, GetFaultLevelsRequest } from "./supply.models";
+import { FaultLevels, ElectrodeType, Phase, RodLayout, SystemEarthing, TnEarthingSupply } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 const SUPPLY_ENDPOINT = 'supply';
 const CALC_ENDPOINT = "calculation"
 @Injectable({
@@ -15,30 +15,37 @@ export class SupplyService{
 constructor(private httpClient: HttpClient, @Inject(SupplyDataAccessConfig) private env: SupplyDataAccessConfig) {}
 
 getSupplyOptions(projectId: string, supplyId: string) : Observable<SupplyEntity>{
-    console.log('GetSupplyOptions URL:');
+    console.log('%cGetSupplyOptions URL:', 'background: black; color: Orange');
     console.log(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`);
     return this.httpClient.get<SupplyEntity>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`);
 }
 
 getSupplyOptionsWithCurrentState(projectId: string, supplyId: string, currentState: ViewSupply ) : Observable<SupplyEntity>{
-    console.log('GetSupplyOptionsWithCurrentState URL');
+    console.log('%cGetSupplyOptionsWithCurrentState URL:', 'background: black; color: Orange');
     console.log(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`);
     return this.httpClient.post<SupplyEntity>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/${projectId}/${supplyId}`,
                                       currentState)
 }
 
 getSinglePhaseNominalVoltage(threePhaseVoltage: number): Observable<number>{
+    console.log('%cGetSinglePhaseNominalVoltage URL:', 'background: black; color: Orange');
     return this.httpClient.get<number>(`${this.env.supplyLogic_URI}/${CALC_ENDPOINT}/singlephasenominalvoltage/${threePhaseVoltage}`);
 }
 
 getThreePhaseNominalVoltage(singlePhaseVoltage: number): Observable<number>{
+    console.log('%cGetThreePhaseNominalVoltage URL:', 'background: black; color: Orange');
     return this.httpClient.get<number>(`${this.env.supplyLogic_URI}/${CALC_ENDPOINT}/threephasenominalvoltage/${singlePhaseVoltage}`);
 }
 
 updateSupply(projectId: string, supplyId: string, proposedState: ViewSupply) : Observable<ApplyResponse>{
-    console.log('UpdateSupply URL:');
+    console.log('%cUpdateSupply URL:', 'background: black; color: Orange');
     console.log(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/apply/${projectId}/${supplyId}`);
     return this.httpClient.post<ApplyResponse>(`${this.env.supplyLogic_URI}/${SUPPLY_ENDPOINT}/apply/${projectId}/${supplyId}`,proposedState);
+}
+
+getFaultLevels(getFaultLevelsRequest: GetFaultLevelsRequest) : Observable<FaultLevels>{
+    console.log('%cGetFaultLevels URL:', 'background: black; color: Orange');
+    return this.httpClient.post<FaultLevels>(`${this.env.supplyLogic_URI}/${CALC_ENDPOINT}/getFaultLevels`, getFaultLevelsRequest);
 }
 
 }

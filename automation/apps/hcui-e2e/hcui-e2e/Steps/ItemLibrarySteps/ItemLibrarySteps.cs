@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.ItemLibrary;
 using hcui_e2e.Pages.ItemLibrary;
 using Newtonsoft.Json;
@@ -11,6 +12,7 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
   [Binding]
   public sealed class ItemLibrarySteps
   {
+    private CommonHelper _commonHelper;
     private ItemHelper _itemHelper;
     private ItemLibrary _itemLibrary = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[0];
     private ItemLibrary _updatedItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[1];
@@ -19,11 +21,13 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
     private ItemsPage _itemsPage;
     private string _noItemFound = "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.";
 
-    ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
+    private ItemLibrary naElecItem = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[2];
 
-    ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
-    public ItemLibrarySteps(ItemsPage itemsPage, ItemHelper itemHelper, ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
+    private ItemLibrary naElecItem_lengthBased = JsonConvert.DeserializeObject<List<ItemLibrary>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
+
+    public ItemLibrarySteps(CommonHelper commonHelper, ItemsPage itemsPage, ItemHelper itemHelper, ItemLibraryHelper itemLibraryHelper, ItemLibraryPage itemLibraryPage)
     {
+      _commonHelper = commonHelper;
       _itemLibraryHelper = itemLibraryHelper;
       _itemLibraryPage = itemLibraryPage;
       _itemsPage = itemsPage;
@@ -128,11 +132,60 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.DeleteAllItemLists();
     }
 
+    [When(@"the estimator creates a subfolder in a folder")]
+    public void WhenTheEstimatorCreatesASubfolderInAFolder()
+    {
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+      _itemLibraryHelper.CreateFolder(_itemLibrary.FolderName);
+      _itemsPage.DoubleClickFolderDisplayed();
+      _itemLibraryHelper.CreateSubfolder(_itemLibrary.SubfolderName);
+    }
+
+    [Then(@"the subfolder is created inside the folder")]
+    public void ThenTheSubfolderIsCreatedInsideTheFolder()
+    {
+      Assert.Equal(_itemLibraryPage.FolderDisplayedValue(), _itemLibrary.SubfolderName);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
+    [When(@"the estimator creates an item list in a folder")]
+    public void WhenTheEstimatorCreatesAnItemListInAFolder()
+    {
+      WhenTheEstimatorCreatesAFolder();
+      _itemsPage.DoubleClickFolderDisplayed();
+      _itemLibraryHelper.CreateItemListFromFolder(_itemLibrary.ItemListName);
+    }
+
+    [Then(@"the item list in the folder is created")]
+    public void ThenTheItemListInTheFolderIsCreated()
+    {
+      Assert.Equal(_itemLibraryPage.ItemListDisplayedValue(), _itemLibrary.ItemListName);
+      Assert.Equal(_itemLibraryPage.BreadcrumbFolderDisplayedValue(), _itemLibrary.FolderName);
+      _itemLibraryHelper.DeleteAllFolders();
+      _itemLibraryHelper.DeleteAllItemLists();
+    }
+
     [When(@"the estimator creates an item in an item list")]
     public void WhenTheEstimatorCreatesAnItemInAnItemList()
     {
       WhenTheEstimatorCreatesAnItemList();
       _itemHelper.CreateItem(naElecItem);
+    }
+
+    [Given(@"the estimator creates a count based Item Library item")]
+    public void GivenTheEstimatorCreatesACountBasedItemLibraryItem()
+    {
+      WhenTheEstimatorCreatesAnItemInAnItemList();
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+    }
+
+    [Given(@"the estimator creates a length based Item Library item")]
+    public void GivenTheEstimatorCreatesALengthBasedItemLibraryItem()
+    {
+      WhenTheEstimatorCreatesALengthBasedItemInAnItemList();
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
     }
 
     [When(@"the estimator creates and take off an item without drawing")]
@@ -165,7 +218,5 @@ namespace hcui_e2e.Steps.ItemLibrarySteps
       _itemLibraryHelper.CreateItemListFromFolder(_itemLibrary.ItemListName);
       _itemHelper.CreateItem(naElecItem_lengthBased, true);
     }
-
   }
 }
-

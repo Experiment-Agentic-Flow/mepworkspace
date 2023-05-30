@@ -7,11 +7,12 @@ import { EMPTY, of } from 'rxjs';
 import { EstimateLineItemSummaryService, SummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MockService } from 'ng-mocks';
 
 describe('EstimateExportStateService', () => {
-  const closeoutFacadeStub = <any>{
+  const closeoutFacadeStub = MockService(CloseoutFacade,{
     closeoutState$: EMPTY,
-  };
+  });
   const drawingsFacadeStub = <any>{
     allDrawings$: EMPTY,
   };
@@ -26,8 +27,8 @@ describe('EstimateExportStateService', () => {
     },
   };
   const licenseFacadeStub = <any>{
-    featureImproveFinalPricing$: of(false)
-  }
+    featureImproveFinalPricing$: of(false),
+  };
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -72,6 +73,42 @@ describe('EstimateExportStateService', () => {
     expect(emit[0]).toEqual(<Drawing[]>{});
   });
 
+  it('should return loadedSub$ from closeout facade', () => {
+    const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+    closeoutFacade.loadedSub$ = of(true);
+
+    const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
+
+    const emit = [];
+    subject.loadedSub$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should return loadedEquipment$ from closeout facade', () => {
+    const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+    closeoutFacade.loadedEquipment$ = of(true);
+
+    const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
+
+    const emit = [];
+    subject.loadedEquipment$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should return loadedGeneralExpense$ from closeout facade', () => {
+    const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+    closeoutFacade.loadedGeneralExpense$ = of(true);
+
+    const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
+
+    const emit = [];
+    subject.loadedGeneralExpense$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
   it('should getSummaryWithDrawings on click', () => {
     const summaryService: SummaryService = TestBed.inject(SummaryService);
     const getSummaryWithDrawingsSpy = spyOn(summaryService, 'getSummaryWithDrawings');
@@ -98,5 +135,47 @@ describe('EstimateExportStateService', () => {
     subject.getSummary(estimateId);
 
     expect(getSummarySpy).toHaveBeenCalledWith('estimateId');
+  });
+
+  describe('loadSubcontractors', () => {
+    it('should load sub contractor data', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+
+      spyOn(closeoutFacade, 'loadSubcontractors');
+
+      const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
+
+      subject.loadSubcontractors();
+
+      expect(closeoutFacade.loadSubcontractors).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadEquipment', () => {
+    it('should load equipment data', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+
+      spyOn(closeoutFacade, 'loadEquipment');
+
+      const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
+
+      subject.loadEquipment();
+
+      expect(closeoutFacade.loadEquipment).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadGeneralExpense', () => {
+    it('should load general expense data', () => {
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+
+      spyOn(closeoutFacade, 'loadGeneralExpense');
+
+      const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
+
+      subject.loadGeneralExpense();
+
+      expect(closeoutFacade.loadGeneralExpense).toHaveBeenCalled();
+    });
   });
 });

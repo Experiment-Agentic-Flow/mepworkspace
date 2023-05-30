@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { AssembliesState, ASSEMBLIES_FEATURE_KEY } from './assemblies.reducer';
+import { ASSEMBLIES_FEATURE_KEY, AssembliesState } from './assemblies.reducer';
 
 const getAssembliesState = createFeatureSelector<AssembliesState>(ASSEMBLIES_FEATURE_KEY);
 
@@ -25,6 +25,8 @@ const getIsCreatorInitialized = createSelector(getAssembliesState, (state) => st
 const getExpandedFoldersKeys = createSelector(getAssembliesState, (state) => state.expandedFoldersKeys);
 const getAllAssemblies = createSelector(getAssembliesState, (state) => state.assemblies);
 const getAssembliesLoadedStatus = createSelector(getAssembliesState, (state) => state.assembliesLoaded);
+const getIsEditingAssemblyItem = createSelector(getAssembliesState, (state) => state.isEditingAssemblyItem);
+const getIsSavingAssembly = createSelector(getAssembliesState, (state) => state.isSavingAssembly);
 
 const getSplitterConfigurations = createSelector(getAssembliesState, (state) => state.splitterConfigurations);
 const getSplitterConfigurationForAssemblies = createSelector(getSplitterConfigurations, (state) =>
@@ -53,4 +55,6 @@ export const assembliesQuery = {
   getSplitterConfigurations,
   getSplitterConfigurationForAssemblies,
   getSplitterConfigurationForAssemblyBuilder,
+  getIsEditingAssemblyItem,
+  getIsSavingAssembly,
 };

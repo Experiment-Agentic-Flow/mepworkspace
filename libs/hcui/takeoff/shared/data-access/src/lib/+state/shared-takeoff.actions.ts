@@ -24,6 +24,12 @@ export const updateTakeoffLength = createAction(
   props<{ quantity: number }>()
 );
 
+export const updateTakeoffDescription = createAction('[Shared Takeoff] Update Takeoff Description', props<{ description: string }>());
+
+export const updateTakeoffCatalogNumber = createAction('[Shared Takeoff] Update Takeoff CatalogNumber', props<{ catalogNumber: string }>());
+
+
+
 export const commitTakeoff = createAction('[Shared Takeoff] Commit Takeoff');
 
 export const cancelTakeoff = createAction('[Shared Takeoff] Cancel Takeoff');
@@ -61,4 +67,9 @@ export const takeoffLaborLoaded = createAction(
 export const takeoffLaborCalculated = createAction(
   '[Shared Takeoff] Takeoff Labor Calculated',
   props<{ laborTotal: number }>()
+);
+
+export const takeoffPriceAndLaborCalculated = createAction( 
+  '[Shared Takeoff] Takeoff Price And Labor Calculated',
+  props<{ price: number; priceQuantity: number; priceTotal: number, labor: number; laborQuantity: number; laborTotal: number }>()
 );

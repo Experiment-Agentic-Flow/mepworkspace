@@ -817,11 +817,6 @@ describe('CanvasManager', () => {
       expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
 
-    it('should clear the foreground canvas', () => {
-      canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
-      expect(ActiveCanvas.foregroundCanvas.clear).toHaveBeenCalled();
-    });
-
     it('should set zoom and position when secondary match rectangle is drawn', () => {
       const command = {
         tool: {
@@ -1639,7 +1634,7 @@ describe('CanvasManager', () => {
     it('should reset loadedDrawingId$', (done) => {
       // call loadDrawing to set the loaded url to something
       (canvasBackgroundManager.loadBackground as jasmine.Spy).and.returnValue(true);
-      canvasManager.loadDrawing({ id: 'some-drawing-id' } as Drawing, false).then(() => {
+      canvasManager.loadDrawing({ id: 'some-drawing-id' } as Drawing).then(() => {
         canvasManager.teardown();
 
         canvasManager.loadedDrawingId$.pipe(take(1)).subscribe((url) => {
@@ -1719,7 +1714,7 @@ describe('CanvasManager', () => {
         spyOn(canvasManager, 'setDrawingName');
         spyOn(canvasManager, 'setDrawingScale');
 
-        await canvasManager.loadDrawing(drawing, false);
+        await canvasManager.loadDrawing(drawing);
 
         expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(value);
       });
@@ -1730,7 +1725,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'setDrawingName');
       spyOn(canvasManager, 'setDrawingScale');
 
-      await canvasManager.loadDrawing(null, true);
+      await canvasManager.loadDrawing(null);
 
       expect(canvasBackgroundManager.loadBackground).not.toHaveBeenCalled();
       expect(canvasManager.setDrawingId).not.toHaveBeenCalled();
@@ -1772,14 +1767,14 @@ describe('CanvasManager', () => {
 
       canvasManager.setDrawingView('nextDrawing', nextView);
 
-      await canvasManager.loadDrawing(drawing, false);
+      await canvasManager.loadDrawing(drawing);
 
       expect(canvasManager.setView).toHaveBeenCalledWith(nextView);
       expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
 
       (canvasManager.setView as jasmine.Spy).calls.reset();
 
-      await canvasManager.loadDrawing(drawing, false);
+      await canvasManager.loadDrawing(drawing);
 
       expect(canvasManager.setView).not.toHaveBeenCalled();
       expect(canvasManager.fitToViewport).toHaveBeenCalled();
@@ -1814,14 +1809,14 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'setView');
       (canvasBackgroundManager.loadBackground as jasmine.Spy).and.returnValue(true);
 
-      await canvasManager.loadDrawing(drawing, false);
+      await canvasManager.loadDrawing(drawing);
 
       expect(canvasManager.fitToViewport).toHaveBeenCalled();
 
       (canvasManager.fitToViewport as jasmine.Spy).calls.reset();
       (canvasBackgroundManager.loadBackground as jasmine.Spy).and.returnValue(false);
 
-      await canvasManager.loadDrawing(drawing, false);
+      await canvasManager.loadDrawing(drawing);
 
       expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
     });
@@ -1854,7 +1849,7 @@ describe('CanvasManager', () => {
       spyOn(canvasManager, 'setDrawingScale');
       spyOn(canvasManager, 'setView');
 
-      await canvasManager.loadDrawing(drawing, false);
+      await canvasManager.loadDrawing(drawing);
 
       expect(canvasManager.setDrawingId).toHaveBeenCalledBefore(CallbackInvoker.invokeNotify);
       expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.drawingLoadedCallback);

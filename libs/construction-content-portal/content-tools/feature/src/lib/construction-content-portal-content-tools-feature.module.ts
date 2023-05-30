@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { ContentLifecycleToolGridComponent } from './components/content-lifecycle-tool-grid/content-lifecycle-tool-grid.component';
 import { ManufacturerEditingToolComponent } from './components/manufacturer-editing-tool/manufacturer-editing-tool.component';
@@ -23,13 +24,17 @@ import {
   DxTextAreaModule,
   DxDataGridModule,
   DxFormModule,
-  DxPopupModule
+  DxPopupModule,
+  DxPopoverModule
 } from 'devextreme-angular';
 import { PropertyHeaderEditingToolComponent } from './components/property-header-editing-tool/property-header-editing-tool.component';
 import { PropertyValueEditingToolComponent } from './components/property-value-editing-tool/property-value-editing-tool.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { EditClassificationComponent } from './components/edit-classification/edit-classification.component';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { SearchEditToolComponent } from './components/search-edit-tool/search-edit-tool.component';
+import { SearchEditComponent } from './components/search-edit/search-edit.component';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 
 export const contentToolsFeatureRoutes: Route[] = [
   {
@@ -71,14 +76,32 @@ export const contentToolsFeatureRoutes: Route[] = [
     component: EditClassificationComponent,
     data : {
       menuType: "Home",
+      menuItemIds: ['menuSearchEditClassification']
+    }
+  },
+  {
+    path: 'searchEditComponent',
+    component: SearchEditToolComponent,
+    data:{
+      menuType: "Home",
       menuItemIds: ['menuSearchEditComponent']
     }
-  }
+  },
+  {
+    path: 'searchEditComponent',
+    component: SearchEditComponent,
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuSearchEditComponent']
+    }
+  },
 ];
 
 @NgModule({
   imports: [
     CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
     RouterModule.forChild(contentToolsFeatureRoutes),
     DxTreeListModule,
     DxSwitchModule,
@@ -99,21 +122,25 @@ export const contentToolsFeatureRoutes: Route[] = [
     SharedUserInterfaceMepChipsModule,
     DxPopupModule,
     DxFormModule,
-    NgSelectModule
+    NgSelectModule,
+    DxPopoverModule,
+    SharedContentSearchFeatureModule
   ],
   declarations: [
     ContentLifecycleToolGridComponent,
     ManufacturerEditingToolComponent,
     PropertyHeaderEditingToolComponent,
     PropertyValueEditingToolComponent,
-    EditClassificationComponent
+    EditClassificationComponent,
+    SearchEditToolComponent,
+    SearchEditComponent
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useValue: { scope: featureScopeName, loader: featureScopeLoader },
       multi: true,
-    },
+    }
   ],
 })
 export class ConstructionContentPortalContentToolsFeatureModule {}

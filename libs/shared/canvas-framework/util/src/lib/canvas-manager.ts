@@ -28,7 +28,12 @@ import {
   AnnotationsConstants,
   ObjectUtils,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  Count,
+  QuickcountResultItem,
+  ResultsToDraw,
+  SecondarySearchArea,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
@@ -377,6 +382,8 @@ export class CanvasManager {
     ActiveCanvas.canvas.stateful = false;
     ActiveRun.valid = options.runValid;
 
+    Config.MAX_ZOOM_LEVEL = options.maxZoomLevel || Config.MAX_ZOOM_LEVEL;
+
     //events
     this.objectEventsHandler.bindObjectEvents();
     this.keyboardEventsHandler.bindDocumentEvents();
@@ -599,13 +606,13 @@ export class CanvasManager {
     func(ActiveCanvas.foregroundCanvas);
   }
 
-  async loadDrawing(drawing: Drawing, renderOnPdfCanvas: boolean) {
+  async loadDrawing(drawing: Drawing) {
     if (!drawing) {
       return;
     }
 
     const backgroundSource = {
-      pdfPath: renderOnPdfCanvas ? drawing.pdfPath : undefined,
+      pdfPath: drawing.pdfPath,
       pngPath: drawing.pngPath,
       svgPath: drawing.imagePath,
       rotation: drawing.rotation || 0,
@@ -978,8 +985,6 @@ export class CanvasManager {
     if (ActiveRun.inProgress) {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
     }
-
-    ActiveCanvas.foregroundCanvas.clear();
   }
 
   //This functionality needs to be implemented in individual tools to take affect, see Linked-view for implementation example
@@ -1000,7 +1005,7 @@ export class CanvasManager {
     };
 
     let scale = viewport.height / (rectangle.height + rectangle.strokeWidth * 2);
-    if (scale > 5) scale = 5;
+    if (scale > Config.MAX_ZOOM_LEVEL) scale = Config.MAX_ZOOM_LEVEL;
     if (scale < 0.1) scale = 0.1;
 
     const centerMatchX = ((rectangle.aCoords.tl.x + rectangle.aCoords.br.x) * scale) / 2 - viewport.width / 2;
@@ -1708,7 +1713,7 @@ export class CanvasManager {
       zoom /= step;
     }
     zoom = Math.abs(zoom);
-    if (zoom > 5) zoom = 5;
+    if (zoom > Config.MAX_ZOOM_LEVEL) zoom = Config.MAX_ZOOM_LEVEL;
     if (zoom < 0.1) zoom = 0.1;
 
     const width = (ActiveCanvas.backgroundCanvas.width || 0) / 2;
@@ -1977,6 +1982,51 @@ export class CanvasManager {
       }
     }
     ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  
+  /* istanbul ignore next */
+  drawQuickCountResults(results: { items: QuickcountResultItem[]; imageHeight: number }) {
+    const items = results.items;
+
+    const options: any = {};
+    options.groupId = ObjectUtils.generateGuid();
+    options.groupType = 'searchResults';
+    options.ordinal = 0;
+    options.customDescription = results.items[0].description;
+    options.version = ActiveCanvas.annotationVersion;
+    const resultsToSave = [];
+
+    for (let item of items) {
+      let x, y;
+      const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+      const canvasImageHeight = img.height * img.scaleY;
+
+      // canvas background image and the image used by quickcount use different DPI
+      // a factor is used to adjust the coordinates of quickcount result
+      const imageSizeRatio = canvasImageHeight / results.imageHeight;
+      x = ((item.boundbox[0] + item.boundbox[2]) / 2) * imageSizeRatio;
+      y = canvasImageHeight - ((item.boundbox[1] + item.boundbox[3]) / 2) * imageSizeRatio;
+
+      // this is needed for the calculations done as part of calculatePatternArea in pattern-search.ts
+      const coords = Calculate.getCanvasCoordsFromPatternCoords(x, y);
+
+      options.left = coords.x;
+      options.top = coords.y;
+      options.ordinal += 1;
+
+      // build a new shape and add to canvas for each object in results
+      const newShape = this.objectFactory.buildCircle(options, options.left, options.top) as any;
+      this.utilities.setObjectSpecialStyle(newShape);
+
+      //add them to an array and save it up
+      ActiveCanvas.canvas.add(newShape);
+      resultsToSave.push(newShape);
+    }
+
+    ActiveCanvas.canvas.requestRenderAll();
+
+    if (resultsToSave.length > 0) this.saveObjects(resultsToSave, options);
   }
 
   drawSearchResults(results: ResultsToDraw) {
@@ -2257,38 +2307,36 @@ export class CanvasManager {
 
     return result;
   }
- 
+
   hideImage(isOverlayImage: boolean) {
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-   
+
     //set which ever is the visible image to full opacity
-    if (isOverlayImage){
+    if (isOverlayImage) {
       overlayImage.opacity = 0;
       backgroundImage.opacity = backgroundImage.opacity === 0 ? 0 : 1;
-    }
-    else{
+    } else {
       overlayImage.opacity = overlayImage.opacity === 0 ? 0 : 1;
       backgroundImage.opacity = 0;
     }
-    
+
     ActiveCanvas.requestRenderAll();
   }
 
   showImage(isOverlayImage: boolean) {
     const overlayImage = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
     const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    
+
     //If only one image is visible, make the image full opacity
     //Make sure that when both images are showing, the overlayed image is a little transparent
-    if (isOverlayImage){
+    if (isOverlayImage) {
       overlayImage.opacity = backgroundImage.opacity === 1 ? 0.65 : 1;
-    }
-    else{
+    } else {
       backgroundImage.opacity = 1;
       overlayImage.opacity = overlayImage.opacity === 1 ? 0.65 : overlayImage.opacity;
     }
- 
+
     ActiveCanvas.requestRenderAll();
   }
 }

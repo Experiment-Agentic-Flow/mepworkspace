@@ -202,4 +202,50 @@ export interface FaultLevels{
     xe: number;
 }
 
+// Sizing mode for phase conductors set to auto-size.
+export enum PhaseConductorSizingMode {
+    // Conductors sized for current capacity and voltage drop limits.
+    CurrentCapacityAndVoltDrop = 1,
+
+    // Conductors sized for current capacity only.
+    CurrentCapacity = 2
+}
+
+export interface VoltageDropSettingsOptions{
+    supplyType : VoltageDropLimits;
+    addAdditionalDropAllowance : BooleanOptions;
+    voltageDropMode : SelectionOptions<VoltageDropMode>;
+    limitsPercent : NumberOptions;
+    voltageDropLimits : NumberOptions;
+    minVoltageDropLimits : NumberOptions;
+}
+
+export interface VoltageDropLimits{
+    availableOptions : Array<VoltageDropLimit>;
+    available: boolean;
+    notAvailableReason: string | null;
+}
+
+export interface VoltageDropLimit extends SelectionOption<VoltageDropSupplyType>{
+    lightingLimitPercent : number;
+    othersLimitPercent : number;
+}
+
+export interface VoltageDropSettings{
+    supplyType : VoltageDropSupplyType;
+    addAdditionalDropAllowance : boolean;
+    voltageDropMode : VoltageDropMode;
+    limitsPercent : number;
+}
+
+export enum VoltageDropSupplyType{
+    Private,
+    Public
+}
+
+export enum VoltageDropMode{
+    Standard,
+    UserDefined
+}
+
 export const accessTokenConstant = 'accessToken';

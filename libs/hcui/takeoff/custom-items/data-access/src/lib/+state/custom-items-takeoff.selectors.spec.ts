@@ -1,3 +1,4 @@
+import cloneDeep from 'lodash/cloneDeep';
 import {
   CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY,
   CustomItemsTakeoffPartialState,
@@ -5,7 +6,6 @@ import {
   initialState,
 } from './custom-items-takeoff.reducer';
 import * as CustomItemsTakeoffSelectors from './custom-items-takeoff.selectors';
-import cloneDeep from 'lodash/cloneDeep';
 
 describe('CustomItemsTakeoff Selectors', () => {
   let featureState: CustomItemsTakeoffState;
@@ -21,6 +21,25 @@ describe('CustomItemsTakeoff Selectors', () => {
       const result = CustomItemsTakeoffSelectors.getCustomItemsTakeoffState(storeState);
 
       expect(result).toEqual(featureState);
+    });
+  });
+
+  describe('getContentCatalog', () => {
+    it('should return the current content catalog', () => {
+      featureState.contentCatalog = 'catalog';
+      const result = CustomItemsTakeoffSelectors.getContentCatalog(storeState);
+
+      expect(result).toEqual('catalog');
+    });
+  });
+
+  describe('contentSize', () => {
+    it('should return the content size', () => {
+      storeState.customItemsTakeoff.contentSize = '1x2x5';
+
+      const result = CustomItemsTakeoffSelectors.getContentSize(storeState);
+
+      expect(result).toEqual('1x2x5');
     });
   });
 

@@ -11,7 +11,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { MultiWindowService } from 'ngx-multi-window';
+import { Message, MultiWindowService } from 'ngx-multi-window';
 import { EMPTY, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
@@ -137,6 +137,8 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     component.ngOnInit();
 
     expect(component.selectedEstimateItem.estimateId).toEqual('1');
+
+    component.multiWindowServiceMessageHandler({event: "estimateItemAddedNotVisible"} as Message)
   });
 
   describe('onCanvasCallback', () => {
@@ -256,20 +258,33 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
     const mockModal = new BsSimpleModalComponent();
     component.annotationCantLinkModal = mockModal;
-    const showOkModalSpy = spyOn(component, 'showOkModal');
+    const showOkModalSpy = spyOn(component, 'showAnnotationCantLinkModal');
     component.isInvalidLink(true);
 
-    expect(showOkModalSpy).toHaveBeenCalledWith(mockModal);
+    expect(showOkModalSpy).toHaveBeenCalled();
   });
 
-  it('should init and show OK modal', () => {
+  it('should init and show annotation modal', () => {
     fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
     component = fixture.componentInstance;
 
     const mockModal = new BsSimpleModalComponent();
     const initSpy = spyOn(mockModal, 'init');
     const showSpy = spyOn(mockModal, 'show');
-    component.showOkModal(mockModal);
+    component.showAnnotationCantLinkModal(mockModal);
+
+    expect(initSpy).toHaveBeenCalled();
+    expect(showSpy).toHaveBeenCalled();
+  });
+
+  it('should init and show notvisibleitem modal', () => {
+    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+
+    const mockModal = new BsSimpleModalComponent();
+    const initSpy = spyOn(mockModal, 'init');
+    const showSpy = spyOn(mockModal, 'show');
+    component.showNoAddedItemVisibleModal(mockModal);
 
     expect(initSpy).toHaveBeenCalled();
     expect(showSpy).toHaveBeenCalled();
