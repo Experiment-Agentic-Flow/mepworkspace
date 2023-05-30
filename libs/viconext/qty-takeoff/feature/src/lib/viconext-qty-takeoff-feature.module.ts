@@ -18,6 +18,9 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AngularSplitModule } from 'angular-split';
 import { TakeoffContainerComponent } from './containers/takeoff-container/takeoff-container.component';
+import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 
 export const takeoffRoutes: Route[] = [
   {
@@ -42,7 +45,10 @@ export const takeoffRoutes: Route[] = [
     NgSelectModule,
     FormsModule,
     ReactiveFormsModule,
-    AngularSplitModule
+    AngularSplitModule,
+    SharedEstimatingGraphicalTakeoffFeatureModule,
+    SharedLegacyUiModule,
+    SharedAnnotationsFeatureModule
   ],
   declarations: [TakeoffManagerOverviewComponent, TakeoffItemGridComponent, ItemTypeCellTemplateComponent, TakeoffContainerComponent, TakeoffPanelComponent, AddTakeoffItemDetailsComponent],
   providers: [

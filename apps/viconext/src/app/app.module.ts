@@ -1,4 +1,3 @@
-
 import { NgModule } from '@angular/core';
 import * as env from '../environments/environment';
 import { AppRoutingModule } from './app-routing.module';
@@ -7,10 +6,11 @@ import { BrowserModule } from '@angular/platform-browser';
 import { StoreModule } from '@ngrx/store';
 import { metaReducers, reducers } from './+state/app.reducer';
 import {
-  HttpInterceptService,
+ // HttpInterceptService,
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { HttpInterceptService } from './services/httpintercept.service';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { EffectsModule } from '@ngrx/effects';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
@@ -34,11 +34,101 @@ import { ViconextQtyTakeoffFeatureModule } from '@hcworkspace/viconext/qty-takeo
 import { ViconextQtyTakeoffDataAccessModule } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import {
+  StateService as DrawingsDataAccessStateServiceInterface,
+  SharedDrawingsDataAccessModule,
+} from '@hcworkspace/shared/estimating/drawings/data-access';
+import {
+  DrawingsNavigationService,
+  StateService as SharedDrawingsDataAccessStateServiceInterface,
+  //SharedDrawingsFeatureModule,
+} from '@hcworkspace/shared/estimating/drawings/feature';
+import { drawingsConfig } from './module-configs/drawings-data-access-config';
+import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
+import {
+  SharedAnnotationsDataAccessModule,
+  StateService as SharedAnnonationsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/estimating/annotations/data-access';
+import {
+  SharedAnnotationsFeatureModule,
+  StateService as SharedAnnotationsStateServiceInterface,
+} from '@hcworkspace/shared/estimating/annotations/feature';
+import { StateService as SharedAnnotationsUtilStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/util';
+import { annotationsConfig } from './module-configs/annotations.config';
+import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
+import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
+import { SharedAnnotationsUtilStateService } from './module-services/shared-annotations-util-state.service';
+import {
+  SharedDrawingsFeatureModule,
+  StateService as SharedDrawingsStateServiceInterface,
+} from '@hcworkspace/shared/estimating/drawings/feature';
+import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
+import { NavigationService } from './services/navigation.service';
+import {
+  SharedCanvasFrameworkFeatureModule,
+  StateService as SharedCanvasFrameworkFeatureStateServiceInterface,
+} from '@hcworkspace/shared/canvas-framework/feature';
+import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
+import {
+  LayersStateService as layersStateServiceInterface,
+  SharedLayersDataAccessModule,
+} from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-layers/feature';
+import { SharedStylesDataAccessModule } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { StateService as SharedStylesFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/annotation-styles/feature';
+import { SharedLayerStateService } from './module-services/shared-layer-state.service';
+import { SharedScalesStateService } from './module-services/shared-scales-state.service';
+import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
+import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
+import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
+import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
+import { LayersStateApiService } from './module-services/layers-state.service';
+import { layersConfig } from './module-configs/layers.config';
+import { stylesConfig } from './module-configs/styles.config';
+import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
+import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
+import {
+  SharedViewsDataAccessModule,
+  ViewsStateService as ViewsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/estimating/drawing-views/data-access';
+import { viewsConfig } from './module-configs/views.config';
+import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { symbolPointsConfig } from './module-configs/symbolPoints.config';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { userSettingsConfig } from './module-configs/user-settings.config';
+import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
+import {
+  StateService as EstimatesDataAccessStateServiceInterface,
+  HcuiEstimatesConfig,
+  HcuiEstimatesDataAccessModule,
+} from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesDataAccessStateService } from './module-services/estimates-data-access-state.service';
+import { estimatesConfig } from './module-configs/estimates.config';
+import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import { scalesConfig } from './module-configs/scales.config';
+import {
+  MepFeatureApi,
+  MepFeatureAuthApi,
+  SharedFeatureFlagsDataAccessModule,
+} from '@hcworkspace/shared/feature-flags/data-access';
+import { mepFeatureConfig } from './module-configs/mep-feature.config';
+import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
+import { patternConfig } from './module-configs/pattern.config';
+import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
+import { StateService as SharedQuickcountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
+import { SharedQuickcountFeatureStateService } from './module-services/shared-quickcount-feature-state.service';
+// import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
+// import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 
 @NgModule({
-  declarations: [
-    AppComponent
-  ],
+  declarations: [AppComponent],
   imports: [
     BrowserModule,
     CommonModule,
@@ -68,6 +158,33 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
     TranslocoRootModule,
     SharedGainsightDataAccessModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
+    SharedDrawingsFeatureModule,
+    SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
+    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    MultiWindowModule.forRoot({
+      keyPrefix: 'ngxmw_',
+      heartbeat: 1000,
+      newWindowScan: 5000,
+      messageTimeout: 10000,
+      windowTimeout: 15000,
+      windowSaveStrategy: WindowSaveStrategy.NONE,
+    }),
+    HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
+    SharedLayersDataAccessModule.forRoot(layersConfig),
+    SharedScalesDataAccessModule.forRoot(scalesConfig),
+    SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
+    SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
+    SharedStylesDataAccessModule.forRoot(stylesConfig),
+    SharedViewsDataAccessModule.forRoot(viewsConfig),
+    /* */
+     SharedAnnotationsFeatureModule,
+    SharedCanvasFrameworkFeatureModule,
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+
+    SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
+    SharedLegacyUiModule,
+    SharedAutocountDataAccessModule.forRoot(patternConfig),
+    /* */
   ],
   providers: [
     {
@@ -83,7 +200,58 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
       provide: GainsightConfigService,
       useValue: gainsightConfig,
     },
+    { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
+    { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
+    { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
+    { provide: DrawingsNavigationService, useExisting: NavigationService },
+
+    { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
+    { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
+    { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
+    {
+      provide: EstimatesDataAccessStateServiceInterface,
+      useExisting: EstimatesDataAccessStateService,
+    },
+    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
+    { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
+
+      {
+      provide: EstimatesConfig,
+      useValue: estimatesConfig,
+    },
+     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
+    {
+      provide: ViewsDataAccessStateServiceInterface,
+      useExisting: ViewsDataAccessStateService,
+    },
+    /**/
+     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
+     {
+      provide: SharedCanvasFrameworkFeatureStateServiceInterface,
+      useExisting: SharedCanvasFrameworkFeatureStateService,
+    },
+    {
+      provide: SharedCanvasFrameworkUtilStateServiceInterface,
+      useExisting: SharedCanvasFrameworkUtilStateService,
+    },
+
+    {
+      provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
+      useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
+    },
+    { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
+
+
+    ApplicationSettingsFacade,
+    {
+      provide: HcuiEstimatesConfig,
+      useValue: estimatesConfig as HcuiEstimatesConfig,
+    },
+    { provide: SharedQuickcountFeatureStateServiceInterface, useExisting: SharedQuickcountFeatureStateService },
+   /* */
+  //  { provide: GraphicalTakeoffSettingsStateServiceInterface, useExisting: SharedGraphicalTakeoffSettingsStateService },///t check
+
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}
