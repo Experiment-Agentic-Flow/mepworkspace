@@ -33,9 +33,8 @@ export class SupplyParallelSuppliesComponent implements OnInit {
 
   ngOnInit(): void {
     this.isSingleSupplyParallelMode = this.numberInParallel === 1;
-
     this.parallelMode = this.isSingleSupplyParallelMode ? SINGLE_SUPPLY_MODE : PARALLEL_SUPPLY_MODE;
-
+    
     this.isValidNumberInParallel = isNumberValid(this.numberInParallel!, this.numberInParallelOptions!)
 
     // Update the isValid output
@@ -51,20 +50,7 @@ export class SupplyParallelSuppliesComponent implements OnInit {
   }
 
   numberInParallelForParallelSupplyModeValidationError(numberOptions: NumberOptions): string {
-    if(this.isSingleSupplyParallelMode){
-      return "";
-    }
-    
-    var numberOptionsDeepClone = (JSON.parse(JSON.stringify(numberOptions)));
-
-    // When the number of parallel supplies is different from 1 this means that we are not in the "Single Supply" parallel mode, but in the "Parallel Supplies" parallel mode,
-    // thus the minimum values for parallel supplies can not be of value 1 anymore and we have to change it to the value of 2.
-    // Ending remark: This code is used only for the purpose of creating an error message.
-    if(numberOptionsDeepClone.minValue === 1 && numberOptionsDeepClone.minValueInclusive){
-      numberOptionsDeepClone.minValue = 2;
-    }
-
-    return numberValidationError("Number in parallel", false, "", numberOptionsDeepClone!);
+    return numberValidationError("Number in parallel", false, "", numberOptions);
   }
 
   onUpdateParallelMode(): void {
@@ -87,11 +73,12 @@ export class SupplyParallelSuppliesComponent implements OnInit {
     console.log("numberInParallel: " + numberInParallel);
     this.numberInParallel = numberInParallel;
 
-    this.isSingleSupplyParallelMode = this.numberInParallel === 1;
-
     this.isValidNumberInParallel = isNumberValid(this.numberInParallel!, this.numberInParallelOptions!);
 
     if(this.isValidNumberInParallel){
+      this.isSingleSupplyParallelMode = this.numberInParallel === 1;
+      this.parallelMode = this.isSingleSupplyParallelMode ? SINGLE_SUPPLY_MODE : PARALLEL_SUPPLY_MODE;
+
       console.log("Called the \"setNumberInParallel\" action");
       this.store.dispatch(setNumberInParallel({numberInParallel: this.numberInParallel!}));
     }

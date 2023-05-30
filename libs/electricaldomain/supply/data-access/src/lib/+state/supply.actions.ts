@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { Phase, PhaseConductorSizingMode, TnEarthingSettings, TtEarthingSettings, SystemEarthing } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Phase, PhaseConductorSizingMode, TnEarthingSettings, TtEarthingSettings, SystemEarthing, VoltageDropSettings, FaultLevels } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ApplyResponse, SupplyEntity, ViewSupply } from './supply.models';
 
 export const initPage = createAction('[Supply Page] Init'); //TODO: Check if this can be removed too.
@@ -31,6 +31,12 @@ export const updateSupply = createAction('[Update Supply]', props<{projectId: st
 export const updateSupplySuccess = createAction('[Supply/Apply] Update Success', props<{applyResponse: ApplyResponse}>());
 export const updateSupplyFailure = createAction('[Supply/Apply] Update Failure', props<{error: any}>());
 
+// The "typeOfFaultLevel" can have the value "Earth" for earth type or "Phase" for phase (line) type.
+// The "changedFaultLevelsProperty" represents the Fault Levels property that is being changed by the user, can be either FaultCurrent, PowerFactor, Ze, Re or Xe.
+export const getFaultLevels = createAction('[Get Fault Levels]', props<{typeOfFaultLevel: string, changedFaultLevelsProperty: string}>());
+export const getFaultLevelsSuccess = createAction('Get Fault Levels Upd Success', props<{typeOfFaultLevel: string, faultLevels: FaultLevels}>());
+export const getFaultLevelsFailure = createAction('Get Fault Levels Upd Failure', props<{error: any}>());
+
 export const setPhase = createAction('[Set phase]', props<{phase: Phase}>());
 export const setFrequency = createAction('[Set frequency]', props<{frequency: number}>());
 export const set3PhaseVoltage = createAction('[Set 3 phase voltage]', props<{voltage: number}>());
@@ -39,3 +45,12 @@ export const setPhaseConductorSizingMode = createAction('[Set phase conductor si
 export const setNumberInParallel = createAction('[Set number in parallel]', props<{numberInParallel: number}>());
 export const setSystemEarthing = createAction('[Set system earthing]', props<{systemEarthing: SystemEarthing}>());
 export const setProtectiveEquipotentialBonding = createAction('[Set protective equipotential bonding]', props<{protectiveEquipotentialBonding: boolean}>());
+export const setVoltageDropSettings = createAction('[Set voltage drop limit settings]', props<{voltageDropSettings: VoltageDropSettings}>());
+export const fetchVoltageDropSettingsOptions = createAction('[Fetch voltage drop limit settings options]', props<{voltageDropSettings: VoltageDropSettings}>());
+
+// The "typeOfFaultLevel" can have the value "Earth" for earth type or "Phase" for phase (line) type.
+export const setFaultLevelFaultCurrent = createAction('[Set fault level fault current]', props<{typeOfFaultLevel: string, faultLevelFaultCurrent: number}>());
+export const setFaultLevelPowerFactor = createAction('[Set fault level power factor]', props<{typeOfFaultLevel: string, faultLevelPowerFactor: number}>());
+export const setFaultLevelZe = createAction('[Set fault level ze]', props<{typeOfFaultLevel: string, faultLevelZe: number}>());
+export const setFaultLevelRe = createAction('[Set fault level re]', props<{typeOfFaultLevel: string, faultLevelRe: number}>());
+export const setFaultLevelXe = createAction('[Set fault level xe]', props<{typeOfFaultLevel: string, faultLevelXe: number}>());

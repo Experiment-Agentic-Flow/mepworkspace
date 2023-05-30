@@ -1,0 +1,24 @@
+<div
+  class="dimensions"
+  *transloco="let t; read: 'hvacStandards'"
+  [mepSpinner]="isSpinnerVisible$ | async"
+  mepSpinnerSize="medium"
+>
+  <div [id]="shape.toLowerCase() + 'DimensionsDescription'" class="dimensions-description">
+    {{ t('standards.pressureClass.' + shape.toLowerCase() + '.description') }}
+  </div>
+
+  <div
+    [id]="shape.toLowerCase() + 'DimensionsGridContainer'"
+    class="mep-grid mep-grid-compact dimensions-grid-container"
+    [ngClass]="shape"
+  >
+    <mep-grid
+      [id]="shape.toLowerCase() + 'DimensionsGrid'"
+      class="dimensions-grid"
+      [gridOptions]="gridOptions"
+      [isLoadPanelDisabled]="true"
+      #mepGrid
+    ></mep-grid>
+  </div>
+</div>

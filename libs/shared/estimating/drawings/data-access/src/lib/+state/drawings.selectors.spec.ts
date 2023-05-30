@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Scale, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
 
 describe('Drawings Selectors', () => {
@@ -32,7 +33,7 @@ describe('Drawings Selectors', () => {
       isMetric: true,
     } as any);
 
-  let storeState;
+  let storeState: { drawings: DrawingsState };
 
   beforeEach(() => {
     const stateService = MockService(StateService);
@@ -45,12 +46,10 @@ describe('Drawings Selectors', () => {
     storeState = {
       drawings: {
         drawingsList: [createDrawings('DRAWING-AAA'), createDrawings('DRAWING-BBB'), createDrawings('DRAWING-CCC')],
-        drawingsWithAnnotations: [],
         selectedId: 'DRAWING-BBB',
         error: ERROR_MSG,
         loaded: true,
         uomsLoaded: true,
-        isDigitalDrawing: true,
         scalesLoaded: true,
         convertingList: [createDrawings('DRAWING-DDD'), createDrawings('DRAWING-EEE')],
         selectedDrawingScaleId: 'vidi',
@@ -66,9 +65,7 @@ describe('Drawings Selectors', () => {
         activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         drawingsListFilterText: '',
         drawingOverlayList: [],
-        isDownloadDrawingOverlayInProgress: false,
-      },
-      busy: false,
+      } as DrawingsState,
     };
   });
 
@@ -82,27 +79,27 @@ describe('Drawings Selectors', () => {
     });
 
     it('should return list of drawings as desc order when sortOrder is desc', () => {
-      const drawings = [{ scale: 'drawing-1' }, { scale: 'drawing-3' }, { scale: 'drawing-2' }];
+      const drawings = [{ id: 'drawing-1' }, { id: 'drawing-3' }, { id: 'drawing-2' }] as Drawing[];
       storeState = {
         drawings: {
           ...storeState.drawings,
           drawingsList: drawings,
-          activeSort: { sortBy: 'scale', sortOrder: 'desc' },
+          activeSort: { sortBy: 'id', sortOrder: 'desc' },
         },
       };
 
       const results = drawingsQuery.getAllDrawings(storeState);
       expect(results.length).toBe(3);
-      expect(results).toEqual([{ scale: 'drawing-3' }, { scale: 'drawing-2' }, { scale: 'drawing-1' }] as any);
+      expect(results).toEqual([{ id: 'drawing-3' }, { id: 'drawing-2' }, { id: 'drawing-1' }] as Drawing[]);
     });
 
     it('should place the "No drawing" drawing at the start of the list-sort by order', () => {
       const drawings = [
-        { scale: 'drawing-1', order: 1, name: 'Drawing Page 10' },
-        { scale: 'drawing-1', order: 2, name: 'Drawing Page 2' },
-        { scale: 'drawing-1', order: 3, name: 'Drawing Page 1' },
-        { scale: 'noDrawing', order: 1000000, name: 'No Drawing' },
-      ];
+        { id: 'drawing-1', order: 1, name: 'Drawing Page 10' },
+        { id: 'drawing-1', order: 2, name: 'Drawing Page 2' },
+        { id: 'drawing-1', order: 3, name: 'Drawing Page 1' },
+        { id: 'noDrawing', order: 1000000, name: 'No Drawing' },
+      ] as Drawing[];
       storeState = {
         drawings: {
           ...storeState.drawings,
@@ -111,16 +108,16 @@ describe('Drawings Selectors', () => {
         },
       };
       const results = drawingsQuery.getAllDrawings(storeState);
-      expect(results[0].name).toEqual("No Drawing");
+      expect(results[0].name).toEqual('No Drawing');
     });
 
     it('should place the "No drawing" drawing at the start of the list-sort by scale', () => {
       const drawings = [
-        { scale: 'drawing-1', order: 1, name: 'Drawing Page 10' },
-        { scale: 'drawing-1', order: 2, name: 'Drawing Page 2' },
-        { scale: 'drawing-1', order: 3, name: 'Drawing Page 1' },
-        { scale: 'noDrawing', order: 1000000, name: 'No Drawing' },
-      ];
+        { id: 'drawing-1', order: 1, name: 'Drawing Page 10' },
+        { id: 'drawing-1', order: 2, name: 'Drawing Page 2' },
+        { id: 'drawing-1', order: 3, name: 'Drawing Page 1' },
+        { id: 'noDrawing', order: 1000000, name: 'No Drawing' },
+      ] as Drawing[];
       storeState = {
         drawings: {
           ...storeState.drawings,
@@ -129,16 +126,16 @@ describe('Drawings Selectors', () => {
         },
       };
       const results = drawingsQuery.getAllDrawings(storeState);
-      expect(results[0].name).toEqual("No Drawing");
+      expect(results[0].name).toEqual('No Drawing');
     });
 
     it('should return list of drawings as asc order when sortOrder is asc', () => {
       const drawings = [
-        { scale: 'drawing-1', name: 'Drawing Page 10' },
-        { scale: 'drawing-1', name: 'Drawing Page 2' },
-        { scale: 'drawing-1', name: 'Drawing Page 1' },
-        { scale: 'drawing-1', name: 'Drawing Page 12' },
-      ];
+        { id: 'drawing-1', name: 'Drawing Page 10' },
+        { id: 'drawing-1', name: 'Drawing Page 2' },
+        { id: 'drawing-1', name: 'Drawing Page 1' },
+        { id: 'drawing-1', name: 'Drawing Page 12' },
+      ] as Drawing[];
       storeState = {
         drawings: {
           ...storeState.drawings,
@@ -150,20 +147,20 @@ describe('Drawings Selectors', () => {
       const results = drawingsQuery.getAllDrawings(storeState);
       expect(results.length).toBe(4);
       expect(results).toEqual([
-        { scale: 'drawing-1', name: 'Drawing Page 1' },
-        { scale: 'drawing-1', name: 'Drawing Page 2' },
-        { scale: 'drawing-1', name: 'Drawing Page 10' },
-        { scale: 'drawing-1', name: 'Drawing Page 12' },
-      ] as any);
+        { id: 'drawing-1', name: 'Drawing Page 1' },
+        { id: 'drawing-1', name: 'Drawing Page 2' },
+        { id: 'drawing-1', name: 'Drawing Page 10' },
+        { id: 'drawing-1', name: 'Drawing Page 12' },
+      ] as Drawing[]);
     });
 
     it('should return list of drawings as desc order when sortOrder is desc and values are equal in list', () => {
       const drawings = [
-        { scale: 'drawing-1', name: 'Drawing Page 10' },
-        { scale: 'drawing-1', name: 'Drawing Page 2' },
-        { scale: 'drawing-1', name: 'Drawing Page 1' },
-        { scale: 'drawing-1', name: 'Drawing Page 12' },
-      ];
+        { id: 'drawing-1', name: 'Drawing Page 10' },
+        { id: 'drawing-1', name: 'Drawing Page 2' },
+        { id: 'drawing-1', name: 'Drawing Page 1' },
+        { id: 'drawing-1', name: 'Drawing Page 12' },
+      ] as Drawing[];
       storeState = {
         drawings: {
           ...storeState.drawings,
@@ -175,11 +172,11 @@ describe('Drawings Selectors', () => {
       const results = drawingsQuery.getAllDrawings(storeState);
       expect(results.length).toBe(4);
       expect(results).toEqual([
-        { scale: 'drawing-1', name: 'Drawing Page 12' },
-        { scale: 'drawing-1', name: 'Drawing Page 10' },
-        { scale: 'drawing-1', name: 'Drawing Page 2' },
-        { scale: 'drawing-1', name: 'Drawing Page 1' },
-      ] as any);
+        { id: 'drawing-1', name: 'Drawing Page 12' },
+        { id: 'drawing-1', name: 'Drawing Page 10' },
+        { id: 'drawing-1', name: 'Drawing Page 2' },
+        { id: 'drawing-1', name: 'Drawing Page 1' },
+      ] as Drawing[]);
     });
   });
 
@@ -192,17 +189,6 @@ describe('Drawings Selectors', () => {
 
   it("getDrawingsLoaded() should return the current 'loaded' status", () => {
     const result = drawingsQuery.getDrawingsLoaded(storeState);
-
-    expect(result).toBe(true);
-  });
-
-  it("getIsDownloadDrawingOverlayInProgress() should return the current 'loaded' status", () => {
-    storeState = {
-      drawings: {
-        isDownloadDrawingOverlayInProgress: true,
-      },
-    };
-    const result = drawingsQuery.getIsDownloadDrawingOverlayInProgress(storeState);
 
     expect(result).toBe(true);
   });

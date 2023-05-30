@@ -1,4 +1,4 @@
-import { Phase, NumberOptions } from './common.models';
+import { Phase, NumberOptions, SystemEarthing } from './common.models';
 
 /**
  * Determines if the phase is of type three phase.
@@ -6,8 +6,16 @@ import { Phase, NumberOptions } from './common.models';
  * @returns true if phase is of type three phase.
  */
 export const isThreePhase = (phase: Phase): boolean => {
-    // Phase correspondence: SingleA -> 1, SingleB -> 2, SingleC -> 3, Three -> 4. Thus, if phase is 4 then it is three phase.
     return Phase[phase] === "Three";
+  };
+
+/**
+ * Determines if the system earthing is of type TN.
+ * @param phase
+ * @returns true if the system earthing is of type TN.
+ */
+export const isTnSystemEarthing = (systemEarthing: SystemEarthing): boolean => {
+  return SystemEarthing[systemEarthing] === "Tn";
   };
 
 /**
@@ -34,14 +42,35 @@ export const isNumberValid = (value: number, numberOptions: NumberOptions): bool
   }
 
   // Checks if the number must be an integer
-  if((numberOptions.decimalPlaces == undefined || numberOptions.decimalPlaces === 0) && !Number.isInteger(value)){
+  if((numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) && !Number.isInteger(value)){
+    return false;
+  }
+
+  if(numberOptions.decimalPlaces !== undefined && countDecimals(value) > numberOptions.decimalPlaces){
+    console.log("countDecimals(value): " + countDecimals(value));
     return false;
   }
 
   return true;
   };
 
-  /**
+/**
+ * Returns the number of decimals.
+ * It works by converting the number to a string, splitting at the . and returning the last part of the array,
+ * or 0 if the last part of the array is undefined (which will occur if there was no decimal point).
+ * @param value
+ * @param numberOptions
+ * @returns returns the number of decimals.
+ */
+export const countDecimals = (value: number): number => {
+  if(Math.floor(value) === value){
+    return 0;
+  } 
+  
+  return value.toString().split(".")[1].length || 0; 
+  };
+
+/**
  * Creates the proper validation error message for value of type number based on the numberOptions.
  * @param propertyName
  * @param includePropertyMeasurementUnit
@@ -50,14 +79,63 @@ export const isNumberValid = (value: number, numberOptions: NumberOptions): bool
  * @returns the proper validation error message for value of type number based on the numberOptions.
  */
 export const numberValidationError = (propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string => {
-  
   var measurementUnitText = includePropertyMeasurementUnit ? (" " + propertyMeasurementUnit) : "";
-  // (numberOptions.decimalPlaces == undefined || numberOptions.decimalPlaces === 0), checks if the number must be an integer.
-  var mustBeIntegerText = (numberOptions.decimalPlaces == undefined || numberOptions.decimalPlaces === 0) ? ("an integer, which is ") : "";
   
-  return propertyName + " must be " + mustBeIntegerText +
-    (numberOptions.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions.minValue +
-    measurementUnitText + " and " +
-    (numberOptions.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions.maxValue +
-    measurementUnitText + ".";
+  var typeText = "";
+  // (numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0), checks if the number must be an integer.
+  if(numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0){
+    typeText = "an integer, which is "
+  }
+  else if (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces > 0){
+    typeText = "a number with a maximum of " + numberOptions.decimalPlaces + " decimal places, which is "
+  }
+  
+  return propertyName + " must be " + typeText +
+  (numberOptions.minValueInclusive ? 'greater than or equal to ' : 'greater than ') + numberOptions.minValue +
+  measurementUnitText + " and " +
+  (numberOptions.maxValueInclusive ? 'less than or equal to ' : 'less than ') + numberOptions.maxValue +
+  measurementUnitText + ".";
   };
+
+
+/**
+ * Calculate the value for voltage drop setting limit percent
+ * @param actual1PhaseVoltage Single phase actual voltage
+ * @param inputValue User value
+ * @param isMinVoltChanged Determine if user changed minimum voltage at load termimals
+ * @returns Limit percent calculated value
+ */
+export const calcVoltageDropLimitPercent = (actual1PhaseVoltage: number, inputValue: number, isMinVoltChanged: boolean): number =>{
+  var value = isMinVoltChanged? (actual1PhaseVoltage - inputValue) : inputValue;
+  return (value / actual1PhaseVoltage * 100);
+}
+
+/**
+ * Calculated the value for minimum voltage at load termimals
+ * @param actual1PhaseVoltage Single phase actual voltage
+ * @param limitPercent Limit percent value
+ * @returns Calculated value
+ */
+export const calcVoltageDropMinVoltageLimit = (actual1PhaseVoltage: number, limitPercent: number): number =>{
+  return actual1PhaseVoltage - (limitPercent * actual1PhaseVoltage) / 100;
+}
+
+/**
+ * Calculated the value for voltage drop limit voltage
+ * @param singlePhaseVoltage Single phase voltage
+ * @param limitPercent Limit percent value
+ * @returns Calculated value
+ */
+export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPercent: number): number =>{
+  return (limitPercent * singlePhaseVoltage) / 100;
+}
+
+/**
+ * Formatting number input with specified decimal places
+ * @param value Input value
+ * @param allowedDecimalPlaces Maximum allowed decimal places
+ * @returns return formatted value e.g. value is 123.45678 and allowedDecimalPlaces is 4 then formatted value is 123.4568
+ */
+export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: number): number =>{
+  return Number(value.toFixed(allowedDecimalPlaces));
+}
