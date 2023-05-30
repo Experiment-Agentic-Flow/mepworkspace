@@ -1331,7 +1331,7 @@
       "measurementUnits": "Unités de mesure",
       "contentLanguage": "Langue du catalogue",
       "totalLaborHours": "Total des heures de main d'œuvre",
-      "totalDirectLabourHours": "Total Direct Labour Hours",
+      "totalDirectLabourHours": "[Total Direct Labour Hours]",
       "projectTotal": "Total de l'offre",
       "finalTotalMarkup": "Total final des suppléments et des taxes",
       "material": "Matériel",
@@ -1349,9 +1349,16 @@
       "subContractors": "Sous-traitants",
       "estimateExportError": "Échec de l'exportation de l'offre",
       "readExcelTemplateError": "Échec de lecture du template Excel",
-      "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
-      "directLabourSubTotal": "Direct Labor Sub-Total",
-      "labourSubTotal": "Labor Sub-Total"
+      "averageCrewRate": "[Direct Labor Rate (Average Crew Rate)]",
+      "directLabourSubTotal": "[Direct Labor Sub-Total]",
+      "labourSubTotal": "[Labor Sub-Total]",
+      "quantityAtRate": "({{quantity}} @ {{rate}})",
+      "rateTypeList": {
+        "hours": "Heures",
+        "days": "Jours",
+        "weeks": "Semaines",
+        "months": "Mois"
+      }
     },
     "drawings": {
       "drawingsSheet": "Dessins",
