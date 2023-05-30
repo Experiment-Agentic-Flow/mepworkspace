@@ -54,6 +54,7 @@ namespace ctui_e2e.Pages.Assemblies
     public void ClickArrowToCollapseFolder() => ActionsHelper.Click(_byArrowToCollapseFolder);
 
     public void ClickCancelCreateFolder() => ActionsHelper.Click(_byCancelNewFolderButton);
+
     public void ClickyCancelDeleteAssembly() => ActionsHelper.Click(_byCancelDeleteAssemblyButton);
 
     public void ClickCancelDeleteFolder() => ActionsHelper.Click(_byCancelDeleteFolderButton);
@@ -61,12 +62,15 @@ namespace ctui_e2e.Pages.Assemblies
     public void ClickCreateAssembly() => ActionsHelper.Click(_byCreateAssemblyButton);
 
     public void ClickCreateFolder() => ActionsHelper.Click(_byCreateFolderButton);
+
     public void ClickDeleteAssembly() => ActionsHelper.Click(_byDeleteAssemblyButton);
+
     public void ClickDeleteAssemblySubmit() => ActionsHelper.Click(_byDeleteAssemblySubmit);
 
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
 
     public void ClickDeleteFolder() => ActionsHelper.Click(_byDeleteFolderButton);
+
     public void ClickDuplicateButton() => ActionsHelper.Click(_byDuplicateAssemblyButton);
 
     public void ClickEditFolderButton() => ActionsHelper.Click(_byEditFolderButton);
@@ -94,6 +98,7 @@ namespace ctui_e2e.Pages.Assemblies
     }
 
     public int ReturnNumberOfAssemblies() => ActionsHelper.ReturnCount(_byAssemblyDescription);
+
     public int ReturnNumberOfFolders() => ActionsHelper.ReturnCount(_byFolderName);
 
     public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyDescription);
@@ -101,7 +106,9 @@ namespace ctui_e2e.Pages.Assemblies
     public string ReturnTextForFolderName(int index) => ActionsHelper.ReturnText(_byFolderName, index: index);
 
     public string ReturnTextForNoDataMessage() => ActionsHelper.ReturnText(_byNoDataMessage);
+
     public string ReturnTextForNoAssemblyMessage() => ActionsHelper.ReturnText(_byNoAssemblyMessage);
+
     public void SelectFolderByIndex(int index)
     {
       WaitHelper.WaitUntilElementIsVisible(_byFolderName);
