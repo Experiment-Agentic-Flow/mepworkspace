@@ -353,6 +353,10 @@ export class OrderDetailsComponent implements OnInit {
     return this.orderForm.get('requiredByDate').errors?.futureDate && !this.orderForm.get('requiredByDate').errors?.required && (this.isSendSubmitted || this.isSyncSubmitted)
   }
 
+  isRequiredByDateMissing(): boolean{
+    return (this.order.isDigital || !this.isOrderDraft || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
+  }
+
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
