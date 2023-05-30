@@ -502,6 +502,12 @@ namespace MEP.automation.core.Helpers
       _actions.SendKeys(Keys.PageDown).Perform();
     }
 
+    public void PressEnterKey()
+    {
+//      _actions.Reset();
+      _actions.SendKeys(Keys.Enter).Perform();
+    }
+
     public void PressDisconnectedShortcutKey()
     {
       _actions.Reset();
