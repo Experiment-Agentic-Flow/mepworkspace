@@ -5,7 +5,6 @@ import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/fo
 import { distinctUntilChanged, take } from 'rxjs/operators';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { ConfirmationPopupService } from '../../services/confirmation-popup.service';
-import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { ConfirmationPopUp } from '@hcworkspace/sxui/settings/model';
 
 @Component({
@@ -20,7 +19,6 @@ export class IntegrationSettingsComponent implements OnInit {
   integrationStatusOptions: any[] = mockData.integrationStatusOptions;
   integrationSettingsForm: FormGroup;
   pricingIntegrationStatusText: string = 'Disabled';
-  ordersIntegrationStatusText: string = 'Disabled';
   isProcurementFieldsDisabled: boolean = true;
   isDirectConnectPricingEnabled: boolean = false;
   isStockQuantityEnabled: boolean = false;
@@ -39,8 +37,7 @@ export class IntegrationSettingsComponent implements OnInit {
     private formBuilder: FormBuilder,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private confirmationPopupService: ConfirmationPopupService,
-    private dialogService: MepDialogService
+    private confirmationPopupService: ConfirmationPopupService
   ) {}
 
   setupIntegrationSettingsForm() {
@@ -54,15 +51,11 @@ export class IntegrationSettingsComponent implements OnInit {
       procurement: this.procurementFormGroup,
     });
 
-    setTimeout(() => {
-      this.sxIndustriesControl.setValidators(Validators.required);
-    }, 1000);
-
     this.sxIndustriesControl.valueChanges.subscribe((newValue) => {
       if (newValue.electrical || newValue.plumbing || newValue.hvac) {
-        this.sxIndustriesControl.clearValidators();
-      } else {
-        this.sxIndustriesControl.setErrors({ required: true });
+        this.electricalControl.setErrors(null);
+        this.plumbingControl.setErrors(null);
+        this.hvacControl.setErrors(null);
       }
     });
 
@@ -77,23 +70,21 @@ export class IntegrationSettingsComponent implements OnInit {
     this.procurementControl.valueChanges.pipe(distinctUntilChanged()).subscribe((newValue) => {
       if (newValue.quotes || newValue.orders) {
         this.isProcurementFieldsDisabled = false;
-        this.ordersIntegrationStatusText = 'In Progress';
-      } else if (!newValue.directConnectPricing || !newValue.stockQuantity) {
+      } else if (!newValue.quotes && !newValue.orders) {
         this.isProcurementFieldsDisabled = true;
-        this.ordersIntegrationStatusText = 'Disabled';
       }
-      this.setRequiredValidator(this.isaQualifiersControl, this.ordersIntegrationStatusText);
-      this.setRequiredValidator(this.gsApplicationCodeControl, this.ordersIntegrationStatusText);
-      this.setRequiredValidator(this.interchangedQualifierControl, this.ordersIntegrationStatusText);
-      this.setRequiredValidator(this.interchangeIdControl, this.ordersIntegrationStatusText);
-      this.setRequiredValidator(this.procurementUsernameControl, this.ordersIntegrationStatusText);
-      this.setRequiredValidator(this.procurementPasswordControl, this.ordersIntegrationStatusText);
-      this.setRequiredValidator(this.procurementAccountNumberControl, this.ordersIntegrationStatusText);
+      this.setRequiredValidator(this.isaQualifiersControl, this.isProcurementFieldsDisabled);
+      this.setRequiredValidator(this.gsApplicationCodeControl, this.isProcurementFieldsDisabled);
+      this.setRequiredValidator(this.interchangedQualifierControl, this.isProcurementFieldsDisabled);
+      this.setRequiredValidator(this.interchangeIdControl, this.isProcurementFieldsDisabled);
+      this.setRequiredValidator(this.procurementUsernameControl, this.isProcurementFieldsDisabled);
+      this.setRequiredValidator(this.procurementPasswordControl, this.isProcurementFieldsDisabled);
+      this.setRequiredValidator(this.procurementAccountNumberControl, this.isProcurementFieldsDisabled);
     });
   }
 
-  setRequiredValidator(control: AbstractControl, type: string) {
-    if (type === 'In Progress') {
+  setRequiredValidator(control: AbstractControl, isProcurementFieldsDisabled: boolean) {
+    if (!isProcurementFieldsDisabled) {
       control.setValidators(Validators.required);
       control.updateValueAndValidity({ emitEvent: false });
     } else {
@@ -103,9 +94,9 @@ export class IntegrationSettingsComponent implements OnInit {
 
   get sxIndustriesFormGroup() {
     return this.formBuilder.group({
-      electrical: false,
-      plumbing: false,
-      hvac: false,
+      electrical: [false, Validators.requiredTrue],
+      plumbing: [false, Validators.requiredTrue],
+      hvac: [false, Validators.requiredTrue],
     });
   }
 
@@ -136,6 +127,18 @@ export class IntegrationSettingsComponent implements OnInit {
 
   get sxIndustriesControl() {
     return this.integrationSettingsForm?.get('sxIndustries');
+  }
+
+  get electricalControl() {
+    return this.sxIndustriesControl.get('electrical');
+  }
+
+  get plumbingControl() {
+    return this.sxIndustriesControl.get('plumbing');
+  }
+
+  get hvacControl() {
+    return this.sxIndustriesControl.get('hvac');
   }
 
   get pricingStockQuantityControl() {

@@ -29,6 +29,23 @@
 
     .panel-content {
       height: calc(100% - 48px);
+      display: flex;
+      flex-direction: column;
+      .mep-spinner-background {
+        visibility: hidden;
+      }
+      .result-item-container {
+        display: flex;
+        align-items: center;
+        padding: 8px;
+        .result-item {
+          display: flex;
+          flex-direction: column;
+        }
+        #newAutomatedTakeoffButton {
+          min-width: 120px;
+        }
+      }
     }
 
     .panel-footer {
