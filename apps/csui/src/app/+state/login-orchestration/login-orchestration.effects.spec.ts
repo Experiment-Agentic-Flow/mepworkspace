@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';
 
 import {
   GetSession,
-  MepAuthenticateFacade,
   SessionAcquired,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
@@ -20,7 +19,8 @@ import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { TestObservable } from 'jasmine-marbles/src/test-observables';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -36,8 +36,8 @@ describe('LoginOrchestrationEffects', () => {
       },
     } as any;
 
-    const authenticateFacadeStub = {
-      logout: () => {},
+    const applicationSettingsFacadeStub = {
+      buildApplicationSettingsByRegion: () => {},
     } as any;
 
     TestBed.configureTestingModule({
@@ -45,7 +45,7 @@ describe('LoginOrchestrationEffects', () => {
         LoginOrchestrationEffects,
         { provide: Router, useFactory: () => router },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: MepAuthenticateFacade, useFactory: () => authenticateFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -208,6 +208,53 @@ describe('LoginOrchestrationEffects', () => {
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22', true) })
     );
   });
+
+  describe('ensureHVACIndustryIsSelected$ effect', () => {
+    it('should call buildApplicationSettingsByRegion on loadApplicationSettingsSuccess action if HVAC industry is not selected', () => {
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      spyOn(applicationSettingsFacade, 'buildApplicationSettingsByRegion');
+
+      const appSettings = {
+        selectedIndustries : [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]
+      } as ApplicationSettings;
+
+      actions$ = hot('a', {
+        a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({ applicationSettings: appSettings }),
+      });
+
+      subject.ensureHVACIndustryIsSelected$.subscribe();
+      getTestScheduler().flush();
+
+      const expectedAppSettings = {
+        selectedIndustries : [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC]
+      } as ApplicationSettings;
+
+      expect(applicationSettingsFacade.buildApplicationSettingsByRegion).toHaveBeenCalledWith(expectedAppSettings);
+    });
+
+    it('should not call buildApplicationSettingsByRegion on loadApplicationSettingsSuccess action if HVAC industry is already selected', () => {
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      spyOn(applicationSettingsFacade, 'buildApplicationSettingsByRegion');
+
+      const appSettings = {
+        selectedIndustries : [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC]
+      } as ApplicationSettings;
+
+      actions$ = hot('a', {
+        a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({ applicationSettings: appSettings }),
+      });
+
+      subject.ensureHVACIndustryIsSelected$.subscribe();
+      getTestScheduler().flush();
+
+      expect(applicationSettingsFacade.buildApplicationSettingsByRegion).not.toHaveBeenCalled();
+    });
+  });
+
   it('should dispatch sendGainsightInfo on saveApplicationSettingsSuccess action', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');

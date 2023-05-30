@@ -12,3 +12,13 @@ export const getAssemblyItems = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.assemblyItems
 );
+
+export const getAssemblyCount = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.assemblyCount
+);
+
+export const getAssemblyLength = createSelector(
+  getAssemblyTakeoffState,
+  (state: AssemblyTakeoffState) => state.assemblyLength
+);

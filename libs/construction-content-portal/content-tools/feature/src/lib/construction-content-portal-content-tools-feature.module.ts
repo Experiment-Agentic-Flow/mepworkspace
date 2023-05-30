@@ -33,6 +33,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
 import { EditClassificationComponent } from './components/edit-classification/edit-classification.component';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SearchEditToolComponent } from './components/search-edit-tool/search-edit-tool.component';
+import { SearchEditComponent } from './components/search-edit/search-edit.component';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 
 export const contentToolsFeatureRoutes: Route[] = [
@@ -73,7 +74,6 @@ export const contentToolsFeatureRoutes: Route[] = [
   {
     path: 'editClassification',
     component: EditClassificationComponent,
-    canDeactivate: [CanDeactivateGuard],
     data : {
       menuType: "Home",
       menuItemIds: ['menuSearchEditClassification']
@@ -82,12 +82,19 @@ export const contentToolsFeatureRoutes: Route[] = [
   {
     path: 'searchEditComponent',
     component: SearchEditToolComponent,
-    canDeactivate: [CanDeactivateGuard],
     data:{
       menuType: "Home",
       menuItemIds: ['menuSearchEditComponent']
     }
-  }
+  },
+  {
+    path: 'searchEditComponent',
+    component: SearchEditComponent,
+    data:{
+      menuType: "Home",
+      menuItemIds: ['menuSearchEditComponent']
+    }
+  },
 ];
 
 @NgModule({
@@ -125,14 +132,15 @@ export const contentToolsFeatureRoutes: Route[] = [
     PropertyHeaderEditingToolComponent,
     PropertyValueEditingToolComponent,
     EditClassificationComponent,
-    SearchEditToolComponent
+    SearchEditToolComponent,
+    SearchEditComponent
   ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
       useValue: { scope: featureScopeName, loader: featureScopeLoader },
       multi: true,
-    },
+    }
   ],
 })
 export class ConstructionContentPortalContentToolsFeatureModule {}

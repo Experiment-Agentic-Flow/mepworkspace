@@ -50,7 +50,7 @@ export class LabourSection {
           { minimumFractionDigits: 2, maximumFractionDigits: 2 }
         ),
         translatedHeader:
-          this.translocoService.translate('estimateExport.finalPricing.subtotal') +
+          this.translocoService.translate('estimateExport.finalPricing.labourSubTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       laborPricing_tax: {
