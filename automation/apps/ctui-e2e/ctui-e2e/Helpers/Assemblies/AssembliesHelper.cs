@@ -120,6 +120,7 @@ namespace ctui_e2e.Helpers.Assemblies
         _waitHelper.PowerNap("large");
       }
     }
+
     public void DeleteAssembly()
     {
       _assembliesPage.ClickDeleteAssembly();
@@ -132,6 +133,7 @@ namespace ctui_e2e.Helpers.Assemblies
       _assembliesPage.ClickDeleteFolder();
       _assembliesPage.WaitUntilNoDataMessageIsVisible();
     }
+
     public void DuplicateAssembly()
     {
       _assembliesPage.ClickDuplicateButton();

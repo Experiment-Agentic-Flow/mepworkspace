@@ -46,17 +46,20 @@ namespace ctui_e2e.Helpers
       _assembliesHelper.CollapseFolder();
       _assembliesHelper.DeleteAllFolders();
     }
+
     public void AssertHelper_NoAssemblyCardPresent(string noAssemblyMessage)
     {
       Assert.Equal(noAssemblyMessage, _assembliesPage.ReturnTextForNoAssemblyMessage());
       _assembliesHelper.DeleteAllFolders();
     }
+
     public void AssertHelper_NoDataPresent(string noData)
     {
       Assert.Equal(noData, _assembliesPage.ReturnTextForNoDataMessage());
       _assembliesHelper.DeleteAllFolders();
     }
-   public void AssertHelper_DuplicatedAssemblyPresent(int noOfAssemblies)
+
+   public void AssertHelper_NoOfAssemblies(int noOfAssemblies)
     {
       Assert.Equal(noOfAssemblies, _assembliesPage.ReturnNumberOfAssemblies());
       _assembliesHelper.DeleteAllFolders();

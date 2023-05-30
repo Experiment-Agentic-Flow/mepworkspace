@@ -31,7 +31,7 @@ namespace ctui_e2e.Steps.Assemblies
     [Then(@"the assembly is duplicated")]
     public void ThenTheAssemblyIsDuplicated()
     {
-      _assertHelper.AssertHelper_DuplicatedAssemblyPresent(_assembliesData.noOfAssemblies);
+      _assertHelper.AssertHelper_NoOfAssemblies(_assembliesData.noOfAssemblies);
     }
   }
 }
