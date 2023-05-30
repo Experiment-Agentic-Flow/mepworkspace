@@ -2,6 +2,10 @@ import { ColumnTemplate } from './column-template.model';
 import { RowTemplate } from './row-template.model';
 export interface FinalPricingSheetTemplate {
   averageCrewRate: RowTemplate;
+  calculatedCrewRate: RowTemplate;
+  crewRateFirstRow: RowTemplate;
+  crewRateSecondRow: RowTemplate;
+  crewRateThirdRow: RowTemplate;
   directLabourSubTotal: RowTemplate;
   estimateExport: RowTemplate;
   estimateName: RowTemplate;

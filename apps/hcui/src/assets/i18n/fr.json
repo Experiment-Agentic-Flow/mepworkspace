@@ -1333,6 +1333,7 @@
       "totalLaborHours": "Total des heures de main d'œuvre",
       "totalDirectLabourHours": "[Total Direct Labour Hours]",
       "projectTotal": "Total de l'offre",
+      "calculatedCrewRate": "Coût de la main-d'œuvre directe (coût calculé pour l'équipe)",
       "finalTotalMarkup": "Total final des suppléments et des taxes",
       "material": "Matériel",
       "labor": "Main d'œuvre",
