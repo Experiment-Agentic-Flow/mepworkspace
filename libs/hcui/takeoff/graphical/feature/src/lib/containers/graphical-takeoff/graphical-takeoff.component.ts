@@ -35,6 +35,7 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -100,7 +101,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private localStorageService: LocalStorageService,
     private drawingSnackbarService: DrawingCanvasSnackbarService,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
-    private canvasManager: CanvasManager
+    private canvasManager: CanvasManager,
+    private annotationObjectInfo: AnnotationObjectInfo
   ) {
     stateService.selectedDrawing$
       .pipe(distinctUntilChanged(), takeUntil(this.unsubscribe$))
@@ -260,7 +262,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.selectedAnnotationGroup = selectedAnnotationGroup;
       });
 
-      combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$, this.stateService.isDeleteTakeoffSuccessfully$])
+    combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$, this.stateService.isDeleteTakeoffSuccessfully$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
@@ -795,30 +797,26 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     // this method disables the selection for linked annotations
     this.canvasManager.disableAllTakeoffSelection();
     // disable selection of an annotationGroup if is the wrong type
+    const lineItemType = this.getLineItemType(lineItem);
     this.annotationGroups.forEach((annotationGroup) => {
-      if (!this.isCorrectType(annotationGroup, lineItem)) {
+      if (!this.annotationObjectInfo.canGroupBeLinkedWithEstimating(annotationGroup, lineItemType)) {
         this.canvasManager.disableAnnotationGroupSelection(annotationGroup.id);
       }
     });
   }
 
-  private isCorrectType(annotationGroup: AnnotationGroup, lineItem: EstimateLineItem) {
-    let groupQuantities = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
+  private getLineItemType(lineItem: EstimateLineItem) {
     if (
-      ((lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Count) ||
-        lineItem.measureType === ItemMeasureType.Count) &&
-      groupQuantities.totalSegments === 0
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Count) ||
+      lineItem.measureType === ItemMeasureType.Count
     ) {
-      return true;
+      return 'pointGroup';
     } else if (
-      ((lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Length) ||
-        (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.LengthAndCount) ||
-        lineItem.measureType === ItemMeasureType.Length) &&
-      groupQuantities.totalSegments !== 0
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Length) ||
+      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.LengthAndCount) ||
+      lineItem.measureType === ItemMeasureType.Length
     ) {
-      return true;
-    } else {
-      return false;
+      return 'connectedLine';
     }
   }
 
