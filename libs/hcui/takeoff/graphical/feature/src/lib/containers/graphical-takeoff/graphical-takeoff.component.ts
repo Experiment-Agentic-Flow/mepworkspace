@@ -257,6 +257,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((selectedAnnotationGroup) => {
         this.selectedAnnotationGroup = selectedAnnotationGroup;
       });
+
+      combineLatest([this.stateService.isDeleteTakeoffSagaEnabled$, this.stateService.isDeleteTakeoffSuccessfully$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(
+          ([isDeleteTakeoffSagaEnabled, isDeleteTakeoffSuccessfully]) =>
+            isDeleteTakeoffSagaEnabled && isDeleteTakeoffSuccessfully
+        )
+      )
+      .subscribe(() => {
+        this.onToggleSpinner(false);
+      });
   }
 
   private setupSaveAnnotations() {
@@ -518,6 +530,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         annotationGroupId: annotationGroupIdToDelete,
         estimateId: this.selectedEstimateId,
       });
+      this.onToggleSpinner(true);
       return;
     }
 
