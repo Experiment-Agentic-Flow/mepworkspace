@@ -1331,6 +1331,7 @@
       "totalLaborHours": "Arbeitsstunden insgesamt",
       "totalDirectLabourHours": "[Total Direct Labour Hours]",
       "projectTotal": "Projekt insgesamt",
+      "calculatedCrewRate": "Kosten für direkte Arbeit (berechnete Lohnkosten)",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
       "material": "Material",
       "labor": "Arbeit",

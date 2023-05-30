@@ -15,7 +15,20 @@ export class LabourSection {
   ) { }
   
   getData(closeoutState: CloseoutState, estimate: Estimate) {   
-    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;   
+    const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
+    // console.log(finalPricingState) 
+    
+    // const journeymanRate = {
+    //     cellValue: this.translocoLocaleService.localizeNumber(
+    //       closeoutState.labor.crewCostPerHour,
+    //       'decimal',
+    //       undefined,
+    //       { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+    //     ),
+    //     translatedHeader:
+    //       this.translocoService.translate('TEST'),
+    // }
+    
     const data: FinalPricingSheetTemplate = {
       labor: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.labor'),
@@ -29,6 +42,17 @@ export class LabourSection {
         ),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.averageCrewRate') +
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+      },
+      calculatedCrewRate: {
+        cellValue: this.translocoLocaleService.localizeNumber(
+          closeoutState.labor.crewCostPerHour,
+          'decimal',
+          undefined,
+          { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        ),
+        translatedHeader:
+          this.translocoService.translate('estimateExport.finalPricing.calculatedCrewRate') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       directLabourSubTotal: {
@@ -95,6 +119,11 @@ export class LabourSection {
       },
      
     } as FinalPricingSheetTemplate;
+
+    // const final = Object.assign(data, journeymanRate)
+    // console.log(data)
+    // console.log(final)
+    // return final;
     return data;
   }
 
