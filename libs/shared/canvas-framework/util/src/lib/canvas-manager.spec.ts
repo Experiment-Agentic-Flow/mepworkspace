@@ -5002,55 +5002,12 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('enableAllAnnotationsSelection', () => {
-    beforeEach(() => {
-      spyOn(canvasManager, 'clearSelection');
-    });
+  describe('resetAllAnnotationsSelectionBehavior', () => {
+    it(`should call enableAll from Utilities`, () => {
 
-    it(`should make all annotations selectable`, () => {
-      const objects = [
-        {
-          id: 'someObjectId1',
-          groupId: 'groupId1',
-          selectable: false,
-          hasControls: false,
-          hasBorders: false,
-          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
-            return Object.assign(this, props);
-          }),
-        },
-        {
-          id: 'someObjectId2',
-          groupId: 'groupId1',
-          selectable: false,
-          hasControls: false,
-          hasBorders: false,
-          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
-            return Object.assign(this, props);
-          }),
-        },
-        {
-          id: 'someObjectId3',
-          groupId: 'groupId1',
-          selectable: false,
-          hasControls: false,
-          hasBorders: false,
-          set: jasmine.createSpy('obj.set').and.callFake(function (props) {
-            return Object.assign(this, props);
-          }),
-        },
-      ];
-      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects]);
+      canvasManager.resetAllAnnotationsSelectionBehavior();
 
-      canvasManager.enableAllAnnotationsSelection();
-
-      expect(canvasManager.clearSelection).toHaveBeenCalledTimes(1);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
-      objects.forEach((object) => {
-        expect(object.selectable).toEqual(true);
-        expect(object.hasControls).toEqual(true);
-        expect(object.hasBorders).toEqual(true);
-      });
+      expect(utilities.enableAll).toHaveBeenCalledTimes(1);
     });
   });
 

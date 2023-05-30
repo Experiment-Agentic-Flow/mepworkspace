@@ -1689,16 +1689,8 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  enableAllAnnotationsSelection() {
-    this.clearSelection();
-    this.forEachObject((obj) => {
-      obj.set({
-        selectable: true,
-        hasControls: true,
-        hasBorders: true,
-      });
-    });
-    ActiveCanvas.canvas.requestRenderAll();
+  resetAllAnnotationsSelectionBehavior() {
+    this.utilities.enableAll();
   }
 
   resetTakeoffSelectionBehavior() {

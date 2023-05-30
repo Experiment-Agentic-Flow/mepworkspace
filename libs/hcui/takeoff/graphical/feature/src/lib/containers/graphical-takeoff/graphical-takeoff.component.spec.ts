@@ -117,7 +117,7 @@ describe('GraphicalTakeoffComponent', () => {
     const canvasManagerStub = MockService(CanvasManager, {
       disableAllTakeoffSelection() {},
       disableAnnotationGroupSelection() {},
-      enableAllAnnotationsSelection() {},
+      resetAllAnnotationsSelectionBehavior() {},
     });
 
     await TestBed.configureTestingModule({
@@ -2301,7 +2301,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
     });
 
-    it('should call disableAllTakeoffSelection on onLinkChange', () => {
+    it('should call disableAllTakeoffSelection on onLinkChange if the snackbar is open', () => {
       const lineItem: EstimateLineItem = <any>{
         estimateId: 'estimateId',
         id: 'lineItemId',
@@ -2316,6 +2316,25 @@ describe('GraphicalTakeoffComponent', () => {
       component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
 
       expect(component.disableAllTakeoffSelection).toHaveBeenCalledOnceWith(lineItem);
+    });
+
+    it('should call resetAllAnnotationsSelectionBehavior on onLinkChange if the snackbar is NOT open', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      spyOn(canvasManager, 'resetAllAnnotationsSelectionBehavior');
+
+      const lineItem: EstimateLineItem = <any>{
+        estimateId: 'estimateId',
+        id: 'lineItemId',
+      };
+      const isOpen = false;
+      const isAnnotationDetailsPanelVisible = false;
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onLinkChange({ isOpen, lineItem, isAnnotationDetailsPanelVisible });
+
+      expect(canvasManager.resetAllAnnotationsSelectionBehavior).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -2424,12 +2443,8 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should make all annotations selectable', () => {
-      // const annotationGroups: AnnotationGroup[] = [];
-      // const stateService = TestBed.inject(StateService);
-      // stateService.annotationGroups$ = of(annotationGroups);
-
       const canvasManage = TestBed.inject(CanvasManager);
-      const enableAllAnnotationsSelectionSpy = spyOn(canvasManage, 'enableAllAnnotationsSelection');
+      const enableAllAnnotationsSelectionSpy = spyOn(canvasManage, 'resetAllAnnotationsSelectionBehavior');
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
