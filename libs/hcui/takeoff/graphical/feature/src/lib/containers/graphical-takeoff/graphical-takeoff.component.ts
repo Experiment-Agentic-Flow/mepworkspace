@@ -547,7 +547,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.selectedLineItemId = linkSnackBarDetails.lineItem.id;
     this.drawingSnackbarService.toggleAnnotationLink(linkSnackBarDetails.isOpen);
     this.isAnnotationDetailsPanelOpen = linkSnackBarDetails.isAnnotationDetailsPanelVisible;
-    this.disableAllTakeoffSelection(linkSnackBarDetails.lineItem);
+    linkSnackBarDetails.isOpen
+      ? this.disableAllTakeoffSelection(linkSnackBarDetails.lineItem)
+      : this.canvasManager.resetAllAnnotationsSelectionBehavior();
   }
 
   onAnnotationLinkBtnClicked() {
@@ -565,7 +567,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onAnnotationLinkCancelled(): void {
-    this.canvasManager.enableAllAnnotationsSelection();
+    this.canvasManager.resetAllAnnotationsSelectionBehavior();
     this.drawingSnackbarService.toggleAnnotationLink(false);
     this.isAnnotationDetailsPanelOpen = true;
   }
@@ -795,10 +797,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       groupQuantities.totalSegments === 0
     ) {
       return true;
-    } else if ((
-      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Length) ||
-      (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.LengthAndCount) ||
-      lineItem.measureType === ItemMeasureType.Length) && groupQuantities.totalSegments !== 0
+    } else if (
+      ((lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Length) ||
+        (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.LengthAndCount) ||
+        lineItem.measureType === ItemMeasureType.Length) &&
+      groupQuantities.totalSegments !== 0
     ) {
       return true;
     } else {
