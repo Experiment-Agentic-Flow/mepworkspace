@@ -21,7 +21,6 @@ export class LicenseFacade {
 
   isCHLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_SwissLicense));
   isNALicenseFlag$ = this.featureFlagData$.pipe(map((data) => !data.TruEst_UKLicense && !data.TruEst_SwissLicense));
-  isShowV1Estimates$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_ShowV1Estimates));
   featureMCAALabor$ = this.featureFlagData$.pipe(map((data) => data.TruEst_MCAA_Labor));
   isEUContent$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense));
   flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);

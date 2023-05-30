@@ -52,7 +52,7 @@ export class AnnotationsService {
   }
 
   loadAnnotationsForDrawing(drawingId: string) {
-    return this.httpClient.get(this.annotationsConfig.annotationsURI + '/annotations/drawing/' + drawingId);
+    return this.httpClient.get<AnnotationGroup[]>(this.annotationsConfig.annotationsURI + '/annotations/drawing/' + drawingId);
   }
 
   deleteAnnotationGroupByEstimateLineItemId(estimateLineItemId: string) {

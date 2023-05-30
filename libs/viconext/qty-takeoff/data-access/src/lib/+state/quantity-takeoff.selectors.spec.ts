@@ -5,6 +5,7 @@ import { initialPanelState } from './quantity-takeoff-panel/quantity-takeoff-pan
 import { QuantityTakeoffPartialState, QuantityTakeoffState, QUANTITY_TAKEOFF_FEATURE_KEY } from './quantity-takeoff.reducer';
 import { initialDetailState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
 import { getQuantityTakeoffState, getQuantityTakeoffIdState, getQuantityTakeoff } from './quantity-takeoff.selectors';
+import { initialQuantitiesState } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
 
 describe('Takeoff Selectors', () => {
   let storeState: QuantityTakeoffPartialState;
@@ -14,7 +15,8 @@ describe('Takeoff Selectors', () => {
     featureState = cloneDeep({
       id: { value: null },
       quantityTakeoffItemDetails: { ...initialDetailState },
-      quantityTakeoffPanel: { ...initialPanelState }
+      quantityTakeoffPanel: { ...initialPanelState },
+      quantityTakeoffItemQuantities: { ...initialQuantitiesState }
     });
     storeState = {
       [QUANTITY_TAKEOFF_FEATURE_KEY]: featureState,
@@ -26,6 +28,7 @@ describe('Takeoff Selectors', () => {
       featureState.id.value = 'id';
       featureState.quantityTakeoffItemDetails = { itemDescription: 'item 1', itemType: 'cable', isItemDescriptionUniqueError: false };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
+      featureState.quantityTakeoffItemQuantities = { count: 1, elementSurfaceArea:2, height:3, perimeter:4, width:5}
 
       const result = getQuantityTakeoffState(storeState);
       expect(result).toEqual(featureState);
@@ -37,11 +40,13 @@ describe('Takeoff Selectors', () => {
       featureState.id.value = 'id';
       featureState.quantityTakeoffItemDetails = { itemDescription: 'item 1', itemType: 'cable', isItemDescriptionUniqueError: false };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
+      featureState.quantityTakeoffItemQuantities = { count: 1, elementSurfaceArea:2, height:3, perimeter:4, width:5}
 
       const result = getQuantityTakeoff(storeState);
       expect(result).toEqual({
         id: featureState.id.value,
-        ...featureState.quantityTakeoffItemDetails
+        ...featureState.quantityTakeoffItemDetails,
+        ...featureState.quantityTakeoffItemQuantities
       });
     });
   });
@@ -51,6 +56,7 @@ describe('Takeoff Selectors', () => {
       featureState.id.value = 'id';
       featureState.quantityTakeoffItemDetails = { itemDescription: 'item 1', itemType: 'cable', isItemDescriptionUniqueError: false };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
+      featureState.quantityTakeoffItemQuantities = { count: 1, elementSurfaceArea:2, height:3, perimeter:4, width:5}
 
       const result = getQuantityTakeoffIdState(storeState);
       expect(result).toEqual(featureState.id.value);
