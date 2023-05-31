@@ -28,6 +28,11 @@ export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
     isTakeoffPanelBusy: true,
     isTakeoffPanelOpen: true,
   })),
+  on(SharedTakeoffAction.takeoffContentLoadingFailure, (state) => ({
+    ...state,
+    isTakeoffPanelBusy: false,
+    isTakeoffPanelOpen: false,
+  })),
   on(SharedTakeoffAction.takeoffCommitFailure, (state) => ({
     ...state,
     isTakeoffPanelBusy: false,

@@ -6,13 +6,13 @@ import { createAction, props } from '@ngrx/store';
  * The actions within this file are shared with all of the takeoff feature libraries and make up a part of its public_api
  * By declaring an action here you are intending for that action to be dispatched by another takeoff library so it can be
  * handled by this library to update state.
- * 
- * Actions delcared here are NOT intended to be dispatched internally within the shared takeoff libary, this is to ensure we maintain 
+ *
+ * Actions delcared here are NOT intended to be dispatched internally within the shared takeoff libary, this is to ensure we maintain
  * a public / private model.
 **/
 
 // Commands
-// Can be consumed by components directly via a command stream to enact the command resulting in an associated event where 
+// Can be consumed by components directly via a command stream to enact the command resulting in an associated event where
 // neccessary to be dispatched.
 //
 // For example, the commitTakeoff command will be consumed by the takeoff panel component. The component once having performed
@@ -40,6 +40,9 @@ export const takeoffContentLoading = createAction(
   '[Shared Takeoff] Content Loading',
   props<{ catalog: string; itemId: string }>()
 );
+
+export const takeoffContentLoadingFailure = createAction('[Shared Takeoff] Content Loading Failure', props<{ error: any }>());
+
 export const takeoffCommitSuccess = createAction('[Shared Takeoff] Takeoff Commit Success');
 
 export const takeoffCommitFailure = createAction('[Shared Takeoff] Takeoff Commit Failure');
@@ -69,7 +72,7 @@ export const takeoffLaborCalculated = createAction(
   props<{ laborTotal: number }>()
 );
 
-export const takeoffPriceAndLaborCalculated = createAction( 
+export const takeoffPriceAndLaborCalculated = createAction(
   '[Shared Takeoff] Takeoff Price And Labor Calculated',
   props<{ price: number; priceQuantity: number; priceTotal: number, labor: number; laborQuantity: number; laborTotal: number }>()
 );

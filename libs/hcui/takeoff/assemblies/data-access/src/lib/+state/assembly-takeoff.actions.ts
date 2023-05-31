@@ -10,6 +10,8 @@ export const contentDetailsLoaded = createAction('[Assembly Takeoff] Content Det
 
 export const assemblyDetailsLoaded = createAction('[Assembly Takeoff] Assembly Details Loaded', props<{ details: { assemblyType: AssemblyType, assemblyItems: AssemblyContentItem[] } }>());
 
+export const assemblyDetailsLoadedFailure = createAction('[Assembly Takeoff] Assembly Details Loaded Failure', props<{ error: any }>());
+
 export const assemblyCountChanged = createAction('[Assembly Takeoff] Assembly Count Changed', props<{ count: number }>());
 
 export const assemblyLengthChanged = createAction('[Assembly Takeoff] Assembly Length Changed', props<{ length: number }>());
