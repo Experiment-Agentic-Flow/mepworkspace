@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { FilterOptions, QuantityTakeoffFacade, QuantityTakeoffService, RequestOptions } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FilterOptions, QuantityTakeoffFacade, QuantityTakeoffManagerFacade, QuantityTakeoffService, RequestOptions } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { take } from 'rxjs/operators';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 import DataSource from 'devextreme/data/data_source';
@@ -10,14 +10,14 @@ import ArrayStore from 'devextreme/data/array_store';
   templateUrl: './takeoff-manager-overview.component.html',
   styleUrls: ['./takeoff-manager-overview.component.scss'],
 })
-export class TakeoffManagerOverviewComponent implements OnInit {
+export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
   newlyAddedTakeoffItem: QuantityTakeoffItem;
   takeoffItems: DataSource;
   filter: FilterOptions;
   mockSelectedEstimateId = 'est-2'; // hardcode for now
   isAddTakeoffItemSliderOpened = false;
 
-  constructor(private quantityTakeoffFacade: QuantityTakeoffFacade, private quantityTakeoffService: QuantityTakeoffService) { }
+  constructor(private quantityTakeoffFacade: QuantityTakeoffFacade, private quantityTakeoffService: QuantityTakeoffService, private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade) { }
 
   ngOnInit(): void {
     this.filter = {
@@ -29,6 +29,10 @@ export class TakeoffManagerOverviewComponent implements OnInit {
     this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(this.takeoffItems, requestOptions);
   }
 
+  ngOnDestroy(): void {
+    this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
+  }
+
   onAddTakeoffButtonClick() {
     this.isAddTakeoffItemSliderOpened = true;
     this.quantityTakeoffFacade.onAddQuantityTakeoffButtonClick();
@@ -38,15 +42,6 @@ export class TakeoffManagerOverviewComponent implements OnInit {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
     this.quantityTakeoffFacade.quantityTakeoffItem$.pipe(take(1)).subscribe((newTakeoffItem) => {
       this.newlyAddedTakeoffItem = newTakeoffItem;
-
-      let dataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: [...this.takeoffItems.items(), newTakeoffItem],
-        }),
-      });
-      dataSource.load();
-      this.takeoffItems = dataSource;
 
       this.quantityTakeoffFacade.commitSuccess();
     });

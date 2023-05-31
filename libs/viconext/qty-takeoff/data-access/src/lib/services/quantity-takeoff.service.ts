@@ -7,6 +7,9 @@ import { tap, take } from 'rxjs/operators';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { StateService } from '../application-services/state.service';
+import { Store } from '@ngrx/store';
+import { takeoffManagerLoadedSuccess } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
+import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +18,8 @@ export class QuantityTakeoffService {
   constructor(
     @Inject(QuantityTakeoffConfig) private qtyTakeoffConfig: QuantityTakeoffConfig,
     private mepToastService: MepToastService,
-    private stateService: StateService
+    private stateService: StateService,
+    private store: Store<QuantityTakeoffPartialState>,
   ) {}
 
   getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions) {
@@ -50,6 +54,7 @@ export class QuantityTakeoffService {
     datasource = new DataSource({
       store: store,
       filter: this.buildFilter(requestOptions.filterOptions),
+      onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       reshapeOnPush: true,
     });
 

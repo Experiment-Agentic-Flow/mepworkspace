@@ -1,17 +1,33 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, ViewChild, SimpleChanges, AfterViewInit, OnDestroy } from '@angular/core';
-import { MEPGridComponent, MEPGridOptions, createExtensionMethods, MEPColumnOptions, } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  ViewChild,
+  SimpleChanges,
+  AfterViewInit,
+  OnDestroy,
+} from '@angular/core';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  createExtensionMethods,
+  MEPColumnOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TranslocoService } from '@ngneat/transloco';
-import defaultItemTypes from '../../assets/default-data/item-types.json';
 import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import mockTakeoffItems from '../../assets/mock-data/takeoff-items.json';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
-import { takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
 
 @Component({
   selector: 'mep-takeoff-item-grid',
@@ -19,11 +35,19 @@ import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-ta
   styleUrls: ['./takeoff-item-grid.component.scss'],
 })
 export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
-  @Input() takeoffItems: QuantityTakeoffItem[] = [];
+  @Input() takeoffItems: DataSource;
 
   @Input('newTakeoffItem') set setTakeoffItem(takeoffItem: QuantityTakeoffItem) {
     if (takeoffItem) {
-      this.takeoffItems.push(takeoffItem);
+      let dataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: [...this.takeoffItems.items(), takeoffItem],
+        }),
+      });
+      dataSource.load();
+      this.takeoffItems = dataSource;
+
       this.gridOptions.dataSource = this.takeoffItems;
       this.setUpColumnsByRowsItemType();
     }
@@ -31,7 +55,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
 
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
-  itemTypes: QuantityTakeoffItemType[];
+  itemTypes: { id: string; name: QuantityTakeoffItemType }[];
   selectedRow: QuantityTakeoffItem;
   private unsubscribe$ = new Subject();
 
@@ -42,41 +66,50 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     private translocoService: TranslocoService,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
   ) {
-    defaultItemTypes.map(
-      (itemType) => (itemType.name = this.translocoService.translate(`qtyTakeoffFeature.itemTypes.${itemType.name}`))
-    );
+    let itemTypeValues = Object.values(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
 
-    this.itemTypes = defaultItemTypes;
-    this.takeoffItems = [...mockTakeoffItems];
+    this.itemTypes = itemTypeValues
+      .filter((value) => Number.isNaN(Number(value)))
+      .map((value) => ({
+        id: QuantityTakeoffItemType[value],
+        name: this.translocoService.translate(`qtyTakeoffFeature.itemTypes.${value}`),
+      }));
   }
 
   ngOnInit(): void {
     this.setUpGridOptions();
 
-    this.quantityTakeoffManagerFacade.getUpdatedItemType$.pipe(takeUntil(this.unsubscribe$)).subscribe(itemType =>{
-      if(itemType){
+    this.quantityTakeoffManagerFacade.getUpdatedItemType$.pipe(takeUntil(this.unsubscribe$)).subscribe((itemType) => {
+      if (itemType) {
         this.updateTakeoffItemOnItemTypeChange(itemType);
       }
     });
 
-    this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe(row =>{
-      if(row && row[0]){
+    this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
+      if (row && row[0]) {
         this.selectedRow = row[0];
       }
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-
     const keys = Object.keys(changes);
-    if (keys.includes("takeoffItems") && this.gridOptions) {
+    if (keys.includes('takeoffItems') && this.gridOptions) {
       this.gridOptions.dataSource = this.takeoffItems;
       this.refreshGrid();
     }
   }
 
-  ngAfterViewInit(){
-    this.setUpColumnsByRowsItemType();
+  ngAfterViewInit() {
+    this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
+      .pipe(
+        filter((loaded) => !loaded),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        this.refreshGrid();
+        this.setUpColumnsByRowsItemType();
+      });
   }
 
   ngOnDestroy() {
@@ -163,22 +196,29 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
   }
 
-  updateTakeoffItemOnItemTypeChange(itemType: string) {
-      if(this.selectedRow){
-        let takeoffItemsList = cloneDeep(this.takeoffItems);
-        let index = takeoffItemsList.findIndex(item => item.id === this.selectedRow.id);
-        takeoffItemsList[index].itemType = itemType;
-        this.gridOptions.dataSource = takeoffItemsList;
-        this.takeoffItems = [...takeoffItemsList];
-        this.setUpColumnsByRowsItemType();
-      }
+  updateTakeoffItemOnItemTypeChange(itemType: QuantityTakeoffItemType) {
+    if (this.selectedRow) {
+      let takeoffItemsList: QuantityTakeoffItem[] = cloneDeep(this.takeoffItems.items());
+      let index = takeoffItemsList.findIndex((item) => item.id === this.selectedRow.id);
+      takeoffItemsList[index].itemType = itemType;
+      this.gridOptions.dataSource = takeoffItemsList;
+
+      let dataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: [...takeoffItemsList],
+        }),
+      });
+      dataSource.load();
+      this.takeoffItems = dataSource;
+
+      this.setUpColumnsByRowsItemType();
+    }
   }
 
   setUpColumnsByRowsItemType() {
     if (this.mepGrid?.dxGrid) {
-      let columnsToShow = this.loadColumnsByRowsItemType(
-        this.takeoffItems
-      );
+      let columnsToShow = this.loadColumnsByRowsItemType(this.mepGrid.dxGrid.instance.getDataSource().items());
       const allColumns = this.gridOptions.columns.map((col) => col.dataField) as string[];
       allColumns.forEach((columnName) => {
         if (columnName !== 'itemDescription' && columnName !== 'itemType') {
@@ -194,13 +234,12 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
    * @param rows
    * @returns
    */
-  private loadColumnsByRowsItemType(
-    rows: QuantityTakeoffItem[]
-  ) {
-    const uniqueItemTypes = [...new Set(rows.map((row) => row.itemType))] as string[];
+  private loadColumnsByRowsItemType(rows: QuantityTakeoffItem[]) {
+    const uniqueItemTypes = [...new Set(rows.map((row) => row.itemType))];
     let tempCol = [];
     uniqueItemTypes.forEach((itemType) => {
-      tempCol.push(...(this.gridConfig.getValues(itemType)));
+      let columnNames = this.gridConfig.getValues(itemType);
+      tempCol.push(...columnNames);
     });
 
     let result = this.removeDuplicateColumns(tempCol);
@@ -216,5 +255,4 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     });
     return result;
   }
-
 }
