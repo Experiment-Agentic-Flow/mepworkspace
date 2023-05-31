@@ -1,72 +1,77 @@
-import { clearFeatureState, QuantityTakeoffState, quantityTakeoffReducer, quantityTakeoffIdReducer } from './quantity-takeoff.reducer';
+import { QuantityTakeoffState, quantityTakeoffReducer, quantityTakeoffIdReducer, clearPanelRelatedFeatureState } from './quantity-takeoff.reducer';
 import { initialPanelState } from './quantity-takeoff-panel/quantity-takeoff-panel.reducer';
 import { initialDetailState } from './quantity-takeoff-item-detail/quantity-takeoff-item-detail.reducer';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import * as QuantityTakeoffPanelAction from './quantity-takeoff-panel/quantity-takeoff-panel.actions';
 import cloneDeep from 'lodash/cloneDeep';
+import { initialQuantitiesState } from './quantity-takeoff-item-quantities/quantity-takeoff-item-quantities.reducer';
+import { initialTakeoffManagerState } from './quantity-takeoff-manager/quantity-takeoff-manager.reducer';
 
 describe('TakeoffReducer', () => {
-    let state: QuantityTakeoffState;
+  let state: QuantityTakeoffState;
 
-    beforeEach(() => {
-      state = cloneDeep({
-        id: { value: undefined },
-        quantityTakeoffItemDetails: { ...initialDetailState },
-        quantityTakeoffPanel: { ...initialPanelState },
-      });
+  beforeEach(() => {
+    state = cloneDeep({
+      id: { value: undefined },
+      quantityTakeoffItemDetails: { ...initialDetailState },
+      quantityTakeoffPanel: { ...initialPanelState },
+      quantityTakeoffItemQuantities: { ...initialQuantitiesState },
+      quantityTakeoffManager: { ...initialTakeoffManagerState }
     });
-  
-    describe('unknown action', () => {
-      it('should return the previous state', () => {
-        const action = {} as any;
-  
-        const result = quantityTakeoffReducer(state, action);
-        expect(result).toBe(state);
-      });
-    });
-  
-    describe('commitQuantityTakeoff', () => {
-      it('should commit the quantity takeoff', () => {
-        const result = quantityTakeoffIdReducer(state.id, QuantityTakeoffAction.commitQuantityTakeoff());
-  
-        expect(result.value).toBeDefined();
-      });
-    });
-  
-    describe('Metareducer clearFeatureState', () => {
-        [
-            QuantityTakeoffPanelAction.quantityTakeoffPanelDestroyed,
-            QuantityTakeoffAction.quantityTakeoffCommitSuccess,
-            QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled,
-            QuantityTakeoffPanelAction.quantityTakeoffPanelClosed,
-        ].forEach((clearAction) => {
-          it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
-            const populatedState = generatePopulateState(state);
-            const reducer = clearFeatureState(quantityTakeoffReducer);
-            const reducedState = reducer(populatedState, clearAction);
-    
-            expect(reducedState).toEqual(state);
-          });
-        });
-    
-        it('should NOT clear the state when a regular action is received', () => {
-          const populatedState = generatePopulateState(state);
-    
-          const reducer = clearFeatureState(quantityTakeoffReducer);
-          const reducedState = reducer(populatedState, { type: 'action' });
-    
-          expect(reducedState).toEqual(populatedState);
-        });
-      });
+  });
 
-      const generatePopulateState = (state) => {
-        const populatedState = cloneDeep(state);
-        populatedState.id = { value: 'id' } as any;
-        populatedState.quantityTakeoffItemDetails = { itemDescription: 'description', itemType: 'Manual', isItemDescriptionUniqueError: false };
-        populatedState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: true };
-           
-        return populatedState;
-      };
+  describe('unknown action', () => {
+    it('should return the previous state', () => {
+      const action = {} as any;
+
+      const result = quantityTakeoffReducer(state, action);
+      expect(result).toBe(state);
+    });
+  });
+
+  describe('commitQuantityTakeoff', () => {
+    it('should commit the quantity takeoff', () => {
+      const result = quantityTakeoffIdReducer(state.id, QuantityTakeoffAction.commitQuantityTakeoff());
+
+      expect(result.value).toBeDefined();
+    });
+  });
+
+  describe('Metareducer clearPanelRelatedFeatureState ', () => {
+    [
+      QuantityTakeoffPanelAction.quantityTakeoffPanelDestroyed,
+      QuantityTakeoffAction.quantityTakeoffCommitSuccess,
+      QuantityTakeoffPanelAction.quantityTakeoffPanelCancelled,
+      QuantityTakeoffPanelAction.quantityTakeoffPanelClosed,
+    ].forEach((clearAction) => {
+      it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
+        const populatedState = generatePopulateState(state);
+        const reducer = clearPanelRelatedFeatureState(quantityTakeoffReducer);
+        const reducedState = reducer(populatedState, clearAction);
+
+        expect(reducedState).toEqual(state);
+      });
+    });
+
+    it('should NOT clear the state when a regular action is received', () => {
+      const populatedState = generatePopulateState(state);
+
+      const reducer = clearPanelRelatedFeatureState(quantityTakeoffReducer);
+      const reducedState = reducer(populatedState, { type: 'action' });
+
+      expect(reducedState).toEqual(populatedState);
+    });
+  });
+
+  const generatePopulateState = (state) => {
+    const populatedState = cloneDeep(state);
+    populatedState.id = { value: 'id' } as any;
+    populatedState.quantityTakeoffItemDetails = { itemDescription: 'description', itemType: 'Manual', isItemDescriptionUniqueError: false };
+    populatedState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: true };
+    populatedState.quantityTakeoffManager = { selectedRowTakeoffItem: undefined, updatedItemType: undefined }
+
+    return populatedState;
+  };
 });
 
 
