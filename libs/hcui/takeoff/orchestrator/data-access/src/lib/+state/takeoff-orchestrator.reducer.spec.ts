@@ -69,7 +69,7 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result.deleteTakeoffInformation).toBe(undefined);
   });
 
-  it('should set linkInformation to true and isLinkedFailed to false when linkLineItemAnnotationSuccess()', () => {
+  it('should set linkInformation to true and linkErrorInformation to undefined when linkLineItemAnnotationSuccess()', () => {
     const linkInformation = { success: true };
     const action = TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: linkInformation });
 
@@ -77,26 +77,26 @@ describe('TakeoffOrchestrator Reducer', () => {
 
     expect(result).toBeDefined();
     expect(result.linkInformation).toBe(linkInformation);
-    expect(result.isLinkedFailed).toBeFalsy();
+    expect(result.linkErrorInformation).toBeUndefined();
   });
 
-  it('should set linkInformation and isLinkedFailed with undefined when linkLineItemAnnotationCompleted()', () => {
+  it('should set linkInformation and linkErrorInformation with undefined when linkLineItemAnnotationCompleted()', () => {
     const action = TakeoffOrchestratorActions.linkLineItemAnnotationCompleted();
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
     expect(result).toBeDefined();
     expect(result.linkInformation).toBe(undefined);
-    expect(result.isLinkedFailed).toBe(undefined);
+    expect(result.linkErrorInformation).toBe(undefined);
   });
 
-  it('should set isLinkedFailed with true and when linkLineItemAnnotationFailed()', () => {
+  it('should set linkErrorInformation with message error and when linkLineItemAnnotationFailed()', () => {
     const linkErrorInformation = { errorMessage: "error" };
     const action = TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: linkErrorInformation});
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
     expect(result).toBeDefined();
-    expect(result.isLinkedFailed).toBeTruthy();
+    expect(result.linkErrorInformation).toEqual(linkErrorInformation);
   });
 });

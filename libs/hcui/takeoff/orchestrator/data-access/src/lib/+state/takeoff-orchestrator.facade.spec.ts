@@ -181,11 +181,15 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toBeTruthy();
   });
 
-  it('isLinkedFailed$ should return true if the link failed', () => {
+  it('linkErrorInformation$ should return an error message if the link failed', () => {
     const storeMock = TestBed.inject(Store);
+    const linkErrorInformation = {
+      errorMessage: "error message"
+    };
+
     spyOn(storeMock, 'select').and.callFake((selector) => {
-      if (selector === TakeoffOrchestratorSelectors.getLinkFailedResult) {
-        return of(true);
+      if (selector === TakeoffOrchestratorSelectors.getLinkErrorInformation) {
+        return of({linkErrorInformation: linkErrorInformation });
       }
       return EMPTY;
     });
@@ -193,8 +197,7 @@ describe('Service: TakeoffOrchestrator', () => {
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
 
     const emits = [];
-    subject.isLinkedFailed$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toBeTruthy();
+    subject.linkErrorInformation$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual({ linkErrorInformation: linkErrorInformation });
   });
 });
