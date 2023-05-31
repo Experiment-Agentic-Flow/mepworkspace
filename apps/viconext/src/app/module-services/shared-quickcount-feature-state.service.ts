@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable, of } from 'rxjs';
 
@@ -10,7 +9,7 @@ import { Observable, of } from 'rxjs';
 export class SharedQuickcountFeatureStateService extends StateService {
   activeDrawing$: Observable<Drawing>;
 
-  constructor(drawingsFacade: DrawingsFacade) {
+  constructor() {
     super();
 
     this.activeDrawing$ =of(this.loadDrawing());

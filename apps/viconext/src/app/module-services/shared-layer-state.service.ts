@@ -14,20 +14,39 @@ export class SharedLayerStateService extends StateService {
   selectedAnnotationLayerChanged = (layerId: string) => this.annotationsFacade.selectedAnnotationLayerChanged(layerId);
 
   constructor(
-    private stylesFacade: StylesFacade,
     private annotationsFacade: AnnotationsFacade,
-   // private licenseFacade: LicenseFacade
   ) {
     super();
 
     this.styles$ = combineLatest([
-      of(true),
-      this.stylesFacade.companyStyles$,
-      this.stylesFacade.jobStyles$,
+      of(false),
+      of(this.loadStyle()),
+      of(this.loadStyle()),
     ]).pipe(
       map(([isIndustrySelectionEnabled, companyStyles, jobStyles]) => {
         return isIndustrySelectionEnabled ? jobStyles : companyStyles;
       })
     );
+  }
+
+  private loadStyle(): Style[]{
+    let style =[ {
+      id: 'default',
+      name: 'Default',
+      pointStyle: 'circle',
+      linePattern: 0,
+      pointSize: 3,
+      strokeWidth: 3,
+      highlighterWidth: 20,
+      pointColor: '#084a91',
+      fillColor: '#084a91',
+      lineColor: '#084a91',
+      highlighterColor: '#ffff00',
+      transparency: 0,
+      industries: [],
+      jobId: 'default',
+      opacity: 1,
+    }];
+    return style;
   }
 }

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+// import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -36,7 +36,7 @@ export class SharedDrawingsStateService extends StateService {
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
-    private estimatesFacade: HcuiEstimatesFacade,
+   // private estimatesFacade: HcuiEstimatesFacade,
     private exportService: ExportService,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private projectsFacade: ProjectsFacade
@@ -84,15 +84,15 @@ export class SharedDrawingsStateService extends StateService {
   }
 
   saveEstimate(estimate: Estimate) {
-     this.estimatesFacade.editEstimate(estimate);
+    // this.estimatesFacade.editEstimate(estimate);
   }
 
   loadEstimate(id: string) {
-    this.estimatesFacade.loadEstimate(id);
+    //this.estimatesFacade.loadEstimate(id);
   }
 
   selectPhysicalDrawing(drawingId: string) {
-     this.estimatesFacade.selectPhysicalDrawing(drawingId);
+   //  this.estimatesFacade.selectPhysicalDrawing(drawingId);
   }
 
   getProject(projectId: string) {

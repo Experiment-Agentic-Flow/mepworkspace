@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { StateService } from '@hcworkspace/shared/estimating/autocount/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+// import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Observable, of } from 'rxjs';
 
 @Injectable({
@@ -19,10 +18,7 @@ export class SharedAutocountFeatureStateService extends StateService {
   isIndustrySelectionEnabled$: Observable<boolean>;
 
   constructor(
-    drawingsFacade: DrawingsFacade,
-    estimatesFacade: EstimatesFacade,
     private annotationsService: AnnotationsService,
-    private licenseFacade: LicenseFacade,
   ) {
     super();
 
