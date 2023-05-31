@@ -209,6 +209,11 @@ export class StandardsComponent implements OnInit, OnDestroy {
 
     // if it doesn't have a pressureClassId, it's a standard
     if (!event.itemData.pressureClassId) {
+      this.breadcrumbs = [...this.defaultBreadcrumbs,
+      {
+        id: event.itemData.standardId,
+        name: event.itemData.name
+      }];
       if (this.selectedStandardItem?.standardId === event.itemData.standardId) {
         // Same item selected, nothing to do
         return;
@@ -217,11 +222,6 @@ export class StandardsComponent implements OnInit, OnDestroy {
       this.selectedStandardItem = event.itemData;
       this.hvacStandardsFacade.loadStandard(event.itemData.standardId);
       this.hvacStandardsFacade.setSelectedStandard(event.itemData.standardId);
-      this.breadcrumbs = [...this.defaultBreadcrumbs,
-      {
-        id: event.itemData.standardId,
-        name: event.itemData.name
-      }];
     }
     // otherwise, it's a pressure class
     else {
