@@ -16,7 +16,7 @@ import {
   UtilsService,
 } from '@hcworkspace/teklamep/elementselector/util';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import { switchMap, map, withLatestFrom, catchError} from 'rxjs/operators';
+import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
 import * as fromESShellReducer from '../+state/elementselector-shell.reducer';
 
 import { FiltersService } from '../filters/filters.service';
@@ -32,7 +32,7 @@ export class ElementSelectorEffects {
     private readonly utilService: UtilsService,
     private readonly filtersService: FiltersService,
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>
-  ) {}
+  ) { }
 
   /**
    * Initialize disciplines
@@ -46,21 +46,20 @@ export class ElementSelectorEffects {
             const disciplines =
               UserConfig.IsDisciplineGiven || UserConfig.getPortalConfig<ElementSelectorConfig>()?.discipline
                 ? this.getCorrectElements(
-                    disciplinesQueryResult,
-                    UserConfig.Discipline ?? UserConfig.getPortalConfig<ElementSelectorConfig>()?.discipline
-                  )
+                  disciplinesQueryResult,
+                  UserConfig.Discipline ?? UserConfig.getPortalConfig<ElementSelectorConfig>()?.discipline
+                )
                 : disciplinesQueryResult;
             return actions.loadDisciplinesSuccess({
               editComponent: action.editComponent,
               commonProperties: action.commonProperties,
               disciplines: disciplines,
             });
-          })
-        )
-      ),
+          }),
+          catchError((err) => of(sharedActions.displayError({ newError: err })))
+        )),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
-    )
-  );
+    ));
 
   /**
    * Load shapes
@@ -92,9 +91,9 @@ export class ElementSelectorEffects {
             const shapes =
               UserConfig.IsShapeGiven || UserConfig.getPortalConfig<ElementSelectorConfig>()?.shape
                 ? this.getCorrectElements(
-                    shapesQueryResult,
-                    UserConfig.Shape ?? UserConfig.getPortalConfig<ElementSelectorConfig>()?.shape
-                  )
+                  shapesQueryResult,
+                  UserConfig.Shape ?? UserConfig.getPortalConfig<ElementSelectorConfig>()?.shape
+                )
                 : shapesQueryResult;
             return actions.loadShapesSuccess({
               editComponent: (action as any).editComponent,
@@ -102,9 +101,10 @@ export class ElementSelectorEffects {
               shapes: shapes,
               shape,
             });
-          })
-        )
-      ),
+          }),
+          catchError((err) => {
+            return of(sharedActions.displayError({ newError: err }));
+          }))),
       catchError((err) => {
         return of(sharedActions.displayError({ newError: err }));
       })
@@ -118,7 +118,7 @@ export class ElementSelectorEffects {
     this.actions$.pipe(
       ofType(actions.loadShapesSuccess),
       withLatestFrom(this.store$.select((store) => store.filters)),
-      switchMap(([action, store, ]) =>
+      switchMap(([action, store,]) =>
         this.filtersService.loadCategories(store.discipline, store.shape).pipe(
           map((categoriesQueryResult) => {
             let newFittingValue = categoriesQueryResult.defaultFitting;
@@ -140,12 +140,11 @@ export class ElementSelectorEffects {
               fittingsMap: categoriesQueryResult.categoriesMap,
               newFitting: newFittingValue,
             });
-          })
-        )
-      ),
+          }),
+          catchError((err) => of(sharedActions.displayError({ newError: err })))
+        )),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
-    )
-  );
+    ));
 
   // /**
   //  * Load fittings categories when shape is changed
@@ -161,7 +160,8 @@ export class ElementSelectorEffects {
               fittingsMap: categoriesQueryResult.categoriesMap,
               newFitting: categoriesQueryResult.defaultFitting,
             });
-          })
+          }),
+          catchError((err) => of(sharedActions.displayError({ newError: err })))
         )
       ),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
@@ -195,7 +195,7 @@ export class ElementSelectorEffects {
         if (
           storeFilters.discipline.toLocaleLowerCase() !== Discipline.Piping.toLocaleLowerCase() &&
           (UserConfig.getPortalConfig<ElementSelectorConfig>()?.openMode ?? UserConfig.OpenMode) ===
-            OpenMode.ForFlowpaths &&
+          OpenMode.ForFlowpaths &&
           storeFilters.shape.name.toLocaleLowerCase() === RoundShape.toLocaleLowerCase()
         ) {
           fittings = [...ductRoundCategories.keys()];
@@ -207,12 +207,12 @@ export class ElementSelectorEffects {
             map((manufacturerQueryResult) => {
               return manufacturerQueryResult && manufacturerQueryResult.length !== 0
                 ? actions.loadManufacturersSuccess({
-                    manufacturers: manufacturerQueryResult,
-                    noContent: false,
-                  })
+                  manufacturers: manufacturerQueryResult,
+                  noContent: false,
+                })
                 : noContentAction;
-            })
-          );
+            }),
+            catchError((err) => of(sharedActions.displayError({ newError: err }))));
       }),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
@@ -296,15 +296,13 @@ export class ElementSelectorEffects {
             storeFilters.fittingsMap
           )
           .pipe(
-            map((selectablePropertiesResult) =>
-              actions.loadSelectablePropertiesContentSuccess({
+            map((selectablePropertiesResult) => actions.loadSelectablePropertiesContentSuccess({
                 selectablePropertiesContent: selectablePropertiesResult.selectableItems,
                 components: selectablePropertiesResult.components,
                 noContent: selectablePropertiesResult.components.length === 0,
-              })
-            )
-          )
-          ),
+              })),
+            catchError((err) => of(sharedActions.displayError({ newError: err })))
+          )),
       catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
   );
@@ -323,7 +321,8 @@ export class ElementSelectorEffects {
         return actions.loadSelectablePropertiesHeaderSuccess({
           selectablePropertiesHeader: store.fittingsMap.get(mapKey),
         });
-      })
+      }),
+      catchError((err) => of(sharedActions.displayError({ newError: err })))
     )
   );
 
@@ -339,26 +338,28 @@ export class ElementSelectorEffects {
           map((editComponentQueryResult) =>
             editComponentQueryResult
               ? actions.loadToBeEditedComponentSuccess({
-                  editComponent: editComponentQueryResult,
-                })
+                editComponent: editComponentQueryResult,
+              })
               : // we show a warning, if the component is invalid
-                actions.loadToBeEditedComponentFail({
-                  errorObject: errorUtil.wrongEditComponent,
-                  errorType: errorUtil.warningType,
-                })
+              actions.loadToBeEditedComponentFail({
+                errorObject: errorUtil.wrongEditComponent,
+                errorType: errorUtil.warningType,
+              }),
+
+          ),
+          catchError(err => of(actions.loadToBeEditedComponentFail({
+            errorObject: err,
+            errorType: errorUtil.errorType,
+          }))
+
           )
         )
       ),
-      catchError((err) =>
-        of(
-          actions.loadToBeEditedComponentFail({
-            errorObject: err,
-            errorType: errorUtil.errorType,
-          })
-        )
-      )
-    )
-  );
+       catchError(err => of(actions.loadToBeEditedComponentFail({
+        errorObject: err,
+        errorType: errorUtil.errorType,
+       })))
+       ));
 
   /**
    * Load edit component fail effect

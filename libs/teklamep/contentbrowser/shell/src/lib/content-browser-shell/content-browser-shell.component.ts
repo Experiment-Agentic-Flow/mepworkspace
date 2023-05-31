@@ -101,7 +101,7 @@ export class ContentBrowserShellComponent implements OnInit {
     private router: Router,
     @Inject('gainsightKey') gainsightKey: string
   ) {
-    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade));
+    this.receiveMessageService.registerController(new ContentBrowserReceiveController(contentBrowserFacade, handlerService),);
     this.gainsightKey = gainsightKey;
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
@@ -180,8 +180,8 @@ export class ContentBrowserShellComponent implements OnInit {
 
       this.handlerService.handleError(error);
 
-      this.isPrimaryButtonEnabled = false;
-      this.navbarDisabled = true;
+       this.isPrimaryButtonEnabled = false;
+       this.navbarDisabled = true;
 
       if (!error.status) {
         return;
