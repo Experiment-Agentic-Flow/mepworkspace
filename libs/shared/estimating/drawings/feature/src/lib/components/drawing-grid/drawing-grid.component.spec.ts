@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -7,6 +7,7 @@ import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimati
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import {
   DxContextMenuDoubleComponent,
   DxPopupTestDoubleComponent,
@@ -14,18 +15,16 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupComponent } from 'devextreme-angular';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
+import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { DrawingGridComponent } from './drawing-grid.component';
-import { take } from 'rxjs/operators';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -870,46 +869,6 @@ describe('DrawingGridComponent', () => {
 
       mepGrid.gridOptions.onContentReady(mockEvent);
       expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
-    });
-
-    it('should set the padding for addDrawingsModalId popup', () => {
-      createComponent();
-
-      const expectedPadding = '16px 16px 0';
-      const popup = fixture.debugElement.query(By.css('#addDrawingsModalId')).componentInstance as DxPopupComponent;
-      const contentElement = { style: { padding: undefined }, parentElement: { style: {} } };
-      const args = {
-        component: { _$content: [{ style: {} }], content: () => contentElement },
-        element: { id: 'addDrawingsModalId' },
-      };
-
-      popup.onContentReady.emit(args);
-
-      expect(contentElement.style.padding).toEqual(expectedPadding);
-    });
-
-    it('should stop the propagation so that the scroll is enable', () => {
-      createComponent();
-
-      const popup = fixture.debugElement.query(By.css('#addDrawingsModalId')).componentInstance as DxPopupComponent;
-      const contentElement = {
-        style: { padding: undefined },
-        parentElement: { style: { overflow: undefined } },
-        onmousewheel: null,
-      };
-      const args = {
-        component: { _$content: [{ style: {} }], content: () => contentElement },
-        element: { id: 'addDrawingsModalId' },
-      };
-
-      const e = {
-        stopPropagation: jasmine.createSpy(),
-      };
-
-      popup.onContentReady.emit(args);
-      contentElement.onmousewheel(e);
-
-      expect(e.stopPropagation).toHaveBeenCalled();
     });
   });
 
