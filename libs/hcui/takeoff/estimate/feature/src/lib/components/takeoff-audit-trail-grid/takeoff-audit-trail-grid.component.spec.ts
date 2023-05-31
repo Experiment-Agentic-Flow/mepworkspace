@@ -107,6 +107,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get selectedAnnotationGroup$() {
         return of({});
       },
+      get unlinkErrorInformation$() {
+        return EMPTY;
+      },
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -1811,7 +1814,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const selectedRow = { id: '1', annotationGroupId: 'annotationGroupId1', estimateId: 'estId1' };
-      component.isSpinnerVisible = false;
       component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [selectedRow] });
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
@@ -1855,7 +1857,23 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-      component.isSpinnerVisible = true;
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(false);
+      expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+    });
+
+    it('should stop the spinner when featureLinkUnlinkAnnotation$ and unlinkErrorInformation$ is not null', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'unlinkErrorInformation$').and.returnValue(of({errorMessage: 'My error'}));
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
       component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 

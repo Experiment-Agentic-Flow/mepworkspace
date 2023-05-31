@@ -133,6 +133,9 @@ describe('EstimateTakeoffStateService', () => {
     startDeleteTakeoff() { },
     get isLinkedSuccessfully$() {
       return EMPTY;
+    },
+    get unlinkErrorInformation$(){
+      return EMPTY;
     }
   };
 
@@ -1007,5 +1010,17 @@ describe('EstimateTakeoffStateService', () => {
     subject.selectedAnnotationGroup$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(selectedAnnotationGroup);
+  });
+
+  it('should set unlinkErrorInformation$', () => {
+    const unlinkErrorInformation = { errorMessage: 'My error' };
+    const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+    spyOnProperty(takeoffOrchestratorFacade, 'unlinkErrorInformation$').and.returnValue(of(unlinkErrorInformation));
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.unlinkErrorInformation$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(unlinkErrorInformation);
   });
 });
