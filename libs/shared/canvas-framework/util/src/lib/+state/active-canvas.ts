@@ -250,22 +250,22 @@ export default class ActiveCanvas {
     transformMatrix: TransformMatrix,
     angle: number,
     color: string = null,
-    opacity: number = 1
+    opacity?: number
   ) {
     const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    this.applyImageOptions(image, transformMatrix, angle, opacity);
+    ActiveCanvas.applyImageOptions(image, transformMatrix, angle, opacity, "OverlayImage");
 
     if (color) {
       this.applyColorToImage(image, color);
     }
   }
 
-  static applyBackgroundImageOptions(transformMatrix: TransformMatrix, angle: number, opacity: number = 1) {
+  static applyBackgroundImageOptions(transformMatrix: TransformMatrix, angle: number, opacity?: number) {
     const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    this.applyImageOptions(image, transformMatrix, angle, opacity);
+    ActiveCanvas.applyImageOptions(image, transformMatrix, angle, opacity, "BackgroundImage");
   }
 
-  static applyImageOptions(image: fabric.Image, transformMatrix: TransformMatrix, angle: number, opacity: number = 1) {
+  static applyImageOptions(image: fabric.Image, transformMatrix: TransformMatrix, angle: number, opacity?: number, imageName?: string) {
     const imageOptions = {
       top: Config.DEFAULT_CENTER_TOP,
       left: Config.DEFAULT_CENTER_LEFT,
@@ -276,6 +276,9 @@ export default class ActiveCanvas {
       opacity: opacity,
     };
 
+    if (typeof opacity !== "number")
+      delete(imageOptions.opacity);
+
     //Set here because the values are required when calculating the translations in applyTransfrom
     image.top = Config.DEFAULT_CENTER_TOP;
     image.left = Config.DEFAULT_CENTER_LEFT;
@@ -285,6 +288,13 @@ export default class ActiveCanvas {
       delete imageOptions.angle;
       delete imageOptions.top;
       delete imageOptions.left;
+    }
+
+    if (typeof opacity === "number") {
+      let name = image.name;
+      if ( ! name && imageName)
+        name = imageName;
+      console.log("applyImageOptions() is setting opacity of image <" + name + "> to " + opacity);
     }
 
     image.setOptions(imageOptions);
