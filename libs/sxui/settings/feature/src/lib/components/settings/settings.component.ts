@@ -8,7 +8,7 @@ import { take } from 'rxjs/operators';
 })
 export class SettingsComponent {
   readonly translationBaseSelector = 'settings.settings';
-  isNotificationSettingsVisible: Boolean = false;
+  isNotificationSettingsVisible: Boolean = true;
 
   constructor(private confirmationPopupService: ConfirmationPopupService) {}
 

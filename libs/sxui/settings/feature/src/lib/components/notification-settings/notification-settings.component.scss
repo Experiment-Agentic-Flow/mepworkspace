@@ -1,0 +1,160 @@
+@import 'trimbleThemes/theme.scss';
+
+:host ::ng-deep #notificationSettingsOuterWrapper {
+  background-color: white; 
+
+  .header-title {
+    font-size: $font-size-18;
+    font-weight: $font-weight-semi-bold;
+    color: $col_gray_13;
+    font-family: $sans-serif;
+    padding: 16px 24px;
+    border-bottom: 1px solid $col_gray_11;
+  }
+}
+
+:host ::ng-deep #notificationSettingsContent {
+  padding: 16px 24px;
+
+  .global-setting {
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+    color: $col_gray_13;
+    font-family: $sans-serif;
+  }
+
+  .use-parent-checkbox {
+    padding-top: 20px;
+
+    .dx-checkbox-text {
+      padding-left: 10px;
+    }
+
+    .dx-checkbox .dx-checkbox-icon {
+      border: 2px solid #aeaeb6;
+      border-radius: 2px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .options-select {
+    padding: 30px 0px;
+    border-bottom: 1px solid $col_gray_11;
+
+    .processing-select-box {
+      width: 250px;
+    }
+
+    .force-select-box {
+      margin-left: 30px;
+      width: 250px;
+    }
+  }
+
+  .correspondence-type {
+    padding: 20px 0px;
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+    color: $col_gray_13;
+    font-family: $sans-serif;
+  }
+}
+
+:host ::ng-deep #correspondenceTypeGrid .dx-datagrid {
+  height: auto !important;
+  width: auto;
+}
+:host ::ng-deep #correspondenceTypeGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row td div.dx-template-wrapper {
+  height: auto !important;
+}
+
+:host ::ng-deep .type-column-wrapper {
+  .toggle-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+:host ::ng-deep #typeHeaderCellContainer {
+  width: 100%;
+
+  .toggle-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center !important;
+
+    .dx-switch {
+      display: block !important;
+      margin-bottom: 0px !important;
+    }
+  }
+}
+
+:host ::ng-deep #frequencySelectBox {
+  margin: 5px !important;
+}
+
+:host ::ng-deep .dx-tag-content {
+  padding: 3px 25px 4px 15px !important;
+  border-radius: 50px !important;
+  margin: 4px;
+}
+
+:host ::ng-deep #ContactEmailValueTagbox {
+  margin: 4px 0px !important;
+  width: auto !important;
+}
+
+:host ::ng-deep #notificationSettingsResetBtn {
+  color: #fff;
+  background-color: #6a6e79;
+  border: none;
+  margin-right: 8px;
+}
+
+:host ::ng-deep .dx-datagrid-focus-overlay {
+  border: none !important;
+}
+
+:host ::ng-deep #toolbarContainer {
+  margin-top: 100px;
+}
+::ng-deep .reset-popup-wrapper {
+  .dx-popup-title {
+    border-bottom: none;
+  }
+
+  .dx-popup-title.dx-toolbar .dx-toolbar-label {
+    font-size: $font-size-16;
+    font-weight: 600;
+    color: #252a2e;
+    font-family: $sans-serif;
+  }
+
+  .dx-popup-bottom.dx-toolbar {
+    margin-top: 25px;
+  }
+
+  .dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-overlay-content,
+  .dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal.dx-overlay-shader .dx-overlay-content,
+  .dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-shader .dx-overlay-content {
+    margin-top: 50px !important;
+  }
+}
+
+.fx-flex-80 {
+  @include fx-flex-width(80%);
+}
+
+.fx-flex-20 {
+  @include fx-flex-width(20%);
+}
+
+::ng-deep .processing-option-value-options{
+    .dx-popup-content{ 
+      padding: 0px !important;
+  } 
+}
+
