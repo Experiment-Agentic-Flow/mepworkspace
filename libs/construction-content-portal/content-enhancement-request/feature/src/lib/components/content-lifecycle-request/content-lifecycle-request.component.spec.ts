@@ -8,19 +8,19 @@ describe('ContentLifecycleRequestComponent', () => {
   let component: ContentLifecycleRequestComponent;
   let fixture: ComponentFixture<ContentLifecycleRequestComponent>;
   let confirmDialog = custom;
-  
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
-      declarations: [ ContentLifecycleRequestComponent ],
+      declarations: [ContentLifecycleRequestComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(ContentLifecycleRequestComponent);
     component = fixture.componentInstance;
@@ -43,13 +43,13 @@ describe('ContentLifecycleRequestComponent', () => {
         }));
         fixture.detectChanges();
         component.canDeactivate();
-  
+
         const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
         expect(confirmSpy).toHaveBeenCalled();
         expect(dialogButtons[0].onClick(null)).toBeFalsy();
         expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
         expect(dialogButtons[1].onClick(null)).toBeTruthy();
-  
+
         const showFunc = {
           show: (): Promise<boolean> => {
             return Promise.resolve(flag);
@@ -66,90 +66,158 @@ describe('ContentLifecycleRequestComponent', () => {
       {
         data: {
           id: 1,
-          name: 'Manufacturer 1',
+          manufacturer: 'Manufacturer 1',
           softDeleteBefore: 'ON',
           softDeleteAfter: 'OFF',
-          discontinuedBefore: 'ON',
-          discontinuedAfter: 'OFF',
-          disabledBefore: 'ON',
-          disabledAfter: 'OFF',
+          discontinuedBefore: '-',
+          discontinuedAfter: '-',
+          disabledBefore: 'OFF',
+          disabledAfter: 'ON',
           submittedOn: '04/05/23',
           submittedBy: 'Jane Trimble',
-          status: 'Approved'
+          status: 'Pending Approval',
         },
+        expected: 'Approved',
+        status: 'Approved'
       },
       {
-       data: {
+        data: {
           id: 2,
-          name: 'Manufacturer 2',
+          manufacturer: 'Manufacturer 1',
           softDeleteBefore: 'ON',
           softDeleteAfter: 'OFF',
-          discontinuedBefore: 'ON',
-          discontinuedAfter: 'OFF',
-          disabledBefore: 'ON',
-          disabledAfter: 'OFF',
+          discontinuedBefore: '-',
+          discontinuedAfter: '-',
+          disabledBefore: 'OFF',
+          disabledAfter: 'ON',
           submittedOn: '04/05/23',
           submittedBy: 'Jane Trimble',
-          status: 'Not Approved'
+          status: 'Pending Approval',
         },
+        expected: 'Not Approved',
+        status: 'Not Approved'
       },
       {
-       data: {
+        data: {
           id: 3,
-          name: 'Manufacturer 3',
+          manufacturer: 'Manufacturer 3',
           softDeleteBefore: 'ON',
           softDeleteAfter: 'OFF',
-          discontinuedBefore: 'ON',
-          discontinuedAfter: 'OFF',
-          disabledBefore: 'ON',
-          disabledAfter: 'OFF',
+          discontinuedBefore: '-',
+          discontinuedAfter: '-',
+          disabledBefore: 'OFF',
+          disabledAfter: 'ON',
           submittedOn: '04/05/23',
           submittedBy: 'Jane Trimble',
-          status: ''
+          status: 'Pending Approval',
         },
+        expected: 'Pending Approval',
+        status: 'Pending Approval'
+      },
+      {
+        data: {
+          id: 4,
+          manufacturer: 'Manufacturer 3',
+          softDeleteBefore: 'ON',
+          softDeleteAfter: 'OFF',
+          discontinuedBefore: '-',
+          discontinuedAfter: '-',
+          disabledBefore: 'OFF',
+          disabledAfter: 'ON',
+          submittedOn: '04/05/23',
+          submittedBy: 'Jane Trimble',
+          status: 'Approved',
+        },
+        expected: 'Not Approved',
+        status: 'Not Approved'
+      },
+      {
+        data: {
+          id: 5,
+          manufacturer: 'Manufacturer 3',
+          softDeleteBefore: 'ON',
+          softDeleteAfter: 'OFF',
+          discontinuedBefore: '-',
+          discontinuedAfter: '-',
+          disabledBefore: 'OFF',
+          disabledAfter: 'ON',
+          submittedOn: '04/05/23',
+          submittedBy: 'Jane Trimble',
+          status: 'Not Approved',
+        },
+        expected: 'Approved',
+        status: 'Approved'
       }
     ];
-    const statusChanges = ['Approved', 'Not Approved', ''];
-    statusChanges.forEach((val) => {
-      cases.forEach((cell) => {
-        it('should change the approval status', () => {
-          spyOn(component, 'approvalStatus').and.callThrough();
-          component.approvalStatus({ data: {...cell.data} }, val);
-          expect(component.approvalStatus).toHaveBeenCalled();
-        });
+    cases.forEach((data) => {
+      it('should change the approval status', () => {
+        spyOn(component, 'approvalStatus').and.callThrough();
+        component.approvalStatus(data, data.status);
+        expect(data.data.status).toEqual(data.expected);
       });
     });
   });
 
   describe('should get the class name for before and after', () => {
-    const status = ["-", "ON", "OFF"];
+    const status: any = [
+      {
+        value: "-",
+        expected: "empty-cell"
+      },
+      {
+        value: "ON",
+        expected: "cell-color"
+      },
+      {
+        value: "OFF",
+        expected: "cell-color"
+      }
+    ]
     status.forEach((data) => {
       it('should get the class name', () => {
         spyOn(component, 'getBeforeAfterClass').and.callThrough();
-        component.getBeforeAfterClass(data);
-        expect(component.getBeforeAfterClass).toHaveBeenCalled();
+        const result = component.getBeforeAfterClass(data.value);
+        expect(result).toEqual(data.expected);
       });
     });
   });
 
-  describe('should get the class name for not approved ', () => {
-    const status = ["", "Not Approved"];
+  describe('should get the class name not approved status', () => {
+    const status: any = [
+      {
+        value: "",
+        expected: "close-icon"
+      },
+      {
+        value: "Not Approved",
+        expected: "close-icon-reject"
+      }
+    ]
     status.forEach((data) => {
-      it('should get the class name', () => {
+      it('should get the class name column', () => {
         spyOn(component, 'getNotApprovedStatusClass').and.callThrough();
-        component.getNotApprovedStatusClass(data);
-        expect(component.getNotApprovedStatusClass).toHaveBeenCalled();
+        const result = component.getNotApprovedStatusClass(data.value);
+        expect(result).toEqual(data.expected);
       });
     });
   });
 
-  describe('should get the class name for approved', () => {
-    const status = ["", "Approved"];
+  describe('should get the class name approved status', () => {
+    const status: any = [
+      {
+        value: "",
+        expected: "check-icon"
+      },
+      {
+        value: "Approved",
+        expected: "check-icon-approve"
+      }
+    ]
     status.forEach((data) => {
-      it('should get the class name', () => {
+      it('should get the class name column', () => {
         spyOn(component, 'getApprovedStatusClass').and.callThrough();
-        component.getApprovedStatusClass(data);
-        expect(component.getApprovedStatusClass).toHaveBeenCalled();
+        const result = component.getApprovedStatusClass(data.value);
+        expect(result).toEqual(data.expected);
       });
     });
   });

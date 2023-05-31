@@ -76,22 +76,6 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('isShowV1Estimates$ should return TruEst_DEV_ShowV1Estimates FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector == licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_DEV_ShowV1Estimates: value });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.isShowV1Estimates$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([value]);
-    });
-  });
-
-  [true, false].forEach((value) => {
     it('featureTopazDiscoveryUK$ should return TruEst_TopazDiscoveryUK FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
@@ -689,6 +673,22 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureDevWorkbenchDrilldowns$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureDevTopazDiscoveryNAMech$ should return TruEst_DEV_TopazDiscoveryNAMech FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_TopazDiscoveryNAMech: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureDevTopazDiscoveryNAMech$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });

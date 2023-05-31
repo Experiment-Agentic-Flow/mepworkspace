@@ -67,7 +67,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
   isLinkUnlinkAnnotationEnabled: boolean;
-  isDeleteTakeoffSagaEnabled: boolean;
+  isDeleteTakeoffSagaEnabled: boolean = false;
   isSpinnerVisible: boolean;
   unsubscribe$ = new Subject();
 
@@ -188,16 +188,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'unlink',
         disableItem$: this.selectedRows
           .asObservable()
-          .pipe(map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null && rows[0].origin != 'Automatic'))),
+          .pipe(
+            map((rows) => !(rows.length > 0 && rows[0].annotationGroupId != null && rows[0].origin != 'Automatic'))
+          ),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-            rows?.length > 0 && rows[0].annotationGroupId != null
-            ?(rows[0].origin === 'Automatic'
-               ?this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip')
-               :this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip'))
-            : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
+              rows?.length > 0 && rows[0].annotationGroupId != null
+                ? rows[0].origin === 'Automatic'
+                  ? this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip')
+                  : this.translocoService.translate('estimateTakeoffFeature.unlinkButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.disabledUnlinkButtonTooltip')
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
@@ -368,6 +370,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           var linkSnackBarDetails = {
             isOpen: false,
             lineItemId: linkedLineItem.id,
+            isAnnotationDetailsPanelVisible: true,
           };
           this.linkAnnotationClicked.emit(linkSnackBarDetails);
         }
@@ -381,7 +384,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             isDeleteTakeoffSagaEnabled && isDeleteTakeoffSuccessfully
         )
       )
-      .subscribe(() => this.refreshGrid());
+      .subscribe(() => {
+        this.refreshGrid();
+        this.onToggleSpinner(false);
+      });
 
     this.stateService.isDeleteTakeoffSagaEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isDeleteTakeoffSagaEnabled = enabled;
@@ -449,6 +455,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         annotationGroupId: estimateLineItem.annotationGroupId,
         estimateId: estimateLineItem.estimateId,
       });
+      this.onToggleSpinner(true);
       return;
     }
 
@@ -476,15 +483,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.unlinkLineItemAnnotation({
       estimateLineItemId: this.selectedRows.value[0].id,
       estimateId: this.selectedRows.value[0].estimateId,
-      annotationGroupId: this.selectedRows.value[0].annotationGroupId
+      annotationGroupId: this.selectedRows.value[0].annotationGroupId,
     });
   }
 
   linkAnnotation() {
     var linkSnackBarDetails = {
       isOpen: true,
-      lineItemId: this.selectedRows.value[0].id
-    }
+      lineItemId: this.selectedRows.value[0].id,
+      isAnnotationDetailsPanelVisible: false,
+    };
     this.linkAnnotationClicked.emit(linkSnackBarDetails);
   }
 

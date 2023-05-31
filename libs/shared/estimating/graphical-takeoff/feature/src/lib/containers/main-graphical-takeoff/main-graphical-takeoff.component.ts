@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
 import { CanvasCommandBuilder } from '@hcworkspace/shared/canvas-framework/feature';
 import {
+  CanvasCallback,
+  CanvasCommand,
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
-  CanvasCallback,
-  CanvasCommand,
   LinkType,
   MultiPageRunInfo,
   TOOL_CATEGORY,
@@ -30,16 +30,16 @@ import {
   Annotation,
   AnnotationGroup,
   AnnotationUser,
+  defaultKnownLength,
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
   RenameMenuOptions,
-  defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
-  AnnotationSerializer,
   AnnotationsConstants,
+  AnnotationSerializer,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   AutoCountSearchPopupComponent,
@@ -48,15 +48,16 @@ import {
 import {
   MatchSelection,
   PatternSearchArea,
+  QuickcountResultItem,
   ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import {
+  getDefaultScale,
   NOT_SET_SCALE_ID,
   Scale,
   ScaleType,
-  getDefaultScale,
 } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -68,7 +69,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
@@ -80,7 +81,6 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
-import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -281,7 +281,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stylesFacade: StylesFacade,
     private toastService: ToastService,
     private toolsProvider: ToolsProvider,
-    private toolsService: ToolsService,
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
@@ -1720,6 +1719,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onDrawAutoCountResults(e: ResultsToDraw): void {
     const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawSearchResults, e);
+    this.processCommand(command);
+  }
+
+  /* istanbul ignore next */
+  onDrawQuickCountResults(e: { items: QuickcountResultItem[]; imageHeight: number }): void {
+    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawQuickCountResults, e);
     this.processCommand(command);
   }
 

@@ -16,7 +16,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
-  get autocountURI() {
+  get patternURI() {
     return 'https://dev-services.trimbleplatform.ninja/autocount';
     // return "http://localhost:60088";
   },
