@@ -38,11 +38,11 @@ describe('Annotations Reducer', () => {
         estimateId: '333',
         estimateLineItemId: '999',
         measureType: 'count',
-        description: "test group",
+        description: 'test group',
         user: {
-          id: "user123",
-          name: "test user"
-        }
+          id: 'user123',
+          name: 'test user',
+        },
       };
 
       const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
@@ -59,11 +59,11 @@ describe('Annotations Reducer', () => {
         estimateId: '333',
         estimateLineItemId: '999',
         measureType: 'count',
-        description: "test group",
+        description: 'test group',
         user: {
-          id: "user123",
-          name: "test user"
-        }
+          id: 'user123',
+          name: 'test user',
+        },
       };
       const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
       const result: AnnotationsState = annotationsReducer(initialState, action);
@@ -2127,7 +2127,7 @@ describe('Annotations Reducer', () => {
             ],
           },
           {
-            id: 'groupId2',
+            id: 'groupId3',
             drawingId: 'drawingId1',
             estimateLineItemId: 'estimateLineItemId2',
             annotations: [
@@ -2215,6 +2215,27 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[1]).toEqual(state.annotationGroups[1]);
       expect(result.annotationGroups[2]).toEqual(state.annotationGroups[2]);
     });
+
+    [true, false].forEach((visible) =>
+      it(`should set drawing  emptiness to ${!visible} depending on wheter there are still visible annotations or not`, () => {
+        (state.annotationGroups as AnnotationGroup[]).splice(0, 1);
+        const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
+          { drawingId: 'drawingId1', takeoffIds: ['estimateLineItemId1', 'estimateLineItemId2'] },
+        ];
+
+        const payload = {
+          takeOffIdsByDrawingIds,
+          isVisible: visible,
+        };
+
+        const result = annotationsReducer(
+          state,
+          annotationsActions.setAnnotationsVisibilityByTakeoffIdSuccess(payload)
+        );
+
+        expect(result.annotationsDeleted.drawingEmptied).toEqual(!visible);
+      })
+    );
   });
 
   describe('setAnnotationsVisibilityByGroupIdsSuccess', () => {
@@ -2288,6 +2309,20 @@ describe('Annotations Reducer', () => {
         expect(annotation.hidden).toBe(true);
       });
     });
+
+    [true, false].forEach((visible) =>
+      it(`should set drawing  emptiness to ${!visible} depending on wheter there are still visible annotations or not`, () => {
+        const groupIds: string[] = ['groupId1', 'groupId2', 'groupId3'];
+        const payload = {
+          groupIds: groupIds,
+          isVisible: visible,
+        };
+
+        const result = annotationsReducer(state, annotationsActions.setAnnotationsVisibilityByGroupIdsSuccess(payload));
+
+        expect(result.annotationsDeleted.drawingEmptied).toEqual(!visible);
+      })
+    );
   });
 
   describe('manuallyAlignDrawingsSuccess', () => {
@@ -2805,7 +2840,7 @@ describe('Annotations Reducer', () => {
             estimateLineItemId: '123456',
             measureType: 'count',
           },
-        ]
+        ],
       };
       const linkedAnnotationGroup: AnnotationGroup = {
         id: '111',
@@ -2843,7 +2878,7 @@ describe('Annotations Reducer', () => {
             estimateLineItemId: '123456',
             measureType: 'count',
           },
-        ]
+        ],
       };
       const linkedAnnotationGroup: AnnotationGroup = {
         id: '111',

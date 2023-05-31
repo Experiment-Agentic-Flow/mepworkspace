@@ -522,10 +522,10 @@ export function annotationsReducer(
       break;
     }
     case setAnnotationsVisibilityByTakeoffIdSuccess.type: {
-      const updatedGroups = [...state.annotationGroups];
+      const annotationGroups = [...state.annotationGroups];
       let updateAnnotationGroups: AnnotationGroup[] = [];
       action.takeOffIdsByDrawingIds.forEach((takeOffIdsByDrawingId) => {
-        const annotationsVisibilityChangedForCurrentDrawing = updatedGroups.some(
+        const annotationsVisibilityChangedForCurrentDrawing = annotationGroups.some(
           (group) =>
             (!group.multiPageId && group.drawingId === takeOffIdsByDrawingId.drawingId) ||
             (group.multiPageId && group.multiPageId === takeOffIdsByDrawingId.multiPageId)
@@ -533,7 +533,7 @@ export function annotationsReducer(
 
         if (annotationsVisibilityChangedForCurrentDrawing) {
           takeOffIdsByDrawingId.takeoffIds.forEach((takeoffId) => {
-            updateAnnotationGroups.push(...updatedGroups.filter((group) => takeoffId === group.estimateLineItemId));
+            updateAnnotationGroups.push(...annotationGroups.filter((group) => takeoffId === group.estimateLineItemId));
           });
         }
       });
@@ -543,35 +543,41 @@ export function annotationsReducer(
           annotation.visible = action.isVisible;
           annotation.hidden = !action.isVisible;
         });
-        const existingIndex = updatedGroups.findIndex((existingGroup) => existingGroup.id === group.id);
-        updatedGroups[existingIndex] = updatedGroup;
+        const existingIndex = annotationGroups.findIndex((existingGroup) => existingGroup.id === group.id);
+        annotationGroups[existingIndex] = updatedGroup;
       });
+      const annotationsDeleted = { ...state.annotationsDeleted };
+      annotationsDeleted.drawingEmptied = !annotationGroups.some(g => g.annotations?.some((a) => a.visible));
       state = {
         ...state,
-        annotationGroups: updatedGroups,
+        annotationGroups,
+        annotationsDeleted,
       };
       break;
     }
     case setAnnotationsVisibilityByGroupIdsSuccess.type: {
-      const updatedGroups = [...state.annotationGroups];
+      const annotationGroups = [...state.annotationGroups];
       //can have multiple groups with same multiPageId on the same drawing
 
-      const indexes = updatedGroups
+      const indexes = annotationGroups
         .map((group, i) =>
           action.groupIds.includes(group.id) || action.groupIds.includes(group.multiPageId) ? i : undefined
         )
         .filter((x) => x !== undefined);
       indexes.forEach((index) => {
-        const updatedGroup = cloneDeep(updatedGroups[index]);
+        const updatedGroup = cloneDeep(annotationGroups[index]);
         updatedGroup.annotations.forEach((annotation) => {
           annotation.visible = action.isVisible;
           annotation.hidden = !action.isVisible;
         });
-        updatedGroups[index] = updatedGroup;
+        annotationGroups[index] = updatedGroup;
       });
+      const annotationsDeleted = { ...state.annotationsDeleted };
+      annotationsDeleted.drawingEmptied = !annotationGroups.some((g) => g.annotations.some((a) => a.visible));
       state = {
         ...state,
-        annotationGroups: updatedGroups,
+        annotationGroups,
+        annotationsDeleted,
       };
       break;
     }
@@ -695,12 +701,14 @@ export function annotationsReducer(
     case linkAnnotationSuccess.type: {
       //to be deleted after the implementation is done
       //for now the linkedGroup is an empty object, so estimateLineItemId is undefined
-      if(!action.linkedGroup.estimateLineItemId){
+      if (!action.linkedGroup.estimateLineItemId) {
         break;
       }
 
       const annotationGroups = [...state.annotationGroups];
-      const linkedAnnotationGroup = annotationGroups.find(anotationGroup => anotationGroup.id === action.linkedGroup.id);
+      const linkedAnnotationGroup = annotationGroups.find(
+        (anotationGroup) => anotationGroup.id === action.linkedGroup.id
+      );
 
       const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup);
       linkedAnnotationGroupClone.estimateLineItemId = action.linkedGroup.estimateLineItemId;
@@ -712,7 +720,7 @@ export function annotationsReducer(
 
       state = {
         ...state,
-        annotationGroups: annotationGroups
+        annotationGroups: annotationGroups,
       };
       break;
     }
