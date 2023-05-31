@@ -15,6 +15,7 @@ import {
   DiscoveryHvacRoundProvider,
   DiscoveryNAElectricalContentProvider,
   DiscoveryUKElectricalContentProvider,
+  DiscoveryUKMechanicalContentProvider,
   FavoritesContentProvider,
   ItemLibraryContentProvider,
   LuckinsContentProvider,
@@ -57,6 +58,7 @@ describe('ContentProviderFactory ', () => {
     const itemLibraryContentProvider = {};
     const discoveryNAElectricalProvider = {};
     const discoveryUKElectricalProvider = {};
+    const discoveryUKMechanicalProvider = {};
     const hvacRectangularProvider = {};
     const hvacRoundProvider = {};
     const assembliesContentProvider = {};
@@ -92,6 +94,7 @@ describe('ContentProviderFactory ', () => {
         { provide: AssemblyFavoritesContentProvider, useFactory: () => assemblyFavoritesContentProvider },
         { provide: DiscoveryNAElectricalContentProvider, useFactory: () => discoveryNAElectricalProvider },
         { provide: DiscoveryUKElectricalContentProvider, useFactory: () => discoveryUKElectricalProvider },
+        { provide: DiscoveryUKMechanicalContentProvider, useFactory: () => discoveryUKMechanicalProvider },
         { provide: AssembliesContentProvider, useFactory: () => assembliesContentProvider },
         { provide: AssembliesContentProviderWithDrillDown, useFactory: () => assembliesContentProviderWithDrillDown },
         { provide: AssemblyLibraryContentProvider, useFactory: () => assemblyLibraryContentProvider },
@@ -450,7 +453,7 @@ describe('ContentProviderFactory ', () => {
       expect(allProviders).toEqual([luckinsContentProvider, mockItemLibraryContentProvider]);
     });
 
-    it('should ALWAYS return the dicoveryUKElectrical provider and Item Library Provider when the license is UK and featureTopazDiscoveryUK is available', () => {
+    it('should return the discoveryUKElectrical provider and Item Library Provider when the license is UK, featureTopazDiscoveryUK is available and the estimate industry is Electrical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
@@ -471,6 +474,29 @@ describe('ContentProviderFactory ', () => {
 
       // Assert
       expect(allProviders).toEqual([discoveryUKElectricalContentProvider, mockItemLibraryContentProvider]);
+    });
+
+    it('should return the discoveryUKMechanical provider and Item Library Provider when the license is UK, featureTopazDiscoveryUK is available and the estimate industry is Mechanical', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(true);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.featureTopazDiscoveryUK$ = of(true);
+      licenseFacade.featureCraftTableAssembly$ = of(false);
+
+      const discoveryUKMechanicalContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
+      discoveryUKMechanicalContentProvider.providerKey = Catalog.TopazComponent;
+
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      // Act
+      let allProviders;
+      subject.contentProviders$.subscribe((providers) => (allProviders = providers));
+
+      // Assert
+      expect(allProviders).toEqual([discoveryUKMechanicalContentProvider, mockItemLibraryContentProvider]);
     });
 
     [true, false].forEach((isTopazDiscoveryUKEnabled) => {
@@ -826,7 +852,7 @@ describe('ContentProviderFactory ', () => {
       expect(allProviders).toEqual([luckinsContentProvider, mockItemLibraryContentProvider]);
     });
 
-    it('should ALWAYS return the dicoveryUKElectrical provider and Item Library Provider when the license is UK and featureTopazDiscoveryUK is available', () => {
+    it('should return the discoveryUKElectrical provider and Item Library Provider when the license is UK, featureTopazDiscoveryUK is available and the selected Favorite industry is Electrical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
@@ -835,10 +861,10 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.featureImproveFavorites$ = of(false);
 
       const discoveryUKElectricalContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
-      discoveryUKElectricalContentProvider.providerKey = Catalog.TopazNaElectrical;
+      discoveryUKElectricalContentProvider.providerKey = Catalog.TopazComponent;
 
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -848,6 +874,30 @@ describe('ContentProviderFactory ', () => {
 
       // Assert
       expect(allProviders).toEqual([discoveryUKElectricalContentProvider, mockItemLibraryContentProvider]);
+    });
+
+    it('should return the discoveryUKMechanical provider and Item Library Provider when the license is UK, featureTopazDiscoveryUK is available and the selected Favorite industry is Mechanical', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(true);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.featureTopazDiscoveryUK$ = of(true);
+      licenseFacade.featureCraftTableAssembly$ = of(false);
+      licenseFacade.featureImproveFavorites$ = of(false);
+
+      const discoveryUKMechanicalContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
+      discoveryUKMechanicalContentProvider.providerKey = Catalog.TopazComponent;
+
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      // Act
+      let allProviders;
+      subject.favoriteItemsContentProviders$.subscribe((providers) => (allProviders = providers));
+
+      // Assert
+      expect(allProviders).toEqual([discoveryUKMechanicalContentProvider, mockItemLibraryContentProvider]);
     });
 
     it('should ALWAYS return the Luckins IGH provider and Item Library Provider when the license is Swiss', () => {

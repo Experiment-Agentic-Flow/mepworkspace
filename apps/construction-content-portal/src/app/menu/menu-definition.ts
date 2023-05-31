@@ -66,7 +66,7 @@ export class MenuDefinition {
         {
           id: 'menuSearchEditComponent',
           text: this.translocoService.translate('leftNavigation.editComponent'),
-          link: '',
+          link: '/contentTools/searchEditComponent',
           icon: '',
           items: [],
         },
@@ -89,13 +89,6 @@ export class MenuDefinition {
       icon: 'requests.svg',
       items: [
         {
-          id: 'menuChangeSummary',
-          text: this.translocoService.translate('leftNavigation.changeSummary'),
-          link: '',
-          icon: '',
-          items: [],
-        },
-        {
           id: 'menuContentLifecycleRequest',
           text: this.translocoService.translate('leftNavigation.contentLifecycle'),
           link: '/contentEnhancementRequests/contentLifeCycleRequest',
@@ -105,28 +98,28 @@ export class MenuDefinition {
         {
           id: 'menuManufacturerRequest',
           text: this.translocoService.translate('leftNavigation.manufacturer'),
-          link: '',
+          link: '/contentEnhancementRequests/manufacturerRequest',
           icon: '',
           items: [],
         },
         {
           id: 'menuPropertyHeaderRequest',
           text: this.translocoService.translate('leftNavigation.propertyHeader'),
-          link: '',
+          link: '/contentEnhancementRequests/propertyHeaderRequest',
           icon: '',
           items: [],
         },
         {
           id: 'menuPropertyValueRequest',
           text: this.translocoService.translate('leftNavigation.propertyValue'),
-          link: '',
+          link: '/contentEnhancementRequests/propertyValueRequest',
           icon: '',
           items: [],
         },
         {
           id: 'menuEditComponentRequest',
           text: this.translocoService.translate('leftNavigation.editComponent'),
-          link: '',
+          link: '/contentEnhancementRequests/componentRequest',
           icon: '',
           items: [],
         },

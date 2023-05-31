@@ -23,6 +23,8 @@ describe('LabourSection', () => {
       const closeOutState = <any>{
         labor: {
           totalHours: 10,
+          crewCostPerHour: 37.45,
+          directLaborCostTotal: 1052.65
         },
         breakdown: {
           totalLaborHours: 15,
@@ -56,11 +58,13 @@ describe('LabourSection', () => {
 
       expect(labourData).toEqual(<any>{
         labor: { translatedHeader: 'en.estimateExport.finalPricing.labor' },
-        laborPricing_subtotal: { cellValue: '15.00', translatedHeader: 'en.estimateExport.finalPricing.subtotal ($):' },
+        laborPricing_subtotal: { cellValue: '15.00', translatedHeader: 'en.estimateExport.finalPricing.labourSubTotal ($):' },
         laborPricing_tax: { cellValue: '20.01%', translatedHeader: 'en.estimateExport.finalPricing.tax (%):', removableRowForRegion: [ 'UK' ] },
         laborPricing_overhead: { cellValue: '23.79%', translatedHeader: 'en.estimateExport.finalPricing.overhead (%):', removableRowForRegion: [ 'UK' ] },
         laborPricing_markup: { cellValue: '19.87%', translatedHeader: 'en.estimateExport.finalPricing.markup (%):' },
-        laborPricing_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):' }
+        laborPricing_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):' },
+        averageCrewRate: { cellValue: '37.45', translatedHeader: 'en.estimateExport.finalPricing.averageCrewRate ($):'},
+        directLabourSubTotal: { cellValue: '1,427.15', translatedHeader: 'en.estimateExport.finalPricing.directLabourSubTotal ($):'}
       });
     });
   });

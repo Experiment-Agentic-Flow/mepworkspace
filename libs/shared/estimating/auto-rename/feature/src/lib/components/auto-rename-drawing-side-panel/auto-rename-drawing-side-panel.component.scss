@@ -1,0 +1,30 @@
+@import 'trimbleThemes/theme.scss';
+
+:host ::ng-deep .drawingAutoRenameSidePanelContainer #drawingAutoRenameSlider {
+  #sidePanel {
+    .header {
+      background-color: $col_gray_light;
+      height: 48px;
+    }
+
+    #closePanel {
+      background-color: $col_gray_light;
+      padding: 8px;
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .title {
+      font-size: 18px;
+      color: $col_gray_8;
+      padding: 8px;
+      margin: 4px 0 0 0;
+    }
+
+    .panel-footer {
+      display: flex;
+      padding-right: 5px;
+      gap: 8px;
+    }
+  }
+}

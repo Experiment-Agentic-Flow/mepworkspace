@@ -20,6 +20,28 @@ export class LabourSection {
       labor: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.labor'),
       },
+      averageCrewRate: {
+        cellValue: this.translocoLocaleService.localizeNumber(
+          closeoutState.labor.crewCostPerHour,
+          'decimal',
+          undefined,
+          { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        ),
+        translatedHeader:
+          this.translocoService.translate('estimateExport.finalPricing.averageCrewRate') +
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+      },
+      directLabourSubTotal: {
+        cellValue: this.translocoLocaleService.localizeNumber(
+          this.getDirectLaborSubTotal(closeoutState),
+          'decimal',
+          undefined,
+          { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        ),
+        translatedHeader:
+          this.translocoService.translate('estimateExport.finalPricing.directLabourSubTotal') +
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+      },
       laborPricing_subtotal: {
         cellValue: this.translocoLocaleService.localizeNumber(
           finalPricingState.laborPricing.subtotal,
@@ -28,7 +50,7 @@ export class LabourSection {
           { minimumFractionDigits: 2, maximumFractionDigits: 2 }
         ),
         translatedHeader:
-          this.translocoService.translate('estimateExport.finalPricing.subtotal') +
+          this.translocoService.translate('estimateExport.finalPricing.labourSubTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
       },
       laborPricing_tax: {
@@ -75,4 +97,12 @@ export class LabourSection {
     } as FinalPricingSheetTemplate;
     return data;
   }
+
+  private getDirectLaborSubTotal(closeoutState: CloseoutState): number {
+    const factoredHours = closeoutState.breakdown.totalLaborHours - closeoutState.breakdown.unfactoredLaborHours;
+    const breakdownFactoringTotalCost =  closeoutState.labor.crewCostPerHour * factoredHours;
+    
+    return closeoutState.labor.directLaborCostTotal + breakdownFactoringTotalCost;
+  }
+
 }

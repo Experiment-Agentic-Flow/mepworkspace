@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 #editClassificationGrid{
-  max-height: calc(100vh - 105px) !important;
+  max-height: calc(100vh - 40px) !important;
   min-width: 100%;
 }
 
@@ -40,6 +40,15 @@
 }
 
 :host ::ng-deep #editClassificationGrid{
+  .dx-toolbar-items-container {
+    background-color: $col_gray_12;
+  }
+
+  .dx-treelist-header-panel {
+    padding: 5px;
+    background-color: $col_gray_12;
+  }
+
   .dx-treelist-cell-expandable {
     padding: 15px !important;
   }
@@ -149,6 +158,10 @@
   padding: 10px !important;
 }
 
+.info-icon{
+  color: #e49325;
+}
+
 :host ::ng-deep .edit-classification-moveapprovalpending .colored-chip {
   color: #e49325 !important;
   background-color: #e0eccf !important;
@@ -228,4 +241,23 @@
 .mandatory-field {
   color: $col_red;
   margin-left: 3px;
+}
+
+.more-items-icon{
+  float: right;
+}
+
+::ng-deep .move-wrapper .dx-popup-normal {
+  padding-bottom: 0px !important;
+  padding-top: 0px !important;
+  border-radius: 4px;
+  box-shadow: none !important;
+}
+::ng-deep .move-wrapper .dx-overlay-content .dx-popup-content {
+  width: 104px !important;
+  height: 32px !important;
+  padding: 0px !important;
+  .dx-overlay-content {
+    padding: 0px !important;
+  }
 }

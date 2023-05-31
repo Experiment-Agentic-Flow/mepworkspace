@@ -44,7 +44,7 @@ export class OrderDetailsComponent implements OnInit {
   enableERPValidation = false;
   selectedTab: number;
   sameAddressIsCheck: boolean;
-  selectedProject: ProcurementProjectResponse;
+  erpJobCode: string;
   isChecked: boolean;
   isBillingValid: boolean;
   isDeliveryValid: boolean;
@@ -138,21 +138,6 @@ export class OrderDetailsComponent implements OnInit {
       map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({ id: email, email: email })) : []))
     );
 
-    this.ordersFacade.order$.pipe(
-        filter((order) => !!order),
-        take(1)
-      ).subscribe((order) => {
-
-        this.stateService.getProject(order.projectId);
-
-        this.stateService.selectedProject$.pipe(
-            filter((selectedProject) => selectedProject != null),
-            take(2)
-          ).subscribe((selectedProject) => {
-          this.selectedProject = selectedProject as ProcurementProjectResponse;
-        })
-    });
-
     combineLatest([this.ordersFacade.order$, this.ordersTranslocoLoadService.isTranslationLoaded$])
       .pipe(
         filter(([order, _]) => !!order),
@@ -161,6 +146,8 @@ export class OrderDetailsComponent implements OnInit {
       .subscribe(([order, _]) => {
         this.order = cloneDeep(order);
         this.checkOrderRequiredByDate(this.order);
+
+        this.getErpJobCode(order);
 
         this.loadBillingAddressEvent.emit(order.billing);
         this.loadDeliveryAddressEvent.emit(order.delivery);
@@ -183,7 +170,7 @@ export class OrderDetailsComponent implements OnInit {
             internalNotes: this.order.internalNotes,
             glCode: this.order.erpSync.glCode,
             vendorCode: this.order.erpSync.vendorCode,
-            erpJobCode:  this.selectedProject?.procurement?.erpJobCode,
+            erpJobCode:  this.erpJobCode,
           },
           { emitEvent: false }
         );
@@ -349,6 +336,23 @@ export class OrderDetailsComponent implements OnInit {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+  private getErpJobCode(order: OrderResponse) {
+    let erpJobCode = order.erpSync.erpJobCode;
+
+    if(erpJobCode) {
+      this.erpJobCode = erpJobCode;
+    } else {
+      this.stateService.getProject(order.projectId);
+
+      this.stateService.selectedProject$.pipe(
+          filter((selectedProject) => selectedProject != null),
+          takeUntil(this.unsubscribe$)
+        ).subscribe((selectedProject) => {
+          this.erpJobCode = (selectedProject as ProcurementProjectResponse)?.procurement?.erpJobCode;
+        });
+    }
   }
 
   private setupOrderForm() {

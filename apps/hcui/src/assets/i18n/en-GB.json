@@ -1331,6 +1331,7 @@
       "measurementUnits": "Measurement Units",
       "contentLanguage": "Content language",
       "totalLaborHours": "Total Labour Hours",
+      "totalDirectLabourHours": "Total Direct Labour Hours",
       "projectTotal": "Estimate Total",
       "finalTotalMarkup": "Final Total Markups and Taxes",
       "material": "Material",
@@ -1347,7 +1348,17 @@
       "exportDate": "Export date",
       "subContractors": "Sub-contractors",
       "estimateExportError": "Failed to export estimate",
-      "readExcelTemplateError": "Failed to read Excel template"
+      "readExcelTemplateError": "Failed to read Excel template",
+      "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
+      "directLabourSubTotal": "Direct Labor Sub-Total",
+      "labourSubTotal": "Labour Sub-Total",
+      "quantityAtRate": "({{quantity}} @ {{rate}})", 
+      "rateTypeList": {
+        "hours": "Hours",
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months"
+      }      
     },
     "drawings": {
       "drawingsSheet": "Drawings",

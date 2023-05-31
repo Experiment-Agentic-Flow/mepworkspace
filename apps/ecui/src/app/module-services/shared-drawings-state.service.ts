@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -42,6 +42,7 @@ export class SharedDrawingsStateService extends StateService {
     private annotationsFacade: AnnotationsFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private estimatesFacade: EstimatesFacade,
+    private exportService: ExportService,
     private projectsFacade: ProjectsFacade,
     private router: Router
   ) {
@@ -59,12 +60,7 @@ export class SharedDrawingsStateService extends StateService {
         )
       : this.estimatesFacade.seletedEstimate$;
 
-    // this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
-    // this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
-    // this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
-    // this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
-    // this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.featureServerlessConversion$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_ServerlessConversion)
     );
@@ -91,6 +87,10 @@ export class SharedDrawingsStateService extends StateService {
 
   clearSession() {
     this.mepAuthenticateFacade.clearSession();
+  }
+
+  exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
+    return this.exportService.exportDrawings(drawingIds, estimateName);
   }
 
   saveEstimate(estimate: MEPEstimateDto) {

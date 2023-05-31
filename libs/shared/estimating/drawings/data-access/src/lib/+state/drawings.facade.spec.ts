@@ -1,5 +1,4 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay, Legend } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
@@ -13,12 +12,7 @@ import {
   ClearSelectedDrawingIds,
   DeleteDrawing,
   DeleteDrawingOverlay,
-  DeleteDrawings,
-  DownloadDrawingOverlay,
-  DownloadDrawings,
-  DownloadDrawingWithAnnotations,
-  DownloadMultipleDrawingOverlays,
-  EditDrawingName,
+  DeleteDrawings, EditDrawingName,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
@@ -45,10 +39,7 @@ import {
   SelectDrawingScale,
   SelectNextSelectedDrawing,
   SelectPreviouslySelectedDrawing,
-  SetCalibratedDrawingScale,
-  SetDrawingsListFilterText,
-  SortDrawings,
-  SwapDrawings,
+  SetCalibratedDrawingScale, SetDrawingsListFilterText, SortDrawings, SwapDrawings
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -188,20 +179,6 @@ describe('DrawingsFacade', () => {
 
       let result;
       subject.isLoadDrawingsWithAnnotationsSuccess$.subscribe((complete) => (result = complete));
-
-      expect(result).toEqual(true);
-    });
-  });
-
-  describe('isDownloadDrawingOverlayInProgress$', () => {
-    it('should provide the current status of the process to export the selected overlay', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getIsDownloadDrawingOverlayInProgress, true);
-
-      const subject = TestBed.inject(DrawingsFacade);
-
-      let result;
-      subject.isDownloadDrawingOverlayInProgress$.subscribe((complete) => (result = complete));
 
       expect(result).toEqual(true);
     });
@@ -639,28 +616,6 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('downloadDrawings', () => {
-    it('should dispatch an action to download drawings', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-      subject.downloadDrawings(['drawing-id'], 'test-estimate');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new DownloadDrawings(['drawing-id'], 'test-estimate'));
-    });
-  });
-
-  describe('downloadActiveDrawing', () => {
-    it('should dispatch an action to download active drawing', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-      subject.downloadDrawingWithAnnotations('drawing-id', [{ id: 'annotation-group-id' } as AnnotationGroup]);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
-        new DownloadDrawingWithAnnotations('drawing-id', [{ id: 'annotation-group-id' } as AnnotationGroup])
-      );
-    });
-  });
-
   describe('restoreDrawing', () => {
     it('should dispatch RestoreDrawing', () => {
       const mockStore = TestBed.inject(Store);
@@ -757,44 +712,6 @@ describe('DrawingsFacade', () => {
       subject.deleteDrawingOverlay(mockid);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawingOverlay(mockid));
-    });
-  });
-
-  describe('downloadDrawingOverlay', () => {
-    it('should dispatch DownloadDrawingOverlay action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-      const mockOverlay = <any>{
-        name: 'test-overlay',
-        id: 'test-id',
-      };
-
-      subject.downloadDrawingOverlay(mockOverlay);
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new DownloadDrawingOverlay(mockOverlay));
-    });
-  });
-
-  describe('downloadMultipleDrawingOverlays', () => {
-    it('should dispatch DownloadMultipleDrawingOverlays action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-      const mockOverlays = <any>[
-        {
-          name: 'test-overlay',
-          id: 'test-id',
-        },
-        {
-          name: 'test-overlay-2',
-          id: 'test-id-2',
-        },
-      ];
-
-      subject.downloadMultipleDrawingOverlays(mockOverlays);
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new DownloadMultipleDrawingOverlays(mockOverlays));
     });
   });
 });

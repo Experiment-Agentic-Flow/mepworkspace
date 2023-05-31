@@ -1,0 +1,14 @@
+<div id="canvas-toolbar-controls">
+  <div class="control-section right-separator" *ngIf="takeoffTools.length > 0">
+    <mep-canvas-toolbar [tools]="takeoffTools" (toolSelectedEvent)="onToolSelected($event)" [readOnly]="disableScaledTools">
+    </mep-canvas-toolbar>
+  </div>
+  <div class="control-section right-separator">
+    <mep-canvas-toolbar [tools]="nonTakeoffTools" (toolSelectedEvent)="onToolSelected($event)"> </mep-canvas-toolbar>
+  </div>
+  <div class="control-section">
+    <mep-canvas-toolbar [tools]="modeTools" (toolSelectedEvent)="onToolSelected($event)"> </mep-canvas-toolbar>
+  </div>
+
+  <mep-canvas-toolbar [tools]="shortcutTools" (toolSelectedEvent)="onToolSelected($event)"> </mep-canvas-toolbar>
+</div>
