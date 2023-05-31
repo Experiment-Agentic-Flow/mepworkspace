@@ -7,7 +7,6 @@ import { Route, RouterModule } from '@angular/router';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   DxTooltipModule,
   DxTreeListModule,
@@ -23,13 +22,15 @@ import {
   DxDataGridModule,
   DxAccordionModule,
   DxDropDownButtonModule,
-  DxRadioGroupModule
+  DxRadioGroupModule,
 } from 'devextreme-angular';
 
 import { ContentLifecycleRequestComponent } from './components/content-lifecycle-request/content-lifecycle-request.component';
 import { ManufacturerRequestComponent } from './components/manufacturer-request/manufacturer-request.component';
 import { PropertyHeaderRequestComponent } from './components/property-header-request/property-header-request.component';
 import { PropertyValueRequestComponent } from './components/property-value-request/property-value-request.component';
+import { ComponentRequestComponent } from './components/component-request/component-request.component';
+
 export const contentEnhancementRequestFeatureRoutes: Route[] = [
   {
     path: 'contentLifeCycleRequest',
@@ -66,7 +67,16 @@ export const contentEnhancementRequestFeatureRoutes: Route[] = [
       menuType: "Home",
       menuItemIds: ['menuPropertyValueRequest']
     }
-  }
+  },
+  {
+    path: 'componentRequest',
+    component: ComponentRequestComponent,
+    canDeactivate: [CanDeactivateGuard],
+    data: {
+      menuType: 'Home',
+      menuItemIds: ['menuEditComponentRequest'],
+    },
+  },
 ];
 
 @NgModule({
@@ -74,7 +84,7 @@ export const contentEnhancementRequestFeatureRoutes: Route[] = [
     CommonModule,
     RouterModule.forChild(contentEnhancementRequestFeatureRoutes),
     TranslocoModule,
-    TranslocoLocaleModule,  
+    TranslocoLocaleModule,
     DxTooltipModule,
     DxTreeListModule,
     DxTemplateModule,
@@ -89,13 +99,18 @@ export const contentEnhancementRequestFeatureRoutes: Route[] = [
     DxDataGridModule,
     DxAccordionModule,
     DxDropDownButtonModule,
-    DxRadioGroupModule
+    DxRadioGroupModule,
+    DxRadioGroupModule,
+    FormsModule,
+    ReactiveFormsModule,
+    NgSelectModule,
   ],
   declarations: [
     ContentLifecycleRequestComponent,
     ManufacturerRequestComponent,
     PropertyHeaderRequestComponent,
-    PropertyValueRequestComponent
+    PropertyValueRequestComponent,
+    ComponentRequestComponent
   ],
   providers: [
     {

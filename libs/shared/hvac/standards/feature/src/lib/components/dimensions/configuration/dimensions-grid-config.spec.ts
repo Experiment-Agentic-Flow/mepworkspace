@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { PressureClassesGridColumnDefinition } from './pressure-classes-grid-column-definition';
-import { PressureClassesGridConfig } from './pressure-classes-grid-config';
+import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definition';
+import { DimensionsGridConfig } from './dimensions-grid-config';
 
-describe('PressureClassesGridConfig', () => {
+describe('DimensionsGridConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
-        PressureClassesGridConfig,
-        PressureClassesGridColumnDefinition, //Remove also transloco if this is mocked
+        DimensionsGridConfig,
+        DimensionsGridColumnDefinition, //Remove also transloco if this is mocked
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
@@ -18,11 +18,12 @@ describe('PressureClassesGridConfig', () => {
   describe('getGridOptions', () => {
     it('should provide the right columns to the grid', () => {
       const dataFields = ['dimension', 'gauges'];
-      const config = TestBed.inject(PressureClassesGridConfig);
+      const config = TestBed.inject(DimensionsGridConfig);
+      const shape = 'Round';
 
-      expect(config.getGridOptions().columns.length).toEqual(dataFields.length);
+      expect(config.getGridOptions(shape).columns.length).toEqual(dataFields.length);
       dataFields.forEach((dataField, index) => {
-        expect(config.getGridOptions().columns[index].dataField).toEqual(dataField);
+        expect(config.getGridOptions(shape).columns[index].dataField).toEqual(dataField);
       });
     });
   });
