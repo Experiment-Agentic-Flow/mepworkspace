@@ -118,6 +118,7 @@
                     <label for="region-state" class="regional" id="alertSetupLabelState"> State(s)</label>
                     <div class="regional">
                       <ng-select
+                          id="alertSetupInputState"
                           formControlName="states"
                           [items]="regionSelect"
                           bindLabel="stateName"
@@ -130,10 +131,10 @@
                           (remove)="removeState($event)">
                           <ng-template ng-multi-label-tmp let-items="items" let-clear="clear" *ngIf="!regionalSelectAll">
                             <div
-                            id="alertSetupInputState"
-                            class="ng-value" *ngFor="let item of items | slice:0:10">
-                                <span class="ng-value-label">{{item.stateName}}</span>
-                                <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+
+                            class="ng-value" *ngFor="let item of items | slice:0:10; ; let i = index">
+                                <span class="ng-value-label" [id]="'alertSetupCardState'+i">{{item.stateName}}</span>
+                                <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true" [id]="'alertSetupClearCardState' + i">×</span>
                             </div>
                             <div class="ng-value" *ngIf="items.length > 10">
                                 <span class="ng-value-label">{{items.length - 10}} more...</span>
@@ -144,6 +145,7 @@
                             <span class="ng-value-label">All States Selected</span>
                             </div>
                           </ng-template>
+                          <ng-input></ng-input>
                           <ng-template ng-header-tmp>
                             <div>
                               <button class="btn btn-link" type="button" (click)="selectAllStates()"> Select All </button>
@@ -163,6 +165,7 @@
                     </div>
                     <div class="regional">
                       <ng-select
+                          id="alertSetupInputCounties"
                           formControlName="counties"
                           [items]="selectedStates"
                           bindLabel="countyId"
@@ -177,9 +180,9 @@
                           (add)="invalidRegions(true)"
                           notFoundText="Select more states to see county options">
                           <ng-template ng-multi-label-tmp let-items="items" let-clear="clear" *ngIf="!regionalSelectAll">
-                            <div id="alertSetupInputCounties" class="ng-value" *ngFor="let item of items | slice:0:10">
-                                <span class="ng-value-label">{{formatCountyCard(item)}}</span>
-                                <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                            <div class="ng-value" *ngFor="let item of items | slice:0:10; let i = index">
+                                <span class="ng-value-label" [id]="'alertSetupCardCounty'+i">{{formatCountyCard(item)}}</span>
+                                <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true" [id]="'alertSetupClearCardCounty' + i">×</span>
                             </div>
                             <div class="ng-value" *ngIf="items.length > 10">
                                 <span class="ng-value-label">{{items.length - 10}} more...</span>
@@ -209,6 +212,7 @@
                       <label for="catalog-number" id="alertSetupLabelCatalogs"> Product Category(ies) and Catalog Number(s)</label>
                       <div>
                         <ng-select
+                            id="alertSetupInputCatalogs"
                             formControlName="catalogNumbers"
                             [items]="catalogNumberBuffer"
                             bindLabel="catalogKey"
@@ -226,9 +230,9 @@
                             (clear)="clearAllCatalogs()"
                             (remove)="removeCatalog()">
                             <ng-template ng-multi-label-tmp let-items="items" let-clear="clear" *ngIf="!largeSelectAll">
-                              <div class="ng-value" *ngFor="let item of items | slice:0:10">
-                                  <span class="ng-value-label" id="alertSetupCardCatalog">{{item.catalogKey}}</span>
-                                  <span class="ng-value-icon right" (click)="clear(item)" id="alertSetupClearCardCatalog" aria-hidden="true">×</span>
+                              <div class="ng-value" *ngFor="let item of items | slice:0:10; let i = index">
+                                  <span class="ng-value-label" [id]="'alertSetupCardCatalog'+i">{{item.catalogKey}}</span>
+                                  <span class="ng-value-icon right" (click)="clear(item)" [id]="'alertSetupClearCardCatalog' + i" aria-hidden="true">×</span>
                               </div>
                               <div class="ng-value" *ngIf="items.length > 10">
                                   <span class="ng-value-label">{{items.length - 10}} more...</span>
@@ -241,7 +245,7 @@
                             </ng-template>
                             <ng-template ng-header-tmp>
                               <div>
-                                <button class="btn btn-link" type="button" id="alertSetupClearAllCatalogs" (click)="selectAllCatalogs()"> Select All </button>
+                                <button class="btn btn-link" type="button" id="alertSetupSelectAllCatalogs" (click)="selectAllCatalogs()"> Select All </button>
                               </div>
                             </ng-template>
                             <ng-template ng-optgroup-tmp let-item="item" let-item$="item$" let-index="index" *ngIf="!largeSelectAll">
@@ -276,8 +280,8 @@
             <div class="form-border shadow-sm">
               <div class="searches-page">
                 <div class="form-group">
-                    <label for="trigger-name">What is the name of this alert?</label>
-                    <div><input id="alertSetupInputName" class="form-control" id="trigger-name" placeholder="Name" name="alertName"
+                    <label for="alertSetupInputName">What is the name of this alert?</label>
+                    <div><input id="alertSetupInputName" class="form-control" placeholder="Name" name="alertName"
                             formControlName="alertName" maxlength="100">
                     </div>
                 </div>
@@ -375,8 +379,8 @@
                         <label for="alertSetupSummaryTriggerCount" class="radio-label">Only when a specific count is reached</label>
                     </div>
                     <div class="form-group" *ngIf="triggerIsCount">
-                        <label for="trigger-count">What count should trigger a notification?</label>
-                        <div><input class="form-control  summary-input" id="trigger-count" type="number" placeholder="e.g. 20"
+                        <label for="alertSetupCount">What count should trigger a notification?</label>
+                        <div><input class="form-control  summary-input" id="alertSetupCount" type="number" placeholder="e.g. 20"
                                 name="triggerCount" formControlName="triggerCount">
                         </div>
                     </div>
