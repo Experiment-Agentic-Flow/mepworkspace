@@ -63,8 +63,68 @@ describe('LabourSection', () => {
         laborPricing_overhead: { cellValue: '23.79%', translatedHeader: 'en.estimateExport.finalPricing.overhead (%):', removableRowForRegion: [ 'UK' ] },
         laborPricing_markup: { cellValue: '19.87%', translatedHeader: 'en.estimateExport.finalPricing.markup (%):' },
         laborPricing_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):' },
-        averageCrewRate: { cellValue: '37.45', translatedHeader: 'en.estimateExport.finalPricing.averageCrewRate ($):'},
+        averageCrewRate: { cellValue: '37.45', translatedHeader: 'en.estimateExport.finalPricing.averageCrewRate ($):', childRows: [] },
         directLabourSubTotal: { cellValue: '1,427.15', translatedHeader: 'en.estimateExport.finalPricing.directLabourSubTotal ($):'}
+      });
+    });
+    it('should return all labour related data with calculated crew rate', () => {
+      const labourSection = TestBed.inject(LabourSection);
+      const closeOutState = <any>{
+        labor: {
+          totalHours: 10,
+          crewCostPerHour: 37.45,
+          directLaborCostTotal: 1052.65,
+          crewItemList: [
+            { total: 100.00, description: 'Journeyman' },
+            { total: 200.00, description: 'Apprentice' },
+          ],
+          rateType: 0,
+        },
+        breakdown: {
+          totalLaborHours: 15,
+          unfactoredLaborHours: 5,
+        },
+        finalPricing: <any>{
+          footerProjectTotal: 215.65,
+          footerTax: 0.15,
+          footerOverhead: 0.2357,
+          footerMarkup: 0.58968,
+          laborPricing: {
+            total: 20.15,
+            subtotal: 15.0,
+            adjustment: 0.115,
+            tax: 0.2001,
+            overhead: 0.23789,
+            markup: 0.198745,
+
+          },
+        },
+      };
+      const estimate = <any>{
+        estimateid: '123456',
+        currency: Currency.USD,
+        name: 'Test estimate',
+        contentLanguage: 'english',
+        dueDate: new Date()
+      };
+
+      const labourData = labourSection.getData(closeOutState, estimate);
+
+      expect(labourData).toEqual(<any>{
+        labor: { translatedHeader: 'en.estimateExport.finalPricing.labor' },
+        laborPricing_subtotal: { cellValue: '15.00', translatedHeader: 'en.estimateExport.finalPricing.labourSubTotal ($):' },
+        laborPricing_tax: { cellValue: '20.01%', translatedHeader: 'en.estimateExport.finalPricing.tax (%):', removableRowForRegion: [ 'UK' ] },
+        laborPricing_overhead: { cellValue: '23.79%', translatedHeader: 'en.estimateExport.finalPricing.overhead (%):', removableRowForRegion: [ 'UK' ] },
+        laborPricing_markup: { cellValue: '19.87%', translatedHeader: 'en.estimateExport.finalPricing.markup (%):' },
+        laborPricing_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):' },
+        averageCrewRate: { cellValue: '37.45', translatedHeader: 'en.estimateExport.finalPricing.calculatedCrewRate ($):',
+        childRows: [] },
+        directLabourSubTotal: { cellValue: '1,427.15', translatedHeader: 'en.estimateExport.finalPricing.directLabourSubTotal ($):', 
+          childRows: [
+            { cellValue: '100.00', translatedHeader: 'Journeyman' },
+            { cellValue: '200.00', translatedHeader: 'Apprentice' },
+          ],
+        }
       });
     });
   });
