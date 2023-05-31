@@ -122,19 +122,19 @@ describe('TakeoffOrchestrator Actions', () => {
         }).type
       ).toBe('[TakeoffOrchestrator] Link LineItem Annotation');
     });
-  
+
     it('should return linkLineItemAnnotationSuccess action', () => {
       expect(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: { success: true } }).type).toBe(
         '[TakeoffOrchestrator] Link LineItem Annotation Success'
       );
     });
-  
+
     it('should return linkLineItemAnnotationFailed action', () => {
-      expect(TakeoffOrchestratorActions.linkLineItemAnnotationFailed().type).toBe(
+      expect(TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: "error" }}).type).toBe(
         '[TakeoffOrchestrator] Link LineItem Annotation Failed'
       );
     });
-  
+
     it('should return linkLineItemAnnotationCompleted action', () => {
       expect(TakeoffOrchestratorActions.linkLineItemAnnotationCompleted().type).toBe(
         '[TakeoffOrchestrator] Link LineItem Annotation Completed'

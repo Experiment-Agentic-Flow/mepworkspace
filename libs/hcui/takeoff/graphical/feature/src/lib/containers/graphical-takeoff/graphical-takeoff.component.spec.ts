@@ -81,6 +81,7 @@ describe('GraphicalTakeoffComponent', () => {
       featureLinkUnlinkAnnotation$: of(false),
       isLinkedSuccessfully$: of(false),
       selectedAnnotationGroup$: of(<any>{}),
+      isLinkedFailed$: of(false),
       cancelCurrentTakeoff: () => {},
       clearSelectedLineItem: () => {},
       createAnnotationGroup: () => {},
@@ -2332,21 +2333,37 @@ describe('GraphicalTakeoffComponent', () => {
       expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(true);
     });
 
-    it('should stop the spinner when featureLinkUnlinkAnnotation$ and isLinkedSuccessfully$ are true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureLinkUnlinkAnnotation$ = of(true);
-      stateService.isLinkedSuccessfully$ = of(true);
+    [
+      {
+        isLinkedSuccessfully: true,
+        isLinkedFailed: false
+      },
+      {
+        isLinkedSuccessfully: false,
+        isLinkedFailed: true
+      },
+      {
+        isLinkedSuccessfully: undefined,
+        isLinkedFailed: true
+      }
+    ].forEach((testCase) => {
+      it('should stop the spinner when featureLinkUnlinkAnnotation$ and isLinkedSuccessfully$ or isLinkedFailed$ are true', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureLinkUnlinkAnnotation$ = of(true);
+        stateService.isLinkedSuccessfully$ = of(testCase.isLinkedSuccessfully);
+        stateService.isLinkedFailed$ = of(testCase.isLinkedFailed)
 
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      component.isSpinnerVisible = true;
-      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        const component = fixture.componentInstance;
+        component.isSpinnerVisible = true;
+        const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
-      fixture.detectChanges();
+        fixture.detectChanges();
 
-      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-      expect(spinner.mepSpinner).toEqual(false);
-      expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+        const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+        expect(spinner.mepSpinner).toEqual(false);
+        expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+      });
     });
 
     it('should call linkLineItemAnnotation with correct count and length quantities when link button is clicked', () => {
