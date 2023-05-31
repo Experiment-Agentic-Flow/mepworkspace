@@ -56,6 +56,7 @@ export class LicenseFacade {
   featureImproveFinalPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFinalPricing));
   featureDevAutoRenameDrawing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_DEV_RecogniseDrawingNameOCR));
   featureDevWorkbenchDrilldowns$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_WorkbenchDrilldowns));
+  featureDevTopazDiscoveryNAMech$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazDiscoveryNAMech));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

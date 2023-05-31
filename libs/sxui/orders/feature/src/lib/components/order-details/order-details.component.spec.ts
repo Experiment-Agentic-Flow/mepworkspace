@@ -34,6 +34,9 @@ describe('OrderDetailsComponent', () => {
   let mockCustomOrder: OrderResponse;
   let mockSelectedProject: ProcurementProjectResponse;
 
+  const currentDate = new Date();
+  const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
+
   beforeEach(waitForAsync(() => {
     mockEmptyAddress = {
       address1: "",
@@ -79,44 +82,44 @@ describe('OrderDetailsComponent', () => {
       syncDateTime: new Date()
     } as ErpSync;
 
-     mockOrder = {
-      accountNumber: 'account-no-1',
-      billing: mockBillingAddress,
-      bomName: 'bom-name-1',
-      contactEmails: ['contact-email-1'],
-      erpSync: mockErp,
-      id: 'id-1',
-      internalNotes: 'internal-notes-1',
-      isDigital: false,
-      isEmailToSupplier: false,
-      projectName: 'project-name-1',
-      projectId: 'project-id-1',
-      number: 'purchase-order-no-1',
-      requiredByDate: new Date(),
-      delivery: mockDeliveryAddress,
-      status: { value: OrderStatusEnum.Ordered },
-      supplierId: 'supplier-id',
-      supplierName: 'supplier-name-1',
-      totalCost: 1000,
-      totalQuantity: 10,
-      lastModified: new Date()
-    } as OrderResponse;
+    mockOrder = {
+    accountNumber: 'account-no-1',
+    billing: mockBillingAddress,
+    bomName: 'bom-name-1',
+    contactEmails: ['contact-email-1'],
+    erpSync: mockErp,
+    id: 'id-1',
+    internalNotes: 'internal-notes-1',
+    isDigital: false,
+    isEmailToSupplier: false,
+    projectName: 'project-name-1',
+    projectId: 'project-id-1',
+    number: 'purchase-order-no-1',
+    requiredByDate: futureDate,
+    delivery: mockDeliveryAddress,
+    status: { value: OrderStatusEnum.Ordered },
+    supplierId: 'supplier-id',
+    supplierName: 'supplier-name-1',
+    totalCost: 1000,
+    totalQuantity: 10,
+    lastModified: new Date()
+   } as OrderResponse;
 
-     mockCustomOrder = {
-      accountNumber: 'account-no-1',
-      billing: mockBillingAddress,
-      bomName: 'bom-name-1',
-      contactEmails: ['contact-email-1'],
-      erpSync: mockErp,
-      id: 'id-1',
-      internalNotes: 'internal-notes-1',
-      projectName: 'project-name-1',
-      projectId: 'project-id-1',
-      number: 'purchase-order-no-1',
-      requiredByDate: new Date(),
-      delivery: mockDeliveryAddress,
-      status: { value: OrderStatusEnum.Ordered },
-    } as OrderResponse;
+    mockCustomOrder = {
+    accountNumber: 'account-no-1',
+    billing: mockBillingAddress,
+    bomName: 'bom-name-1',
+    contactEmails: ['contact-email-1'],
+    erpSync: mockErp,
+    id: 'id-1',
+    internalNotes: 'internal-notes-1',
+    projectName: 'project-name-1',
+    projectId: 'project-id-1',
+    number: 'purchase-order-no-1',
+    requiredByDate: futureDate,
+    delivery: mockDeliveryAddress,
+    status: { value: OrderStatusEnum.Ordered },
+   } as OrderResponse;
 
      mockSelectedProject = {
       id: "id",
@@ -233,7 +236,6 @@ describe('OrderDetailsComponent', () => {
   it('should update form after order details have been received', () => {
     component.orderForm.patchValue = jasmine.createSpy('patchValue');
 
-    const requiredByDate = new Date();
     orderBehaviorSubject$.next({
       accountNumber: 'account-no-1',
       billing: {
@@ -248,7 +250,7 @@ describe('OrderDetailsComponent', () => {
       projectName: 'project-name-1',
       projectId: 'project-id-1',
       number: 'purchase-order-no-1',
-      requiredByDate,
+      requiredByDate: futureDate,
       erpSync: mockErp,
       status: { value: OrderStatusEnum.Draft },
       supplierId: 'supplierId',
@@ -280,7 +282,7 @@ describe('OrderDetailsComponent', () => {
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: false,
         contactEmails: ['contact-email-1'],
-        requiredByDate,
+        requiredByDate: futureDate,
         internalNotes: 'internal-notes-1',
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
@@ -350,7 +352,6 @@ describe('OrderDetailsComponent', () => {
 
     spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
-    const requiredByDate = new Date();
     orderSubject.next({
       accountNumber: 'account-no-2',
       billing: {
@@ -364,7 +365,7 @@ describe('OrderDetailsComponent', () => {
       projectName: 'project-name-1',
       projectId: 'project-id-1',
       number: 'purchase-order-no-2',
-      requiredByDate,
+      requiredByDate: futureDate,
       erpSync: mockErp,
       delivery: {
         address1: 'address-1'
@@ -386,7 +387,7 @@ describe('OrderDetailsComponent', () => {
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: false,
         contactEmails: ['contact-email-2'],
-        requiredByDate,
+        requiredByDate: futureDate,
         internalNotes: 'internal-notes-2',
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
@@ -408,7 +409,6 @@ describe('OrderDetailsComponent', () => {
 
     spyOn(fixture.componentInstance.orderForm, 'patchValue');
 
-    const requiredByDate = new Date();
     orderSubject.next({
       accountNumber: 'account-no-3',
       billing: {
@@ -422,7 +422,7 @@ describe('OrderDetailsComponent', () => {
       projectName: 'project-name-1',
       projectId: 'project-id-1',
       number: 'purchase-order-no-3',
-      requiredByDate,
+      requiredByDate: futureDate,
       erpSync: mockErp,
       delivery: {
         address1: 'address-1'
@@ -444,7 +444,7 @@ describe('OrderDetailsComponent', () => {
         status: OrderStatusEnum.Draft,
         isEmailToSupplier: false,
         contactEmails: ['contact-email-3'],
-        requiredByDate,
+        requiredByDate: futureDate,
         internalNotes: 'internal-notes-3',
         erpJobCode: 'erpJobCode',
         glCode: 'glCode',
@@ -460,7 +460,6 @@ describe('OrderDetailsComponent', () => {
       validateSelectedContacts: () => { },
     } as any;
 
-    const requiredByDate = new Date();
     orderBehaviorSubject$.next({
       accountNumber: 'account-no-1',
       billing: mockBillingAddress,
@@ -474,7 +473,7 @@ describe('OrderDetailsComponent', () => {
       projectName: 'project-name-1',
       projectId: 'project-id-1',
       number: 'purchase-order-no-1',
-      requiredByDate,
+      requiredByDate: futureDate,
       delivery: mockDeliveryAddress,
       status: { value: OrderStatusEnum.Draft },
       supplierId: 'supplierId',
@@ -808,7 +807,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Draft,
       isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -838,7 +837,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Submitted,
       isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -858,7 +857,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Submitted,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -868,7 +867,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Submitted,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
@@ -898,7 +897,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Declined,
       isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -918,7 +917,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Declined,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -928,7 +927,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Declined,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
@@ -958,7 +957,7 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Ordered,
       isEmailToSupplier: false,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
@@ -978,10 +977,20 @@ describe('OrderDetailsComponent', () => {
       status: OrderStatusEnum.Ordered,
       isEmailToSupplier: true,
       contactEmails: ['a@test.com'],
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       glCode: null,
       vendorCode: null,
       erpJobCode: null,
+      valid: true
+    },
+    {
+      status: OrderStatusEnum.Ordered,
+      isEmailToSupplier: true,
+      contactEmails: ['a@test.com'],
+      requiredByDate: futureDate,
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test',
+      erpJobCode: 'erpJobCode-test',
       valid: true
     },
     {
@@ -992,7 +1001,17 @@ describe('OrderDetailsComponent', () => {
       glCode: 'glCode-test',
       vendorCode: 'vendorCode-test',
       erpJobCode: 'erpJobCode-test',
-      valid: true
+      valid: false
+    },
+    {
+      status: OrderStatusEnum.Ordered,
+      isEmailToSupplier: true,
+      contactEmails: ['a@test.com'],
+      requiredByDate: new Date("2022, 01, 01"),
+      glCode: 'glCode-test',
+      vendorCode: 'vendorCode-test',
+      erpJobCode: 'erpJobCode-test',
+      valid: false
     },
   ].forEach((data) =>
     it('validationChanged event should emit the correct validation status of the order details form as form values are changed', () => {
@@ -1258,8 +1277,7 @@ describe('OrderDetailsComponent', () => {
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
                 fixture.detectChanges();
 
-                mockOrder.status.value = OrderStatusEnum.Draft;
-                orderSubject.next(mockOrder);
+                orderSubject.next({...mockOrder, status: {value: OrderStatusEnum.Draft}, requiredByDate: null, contactEmails: []});
                 fixture.detectChanges();
 
                 const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
@@ -1267,22 +1285,42 @@ describe('OrderDetailsComponent', () => {
                 expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
               });
 
-              it(`should display ${field} as required when the "email order" option has been checked`, () => {
+              it(`should display ${field} as required when the "email order" option has been checked and ${field} is empty`, () => {
                 const orderSubject = new Subject<OrderResponse>();
                 const ordersFacade = TestBed.inject(OrdersFacade);
                 ordersFacade.order$ = orderSubject.asObservable();
                 const fixture = TestBed.createComponent(OrderDetailsComponent);
                 fixture.detectChanges();
 
-                orderSubject.next(mockOrder);
+                orderSubject.next({...mockOrder, requiredByDate: null, status: {value: OrderStatusEnum.Draft}, isEmailToSupplier: true, contactEmails: []});
+
                 spyOrderFormGetControl(fixture)
-                  .withArgs('isEmailToSupplier')
-                  .and.returnValue({ value: true } as any);
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
                 fixture.detectChanges();
 
                 const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
                   .nativeElement as HTMLLabelElement;
                 expect(Object.values(requiredDateLabel.classList)).toContain('theme-input-required-asterisk');
+              });
+
+              it(`should NOT display ${field} as required when the "email order" option has been checked and ${field} is not empty`, () => {
+                const orderSubject = new Subject<OrderResponse>();
+                const ordersFacade = TestBed.inject(OrdersFacade);
+                ordersFacade.order$ = orderSubject.asObservable();
+                const fixture = TestBed.createComponent(OrderDetailsComponent);
+                fixture.detectChanges();
+
+                orderSubject.next({...mockOrder, requiredByDate: futureDate, status: {value: OrderStatusEnum.Draft}, isEmailToSupplier: true, contactEmails: ["testEmail"]});
+
+                spyOrderFormGetControl(fixture)
+                .withArgs('isEmailToSupplier')
+                .and.returnValue({ value: true } as any);
+                fixture.detectChanges();
+
+                const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='${field}']`))
+                  .nativeElement as HTMLLabelElement;
+              expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
               });
             });
           });
@@ -1303,13 +1341,7 @@ describe('OrderDetailsComponent', () => {
                     fixture = TestBed.createComponent(OrderDetailsComponent);
                     fixture.detectChanges();
 
-                    mockOrder.status = { value: testOrderStatus };
-                    mockOrder.contactEmails = [];
-                    mockOrder.billing.address1 = '';
-                    mockOrder.delivery.address1 = '';
-                    mockOrder.requiredByDate = undefined
-
-                    orderSubject.next(mockOrder);
+                    orderSubject.next({...mockOrder, status: {value: testOrderStatus}, requiredByDate: undefined});
                     projetSubject.next(mockSelectedProject);
                     fixture.detectChanges();
 
@@ -1327,7 +1359,7 @@ describe('OrderDetailsComponent', () => {
                   fixture.detectChanges();
 
                   mockOrder.status = { value: testOrderStatus };
-                  orderSubject.next(mockOrder);
+                  orderSubject.next({...mockOrder, contactEmails: []});
                   spyOrderFormGetControl(fixture)
                     .withArgs('isEmailToSupplier')
                     .and.returnValue({ value: true } as any);
@@ -1356,6 +1388,24 @@ describe('OrderDetailsComponent', () => {
                     .nativeElement as HTMLLabelElement;
                   expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
                 });
+
+                it('should NOT display contact-email field as required when the "email-order" option has been checked and contact emails field is not empty', () => {
+                  const orderSubject = new Subject<OrderResponse>();
+                  const ordersFacade = TestBed.inject(OrdersFacade);
+                  ordersFacade.order$ = orderSubject.asObservable();
+                  fixture = TestBed.createComponent(OrderDetailsComponent);
+                  fixture.detectChanges();
+
+                  orderSubject.next({...mockOrder, contactEmails: ['testEmail']});
+                  spyOrderFormGetControl(fixture)
+                  .withArgs('isEmailToSupplier')
+                  .and.returnValue({ value: true } as any);
+                  fixture.detectChanges();
+
+                  const requiredDateLabel = fixture.debugElement.query(By.css(`[data-test-label='contact-email']`))
+                    .nativeElement as HTMLLabelElement;
+                  expect(Object.values(requiredDateLabel.classList)).not.toContain('theme-input-required-asterisk');
+                })
               }
             );
           });
@@ -1390,7 +1440,7 @@ describe('OrderDetailsComponent', () => {
               // Act
               component.orderForm.patchValue({
                 contactEmails: ['email'],
-                requiredByDate: new Date()
+                requiredByDate: futureDate
               });
               fixture.detectChanges();
 
@@ -1502,7 +1552,7 @@ describe('OrderDetailsComponent', () => {
               component.orderForm.patchValue({
                 isEmailToSupplier: true,
                 contactEmails: [],
-                requiredByDate: new Date()
+                requiredByDate: futureDate
               });
 
               component.submit();
@@ -1522,7 +1572,7 @@ describe('OrderDetailsComponent', () => {
               // Act
               component.orderForm.patchValue({
                 contactEmails: ['email'],
-                requiredByDate: new Date()
+                requiredByDate: futureDate
               });
 
               // Assert
@@ -1545,7 +1595,7 @@ describe('OrderDetailsComponent', () => {
                   // Act
                   component.orderForm.patchValue({
                     contactEmails: ['email'],
-                    requiredByDate: new Date()
+                    requiredByDate: futureDate
                   });
 
                   // Assert
@@ -1565,7 +1615,7 @@ describe('OrderDetailsComponent', () => {
                   component.orderForm.patchValue({
                     isEmailToSupplier: true,
                     contactEmails: [],
-                    requiredByDate: new Date()
+                    requiredByDate: futureDate
                   });
 
                   component.submit();
@@ -1842,7 +1892,7 @@ describe('OrderDetailsComponent', () => {
             // Act
             component.orderForm.patchValue({
               contactEmails: ['email'],
-              requiredByDate: new Date()
+              requiredByDate: futureDate
             });
             fixture.detectChanges();
 
@@ -1851,6 +1901,42 @@ describe('OrderDetailsComponent', () => {
             expect(requiredDateLabel).toBe(null);
           });
         });
+
+        it('should show validation error when form is submited and required-date is in past', () => {
+
+          const orderSubject = new Subject<OrderResponse>();
+          const ordersFacade = TestBed.inject(OrdersFacade);
+          ordersFacade.order$ = orderSubject.asObservable();
+
+          fixture = TestBed.createComponent(OrderDetailsComponent);
+          fixture.detectChanges();
+
+          orderSubject.next({
+            isDigital: true,
+            status: { value: OrderStatusEnum.Draft },
+            billing: {
+              address1: ''
+            },
+            delivery: {
+              address1: ''
+            },
+            erpSync: {
+              glCode: 'glCode-test',
+              vendorCode: 'vendorCode-test',
+              erpJobCode: 'erpJobCode-test'
+            },
+            contactEmails: [],
+            requiredByDate: new Date('2022,01,01')
+          } as any);
+          fixture.detectChanges();
+
+          fixture.componentInstance.submit();
+          fixture.detectChanges();
+
+          const futureDateLabel = fixture.debugElement.query(By.css(`[data-test-error='required-future-date']`));
+          expect(futureDateLabel).not.toBe(null);
+          expect(Object.values(futureDateLabel.nativeElement.classList)).toContain('theme-input-error-message');
+        })
       });
 
       describe('Emit Status >', () => {
@@ -1869,7 +1955,7 @@ describe('OrderDetailsComponent', () => {
             component.orderForm.patchValue({
               isEmailToSupplier: true,
               contactEmails: [],
-              requiredByDate: new Date()
+              requiredByDate: futureDate
             });
 
             component.submit();
@@ -1889,7 +1975,7 @@ describe('OrderDetailsComponent', () => {
             // Act
             component.orderForm.patchValue({
               contactEmails: ['email'],
-              requiredByDate: new Date()
+              requiredByDate: futureDate
             });
 
             // Assert
@@ -1911,7 +1997,7 @@ describe('OrderDetailsComponent', () => {
               // Act
               component.orderForm.patchValue({
                 contactEmails: ['email'],
-                requiredByDate: new Date()
+                requiredByDate: futureDate
               });
 
               // Assert
