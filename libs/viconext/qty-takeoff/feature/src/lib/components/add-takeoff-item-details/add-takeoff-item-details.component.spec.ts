@@ -1,14 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { By } from '@angular/platform-browser';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { QuantityTakeoffItemDetailsFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
-
-import {
-  SliderPanelComponent,
-} from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AddTakeoffItemDetailsComponent } from './add-takeoff-item-details.component';
-import { Subject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NgSelectComponent } from '@ng-select/ng-select';
 
@@ -21,7 +16,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
       isItemDescriptionUniqueError$: of(false),
       quantityTakeoffItemDetails$: of(null),
       takeoffItemDescription$: of("test"),
-      takeoffItemTypeUpdated$: of({ value: "cable" }),
+      takeoffItemTypeUpdated$: of("cable"),
     });
 
     await TestBed.configureTestingModule({

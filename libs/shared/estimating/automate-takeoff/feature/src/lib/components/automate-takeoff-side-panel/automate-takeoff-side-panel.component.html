@@ -15,10 +15,47 @@
     <ng-template #headerTitleTemplate>
       <h2 class="title" id="automateTakeoffPanelHeaderTitle">{{ t('automateTakeoff') }}</h2>
     </ng-template>
-    <ng-template #panelContent></ng-template>
+    <ng-template #panelContent>
+      <span
+        class="spinner"
+        [mepSpinner]="processing$ | async"
+        mepSpinnerSize="large"
+        mepSpinnerPosition="center"
+      ></span>
+      <ng-container *ngIf="(processing$ | async) === false">
+        <div *ngIf="!types">The result will be shown here</div>
+        <div *ngIf="types && types.length === 0">
+          <span
+            ><b>{{ t('noItemsFound') }}</b></span
+          >
+        </div>
+        <div class="result-item-container" *ngFor="let type of types">
+          <div class="result-item">
+            <span
+              ><b>{{ t('itemDescription') }}:</b> {{ type }}</span
+            >
+            <span
+              ><b>{{ t('itemPath') }}:</b> {{ resultItems[type][0].path }}</span
+            >
+            <span
+              ><b>{{ t('itemCount') }}:</b> {{ resultItems[type].length }}</span
+            >
+          </div>
+          <button id="newAutomatedTakeoffButton" type="button" class="theme-button-primary" (click)="drawResults(type)">
+            {{ t('drawItems') }}
+          </button>
+        </div>
+      </ng-container>
+    </ng-template>
 
     <ng-template #panelFooter>
-      <button id="newAutomatedTakeoffButton" type="button" class="theme-button-primary">
+      <button
+        id="newAutomatedTakeoffButton"
+        type="button"
+        class="theme-button-primary"
+        (click)="launchQuickcount()"
+        [disabled]="processing$ | async"
+      >
         {{ t('newTakeoff') }}
       </button>
     </ng-template>
