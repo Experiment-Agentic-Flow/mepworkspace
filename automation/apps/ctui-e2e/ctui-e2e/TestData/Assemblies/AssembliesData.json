@@ -1,3 +1,5 @@
 {
-  "noData": "No data"
+  "noData": "No data",
+  "noAssemblyMessage": "Selected Folder has no Assemblies",
+  "noOfAssemblies": "2"
 }

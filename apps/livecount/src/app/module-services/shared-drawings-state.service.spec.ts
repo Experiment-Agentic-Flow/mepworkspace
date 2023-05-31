@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -12,6 +12,7 @@ import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 describe('SharedDrawingsStateService', () => {
+  let exportService: ExportService;
   let projectsFacade: ProjectsFacade;
 
   const mepAuthenticateFacadeStub = <any>{
@@ -39,14 +40,17 @@ describe('SharedDrawingsStateService', () => {
     });
     spyOnAllFunctions(projectsFacade);
 
+    exportService = MockService(ExportService);
+    spyOnAllFunctions(exportService);
+
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: AnnotationsFacade, useValue: {} },
-        { provide: GraphicalTakeoffFacade, useValue: {} },
-        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
+        { provide: ExportService, useValue: exportService },
+        { provide: LicenseFacade, useValue: licenseFacadeStub },
+        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeStub },
         { provide: ProjectsFacade, useValue: projectsFacade },
       ],
     });
@@ -124,18 +128,6 @@ describe('SharedDrawingsStateService', () => {
     subject.updateAnnotationsScale('ScaleId', scaleMultiplierRatio);
 
     expect(updateAnnotationsScaleSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
-  });
-
-  it('Should call annotationsFacade.updateEstimateItemsScale ', () => {
-    const graphicalTakeoffFacadeStub = TestBed.inject(GraphicalTakeoffFacade) as GraphicalTakeoffFacade;
-    graphicalTakeoffFacadeStub.updateScale = () => {};
-
-    const updateEstimateItmesSpy = spyOn(graphicalTakeoffFacadeStub, 'updateScale');
-    const subject = TestBed.inject(SharedDrawingsStateService);
-    const scaleMultiplierRatio = 2.3333;
-    subject.updateEstimateItemsScale('ScaleId', scaleMultiplierRatio);
-
-    expect(updateEstimateItmesSpy).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
   });
 
   it('should clear auth session when we call clearSession()', () => {

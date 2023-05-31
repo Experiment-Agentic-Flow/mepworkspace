@@ -62,4 +62,16 @@ describe('Takeoff Labor Selectors', () => {
       expect(result).toEqual(quantityTakeoffItemDetailsState.itemDescription);
     });
   });
+
+  describe('getItemType', () => {
+    it('should return the Item type', () => {
+        quantityTakeoffItemDetailsState.itemDescription = "item 1";
+        quantityTakeoffItemDetailsState.itemType = "Manual";
+        quantityTakeoffItemDetailsState.isItemDescriptionUniqueError = true;
+
+      const result = TakeoffItemDetailsQuery.getItemType(storeState);
+
+      expect(result).toEqual(quantityTakeoffItemDetailsState.itemType);
+    });
+  });
 });
