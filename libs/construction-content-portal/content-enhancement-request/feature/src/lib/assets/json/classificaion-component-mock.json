@@ -1,0 +1,110 @@
+[
+    {
+        "id": 1,
+        "requestSource": "32323",
+        "before": "Accessories",
+        "after": {
+            "name": "Accessories 1",
+            "isDb": false
+        },
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 2,
+        "requestSource": "483748",
+        "before": "Boxes & Cabinets",
+        "after": {
+            "name": "Boxes & Cabinets 2",
+            "isDb": false
+        },
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 3,
+        "requestSource": "48348",
+        "before": "",
+        "after": {
+            "name": "Security",
+            "isDb": true
+        },
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 4,
+        "requestSource": "823923",
+        "before": "Conduit Systems",
+        "after": {
+            "name": "ConduitSystems",
+            "isDb": false
+        },
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 5,
+        "requestSource": "2389392",
+        "before": "Consumables",
+        "after": {
+            "name": "Consumables 1",
+            "isDb": false
+        },
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 6,
+        "requestSource": "734673",
+        "before": "",
+        "after": {
+            "name": "Fire Alarm",
+            "isDb": true
+        },
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 7,
+        "requestSource": "734734",
+        "before": "Electrical Equipment",
+        "after": {
+            "name": "ElectricalEquipment",
+            "isDb": false
+        },
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 8,
+        "requestSource": "82737832",
+        "before": "Equipment",
+        "after": {
+            "name": "Equipment 2",
+            "isDb": false
+        },
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 9,
+        "requestSource": "7382732",
+        "before": "Pipes",
+        "after": {
+            "name": "Pipes Type",
+            "isDb": false
+        },
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    }
+]
