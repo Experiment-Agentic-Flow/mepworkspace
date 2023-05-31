@@ -533,6 +533,7 @@
     <Folder Include="Features\Annotations\Dimension\Modify\" />
     <Folder Include="Features\Annotations\LinkedArea\CopyPaste\" />
     <Folder Include="Features\Annotations\LinkedLength\Isometric\" />
+    <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
     <Folder Include="Features\Annotations\UnlinkedLength\Isometric\" />
     <Folder Include="Features\DrawingRename\Canvas\" />
     <Folder Include="Features\DrawingRename\DrawingsPageList\" />
