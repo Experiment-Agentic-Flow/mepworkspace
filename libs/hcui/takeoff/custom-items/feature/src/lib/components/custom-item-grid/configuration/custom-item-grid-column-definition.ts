@@ -140,7 +140,7 @@ export class CustomItemGridColumnDefinition {
   }
 
   private validateItemDescriptionUnique(event) {
-    if (event.data.itemDescription == '') {
+    if (event.data.itemDescription === '') {
       return Promise.resolve(true);
     }
 
