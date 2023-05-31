@@ -1240,16 +1240,17 @@ describe('Orchestration effects', () => {
 
     actions$ = hot('a', {
       a: TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({
-        linkInformation: { success: true },
+        linkInformation: { success: true,  estimateLineItemId: 'estimateLineItemId', annotationGroupId: 'annoationGroupId'},
       }),
     });
 
     const effect = TestBed.inject(OrchestrationEffects);
-    const annotationGroup: AnnotationGroup = <any>{};
+    const estimateLineItemId = 'estimateLineItemId';
+    const annotationGroupId = 'annoationGroupId';
 
     expect(effect.linkAnnotation$).toBeObservable(
       hot('a', {
-        a: AnnotationsActions.linkAnnotationSuccess(annotationGroup),
+        a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId),
       })
     );
   });
@@ -1258,10 +1259,10 @@ describe('Orchestration effects', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureLinkUnlinkAnnotation$').and.returnValue(of(true));
 
-    const annotationGroup: AnnotationGroup = <any>{};
-
+    const estimateLineItemId = 'estimateLineItemId';
+    const annotationGroupId = 'annoationGroupId';
     actions$ = hot('a', {
-      a: AnnotationsActions.linkAnnotationSuccess(annotationGroup),
+      a: AnnotationsActions.linkAnnotationSuccess(estimateLineItemId, annotationGroupId),
     });
 
     const effect = TestBed.inject(OrchestrationEffects);

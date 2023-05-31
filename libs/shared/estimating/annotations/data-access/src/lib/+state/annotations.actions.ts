@@ -7,7 +7,7 @@ import {
   MeasurementReportRequest,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
-  UnlinkTakeoffId
+  UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -294,7 +294,7 @@ export const linkAnnotationGroup = createAction(
 
 export const linkAnnotationSuccess = createAction(
   '[Annotations] Link Annotation Success',
-  (linkedGroup: AnnotationGroup) => ({ linkedGroup })
+  ( estimateLineItemId: string, annotationGroupId: string) => ({estimateLineItemId, annotationGroupId})
 );
 
 export const unlinkTakeoffs = createAction(

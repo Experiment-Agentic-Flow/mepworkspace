@@ -693,17 +693,15 @@ export function annotationsReducer(
     }
 
     case linkAnnotationSuccess.type: {
-      //to be deleted after the implementation is done
-      //for now the linkedGroup is an empty object, so estimateLineItemId is undefined
-      if(!action.linkedGroup.estimateLineItemId){
-        break;
-      }
-
       const annotationGroups = [...state.annotationGroups];
-      const linkedAnnotationGroup = annotationGroups.find(anotationGroup => anotationGroup.id === action.linkedGroup.id);
+      const linkedAnnotationGroup = annotationGroups.find(anotationGroup => anotationGroup.id === action.annotationGroupId);
 
       const linkedAnnotationGroupClone = cloneDeep(linkedAnnotationGroup);
-      linkedAnnotationGroupClone.estimateLineItemId = action.linkedGroup.estimateLineItemId;
+      linkedAnnotationGroupClone.estimateLineItemId = action.estimateLineItemId;
+
+      linkedAnnotationGroupClone.annotations.forEach((annotation) => {
+        annotation.takeoffId = action.estimateLineItemId;
+      });
 
       const existingIndex = annotationGroups.findIndex(
         (existingGroup) => existingGroup.id === linkedAnnotationGroupClone.id

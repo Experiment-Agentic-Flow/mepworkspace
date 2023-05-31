@@ -73,7 +73,7 @@ export const linkLineItemAnnotation = createAction(
 
 export const linkLineItemAnnotationSuccess = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation Success',
-  props<{ linkInformation: { success: boolean; annotationGroup: AnnotationGroup}; }>()
+  props<{ linkInformation: { success: boolean;  estimateLineItemId: string; annotationGroupId: string}; }>()
 );
 
 export const linkLineItemAnnotationFailed = createAction('[TakeoffOrchestrator] Link LineItem Annotation Failed');
