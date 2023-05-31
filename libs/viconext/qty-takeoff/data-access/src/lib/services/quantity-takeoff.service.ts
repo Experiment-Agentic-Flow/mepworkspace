@@ -82,4 +82,7 @@ export class QuantityTakeoffService {
   private onErrorHandler(method, error: Error) {
     this.mepToastService.error(error.message);
   }
+  addTakeoffItem(takeoffItem: QuantityTakeoffItem): Observable<QuantityTakeoffItem> {
+    return this.httpClient.post<QuantityTakeoffItem>(this.quantityTakeoffConfig.quantityTakeoffURI, takeoffItem);
+  }
 }
