@@ -33,6 +33,7 @@
           [columnMinWidth]="200" 
           [hoverStateEnabled]="true"
         >      
+          <dxo-scrolling mode="infinite"></dxo-scrolling>  
           <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('componentGroupBefore') }}" dataField="before" cellTemplate="beforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('componentGroupAfter') }}" dataField="after" cellTemplate="afterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
@@ -79,7 +80,8 @@
           [showColumnLines]="true" 
           [columnMinWidth]="200" 
           [hoverStateEnabled]="true"
-        >      
+        >    
+          <dxo-scrolling mode="infinite"></dxo-scrolling>  
           <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('productBefore') }}" dataField="productBefore" cellTemplate="productBeforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('productAfter') }}" dataField="productAfter" cellTemplate="productAfterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
