@@ -5,9 +5,11 @@ import { featureScopeName } from '../../../transloco.scope';
 import { DimensionCellTemplateComponent } from '../templates/dimension-cell-template.component';
 
 @Injectable()
-export class PressureClassesGridColumnDefinition {
+export class DimensionsGridColumnDefinition {
 
   constructor(private translocoService: TranslocoService) { }
+
+  shape: string;
 
   get gauge() {
     return createColumnOptions({
@@ -48,7 +50,7 @@ export class PressureClassesGridColumnDefinition {
   }
 
   private getDimensionCaption(): string {
-    const caption = this.translocoService.translate(`${featureScopeName}.standards.pressureClass.dimension`);
+    const caption = this.translocoService.translate(`${featureScopeName}.standards.pressureClass.${this.shape.toLowerCase()}.label`);
     return caption;
   }
 

@@ -11,6 +11,7 @@ import { QuantityTakeoffManagerFacade } from '@hcworkspace/viconext/qty-takeoff/
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
+import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 
 @Component({
   selector: 'mep-takeoff-item-grid',
@@ -89,15 +90,31 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     }
   };
 
+  readOnlyCellLookupData = (cell) => {
+    let dataField = cell.column.dataField;
+    let itemType = cell.row.data.itemType;
+    let isReadOnlyCell = false;
+
+    let validatedResult = this.validateIsReadOnlyField(dataField, itemType);
+
+    if (!validatedResult) {
+      isReadOnlyCell = true;
+    }
+    return {
+      isReadOnly: isReadOnlyCell
+    };
+  }
+
   setUpGridOptions() {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.hoverStateEnabled = false;
     this.gridOptions.disabled = false;
-    this.gridOptions.allowColumnResizing = false;
-    this.gridOptions.extensionMethods = createExtensionMethods({
+    this.gridOptions.allowColumnResizing = false ;
+    this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.loadCellLookupData,
+      readOnlyCellLookupData: this.readOnlyCellLookupData,
     });
     this.gridOptions.toolbarOptions.items = [
       {
@@ -109,6 +126,7 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.trimValues = true;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.selection.mode = 'single';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.onSelectionChanged = (e) => this.onGridRowSelectionChange(e);
@@ -116,6 +134,27 @@ export class TakeoffItemGridComponent implements OnInit, OnChanges, AfterViewIni
 
   refreshGrid() {
     this.mepGrid.dxGrid?.instance?.refresh();
+  }
+  
+  onEditorPreparing(e) {
+    let dataField = e.dataField;
+    let itemType = e.row?.data.itemType;
+
+    let validatedResult = this.validateIsReadOnlyField(dataField, itemType);
+    if (!validatedResult) {
+      e.component.cancelEditData();
+    }
+  }
+
+  validateIsReadOnlyField(dataField, itemType) {
+    if (dataField !== 'itemDescription' && dataField !== 'itemType') {
+      let appropriateTakeoffQuantities  = this.gridConfig.getValues(itemType);
+      let isExists;
+      if (appropriateTakeoffQuantities) {
+        isExists = appropriateTakeoffQuantities.find(tq => tq === dataField);
+      }
+      return isExists;
+    }
   }
 
   onGridRowSelectionChange(e){
