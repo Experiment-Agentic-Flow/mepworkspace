@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
 import { act, Actions, createEffect, ofType } from '@ngrx/effects';
-import { debounceTime, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { debounceTime, map, switchMap, withLatestFrom, catchError } from 'rxjs/operators';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
@@ -11,15 +11,18 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { of } from 'rxjs';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
   constructor(
-    private actions$: Actions, 
+    private actions$: Actions,
     private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private assemblyTakeoffService: AssemblyTakeoffService,
-    private store: Store
+    private store: Store,
+    private toastService: ToastService
   ) {}
 
   contentLoading$ = createEffect(() =>
@@ -33,10 +36,18 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.contentSelected),
       withLatestFrom(this.stateService.contentProviders$),
-      switchMap(([action, providers]) => {
-        return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId);
-      }),
-      map((content) => AssemblyTakeoffAction.contentDetailsLoaded({ content }))
+      switchMap(([action, providers]) =>
+        providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
+          map((content) => {
+            return AssemblyTakeoffAction.contentDetailsLoaded({ content })
+          }),
+          catchError((error) => {
+            this.toastService.error('Same error message');
+            return of(SharedTakeoffActions.takeoffContentLoadingFailure({ error }));
+          })
+        )
+      ),
+      //map((content) => AssemblyTakeoffAction.contentDetailsLoaded({ content }))
     )
   );
 
@@ -95,7 +106,7 @@ export class AssemblyTakeoffEffects {
       ofType(AssemblyTakeoffAction.assemblyCountChanged, AssemblyTakeoffAction.assemblyLengthChanged),
       withLatestFrom(this.assemblyTakeoffFacade.assemblyCount$, this.assemblyTakeoffFacade.assemblyLength$, this.assemblyTakeoffFacade.assemblyItems$),
       debounceTime(100), // Length/count can both be updated simultaneously for length/count assemblies. We only want to make one request if possible
-      switchMap(([action, count, length, items]) => { 
+      switchMap(([action, count, length, items]) => {
         return this.assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor(length, count, items).pipe(
           map( (response) => SharedTakeoffActions.takeoffPriceAndLaborCalculated({ price: response.unitPrice, priceQuantity: 1, priceTotal: response.totalPrice, labor: response.unitLabor, laborQuantity: 1, laborTotal: response.totalLabor })
         ))
