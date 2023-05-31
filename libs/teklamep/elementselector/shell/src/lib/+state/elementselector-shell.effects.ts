@@ -142,8 +142,7 @@ export class ElementSelectorEffects {
             });
           }),
           catchError((err) => of(sharedActions.displayError({ newError: err })))
-        )),
-      catchError((err) => of(sharedActions.displayError({ newError: err })))
+        ))
     ));
 
   // /**
@@ -163,10 +162,7 @@ export class ElementSelectorEffects {
           }),
           catchError((err) => of(sharedActions.displayError({ newError: err })))
         )
-      ),
-      catchError((err) => of(sharedActions.displayError({ newError: err })))
-    )
-  );
+      )));
 
   /**
    * Load manufacturers effect
@@ -213,9 +209,7 @@ export class ElementSelectorEffects {
                 : noContentAction;
             }),
             catchError((err) => of(sharedActions.displayError({ newError: err }))));
-      }),
-      catchError((err) => of(sharedActions.displayError({ newError: err })))
-    )
+      }))
   );
 
   /**
@@ -297,15 +291,12 @@ export class ElementSelectorEffects {
           )
           .pipe(
             map((selectablePropertiesResult) => actions.loadSelectablePropertiesContentSuccess({
-                selectablePropertiesContent: selectablePropertiesResult.selectableItems,
-                components: selectablePropertiesResult.components,
-                noContent: selectablePropertiesResult.components.length === 0,
-              })),
+              selectablePropertiesContent: selectablePropertiesResult.selectableItems,
+              components: selectablePropertiesResult.components,
+              noContent: selectablePropertiesResult.components.length === 0,
+            })),
             catchError((err) => of(sharedActions.displayError({ newError: err })))
-          )),
-      catchError((err) => of(sharedActions.displayError({ newError: err })))
-    )
-  );
+          ))));
 
   /**
    * Load selectable properties header effect
@@ -338,28 +329,24 @@ export class ElementSelectorEffects {
           map((editComponentQueryResult) =>
             editComponentQueryResult
               ? actions.loadToBeEditedComponentSuccess({
-                editComponent: editComponentQueryResult,
-              })
+                  editComponent: editComponentQueryResult,
+                })
               : // we show a warning, if the component is invalid
-              actions.loadToBeEditedComponentFail({
-                errorObject: errorUtil.wrongEditComponent,
-                errorType: errorUtil.warningType,
-              }),
-
+                actions.loadToBeEditedComponentFail({
+                  errorObject: errorUtil.wrongEditComponent,
+                  errorType: errorUtil.warningType,
+                })
           ),
-          catchError(err => of(actions.loadToBeEditedComponentFail({
-            errorObject: err,
-            errorType: errorUtil.errorType,
-          }))
+          catchError((err) =>
+          of(
+            actions.loadToBeEditedComponentFail({
+              errorObject: err,
+              errorType: errorUtil.errorType,
+            })
+          ) 
+        ))))
+  );
 
-          )
-        )
-      ),
-       catchError(err => of(actions.loadToBeEditedComponentFail({
-        errorObject: err,
-        errorType: errorUtil.errorType,
-       })))
-       ));
 
   /**
    * Load edit component fail effect
