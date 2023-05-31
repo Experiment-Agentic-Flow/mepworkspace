@@ -39,7 +39,7 @@ this.actions$.pipe(
     action => {
       return this.supplyService.getSupplyOptionsWithCurrentState(action.projectId, action.supplyId, action.viewSupply).pipe(
         map(
-          (response: SupplyEntity) => SupplyActions.updateSupplyOptionsSuccess({supply: response})
+          (response: SupplyEntity) => SupplyActions.updateSupplyOptionsSuccess({supply: response, withUlteriorGetPhaseFaultLevels: action.withUlteriorGetPhaseFaultLevels})
         ),
         catchError((error) => of(SupplyActions.updateSupplyOptionsFailure({error}))
       )
@@ -111,9 +111,8 @@ this.actions$.pipe(
       let getFaultLevelsRequest = {} as GetFaultLevelsRequest;
       
       if(action.typeOfFaultLevel === "Phase"){
-        // console.log("action.changedFaultLevelsProperty: " + action.changedFaultLevelsProperty);
         // console.log("type: " + action.typeOfFaultLevel);
-        // console.log("systemEarthing: " + (isTnSystemEarthing(supply!.systemEarthing!) ? "TN" : "TT"));
+        // console.log("action.changedProperty: " + action.changedProperty);
         // console.log("phase: " + (isThreePhase(supply!.phase!) ? 3 : 1));
         // console.log("nominalVoltage: " + (isThreePhase(supply!.phase!) ? supply!.nominalThreePhaseVoltage! : supply!.nominalSinglePhaseVoltage!));
         // console.log("supply!.phaseFaultLevels!.faultCurrent!: " + supply!.phaseFaultLevels!.faultCurrent!);
@@ -123,9 +122,8 @@ this.actions$.pipe(
         // console.log("supply!.phaseFaultLevels!.xe!: " + supply!.phaseFaultLevels!.xe!);
 
         getFaultLevelsRequest = {
-          changedFaultLevelsProperty: action.changedFaultLevelsProperty,
           type: action.typeOfFaultLevel,
-          systemEarthing: isTnSystemEarthing(supply!.systemEarthing!) ? "TN" : "TT",
+          changedProperty: action.changedProperty,
           phase: isThreePhase(supply!.phase!) ? 3 : 1,
           nominalVoltage: isThreePhase(supply!.phase!) ? supply!.nominalThreePhaseVoltage! : supply!.nominalSinglePhaseVoltage!,
           faultCurrent: supply!.phaseFaultLevels!.faultCurrent!,
@@ -136,9 +134,8 @@ this.actions$.pipe(
         };
       }
       else if(action.typeOfFaultLevel === "Earth"){
-        // console.log("action.changedFaultLevelsProperty: " + action.changedFaultLevelsProperty);
         // console.log("type: " + action.typeOfFaultLevel);
-        // console.log("systemEarthing: " + (isTnSystemEarthing(supply!.systemEarthing!) ? "TN" : "TT"));
+        // console.log("action.changedProperty: " + action.changedProperty);
         // console.log("phase: " + (isThreePhase(supply!.phase!) ? 3 : 1));
         // console.log("nominalVoltage: " + (isThreePhase(supply!.phase!) ? supply!.nominalThreePhaseVoltage! : supply!.nominalSinglePhaseVoltage!));
         // console.log("supply!.earthFaultLevels!.faultCurrent!: " + supply!.earthFaultLevels!.faultCurrent!);
@@ -148,9 +145,8 @@ this.actions$.pipe(
         // console.log("supply!.earthFaultLevels!.xe!: " + supply!.earthFaultLevels!.xe!);
 
         getFaultLevelsRequest = {
-          changedFaultLevelsProperty: action.changedFaultLevelsProperty,
           type: action.typeOfFaultLevel,
-          systemEarthing: isTnSystemEarthing(supply!.systemEarthing!) ? "TN" : "TT",
+          changedProperty: action.changedProperty,
           phase: isThreePhase(supply!.phase!) ? 3 : 1,
           nominalVoltage: isThreePhase(supply!.phase!) ? supply!.nominalThreePhaseVoltage! : supply!.nominalSinglePhaseVoltage!,
           faultCurrent: supply!.earthFaultLevels!.faultCurrent!,
@@ -170,7 +166,7 @@ this.actions$.pipe(
             // console.log("response.re: " + response.re);
             // console.log("response.xe: " + response.xe);
 
-            return SupplyActions.getFaultLevelsSuccess({typeOfFaultLevel: action.typeOfFaultLevel, faultLevels: response})
+            return SupplyActions.getFaultLevelsSuccess({typeOfFaultLevel: action.typeOfFaultLevel, faultLevels: response, withUlteriorGetEarthFaultLevels: action.withUlteriorGetEarthFaultLevels})
           }
         ),
         catchError((error) => {
@@ -187,13 +183,24 @@ this.actions$.pipe(
 
 callSupplyActionsUpdateSupplyOptions$ = createEffect(() =>
 this.actions$.pipe(
-  ofType(SupplyActions.update3PhaseVoltageSuccess, SupplyActions.update1PhaseVoltageSuccess,
-    SupplyActions.setSystemEarthing, SupplyActions.setProtectiveEquipotentialBonding, SupplyActions.fetchVoltageDropSettingsOptions),
+  ofType(SupplyActions.setSystemEarthing, SupplyActions.setProtectiveEquipotentialBonding, SupplyActions.fetchVoltageDropSettingsOptions),
   withLatestFrom(this.supplyFacade.fetchedProjectId$),
   withLatestFrom(this.supplyFacade.fetchedSupplyId$),
   withLatestFrom(this.supplyFacade.fetchedSupply$),
   switchMap(
-    ([[[action, projectId], supplyId], supply]) => [SupplyActions.updateSupplyOptions({projectId: projectId!, supplyId: supplyId!, viewSupply: supply!})]
+    ([[[action, projectId], supplyId], supply]) => [SupplyActions.updateSupplyOptions({projectId: projectId!, supplyId: supplyId!, viewSupply: supply!, withUlteriorGetPhaseFaultLevels: false})]
+  )
+)
+);
+
+callSupplyActionsUpdateSupplyOptionsWithUlteriorGetFaultLevels$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(SupplyActions.update3PhaseVoltageSuccess, SupplyActions.update1PhaseVoltageSuccess),
+  withLatestFrom(this.supplyFacade.fetchedProjectId$),
+  withLatestFrom(this.supplyFacade.fetchedSupplyId$),
+  withLatestFrom(this.supplyFacade.fetchedSupply$),
+  switchMap(
+    ([[[action, projectId], supplyId], supply]) => [SupplyActions.updateSupplyOptions({projectId: projectId!, supplyId: supplyId!, viewSupply: supply!, withUlteriorGetPhaseFaultLevels: true})]
   )
 )
 );
@@ -210,7 +217,7 @@ this.actions$.pipe(
         return [SupplyActions.update3PhaseVoltage({voltage: supply!.nominalSinglePhaseVoltage!})];
       }
       else{
-        return [SupplyActions.updateSupplyOptions({projectId: projectId!, supplyId: supplyId!, viewSupply: supply!})];
+        return [SupplyActions.updateSupplyOptions({projectId: projectId!, supplyId: supplyId!, viewSupply: supply!, withUlteriorGetPhaseFaultLevels: true})];
       }
     }
   )
@@ -230,7 +237,7 @@ getFaultLevelsForFaultLevelFaultCurrent$ = createEffect(() =>
 this.actions$.pipe(
   ofType(SupplyActions.setFaultLevelFaultCurrent),
   switchMap(
-    action => [SupplyActions.getFaultLevels({typeOfFaultLevel: action.typeOfFaultLevel, changedFaultLevelsProperty: "FaultCurrent"})]
+    action => [SupplyActions.getFaultLevels({typeOfFaultLevel: action.typeOfFaultLevel, changedProperty: "FaultCurrent", withUlteriorGetEarthFaultLevels: false})]
   )
 )
 );
@@ -239,7 +246,7 @@ getFaultLevelsForFaultLevelPowerFactor$ = createEffect(() =>
 this.actions$.pipe(
   ofType(SupplyActions.setFaultLevelPowerFactor),
   switchMap(
-    action => [SupplyActions.getFaultLevels({typeOfFaultLevel: action.typeOfFaultLevel, changedFaultLevelsProperty: "PowerFactor"})]
+    action => [SupplyActions.getFaultLevels({typeOfFaultLevel: action.typeOfFaultLevel, changedProperty: "PowerFactor", withUlteriorGetEarthFaultLevels: false})]
   )
 )
 );
@@ -248,7 +255,7 @@ getFaultLevelsForFaultLevelZe$ = createEffect(() =>
 this.actions$.pipe(
   ofType(SupplyActions.setFaultLevelZe),
   switchMap(
-    action => [SupplyActions.getFaultLevels({typeOfFaultLevel: action.typeOfFaultLevel, changedFaultLevelsProperty: "Ze"})]
+    action => [SupplyActions.getFaultLevels({typeOfFaultLevel: action.typeOfFaultLevel, changedProperty: "Ze", withUlteriorGetEarthFaultLevels: false})]
   )
 )
 );
@@ -257,7 +264,7 @@ getFaultLevelsForFaultLevelRe$ = createEffect(() =>
 this.actions$.pipe(
   ofType(SupplyActions.setFaultLevelRe),
   switchMap(
-    action => [SupplyActions.getFaultLevels({typeOfFaultLevel: action.typeOfFaultLevel, changedFaultLevelsProperty: "Re"})]
+    action => [SupplyActions.getFaultLevels({typeOfFaultLevel: action.typeOfFaultLevel, changedProperty: "Re", withUlteriorGetEarthFaultLevels: false})]
   )
 )
 );
@@ -266,7 +273,41 @@ getFaultLevelsForFaultLevelXe$ = createEffect(() =>
 this.actions$.pipe(
   ofType(SupplyActions.setFaultLevelXe),
   switchMap(
-    action => [SupplyActions.getFaultLevels({typeOfFaultLevel: action.typeOfFaultLevel, changedFaultLevelsProperty: "Xe"})]
+    action => [SupplyActions.getFaultLevels({typeOfFaultLevel: action.typeOfFaultLevel, changedProperty: "Xe", withUlteriorGetEarthFaultLevels: false})]
+  )
+)
+);
+
+getPhaseFaultLevelsAfterUpdateSupplyOptions$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(SupplyActions.updateSupplyOptionsSuccess),
+  switchMap(
+    action => {
+      if(action.withUlteriorGetPhaseFaultLevels){
+        // It is irrelevant as far as the service is concerned if the changedProperty is "NominalVoltage" or if the changedProperty is "Phase",
+        // thus the following code works ok for both NominalVoltage or Phase changes.
+        return [SupplyActions.getFaultLevels({ typeOfFaultLevel: "Phase", changedProperty: "NominalVoltage", withUlteriorGetEarthFaultLevels: true})];
+      }
+      
+      return [SupplyActions.noAction()];
+    }
+  )
+)
+);
+
+getEarthFaultLevelsAfterGetFaultLevels$ = createEffect(() =>
+this.actions$.pipe(
+  ofType(SupplyActions.getFaultLevelsSuccess),
+  switchMap(
+    action => {
+      if(action.withUlteriorGetEarthFaultLevels){
+        // It is irrelevant as far as the service is concerned if the changedProperty is "NominalVoltage" or if the changedProperty is "Phase",
+        // thus the following code works ok for both NominalVoltage or Phase changes. 
+        return [SupplyActions.getFaultLevels({ typeOfFaultLevel: "Earth", changedProperty: "NominalVoltage", withUlteriorGetEarthFaultLevels: false})];
+      }
+      
+      return [SupplyActions.noAction()];
+    }
   )
 )
 );

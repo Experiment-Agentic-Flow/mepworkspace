@@ -13,6 +13,16 @@
         &nbsp;
         <input type="text" [(ngModel)]="supply.description" name="Description" />
       </div>
+      <!-- TODO delete -->
+      <br>
+      <mep-supply-fault-levels
+        [phaseFaultLevels]="supply.phaseFaultLevels"
+        [earthFaultLevels]="supply.earthFaultLevels"
+        [phaseFaultLevelsOptions]="phaseFaultLevelsOptions"
+        [earthFaultLevelsOptions]="earthFaultLevelsOptions"
+        (isValidPhaseFaultLevels)="isValidPhaseFaultLevels=$event"
+        (isValidEarthFaultLevels)="isValidEarthFaultLevels=$event">
+      </mep-supply-fault-levels>
     </section>
     <section id="connection-section">
       <h3>Connection</h3>
@@ -66,7 +76,8 @@
         [ttEarthingSettings]="supply.ttEarthingSettings"
         (isValid)="isValidSystemEarthing=$event">
       </mep-supply-system>
-      <br>
+      <!-- TODO uncomment -->
+      <!-- <br>
       <mep-supply-fault-levels
         [phaseFaultLevels]="supply.phaseFaultLevels"
         [earthFaultLevels]="supply.earthFaultLevels"
@@ -74,7 +85,7 @@
         [earthFaultLevelsOptions]="earthFaultLevelsOptions"
         (isValidPhaseFaultLevels)="isValidPhaseFaultLevels=$event"
         (isValidEarthFaultLevels)="isValidEarthFaultLevels=$event">
-      </mep-supply-fault-levels>
+      </mep-supply-fault-levels> -->
     </section>
   
     <br>
