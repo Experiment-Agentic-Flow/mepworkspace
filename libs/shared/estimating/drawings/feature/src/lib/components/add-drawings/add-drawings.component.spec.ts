@@ -96,9 +96,24 @@ describe('AddDrawingsComponent', () => {
             parentId: undefined, // should discard root project id
             type: FOLDER_TYPE,
             selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
           },
-          { id: 'File_1_Id', name: 'File_1.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
-          { id: 'File_2_Id', name: 'File_2.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
+          {
+            id: 'File_1_Id',
+            name: 'File_1.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_2_Id',
+            name: 'File_2.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
         ] as DrawingFileOrFolder[]);
         done();
       });
@@ -123,8 +138,16 @@ describe('AddDrawingsComponent', () => {
             parentId: undefined, // should discard root project id
             type: FOLDER_TYPE,
             selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
           },
-          { id: 'File_1_Id', name: 'File_1.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
+          {
+            id: 'File_1_Id',
+            name: 'File_1.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
         ] as DrawingFileOrFolder[]);
         done();
       });
@@ -150,12 +173,27 @@ describe('AddDrawingsComponent', () => {
         parentId: 'Folder_1_Id',
         type: FILE_TYPE,
         selected: false,
+        icon: './assets/shared/images/folder-closed.svg',
       } as DrawingFileOrFolder);
 
       component.activeFiles$.pipe(take(1)).subscribe((activeFiles) => {
         expect(activeFiles).toEqual([
-          { id: 'File_1_Id', name: 'File_1.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: true },
-          { id: 'File_2_Id', name: 'File_2.pdf', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: false },
+          {
+            id: 'File_1_Id',
+            name: 'File_1.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: true,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
+          {
+            id: 'File_2_Id',
+            name: 'File_2.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-closed.svg',
+          },
         ]);
         done();
       });
@@ -310,6 +348,7 @@ describe('AddDrawingsComponent', () => {
         parentId: undefined,
         type: FOLDER_TYPE,
         selected: true,
+        icon: './assets/shared/images/folder-closed.svg',
       });
       component.onFolderSelectionChanged({
         id: 'Folder_1_Id',
@@ -317,6 +356,7 @@ describe('AddDrawingsComponent', () => {
         parentId: undefined,
         type: FOLDER_TYPE,
         selected: true,
+        icon: './assets/shared/images/folder-closed.svg',
       });
 
       component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
@@ -343,6 +383,7 @@ describe('AddDrawingsComponent', () => {
         parentId: undefined,
         type: FOLDER_TYPE,
         selected: true,
+        icon: './assets/shared/images/folder-closed.svg',
       });
       component.onFolderSelectionChanged({
         id: 'Folder_1_Id',
@@ -350,6 +391,7 @@ describe('AddDrawingsComponent', () => {
         parentId: undefined,
         type: FOLDER_TYPE,
         selected: false,
+        icon: './assets/shared/images/folder-closed.svg',
       });
 
       component.selectedFileIds$.pipe(take(1)).subscribe((selectedFileIds) => {
