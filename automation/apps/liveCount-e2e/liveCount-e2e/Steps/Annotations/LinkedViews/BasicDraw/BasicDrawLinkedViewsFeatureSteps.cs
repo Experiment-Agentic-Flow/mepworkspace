@@ -1,13 +1,8 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.Header;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.Arrow.BasicDraw;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -22,52 +17,39 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
     //Coordinate Data
     CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-
-    //Annotation Properties Data - Imperial
-    Imperial annotationPropertiesImperialDefaultLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Imperial.json"))[0];
-    Imperial annotationPropertiesImperialCustomLayerStyle = JsonConvert.DeserializeObject<List<Imperial>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Imperial.json"))[1];
-
-    //Annotation Properties Data - Metric
-    Metric annotationPropertiesMetricDefaultLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Metric.json"))[0];
-    Metric annotationPropertiesMetricCustomLayerStyle = JsonConvert.DeserializeObject<List<Metric>>(File.ReadAllText(@"TestData/Arrow/BasicDraw/Metric.json"))[1];
+    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasLayerHelper _canvasLayerHelper;
+    private CanvasContextMenuPage _canvasContextMenuPage;
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private CanvasSnackbarPage _canvasSnackbarPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-    private HeaderPage _headerPage;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private SettingsStyleHelper _settingsStyleHelper;
+    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private WaitHelper _waitHelper;
 
     public BasicDrawLinkedViewsFeatureSteps
      (
      CanvasAnnotationHelper canvasAnnotationHelper,
-     CanvasLayerHelper canvasLayerHelper,
+     CanvasContextMenuPage canvasContextMenuPage,
+     CanvasDrawingDropdownPage canvasDrawingDropdownPage,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      CanvasSnackbarPage canvasSnackbarPage,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-     HeaderPage headerpage,
-     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-     SettingsStyleHelper settingsStyleHelper,
+     GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
      WaitHelper waitHelper
      )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _canvasLayerHelper = canvasLayerHelper;
+      _canvasContextMenuPage = canvasContextMenuPage;
+      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _canvasSnackbarPage = canvasSnackbarPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _headerPage = headerpage;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
-      _settingsStyleHelper = settingsStyleHelper;
+      _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _waitHelper = waitHelper;
     }
 
@@ -87,8 +69,60 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
     [When(@"the estimator retrieves the linked view on same drawing")]
     public void WhenTheEstimatorRetrievesTheLinkedViewOnSameDrawing()
     {
-   
+      int[] xyCoords = { xy250CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord };
+      int[] xyCoords1 = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+      // small nap to allow mouse movement to complete and flyout link to be displayed
+      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationPage.ClickFollowTakeoffLink();
+      // small nap to allow saved view to be retrieved and canvas refresh
+      _waitHelper.PowerNap("medium");
     }
+    [Then(@"the estimator validates the context menu is shown for linked view at retirieved location")]
+    public void ThenTheEstimatorValidatesTheContextMenuIsShownForLinkedViewAtRetirievedLocation()
+    {
+      _canvasAnnotationHelper.MoveMouseToXYCoordRightClick(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord);
+      Assert.True(_canvasContextMenuPage.IsContextMenuVisible());
+    }
+
+    [When(@"the estimator draws a linked view across two drawings")]
+    public void WhenTheEstimatorDrawsALinkedViewAcrossTwoDrawings()
+    {
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoords1 = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+      int[] xyCoords2 = { xy250CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord };
+     
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      // draws  linked view on drawing 1
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("LinkedView", "Click", xyCoords);
+      // changes to drawing 2 and sets view
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      // draws linked view on drawing 2
+      _canvasSnackbarPage.ClickSnackbarNextButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+      // must move off linked view annotation to have link be displayed on move back to annotation
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
+
+    }
+
+    [When(@"the estimator retrieves the linked view on drawing one")]
+    public void WhenTheEstimatorRetrievesTheLinkedViewOnDrawingOne()
+    {
+      int[] xyCoords1 = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+
+      // move back to linked view to display link and retrieve view
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+      // small nap to allow mouse movement to complete and flyout link to be displayed
+      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationPage.ClickFollowTakeoffLink();
+      // small nap to allow saved view to be retrieved and canvas refresh
+      _waitHelper.PowerNap("medium");
+    }
+
 
 
 
