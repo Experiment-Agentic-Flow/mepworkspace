@@ -113,7 +113,6 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
-import { ToolsService } from '../../services/tools.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
@@ -129,7 +128,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingsFacade: DrawingsFacade;
   let scalesService: ScalesService;
   let toolsProvider: ToolsProvider;
-  let toolsService: ToolsService;
   let activeCanvasService: ActiveCanvasService;
   let canvasCallbackHandler: CanvasCallbackHandler;
   let canvasManager: CanvasManager;
@@ -158,8 +156,6 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     multiWindowService = MockService(MultiWindowService);
     spyOn(multiWindowService, 'onMessage').and.returnValue(EMPTY as Observable<Message>);
-
-    toolsService = MockService(ToolsService);
 
     canvasCommandBuilder = MockService(CanvasCommandBuilder);
 
@@ -416,7 +412,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: AnnotationSerializer, useFactory: () => annotationSerializer },
         { provide: CanvasCommandBuilder, useValue: canvasCommandBuilder },
         { provide: ExportService, useValue: exportService },
-        { provide: ToolsService, useFactory: () => toolsService },
         { provide: Store, useFactory: () => ({ select: () => EMPTY, dispatch: () => {}, pipe: () => {} }) },
         { provide: StateService, useFactory: () => stateService },
         { provide: CanvasCallbackHandler, useFactory: () => canvasCallbackHandler },
@@ -5070,7 +5065,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         result: false,
       },
     ].forEach((value) => {
-      it(`should show/hide renameMenuOptions based on the feature flag ${value.isAutoRenameDrawingEnabled}, showManualRenameDrawing ${value.showManualRenameDrawing} 
+      it(`should show/hide renameMenuOptions based on the feature flag ${value.isAutoRenameDrawingEnabled}, showManualRenameDrawing ${value.showManualRenameDrawing}
       and showAutoRenameDrawing ${value.showAutoRenameDrawing}`, () => {
         stateService.autoRenameDrawingEnabled$ = of(value.isAutoRenameDrawingEnabled);
         component.showManualRenameDrawing = value.showManualRenameDrawing;

@@ -81,7 +81,6 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { ToolsProvider } from '../../services/tools.provider';
-import { ToolsService } from '../../services/tools.service';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -282,7 +281,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stylesFacade: StylesFacade,
     private toastService: ToastService,
     private toolsProvider: ToolsProvider,
-    private toolsService: ToolsService,
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
@@ -1726,7 +1724,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   /* istanbul ignore next */
   onDrawQuickCountResults(e: { items: QuickcountResultItem[]; imageHeight: number }): void {
-    const command = this.toolsService.buildSimpleCommand(COMMAND.drawQuickCountResults, e);
+    const command = this.canvasCommandBuilder.buildSimpleCommand(COMMAND.drawQuickCountResults, e);
     this.processCommand(command);
   }
 
