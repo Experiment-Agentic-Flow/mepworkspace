@@ -1,4 +1,31 @@
-export interface QuantityTakeoffItemType {
-  id: string; 
-  name: string
+export enum QuantityTakeoffItemType {
+  manual,
+  beamProfiled,
+  beamRectangular,
+  cableTray,
+  cableTrayFitting,
+  columnProfiled,
+  columnRectangular,
+  curtainWall,
+  curtainWallFrame,
+  curtainWallPanel,
+  door,
+  ductFitting,
+  ductRectangular,
+  ductRound,
+  equipment,
+  lightFixture,
+  object,
+  opening,
+  pipeAndConduit,
+  pipeFitting,
+  railing,
+  rebar,
+  roof,
+  room,
+  slab,
+  stair,
+  surface,
+  wall,
+  window
 }
