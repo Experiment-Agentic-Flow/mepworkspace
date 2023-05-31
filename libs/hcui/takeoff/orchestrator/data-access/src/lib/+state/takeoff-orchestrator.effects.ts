@@ -108,11 +108,11 @@ export class TakeoffOrchestratorEffects {
         );
 
         const onLinkAnnotationFailed$ = hub
-          .on<boolean>('LinkLineItemAnnotationError')
+          .on<{ errorMessage?: string }>('LinkLineItemAnnotationError')
           .pipe(
-            map( _ => {
+            map( (linkErrorInformation) => {
               this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.failedLink'));
-              return TakeoffOrchestratorActions.linkLineItemAnnotationError();
+              return TakeoffOrchestratorActions.linkLineItemAnnotationError({ linkErrorInformation: linkErrorInformation });
             })
           );
 
@@ -233,8 +233,8 @@ export class TakeoffOrchestratorEffects {
           switchMap(() => {
             return EMPTY;
           }),
-          catchError(() => {
-            return of(TakeoffOrchestratorActions.linkLineItemAnnotationError());
+          catchError((error) => {
+            return of(TakeoffOrchestratorActions.linkLineItemAnnotationError({ linkErrorInformation: { errorMessage: error } }));
           })
         )
       )
