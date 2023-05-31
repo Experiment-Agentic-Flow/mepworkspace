@@ -713,7 +713,8 @@
       "noScale": "Kein Masstab",
       "noScaleSet": "Kein Massstab gesetzt",
       "calibrateDrawing": "Zeichnung kalibrieren"
-    }
+    },
+    "assemblyLibraryUnavailable":"[Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>]"
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Gruppen definieren",

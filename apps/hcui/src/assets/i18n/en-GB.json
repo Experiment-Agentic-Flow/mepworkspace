@@ -715,7 +715,8 @@
       "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "calibrateDrawing": "Calibrate Drawing"
-    }
+    },
+    "assemblyLibraryUnavailable":"Assembly Library is temporarily unavailable. <b>Work can continue in the rest of Estimation MEP</b>"	
   },
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
@@ -1352,13 +1353,13 @@
       "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
       "directLabourSubTotal": "Direct Labor Sub-Total",
       "labourSubTotal": "Labour Sub-Total",
-      "quantityAtRate": "({{quantity}} @ {{rate}})", 
+      "quantityAtRate": "({{quantity}} @ {{rate}})",
       "rateTypeList": {
         "hours": "Hours",
         "days": "Days",
         "weeks": "Weeks",
         "months": "Months"
-      }      
+      }
     },
     "drawings": {
       "drawingsSheet": "Drawings",
