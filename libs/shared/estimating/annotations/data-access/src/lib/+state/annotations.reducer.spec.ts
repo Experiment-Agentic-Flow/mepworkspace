@@ -2787,11 +2787,13 @@ describe('Annotations Reducer', () => {
   describe('linkAnnotationSuccess', () => {
     it('should update the annotationGroups with linkedAnnotationGroup on linkAnnotationSuccess', () => {
       const state = {
-        ...initialState,
         annotationGroups: [
           {
             id: '111',
-            annotations: [],
+            annotations: [
+              { takeoffId: '999' },
+              { takeoffId: '999' },
+            ],
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
@@ -2799,65 +2801,38 @@ describe('Annotations Reducer', () => {
           },
           {
             id: '222',
-            annotations: [],
+            annotations: [
+              { takeoffId: '999' },
+              { takeoffId: '999' },
+            ],
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
             measureType: 'count',
           },
         ]
-      };
-      const linkedAnnotationGroup: AnnotationGroup = {
+      } as AnnotationsState;
+      
+      const linkedAnnotationGroup = {
         id: '111',
-        annotations: [],
-        drawingId: '222',
-        estimateId: '333',
         estimateLineItemId: '999',
-        measureType: 'count',
+        annotations: [
+          { takeoffId: '999' },
+          { takeoffId: '999' },
+        ],
       };
 
-      const action = annotationsActions.linkAnnotationSuccess(linkedAnnotationGroup);
+      const action = annotationsActions.linkAnnotationSuccess(linkedAnnotationGroup.estimateLineItemId, linkedAnnotationGroup.id);
       const result: AnnotationsState = annotationsReducer(state, action);
 
-      expect(result.annotationGroups).toContain(linkedAnnotationGroup);
-    });
-
-    // this test should be removed after the service side implementation (returning the linked annotation group) will be done
-    it('should not update the state if the linked annotation group does not have estimateLineItemId set on linkAnnotationSuccess', () => {
-      const state = {
-        ...initialState,
-        annotationGroups: [
-          {
-            id: '111',
-            annotations: [],
-            drawingId: '222',
-            estimateId: '333',
-            estimateLineItemId: null,
-            measureType: 'count',
-          },
-          {
-            id: '222',
-            annotations: [],
-            drawingId: '222',
-            estimateId: '333',
-            estimateLineItemId: '123456',
-            measureType: 'count',
-          },
-        ]
-      };
-      const linkedAnnotationGroup: AnnotationGroup = {
-        id: '111',
-        annotations: [],
-        drawingId: '222',
-        estimateId: '333',
-        estimateLineItemId: undefined,
-        measureType: 'count',
-      };
-
-      const action = annotationsActions.linkAnnotationSuccess(linkedAnnotationGroup);
-      const result: AnnotationsState = annotationsReducer(state, action);
-
-      expect(result.annotationGroups).toEqual(state.annotationGroups);
+      expect(result.annotationGroups[0].estimateLineItemId).toEqual(linkedAnnotationGroup.estimateLineItemId);
+      result.annotationGroups[0].annotations.forEach((annotation) => {
+        expect(annotation.takeoffId).toEqual(linkedAnnotationGroup.estimateLineItemId);
+      });
+      expect(result.annotationGroups[1].estimateLineItemId).toEqual('123456');
+      result.annotationGroups[1].annotations.forEach((annotation) => {
+        expect(annotation.takeoffId).toEqual(linkedAnnotationGroup.estimateLineItemId);
+      });
     });
   });
 
