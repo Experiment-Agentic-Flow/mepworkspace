@@ -1,0 +1,89 @@
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+
+import { CorrespondenceFrequencyTemplateComponent } from './correspondence-frequency-template.component';
+import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
+import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { Component } from '@angular/core';
+
+@Component({
+  template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
+    <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="correspondenceFrequencyTemplate"></dxi-column>
+    <mep-correspondence-frequency-template></mep-correspondence-frequency-template>
+  </dx-data-grid>`,
+})
+
+class WrapperComponent {
+  dataSource = [
+    {
+          id: 1,
+          type: 'contractorRequestDistributorRelationship',
+          typeValue: false,
+          selectedFrequency: '40hz',
+          selectedContacts: [
+            {
+              "id": 1,
+              "email": "abc@xyz.com"
+            }
+          ]
+    },
+  ];
+  dataField = '';
+  caption = '';
+};
+describe('CorrespondenceFrequencyTemplateComponent', () => {
+  let component: WrapperComponent;
+  let fixture: ComponentFixture<WrapperComponent>;
+  const columnMockData = [
+    {
+      dataField: 'frequency',
+      caption: 'Frequency',
+      expectedText: '',
+      expectedRow: '0',
+      expectField: 'frequency',
+    },
+  ];
+  const translocoLocaleServiceStub = <any>{
+    localizeNumber() {},
+  };
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, DxDataGridModule, DxTemplateModule],
+      declarations: [ 
+        CorrespondenceFrequencyTemplateComponent,WrapperComponent 
+      ],  
+      providers: [
+        {
+          provide: TranslocoLocaleService,
+          useFactory: () => translocoLocaleServiceStub,
+        },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    })
+    .compileComponents();
+
+    fixture = TestBed.createComponent(WrapperComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  columnMockData.forEach((testData) => {
+    it(`should display text, data-test-row and data-test-field value for ${testData.caption}`, fakeAsync(() => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+      component.dataField = testData.dataField;
+      component.caption = testData.caption;
+      fixture.detectChanges();
+
+      tick(100);
+
+      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+      expect(cellTemplate.innerText).toEqual(testData.expectedText);
+      expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual(testData.expectedRow);
+    }));
+  });
+});
