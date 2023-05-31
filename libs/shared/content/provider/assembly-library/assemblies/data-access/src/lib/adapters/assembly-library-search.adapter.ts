@@ -41,10 +41,6 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
           return assemblyLibrarySearchResults;
         }),
         catchError((error) => {
-          if (error.status === 400) {
-            this.toastService.error(error.error.errors[''][0]);
-          }
-
           this.toastService.error('', 'toastError', 5000, [
             this.translocoService.translate('takeoff.assemblyLibraryUnavailable'),
           ]);

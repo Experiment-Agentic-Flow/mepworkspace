@@ -92,33 +92,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
       });
     });
 
-    it('should throw error when search text is an empty', () => {
-      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      const toastService = TestBed.inject(ToastService);
-      const error = {
-        status: 400,
-        error: {
-          errors: { '': ["'SearchText' should not be empty"] },
-        },
-      };
-
-      spyOn(assemblySearchService, 'getAssembliesByKeywordSearch').and.returnValues(throwError(error));
-      spyOn(toastService, 'error');
-
-      const emits = [];
-      subject.runPagedSearchQuery({ pageNumber: 1, pageSize: 1, searchTerm: '' }).subscribe(
-        (_) => {},
-        (error) => {
-          emits.push(error);
-        }
-      );
-
-      expect(emits[0]).toEqual(error);
-      expect(toastService.error).toHaveBeenCalledWith("'SearchText' should not be empty");
-    });
-
-    it('should show the toast error message when an error occurs', () => {
+    it('should throw error and show the toast error message when an error occurs', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
       const toastService = TestBed.inject(ToastService);
@@ -139,7 +113,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
           emits.push(error);
         }
       );
-      
+
       expect(emits[0]).toEqual(error);
       expect(toastService.error).toHaveBeenCalled();
       expect(translateSpy).toHaveBeenCalledWith('takeoff.assemblyLibraryUnavailable');
