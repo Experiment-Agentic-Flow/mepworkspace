@@ -73,6 +73,9 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'UnlinkLineItemAnnotationCompleted') {
               return EMPTY;
             }
+            if (eventName === 'UnlinkLineItemAnnotationError') {
+              return EMPTY;
+            }
             if (eventName === 'DeleteTakeoffCompleted') {
               return EMPTY;
             }
@@ -140,6 +143,9 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'UnlinkLineItemAnnotationCompleted') {
               return EMPTY;
             }
+            if (eventName === 'UnlinkLineItemAnnotationError') {
+              return EMPTY;
+            }
             if (eventName === 'DeleteTakeoffCompleted') {
               return EMPTY;
             }
@@ -203,6 +209,9 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'UnlinkLineItemAnnotationCompleted') {
             return EMPTY;
           }
+          if (eventName === 'UnlinkLineItemAnnotationError') {
+            return EMPTY;
+          }
           if (eventName === 'DeleteTakeoffCompleted') {
             return EMPTY;
           }
@@ -260,6 +269,9 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'UnlinkLineItemAnnotationCompleted') {
             return of(unlinkResultInformation);
           }
+          if (eventName === 'UnlinkLineItemAnnotationError') {
+            return EMPTY;
+          }
           if (eventName === 'DeleteTakeoffCompleted') {
             return EMPTY;
           }
@@ -297,6 +309,66 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(toastService.success).toHaveBeenCalledWith(message);
     });
 
+    it('should start hub, handle "UnlinkLineItemAnnotationError" event and show a error toast message', () => {
+      const message = 'Failed to unlink item from annotation';
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoffFeature.unlinkAnnotation.failedUnlink')
+        .and.returnValue(message);
+
+      const unlinkErrorInformation = { errorMessage: 'My error' };
+      const hub = {
+        on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
+          if (eventName === 'CreateLineItemsAnnotationCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'CreateLineItemsAnnotationError') {
+            return EMPTY;
+          }
+          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'UnlinkLineItemAnnotationError') {
+            return of(unlinkErrorInformation);
+          }
+          if (eventName === 'DeleteTakeoffCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'LinkLineItemAnnotationCompleted') {
+            return EMPTY;
+          }
+        }),
+      };
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: createAction(SIGNALR_HUB_UNSTARTED),
+      });
+
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: TakeoffOrchestratorActions.unlinkAnnotationFailed({
+            unlinkErrorInformation: unlinkErrorInformation,
+          }),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+      expect(toastService.error).toHaveBeenCalledOnceWith(message);
+    });
+
     it('should start hub, handle "DeleteTakeoffCompleted" event and show a success toast message', () => {
       const message = 'Successfully deleted';
       const toastService: ToastService = TestBed.inject(ToastService);
@@ -316,6 +388,9 @@ describe('TakeoffOrchestratorEffects', () => {
             return EMPTY;
           }
           if (eventName === 'UnlinkLineItemAnnotationCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'UnlinkLineItemAnnotationError') {
             return EMPTY;
           }
           if (eventName === 'DeleteTakeoffCompleted') {
@@ -374,6 +449,9 @@ describe('TakeoffOrchestratorEffects', () => {
             return EMPTY;
           }
           if (eventName === 'UnlinkLineItemAnnotationCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'UnlinkLineItemAnnotationError') {
             return EMPTY;
           }
           if (eventName === 'DeleteTakeoffCompleted') {
@@ -489,7 +567,7 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('unlinkLineItemsAnnotation$', () => {
-    it('should trigger the saga orchestration workflow by performing a request using unlinkAnnotation() method', () => {
+    it('should trigger the saga orchestration workflow by performing a request using unlinkLineItemAnnotation() method', () => {
       const item = {
         estimateLineItemId: 'estimateLineItemId1',
         annotationGroupId: 'annotationGroupId1',
@@ -508,7 +586,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch unlinkAnnotationFailed when there is an error thrown by takeoffOrchestratorService.unlinkAnnotation()', () => {
+    it('should dispatch unlinkAnnotationFailed when there is an error thrown by takeoffOrchestratorService.unlinkLineItemAnnotation()', () => {
       const item = {
         estimateLineItemId: 'estimateLineItemId1',
         annotationGroupId: 'annotationGroupId1',
@@ -520,17 +598,19 @@ describe('TakeoffOrchestratorEffects', () => {
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
-      const errorMessage = <any>{ message: 'Server error' };
-      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemAnnotation').and.returnValue(throwError(errorMessage));
+      const unlinkErrorInformation = { errorMessage: 'Server error' };
+      const serviceSpy = spyOn(takeoffOrchestratorService, 'unlinkLineItemAnnotation').and.returnValue(
+        throwError(unlinkErrorInformation.errorMessage)
+      );
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.unlinkAnnotation$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.unlinkAnnotationFailed(),
+          a: TakeoffOrchestratorActions.unlinkAnnotationFailed({ unlinkErrorInformation: unlinkErrorInformation }),
         })
       );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledOnceWith(item);
     });
   });
 
