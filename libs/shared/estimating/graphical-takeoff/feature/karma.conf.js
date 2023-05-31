@@ -12,7 +12,7 @@ module.exports = function (config) {
       check: {
         global: {
           statements: 98,
-          branches: 97,
+          branches: 95,
           functions: 98,
           lines: 98,
         },

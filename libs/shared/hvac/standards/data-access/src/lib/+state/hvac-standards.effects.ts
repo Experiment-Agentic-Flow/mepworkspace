@@ -216,7 +216,7 @@ export class HvacStandardsEffects {
     this.actions$.pipe(
       ofType(hvacStandardsActions.loadDimensions),
       switchMap((action) => {
-        return this.hvacShopDataService.getDimensions(action.pressureClassId, action.shape).pipe(
+        return this.hvacShopDataService.getDimensions(action.pressureClassId).pipe(
           map((dimensions) => {
             return hvacStandardsActions.loadDimensionsSuccess({ dimensions });
           }),

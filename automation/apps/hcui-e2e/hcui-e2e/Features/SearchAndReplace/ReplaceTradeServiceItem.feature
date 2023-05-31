@@ -1,6 +1,6 @@
 Feature: ReplaceTradeServiceItem
 
-To Replace a Trade Service item with a Custom item and verify in the Audit Trail
+To Replace a Trade Service item with a Custom item and Item Library and then verify in the Audit Trail
 
 Scenario: Replace Count based Trade Service item with Count based Custom item
   Given the estimator for <regionIndustry> has logged in
