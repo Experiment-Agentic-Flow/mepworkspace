@@ -3,6 +3,8 @@ import { createAsyncRule, createColumnOptions, createRequiredRule } from '@hcwor
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
 import mockTakeoffItems from '../../../assets/mock-data/takeoff-items.json';
+import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
+import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -47,61 +49,7 @@ export class TakeoffItemGridColumnDefinition {
     },
   });
 
-  length = createColumnOptions({
-    dataField: 'length',
-    caption: "Length",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
-
-  count = createColumnOptions({
-    dataField: 'count',
-    caption: "Count",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
-
-  width = createColumnOptions({
-    dataField: 'width',
-    caption: "Width",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
-
-  height = createColumnOptions({
-    dataField: 'height',
-    caption: "Height",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
-
-  netVolume = createColumnOptions({
-    dataField: 'netVolume',
-    caption: "Net volume",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
-
-  grossVolume = createColumnOptions({
-    dataField: 'grossVolume',
-    caption: "Gross volume",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
-
-  bottomSurfacingArea = createColumnOptions({
-    dataField: 'bottomSurfacingArea',
-    caption: "Bottom surfacing area",
-    allowSorting: false,
-    minWidth: 200,
-    width: '30%'
-  });
+  
 
   private validateItemDescriptionUnique(event) {
     let takeoffItems: { id: string; itemDescription: string; itemType: string }[] = mockTakeoffItems;
@@ -112,4 +60,27 @@ export class TakeoffItemGridColumnDefinition {
     );
     return Promise.resolve(!duplicateItemFound);
   }
+
+  getDefaultColumnDefinitions(field: string, caption: string){
+    return createColumnOptions({
+      dataField: field,
+      caption: this.translocoService.translate('qtyTakeoffFeature.columnHeaders.'+caption),
+      allowSorting: false,
+      allowEditing: true,
+      allowSearch: true,
+      allowFiltering: false,
+      minWidth: 200,
+      width: '30%',
+      visible: false,
+      customCellTemplate: {
+        templateName: 'cellValidationTemplate',
+        component: CellValidationComponent,
+      },
+      customEditCellTemplate: {
+        templateName: 'cellValidationEditTemplate',
+        component: CellValidationEditTemplateComponent,
+      },
+    });
+  }
+
 }

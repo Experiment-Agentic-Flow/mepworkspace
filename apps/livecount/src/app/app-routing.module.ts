@@ -2,14 +2,13 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
 import { jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
-import { SetProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
+import { ManageProjectComponent, SetProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
 import {
   MepAuthenticateGuard,
   MepLoginAuthenticateGuard,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { RegionSelectionComponent } from '@hcworkspace/shared/application-settings/feature';
-import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
+import { AUX_OUTLET_NAME, TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
 import { DrawingsResolver, drawingRoutes } from '@hcworkspace/shared/estimating/drawings/feature';
 import {
@@ -131,6 +130,12 @@ const routes: Routes = [
     },
   },
   {
+    path: ROUTE_PATHS.MANAGE_PROJECT,
+    component: ManageProjectComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    outlet: AUX_OUTLET_NAME,
+  },
+  {
     path: ROUTE_PATHS.SETTINGS,
     loadChildren: () =>
       import('@hcworkspace/shared/estimating/graphical-takeoff-settings-feature').then(
@@ -166,7 +171,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.REGION,
     canActivate: [MepAuthenticateGuard],
     loadChildren: () =>
-    import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
@@ -181,7 +186,7 @@ const routes: Routes = [
     path: ROUTE_PATHS.COMPANY_SETTINGS,
     canActivate: [MepAuthenticateGuard],
     loadChildren: () =>
-    import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,

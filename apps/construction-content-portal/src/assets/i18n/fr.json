@@ -313,5 +313,22 @@
   "country-select": {
     "countryPlaceholder": "Land eingeben",
     "noCountriesFound": "Kein Land gefunden"
+  },
+  "contentTools":{
+    "productName": "Product Name",
+    "class": "Class",
+    "type": "Type",
+    "manufactureName": "Manufacture Name",
+    "componentGroup": "Component Group",
+    "continentCode": "Continent Code",
+    "countryCode": "Country Code",
+    "tradeDiscipline": "Trade Discipline",
+    "description": "Description"
+  },
+  "jobManagement": {
+    "jobConfiguration": "Job Configuration",
+    "jobConfigurationPreview": "Job Configuration Preview",
+    "headerMappingAndBusinessReview": "Header Mapping And Business Rule Review",
+    "headerMappingAndBusinessRework": "Header Mapping And Business Rule Rework"
   }
 }

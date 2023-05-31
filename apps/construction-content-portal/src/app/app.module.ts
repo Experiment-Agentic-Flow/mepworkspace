@@ -66,6 +66,7 @@ import { mepEmailConfig } from './module-configs/mep-email.config';
 import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { ConstructionContentPortalJobManagementDataAccessModule } from '@hcworkspace/construction-content-portal/job-management/data-access';
+import { ConstructionContentPortalContentToolsDataAccessModule } from '@hcworkspace/construction-content-portal/content-tools/data-access';
 
 @NgModule({
   declarations: [
@@ -130,7 +131,8 @@ import { ConstructionContentPortalJobManagementDataAccessModule } from '@hcworks
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedGainsightDataAccessModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
-    ConstructionContentPortalJobManagementDataAccessModule
+    ConstructionContentPortalJobManagementDataAccessModule,
+    ConstructionContentPortalContentToolsDataAccessModule
   ],
 
   bootstrap: [AppComponent],

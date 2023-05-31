@@ -63,7 +63,6 @@ export interface IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LinkUnlinkAnnotation: boolean;
-  TruEst_DEV_ShowV1Estimates: boolean;
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
   TruEst_DEV_RefactorCustomTakeoff: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
@@ -132,7 +131,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_HCUI_ClearLocalStorage: boolean;
   CT_Access3DViewer: boolean;
   TruEst_LC_SaveOverlays: boolean;
-  TruEst_LC_RenderPdfOnCanvas: boolean;
   SX_DEV_CreateBOM: boolean;
   TruEst_AssembliesDrilldowns: boolean;
   SX_DistributorPortal: boolean;
@@ -144,7 +142,6 @@ export class FeatureToggleData implements IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LinkUnlinkAnnotation: boolean;
-  TruEst_DEV_ShowV1Estimates: boolean;
   TruEst_Dev_DeleteTakeoff_Saga: boolean;
   TruEst_DEV_RefactorCustomTakeoff: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
@@ -213,7 +210,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_HCUI_ClearLocalStorage: false,
   CT_Access3DViewer: false,
   TruEst_LC_SaveOverlays: false,
-  TruEst_LC_RenderPdfOnCanvas: false,
   SX_DEV_CreateBOM: false,
   TruEst_AssembliesDrilldowns: false,
   SX_DistributorPortal: false,
@@ -225,7 +221,6 @@ export const initialFeatureData: FeatureToggleData = {
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_DEV_TopazDiscoveryNAMech: false,
   TruEst_LinkUnlinkAnnotation: false,
-  TruEst_DEV_ShowV1Estimates: false,
   TruEst_Dev_DeleteTakeoff_Saga: false,
   TruEst_DEV_RefactorCustomTakeoff: false,
   TruEst_LC_OrganizeDrawings: false,
