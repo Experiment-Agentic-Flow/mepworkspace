@@ -71,7 +71,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   drawingCompareConfig: DrawingCompareConfig;
   private takeoffAddItemPanelApi;
   private splitSizeStorageKey: string;
-  isSpinnerVisible: boolean;
+  isSpinnerVisible = new BehaviorSubject<boolean>(false);
+  isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   showHvacTakeoff$: Observable<boolean>;
   showAssembliesTakeoff$: Observable<boolean>;
   isAutomaticFittings: boolean;
@@ -240,12 +241,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
       });
 
-      combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isLinkedSuccessfully$, this.stateService.isLinkedFailed$])
+      combineLatest([this.stateService.featureLinkUnlinkAnnotation$, this.stateService.isLinkedSuccessfully$, this.stateService.linkErrorInformation$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(
-          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully, isLinkedFailed]) =>
-            featureLinkUnlinkAnnotation && (isLinkedSuccessfully || isLinkedFailed))
+          ([featureLinkUnlinkAnnotation, isLinkedSuccessfully, linkErrorInformation]) =>
+            featureLinkUnlinkAnnotation && (isLinkedSuccessfully || linkErrorInformation != null))
       )
       .subscribe(() => {
         this.onToggleSpinner(false);
@@ -764,7 +765,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onToggleSpinner(value: boolean) {
-    this.isSpinnerVisible = value;
+    this.isSpinnerVisible.next(value);
   }
 
   ngOnDestroy(): void {

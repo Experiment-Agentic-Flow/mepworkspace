@@ -46,7 +46,7 @@ export class GraphicalTakeoffStateService extends StateService {
   featureDevRefactorCustomTakeoff$:  Observable<boolean>;
   featureLinkUnlinkAnnotation$: Observable<boolean>;
   isLinkedSuccessfully$: Observable<boolean>;
-  isLinkedFailed$: Observable<boolean>;
+  linkErrorInformation$: Observable<{ errorMessage?: string; }>;
 
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -108,10 +108,10 @@ export class GraphicalTakeoffStateService extends StateService {
     this.featureDevRefactorAssemblyTakeoff$ = this.licenseFacade.featureDevRefactorAssemblyTakeoff$;
     this.isDeleteTakeoffSagaEnabled$ = this.licenseFacade.featureDeleteTakeoffSaga$;
     this.featureDevRefactorCustomTakeoff$ = this.licenseFacade.featureDevRefactorCustomTakeoff$;
-  
+
     this.featureLinkUnlinkAnnotation$ = this.licenseFacade.featureLinkUnlinkAnnotation$;
     this.isLinkedSuccessfully$ = this.takeoffOrchestratorFacade.isLinkedSuccessfully$;
-    this.isLinkedFailed$ = this.takeoffOrchestratorFacade.isLinkedFailed$;
+    this.linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$;
   }
 
   updateSelectedAssemblyQuantities(assemblyLength: number, assemblyCount: number) {
