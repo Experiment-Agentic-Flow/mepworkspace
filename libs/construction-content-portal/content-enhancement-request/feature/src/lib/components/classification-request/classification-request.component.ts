@@ -115,16 +115,16 @@ export class ClassificationRequestComponent implements OnInit {
     this.tabs = [
       {
         id: ClassificaionTabs.ComponentGroup,
-        label: ClassificaionTabs.ComponentGroup,//this.translocoService.translate(`contentEnhancementRequest.componentGroup`),
+        label: this.translocoService.translate(`contentEnhancementRequest.componentGroup`),
         active: true,
       },
       {
         id: ClassificaionTabs.ProductClass,
-        label: ClassificaionTabs.ProductClass,//this.translocoService.translate(`contentEnhancementRequest.product.class`),
+        label: this.translocoService.translate(`contentEnhancementRequest.productClass`),
       },
       {
         id: ClassificaionTabs.ProductType,
-        label: ClassificaionTabs.ProductType,//this.translocoService.translate(`contentEnhancementRequest.product.type`),
+        label: this.translocoService.translate(`contentEnhancementRequest.productType`),
       }
     ];
   }
