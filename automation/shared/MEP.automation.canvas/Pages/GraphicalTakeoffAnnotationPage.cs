@@ -26,6 +26,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
     private By _byDrawingRenameCanvasCommitButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byLengthAnnotationButton = By.Id("canvasToolLength");
+    private By _byLinkedView = By.Id("canvasLinkedView");
     private By _byPolarModeButton = By.Id("canvasToolPolar");
     private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
     private By _byPolygonWorkspaceAnnotationButton = By.Id("canvasPolygonWorkspace");
@@ -59,6 +60,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
         case "Dimension":
           ActionsHelper.Click(_byDimensionToolButton);
+          break;
+
+        case "LinkedView":
+          ActionsHelper.Click(_byLinkedView);
           break;
 
         case "Polygon":
