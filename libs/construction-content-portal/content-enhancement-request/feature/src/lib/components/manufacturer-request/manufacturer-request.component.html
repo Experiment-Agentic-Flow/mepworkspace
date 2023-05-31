@@ -51,9 +51,9 @@
       <dxi-column caption="{{ t('header') }}" dataField="header" cellTemplate="headersCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
       <dxi-column caption="{{ t('before') }}" dataField="before" cellTemplate="beforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
       <dxi-column caption="{{ t('after') }}" dataField="after" cellTemplate="afterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-      <dxi-column caption="{{ t('submitted') }}" dataField="submitted" cellTemplate="submittedCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-      <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy"  cellTemplate="submittedByCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-      <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+      <dxi-column caption="{{ t('submitted') }}" dataField="submitted" cellTemplate="submittedCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+      <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy"  cellTemplate="submittedByCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+      <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
 
       <div *dxTemplate="let cell of 'requestSourceCellTemplate'">
         <div class="showBordersRows" *ngFor="let col of cell.data.requestSource; let i = index">

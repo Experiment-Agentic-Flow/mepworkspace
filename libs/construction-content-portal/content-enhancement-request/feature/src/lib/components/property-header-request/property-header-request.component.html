@@ -49,8 +49,8 @@
       <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" cellTemplate="requestSourceCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
       <dxi-column caption="{{ t('property.headerBefore') }}" dataField="propertyHeaderBefore" cellTemplate="beforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
       <dxi-column caption="{{ t('property.headerAfter') }}" dataField="propertyHeaderAfter" cellTemplate="afterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-      <dxi-column caption="{{ t('submittedOn') }}" dataField="submittedOn" cellTemplate="submittedCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-      <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy"  cellTemplate="submittedByCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+      <dxi-column caption="{{ t('submittedOn') }}" dataField="submittedOn" cellTemplate="submittedCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+      <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy"  cellTemplate="submittedByCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
       <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
 
       <div *dxTemplate="let cell of 'requestSourceCellTemplate'">

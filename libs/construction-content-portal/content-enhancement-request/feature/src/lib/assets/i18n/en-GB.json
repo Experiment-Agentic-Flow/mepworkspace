@@ -1,18 +1,18 @@
 {
     "contentLifecycle": "Content Lifecycle",
     "mfrProductComponent": "Manufacturer  > Product  > Components",
-    "softDelete":"Soft Delete",
-    "discontinued":"Discontinued",
-    "disabled":"Disabled",
-    "before":"Before",
-    "after":"After",
+    "softDelete": "Soft Delete",
+    "discontinued": "Discontinued",
+    "disabled": "Disabled",
+    "before": "Before",
+    "after": "After",
     "manufacturer": "Manufacturer",
     "requestSource": "Request Source",
     "header": "Header",
-    "submitted":"Submitted",
-    "submittedOn":"Submitted On",
-    "submittedBy":"Submitted By",
-    "status":"Approval Status",
+    "submitted": "Submitted",
+    "submittedOn": "Submitted On",
+    "submittedBy": "Submitted By",
+    "status": "Approval Status",
     "save": "Save",
     "cancel": "Cancel",
     "submit": "Submit",
@@ -20,7 +20,7 @@
     "exitScreenConfirmMessage": "You have selected to exit the screen, Please note, Your inputs will not be saved. Do you wish to exit without saving? Please Confirm!",
     "yes": "Yes",
     "no": "No",
-    "property":{
+    "property": {
         "header": "Property Header",
         "group": "Property Group",
         "headerBefore": "Property Header Before",
@@ -29,5 +29,19 @@
         "valueType": "Property Value Type",
         "valueBefore": "Property Value Before",
         "valueAfter": "Property Value After"
-    }   
+    },
+    "classification": "Classification",
+    "componentGroupBefore": "Component Group Before",
+    "componentGroupAfter": "Component Group After",
+    "componentGroup": "Component Group",
+    "product": {
+        "class": "Product Class",
+        "type": "Product Type",
+        "before": "Product Class Before",
+        "after": "Product Class After"
+    },
+    "parentComponentBefore": "Parent Component Group Before",
+    "parentComponentAfter": "Parent Component Group After",
+    "parentProductBefore": "Parent Product Class Before",
+    "parentProductAfter": "Parent Product Class After"
 }

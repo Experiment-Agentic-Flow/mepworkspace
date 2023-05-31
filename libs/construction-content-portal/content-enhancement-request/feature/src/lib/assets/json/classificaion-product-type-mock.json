@@ -1,0 +1,212 @@
+[
+    {
+        "id": 1,
+        "requestSource": "32323",
+        "productBefore": "Enclosure Fan",
+        "productAfter": {
+            "name": "Fan",
+            "isDb": false
+        },
+        "parentBefore": "",
+        "parentAfter": "",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 2,
+        "requestSource": "483748",
+        "productBefore": "DB2 Coupling",
+        "productAfter": {
+            "name": "DB 2",
+            "isDb": false
+        },
+        "parentBefore": "",
+        "parentAfter": "",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 3,
+        "requestSource": "48348",
+        "productBefore": "",
+        "productAfter": {
+            "name": "EB Duct",
+            "isDb": true
+        },
+        "parentBefore": "",
+        "parentAfter": "",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 4,
+        "requestSource": "823923",
+        "productBefore": "EMT Conduit",
+        "productAfter": {
+            "name": "",
+            "isDb": false
+        },
+        "parentBefore": "Conduit",
+        "parentAfter": "Conduit Accessories",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 5,
+        "requestSource": "2389392",
+        "productBefore": "Meter Box",
+        "productAfter": {
+            "name": "Meter Box 1",
+            "isDb": false
+        },
+        "parentBefore": "",
+        "parentAfter": "",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 6,
+        "requestSource": "734673",
+        "productBefore": "",
+        "productAfter": {
+            "name": "Underground Box",
+            "isDb": true
+        },
+        "parentBefore": "",
+        "parentAfter": "",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 7,
+        "requestSource": "734734",
+        "productBefore": "Metallic Enclosure",
+        "productAfter": {
+            "name": "Metallic",
+            "isDb": false
+        },
+        "parentBefore": "",
+        "parentAfter": "",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 8,
+        "requestSource": "82737832",
+        "productBefore": "Underground Vault",
+        "productAfter": {
+            "name": "Vault",
+            "isDb": false
+        },
+        "parentBefore": "",
+        "parentAfter": "",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 9,
+        "requestSource": "7382732",
+        "productBefore": "Enclosure Blower",
+        "productAfter": {
+            "name": "Blower",
+            "isDb": false
+        },
+        "parentBefore": "",
+        "parentAfter": "",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 10,
+        "requestSource": "32872378",
+        "productBefore": "Enclosure Thermostat",
+        "productAfter": {
+            "name": "",
+            "isDb": false
+        },
+        "parentBefore": "Cabinets",
+        "parentAfter": "Hazardous Location..",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 11,
+        "requestSource": "23783276",
+        "productBefore": "EB / DB Coupling",
+        "productAfter": {
+            "name": "",
+            "isDb": false
+        },
+        "parentBefore": "5 Degree Couplings",
+        "parentAfter": "Conduit Adapters",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 12,
+        "requestSource": "237237",
+        "productBefore": "PVC Conduit",
+        "productAfter": {
+            "name": "PVC Conduit 2",
+            "isDb": false
+        },
+        "parentBefore": "",
+        "parentAfter": "",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 13,
+        "requestSource": "2367237",
+        "productBefore": "Cabinet General Acc...",
+        "productAfter": {
+            "name": "Cabinet General",
+            "isDb": false
+        },
+        "parentBefore": "",
+        "parentAfter": "",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 14,
+        "requestSource": "2762376",
+        "productBefore": "",
+        "productAfter": {
+            "name": "HDPE Conduit",
+            "isDb": true
+        },
+        "parentBefore": "",
+        "parentAfter": "",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    },
+    {
+        "id": 15,
+        "requestSource": "23562365",
+        "productBefore": "Box Mounting Brack...",
+        "productAfter": {
+            "name": "",
+            "isDb": false
+        },
+        "parentBefore": "Mounting Brackets",
+        "parentAfter": "Junction Boxes",
+        "submittedOn": "04/05/23",
+        "submittedBy": "Jane Trimble",
+        "status": "Approved"
+    }
+]

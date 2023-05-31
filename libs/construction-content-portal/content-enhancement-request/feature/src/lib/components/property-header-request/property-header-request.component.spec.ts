@@ -4,7 +4,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
 
-describe('ManufactureRequestComponent', () => {
+describe('PropertyHeaderRequestComponent', () => {
   let component: PropertyHeaderRequestComponent;
   let fixture: ComponentFixture<PropertyHeaderRequestComponent>;
   let confirmDialog = custom;
