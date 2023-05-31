@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { fetch } from '@nrwl/angular';
-import { combineLatest, of } from 'rxjs';
+import { of } from 'rxjs';
 import {
   catchError,
   concatMap,
@@ -21,7 +21,6 @@ import {
 
 import { StateService } from '../application-services/state.service';
 import { DrawingsService } from '../services/drawings.service';
-import { ExportService } from '../services/export.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { ScalesService } from '../services/scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
@@ -33,16 +32,13 @@ import {
   CalibratedScaleSaved,
   ConvertDrawingError,
   ConvertDrawingSuccess,
+  DeleteDrawingOverlay,
+  DeleteDrawingOverlayError,
+  DeleteDrawingOverlaySuccess,
   DeleteDrawings,
   DeleteDrawingsError,
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
-  DownloadDrawingWithAnnotations,
-  DownloadDrawingWithAnnotationsSuccess,
-  DownloadDrawingWithAnnotationsError,
-  DownloadDrawings,
-  DownloadDrawingsError,
-  DownloadDrawingsSuccess,
   DrawingCreated,
   DrawingsActionTypes,
   DrawingScalesLoaded,
@@ -67,6 +63,9 @@ import {
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleError,
   EditMultipleDrawingsScaleSuccess,
+  GetDrawingOverlays,
+  GetDrawingOverlaysError,
+  GetDrawingOverlaysSuccess,
   GetDrawingsWithAnnotations,
   GetDrawingsWithAnnotationsError,
   GetDrawingsWithAnnotationsSuccess,
@@ -82,14 +81,23 @@ import {
   QueryUploadedDrawingsSuccess,
   RefreshDrawings,
   RefreshDrawingsSuccess,
+  ReplaceDrawingOverlay,
+  ReplaceDrawingOverlayError,
+  ReplaceDrawingOverlaySuccess,
   RequestUploadDrawingBatch,
   RequestUploadDrawingBatchError,
   RestoreDrawing,
   RestoreDrawingError,
   RestoreDrawingSuccess,
+  SaveAndSwapDrawingOverlay,
+  SaveAndSwapDrawingOverlayError,
+  SaveAndSwapDrawingOverlaySuccess,
   SaveCalibratedDrawingScale,
   SaveCalibratedDrawingScaleError,
   SaveDocumentToConvertError,
+  SaveDrawingOverlay,
+  SaveDrawingOverlayError,
+  SaveDrawingOverlaySuccess,
   SaveLegend,
   SaveLegendError,
   SaveLegendSuccess,
@@ -102,27 +110,6 @@ import {
   UploadDrawing,
   UploadDrawingError,
   UploadDrawingSuccess,
-  SaveDrawingOverlay,
-  SaveDrawingOverlaySuccess,
-  SaveDrawingOverlayError,
-  GetDrawingOverlays,
-  GetDrawingOverlaysSuccess,
-  GetDrawingOverlaysError,
-  DeleteDrawingOverlay,
-  DeleteDrawingOverlayError,
-  DeleteDrawingOverlaySuccess,
-  SaveAndSwapDrawingOverlay,
-  SaveAndSwapDrawingOverlaySuccess,
-  SaveAndSwapDrawingOverlayError,
-  ReplaceDrawingOverlay,
-  ReplaceDrawingOverlaySuccess,
-  ReplaceDrawingOverlayError,
-  DownloadDrawingOverlay,
-  DownloadDrawingOverlaySuccess,
-  DownloadDrawingOverlayError,
-  DownloadMultipleDrawingOverlays,
-  DownloadMultipleDrawingOverlaysSuccess,
-  DownloadMultipleDrawingOverlaysError
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { DrawingsState } from './drawings.reducer';
@@ -134,7 +121,6 @@ export class DrawingsEffects implements OnInitEffects {
   constructor(
     private drawingsStateStore: Store<DrawingsState>,
     private drawingService: DrawingsService,
-    private exportService: ExportService,
     private actions$: Actions,
     private toastService: ToastService,
     private scalesService: ScalesService,
@@ -571,41 +557,6 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  downloadDrawings$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType<DownloadDrawings>(DrawingsActionTypes.DownloadDrawings),
-      switchMap((action) => {
-        return this.exportService.exportDrawings(action.drawingIds, action.estimateName).pipe(
-          map(() => new DownloadDrawingsSuccess()),
-          catchError((err) => {
-            console.error(err);
-            this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
-            return of(new DownloadDrawingsError());
-          })
-        );
-      })
-    )
-  );
-
-  downloadDrawingWithAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType<DownloadDrawingWithAnnotations>(DrawingsActionTypes.DownloadDrawingWithAnnotations),
-      switchMap((action) => {
-        return this.exportService.exportDrawingWithAnnotations(action.drawingId, action.annotationGroups).pipe(
-          map(() => {
-            this.toastService.success(this.translocoService.translate('drawings.drawingExportSuccess'));
-            return new DownloadDrawingWithAnnotationsSuccess();
-          }),
-          catchError((err) => {
-            console.error(err);
-            this.toastService.error(this.translocoService.translate('drawings.drawingExportError'));
-            return of(new DownloadDrawingWithAnnotationsError());
-          })
-        );
-      })
-    )
-  );
-
   nextDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<NextDrawing>(DrawingsActionTypes.NextDrawing),
@@ -742,38 +693,6 @@ export class DrawingsEffects implements OnInitEffects {
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('drawings.deleteDrawingOverlayError'));
             return of(new DeleteDrawingOverlayError(err));
-          })
-        );
-      })
-    )
-  );
-
-  downloadDrawingOverlay$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType<DownloadDrawingOverlay>(DrawingsActionTypes.DownloadDrawingOverlay),
-      switchMap((action) => {
-        return this.exportService.exportOverlay(action.drawingOverlay).pipe(
-          map(() => {
-            return new DownloadDrawingOverlaySuccess()}),
-          catchError((err) => {
-            console.error(err);
-            return of(new DownloadDrawingOverlayError(err));
-          })
-        );
-      })
-    )
-  );
-
-  downloadMultipleDrawingOverlays$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType<DownloadMultipleDrawingOverlays>(DrawingsActionTypes.DownloadMultipleDrawingOverlays),
-      switchMap((action) => {
-        return this.exportService.exportMultipleOverlays(action.drawingOverlays).pipe(
-          map(() => {
-            return new DownloadMultipleDrawingOverlaysSuccess()}),
-          catchError((err) => {
-            console.error(err);
-            return of(new DownloadMultipleDrawingOverlaysError(err));
           })
         );
       })
