@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { SpinnerDirective } from '@hcworkspace/shared/legacy/ui';
 import {
   DxPopupTestDoubleComponent,
@@ -6,27 +6,31 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockDirective, MockService } from 'ng-mocks';
-import { of } from 'rxjs/internal/observable/of';
-import { StateService } from '../../application-services/state.service';
+import { ExportService } from '../../services/export.service';
 import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
 
 describe('ExportOverlayDialogComponent', () => {
   let component: ExportOverlayPopupComponent;
   let fixture: ComponentFixture<ExportOverlayPopupComponent>;
 
+  let exportService: ExportService;
+
   beforeEach(async () => {
-    const stateService = MockService(StateService, {
-      downloadDrawingOverlay: () => {},
-      downloadMultipleDrawingOverlays: () => {},
-      isDownloadDrawingOverlayInProgress$: of(false),
-    });
-    spyOnAllFunctions(stateService);
+    exportService = MockService(ExportService);
+    spyOnAllFunctions(exportService);
+    (exportService.exportOverlay as jasmine.Spy).and.callFake(() => Promise.resolve());
+    (exportService.exportMultipleOverlays as jasmine.Spy).and.callFake(() => Promise.resolve());
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ExportOverlayPopupComponent, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective, MockDirective(SpinnerDirective)],
+      declarations: [
+        ExportOverlayPopupComponent,
+        DxPopupTestDoubleComponent,
+        DxTemplateTestDoubleDirective,
+        MockDirective(SpinnerDirective),
+      ],
       providers: [
-        { provide: StateService, useValue: stateService },
+        { provide: ExportService, useValue: exportService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -38,17 +42,6 @@ describe('ExportOverlayDialogComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  describe('ngOnInit', () => {
-    it('should subscribe to isDownloadDrawingOverlayInProgress$ and set the exportInProgress property to its value', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isDownloadDrawingOverlayInProgress$ = of(true);
-
-      component.ngOnInit();
-
-      expect(component.exportInProgress).toBe(true);
-    });
   });
 
   describe('onClickOverlay', () => {
@@ -74,37 +67,73 @@ describe('ExportOverlayDialogComponent', () => {
     expect(component.closeClicked.emit).toHaveBeenCalled();
   });
 
-  describe('ngOnDestroy', () => {
-    it('should unsubscribe from all observables', () => {
-      spyOn(component.unsubscribe$, 'next');
-      const stateService = TestBed.inject(StateService);
-      stateService.isDownloadDrawingOverlayInProgress$ = of(true);
-
-      component.ngOnDestroy();
-
-      expect(component.unsubscribe$.next).toHaveBeenCalled();
-    });
-  });
-
   describe('exportSelectedOverlays', () => {
     it('should download the current selected overlay if only one selected', () => {
-      const stateService = TestBed.inject(StateService);
       component.selectedOverlays = new Set(['5678']);
       component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
 
       component.exportSelectedOverlays();
 
-      expect(stateService.downloadDrawingOverlay).toHaveBeenCalledWith(<any>{ id: '5678' });
+      expect(exportService.exportOverlay).toHaveBeenCalledWith(<any>{ id: '5678' });
     });
 
     it('should download multiple overlays if multiple are selected', () => {
-      const stateService = TestBed.inject(StateService);
       component.selectedOverlays = new Set(['5678', '1234']);
       component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
 
       component.exportSelectedOverlays();
 
-      expect(stateService.downloadMultipleDrawingOverlays).toHaveBeenCalledWith([<any>{ id: '1234' }, { id: '5678' }]);
+      expect(exportService.exportMultipleOverlays).toHaveBeenCalledWith([<any>{ id: '1234' }, { id: '5678' }]);
     });
+
+    it('should track export in progress', fakeAsync(() => {
+      let resolvePromise;
+      const promise = new Promise<void>((resolve) => {
+        resolvePromise = resolve;
+      });
+      (exportService.exportOverlay as jasmine.Spy).and.callFake(() => promise);
+
+      component.selectedOverlays = new Set(['5678']);
+      component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
+
+      expect(component.exportInProgress).toBe(false);
+
+      component.exportSelectedOverlays();
+      expect(component.exportInProgress).toBe(true);
+
+      tick();
+      expect(component.exportInProgress).toBe(true);
+
+      resolvePromise();
+      tick();
+      expect(component.exportInProgress).toBe(false);
+    }));
+
+    it('should reset progress on error', fakeAsync(() => {
+      let rejectPromise;
+      const promise = new Promise<void>((_resolve, reject) => {
+        rejectPromise = reject;
+      });
+      (exportService.exportOverlay as jasmine.Spy).and.callFake(() => promise);
+
+      component.selectedOverlays = new Set(['5678']);
+      component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
+
+      expect(component.exportInProgress).toBe(false);
+
+      component.exportSelectedOverlays();
+      expect(component.exportInProgress).toBe(true);
+
+      tick();
+      expect(component.exportInProgress).toBe(true);
+
+      spyOn(console, 'error');
+
+      rejectPromise('😢');
+      tick();
+      expect(component.exportInProgress).toBe(false);
+
+      expect(console.error).toHaveBeenCalledWith('😢');
+    }));
   });
 });

@@ -118,6 +118,9 @@ describe('GraphicalTakeoffStateService', () => {
       get linkErrorInformation$() {
         return EMPTY;
       },
+      get isDeleteTakeoffSuccessfully$() {
+        return EMPTY;
+      },
     };
 
     const notifyDetachedWindowService = <any>{
@@ -703,5 +706,18 @@ describe('GraphicalTakeoffStateService', () => {
     subject.linkErrorInformation$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(linkErrorInformation);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isDeleteTakeoffSuccessfully$', () => {
+      const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      spyOnProperty(takeoffOrchestratorFacade, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(testcase));
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.isDeleteTakeoffSuccessfully$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
   });
 });
