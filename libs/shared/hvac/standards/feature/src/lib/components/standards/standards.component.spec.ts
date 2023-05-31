@@ -68,6 +68,12 @@ describe('StandardsComponent', () => {
             beginUpdate() { },
             endUpdate() { },
             unselectAll() { },
+            getScrollable(){ 
+              return {
+                scrollTop() {},
+                scrollTo() {}
+              }
+            }
           }
         }
       } as any;
@@ -305,7 +311,7 @@ describe('StandardsComponent', () => {
             selectItem(standardId) { },
             expandItem(standardId) { },
             beginUpdate() { },
-            endUpdate() { }
+            endUpdate() { },
           }
         }
       } as any;

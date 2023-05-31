@@ -78,6 +78,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
             this.mepTree.treeView.instance.beginUpdate();
             // TreeView doesn't show the existing selected record without this timeout
             setTimeout(() => {
+              const scrollTop = this.mepTree.treeView.instance.getScrollable().scrollTop();
               this.mepTree.treeView.instance.unselectAll();
               this.mepTree.treeView.instance.selectItem(selectedStandardId);
               if (this.expandedStandards.find(expandedStandardId => expandedStandardId === selectedStandardId)) {
@@ -85,7 +86,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
               }
               // allows the TreeView to repaint after updates
               this.mepTree.treeView.instance.endUpdate();
-
+              this.mepTree.treeView.instance.getScrollable().scrollTo(scrollTop);
               this.isEditDisabled$.next(false);
             });
           }
