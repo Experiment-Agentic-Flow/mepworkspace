@@ -1,1 +1,152 @@
-<p>Notification Setting</p>
+<div *transloco="let t; read: 'settings.settings'" id="notificationSettingsOuterWrapper">
+  <div id="settingsTitle" class="header-title" id="notificationSettingsHeaderTitle">
+    {{ t('notificationSettings') }}
+  </div>
+  <div id="notificationSettingsContent">
+    <div class="global-setting" id="globalSettingsTitle">
+      {{ t('globalSettings') }}
+    </div>
+    <div class="use-parent-checkbox">
+      <dx-check-box
+        [elementAttr]="{ id: 'globalSettingsUseParentCheckbox'}"
+        text="{{ t('useParent') }}"
+        [(value)]="isUseParentChecked"
+        (onOptionChanged)="onUseParentValueChange($event)"></dx-check-box>
+    </div>
+    <div class="fx-layout-row options-select">
+      <div class="processing-select-box">
+        <label id="globalSettingsProcessingOptionLabel">{{ t('processingOption') }}</label>
+        <div>
+          <dx-drop-down-box
+            [elementAttr]="{ id: 'globalSettingsProcessingOption'}"
+            [dataSource]="processingOptions"
+            [(value)]="selectedProcessingOptions"
+            displayExpr="name"
+            valueExpr="id"
+            placeholder="Select"
+            [showClearButton]="true"
+            [showCheckBoxesMode]="normal"
+            [disabled]="checkDisabled()"
+            (onValueChanged)="onProcessingOptionsChange()"
+          >
+          <dxo-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options'}">
+          </dxo-drop-down-options>
+            <div *dxTemplate="let data of 'content'" >
+              <dx-tree-view
+                elementAttr="{id:'globalSettingsProcessingOptionValue'}",
+                #ProcessingOptionView
+                displayExpr="name"
+                valueExpr="id"
+                [dataSource]="processingOptions"
+                selectionMode="multiple"
+                showCheckBoxesMode="normal"
+                [selectNodesRecursive]="false"
+                [selectByClick]="true"
+                (onItemSelectionChanged)="processingOptionsChange($event)"
+              >
+              </dx-tree-view>
+            </div>
+          </dx-drop-down-box>
+        </div>
+      </div>
+      <div class="force-select-box">
+        <label id="globalSettingsForceOptionLabel">{{ t('forceOption') }}</label>
+        <div>
+          <dx-drop-down-box
+            [elementAttr]="{id:'globalSettingsForceOption', class: 'processing-option-value'}"
+            [dataSource]="forceOptions"
+            [inputAttr]="{ id: 'inputId' }"
+            [(value)]="selectedForceOptions"
+            displayExpr="name"
+            valueExpr="id"
+            placeholder="Select"
+            [showClearButton]="true"
+            [showCheckBoxesMode]="normal"
+            [disabled]="checkDisabled()"
+            (onValueChanged)="onForceOptionsChange()"
+          >
+          <dxo-drop-down-options [wrapperAttr]="{ class: 'processing-option-value-options'}">
+          </dxo-drop-down-options>
+            <div *dxTemplate="let data of 'content'" class="test">
+              <dx-tree-view
+                elementAttr="{id:'globalSettingsForceOptionValue'}",
+                #forceOptionView
+                displayExpr="name"
+                valueExpr="id"
+                [dataSource]="forceOptions"
+                selectionMode="multiple"
+                showCheckBoxesMode="normal"
+                [selectNodesRecursive]="false"
+                [selectByClick]="true"
+                (onItemSelectionChanged)="onForceOptionsValueChange($event)"
+              >
+              </dx-tree-view>
+            </div>
+          </dx-drop-down-box>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="correspondence-type" id="correspondenceTypeTitle">
+        {{ t('correspondenceType') }}
+      </div>
+      <div id="correspondence-type-grid-container">
+        <div id="gridContainer">
+          <dx-data-grid
+            id="correspondenceTypeGrid"
+            [dataSource]="correspondenceDataSource"
+            keyExpr="id"
+            [showBorders]="true"
+            [wordWrapEnabled]="true"
+          >
+            <dxi-column
+              dataField="type"
+              [alignment]="'left'"
+              [allowHeaderFiltering]="false"
+              [allowSorting]="false"
+              cellTemplate="correspondenceTypeTemplate"
+              headerCellTemplate="correspondenceTypeHeaderTemplate"
+              [minWidth]="480"
+            ></dxi-column>
+            <dxi-column
+              dataField="frequency"
+              caption="{{ t('frequency') }}"
+              [allowHeaderFiltering]="false"
+              [allowSorting]="false"
+              filterType="exclude"
+              cellTemplate="correspondenceFrequencyTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+            ></dxi-column>
+            <dxi-column
+              data-test-field="contacts"
+              dataField="contacts"
+              caption="{{ t('contacts') }}"
+              [allowHeaderFiltering]="false"
+              [allowSorting]="false"
+              cellTemplate="correspondenceContactsTemplate"
+              headerCellTemplate="headerCustomCellTemplate"
+              [minWidth]="250"
+            ></dxi-column>
+            <mep-correspondence-type-header-template
+              (onHeaderToggleSwitchClick)="onHeaderToggleSwitchClick($event)"
+            ></mep-correspondence-type-header-template>
+            <mep-correspondence-contacts-template></mep-correspondence-contacts-template>
+            <mep-correspondence-frequency-template></mep-correspondence-frequency-template>
+            <mep-correspondence-type-template></mep-correspondence-type-template>
+            <mep-correspondence-header-custom-cell-template></mep-correspondence-header-custom-cell-template>
+          </dx-data-grid>
+        </div>
+      </div>
+    </div>
+    <dx-toolbar id="toolbarContainer">
+      <dxi-item location="after">
+        <button id="notificationSettingsCancelBtn" class="theme-button-secondary" (click)="onCancelBtnClick()">
+          {{ t('cancel') }}
+        </button>
+      </dxi-item>
+      <dxi-item location="after">
+        <button id="notificationSettingsSaveBtn" class="theme-button-primary" type="submit" (click)="onSaveBtnClick()">{{ t('save') }}</button>
+      </dxi-item>
+    </dx-toolbar>
+  </div>
+</div>
