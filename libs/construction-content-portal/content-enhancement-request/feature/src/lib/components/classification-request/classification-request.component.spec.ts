@@ -206,4 +206,25 @@ describe('ClassificationRequestComponent', () => {
       });
     });
   });
+
+  describe('should get the active tab value', () => {
+    const status: any = [
+      {
+        detail: "Component Group",
+      },
+      {
+        detail: "Product Class",
+      }, 
+      {
+        detail: "Product Type",
+      }
+    ]
+    status.forEach((data) => {
+      it('should get the active tab value', () => {
+        spyOn(component, 'onTabChange').and.callThrough();
+        component.onTabChange(data);
+        expect(component.activeTab).toEqual(data.detail);
+      });
+    });
+  });
 });

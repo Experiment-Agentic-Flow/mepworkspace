@@ -17,7 +17,8 @@ export class ClassificationRequestComponent implements OnInit {
   readonly translationBaseSelector = 'contentEnhancementRequest';
   public approveButtonStatus: boolean = true;
   public componentGroupRequestData = [];
-  public productRequestData = [];
+  public productClassRequestData = [];
+  public productTypeRequestData = [];
   public submitButtonStatus: boolean = true;
   public approvalStatusEnum = ApprovalStatusEnum;
   public dialogFns: DialogFnsType = { alert, custom };
@@ -35,6 +36,8 @@ export class ClassificationRequestComponent implements OnInit {
 
   public onClassificationRequestPopulateData() {
     this.componentGroupRequestData = componentGroupRequestMock;
+    this.productClassRequestData = productClassRequestMock
+    this.productTypeRequestData = prductTypeRequestMock;
   }
 
   public approvalStatus(cell): void {
@@ -45,18 +48,6 @@ export class ClassificationRequestComponent implements OnInit {
 
   public onTabChange(event) {
     this.activeTab = event.detail;
-    switch (this.activeTab) {
-      case ClassificaionTabs.ProductClass:
-        this.productRequestData = productClassRequestMock;
-        this.parentBefore = this.translocoService.translate(`contentEnhancementRequest.parentComponentBefore`);
-        this.parentAfter = this.translocoService.translate(`contentEnhancementRequest.parentComponentAfter`);
-        break;
-      case ClassificaionTabs.ProductType:
-        this.productRequestData = prductTypeRequestMock;
-        this.parentBefore = this.translocoService.translate(`contentEnhancementRequest.parentProductBefore`);
-        this.parentAfter = this.translocoService.translate(`contentEnhancementRequest.parentProductAfter`);
-        break;
-    }
   }
 
   public canDeactivate() {
