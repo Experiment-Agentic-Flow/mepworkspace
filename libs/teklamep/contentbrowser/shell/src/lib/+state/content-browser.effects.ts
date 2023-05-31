@@ -22,7 +22,7 @@ export class ContentBrowserEffects {
     private actions$: Actions,
     private contentBrowserFacade: ContentBrowserFacade,
     private router: Router
-  ) {}
+  ) { }
 
   loadForDirectRouting$ = createEffect(() =>
     this.actions$.pipe(
@@ -66,7 +66,9 @@ export class ContentBrowserEffects {
       switchMap((action) => {
         return this.contentDataService
           .createView(action.filters)
-          .pipe(map(() => contentBrowserActions.createViewSuccess()));
+          .pipe(map(() => contentBrowserActions.createViewSuccess()),
+            catchError((error) => of(sharedActions.displayError({ newError: error })))
+          );
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
@@ -79,7 +81,8 @@ export class ContentBrowserEffects {
         return this.contentDataService.getInitialData().pipe(
           map((initialData) => {
             return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: initialData });
-          })
+          }),
+          catchError((error) => of(sharedActions.displayError({ newError: error })))
         );
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
@@ -100,14 +103,16 @@ export class ContentBrowserEffects {
           return this.contentDataService.getManufacturerOrDisciplineFilteredList(headingsList).pipe(
             map((children) => {
               return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
-            })
+            }),
+            catchError((error) => of(sharedActions.displayError({ newError: error })))
           );
         }
         if (headingsList.length === 3) {
           return this.contentDataService.getComponentGroupFilteredList(headingsList).pipe(
             map((children) => {
               return contentBrowserActions.loadFilterCategoriesSuccess({ selectionElementChildren: children });
-            })
+            }),
+            catchError((error) => of(sharedActions.displayError({ newError: error })))
           );
         }
 
@@ -135,7 +140,15 @@ export class ContentBrowserEffects {
               });
             }
             return contentBrowserActions.changeEditEntity({ editEntity });
-          })
+          }),
+          catchError((error) =>
+            of(
+              contentBrowserActions.changeEditEntityFail({
+                errorObject: error,
+                errorType: errorUtil.errorType,
+              })
+            )
+          )
         );
       }),
       catchError((error) =>
@@ -157,7 +170,8 @@ export class ContentBrowserEffects {
         return action.errorType === errorUtil.warningType
           ? sharedActions.displayWarning({ newWarning: action.errorObject })
           : sharedActions.displayError({ newError: action.errorObject });
-      })
+      }),
+      catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
   );
 
@@ -165,10 +179,12 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.changeEditEntityFail),
       map((action) => {
+
         if (action.errorType === errorUtil.warningType) {
           return contentBrowserActions.loadManufacturersAndDisciplines();
         }
-      })
+      }),
+      catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
   );
 
@@ -228,7 +244,8 @@ export class ContentBrowserEffects {
             }
 
             return contentBrowserActions.loadManufacturersAndDisciplines();
-          })
+          }),
+          catchError((error) => of(sharedActions.displayError({ newError: error })))
         );
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
@@ -256,10 +273,10 @@ export class ContentBrowserEffects {
                 productType: action.productType,
               });
             }
-          })
+          }),
+          catchError((error) => of(sharedActions.displayError({ newError: error })))
         );
       }),
-
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
   );
@@ -267,19 +284,18 @@ export class ContentBrowserEffects {
   loadBreadcrumbsForDirectRouting$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.loadBreadcrumbsForDirectRouting),
-      switchMap((action) =>
-        of(
-          contentBrowserActions.changeFilterPropertiesForDirectRouting({
-            filters: {
-              manufacturers: [],
-              discipline: action.discipline,
-              componentGroup: action.componentGroup,
-              productType: action.productType,
-              additionalFilters: [],
-            },
-          })
-        )
-      )
+      map((action) =>
+        contentBrowserActions.changeFilterPropertiesForDirectRouting({
+          filters: {
+            manufacturers: [],
+            discipline: action.discipline,
+            componentGroup: action.componentGroup,
+            productType: action.productType,
+            additionalFilters: [],
+          },
+        })
+      ),
+      catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
   );
 
@@ -334,7 +350,8 @@ export class ContentBrowserEffects {
               return contentBrowserActions.loadFilterCategoriesForDirectRoutingSuccess({
                 selectionElementChildren: breadcrumbsData,
               });
-            })
+            }),
+            catchError((error) => of(sharedActions.displayError({ newError: error })))
           );
         }
       }),
@@ -346,7 +363,7 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.loadFilterCategoriesForDirectRoutingSuccess),
       withLatestFrom(this.contentBrowserFacade.filterProperties$),
-      switchMap(([action, filterProperties]) => {
+      map(([action, filterProperties]) => {
         const manufacturerOrDisciplineId = filterProperties.discipline
           ? this.contentDataService.disciplineId
           : this.contentDataService.manufacturerId;
@@ -376,12 +393,12 @@ export class ContentBrowserEffects {
             selectedFilters = [...selectedFilters, productTypeSearchFilterCategory.id];
           }
         }
-        return of(
-          contentBrowserActions.updateSelectedFilters({
-            selection: selectedFilters,
-          })
-        );
-      })
+
+        return contentBrowserActions.updateSelectedFilters({
+          selection: selectedFilters,
+        })
+      }),
+      catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
   );
 
@@ -389,25 +406,23 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.updateSelectedFilters),
       withLatestFrom(this.contentBrowserFacade.filterCategories$),
-      switchMap(([action, filterCategories]) => {
+      map(([action, filterCategories]) => {
         const headingsList = StateUtil.findHeadingById(action.selection, filterCategories);
         const lastItemSelected = headingsList[headingsList.length - 1];
 
         if (headingsList.length === 2) {
           return headingsList[0] === this.contentDataService.discipline
-            ? of(contentBrowserActions.changeSelectedDiscipline({ selected: lastItemSelected }))
-            : of(contentBrowserActions.changeSelectedManufacturer({ selected: [lastItemSelected] }));
+            ? contentBrowserActions.changeSelectedDiscipline({ selected: lastItemSelected })
+            : contentBrowserActions.changeSelectedManufacturer({ selected: [lastItemSelected] });
         }
-
         if (headingsList.length === 3) {
-          return of(contentBrowserActions.changeSelectedComponentGroup({ selected: lastItemSelected }));
+          return contentBrowserActions.changeSelectedComponentGroup({ selected: lastItemSelected });
         }
 
         if (headingsList.length === 4) {
-          return of(contentBrowserActions.changeSelectedProductType({ selected: lastItemSelected }));
+          return contentBrowserActions.changeSelectedProductType({ selected: lastItemSelected });
         }
-
-        return of(contentBrowserActions.changeSelectedManufacturerOrDiscipline());
+        return contentBrowserActions.changeSelectedManufacturerOrDiscipline();
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )

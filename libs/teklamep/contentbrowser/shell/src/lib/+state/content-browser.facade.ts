@@ -67,6 +67,10 @@ export class ContentBrowserFacade {
     this.errorStore.dispatch(fromSharedState.displayWarning({ newWarning: warning }));
   }
 
+  resetErrorsAndWarnings(): void {
+    this.errorStore.dispatch(fromSharedState.reset());
+  }
+
   InitializeEditMode(trimbleId: string): void {
     this.entityStore.dispatch(ContentBrowserActions.initializeEditMode({ trimbleId }));
   }
