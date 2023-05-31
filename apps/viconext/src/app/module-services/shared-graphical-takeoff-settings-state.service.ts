@@ -24,13 +24,10 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
 
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
-   // private licenseFacade: LicenseFacade,
-   // private applicationSettingsFacade: ApplicationSettingsFacade,
     private sharedUserSettingsDataAccessStateService: SharedUserSettingsDataAccessStateService,
     private sharedUserSettingsFacade: SharedUserSettingsFacade
   ) {
     super();
-    //const environmentFeatures = environment.features;
     this.userSettings$ = combineLatest([
       this.sharedUserSettingsFacade.userSettings$,
       this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$,
