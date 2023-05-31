@@ -1,0 +1,81 @@
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SearchEditToolComponent } from './search-edit-tool.component';
+import { ContentToolsFacade } from '@hcworkspace/construction-content-portal/content-tools/data-access';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+
+describe('SearchEditToolComponent', () => {
+  let component: SearchEditToolComponent;
+  let fixture: ComponentFixture<SearchEditToolComponent>;
+
+  beforeEach(waitForAsync(() => {
+    const contentToolsFacadeStub = MockService(ContentToolsFacade, {
+      rowClicked:()=> {},
+      isRowClicked$: of({
+        flag: false,
+        productName: ""
+      })
+    });
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule.forRoot()
+      ],
+      declarations: [SearchEditToolComponent],
+      providers: [{ provide: ContentToolsFacade, useFactory: () => contentToolsFacadeStub }],
+    })
+      .compileComponents();
+
+    fixture = TestBed.createComponent(SearchEditToolComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }));
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('should get the class name', () => {
+    const status: any = [
+      {
+        flag: false,
+        expected: "dispaly-block"
+      },
+      {
+        flag: true,
+        expected: "dispaly-none"
+      }
+    ]
+    status.forEach((data) => {
+      it('should get the class name grid', () => {
+        component.displayEdit = data.flag;
+        spyOn(component, 'getDisplayClass').and.callThrough();
+        const result = component.getDisplayClass();
+        expect(result).toEqual(data.expected);
+      });
+    });
+  });
+
+  describe('should get the class name', () => {
+    const status: any = [
+      {
+        flag: true,
+        expected: "dispaly-block"
+      },
+      {
+        flag: false,
+        expected: "dispaly-none"
+      }
+    ]
+    status.forEach((data) => {
+      it('should get the class name edit', () => {
+        component.displayEdit = data.flag;
+        spyOn(component, 'getDisplayEditClass').and.callThrough();
+        const result = component.getDisplayEditClass();
+        expect(result).toEqual(data.expected);
+      });
+    });
+  });
+});

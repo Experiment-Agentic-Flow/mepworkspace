@@ -1,13 +1,9 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { EditClassificationModel, ApprovalStatusEnum } from '@hcworkspace/construction-content-portal/content-tools/model';
 import { DxTreeListComponent } from 'devextreme-angular';
-import { custom } from 'devextreme/ui/dialog';
-import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import mockData from '../../assets/json/edit-classification.json';
 import componentGroupsMock from '../../assets/json/component-groups.json';
 import productClassesMock from '../../assets/json/product-classes.json';
-import { TranslocoService } from '@ngneat/transloco';
-
 @Component({
   selector: 'mep-edit-classification',
   templateUrl: './edit-classification.component.html',
@@ -27,9 +23,13 @@ export class EditClassificationComponent implements OnInit {
   public addNewGroupPopupLabel: string;
   public newGroupValue: string;
   public newGroupObj: EditClassificationModel;
-  public dialogFns: DialogFnsType = { alert, custom };
+  public popoverVisible: boolean = false;
+  public selectedRow;
+  public popoverTarget: string;
+  public selectedParentName: string;
+  public approvalStatusEnum = ApprovalStatusEnum;
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor() {}
 
   ngOnInit(): void {
     this.editClassificationDataSource = mockData;
@@ -46,23 +46,29 @@ export class EditClassificationComponent implements OnInit {
     return e.row.data.isGroup ? false : true;
   }
 
+  public isEditIconDisabled(e) {
+    return e.row.data.status === ApprovalStatusEnum.PendingApproval ? true : false;
+  }
+
   public getStatusColorClass = (status: string) => {
     return 'edit-classification-' + status.replace(/\s/g, "").toLocaleLowerCase();
   }
 
-  public onMoveRequest(row) {
+  public onMoveRequest() {
+    this.popoverVisible = !this.popoverVisible;
     this.selectedMoveTo = null;
-    row.data.type === "Product Class"
+    this.selectedRow.data.type === "Product Class"
       ? this.moveToItems =  JSON.parse(JSON.stringify(componentGroupsMock))
       : this.moveToItems =  JSON.parse(JSON.stringify(productClassesMock))
-    this.moveRequestSelectedSource = row.data.name;
+    this.moveRequestSelectedSource = this.selectedRow.data.name;
 
-    let mainIdx = this.editClassificationDataSource.findIndex(r=>r.id === row.data.headId)
+    let mainIdx = this.editClassificationDataSource.findIndex(r=>r.id === this.selectedRow.data.headId)
     let parentName = this.editClassificationDataSource[mainIdx].name;
+    this.selectedParentName = parentName;
     let moveIdx = this.moveToItems.findIndex(r=>r.name === parentName);
     this.moveToItems.splice(moveIdx, 1);
     this.moveRequestPopupFlag = true;
-    this.newGroupObj = row.data;
+    this.newGroupObj = this.selectedRow.data;
   }
 
   public onMoveRequestDialogClose() {
@@ -74,6 +80,7 @@ export class EditClassificationComponent implements OnInit {
     let id = this.editClassificationDataSource[idx].id
     this.newGroupObj.headId = id;
     this.newGroupObj.status = ApprovalStatusEnum.MoveApprovalPending;
+    this.newGroupObj.movedFrom = this.selectedParentName;
     this.moveRequestPopupFlag = false;
     this.treeList.instance.refresh();
   }
@@ -108,32 +115,9 @@ export class EditClassificationComponent implements OnInit {
     data.changes[0].data.status = ApprovalStatusEnum.PendingApproval;
   }
 
-  public canDeactivate() {
-    const result = this.dialogFns
-      .custom({
-        title: this.translocoService.translate(`contentTools.confirmation`),
-        messageHtml: this.translocoService.translate(`contentTools.exitScreenConfirmMessage`),
-        buttons: [
-          {
-            text: this.translocoService.translate(`contentTools.no`),
-            elementAttr: { class: 'modal-blue-button' },
-            onClick: () => {
-              return false;
-            },
-          },
-          {
-            text: this.translocoService.translate(`contentTools.yes`),
-            onClick: () => {
-              return true;
-            },
-          }
-        ],
-        showTitle: true,
-      })
-      .show();
-    return result.then((dialogResult) => {
-      return dialogResult;
-    });
+  public onMoreItemsClick(data){
+    this.selectedRow = data;
+    this.popoverTarget = `#moveItem${data.rowIndex}`
+    this.popoverVisible =!this.popoverVisible;
   }
-
 }

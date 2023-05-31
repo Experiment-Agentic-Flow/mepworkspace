@@ -1,0 +1,32 @@
+@import 'trimbleThemes/theme.scss';
+
+:host #item-description-type ::ng-deep {
+  padding-right: 15px;
+  padding-left: 15px;
+  padding-top: 8px;
+
+  .theme-input {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+
+    &::-webkit-search-cancel-button {
+      visibility: collapse;
+      cursor: pointer;
+    }
+  }
+
+  .item-required-mark {
+    color: $col_red;
+  }
+
+  .input-container {
+    position: relative;
+
+  }
+}
+
+:host #item-description-type ::ng-deep .form-group {
+  margin-bottom: 3px;
+}
+

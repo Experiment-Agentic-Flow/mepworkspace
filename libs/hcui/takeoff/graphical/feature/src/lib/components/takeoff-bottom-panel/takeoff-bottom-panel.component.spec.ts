@@ -547,8 +547,8 @@ describe('GraphicalPanelBottomComponent', () => {
     });
 
     [
-      { isOpen: false, lineItemId: "12384"},
-      { isOpen: true, lineItemId: "987634"},
+      { isOpen: false, lineItemId: "12384",  isAnnotationDetailsPanelVisible: false },
+      { isOpen: true, lineItemId: "987634",  isAnnotationDetailsPanelVisible: false },
     ].forEach((testCase) => {
       it('should emit an event when annotation link snackbar open status is changed from audit trail', () => {
         fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
@@ -585,9 +585,10 @@ describe('GraphicalPanelBottomComponent', () => {
     it('should emit linkAnnotationChanged event with the linkSnackBarDetails', () => {
       const linkSnackBarDetailsMock = <any>{
         isOpen: true,
-        lineItemId: "1235678"
+        lineItemId: '1235678',
+        isAnnotationDetailsPanelVisible: false,
       };
-      
+
       fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();

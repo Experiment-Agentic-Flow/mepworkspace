@@ -33,6 +33,7 @@ import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 
 
+
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
@@ -89,7 +90,10 @@ describe('GraphicalTakeoffComponent', () => {
       startDeleteTakeoff: () => {},
       createTakeoffHubConnection: () => {},
       disconnectTakeoffHub: () => {},
-      linkLineItemAnnotation() {}
+      linkLineItemAnnotation() {},
+      get isDeleteTakeoffSuccessfully$() {
+        return EMPTY;
+      },
     });
 
     const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
@@ -2154,7 +2158,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  it('should call startDeleteTakeoff when isDeleteTakeoffSagaEnabled is true on onCanvasAnnotationsDeleted', () => {
+  it('should call startDeleteTakeoff and start the spinner when isDeleteTakeoffSagaEnabled is true on onCanvasAnnotationsDeleted', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isDeleteTakeoffSagaEnabled$ = of(true);
     const expectedEstimateId = 'est_id1';
@@ -2163,6 +2167,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     const component = fixture.componentInstance;
+    const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
     fixture.detectChanges();
 
     const expectedItemId = 'eli_id1';
@@ -2179,6 +2184,7 @@ describe('GraphicalTakeoffComponent', () => {
       estimateId: expectedEstimateId,
       annotationGroupId: expectedAnnotationGroupIdToDelete,
     });
+    expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(true);
   });
 
   it('should call createTakeoffHubConnection with the selectedEstimateId and userId when isDevAddTakeoffSagaEnabled is true', () => {
@@ -2254,8 +2260,8 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('linkAnnotation', () => {
     [
-      { isOpen: true, lineItemId: 'estimate-id' },
-      { isOpen: false, lineItemId: 'estimate-id' }
+      { isOpen: true, lineItemId: 'estimate-id', isAnnotationDetailsPanelVisible: false },
+      { isOpen: false, lineItemId: 'estimate-id', isAnnotationDetailsPanelVisible: false }
     ].forEach((testCase) => {
       it('should call toggleAnnotationLink with isOpen value on onLinkChange', () => {
         const drawingSnackBarService = TestBed.inject(DrawingCanvasSnackbarService);
@@ -2276,10 +2282,10 @@ describe('GraphicalTakeoffComponent', () => {
         fixture = TestBed.createComponent(GraphicalTakeoffComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
-
         const linkSnackBarDetailsMock = <any>{
           isOpen: isOpen,
-          lineItemId: "1235678"
+          lineItemId: "1235678",
+          isAnnotationDetailsPanelVisible: false
         };
 
         component.onLinkChange(linkSnackBarDetailsMock);
@@ -2320,7 +2326,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.selectedLineItemId = 'estimateLineItemId';
       component.isSpinnerVisible = false;
       fixture.detectChanges();
-
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
       component.onAnnotationLinkBtnClicked();
@@ -2363,7 +2368,6 @@ describe('GraphicalTakeoffComponent', () => {
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
       component.selectedLineItemId = 'estimateLineItemId';
-
       const stateService = TestBed.inject(StateService);
       stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
       const linkLineItemAnnotationSpy = spyOn(stateService, 'linkLineItemAnnotation');
@@ -2409,4 +2413,41 @@ describe('GraphicalTakeoffComponent', () => {
       expect(drawingSnackBarService.toggleAnnotationLink).toHaveBeenCalledOnceWith(false);
     });
   });
-});
+
+  it('should stop the spinner when isDeleteTakeoffSagaEnabled$ and isDeleteTakeoffSuccessfully$ are true', () => {
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const stateService = TestBed.inject(StateService);
+    stateService.isDeleteTakeoffSagaEnabled$ = of(true);
+    spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
+
+    const component = fixture.componentInstance;
+    component.isSpinnerVisible = true;
+    const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+    fixture.detectChanges();
+
+    const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+    expect(spinner.mepSpinner).toEqual(false);
+    expect(onToggleSpinnerSpy).toHaveBeenCalledOnceWith(false);
+  });
+
+  [
+    { isDeleteTakeoffSagaEnabled: false, isDeleteTakeoffSuccessfully: true },
+    { isDeleteTakeoffSagaEnabled: true, isDeleteTakeoffSuccessfully: false },
+    { isDeleteTakeoffSagaEnabled: false, isDeleteTakeoffSuccessfully: false },
+  ].forEach((item) => {
+    it('should not stop the spinner when isDeleteTakeoffSagaEnabled$ or isDeleteTakeoffSuccessfully$ are false', () => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const stateService = TestBed.inject(StateService);
+      stateService.isDeleteTakeoffSagaEnabled$ = of(item.isDeleteTakeoffSagaEnabled);
+      spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(item.isDeleteTakeoffSuccessfully));
+
+      const component = fixture.componentInstance;
+      const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
+
+      fixture.detectChanges();
+
+      expect(onToggleSpinnerSpy).not.toHaveBeenCalled();
+    });
+  });
+})

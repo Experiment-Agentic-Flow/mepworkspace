@@ -37,6 +37,26 @@
         (changeIsValid3pVoltage)="isValid3pVoltage=$event"
         (changeIsValid1pVoltage)="isValid1pVoltage=$event">
       </mep-supply-voltage>
+<br>
+      <mep-supply-phase-conductor-sizing
+      [phaseConductorSizingMode]="supply.phaseConductorSizingMode"
+      [phaseConductorSizingModeOptions]="phaseConductorSizingModeOptions"
+      (isValid)="isValidPhaseConductorSizingMode=$event">
+      </mep-supply-phase-conductor-sizing>
+ <br />
+      <mep-supply-voltagedropsetting
+      [voltageDropSettings]="supply.voltageDropSettings"
+      [voltageDropSettingsOptions]="voltageDropSettingsOptions"
+      [nominalSinglePhaseVoltage]="supply.nominalSinglePhaseVoltage"
+      (changeIsValidVoltageLimitPercent)="isValidVoltageDropLimit=$event">
+      </mep-supply-voltagedropsetting>
+    </section>
+    <section id="parallel-supplies">
+      <mep-supply-parallel-supplies
+        [numberInParallel]="supply.numberInParallel"
+        [numberInParallelOptions]="numberInParallelOptions"
+        (isValid)="isValidNumberInParallel=$event">
+      </mep-supply-parallel-supplies>
     </section>
     <section id="fault-conditions-section">
       <h3>Fault Conditions</h3>
@@ -44,14 +64,17 @@
         [systemEarthing]="supply.systemEarthing"
         [systemEarthingOptions]="systemEarthingOptions"
         [ttEarthingSettings]="supply.ttEarthingSettings"
-        (isValid)="isValidSystemEarthing=$event">>
+        (isValid)="isValidSystemEarthing=$event">
       </mep-supply-system>
-      
-      <!-- TODO 
-      <div>
-        <h4>Calculate fault levels from supply parameters</h4>
-      </div>
-      -->
+      <br>
+      <mep-supply-fault-levels
+        [phaseFaultLevels]="supply.phaseFaultLevels"
+        [earthFaultLevels]="supply.earthFaultLevels"
+        [phaseFaultLevelsOptions]="phaseFaultLevelsOptions"
+        [earthFaultLevelsOptions]="earthFaultLevelsOptions"
+        (isValidPhaseFaultLevels)="isValidPhaseFaultLevels=$event"
+        (isValidEarthFaultLevels)="isValidEarthFaultLevels=$event">
+      </mep-supply-fault-levels>
     </section>
   
     <br>

@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   Drawing,
   DrawingOverlay,
   Legend,
   StatusType,
-  UploadRequest,
+  UploadRequest
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
@@ -17,22 +16,14 @@ import {
   ClearSelectedDrawingIds,
   DeleteDrawing,
   DeleteDrawingOverlay,
-  DeleteDrawings,
-  DownloadDrawingOverlay,
-  DownloadDrawingWithAnnotations,
-  DownloadDrawings,
-  DownloadMultipleDrawingOverlays,
-  EditDrawingName,
+  DeleteDrawings, EditDrawingName,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
   EditDrawingStatus,
   EditMultipleDrawingsScale,
   GetDrawingOverlays,
-  GetDrawingsWithAnnotations,
-  LoadDrawingScales,
-  LoadDrawings,
-  NextDrawing,
+  GetDrawingsWithAnnotations, LoadDrawings, LoadDrawingScales, NextDrawing,
   PreviousDrawing,
   QueryUploadedDrawings,
   RefreshDrawings,
@@ -52,7 +43,7 @@ import {
   SetCalibratedDrawingScale,
   SetDrawingsListFilterText,
   SortDrawings,
-  SwapDrawings,
+  SwapDrawings
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -121,8 +112,6 @@ export class DrawingsFacade {
   drawingsListFilterText$ = this.store.select(drawingsQuery.getDrawingsListFilterText);
 
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
-
-  isDownloadDrawingOverlayInProgress$ = this.store.select(drawingsQuery.getIsDownloadDrawingOverlayInProgress);
 
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(files: { blob: Blob; fileName: string }[], estimateId: string) {
@@ -243,16 +232,9 @@ export class DrawingsFacade {
   clearSelectedDrawingIds() {
     this.store.dispatch(new ClearSelectedDrawingIds());
   }
+
   getDrawingsWithAnnotations(estimateId: string) {
     this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));
-  }
-
-  downloadDrawings(drawingIds: string[], estimateName: string) {
-    this.store.dispatch(new DownloadDrawings(drawingIds, estimateName));
-  }
-
-  downloadDrawingWithAnnotations(drawingId: string, annotations: AnnotationGroup[]) {
-    this.store.dispatch(new DownloadDrawingWithAnnotations(drawingId, annotations));
   }
 
   restoreDrawing(drawingId: string) {
@@ -285,13 +267,5 @@ export class DrawingsFacade {
 
   deleteDrawingOverlay(drawingOverlayId: string) {
     this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
-  }
-
-  downloadDrawingOverlay(drawingOverlay: DrawingOverlay) {
-    this.store.dispatch(new DownloadDrawingOverlay(drawingOverlay));
-  }
-
-  downloadMultipleDrawingOverlays(drawingOverlays: DrawingOverlay[]) {
-    this.store.dispatch(new DownloadMultipleDrawingOverlays(drawingOverlays));
   }
 }

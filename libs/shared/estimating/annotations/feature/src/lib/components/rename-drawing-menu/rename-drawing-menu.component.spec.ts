@@ -16,4 +16,32 @@ describe('RenameDrawingComponent', () => {
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
+
+  describe('onSelectManualRename', () => {
+    it('should emit selected Option event', () => {
+      const fixture = TestBed.createComponent(RenameDrawingMenuComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emitSpy = spyOn(component.selectedOption, 'emit');
+
+      component.onSelectManualRename();
+
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onSelectAutoRename', () => {
+    it('should emit selected Option event', () => {
+      const fixture = TestBed.createComponent(RenameDrawingMenuComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emitSpy = spyOn(component.selectedOption, 'emit');
+
+      component.onSelectAutoRename();
+
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
 });
