@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
-import { TakeoffItemGridConfig, ItemType } from './takeoff-item-grid-config';
+import { ItemType, TakeoffItemGridConfig } from './takeoff-item-grid-config';
 
 describe('TakeoffItemGridConfig', () => {
   
@@ -37,4 +37,5 @@ describe('TakeoffItemGridConfig', () => {
       expect(columns.length).toBeGreaterThan(0);
     })
   })
+
 });
