@@ -57,7 +57,7 @@ export abstract class StateService {
   abstract featureDevRefactorCustomTakeoff$:  Observable<boolean>;
   abstract isLinkedSuccessfully$: Observable<boolean>;
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
-  abstract isUnlinkedFailed$: Observable<boolean>;
+  abstract unlinkErrorInformation$: Observable<{ errorMessage?: string; }>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
