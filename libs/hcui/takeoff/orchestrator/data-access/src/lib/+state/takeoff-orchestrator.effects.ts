@@ -112,7 +112,7 @@ export class TakeoffOrchestratorEffects {
           .pipe(
             map( (linkErrorInformation) => {
               this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.linkAnnotation.failedLink'));
-              return TakeoffOrchestratorActions.linkLineItemAnnotationError({ linkErrorInformation: linkErrorInformation });
+              return TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: linkErrorInformation });
             })
           );
 
@@ -234,7 +234,7 @@ export class TakeoffOrchestratorEffects {
             return EMPTY;
           }),
           catchError((error) => {
-            return of(TakeoffOrchestratorActions.linkLineItemAnnotationError({ linkErrorInformation: { errorMessage: error } }));
+            return of(TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: error } }));
           })
         )
       )

@@ -76,7 +76,7 @@ export const linkLineItemAnnotationSuccess = createAction(
   props<{ linkInformation: { success: boolean }; }>()
 );
 
-export const linkLineItemAnnotationError = createAction(
+export const linkLineItemAnnotationFailed = createAction(
   '[TakeoffOrchestrator] Link LineItem Annotation Failed',
   props<{
     linkErrorInformation: { errorMessage?: string };

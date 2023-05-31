@@ -111,6 +111,7 @@ describe('GraphicalTakeoffStateService', () => {
 
     const takeoffOrchestratorFacadeStub = <any>{
       isLinkedSuccessfully$: of(false),
+      isLinkedFailed$: of(false),
       linkLineItemAnnotation() {},
       startDeleteTakeoff() {},
       createTakeoffHubConnection() {},
@@ -688,5 +689,18 @@ describe('GraphicalTakeoffStateService', () => {
     service.linkLineItemAnnotation(linkInformation);
 
     expect(takeoffOrchestratorFacade.linkLineItemAnnotation).toHaveBeenCalledWith(linkInformation);
+  });
+
+  [true, false].forEach((testcase) => {
+    it('should set isLinkedFailed$', () => {
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      takeoffOrchestratorFacade.isLinkedFailed$ = of(testcase);
+      const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
+
+      const emit = [];
+      subject.isLinkedFailed$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(testcase);
+    });
   });
 });

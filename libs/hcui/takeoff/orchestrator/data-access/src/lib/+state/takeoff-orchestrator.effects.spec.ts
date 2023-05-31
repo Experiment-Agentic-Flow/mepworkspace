@@ -79,6 +79,9 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'LinkLineItemAnnotationCompleted') {
               return EMPTY;
             }
+            if (eventName === 'LinkLineItemAnnotationError') {
+              return EMPTY;
+            }
           }),
         };
         spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -146,6 +149,9 @@ describe('TakeoffOrchestratorEffects', () => {
             if (eventName === 'LinkLineItemAnnotationCompleted') {
               return EMPTY;
             }
+            if (eventName === 'LinkLineItemAnnotationError') {
+              return EMPTY;
+            }
           }),
         };
         spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -209,6 +215,9 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'LinkLineItemAnnotationCompleted') {
             return EMPTY;
           }
+          if (eventName === 'LinkLineItemAnnotationError') {
+            return EMPTY;
+          }
         }),
       };
       spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -264,6 +273,9 @@ describe('TakeoffOrchestratorEffects', () => {
             return EMPTY;
           }
           if (eventName === 'LinkLineItemAnnotationCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'LinkLineItemAnnotationError') {
             return EMPTY;
           }
         }),
@@ -324,6 +336,9 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'LinkLineItemAnnotationCompleted') {
             return EMPTY;
           }
+          if (eventName === 'LinkLineItemAnnotationError') {
+            return EMPTY;
+          }
         }),
       };
       spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -382,6 +397,9 @@ describe('TakeoffOrchestratorEffects', () => {
           if (eventName === 'LinkLineItemAnnotationCompleted') {
             return of(linkResult);
           }
+          if (eventName === 'LinkLineItemAnnotationError') {
+            return EMPTY;
+          }
         }),
       };
       spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
@@ -411,6 +429,71 @@ describe('TakeoffOrchestratorEffects', () => {
       );
       expect(toastService.success).toHaveBeenCalledTimes(1);
       expect(toastService.success).toHaveBeenCalledWith(message);
+    });
+
+    it('should start hub, handle "LinkLineItemAnnotationError" event and show a failed toast message', () => {
+      const message = 'Failed to link item to annotation';
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jasmine.createSpy('error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoffFeature.linkAnnotation.failedLink')
+        .and.returnValue(message);
+
+        const linkErrorInformation: {
+          errorMessage?: string;
+        } = {
+          errorMessage: 'Error message',
+        };
+      const hub = {
+        on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
+          if (eventName === 'CreateLineItemsAnnotationCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'CreateLineItemsAnnotationError') {
+            return EMPTY;
+          }
+          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'DeleteTakeoffCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'LinkLineItemAnnotationCompleted') {
+            return EMPTY;
+          }
+          if (eventName === 'LinkLineItemAnnotationError') {
+            return of(linkErrorInformation);
+          }
+        }),
+      };
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callFake(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+      spyOn(ngrxSignalr, 'startSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-startSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      actions$ = hot('a|', {
+        a: createAction(SIGNALR_HUB_UNSTARTED),
+      });
+
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+        hot('(ab|)', {
+          a: TakeoffOrchestratorActions.linkLineItemAnnotationFailed({
+            linkErrorInformation: { errorMessage: linkErrorInformation.errorMessage },
+          }),
+          b: { type: 'fake-startSignalRHub', hub },
+        })
+      );
+      expect(toastService.error).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith(message);
     });
   });
 
@@ -689,7 +772,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(effect.linkAnnotation$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.linkLineItemAnnotationFailed(),
+          a: TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: errorMessage } }),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);

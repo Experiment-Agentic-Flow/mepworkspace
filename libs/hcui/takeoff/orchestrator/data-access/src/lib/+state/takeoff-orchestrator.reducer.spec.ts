@@ -69,7 +69,7 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result.deleteTakeoffInformation).toBe(undefined);
   });
 
-  it('should set linkInformation when linkLineItemAnnotationSuccess()', () => {
+  it('should set linkInformation to true and isLinkedFailed to false when linkLineItemAnnotationSuccess()', () => {
     const linkInformation = { success: true };
     const action = TakeoffOrchestratorActions.linkLineItemAnnotationSuccess({ linkInformation: linkInformation });
 
@@ -77,14 +77,26 @@ describe('TakeoffOrchestrator Reducer', () => {
 
     expect(result).toBeDefined();
     expect(result.linkInformation).toBe(linkInformation);
+    expect(result.isLinkedFailed).toBeFalsy();
   });
 
-  it('should set linkInformation with undefined when linkLineItemAnnotationCompleted()', () => {
+  it('should set linkInformation and isLinkedFailed with undefined when linkLineItemAnnotationCompleted()', () => {
     const action = TakeoffOrchestratorActions.linkLineItemAnnotationCompleted();
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 
     expect(result).toBeDefined();
     expect(result.linkInformation).toBe(undefined);
+    expect(result.isLinkedFailed).toBe(undefined);
+  });
+
+  it('should set isLinkedFailed with true and when linkLineItemAnnotationFailed()', () => {
+    const linkErrorInformation = { errorMessage: "error" };
+    const action = TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: linkErrorInformation});
+
+    const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.isLinkedFailed).toBeTruthy();
   });
 });
