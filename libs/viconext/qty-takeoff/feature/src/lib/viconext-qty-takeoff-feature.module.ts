@@ -18,7 +18,9 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AngularSplitModule } from 'angular-split';
 import { TakeoffContainerComponent } from './containers/takeoff-container/takeoff-container.component';
+import { CellValidationComponent } from './components/takeoff-item-grid/templates/cell-validation/cell-validation.component';
 import { AddTakeoffItemQuantitiesComponent } from './components/add-takeoff-item-quantities/add-takeoff-item-quantities.component';
+import { CellValidationEditTemplateComponent } from './components/takeoff-item-grid/templates/cell-validation-edit-template/cell-validation-edit-template.component';
 
 export const takeoffRoutes: Route[] = [
   {
@@ -45,6 +47,7 @@ export const takeoffRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     AngularSplitModule,
+    DxNumberBoxModule
   ],
   declarations: [
     TakeoffManagerOverviewComponent,
@@ -54,6 +57,8 @@ export const takeoffRoutes: Route[] = [
     TakeoffPanelComponent,
     AddTakeoffItemDetailsComponent,
     AddTakeoffItemQuantitiesComponent,
+    CellValidationComponent,
+    CellValidationEditTemplateComponent
   ],
   providers: [
     {
