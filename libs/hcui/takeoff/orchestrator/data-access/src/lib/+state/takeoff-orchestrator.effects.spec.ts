@@ -136,20 +136,7 @@ describe('TakeoffOrchestratorEffects', () => {
           on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
             if (eventName === 'CreateLineItemsAnnotationCompleted') {
               return of(takeoffInformation);
-            }
-            if (eventName === 'CreateLineItemsAnnotationError') {
-              return EMPTY;
-            }
-            if (eventName === 'UnlinkLineItemAnnotationCompleted') {
-              return EMPTY;
-            }
-            if (eventName === 'UnlinkLineItemAnnotationError') {
-              return EMPTY;
-            }
-            if (eventName === 'DeleteTakeoffCompleted') {
-              return EMPTY;
-            }
-            if (eventName === 'LinkLineItemAnnotationCompleted') {
+            } else {
               return EMPTY;
             }
           }),
@@ -200,22 +187,9 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-          if (eventName === 'CreateLineItemsAnnotationCompleted') {
-            return EMPTY;
-          }
           if (eventName === 'CreateLineItemsAnnotationError') {
             return of(takeoffErrorInformation);
-          }
-          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
-            return EMPTY;
-          }
-          if (eventName === 'UnlinkLineItemAnnotationError') {
-            return EMPTY;
-          }
-          if (eventName === 'DeleteTakeoffCompleted') {
-            return EMPTY;
-          }
-          if (eventName === 'LinkLineItemAnnotationCompleted') {
+          } else {
             return EMPTY;
           }
         }),
@@ -260,22 +234,9 @@ describe('TakeoffOrchestratorEffects', () => {
       const unlinkResultInformation = { success: true, estimateLineItemId: 'estimateLineItemId' };
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-          if (eventName === 'CreateLineItemsAnnotationCompleted') {
-            return EMPTY;
-          }
-          if (eventName === 'CreateLineItemsAnnotationError') {
-            return EMPTY;
-          }
           if (eventName === 'UnlinkLineItemAnnotationCompleted') {
             return of(unlinkResultInformation);
-          }
-          if (eventName === 'UnlinkLineItemAnnotationError') {
-            return EMPTY;
-          }
-          if (eventName === 'DeleteTakeoffCompleted') {
-            return EMPTY;
-          }
-          if (eventName === 'LinkLineItemAnnotationCompleted') {
+          } else {
             return EMPTY;
           }
         }),
@@ -321,22 +282,9 @@ describe('TakeoffOrchestratorEffects', () => {
       const unlinkErrorInformation = { errorMessage: 'My error' };
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-          if (eventName === 'CreateLineItemsAnnotationCompleted') {
-            return EMPTY;
-          }
-          if (eventName === 'CreateLineItemsAnnotationError') {
-            return EMPTY;
-          }
-          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
-            return EMPTY;
-          }
           if (eventName === 'UnlinkLineItemAnnotationError') {
             return of(unlinkErrorInformation);
-          }
-          if (eventName === 'DeleteTakeoffCompleted') {
-            return EMPTY;
-          }
-          if (eventName === 'LinkLineItemAnnotationCompleted') {
+          } else {
             return EMPTY;
           }
         }),
@@ -381,22 +329,9 @@ describe('TakeoffOrchestratorEffects', () => {
       const deleteResult = { success: true, annotationGroupId: 'annotation_group_id1' };
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-          if (eventName === 'CreateLineItemsAnnotationCompleted') {
-            return EMPTY;
-          }
-          if (eventName === 'CreateLineItemsAnnotationError') {
-            return EMPTY;
-          }
-          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
-            return EMPTY;
-          }
-          if (eventName === 'UnlinkLineItemAnnotationError') {
-            return EMPTY;
-          }
           if (eventName === 'DeleteTakeoffCompleted') {
             return of(deleteResult);
-          }
-          if (eventName === 'LinkLineItemAnnotationCompleted') {
+          } else {
             return EMPTY;
           }
         }),
@@ -442,23 +377,10 @@ describe('TakeoffOrchestratorEffects', () => {
       const linkResult = true;
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
-          if (eventName === 'CreateLineItemsAnnotationCompleted') {
-            return EMPTY;
-          }
-          if (eventName === 'CreateLineItemsAnnotationError') {
-            return EMPTY;
-          }
-          if (eventName === 'UnlinkLineItemAnnotationCompleted') {
-            return EMPTY;
-          }
-          if (eventName === 'UnlinkLineItemAnnotationError') {
-            return EMPTY;
-          }
-          if (eventName === 'DeleteTakeoffCompleted') {
-            return EMPTY;
-          }
           if (eventName === 'LinkLineItemAnnotationCompleted') {
             return of(linkResult);
+          } else {
+            return EMPTY;
           }
         }),
       };

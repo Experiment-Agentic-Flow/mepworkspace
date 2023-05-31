@@ -399,7 +399,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         takeUntil(this.unsubscribe$),
         filter(
           ([featureLinkUnlinkAnnotation, unlinkErrorInformation]) =>
-            featureLinkUnlinkAnnotation && unlinkErrorInformation != null
+            featureLinkUnlinkAnnotation && unlinkErrorInformation?.errorMessage != null
         )
       )
       .subscribe(() => {

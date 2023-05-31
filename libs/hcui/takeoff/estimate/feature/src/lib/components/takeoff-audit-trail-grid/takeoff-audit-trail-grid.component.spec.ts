@@ -2137,7 +2137,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       spyOnProperty(stateService, 'isDeleteTakeoffSuccessfully$').and.returnValue(of(true));
 
       const component = fixture.componentInstance;
-      component.isSpinnerVisible = true;
       component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
       const onToggleSpinnerSpy = spyOn(component, 'onToggleSpinner').and.callThrough();
 
