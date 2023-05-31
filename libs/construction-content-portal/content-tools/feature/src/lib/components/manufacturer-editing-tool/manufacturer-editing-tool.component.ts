@@ -43,7 +43,7 @@ export class ManufacturerEditingToolComponent implements OnInit {
       }),
       searchExpr: ['manufacturerName'],
     });
-    this.currentManufacturer = data[0];
+    this.currentManufacturer = JSON.parse(JSON.stringify(data[0]));
   }
 
   listSelectionChanged(e): void {
@@ -64,6 +64,7 @@ export class ManufacturerEditingToolComponent implements OnInit {
       stateName: '',
       country: '',
       postalCode: '',
+      pendingApproval: true
     };
     this.currentManufacturer = JSON.parse(JSON.stringify(obj));
   }
@@ -74,12 +75,34 @@ export class ManufacturerEditingToolComponent implements OnInit {
 
   saveManufacturerValues(): void {
     this.isEditMode = false;
+    const store = this.dataSource.store();
+    if(this.currentManufacturer.id){
+      this.currentManufacturer.pendingApproval = true;
+      store.update(this.currentManufacturer.id, this.currentManufacturer).then(
+        (dataObj) => {
+          this.dataSource.reload();
+        }
+      );
+    }
+    else {
+      this.currentManufacturer.id = this.dataSource.items().length+1;
+      this.manufacturerData.push(this.currentManufacturer);
+      this.initialiseDataToComponent();
+    }
   }
 
   cancelManufacturerValues(): void {
     this.isEditMode = false;
     if (!this.currentManufacturer.id) {
       this.currentManufacturer = JSON.parse(JSON.stringify(this.manufacturerData[0]));
+    }
+    else {
+      for(let i = 0 ; i < this.manufacturerData.length;i++){
+        if(this.currentManufacturer.id === this.manufacturerData[i].id) {
+          this.currentManufacturer = JSON.parse(JSON.stringify(this.manufacturerData[i]));
+          return;
+        }
+      }
     }
   }
 
