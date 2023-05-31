@@ -6,7 +6,6 @@ import { BrowserModule } from '@angular/platform-browser';
 import { StoreModule } from '@ngrx/store';
 import { metaReducers, reducers } from './+state/app.reducer';
 import {
- // HttpInterceptService,
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -98,18 +97,11 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
-import {
-  StateService as EstimatesDataAccessStateServiceInterface,
-  HcuiEstimatesConfig,
-  HcuiEstimatesDataAccessModule,
-} from '@hcworkspace/hcui/estimates/data-access';
-import { EstimatesDataAccessStateService } from './module-services/estimates-data-access-state.service';
+import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { scalesConfig } from './module-configs/scales.config';
-import {
-  SharedFeatureFlagsDataAccessModule,
-} from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -168,7 +160,7 @@ import { SharedQuickcountFeatureStateService } from './module-services/shared-qu
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
-     SharedAnnotationsFeatureModule,
+    SharedAnnotationsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     SharedLegacyUiModule,
@@ -196,25 +188,21 @@ import { SharedQuickcountFeatureStateService } from './module-services/shared-qu
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
     { provide: SharedAnnotationsUtilStateServiceInterface, useExisting: SharedAnnotationsUtilStateService },
-    {
-      provide: EstimatesDataAccessStateServiceInterface,
-      useExisting: EstimatesDataAccessStateService,
-    },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
 
-      {
+    {
       provide: EstimatesConfig,
       useValue: estimatesConfig,
     },
-     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
+    { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
     {
       provide: ViewsDataAccessStateServiceInterface,
       useExisting: ViewsDataAccessStateService,
     },
     /**/
-     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
-     {
+    { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
+    {
       provide: SharedCanvasFrameworkFeatureStateServiceInterface,
       useExisting: SharedCanvasFrameworkFeatureStateService,
     },
@@ -228,7 +216,6 @@ import { SharedQuickcountFeatureStateService } from './module-services/shared-qu
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
     },
     { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
-
 
     ApplicationSettingsFacade,
     {
