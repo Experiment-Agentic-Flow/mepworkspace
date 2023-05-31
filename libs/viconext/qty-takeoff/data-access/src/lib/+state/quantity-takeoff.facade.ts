@@ -28,15 +28,15 @@ export class QuantityTakeoffFacade {
     this.store.dispatch(QuantityTakeoffAction.cancelQuantityTakeoff());
   }
 
-  commitQuantityTakeoff() {
-    this.store.dispatch(QuantityTakeoffAction.commitQuantityTakeoff());
+  commitQuantityTakeoff(value: QuantityTakeoffItem ) {
+    this.store.dispatch(QuantityTakeoffAction.commitQuantityTakeoff({ value: value }));
   }
 
   onAddQuantityTakeoffButtonClick(){
     this.store.dispatch(QuantityTakeoffAction.activateQuantityTakeoffPanel());
   }
 
-  commitSuccess(){
-    this.store.dispatch(QuantityTakeoffAction.quantityTakeoffCommitSuccess());
+  commitSuccess(value: QuantityTakeoffItem){
+    this.store.dispatch(QuantityTakeoffAction.quantityTakeoffCommitSuccess({ payload: value }));
   }
 }
