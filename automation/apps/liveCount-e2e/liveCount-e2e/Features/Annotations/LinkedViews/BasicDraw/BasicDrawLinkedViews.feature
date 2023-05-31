@@ -11,8 +11,8 @@ Scenario: Draw a linked view on same drawing and retrieve view
   Then the estimator validates the context menu is shown for linked view at retirieved location
         Examples: 
     | regionIndustry | unitOfMeasure                | 
-    | LcQaRyan     | Imperial (feet, inches)      | 
-    | LcQaRyan     | Metric (centimeters, meters) |
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
 
 @basicDrawLinkedView
 Scenario: Draw a linked view on different drawings and retrieve view
@@ -24,5 +24,5 @@ Scenario: Draw a linked view on different drawings and retrieve view
   Then the estimator validates the context menu is shown for linked view at retirieved location
         Examples: 
     | regionIndustry | unitOfMeasure                | 
-    | LcQaRyan     | Imperial (feet, inches)      | 
-    | LcQaRyan     | Metric (centimeters, meters) |
+    | LcSelenium     | Imperial (feet, inches)      | 
+    | LcSelenium     | Metric (centimeters, meters) |
