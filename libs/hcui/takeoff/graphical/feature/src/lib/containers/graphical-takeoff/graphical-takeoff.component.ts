@@ -35,7 +35,8 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+const { GROUP_TYPE } = AnnotationsConstants;
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -810,13 +811,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Count) ||
       lineItem.measureType === ItemMeasureType.Count
     ) {
-      return 'pointGroup';
+      return GROUP_TYPE.pointGroup;
     } else if (
       (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.Length) ||
       (lineItem.isAssembly && lineItem.assemblyType === AssemblyType.LengthAndCount) ||
       lineItem.measureType === ItemMeasureType.Length
     ) {
-      return 'connectedLine';
+      return GROUP_TYPE.connectedLine;
     }
   }
 
