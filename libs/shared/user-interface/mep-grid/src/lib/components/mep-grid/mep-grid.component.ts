@@ -426,7 +426,9 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
       if (value && Array.isArray(value)) {
         value = value.map((val) => (val as string).trim());
-      } else {
+      }
+      else if (typeof value === 'string' || value instanceof String)
+      {
         value = (value as string).trim();
       }
       event.newData[key] = value;
