@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+// import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -17,14 +16,11 @@ export class DrawingsDataAccessStateService extends StateService {
   validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;
 
   constructor(
-    private estimatesFacade: HcuiEstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsService: AnnotationsService,
   ) {
     super();
-    // Using location href because data access state service will be invoked before the router renders
-    //let estimateId = location.href.split('=')[1];
-    //this.selectedEstimateId$ =  this.estimatesFacade.selectedEstimateId$;
+    this.selectedEstimateId$ = of("676f2833-434f-49f4-81d9-3537c34a69e5");
   }
 
   loadAnnotationsForDrawing(drawingId: string): Observable<Object> {

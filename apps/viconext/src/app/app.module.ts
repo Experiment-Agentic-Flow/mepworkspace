@@ -41,7 +41,6 @@ import {
 import {
   DrawingsNavigationService,
   StateService as SharedDrawingsDataAccessStateServiceInterface,
-  //SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
@@ -95,8 +94,6 @@ import {
 import { viewsConfig } from './module-configs/views.config';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
-import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { userSettingsConfig } from './module-configs/user-settings.config';
@@ -111,8 +108,6 @@ import { estimatesConfig } from './module-configs/estimates.config';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { scalesConfig } from './module-configs/scales.config';
 import {
-  MepFeatureApi,
-  MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
@@ -124,9 +119,6 @@ import { patternConfig } from './module-configs/pattern.config';
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { StateService as SharedQuickcountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
 import { SharedQuickcountFeatureStateService } from './module-services/shared-quickcount-feature-state.service';
-// import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
-// import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
-
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -176,15 +168,11 @@ import { SharedQuickcountFeatureStateService } from './module-services/shared-qu
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
-    /* */
      SharedAnnotationsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
-    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
-
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     SharedLegacyUiModule,
     SharedAutocountDataAccessModule.forRoot(patternConfig),
-    /* */
   ],
   providers: [
     {
@@ -248,9 +236,6 @@ import { SharedQuickcountFeatureStateService } from './module-services/shared-qu
       useValue: estimatesConfig as HcuiEstimatesConfig,
     },
     { provide: SharedQuickcountFeatureStateServiceInterface, useExisting: SharedQuickcountFeatureStateService },
-   /* */
-  //  { provide: GraphicalTakeoffSettingsStateServiceInterface, useExisting: SharedGraphicalTakeoffSettingsStateService },///t check
-
   ],
   bootstrap: [AppComponent],
 })

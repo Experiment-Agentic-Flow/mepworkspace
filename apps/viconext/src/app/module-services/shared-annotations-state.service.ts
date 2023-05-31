@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+// import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -19,7 +19,9 @@ import { Observable, combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -66,57 +68,13 @@ export class SharedAnnotationStateService extends StateService {
   updateCounts(drawingUrl: string, counts: Count[]) {
     throw new Error('Method not implemented.');
   }
-  // activeDrawingScale$: Observable<Scale>;
-  // allDrawings$: Observable<Drawing[]>;
-  // allScales$: Observable<Scale[]>;
-  // allLayers$: Observable<LayerNode[]>;
-  // allNewScales$: Observable<Scale[]>;
-  // allCalibratedScales$: Observable<Scale[]>;
-  // selectedDrawing$: Observable<Drawing>;
-  // selectedEstimateId$: Observable<string>;
-  // selectedEstimate$: Observable<Estimate>;
-  // userId$: Observable<string>;
-  // featureFlagData$: Observable<FeatureToggleData>;
-  // addCanvasCommand$: Observable<any>;
-  // currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
-  // enableAddersElevation$: Observable<boolean>;
-  // enableUnlinkedFeature$: Observable<boolean>;
-  // featureSaveOverlays$: Observable<boolean>;
-  // activeStyleId$: Observable<string>;
-  // canvasSettings$: Observable<CanvasSettings>;
-  // activeLayerId$: Observable<string>;
-  // isMetric$: Observable<boolean>;
-  // isCurrentDrawingScaleIsometric$: Observable<boolean>;
-  // selectedSearchId$: Observable<string>;
-  // activeDrawingSearches$: Observable<SearchResult[]>;
-  // isCountedUpdated$: Observable<boolean>;
-  // showFlyoutForCurrentRun$ = of(false);
-  // currentAdderOrElevationValue$: Observable<any>;
-  // isIndustrySelectionEnabled$: Observable<boolean>;
-  // drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  // loadAllScales = () => this.drawingsFacade.loadAllScales();
-  // selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
-  // saveCalibratedDrawingScale = (calibratedScale: Scale) =>
-  //   this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
-  // setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
-  // setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);
-
-  // setSelectedSearchId(searchId: string) {
-  //   this.autocountFacade.setSelectedSearchId(searchId);
-  // }
-  // updateSelectedMatches(matchSelections: MatchSelection[]) {
-  //   this.autocountFacade.updateSelectedMatches(matchSelections);
-  // }
-  // updateCounts(drawingUrl: string, counts: Count[]) {
-  //   this.autocountFacade.updateCounts(drawingUrl, counts);
-  // }
-
+ 
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private autocountFacade: AutocountFacade,
     private drawingService: DrawingsService,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: HcuiEstimatesFacade,
+    //private estimatesFacade: HcuiEstimatesFacade,
     private layersFacade: LayersFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private scalesFacade: ScalesFacade,
@@ -137,7 +95,7 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.selectedDrawing$ = of(this.loadDrawing());
     this.selectedEstimateId$ = of("676f2833-434f-49f4-81d9-3537c34a69e5");
-    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
+    this.selectedEstimate$ = of(this.loadEstimate());
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = of(<Scale>{});
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
@@ -346,5 +304,31 @@ export class SharedAnnotationStateService extends StateService {
         }
           return drawing;
         }
-    
+        private loadEstimate(): Estimate{
+          let estimate: Estimate= {
+            id: '676f2833-434f-49f4-81d9-3537c34a69e5',
+            name: 'CanvasIntegration',
+            createdDate: new Date(),
+            isDeleted: false,
+            projectId: 'zZ0WxCN_Nbo',
+            estimateid: '',
+            estimatorName: 'Gayathri Manivannan',
+            dueDate: null,
+            measurementSystem: MeasurementSystem.UsScale,
+            laborUnits:LaborUnits.MCAALabor,
+            priceUpdateAvailable: false,
+            datePriceUpdateAvailable: null,
+            physicalDrawings: [],
+            currency: Currency.USD,
+            mcaaLaborChosen: true,
+            status: 'Draft',
+            region: 'US',
+            industry: DiscriminatorIndustry.Mechanical,
+            subJobs: [],
+            contentLanguage: 'en',
+            version: 2,
+            isModelBased: false,
+          }
+          return estimate;
+        }
 }
