@@ -67,11 +67,11 @@
         </dx-data-grid>
       </div>
 
-      <div *ngIf="activeTab !== t('componentGroup')">
+      <div *ngIf="activeTab === t('productClass')">
         <dx-data-grid 
           id="productClassRequest" 
           class="classification-request-grid"
-          [dataSource]="productRequestData" 
+          [dataSource]="productClassRequestData" 
           [remoteOperations]="false"
           [allowColumnReordering]="false" 
           [rowAlternationEnabled]="false" 
@@ -85,8 +85,68 @@
           <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('productBefore') }}" dataField="productBefore" cellTemplate="productBeforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('productAfter') }}" dataField="productAfter" cellTemplate="productAfterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-          <dxi-column caption="{{ parentBefore }}" dataField="parentBefore" cellTemplate="parentBeforeCellTemplate" [width]="240" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-          <dxi-column caption="{{ parentAfter }}" dataField="parentAfter" cellTemplate="parentAfterCellTemplate" [width]="240" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('parentComponentBefore') }}" dataField="parentBefore" cellTemplate="parentBeforeCellTemplate" [width]="240" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('parentComponentAfter') }}" dataField="parentAfter" cellTemplate="parentAfterCellTemplate" [width]="240" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('submittedOn') }}" dataField="submittedOn" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy"  [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+    
+          <div *dxTemplate="let cell of 'productBeforeCellTemplate'">
+            <div class="showBordersRows" [ngClass]="getProductBeforeClass(cell.data.parentBefore)">
+              <span class="showBordersRowsText">{{cell.data.productBefore}}</span>
+            </div>
+          </div>
+          <div *dxTemplate="let cell of 'productAfterCellTemplate'">
+            <div class="showBordersRows" [ngClass]="getProductAfterClass(cell.data.parentAfter)">
+              <span class="showBordersRowsText">{{cell.data.productAfter.name}}</span>
+              <i *ngIf="cell.data.productAfter.isDb" class="modus-icons dbIcon" aria-hidden="true">server_round</i>
+            </div>
+          </div>
+          <div *dxTemplate="let cell of 'parentBeforeCellTemplate'">
+            <div class="showBordersRows" [ngClass]="getParentBeforeClass(cell.data.parentBefore)">
+              <span class="showBordersRowsText">{{cell.data.parentBefore}}</span>
+            </div>
+          </div>
+          <div *dxTemplate="let cell of 'parentAfterCellTemplate'">
+            <div class="showBordersRows" [ngClass]="getParentAfterClass(cell.data.parentAfter)">
+              <span class="showBordersRowsText">{{cell.data.parentAfter}}</span>
+            </div>
+          </div>
+          <div *dxTemplate="let cell of 'statusCellTemplate'" class="approval-status">
+            <div class="showBordersRows">
+              <button [ngClass]="getNotApprovedStatusClass(cell.data.status)"
+                id="propyValueRequestNotApproved" (click)="approvalStatus(cell)">
+                <i class="modus-icons">close</i>
+              </button>
+              <button [ngClass]="getApprovedStatusClass(cell.data.status)"
+                id="propyValueRequestApproved" (click)="approvalStatus(cell)">
+                <i class="modus-icons">check</i>
+              </button>
+            </div>
+          </div>
+        </dx-data-grid>
+      </div>
+
+      <div *ngIf="activeTab === t('productType')">
+        <dx-data-grid 
+          id="productClassRequest" 
+          class="classification-request-grid"
+          [dataSource]="productTypeRequestData" 
+          [remoteOperations]="false"
+          [allowColumnReordering]="false" 
+          [rowAlternationEnabled]="false" 
+          [showBorders]="true" 
+          [showRowLines]="true"
+          [showColumnLines]="true" 
+          [columnMinWidth]="200" 
+          [hoverStateEnabled]="true"
+        >    
+          <dxo-scrolling mode="infinite"></dxo-scrolling>  
+          <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('productBefore') }}" dataField="productBefore" cellTemplate="productBeforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('productAfter') }}" dataField="productAfter" cellTemplate="productAfterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('parentProductBefore') }}" dataField="parentBefore" cellTemplate="parentBeforeCellTemplate" [width]="240" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="{{ t('parentProductAfter') }}" dataField="parentAfter" cellTemplate="parentAfterCellTemplate" [width]="240" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('submittedOn') }}" dataField="submittedOn" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy"  [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
           <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowSorting]="true" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
