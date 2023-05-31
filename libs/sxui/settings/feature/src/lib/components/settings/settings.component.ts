@@ -15,7 +15,7 @@ export class SettingsComponent {
   ngOnInit(): void {}
 
   onSettingsClick(type: string) {
-    if (type == 'notification') {
+    if (type === 'notification') {
       this.isNotificationSettingsVisible = true;
     } else {
       this.isNotificationSettingsVisible = false;
