@@ -4,969 +4,1139 @@
     "manufacturer": "Manufacturer 1",
     "productName": "Product 1",
     "componentName": "Component Name 1",
+    "catalogNumber": "4568907",
     "header": [
       {
-        "name":"Amperage",
-        "isDb":true
+        "name": "Amperage",
+        "isDb": true
       },
       {
-        "name":"Material",
-        "isDb":false
+        "name": "Material",
+        "isDb": false
       },
       {
-        "name":"Color",
-        "isDb":false
+        "name": "Color",
+        "isDb": false
       },
       {
-        "name":"Header Name",
-        "isDb":true
+        "name": "Header Name",
+        "isDb": true
       },
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       }
     ],
-    "before":[
+    "before": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "after":[
+    "after": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "status":[
+    "status": [
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Not Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       }
     ],
-    "authorisingAgent":[
+    "authorisingAgent": [
       {
-        "name":"User Name"
+        "name": "Anne Quinn"
       },
       {
-        "name":"User Name"
+        "name": "Jeff White"
       },
       {
-        "name":"User Name"
+        "name": "Linda Miller"
       },
       {
-        "name":"User Name"
+        "name": "Danny Damaso"
       },
       {
-        "name":"User Name"
+        "name": "Ruben Ruiz"
       }
     ],
-    "notes": ""
+    "notes": [
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      }
+    ]
   },
   {
     "id": 2,
     "manufacturer": "Manufacturer 2",
     "productName": "Product 2",
     "componentName": "Component Name 2",
+    "catalogNumber": "8907598",
     "header": [
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       },
       {
-        "name":"Material",
-        "isDb":true
+        "name": "Material",
+        "isDb": true
       },
       {
-        "name":"Color",
-        "isDb":false
+        "name": "Color",
+        "isDb": false
       },
       {
-        "name":"Header Name",
-        "isDb":true
+        "name": "Header Name",
+        "isDb": true
       },
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       }
     ],
-    "before":[
+    "before": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "after":[
+    "after": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "status":[
+    "status": [
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Not Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       }
     ],
-    "authorisingAgent":[
+    "authorisingAgent": [
       {
-        "name":"User Name"
+        "name": "Paul Hart"
       },
       {
-        "name":"User Name"
+        "name": "Mike Podoris"
       },
       {
-        "name":"User Name"
+        "name": "Amando Dela Rosa"
       },
       {
-        "name":"User Name"
+        "name": "Rita Gaerlan"
       },
       {
-        "name":"User Name"
+        "name": "Brad King"
       }
     ],
-    "notes": ""
+    "notes": [
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      }
+    ]
   },
   {
     "id": 3,
     "manufacturer": "Manufacturer 3",
     "productName": "Product 3",
     "componentName": "Component Name 3",
+    "catalogNumber": "789527",
     "header": [
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       },
       {
-        "name":"Material",
-        "isDb":false
+        "name": "Material",
+        "isDb": false
       },
       {
-        "name":"Color",
-        "isDb":false
+        "name": "Color",
+        "isDb": false
       },
       {
-        "name":"Header Name",
-        "isDb":true
+        "name": "Header Name",
+        "isDb": true
       },
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       }
     ],
-    "before":[
+    "before": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "after":[
+    "after": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "status":[
+    "status": [
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Not Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       }
     ],
-    "authorisingAgent":[
+    "authorisingAgent": [
       {
-        "name":"User Name"
+        "name": "RJ Meyer"
       },
       {
-        "name":"User Name"
+        "name": "Arne Koelewijn"
       },
       {
-        "name":"User Name"
+        "name": "John Duggan"
       },
       {
-        "name":"User Name"
+        "name": "Anne Quinn"
       },
       {
-        "name":"User Name"
+        "name": "Jeff White"
       }
     ],
-    "notes": ""
+    "notes": [
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      }
+    ]
   },
   {
     "id": 4,
     "manufacturer": "Manufacturer 4",
     "productName": "Product 4",
     "componentName": "Component Name 4",
+    "catalogNumber": "189762",
     "header": [
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       },
       {
-        "name":"Material",
-        "isDb":false
+        "name": "Material",
+        "isDb": false
       },
       {
-        "name":"Color",
-        "isDb":false
+        "name": "Color",
+        "isDb": false
       },
       {
-        "name":"Header Name",
-        "isDb":true
+        "name": "Header Name",
+        "isDb": true
       },
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       }
     ],
-    "before":[
+    "before": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "after":[
+    "after": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "status":[
+    "status": [
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Not Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       }
     ],
-    "authorisingAgent":[
+    "authorisingAgent": [
       {
-        "name":"User Name"
+        "name": "Anne Quinn"
       },
       {
-        "name":"User Name"
+        "name": "Jeff White"
       },
       {
-        "name":"User Name"
+        "name": "Linda Miller"
       },
       {
-        "name":"User Name"
+        "name": "Danny Damaso"
       },
       {
-        "name":"User Name"
+        "name": "Ruben Ruiz"
       }
     ],
-    "notes": ""
+    "notes": [
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      }
+    ]
   },
   {
     "id": 5,
     "manufacturer": "Manufacturer 5",
     "productName": "Product 5",
     "componentName": "Component Name 5",
+    "catalogNumber": "0975782",
     "header": [
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       },
       {
-        "name":"Material",
-        "isDb":true
+        "name": "Material",
+        "isDb": true
       },
       {
-        "name":"Color",
-        "isDb":true
+        "name": "Color",
+        "isDb": true
       },
       {
-        "name":"Header Name",
-        "isDb":false
+        "name": "Header Name",
+        "isDb": false
       },
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       }
     ],
-    "before":[
+    "before": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "after":[
+    "after": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "status":[
+    "status": [
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Not Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       }
     ],
-    "authorisingAgent":[
+    "authorisingAgent": [
       {
-        "name":"User Name"
+        "name": "Anne Quinn"
       },
       {
-        "name":"User Name"
+        "name": "Jeff White"
       },
       {
-        "name":"User Name"
+        "name": "Linda Miller"
       },
       {
-        "name":"User Name"
+        "name": "Danny Damaso"
       },
       {
-        "name":"User Name"
+        "name": "Ruben Ruiz"
       }
     ],
-    "notes": ""
+    "notes": [
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      }
+    ]
   },
   {
     "id": 6,
     "manufacturer": "Manufacturer 6",
     "productName": "Product 6",
     "componentName": "Component Name 6",
+    "catalogNumber": "878090-",
     "header": [
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       },
       {
-        "name":"Material",
-        "isDb":false
+        "name": "Material",
+        "isDb": false
       },
       {
-        "name":"Color",
-        "isDb":true
+        "name": "Color",
+        "isDb": true
       },
       {
-        "name":"Header Name",
-        "isDb":false
+        "name": "Header Name",
+        "isDb": false
       },
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       }
     ],
-    "before":[
+    "before": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "after":[
+    "after": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "status":[
+    "status": [
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Not Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       }
     ],
-    "authorisingAgent":[
+    "authorisingAgent": [
       {
-        "name":"User Name"
+        "name": "Anne Quinn"
       },
       {
-        "name":"User Name"
+        "name": "Jeff White"
       },
       {
-        "name":"User Name"
+        "name": "Linda Miller"
       },
       {
-        "name":"User Name"
+        "name": "Danny Damaso"
       },
       {
-        "name":"User Name"
+        "name": "Ruben Ruiz"
       }
     ],
-    "notes": ""
+    "notes": [
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      }
+    ]
   },
   {
     "id": 7,
     "manufacturer": "Manufacturer 7",
     "productName": "Product 7",
     "componentName": "Component Name 7",
+    "catalogNumber": "4568907",
     "header": [
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       },
       {
-        "name":"Material",
-        "isDb":false
+        "name": "Material",
+        "isDb": false
       },
       {
-        "name":"Color",
-        "isDb":true
+        "name": "Color",
+        "isDb": true
       },
       {
-        "name":"Header Name",
-        "isDb":false
+        "name": "Header Name",
+        "isDb": false
       },
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       }
     ],
-    "before":[
+    "before": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "after":[
+    "after": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "status":[
+    "status": [
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Not Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       }
     ],
-    "authorisingAgent":[
+    "authorisingAgent": [
       {
-        "name":"User Name"
+        "name": "Anne Quinn"
       },
       {
-        "name":"User Name"
+        "name": "Jeff White"
       },
       {
-        "name":"User Name"
+        "name": "Linda Miller"
       },
       {
-        "name":"User Name"
+        "name": "Danny Damaso"
       },
       {
-        "name":"User Name"
+        "name": "Ruben Ruiz"
       }
     ],
-    "notes": ""
+    "notes": [
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      }
+    ]
   },
   {
     "id": 8,
     "manufacturer": "Manufacturer 8",
     "productName": "Product 8",
     "componentName": "Component Name 8",
+    "catalogNumber": "4568907",
     "header": [
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       },
       {
-        "name":"Material",
-        "isDb":false
+        "name": "Material",
+        "isDb": false
       },
       {
-        "name":"Color",
-        "isDb":true
+        "name": "Color",
+        "isDb": true
       },
       {
-        "name":"Header Name",
-        "isDb":false
+        "name": "Header Name",
+        "isDb": false
       },
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       }
     ],
-    "before":[
+    "before": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "after":[
+    "after": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "status":[
+    "status": [
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Not Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       }
     ],
-    "authorisingAgent":[
+    "authorisingAgent": [
       {
-        "name":"User Name"
+        "name": "Anne Quinn"
       },
       {
-        "name":"User Name"
+        "name": "Jeff White"
       },
       {
-        "name":"User Name"
+        "name": "Linda Miller"
       },
       {
-        "name":"User Name"
+        "name": "Danny Damaso"
       },
       {
-        "name":"User Name"
+        "name": "Ruben Ruiz"
       }
     ],
-    "notes": ""
+    "notes": [
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      }
+    ]
   },
   {
     "id": 9,
     "manufacturer": "Manufacturer 9",
     "productName": "Product 9",
     "componentName": "Component Name 9",
+    "catalogNumber": "6598217392",
     "header": [
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       },
       {
-        "name":"Material",
-        "isDb":false
+        "name": "Material",
+        "isDb": false
       },
       {
-        "name":"Color",
-        "isDb":true
+        "name": "Color",
+        "isDb": true
       },
       {
-        "name":"Header Name",
-        "isDb":false
+        "name": "Header Name",
+        "isDb": false
       },
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       }
     ],
-    "before":[
+    "before": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "after":[
+    "after": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "status":[
+    "status": [
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Not Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       }
     ],
-    "authorisingAgent":[
+    "authorisingAgent": [
       {
-        "name":"User Name"
+        "name": "Anne Quinn"
       },
       {
-        "name":"User Name"
+        "name": "Jeff White"
       },
       {
-        "name":"User Name"
+        "name": "Linda Miller"
       },
       {
-        "name":"User Name"
+        "name": "Danny Damaso"
       },
       {
-        "name":"User Name"
+        "name": "Ruben Ruiz"
       }
     ],
-    "notes": ""
+    "notes": [
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      }
+    ]
   },
   {
     "id": 10,
     "manufacturer": "Manufacturer 10",
     "productName": "Product 10",
     "componentName": "Component Name 10",
+    "catalogNumber": "2329878",
     "header": [
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       },
       {
-        "name":"Material",
-        "isDb":false
+        "name": "Material",
+        "isDb": false
       },
       {
-        "name":"Color",
-        "isDb":true
+        "name": "Color",
+        "isDb": true
       },
       {
-        "name":"Header Name",
-        "isDb":false
+        "name": "Header Name",
+        "isDb": false
       },
       {
-        "name":"Amperage",
-        "isDb":false
+        "name": "Amperage",
+        "isDb": false
       }
     ],
-    "before":[
+    "before": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "after":[
+    "after": [
       {
-        "name":"12.5V at 15A, 60HZ "
+        "name": "12.5V at 15A, 60HZ "
       },
       {
-        "name":"Staineless Steel"
+        "name": "Staineless Steel"
       },
       {
-        "name":"White"
+        "name": "White"
       },
       {
-        "name":"-"
+        "name": "-"
       },
       {
-        "name":"12.5v at 15A"
+        "name": "12.5v at 15A"
       }
     ],
-    "status":[
+    "status": [
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       },
       {
-        "state":"Not Approved"
+        "state": "Approved"
       },
       {
-        "state":"Approved"
+        "state": "Approved"
       }
     ],
-    "authorisingAgent":[
+    "authorisingAgent": [
       {
-        "name":"User Name"
+        "name": "Anne Quinn"
       },
       {
-        "name":"User Name"
+        "name": "Jeff White"
       },
       {
-        "name":"User Name"
+        "name": "Linda Miller"
       },
       {
-        "name":"User Name"
+        "name": "Danny Damaso"
       },
       {
-        "name":"User Name"
+        "name": "Ruben Ruiz"
       }
     ],
-    "notes": ""
+    "notes": [
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      },
+      {
+        "note": ""
+      }
+    ]
   }
 ]
