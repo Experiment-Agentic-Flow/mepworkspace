@@ -1,4 +1,4 @@
-import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { FSObject } from 'trimble-connect-sdk';
 import * as ProjectsActions from './projects.actions';
 import { initialState, projectsReducer } from './projects.reducer';
@@ -79,6 +79,24 @@ describe('Projects Reducer', () => {
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
       expect(newState.selectedProjectId).toEqual('project2');
       expect(newState.selectedProject).toEqual(<any>{ name: 'project2', id: 'project2' });
+    });
+
+    it('createProjectSuccess - should reset the files and folders', () => {
+      // Act
+      const action = ProjectsActions.createProjectSuccess({ id: 'new-project-id' } as ProjectResponse);
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          filesAndFolders: [
+            { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+            { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+          ] as FSObject[],
+        },
+        action
+      );
+
+      // Assert
+      expect(newState.filesAndFolders).toEqual([]);
     });
 
     it('createProjectError - should set the ProjectStatus to CreateProjectFailed', () => {
@@ -208,6 +226,24 @@ describe('Projects Reducer', () => {
       expect(newState.selectedProjectId).toEqual('123456');
       expect(newState.selectedProject).toEqual(<any>{ name: 'test', id: '123456' });
     });
+
+    it('should reset the files and folders', () => {
+      // Act
+      const action = ProjectsActions.selectProject('123456');
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          filesAndFolders: [
+            { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+            { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+          ] as FSObject[],
+        },
+        action
+      );
+
+      // Assert
+      expect(newState.filesAndFolders).toEqual([]);
+    });
   });
 
   describe('loadUsersForProjectSuccess', () => {
@@ -250,6 +286,24 @@ describe('Projects Reducer', () => {
       // Assert
       expect(newState.selectedProjectId).toEqual('test');
       expect(newState.selectedProject).toEqual(<any>{ name: 'test', id: 'test', extraPropertyFromService: 'test' });
+    });
+
+    it('should reset the files and folders', () => {
+      // Act
+      const action = ProjectsActions.getProjectSuccess({ project: { id: 'new-project-id' } as ProjectResponse });
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          filesAndFolders: [
+            { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+            { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+          ] as FSObject[],
+        },
+        action
+      );
+
+      // Assert
+      expect(newState.filesAndFolders).toEqual([]);
     });
   });
 
