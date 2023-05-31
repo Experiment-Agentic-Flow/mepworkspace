@@ -60,3 +60,10 @@
   font-size: 14px;
   line-height: 22px;
 }
+
+:host ::ng-deep .property-header-pendingapproval .colored-chip {
+  color: #e49325 !important;
+  background-color: #e0eccf !important;
+  border-color: #e0eccf !important;
+  padding: 10px !important;
+}
