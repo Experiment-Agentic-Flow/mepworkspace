@@ -34,7 +34,7 @@ export class AddDrawingsComponent implements OnDestroy {
           parentId: fileOrFolder.pid === selectedProject.rootId ? undefined : fileOrFolder.pid,
           type: fileOrFolder.tp,
           selected: false,
-          icon: './assets/shared/images/folder-closed.svg'
+          icon: './assets/shared/images/folder-closed.svg',
         };
       });
 
@@ -101,7 +101,7 @@ export class AddDrawingsComponent implements OnDestroy {
     filteredFolderItems: DrawingFileOrFolder[],
     fileOrFolder: DrawingFileOrFolder
   ) {
-    if (!fileOrFolder.parentId || filteredFolderItems.some((item) => item.id === fileOrFolder.parentId)) {
+    if (!fileOrFolder?.parentId || filteredFolderItems.some((item) => item.id === fileOrFolder.parentId)) {
       return;
     }
 
@@ -205,21 +205,11 @@ export class AddDrawingsComponent implements OnDestroy {
         filter((files) => files.length > 0)
       )
       .subscribe((selectedFiles) => {
-        const downloadAllFilesPromises: Promise<{ blob: Blob; fileName: string }>[] = [];
-
-        selectedFiles.forEach((file) => {
-          const downloadFilePromise = new Promise<{ blob: Blob; fileName: string }>((resolve, reject) => {
-            this.drawingsService
-              .downloadTrimbleConnectFile(file.id)
-              .then((blob) => {
-                resolve({ blob, fileName: file.name });
-              })
-              .catch((error) => {
-                reject(error);
-              });
+        const downloadAllFilesPromises = selectedFiles.map((file) => {
+          const downloadFilePromise = this.drawingsService.downloadTrimbleConnectFile(file.id).then((blob) => {
+            return { blob, fileName: file.name };
           });
-
-          downloadAllFilesPromises.push(downloadFilePromise);
+          return downloadFilePromise;
         });
 
         Promise.all(downloadAllFilesPromises)
