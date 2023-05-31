@@ -21,6 +21,7 @@ import { CustomItemsTakeoffComponent } from './components/custom-items-takeoff/c
 import { featureScopeLoader, scopeName } from './transloco.scope';
 import { CreateCustomItemPanelComponent } from './components/create-custom-item-panel/create-custom-item-panel.component';
 import { CreateCustomItemDetailComponent } from './components/create-custom-item-detail/create-custom-item-detail.component';
+import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 
 export const takeoffCustomItemsFeatureRoutes: Route[] = [
   {
@@ -43,6 +44,7 @@ export const takeoffCustomItemsFeatureRoutes: Route[] = [
     SharedEstimatingUserInterfaceContentModule,
     TranslocoLocaleModule.forRoot(),
     RouterModule.forChild(takeoffCustomItemsFeatureRoutes),
+    HcuiTakeoffAutomaticFittingsFeatureModule,
   ],
   declarations: [
     CustomItemsTakeoffComponent,

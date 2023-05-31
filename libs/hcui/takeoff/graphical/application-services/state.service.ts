@@ -30,6 +30,7 @@ export abstract class StateService {
   abstract isLinkedSuccessfully$: Observable<boolean>;
   abstract linkErrorInformation$: Observable<{ errorMessage?: string; }>;
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
+  abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
 
   abstract cancelCurrentTakeoff();
   abstract createAnnotationGroup(payload: any);

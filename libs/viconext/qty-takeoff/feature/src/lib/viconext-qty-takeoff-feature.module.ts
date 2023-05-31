@@ -8,16 +8,19 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeName, featureScopeLoader } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemTypeCellTemplateComponent } from './components/takeoff-item-grid/templates/item-type-cell-template/item-type-cell-template.component';
-import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
+import { DxNumberBoxModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { TakeoffPanelComponent } from './components/takeoff-panel/takeoff-panel.component';
 import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-details/add-takeoff-item-details.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { DxDropDownBoxModule, DxListModule} from 'devextreme-angular';
+import { DxDropDownBoxModule, DxListModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AngularSplitModule } from 'angular-split';
 import { TakeoffContainerComponent } from './containers/takeoff-container/takeoff-container.component';
+import { CellValidationComponent } from './components/takeoff-item-grid/templates/cell-validation/cell-validation.component';
+import { AddTakeoffItemQuantitiesComponent } from './components/add-takeoff-item-quantities/add-takeoff-item-quantities.component';
+import { CellValidationEditTemplateComponent } from './components/takeoff-item-grid/templates/cell-validation-edit-template/cell-validation-edit-template.component';
 
 export const takeoffRoutes: Route[] = [
   {
@@ -39,12 +42,24 @@ export const takeoffRoutes: Route[] = [
     HcuiSharedLegacyUiModule,
     DxDropDownBoxModule,
     DxListModule,
+    DxNumberBoxModule,
     NgSelectModule,
     FormsModule,
     ReactiveFormsModule,
-    AngularSplitModule
+    AngularSplitModule,
+    DxNumberBoxModule
   ],
-  declarations: [TakeoffManagerOverviewComponent, TakeoffItemGridComponent, ItemTypeCellTemplateComponent, TakeoffContainerComponent, TakeoffPanelComponent, AddTakeoffItemDetailsComponent],
+  declarations: [
+    TakeoffManagerOverviewComponent,
+    TakeoffItemGridComponent,
+    ItemTypeCellTemplateComponent,
+    TakeoffContainerComponent,
+    TakeoffPanelComponent,
+    AddTakeoffItemDetailsComponent,
+    AddTakeoffItemQuantitiesComponent,
+    CellValidationComponent,
+    CellValidationEditTemplateComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
