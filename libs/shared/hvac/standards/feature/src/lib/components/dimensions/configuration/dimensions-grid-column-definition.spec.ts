@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { PressureClassesGridColumnDefinition } from './pressure-classes-grid-column-definition';
+import { DimensionsGridColumnDefinition } from './dimensions-grid-column-definition';
 
-describe('PressureClassesGridColumnDefinition', () => {
-  let definitions: PressureClassesGridColumnDefinition;
+describe('DimensionsGridColumnDefinition', () => {
+  let definitions: DimensionsGridColumnDefinition;
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [PressureClassesGridColumnDefinition],
+      providers: [DimensionsGridColumnDefinition],
     });
-    definitions = TestBed.inject(PressureClassesGridColumnDefinition);
+    definitions = TestBed.inject(DimensionsGridColumnDefinition);
 
   });
 

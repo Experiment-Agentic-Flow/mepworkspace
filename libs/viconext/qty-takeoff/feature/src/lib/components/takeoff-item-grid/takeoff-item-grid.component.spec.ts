@@ -6,23 +6,41 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SimpleChange } from '@angular/core';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import { Observable, of } from 'rxjs';
+import { provideMockStore } from '@ngrx/store/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { ColumnNames, TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
   let fixture: ComponentFixture<TakeoffItemGridComponent>;
+  let actions$: Observable<any>;
+
+  const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
+    getUpdatedItemType$: of("manual"),
+    selectedRowItem$: of({ id: '1', itemDescription: 'item', itemType: 'cable' }),
+    clearItemTypeSelection: () => { return of(undefined) },
+    itemTypeUpdated: () => { return of(undefined) },
+    rowSelected: () => { return of(undefined) }
+  });
+
+  const columnDefinitionsStub = MockService(TakeoffItemGridColumnDefinition, {
+    itemDescription: {},
+    itemType: {},
+  });
 
   beforeEach(waitForAsync(() => {
-    const columnDefinitionsStub = MockService(TakeoffItemGridColumnDefinition, {
-      itemDescription: {},
-      itemType: {},
-    });
-
+   
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.forRoot()],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
+        { provide: QuantityTakeoffManagerFacade, useFactor: () => takeoffManagerFacade },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffItemGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        provideMockStore(),
+        provideMockActions(() => actions$)
       ],
     }).compileComponents();
   }));
@@ -120,47 +138,195 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  describe('ngOnChanges',()=>{
-    it('should refresh grid whenever there is a change in takeoff Items list',()=>{
-        const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
-        takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
-          dataField: 'itemType',
-          caption: 'Item Type',
-        });
-        takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
-          dataField: 'itemDescription',
-          caption: 'Item Description',
-          allowEditing: true,
-          allowSorting: false,
-          cssClass: 'item-description-class',
-          minWidth: 200,
-          width: '30%',
-        });
-  
-        createComponent();
-        fixture.detectChanges();
-        expect(component.gridOptions).toBeDefined();
+  describe('ngOnChanges', () => {
+    it('should refresh grid whenever there is a change in takeoff Items list', () => {
+      const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+        dataField: 'itemType',
+        caption: 'Item Type',
+      });
+      takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
+        dataField: 'itemDescription',
+        caption: 'Item Description',
+        allowEditing: true,
+        allowSorting: false,
+        cssClass: 'item-description-class',
+        minWidth: 200,
+        width: '30%',
+      });
 
-        const newItem = {
-          id: '1' ,
-          itemDescription: 'desc',
-          itemType: 'cable'
-        }
-        component.mepGrid.dxGrid = <any>{
-          instance: {
-            columnOption: jasmine.createSpy('columnOption'),
-            beginUpdate: jasmine.createSpy('beginUpdate'),
-            endUpdate: jasmine.createSpy('endUpdate'),
-            refresh: jasmine.createSpy('refresh')
-          },
-        };
+      createComponent();
+      fixture.detectChanges();
+      expect(component.gridOptions).toBeDefined();
 
-        component.ngOnChanges({
-          takeoffItems : new SimpleChange(undefined, newItem, true)
-        });
+      const newItem = {
+        id: '1',
+        itemDescription: 'desc',
+        itemType: 'cable'
+      }
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          columnOption: jasmine.createSpy('columnOption'),
+          beginUpdate: jasmine.createSpy('beginUpdate'),
+          endUpdate: jasmine.createSpy('endUpdate'),
+          refresh: jasmine.createSpy('refresh')
+        },
+      };
 
-        expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-  
+      component.ngOnChanges({
+        takeoffItems: new SimpleChange(undefined, newItem, true)
+      });
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+
     })
   })
+
+  describe('onGridRowSelectionChange', () => {
+    it('should updated the selected row data on change', () => {
+      const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+        dataField: 'itemType',
+        caption: 'Item Type',
+      });
+
+      takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
+        dataField: 'itemDescription',
+        caption: 'Item Description',
+        allowEditing: true,
+        allowSorting: false,
+        cssClass: 'item-description-class',
+        minWidth: 200,
+        width: '30%',
+      });
+
+      createComponent();
+      fixture.detectChanges();
+      
+      let facade = TestBed.inject(QuantityTakeoffManagerFacade);
+      let spy = spyOn(facade, 'rowSelected');
+      let row = { id: '1', itemDescription: 'item', itemType: 'cable' };
+      component.gridOptions.onSelectionChanged({selectedRowsData : row} as any)
+
+      expect(spy).toHaveBeenCalledWith(row);
+    });
+  });
+
+  describe('setUpColumnsByRowsItemType', () => {
+    it('should SET UP Takeoff manager columns when new Item add', () => {
+      const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+        dataField: 'itemType',
+        caption: 'Item Type',
+      });
+
+      takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
+        dataField: 'itemDescription',
+        caption: 'Item Description',
+        allowEditing: true,
+        allowSorting: false,
+        cssClass: 'item-description-class',
+        minWidth: 200,
+        width: '30%',
+      });
+
+      createComponent();
+      fixture.detectChanges();
+
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      let spy = spyOn(config, 'getValues').and.returnValue([ColumnNames.count]);
+      component.gridOptions.columns = [{
+        dataField: 'itemDescription',
+        caption: 'Item Description',
+        allowEditing: true,
+        allowSorting: false,
+        cssClass: 'item-description-class',
+        minWidth: 200,
+        width: '30%',
+      },
+      {
+        dataField: 'count',
+        caption: 'count',
+        allowEditing: true,
+        allowSorting: false,
+        cssClass: 'item-description-class',
+        minWidth: 200,
+        width: '30%',
+      }];
+
+      let row = { id: '1', itemDescription: 'item', itemType: 'cable' };
+      component.takeoffItems = [row];
+      component.selectedRow = row;
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          columnOption: jasmine.createSpy('columnOption'),
+          beginUpdate: jasmine.createSpy('beginUpdate'),
+          endUpdate: jasmine.createSpy('endUpdate'),
+          refresh: jasmine.createSpy('refresh')
+        },
+      };
+      component.setTakeoffItem = { id: '2', itemDescription: 'item 1', itemType: 'cable tray' };
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateTakeoffItemOnItemTypeChange', () => {
+    it('should update Takeoff manager columns On ItemType Change', () => {
+      const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+        dataField: 'itemType',
+        caption: 'Item Type',
+      });
+
+      takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
+        dataField: 'itemDescription',
+        caption: 'Item Description',
+        allowEditing: true,
+        allowSorting: false,
+        cssClass: 'item-description-class',
+        minWidth: 200,
+        width: '30%',
+      });
+
+      createComponent();
+      fixture.detectChanges();
+
+      let spy = spyOn(component, 'setUpColumnsByRowsItemType');
+      let row = { id: '1', itemDescription: 'item', itemType: 'cable' };
+      component.takeoffItems = [row]
+      component.selectedRow = row;
+
+      component.setTakeoffItem = row;
+      component.updateTakeoffItemOnItemTypeChange('manual');
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('itemClicked', () => {
+    it('should emit when add takeoff button clicked', () => {
+      const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+        dataField: 'itemType',
+        caption: 'Item Type',
+      });
+
+      takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
+        dataField: 'itemDescription',
+        caption: 'Item Description',
+        allowEditing: true,
+        allowSorting: false,
+        cssClass: 'item-description-class',
+        minWidth: 200,
+        width: '30%',
+      });
+
+      createComponent();
+      fixture.detectChanges();
+
+      let spy = spyOn(component.addTakeoff, 'emit');
+      component.gridOptions.toolbarOptions.items[0].itemClicked({});
+      expect(spy).toHaveBeenCalled();
+    });
+  });
 });

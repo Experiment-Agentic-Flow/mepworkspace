@@ -34,14 +34,15 @@
     "componentGroupBefore": "Component Group Before",
     "componentGroupAfter": "Component Group After",
     "componentGroup": "Component Group",
-    "product": {
-        "class": "Product Class",
-        "type": "Product Type",
-        "before": "Product Class Before",
-        "after": "Product Class After"
-    },
+    "productClass": "Product Class",
+    "productType": "Product Type",
+    "productBefore": "Product Class Before",
+    "productAfter": "Product Class After",
     "parentComponentBefore": "Parent Component Group Before",
     "parentComponentAfter": "Parent Component Group After",
     "parentProductBefore": "Parent Product Class Before",
-    "parentProductAfter": "Parent Product Class After"
+    "parentProductAfter": "Parent Product Class After",
+    "component": "Component",
+    "product": "Product",
+    "catalogNumber": "Catalog Number"
 }

@@ -119,7 +119,7 @@ export class MenuDefinition {
         {
           id: 'menuEditComponentRequest',
           text: this.translocoService.translate('leftNavigation.editComponent'),
-          link: '',
+          link: '/contentEnhancementRequests/componentRequest',
           icon: '',
           items: [],
         },

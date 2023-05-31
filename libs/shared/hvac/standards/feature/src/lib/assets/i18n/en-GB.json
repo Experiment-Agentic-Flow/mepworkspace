@@ -38,8 +38,14 @@
       }
     },
     "pressureClass": {
-      "description": "If dimension (dim) value is not shown in the table, then the next greater dimension value is applied.",
-      "dimension": "Dimension",
+      "rectangular": {
+        "label": "Dimension",
+        "description": "If dimension (dim) value is not shown in the table, then the next greater dimension value is applied."
+      },
+      "round": {
+        "label": "Diameter",
+        "description": "If diameter (dia) value is not shown in the table, then the next greater diameter value is applied."
+      },
       "gauge": "Gauge"
     }
   },
