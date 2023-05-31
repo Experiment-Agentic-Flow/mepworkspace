@@ -29,8 +29,9 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { PressureClassesComponent } from './components/pressure-classes/pressure-classes.component';
-import { DimensionCellTemplateComponent } from './components/pressure-classes/templates/dimension-cell-template.component';
+import { DimensionCellTemplateComponent } from './components/dimensions/templates/dimension-cell-template.component';
 import { CreatePopoverMenuComponent } from './components/standards/create-popover-menu/create-popover-menu.component';
+import { DimensionsComponent } from './components/dimensions/dimensions.component';
 
 @NgModule({
   imports: [
@@ -71,6 +72,7 @@ import { CreatePopoverMenuComponent } from './components/standards/create-popove
     StandardPropertiesComponent,
     GeneralPropertiesComponent,
     PressureClassesComponent,
+    DimensionsComponent,
     CreatePopoverMenuComponent,
   ],
   providers: [

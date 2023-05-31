@@ -1,7 +1,7 @@
 @import 'trimbleThemes/theme.scss';
 
 #contentLifeCycleGrid {
-  max-height: calc(100vh - 100px) !important;
+  max-height: calc(100vh - 50px) !important;
   min-width: 100%;
 }
 
@@ -12,6 +12,7 @@
 
 .content-life-cycle-grid{
   background: #F5F5F5 !important;
+  height: 100%;
 }
 
 :host ::ng-deep #contentLifeCycleGrid {

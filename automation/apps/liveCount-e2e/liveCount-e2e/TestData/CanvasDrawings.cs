@@ -3,8 +3,11 @@ namespace liveCount_e2e.TestData
   class CanvasDrawings
   {
     public string singlePageDrawing { get; set; }
-    public string fourPageDrawing { get; set; }
-    public string autoCountDrawingPage1 { get; set; }
-    public string autoCountDrawingPage2 { get; set; }
+    public string multiPageDrawing1 { get; set; }
+    public string multiPageDrawing2 { get; set; }
+    public string multiPageDrawing3 { get; set; }
+    public string multiPageDrawing4 { get; set; }
+    public string autoCountDrawing1 { get; set; }
+    public string autoCountDrawing2 { get; set; }
   }
 }

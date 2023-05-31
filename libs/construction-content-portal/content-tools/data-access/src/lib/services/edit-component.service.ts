@@ -32,11 +32,15 @@ export class EditComponentService {
       const size = this.getRandomInt(1, 4);
       testData.push({
         id,
-        itemDescription: `description-${pageNumber}-${i + 1}`,
-        manufacturer: `manufacturer-${pageNumber}-${i + 1}`,
-        catalogNumber: `EMTELB1-1/2X30-${pageNumber}-${i + 1}`,
-        itemType: `item-${pageNumber}-${i + 1}`,
-        size: `${size}"`
+        productName: `product-${pageNumber}-${i + 1}`,
+        class: `class-${pageNumber}-${i + 1}`,
+        type: `type-${pageNumber}-${i + 1}`,
+        manufactureName: `manufacture-${pageNumber}-${i + 1}`,
+        description: `description-${pageNumber}-${i + 1}`,
+        componentGroup: `componentGroup-${pageNumber}-${i + 1}`,
+        continentCode: `continentCode-${pageNumber}-${i + 1}`,
+        countryCode: `countryCode-${pageNumber}-${i + 1}`,
+        tradeDiscipline: `tradeDiscipline-${pageNumber}-${i + 1}`
       } as EditComponent);
     }
 
@@ -52,84 +56,6 @@ export class EditComponentService {
   getDrillDownFilterData() {
     // using mock data as api is not integrated
     const drillDownArray: SearchFilterCategory[] = [
-      {
-        id: Guid.create().toString(),
-        filterHeading: 'Box and Cabinets',
-        filterKey: 'componentGroup',
-        filterValue: ['Box and Cabinets'],
-        hasChildren: true,
-        children: [
-          {
-            id: Guid.create().toString(),
-            filterHeading: 'Box and Accessories',
-            filterKey: 'componentGroup',
-            filterValue: ['Box and Accessories'],
-            hasChildren: true,
-            children: [
-              {
-                id: Guid.create().toString(),
-                filterHeading: 'Add-A-Depth Ring',
-                filterKey: 'componentGroup',
-                filterValue: ['Add-A-Depth Ring'],
-                hasChildren: false,
-              },
-              {
-                id: Guid.create().toString(),
-                filterHeading: 'Box Gasket',
-                filterKey: 'componentGroup',
-                filterValue: ['Box Gasket'],
-                hasChildren: false,
-              }
-            ]
-          },
-          {
-            id: Guid.create().toString(),
-            filterHeading: 'Cabinets',
-            filterKey: 'componentGroup',
-            filterValue: ['Cabinets'],
-            hasChildren: true,
-            children: [
-              {
-                id: Guid.create().toString(),
-                filterHeading: 'Telephone Cabinet',
-                filterKey: 'componentGroup',
-                filterValue: ['Telephone Cabinet'],
-                hasChildren: false,
-              },
-              {
-                id: Guid.create().toString(),
-                filterHeading: 'Telephone Cabinet 2',
-                filterKey: 'componentGroup',
-                filterValue: ['Telephone Cabinet 2'],
-                hasChildren: false,
-              }
-            ]
-          },
-          {
-            id: Guid.create().toString(),
-            filterHeading: 'Device Box Covers',
-            filterKey: 'componentGroup',
-            filterValue: ['Device Box Covers'],
-            hasChildren: true,
-            children: [
-              {
-                id: Guid.create().toString(),
-                filterHeading: 'Pre-Ganged Box Cover',
-                filterKey: 'componentGroup',
-                filterValue: ['Pre-Ganged Box Cover'],
-                hasChildren: false,
-              },
-              {
-                id: Guid.create().toString(),
-                filterHeading: 'Utility Box Cover',
-                filterKey: 'componentGroup',
-                filterValue: ['Utility Box Cover'],
-                hasChildren: false,
-              }
-            ]
-          },
-        ],
-      },
       {
         id: Guid.create().toString(),
         filterHeading: 'Accessories',
@@ -210,6 +136,84 @@ export class EditComponentService {
       },
       {
         id: Guid.create().toString(),
+        filterHeading: 'Box and Cabinets',
+        filterKey: 'componentGroup',
+        filterValue: ['Box and Cabinets'],
+        hasChildren: true,
+        children: [
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Box and Accessories',
+            filterKey: 'componentGroup',
+            filterValue: ['Box and Accessories'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Add-A-Depth Ring',
+                filterKey: 'componentGroup',
+                filterValue: ['Add-A-Depth Ring'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Box Gasket',
+                filterKey: 'componentGroup',
+                filterValue: ['Box Gasket'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Cabinets',
+            filterKey: 'componentGroup',
+            filterValue: ['Cabinets'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Telephone Cabinet',
+                filterKey: 'componentGroup',
+                filterValue: ['Telephone Cabinet'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Telephone Cabinet 2',
+                filterKey: 'componentGroup',
+                filterValue: ['Telephone Cabinet 2'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Device Box Covers',
+            filterKey: 'componentGroup',
+            filterValue: ['Device Box Covers'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Pre-Ganged Box Cover',
+                filterKey: 'componentGroup',
+                filterValue: ['Pre-Ganged Box Cover'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Utility Box Cover',
+                filterKey: 'componentGroup',
+                filterValue: ['Utility Box Cover'],
+                hasChildren: false,
+              }
+            ]
+          },
+        ],
+      },
+      {
+        id: Guid.create().toString(),
         filterHeading: 'Conduit Systems',
         filterKey: 'componentGroup',
         filterValue: ['Conduit Systems'],
@@ -280,6 +284,84 @@ export class EditComponentService {
                 filterHeading: 'Grounding Bushing',
                 filterKey: 'componentGroup',
                 filterValue: ['Grounding Bushing'],
+                hasChildren: false,
+              }
+            ]
+          },
+        ],
+      },
+      {
+        id: Guid.create().toString(),
+        filterHeading: 'Consumables',
+        filterKey: 'componentGroup',
+        filterValue: ['Consumables'],
+        hasChildren: true,
+        children: [
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Glue',
+            filterKey: 'componentGroup',
+            filterValue: ['Glue'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'All Weather PVC Cement',
+                filterKey: 'componentGroup',
+                filterValue: ['All Weather PVC Cement'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'ENT Cement',
+                filterKey: 'componentGroup',
+                filterValue: ['ENT Cement'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Lubricants',
+            filterKey: 'componentGroup',
+            filterValue: ['Lubricants'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Conduit Lubricants',
+                filterKey: 'componentGroup',
+                filterValue: ['Conduit Lubricants'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'SWire Pulling Lubricant',
+                filterKey: 'componentGroup',
+                filterValue: ['SWire Pulling Lubricant'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Paint',
+            filterKey: 'componentGroup',
+            filterValue: ['Paint'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Conduit Touch-Up Paint',
+                filterKey: 'componentGroup',
+                filterValue: ['Conduit Touch-Up Paint'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Surface Raceway Touch-Up Paint',
+                filterKey: 'componentGroup',
+                filterValue: ['Surface Raceway Touch-Up Paint'],
                 hasChildren: false,
               }
             ]
@@ -499,6 +581,61 @@ export class EditComponentService {
       },
       {
         id: Guid.create().toString(),
+        filterHeading: 'Hangers',
+        filterKey: 'componentGroup',
+        filterValue: ['Hangers'],
+        hasChildren: true,
+        children: [
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Cable Hangers',
+            filterKey: 'componentGroup',
+            filterValue: ['Cable Hangers'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Adjustable Cable Support w/ Mount',
+                filterKey: 'componentGroup',
+                filterValue: ['Adjustable Cable Support w/ Mount'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Bridle Ring Cable Support',
+                filterKey: 'componentGroup',
+                filterValue: ['Bridle Ring Cable Support'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Clamps',
+            filterKey: 'componentGroup',
+            filterValue: ['Clamps'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: '1-Piece Strut Clamp',
+                filterKey: 'componentGroup',
+                filterValue: ['1-Piece Strut Clamp'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: '2-Piece Strut Clamp',
+                filterKey: 'componentGroup',
+                filterValue: ['2-Piece Strut Clamp'],
+                hasChildren: false,
+              }
+            ]
+          }
+        ],
+      },
+      {
+        id: Guid.create().toString(),
         filterHeading: 'Labor ',
         filterKey: 'componentGroup',
         filterValue: ['Labor '],
@@ -577,80 +714,520 @@ export class EditComponentService {
       },
       {
         id: Guid.create().toString(),
-        filterHeading: 'Hangers',
+        filterHeading: 'Pipe Fittings ',
         filterKey: 'componentGroup',
-        filterValue: ['Hangers'],
+        filterValue: ['Pipe Fittings '],
         hasChildren: true,
         children: [
           {
             id: Guid.create().toString(),
-            filterHeading: 'Cable Hangers',
+            filterHeading: 'Cap',
             filterKey: 'componentGroup',
-            filterValue: ['Cable Hangers'],
+            filterValue: ['Cap'],
             hasChildren: true,
             children: [
               {
                 id: Guid.create().toString(),
-                filterHeading: 'Adjustable Cable Support w/ Mount',
+                filterHeading: 'Cap',
                 filterKey: 'componentGroup',
-                filterValue: ['Adjustable Cable Support w/ Mount'],
+                filterValue: ['Cap'],
                 hasChildren: false,
               },
               {
                 id: Guid.create().toString(),
-                filterHeading: 'Bridle Ring Cable Support',
+                filterHeading: 'Test Cap',
                 filterKey: 'componentGroup',
-                filterValue: ['Bridle Ring Cable Support'],
+                filterValue: ['Test Cap'],
                 hasChildren: false,
               }
             ]
           },
           {
             id: Guid.create().toString(),
-            filterHeading: 'Clamps',
+            filterHeading: 'Elbow',
             filterKey: 'componentGroup',
-            filterValue: ['Clamps'],
+            filterValue: ['Elbow'],
             hasChildren: true,
             children: [
               {
                 id: Guid.create().toString(),
-                filterHeading: '1-Piece Strut Clamp',
+                filterHeading: '1/4 Bend',
                 filterKey: 'componentGroup',
-                filterValue: ['1-Piece Strut Clamp'],
+                filterValue: ['1/4 Bend'],
                 hasChildren: false,
               },
               {
                 id: Guid.create().toString(),
-                filterHeading: '2-Piece Strut Clamp',
+                filterHeading: 'Elbow with Inlets',
                 filterKey: 'componentGroup',
-                filterValue: ['2-Piece Strut Clamp'],
+                filterValue: ['Elbow with Inlets'],
                 hasChildren: false,
               }
             ]
-          }
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Nipple',
+            filterKey: 'componentGroup',
+            filterValue: ['Nipple'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Adapter Nipple',
+                filterKey: 'componentGroup',
+                filterValue: ['Adapter Nipple'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Swage Nipple',
+                filterKey: 'componentGroup',
+                filterValue: ['Swage Nipple'],
+                hasChildren: false,
+              }
+            ]
+          },
         ],
-      },
-      {
-        id: Guid.create().toString(),
-        filterHeading: 'Lighting',
-        filterKey: 'componentGroup',
-        filterValue: ['Lighting'],
-        hasChildren: false,
       },
       {
         id: Guid.create().toString(),
         filterHeading: 'Raceways & Ducts',
         filterKey: 'componentGroup',
         filterValue: ['Raceways & Ducts'],
-        hasChildren: false,
+        hasChildren: true,
+        children: [
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Surface Raceway Accessories',
+            filterKey: 'componentGroup',
+            filterValue: ['Surface Raceway Accessories'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Aluminum Raceway Ground Clamp',
+                filterKey: 'componentGroup',
+                filterValue: ['Aluminum Raceway Ground Clamp'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Aluminum Raceway Wire Clip',
+                filterKey: 'componentGroup',
+                filterValue: ['Aluminum Raceway Wire Clip'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Surface Raceway Base & Cover',
+            filterKey: 'componentGroup',
+            filterValue: ['Surface Raceway Base & Cover'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Plastic Raceway Base & Cover',
+                filterKey: 'componentGroup',
+                filterValue: ['Plastic Raceway Base & Cover'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Steel Raceway Base & Cover',
+                filterKey: 'componentGroup',
+                filterValue: ['Steel Raceway Base & Cover'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Surface Raceway Elbows',
+            filterKey: 'componentGroup',
+            filterValue: ['Surface Raceway Elbows'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Aluminum 90 External Elbow',
+                filterKey: 'componentGroup',
+                filterValue: ['Aluminum 90 External Elbow'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Aluminum 90 Flat Elbow',
+                filterKey: 'componentGroup',
+                filterValue: ['Aluminum 90 Flat Elbow'],
+                hasChildren: false,
+              }
+            ]
+          },
+        ],
       },
       {
         id: Guid.create().toString(),
         filterHeading: 'Security',
         filterKey: 'componentGroup',
         filterValue: ['Security'],
-        hasChildren: false,
-      }
+        hasChildren: true,
+        children: [
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Access Control',
+            filterKey: 'componentGroup',
+            filterValue: ['Access Control'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Access Control Panel',
+                filterKey: 'componentGroup',
+                filterValue: ['Access Control Panel'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Access Device',
+                filterKey: 'componentGroup',
+                filterValue: ['Access Device'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Cameras',
+            filterKey: 'componentGroup',
+            filterValue: ['Cameras'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Camera & Housing',
+                filterKey: 'componentGroup',
+                filterValue: ['Camera & Housing'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Camera Only',
+                filterKey: 'componentGroup',
+                filterValue: ['Camera Only'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Security Equipment',
+            filterKey: 'componentGroup',
+            filterValue: ['Security Equipment'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Encoder',
+                filterKey: 'componentGroup',
+                filterValue: ['Encoder'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Receiver',
+                filterKey: 'componentGroup',
+                filterValue: ['Receiver'],
+                hasChildren: false,
+              }
+            ]
+          },
+        ],
+      },
+      {
+        id: Guid.create().toString(),
+        filterHeading: 'Tools',
+        filterKey: 'componentGroup',
+        filterValue: ['Tools'],
+        hasChildren: true,
+        children: [
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Identification',
+            filterKey: 'componentGroup',
+            filterValue: ['Identification'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Pipe Marker',
+                filterKey: 'componentGroup',
+                filterValue: ['Pipe Marker'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Tools',
+            filterKey: 'componentGroup',
+            filterValue: ['Tools'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Ladders, Rope & Tape',
+                filterKey: 'componentGroup',
+                filterValue: ['Ladders, Rope & Tape'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Power Tools, Drills & Bits',
+                filterKey: 'componentGroup',
+                filterValue: ['Power Tools, Drills & Bits'],
+                hasChildren: false,
+              }
+            ]
+          },
+        ],
+      },
+      {
+        id: Guid.create().toString(),
+        filterHeading: 'Valves',
+        filterKey: 'componentGroup',
+        filterValue: ['Valves'],
+        hasChildren: true,
+        children: [
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Accessories',
+            filterKey: 'componentGroup',
+            filterValue: ['Accessories'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Electric Actuator',
+                filterKey: 'componentGroup',
+                filterValue: ['Electric Actuator'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Gear Locking Device',
+                filterKey: 'componentGroup',
+                filterValue: ['Gear Locking Device'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'HVAC Specialties',
+            filterKey: 'componentGroup',
+            filterValue: ['HVAC Specialties'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Multiport Valve',
+                filterKey: 'componentGroup',
+                filterValue: ['Multiport Valve'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Shut-Off Valve',
+                filterKey: 'componentGroup',
+                filterValue: ['Shut-Off Valve'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Valve',
+            filterKey: 'componentGroup',
+            filterValue: ['Valve'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Air Valve',
+                filterKey: 'componentGroup',
+                filterValue: ['Air Valve'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Angle Valve',
+                filterKey: 'componentGroup',
+                filterValue: ['Angle Valve'],
+                hasChildren: false,
+              }
+            ]
+          },
+        ],
+      },
+      {
+        id: Guid.create().toString(),
+        filterHeading: 'Wire & Cable',
+        filterKey: 'componentGroup',
+        filterValue: ['Wire & Cable'],
+        hasChildren: true,
+        children: [
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Building Wire',
+            filterKey: 'componentGroup',
+            filterValue: ['Building Wire'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Aluminum Building Wire',
+                filterKey: 'componentGroup',
+                filterValue: ['Aluminum Building Wire'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Copper Building Wire',
+                filterKey: 'componentGroup',
+                filterValue: ['Copper Building Wire'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Cable - Armored',
+            filterKey: 'componentGroup',
+            filterValue: ['Cable - Armored'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'AC-90 Cable',
+                filterKey: 'componentGroup',
+                filterValue: ['AC-90 Cable'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'MC Cable Oversized Neutral',
+                filterKey: 'componentGroup',
+                filterValue: ['MC Cable Oversized Neutral'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Cable - Communication',
+            filterKey: 'componentGroup',
+            filterValue: ['Cable - Communication'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Control Cable',
+                filterKey: 'componentGroup',
+                filterValue: ['Control Cable'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Fire Alarm Cable',
+                filterKey: 'componentGroup',
+                filterValue: ['Fire Alarm Cable'],
+                hasChildren: false,
+              }
+            ]
+          },
+        ],
+      },
+      {
+        id: Guid.create().toString(),
+        filterHeading: 'Wiring Devices',
+        filterKey: 'componentGroup',
+        filterValue: ['Wiring Devices'],
+        hasChildren: true,
+        children: [
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Connectors',
+            filterKey: 'componentGroup',
+            filterValue: ['Connectors'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Hospital Grade Connector',
+                filterKey: 'componentGroup',
+                filterValue: ['Hospital Grade Connector'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Specification Grade Connector',
+                filterKey: 'componentGroup',
+                filterValue: ['Specification Grade Connector'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Dimmers',
+            filterKey: 'componentGroup',
+            filterValue: ['Dimmers'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Architectural Dimmer',
+                filterKey: 'componentGroup',
+                filterValue: ['Architectural Dimmer'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Decorator Dimmer',
+                filterKey: 'componentGroup',
+                filterValue: ['Decorator Dimmer'],
+                hasChildren: false,
+              }
+            ]
+          },
+          {
+            id: Guid.create().toString(),
+            filterHeading: 'Hazardous Location Devices',
+            filterKey: 'componentGroup',
+            filterValue: ['Hazardous Location Devices'],
+            hasChildren: true,
+            children: [
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Hazardous Location Receptacle',
+                filterKey: 'componentGroup',
+                filterValue: ['Hazardous Location Receptacle'],
+                hasChildren: false,
+              },
+              {
+                id: Guid.create().toString(),
+                filterHeading: 'Hazardous Location Receptacle Back Box',
+                filterKey: 'componentGroup',
+                filterValue: ['Hazardous Location Receptacle Back Box'],
+                hasChildren: false,
+              }
+            ]
+          },
+        ],
+      },
     ];
     return of(drillDownArray);
   }
