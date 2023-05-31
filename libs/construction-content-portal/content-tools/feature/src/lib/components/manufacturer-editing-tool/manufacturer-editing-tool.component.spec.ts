@@ -63,8 +63,7 @@ describe('ManufacturerEditingToolComponent', () => {
         "stateName": "Illinois",
         "country": "USA",
         "postalCode": "500062",
-        "pendingApproval": true,
-        //expected: true
+        "pendingApproval": true
       },
       {
         "id": null,
@@ -77,8 +76,7 @@ describe('ManufacturerEditingToolComponent', () => {
         "stateName": "Illinois",
         "country": "U S",
         "postalCode": "500062",
-        "pendingApproval": true,
-        //expected: false
+        "pendingApproval": true
       }
     ]
     cases.forEach(data => {
@@ -143,14 +141,6 @@ describe('ManufacturerEditingToolComponent', () => {
       });
     });
   });
-
-  // it('should cancel manufacturer details', () => {
-  //   component.currentManufacturer.id = null;
-  //   spyOn(component, 'cancelManufacturerValues').and.callThrough();
-  //   component.cancelManufacturerValues();
-  //   expect(component.cancelManufacturerValues).toHaveBeenCalled();
-  //   expect(component.isEditMode).toBeFalsy();
-  // });
 
   describe('submit button behaviour', () => {
     const cases: any = [
