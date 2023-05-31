@@ -50,7 +50,7 @@ export const takeoffRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     AngularSplitModule,
-    DxNumberBoxModule
+    DxNumberBoxModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedLegacyUiModule,
     SharedAnnotationsFeatureModule
