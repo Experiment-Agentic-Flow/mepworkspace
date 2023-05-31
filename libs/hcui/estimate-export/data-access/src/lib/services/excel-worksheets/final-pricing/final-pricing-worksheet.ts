@@ -29,7 +29,6 @@ export class FinalPricingWorksheet {
     const finalPricingData = this.getFinalPricingData(closeoutState, estimate);
 
     const rowsToDelete = [];
-   // const rowstoAdd = [];
     let columnHeaderWidth = 10;
     let columnValueWidth = 10;
     const insert = {};
@@ -108,8 +107,6 @@ export class FinalPricingWorksheet {
         });
       }
     });
-
-   // worksheet.addRow({ }).commit();
 
     //set columns width
     worksheet.getColumn('A').width = columnHeaderWidth;

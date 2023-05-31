@@ -39,6 +39,8 @@ export class DirectlaborComponent implements OnInit {
   switchLaborRate(e) {
     this.aptrinsicSwitchLabor(e);
 
+    console.log(this.laborModel)
+
     this.saveLabor.emit(this.laborModel);
   }
 
