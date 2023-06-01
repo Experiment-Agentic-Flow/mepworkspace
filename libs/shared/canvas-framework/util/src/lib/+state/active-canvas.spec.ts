@@ -285,7 +285,6 @@ describe('Active Canvas', () => {
         originX: 'center',
         originY: 'center',
         angle: 90,
-        opacity: 1,
       });
     });
 
@@ -312,7 +311,6 @@ describe('Active Canvas', () => {
         stroke: 'red',
         originX: 'center',
         originY: 'center',
-        opacity: 1,
       });
     });
   });

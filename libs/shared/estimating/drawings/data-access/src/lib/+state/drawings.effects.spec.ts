@@ -95,12 +95,6 @@ import {
   UploadDrawingSuccess,
   UpdateDrawingOverlay,
   UpdateDrawingOverlayError,
-  DownloadDrawingOverlay,
-  DownloadDrawingOverlaySuccess,
-  DownloadDrawingOverlayError,
-  DownloadMultipleDrawingOverlays,
-  DownloadMultipleDrawingOverlaysSuccess,
-  DownloadMultipleDrawingOverlaysError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
