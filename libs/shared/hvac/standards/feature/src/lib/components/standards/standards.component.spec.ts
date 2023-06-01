@@ -1,4 +1,4 @@
-import { Metal, PressureClass, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -85,9 +85,9 @@ describe('StandardsComponent', () => {
 
     it('should call setToolbarItems once', () => {
       const toolbarSpy = spyOn(component, 'setToolbarItems');
-      
+
       component.ngOnInit();
-      
+
       expect(toolbarSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -97,25 +97,25 @@ describe('StandardsComponent', () => {
         hvacFacade.selectedShopId$ = of(testShopId);
         hvacFacade.loadStandards = (shopId) => { };
         spyOn(hvacFacade, 'loadStandards');
-        
+
         component.ngOnInit();
-        
+
         expect(hvacFacade.loadStandards).toHaveBeenCalledTimes(1);
         expect(hvacFacade.loadStandards).toHaveBeenCalledWith(testShopId);
       });
     });
 
-    describe('standards$', () => {      
+    describe('standards$', () => {
         it('should set dataSource to data from hvacStandardsFacade.standards$', () => {
           const testValue = [{ standardId: 'testId', name: 'testName' }] as Standard[];
           hvacFacade.selectedStandardId$ = of(null);
           hvacFacade.standards$ = of(testValue);
-          
+
           component.ngOnInit();
-          
+
           expect(component.standardsDataSource).toBe(testValue);
         });
-        
+
         it(`should set the selectedStandardItem when the standards list changes and an item is selected, then call the tree's selectItem`, fakeAsync(() => {
           const selectItemSpy = spyOn(component.mepTree.treeView.instance, 'selectItem');
           const testId = 'testId';
@@ -124,7 +124,7 @@ describe('StandardsComponent', () => {
           hvacFacade.selectedStandardId$ = of(testId);
           hvacFacade.standards$ = of(testValue);
           component.selectedStandardItem = { standardId: testId, name: 'oldName' } as Standard;
-          
+
           component.ngOnInit();
           tick();
 
@@ -365,6 +365,12 @@ describe('StandardsComponent', () => {
       });
 
       describe('pressureClass', () => {
+        beforeEach(() => {
+          component.pressureClasses = {
+            selectedShape: Shape.Rectangular
+          } as any;
+        });
+
         it('should not set selectedPressureClassItem when the selectedPressureClassItem is undefined and event.pressureClassId is undefined', () => {
           const event = { itemData: 'testData', component: componentStub };
 
@@ -410,6 +416,15 @@ describe('StandardsComponent', () => {
           component.onItemClick(event);
 
           expect(hvacFacade.setSelectedPressureClass).toHaveBeenCalledWith('pressureClassId');
+        });
+
+        it('should set selectedShape to rectangular when a pressureClass is selected', () => {
+          const event = { itemData: { pressureClassId: 'pressureClassId' }, node: { parent: { key: 'standardId' } }, component: componentStub };
+          component.pressureClasses.selectedShape = Shape.Round;
+
+          component.onItemClick(event);
+
+          expect(component.pressureClasses.selectedShape).toBe(Shape.Rectangular);
         });
       });
     });
