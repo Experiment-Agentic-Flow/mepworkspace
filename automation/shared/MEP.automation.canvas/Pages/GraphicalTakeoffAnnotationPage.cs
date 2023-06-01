@@ -20,6 +20,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byArrowAnnotationButton = By.Id("canvasToolArrow");
     private By _byAutoCountAnnotationButton = By.Id("canvasToolAutoCount");
     private By _byCanvasToolManualCount = By.Id("canvasToolManualCount");
+    private By _byCircleAnnotationButton = By.Id("canvasToolCircle");
     private By _byDimensionToolButton = By.Id("canvasToolDimensionLine");
     private By _byDownloadActiveDrawing = By.Id("canvasDownloadActiveDrawing");
     private By _byDrawingRenameCanvas = By.Id("canvasRenameCurrentDrawing");
@@ -56,6 +57,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
         case "AutoCount":
           ActionsHelper.Click(_byAutoCountAnnotationButton);
+          break;
+
+        case "Circle":
+          ActionsHelper.Click(_byCircleAnnotationButton);
           break;
 
         case "Dimension":
