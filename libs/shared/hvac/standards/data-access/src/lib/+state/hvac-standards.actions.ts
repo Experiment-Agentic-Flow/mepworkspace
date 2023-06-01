@@ -122,7 +122,7 @@ export const setSelectedPressureClass = createAction(
 );
 export const loadDimensions = createAction(
   '[HvacStandards] Load Dimensions',
-  props<{ pressureClassId: string, shape: Shape }>()
+  props<{ pressureClassId: string}>()
 );
 export const loadDimensionsSuccess = createAction(
   '[HvacStandards] Load Dimensions Success',

@@ -34,7 +34,7 @@
       <div class="details-container" *ngIf="selectedStandardItem || selectedPressureClassItem; else noSelectedStandard">
 
         <div *ngIf="isPressureClassSelected$ | async; else standardSelected">
-          <mep-hvac-standards-pressure-classes id="pressureClasses" ></mep-hvac-standards-pressure-classes>
+          <mep-hvac-standards-pressure-classes id="pressureClasses"></mep-hvac-standards-pressure-classes>
         </div>
         <ng-template #standardSelected>
           <hvac-standards-standard-properties></hvac-standards-standard-properties>
