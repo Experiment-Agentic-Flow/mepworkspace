@@ -180,7 +180,7 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
   public createManufacturerTabs() {
     this.reportTabs = [
       {
-        title: 'Content Health', name:'contentHealth', disabled: null, report: null, element: null,
+        title: 'Content Health', name:'ContentHealth', disabled: null, report: null, element: null,
         tooltip: 'Quality of your content data and its performance in searches', dormant: null
       }
     ];
@@ -188,19 +188,19 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
       this.reportTabs = this.reportTabs.concat(
       [
         {
-          title: 'Ads', name: 'ads', disabled: null, report: null, element: null,
+          title: 'Ads', name: 'Ads', disabled: null, report: null, element: null,
           tooltip: 'Search to Ads', dormant: null
         },
         {
-          title: 'Item Search', name: 'itemSearch', disabled: null, report: null, element: null,
+          title: 'Item Search', name: 'ItemSearch', disabled: null, report: null, element: null,
           tooltip: 'Search for Trade Service Item Search', dormant: null
         },
         {
-          title: 'Downloads', name: 'downloads', disabled: null, report: null, element: null,
+          title: 'Downloads', name: 'Downloads', disabled: null, report: null, element: null,
           tooltip: 'Where your customers are downloading your items', dormant: null
         },
         {
-          title: 'Estimates', name: 'estimates', disabled: null, report: null, element: null,
+          title: 'Estimates', name: 'Estimates', disabled: null, report: null, element: null,
           tooltip: 'Where your Customers are using your items prior to winning the job',
           dormant: 'The next version of Construction Analytics is under development. ' +
            'The tool will show Contractor content usage through the Trimble ecosystem, including our Estimation products.  ' +
@@ -208,15 +208,15 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
            'provide the maximum value to your business.'
         },
         {
-          title: 'Quotes', name: 'quotes', disabled: null, report: null, element: null,
+          title: 'Quotes', name: 'Quotes', disabled: null, report: null, element: null,
           tooltip: 'Where your Customers are quoting your content to your Distributors', dormant: null
         },
         {
-          title: 'Purchase Requests', name: 'purchaseRequests', disabled: null, report: null, element: null,
+          title: 'Purchase Requests', name: 'PurchaseRequests', disabled: null, report: null, element: null,
           tooltip: 'What content your customers are requesting to purchase', dormant: null
         },
         {
-          title: 'Models', name: 'models', disabled: null, report: null, element: null,
+          title: 'Models', name: 'Models', disabled: null, report: null, element: null,
           tooltip: 'Where your Customers are using your content when creating 3D models', dormant: null
         }
       ]
@@ -226,49 +226,49 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
       this.reportTabs = this.reportTabs.concat(
         [
           {
-            title: 'Ads', name: 'ads',
+            title: 'Ads', name: 'Ads',
             disabled: 'This report tracks the performance of ads you can purchase on our Trade Service'+
             ' content pricing platform. Purchasing advertisements is available to premium users.',
              report: null, element: null,
             tooltip: 'Requires Premium', dormant: null
           },
           {
-            title: 'Item Search', name: 'itemSearch',
+            title: 'Item Search', name: 'ItemSearch',
             disabled: 'This report shows how, when, and where contractors are searching for your content ' +
              'data in the Trade Services database to implement in pre-construction.',
             report: null, element: null,
             tooltip: 'Requires Premium', dormant: null
           },
           {
-            title: 'Downloads', name: 'downloads',
+            title: 'Downloads', name: 'Downloads',
             disabled: 'This report shows how, when, and where contractors are downloading your content data' +
             ' into their estimation products for estimation.',
             report: null, element: null,
             tooltip: 'Requires Premium', dormant: null
           },
           {
-            title: 'Estimates', name: 'estimates',
+            title: 'Estimates', name: 'Estimates',
             disabled: 'This report shows how, when, and where contractors are using your content' +
             ' data in their estimation software.',
             report: null, element: null,
             tooltip: 'Requires Premium', dormant: null
           },
           {
-            title: 'Quotes', name: 'quotes',
+            title: 'Quotes', name: 'Quotes',
             disabled: 'This report shows how, when, and where contractors are requesting updated ' +
              'pricing from distributors to use in their estimation and bidding process.',
             report: null, element: null,
             tooltip: 'Requires Premium', dormant: null
           },
           {
-            title: 'Purchase Requests', name: 'purchaseRequests',
+            title: 'Purchase Requests', name: 'PurchaseRequests',
             disabled: 'This report shows how, when, and where contractors are requesting ' +
              'to purchase your content.',
             report: null, element: null,
             tooltip: 'Requires Premium', dormant: null
           },
           {
-            title: 'Models', name: 'models',
+            title: 'Models', name: 'Models',
             disabled: 'This report shows how, when, and where'+
             ' contractors are using your content data in their modeling software.',
             report: null, element: null,
@@ -282,15 +282,15 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
   public createContractorTabs(){
     this.reportTabs = [
       {
-        title: 'SysQue', name: 'sysque', disabled: null, report: null, element: null,
+        title: 'SysQue', name: 'Sysque', disabled: null, report: null, element: null,
         tooltip: 'Click to go to SysQue Data', dormant: null
       },
       {
-        title: 'MEPcontent', name: 'mepContent', disabled: null, report: null, element: null,
+        title: 'MEPcontent', name: 'MepContent', disabled: null, report: null, element: null,
         tooltip: 'Click to go to MEPcontent Data', dormant: null
       },
       {
-        title: 'FabShop', name: 'fabShop', disabled: null, report: null, element: null,
+        title: 'FabShop', name: 'FabShop', disabled: null, report: null, element: null,
         tooltip: 'Click to go to FabShop Data', dormant: null
       }
     ];
@@ -299,39 +299,39 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
   public createInternalTabs(){
     this.reportTabs = [
       {
-        title: 'Trimble Construction Content', name: 'trimbleConstructionContent', disabled: null, report: null, element: null,
+        title: 'Trimble Construction Content', name: 'TrimbleConstructionContent', disabled: null, report: null, element: null,
       	tooltip: 'Click to go to Trimble Construction Content', dormant: null
       },
       {
-        title: 'Trimble Components', name: 'trimbleComponents', disabled: null, report: null, element: null,
+        title: 'Trimble Components', name: 'TrimbleComponents', disabled: null, report: null, element: null,
       	tooltip: 'Click to go to Trimble Components', dormant: null
       },
       {
-        title: 'Account Utility', name: 'accountUtility', disabled: null, report: null, element: null,
+        title: 'Account Utility', name: 'AccountUtility', disabled: null, report: null, element: null,
 	      tooltip: 'Click to go to Account Utility', dormant: null
       },
       {
-        title: 'Site Analytics', name: 'siteAnalytics', disabled: null, report: null, element: null,
+        title: 'Site Analytics', name: 'SiteAnalytics', disabled: null, report: null, element: null,
       	tooltip: 'Click to go to Site Analytics', dormant: null
       },
       {
-        title: 'Login Data', name: 'loginData', disabled: null, report: null, element: null,
+        title: 'Login Data', name: 'LoginData', disabled: null, report: null, element: null,
       	tooltip: 'Click to go to Login Data', dormant: null
       },
       {
-        title: 'SysQue Activity', name: 'sysqueActivity', disabled: null,  report: null, element: null,
+        title: 'SysQue Activity', name: 'SysqueActivity', disabled: null,  report: null, element: null,
 	      tooltip: 'Click to go to SysQue Activity', dormant: null
       },
       {
-        title: 'Raw Contribution', name: 'rawContribution', disabled: null, report: null, element: null,
+        title: 'Raw Contribution', name: 'RawContribution', disabled: null, report: null, element: null,
 	    tooltip: 'Click to go to Raw Contribution', dormant: null
       },
       {
-        title: 'Manufacturer Gap Analysis', name: 'manufacturersGap', disabled: null, report: null, element: null,
+        title: 'Manufacturer Gap Analysis', name: 'ManufacturersGap', disabled: null, report: null, element: null,
 	    tooltip: 'Click to go to Manufacturer Gap Analysis', dormant: null
       },
       {
-        title: 'Manufacturer Segmentation', name: 'manufacturerSegmentation', disabled: null, report: null, element: null,
+        title: 'Manufacturer Segmentation', name: 'Manufactureration', disabled: null, report: null, element: null,
 	      tooltip: 'Click to go to Manufacturer Segmentation', dormant: null
       },
       {
