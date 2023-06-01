@@ -7,6 +7,8 @@ import { Observable } from 'rxjs';
 import { EstimateLineItemSummaryService, SummaryService, TakeoffSummary } from '@hcworkspace/hcui/summary/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateExportStateService extends StateService {
@@ -16,6 +18,7 @@ export class EstimateExportStateService extends StateService {
   loadedSub$: Observable<boolean>;
   loadedEquipment$: Observable<boolean>;
   loadedGeneralExpense$: Observable<boolean>;
+  selectedProject$: Observable<ProjectResponse>;
 
 
   constructor(
@@ -23,7 +26,8 @@ export class EstimateExportStateService extends StateService {
     private drawingsFacade: DrawingsFacade,
     private summaryService: SummaryService,
     private estimateLineItemSummaryService: EstimateLineItemSummaryService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private projectsFacade: ProjectsFacade
   ) {
     super();
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
@@ -32,6 +36,7 @@ export class EstimateExportStateService extends StateService {
     this.loadedSub$ = this.closeoutFacade.loadedSub$;
     this.loadedEquipment$ = this.closeoutFacade.loadedEquipment$;
     this.loadedGeneralExpense$ = this.closeoutFacade.loadedGeneralExpense$;
+    this.selectedProject$ = this.projectsFacade.selectedProject$;
   }
 
   getSummaryWithDrawings(drawingList: Drawing[], estimate: Estimate): Observable<TakeoffSummary> {

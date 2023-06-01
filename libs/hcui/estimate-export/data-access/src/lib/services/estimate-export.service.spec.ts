@@ -300,4 +300,18 @@ describe('EstimateExportService', () => {
       expect(result).toEqual(bomList);
     });
   });
+
+  describe('downloadEstimateReport', () => {
+    it('should combine projectName and estimateName and strip bad characters before saving', () => {
+      const estimateExportService = TestBed.inject(EstimateExportService);
+
+      spyOn(estimateExportService.fileSaver, 'saveAs');
+      const buffer = new ArrayBuffer(0);
+      const expectedBlob = new Blob([buffer], { type: 'type' });
+
+      const result = estimateExportService.downloadEstimateReport(buffer, 'type', 'project name', 'estimate name');
+
+      expect (estimateExportService.fileSaver.saveAs).toHaveBeenCalledOnceWith(expectedBlob, 'project name - estimate name');
+    });
+  })
 });
