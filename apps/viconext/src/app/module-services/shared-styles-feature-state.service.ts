@@ -10,6 +10,6 @@ export class SharedStylesFeatureStateService extends StateService {
   constructor() {
     super();
     this.isIndustrySelectionEnabled$ = of(false);
-    this.estimateId$ = of("676f2833-434f-49f4-81d9-3537c34a69e5");
+    this.estimateId$ = of("");
   }
 }

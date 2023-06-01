@@ -153,7 +153,7 @@ import { SharedQuickcountFeatureStateService } from './module-services/shared-qu
       windowTimeout: 15000,
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
-    HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
+    HcuiEstimatesDataAccessModule, 
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
