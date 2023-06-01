@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Observable, from } from 'rxjs';
+import { Observable } from 'rxjs';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { filter, map, take } from 'rxjs/operators';
 import { AssemblyTakeoffAction } from '../..';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
