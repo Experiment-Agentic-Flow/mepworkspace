@@ -74,12 +74,10 @@ export class SharedAnnotationStateService extends StateService {
     private autocountFacade: AutocountFacade,
     private drawingService: DrawingsService,
     private drawingsFacade: DrawingsFacade,
-    //private estimatesFacade: HcuiEstimatesFacade,
     private layersFacade: LayersFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private scalesFacade: ScalesFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private stylesFacade: StylesFacade,
     private viewsFacade: ViewsFacade
   ) {
     super();

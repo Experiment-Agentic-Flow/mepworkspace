@@ -153,7 +153,7 @@ import { SharedQuickcountFeatureStateService } from './module-services/shared-qu
       windowTimeout: 15000,
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
-    HcuiEstimatesDataAccessModule, 
+    HcuiEstimatesDataAccessModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
@@ -200,7 +200,6 @@ import { SharedQuickcountFeatureStateService } from './module-services/shared-qu
       provide: ViewsDataAccessStateServiceInterface,
       useExisting: ViewsDataAccessStateService,
     },
-    /**/
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     {
       provide: SharedCanvasFrameworkFeatureStateServiceInterface,
@@ -210,7 +209,6 @@ import { SharedQuickcountFeatureStateService } from './module-services/shared-qu
       provide: SharedCanvasFrameworkUtilStateServiceInterface,
       useExisting: SharedCanvasFrameworkUtilStateService,
     },
-
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
