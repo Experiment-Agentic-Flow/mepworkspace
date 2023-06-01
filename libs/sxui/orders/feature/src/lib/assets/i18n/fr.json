@@ -154,6 +154,7 @@
     "ok": "OK"
   },
   "requiredByDateWarning": "Une date limite d'utilisation doit être saisie",
+  "requiredByDateFutureDateWarning": "Required By Date must be in the future",
   "shippingAddressWarning": "Une adresse de livraison doit être saisie",
   "countryWarning": "A country must be entered",
   "address1Warning": "An address line 1 must be entered",

@@ -12,12 +12,14 @@ namespace sxui_e2e.Helper
   public class OrderHelper
   {
     public BOMFieldsData _bOMFieldsData;
+    private static List<OrderFieldsData> _orderFieldsDataAll;
     private BOMDetailPage _bOMDetailPage;
     private BOMHelper _bOMHelper;
     private BOMListPage _bOMListPage;
     private MyOrdersPage _myOrdersPage;
     private OrderDetailPage _orderDetailPage;
     private OrderFieldsData _orderFieldsData;
+    private OrderFieldsData _orderFieldsDataEdits;
     private PickSuppliersPage _pickSuppliersPage;
     private PricingResultsPage _pricingResultsPage;
     private ProjectDetailPage _projectDetailPage;
@@ -40,7 +42,10 @@ namespace sxui_e2e.Helper
       _projectsPage = projectsPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
-      InitializeOrderData(0);
+      _orderFieldsDataAll = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"));
+      _orderFieldsData = _orderFieldsDataAll[0];
+      _orderFieldsDataEdits = _orderFieldsDataAll[1];
+      _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
     }
 
     public void CreateBOM()
@@ -97,7 +102,7 @@ namespace sxui_e2e.Helper
 
     public void DeleteConfirmation()
     {
-      _orderDetailPage.ClickDeleteOrderIcon();
+      _orderDetailPage.ClickDeleteItemIcon();
       _orderDetailPage.WaitUntilConfirmationPopUpVisible();
       _orderDetailPage.ClickConfirmationButton();
     }
@@ -106,35 +111,27 @@ namespace sxui_e2e.Helper
     {
       if (value == "greater") EnterQuantity(_bOMFieldsData.BOMItemGreaterQuantity);
       else EnterQuantity(_bOMFieldsData.BOMItemLesserQuantity);
-      _orderDetailPage.WaitUntilItemQuantityVisible();
       SendOrder();
       _orderDetailPage.ClickBreadcrumbBom();
     }
 
     public void EditOrder()
     {
-      InitializeOrderData(1);
       _orderDetailPage.WaitUntilTotalOrderCostVisible();
-      EnterDeliveryDetails();
+      EnterDeliveryDetails(_orderFieldsDataEdits);
+      EnterQuantity("100");
     }
 
-    public void EnterDeliveryDetails()
+    public void EnterDeliveryDetails(OrderFieldsData orderFieldsData)
     {
-      ;
       _orderDetailPage.ClickDeliveryDetailsTab();
-      _orderDetailPage.EnterRequiredDate(_orderFieldsData.RequiredDate);
-      _orderDetailPage.ClickBillingCountryDropDownArrow();
-      _orderDetailPage.ClickBillingCountry(_orderFieldsData.BillingCountry);
-      _orderDetailPage.ClearBillingAddress1();
-      _orderDetailPage.EnterBillingAddress1(_orderFieldsData.BillingAddress1);
-      _orderDetailPage.ClearBillingAddress2();
-      _orderDetailPage.EnterBillingAddress2(_orderFieldsData.BillingAddress2);
-      _orderDetailPage.ClearBillingCity();
-      _orderDetailPage.EnterBillingCity(_orderFieldsData.BillingCity);
-      _orderDetailPage.ClickBillingStateDropDownArrow();
-      _orderDetailPage.ClickBillingState(_orderFieldsData.BillingState);
-      _orderDetailPage.ClearBillingPostalCode();
-      _orderDetailPage.EnterBillingPostalCode(_orderFieldsData.BillingPostalCode);
+      _orderDetailPage.EnterRequiredDate(orderFieldsData.RequiredDate);
+      _orderDetailPage.EnterBillingCountry(orderFieldsData.BillingCountry);
+      _orderDetailPage.EnterBillingAddress1(orderFieldsData.BillingAddress1);
+      _orderDetailPage.EnterBillingAddress2(orderFieldsData.BillingAddress2);
+      _orderDetailPage.EnterBillingCity(orderFieldsData.BillingCity);
+      _orderDetailPage.EnterBillingState(orderFieldsData.BillingState);
+      _orderDetailPage.EnterBillingPostalCode(orderFieldsData.BillingPostalCode);
       _orderDetailPage.CheckSameAddressAsBilling();
       _orderDetailPage.ClickOrderDetailsTab();
     }
@@ -143,6 +140,11 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickItemQuantity(0);
       _orderDetailPage.EnterItemQuantity(quantity);
+      _waitHelper.PowerNap("large");
+      if (quantity != "0" && quantity != "-10")
+      {
+        _orderDetailPage.WaitUntilItemQuantityVisible();
+      }
     }
 
     public void FillOutOrder(string ordertype)
@@ -153,16 +155,15 @@ namespace sxui_e2e.Helper
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _orderDetailPage.WaitUntilTotalOrderCostVisible();
-      InitializeOrderData(0);
+      _orderDetailPage.WaitUntilPurchaseOrderNumberVisible();
 
       if (ordertype == "manual")
       {
-        _waitHelper.PowerNap("medium");
+        _waitHelper.PowerNap("large");
         _orderDetailPage.ClickEmailOrderToSupplierCheckbox();
         _orderDetailPage.EnterContactEmail(_orderFieldsData.ContactEmail);
       }
-
-      EnterDeliveryDetails();
+      EnterDeliveryDetails(_orderFieldsData);
     }
 
     public void FindOrder(string expectedOrder)
@@ -213,12 +214,6 @@ namespace sxui_e2e.Helper
     {
       _orderDetailPage.ClickMyOrdersButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-    }
-
-    public void InitializeOrderData(int index)
-    {
-      _orderFieldsData = JsonConvert.DeserializeObject<List<OrderFieldsData>>(File.ReadAllText(@"TestData/OrderFieldsData.json"))[index];
-      _bOMFieldsData = JsonConvert.DeserializeObject<List<BOMFieldsData>>(File.ReadAllText(@"TestData/BOMFieldsData.json"))[0];
     }
 
     public void SaveAndFindOrder(string expectedOrder)

@@ -38,9 +38,22 @@
 .mfrDetails {
   display: flex;
   &-icon {
-    font-size: 20px;
-    margin-top: 5px;
-    margin-left: 5px;
+    font-size: 10px;
+    margin-top: 10px;
+    margin-left: 10px;
+  }
+  .modus-icons{
+    color: $col_trimble_yellow;
+  }
+}
+
+.toggle-area{
+  display: flex;
+  padding-left: 45%;
+  &-icon {
+    font-size: 10px;
+    margin-top: 10px;
+    margin-left: 10px;
   }
   .modus-icons{
     color: $col_trimble_yellow;
