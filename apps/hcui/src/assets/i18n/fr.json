@@ -1333,6 +1333,8 @@
       "totalLaborHours": "Total des heures de main d'œuvre",
       "totalDirectLabourHours": "[Total Direct Labour Hours]",
       "projectTotal": "Total de l'offre",
+      "globalFinalMarkupsAndTotal": "Majorations finales globales et total du projet",
+      "projectSubTotal": "Sous-total du projet",
       "finalTotalMarkup": "Total final des suppléments et des taxes",
       "material": "Matériel",
       "labor": "Main d'œuvre",
