@@ -15,49 +15,7 @@ export interface IEnvironment {
   readonly aptrinsicKey: string;
   readonly featureFlagURI: string;
   readonly VicoNext_Access: string;
-  readonly drawingsURI: string;
-  readonly drawingConvertServerlessURI: string;
-  readonly drawingScalesURI: string;
-  readonly azureSignalRConnectionInfoURI: string;
-  readonly annotationsURI: string;
-  readonly trimbleConversionURI: string;
-  readonly trimbleNotificationsURI:string;
-  readonly drawingCompareSettings: {
-    drawingCompareAutoURI: string;
-    drawingCompareManualURI: string;
-    drawingCompareFeatureCount: number;
-    drawingCompareFeaturePercent: number;
-  };
-  readonly measurementReportURI: string;
-readonly annotationsStylesURI:string;
-readonly viewsURI: string;
-readonly symbolPointsURI:string;
-readonly applicationSettingsURI:string;
-readonly applicationId : string;
- features : IEnvironmentFeatures;
-  readonly patternURI: string;
- scalesURI: string;
-}
-
-interface IEnvironmentFeatures {
-  addersElevation: boolean;
-  settings: boolean;
-  drawingLegend: boolean;
-  symbolPoints: boolean;
-  manualCountTool: boolean;
-  lengthTool: boolean;
-  autoCountTool: boolean;
-  automateTakeoffTool: boolean;
-  areaTool: boolean;
-  mergeSplit: boolean;
-  multiPageRuns: boolean;
-  debugTools: boolean;
-  craftTableAssemblyTakeoff: boolean;
-  measurementSummary: boolean;
-  renderPDFOnCanvas: boolean;
-  showBreadcrumbs: boolean;
-  useLicenseV4: LicenseV4Using;
-  organizeDrawings: boolean;
+  readonly applicationId : string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -76,21 +34,5 @@ export class IEnvironmentTest implements IEnvironment {
   aptrinsicKey=null;
   featureFlagURI = null;
   VicoNext_Access = null;
-  drawingsURI = null;
-  drawingConvertServerlessURI = null;
-  drawingScalesURI = null;
-  azureSignalRConnectionInfoURI = null;
-  annotationsURI = null;
-  trimbleConversionURI = null;
- trimbleNotificationsURI = null; 
- measurementReportURI = null;
- drawingCompareSettings = null;
- annotationsStylesURI = null;
- viewsURI = null;
- symbolPointsURI = null;
- applicationSettingsURI = null;
  applicationId = null;
- features = null;
- scalesURI = null;
- patternURI = null;
 }

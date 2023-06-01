@@ -8,7 +8,6 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 @Injectable({ providedIn: 'root' })
@@ -38,7 +37,7 @@ export class SharedDrawingsStateService extends StateService {
     private projectsFacade: ProjectsFacade
   ) {
     super();
-    const environmentFeatures = environment.features;
+    //const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.accessToken$ = this.mepAuthenticateFacade.token$;
 
@@ -55,7 +54,7 @@ export class SharedDrawingsStateService extends StateService {
     this.featureServerlessConversion$ = of(false);
     this.isMetric$ = of(false);
 
-    this.enableOrganizeDrawings$ = of(environmentFeatures.organizeDrawings);
+    this.enableOrganizeDrawings$ = of(false);
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
