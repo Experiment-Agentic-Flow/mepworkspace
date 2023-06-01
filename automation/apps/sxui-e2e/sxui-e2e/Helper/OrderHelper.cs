@@ -174,6 +174,29 @@ namespace sxui_e2e.Helper
 
     public void GetPrices(string ordertype)
     {
+      PickSuppliers(ordertype);
+
+      _pickSuppliersPage.ClickGetPrices();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _pricingResultsPage.WaitUntilStatusContainerVisible();
+      _pricingResultsPage.WaitUntilStatusContainerInvisible();
+      _pricingResultsPage.WaitUntilItemDescriptionVisible();
+      _pricingResultsPage.ClickSelectLowestPriceButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _pricingResultsPage.ClickApplySelectionsButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _bOMDetailPage.WaitUntilCheckBoxVisible();
+    }
+
+    public void GoToOrders()
+    {
+      _orderDetailPage.ClickMyOrdersButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    public void PickSuppliers(string ordertype)
+    {
       _bOMDetailPage.WaitUntilBOMGroupingVisible();
       _bOMDetailPage.ClickCheckbox();
       _bOMDetailPage.ClickGetPricesButton();
@@ -196,24 +219,6 @@ namespace sxui_e2e.Helper
           break;
         }
       }
-
-      _pickSuppliersPage.ClickGetPrices();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _pricingResultsPage.WaitUntilStatusContainerVisible();
-      _pricingResultsPage.WaitUntilStatusContainerInvisible();
-      _pricingResultsPage.WaitUntilItemDescriptionVisible();
-      _pricingResultsPage.ClickSelectLowestPriceButton();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _pricingResultsPage.ClickApplySelectionsButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _bOMDetailPage.WaitUntilCheckBoxVisible();
-    }
-
-    public void GoToOrders()
-    {
-      _orderDetailPage.ClickMyOrdersButton();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     public void SaveAndFindOrder(string expectedOrder)
