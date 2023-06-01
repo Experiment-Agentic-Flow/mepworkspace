@@ -1,9 +1,9 @@
-import { Component, OnInit } from '@angular/core';
-import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
-import { custom } from 'devextreme/ui/dialog';
-import { TranslocoService } from '@ngneat/transloco';
+import { Component, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { EditComponentSearchConfigFactory } from '../../search-config/edit-component-search-config.factory';
+import { Subject } from 'rxjs';
+import { ContentToolsFacade } from '@hcworkspace/construction-content-portal/content-tools/data-access';
+import { EditComponentDetailsModel } from '@hcworkspace/construction-content-portal/content-tools/model';
 
 @Component({
   selector: 'mep-search-edit-tool',
@@ -12,48 +12,40 @@ import { EditComponentSearchConfigFactory } from '../../search-config/edit-compo
 })
 export class SearchEditToolComponent implements OnInit {
   readonly translationBaseSelector = 'contentTools';
-  public dialogFns: DialogFnsType = { alert, custom };
   public contentSearchOptions = new ContentSearchOptions();
-
+  currentRowData: any = {};
+  public displayEdit: boolean
+  private readonly unsubscribe$ = new Subject<void>();
   constructor(
-    private translocoService: TranslocoService,
-    private searchConfigFactory: EditComponentSearchConfigFactory
+    private searchConfigFactory: EditComponentSearchConfigFactory,
+    private contentToolsFacade: ContentToolsFacade
   ) {}
 
   ngOnInit(): void {
+    this.loaddefaultFacade();
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.contentSearchOptions.searchResults.enableMultiSelect = false;
     this.contentSearchOptions.search.hideProviderDropdown = true;
     this.searchConfigFactory.getSearchConfig().subscribe((searchConfig) => {
       this.contentSearchOptions.providers = [searchConfig];
     });
+    this.contentToolsFacade.isRowClicked$.subscribe(res=>{
+      this.displayEdit = res.flag;
+    })
   }
 
-  public canDeactivate() {
-    const result = this.dialogFns
-      .custom({
-        title: this.translocoService.translate(`contentTools.confirmation`),
-        messageHtml: this.translocoService.translate(`contentTools.exitScreenConfirmMessage`),
-        buttons: [
-          {
-            text: this.translocoService.translate(`contentTools.no`),
-            elementAttr: { class: 'modal-blue-button' },
-            onClick: () => {
-              return false;
-            },
-          },
-          {
-            text: this.translocoService.translate(`contentTools.yes`),
-            onClick: () => {
-              return true;
-            },
-          },
-        ],
-        showTitle: true,
-      })
-      .show();
-    return result.then((dialogResult) => {
-      return dialogResult;
-    });
+  public loaddefaultFacade(){
+    let editComponentDetails: EditComponentDetailsModel = {
+      flag: false,
+      productName: null
+    };
+    this.contentToolsFacade.rowClicked(editComponentDetails);
+  }
+
+  public getDisplayClass(){
+    return !this.displayEdit ? "dispaly-block" : "dispaly-none";
+  }
+  public getDisplayEditClass(){
+    return this.displayEdit ? "dispaly-block" : "dispaly-none";
   }
 }

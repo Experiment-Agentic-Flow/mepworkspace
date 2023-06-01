@@ -52,7 +52,6 @@ describe('OrderItemsGridColumnDefinitions', () => {
           dataField: 'totalCost',
           alignment: 'right',
           name: 'totalCost',
-          cellTemplate: 'precisionTwoCell',
         },
       },
       {
@@ -122,5 +121,11 @@ describe('OrderItemsGridColumnDefinitions', () => {
     const orderItemsGridColumnDefinitions = TestBed.inject(OrderItemsGridColumnDefinitions);
 
     expect(orderItemsGridColumnDefinitions.supplierPrice.customizeText({ value: 1.1234 })).toEqual('1.12');
+  });
+
+  it('should have two decimal places for total cost column value', () => {
+    const orderItemsGridColumnDefinitions = TestBed.inject(OrderItemsGridColumnDefinitions);
+
+    expect(orderItemsGridColumnDefinitions.totalCost.customizeText({ value: 1000.1234 })).toEqual('1,000.12');
   });
 });

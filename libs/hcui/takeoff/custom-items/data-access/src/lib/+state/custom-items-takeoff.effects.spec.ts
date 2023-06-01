@@ -112,4 +112,46 @@ describe('CustomItemsTakeoffEffects', () => {
       );
     });
   });
+
+  describe('pricingDetails$', () => {
+    it('should map content details loaded action into takeoff price loaded action', () => {
+      const content = {
+        unitPrice: 1.12,
+        priceQuantity: 100,
+      } as EstimateLineItem;
+      actions$.next(CustomItemsTakeoffAction.contentSelected({ content }));
+      const effect = TestBed.inject(CustomItemsTakeoffEffects);
+
+      const emits = [];
+      effect.pricingDetails$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        SharedTakeoffAction.takeoffPriceLoaded({
+          price: 1.12,
+          priceQuantity: 100,
+        })
+      );
+    });
+  });
+
+  describe('laborDetails$', () => {
+    it('should map content details loaded action into takeoff labor loaded action', () => {
+      const content = {
+        labor: 1.123,
+        laborQuantity: 100,
+      } as EstimateLineItem;
+      actions$.next(CustomItemsTakeoffAction.contentSelected({ content }));
+      const effect = TestBed.inject(CustomItemsTakeoffEffects);
+
+      const emits = [];
+      effect.laborDetails$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        SharedTakeoffAction.takeoffLaborLoaded({
+          labor: 1.123,
+          laborQuantity: 100,
+        })
+      );
+    });
+  });
 });

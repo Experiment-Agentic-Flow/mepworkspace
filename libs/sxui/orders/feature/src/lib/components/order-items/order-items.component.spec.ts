@@ -1536,13 +1536,13 @@ describe('OrderItemsComponent', () => {
     it('should show total cost of order', () => {
       const totalOrderCost = fixture.debugElement.query(By.css('#orderTotalCost .order-total-value'))
         .nativeElement as HTMLLabelElement;
-      expect(totalOrderCost.innerText).toEqual('500.00');
+      expect(totalOrderCost.innerText).toEqual('$500.00');
     });
 
     it('should show total quantity of order', () => {
       const totalOrderQuantity = fixture.debugElement.query(By.css('#orderTotalQuantity .order-total-value'))
         .nativeElement as HTMLLabelElement;
-      expect(totalOrderQuantity.innerText).toEqual('30.00');
+      expect(totalOrderQuantity.innerText).toEqual('30');
     });
 
     it('should return zero if activeOrderLines have no items', () => {
@@ -1557,7 +1557,7 @@ describe('OrderItemsComponent', () => {
       const totalOrderQuantity = fixture.debugElement.query(By.css('#orderTotalQuantity .order-total-value'))
         .nativeElement as HTMLLabelElement;
 
-      expect(totalOrderQuantity.innerText).toEqual('0.00');
+      expect(totalOrderQuantity.innerText).toEqual('0');
     });
   });
 
