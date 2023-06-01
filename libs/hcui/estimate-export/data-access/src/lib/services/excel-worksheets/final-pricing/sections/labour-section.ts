@@ -44,15 +44,15 @@ export class LabourSection {
       },
       averageCrewRate: {
         translatedHeader:
-        this.translocoService.translate(crewRateType) + 
-        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-          childRows: childRows,
-          cellValue: this.translocoLocaleService.localizeNumber(
-            closeoutState.labor.crewCostPerHour,
-            'decimal',
-            undefined,
-            { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-          ),
+          this.translocoService.translate(crewRateType) + 
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        childRows: childRows,
+        cellValue: this.translocoLocaleService.localizeNumber(
+          closeoutState.labor.crewCostPerHour,
+          'decimal',
+          undefined,
+          { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+        ),
       },
       directLabourSubTotal: {
         cellValue: this.translocoLocaleService.localizeNumber(
