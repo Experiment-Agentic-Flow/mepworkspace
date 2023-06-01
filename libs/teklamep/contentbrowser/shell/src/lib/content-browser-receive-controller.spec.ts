@@ -1,17 +1,24 @@
 import { ContentBrowserReceiveController } from './content-browser-receive-controller';
 import { ContentBrowserFacade } from './+state/content-browser.facade';
+import { Router } from '@angular/router';
+import { fakeAsync, tick } from '@angular/core/testing';
 
 describe('ContentBrowserReceiveController', () => {
   let receiveController: ContentBrowserReceiveController;
   let cbFacadeSpy: jasmine.SpyObj<ContentBrowserFacade>;
+  let routerSpy: jasmine.SpyObj<Router>;
 
   beforeEach(() => {
     cbFacadeSpy = jasmine.createSpyObj<ContentBrowserFacade>('ContentBrowserFacade', [
       'InitializeEditMode',
       'LoadPreselectedProductType',
       'LoadPreselectedComponentGroup',
+      'updateSelectedFilters',
+      'changeSelectedEntity',
+      'resetEditEntity',
     ]);
-    receiveController = new ContentBrowserReceiveController(cbFacadeSpy);
+    routerSpy = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    receiveController = new ContentBrowserReceiveController(cbFacadeSpy, routerSpy);
   });
 
   it('should call initialize edit mode when the obj has a trimbleId', () => {
@@ -64,4 +71,24 @@ describe('ContentBrowserReceiveController', () => {
     expect(cbFacadeSpy.LoadPreselectedProductType).not.toHaveBeenCalled();
     expect(cbFacadeSpy.LoadPreselectedComponentGroup).toHaveBeenCalledOnceWith(componentGroup);
   });
+
+  it('should navigate to selector page and reset to initial state when no trimble id, product type or component group', fakeAsync(() => {
+    routerSpy.navigate.and.returnValue(Promise.resolve(true));
+
+    receiveController.initialize({
+      accessToken: '',
+      consent: '',
+      featureFlags: undefined,
+      isEditMode: true,
+      preselectedComponentGroup: '',
+      preselectedProductType: '',
+      trimbleIdForEdit: '',
+    });
+
+    tick();
+
+    expect(cbFacadeSpy.updateSelectedFilters).toHaveBeenCalledOnceWith([]);
+    expect(cbFacadeSpy.changeSelectedEntity).toHaveBeenCalledOnceWith({});
+    expect(cbFacadeSpy.resetEditEntity).toHaveBeenCalled();
+  }));
 });

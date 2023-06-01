@@ -68,7 +68,7 @@
                 <div class="form-group">
                     <label for="alertSetupDateRange">What date range should be included in the notification?</label>
                     <input type="text"
-                        placeholder="Daterangepicker"
+                        placeholder="Select a date"
                         class="form-control"
                         id="alertSetupDateRange"
                         name="start"
@@ -313,11 +313,11 @@
                 </div>
               </div>
             </div>
-            <button class="btn btn-outline-dark next-button" id="alertSetupBack3" (click)="cancel()" type="submit">Cancel</button>
+            <button class="btn btn-outline-dark next-button" id="alertSetupCancel3" (click)="cancel()" type="submit">Cancel</button>
             <button class="btn btn-primary next-button" type="submit" id="alertSetupNext3"
             [disabled]="this.alertForm.value.alertName === null || this.alertForm.value.alertName === '' ||
             this.alertForm.value.notificationEndDate === null || this.validEmailList === false">Next</button>
-            <button class="btn btn-outline-dark next-button" id="alertSetupNext3" (click)="proceedToNextStep(2)" type="submit">Back</button>
+            <button class="btn btn-outline-dark next-button" id="alertSetupBack3" (click)="proceedToNextStep(2)" type="submit">Back</button>
         </form>
     </div>
 </div>
@@ -386,7 +386,7 @@
                 <div class="form-group" *ngIf="triggerIsCount">
                     <label for="alertSetupDateRange">What date range should be included in the notification?</label>
                     <input type="text"
-                        placeholder="Daterange picker"
+                        placeholder="Select a date"
                         class="form-control  summary-input"
                         id="alertSetupDateRange"
                         name="start"
@@ -455,8 +455,8 @@
               </div>
             </div>
             <button class="btn btn-outline-dark next-button" id="alertSetupCancel4" (click)="cancel()" type="button">Cancel</button>
-            <button class="btn btn-primary next-button" id="alertSetupBack4" type="submit">{{alert.name ? "Save" : "Submit"}}</button>
-            <button class="btn btn-outline-dark next-button" id="alertSetupSubmit" (click)="proceedToNextStep(3)" type="button">Back</button>
+            <button class="btn btn-primary next-button" id="alertSetupSubmit" type="submit">{{alert.name ? "Save" : "Submit"}}</button>
+            <button class="btn btn-outline-dark next-button" id="alertSetupBack4" (click)="proceedToNextStep(3)" type="button">Back</button>
         </form>
     </div>
 </div>

@@ -43,6 +43,7 @@ export class OrderItemsGridColumnDefinitions {
       dataField: 'totalCost',
       alignment: 'right',
       name: 'totalCost',
+      customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       customCellTemplate: {
         templateName: 'totalCostCellTemplate',
         component: TotalCostCellTemplateComponent,
