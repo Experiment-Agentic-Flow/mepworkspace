@@ -3,11 +3,11 @@ import { environment } from '../../environments/environment';
 
 export const drawingsConfig: DrawingsDataAccessConfig = {
   production: environment.production,
-  drawingsURI: environment.drawingsURI,
-  drawingsConvertServerlessURI: environment.drawingConvertServerlessURI,
-  drawingScalesURI: environment.drawingScalesURI,
-  azureSignalRConnectionInfoURI: environment.azureSignalRConnectionInfoURI,
-  annotationsURI: environment.annotationsURI,
-  trimbleConversionURI: environment.trimbleConversionURI,
-  trimbleNotificationsURI: environment.trimbleNotificationsURI,
+  drawingsURI: '',
+  drawingsConvertServerlessURI: '',
+  drawingScalesURI: '',
+  azureSignalRConnectionInfoURI:'',
+  annotationsURI:'',
+  trimbleConversionURI:'',
+  trimbleNotificationsURI:'',
 };

@@ -2,5 +2,5 @@ import { StylesConfig } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { environment } from '../../environments/environment';
 
 export const stylesConfig: StylesConfig = {
-  annotationsStylesURI: environment.annotationsStylesURI,
+  annotationsStylesURI:''
 };

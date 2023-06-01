@@ -17,7 +17,6 @@ import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable, combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -98,9 +97,8 @@ export class SharedAnnotationStateService extends StateService {
     this.activeDrawingScale$ = of(<Scale>{});
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
 
-    const environmentFeatures = environment.features;
-    this.enableAddersElevation$ = of(environmentFeatures.addersElevation);
-    this.enableUnlinkedFeature$ = of(environmentFeatures.manualCountTool || environmentFeatures.lengthTool);
+    this.enableAddersElevation$ = of(false);
+    this.enableUnlinkedFeature$ = of(false);
     this.featureSaveOverlays$ = of(false);
     // this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
     //   map(([layer, styleId]) => {

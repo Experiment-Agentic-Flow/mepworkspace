@@ -7,7 +7,6 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 
 @Injectable({
@@ -74,10 +73,9 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
 
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
     this.selectedSymbolPointIds$ = this.symbolPointsFacade.selectedSymbolPointIds$;
-     const environmentFeatures = environment.features;
-
-    this.enableAddersElevationFeature$ = of(environmentFeatures.addersElevation);
-    this.enableSymbolPointsFeature$ = of(environmentFeatures.symbolPoints);
+    
+    this.enableAddersElevationFeature$ = of(true);
+    this.enableSymbolPointsFeature$ = of(true);
     this.isEUContent$ = of(true);
     this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
   }

@@ -2,5 +2,5 @@ import { ScalesConfig } from '@hcworkspace/shared/estimating/drawing-scales/data
 import { environment } from '../../environments/environment';
 
 export const scalesConfig: ScalesConfig = {
-  scalesURI: environment.scalesURI,
+  scalesURI:''
 };

@@ -2,5 +2,5 @@ import { ViewsConfig } from '@hcworkspace/shared/estimating/drawing-views/data-a
 import { environment } from '../../environments/environment';
 
 export const viewsConfig: ViewsConfig = {
-  viewsURI: environment.viewsURI,
+  viewsURI: ''
 };

@@ -14,7 +14,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { map, pluck } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
@@ -55,16 +54,16 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   drawingOverlays$ = of(<DrawingOverlay[]>[]);
   drawingsListFilterText$ = of('');
   enableAddersElevation$ = of(true);
-  enableAreaTool$ = of(environment.features.areaTool);
-  enableAutoCountTool$ = of(environment.features.autoCountTool);
-  enableAutomateTakeoffTool$ = of(environment.features.automateTakeoffTool);
-  enableDebugTool$ = of(environment.features.debugTools);
-  enableLengthTool$ = of(environment.features.lengthTool);
-  enableManualCountTool$ = of(environment.features.manualCountTool);
-  enableLegend$ = of(environment.features.drawingLegend);
-  enableMergeSplitAnnotations$ = of(environment.features.mergeSplit);
-  enableMultiPageRuns$ = of(environment.features.multiPageRuns);
-  featureMeasurementSummary$ = of(environment.features.measurementSummary);
+  enableAreaTool$ = of(true);
+  enableAutoCountTool$ = of(true);
+  enableAutomateTakeoffTool$ = of(false);
+  enableDebugTool$ = of(true);
+  enableLengthTool$ = of(true);
+  enableManualCountTool$ = of(true);
+  enableLegend$ = of(true);
+  enableMergeSplitAnnotations$ = of(true);
+  enableMultiPageRuns$ = of(true);
+  featureMeasurementSummary$ = of(true);
   showSegmentLength$ = combineLatest([
     this.canvasSettings$.pipe(pluck('showSegmentLength')),
     this.drawingsFacade.selectedDrawing$.pipe(pluck('scale', 'scaleType')),
