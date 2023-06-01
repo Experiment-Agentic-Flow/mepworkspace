@@ -17,8 +17,6 @@ export class LabourSection {
   getData(closeoutState: CloseoutState, estimate: Estimate) {   
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
 
-    console.log(closeoutState.labor)
-
     const childRows = [];
 
     if (closeoutState.labor?.rateType === 0) {
@@ -120,7 +118,6 @@ export class LabourSection {
       },
      
     } as FinalPricingSheetTemplate;
-    console.log(data)
     return data;
   }
 
