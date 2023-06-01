@@ -1,22 +1,28 @@
-<div class="pressure-classes">
-  <!-- TODO: Add shape dropdown here -->
+<div class="pressure-classes" *transloco="let t; read: 'hvacStandards.standards.shapes'">
   <ng-select
-      [clearable]="false"
-      [searchable]="false"
-      bindLabel="name"
-      bindValue="shape"
-      name="selectShape"
-      id="selectShape"
-      [(ngModel)]="selectedShape"
-    >
-      <ng-option [value]="shape" *ngFor="let shape of shapes">
-        <span id="{{ shape }}">
-          {{ shape }}
-        </span>
-      </ng-option>
-    </ng-select>
+    [clearable]="false"
+    [searchable]="false"
+    bindLabel="name"
+    bindValue="shape"
+    name="selectShape"
+    id="selectShape"
+    [(ngModel)]="selectedShape"
+  >
+    <ng-option [value]="shape" *ngFor="let shape of shapes">
+      <span id="{{ shape }}">
+        {{ t(shape.toLowerCase()) }}
+      </span>
+    </ng-option>
+  </ng-select>
 
-  <!-- TODO: Add ngIfs to only show the selected dimensions based on the shape dropdown -->
-  <mep-hvac-standards-dimensions id="dimensionsRectangular" [shape]="shapes[0]" *ngIf="selectedShape === shapes[0]"></mep-hvac-standards-dimensions>
-  <mep-hvac-standards-dimensions id="dimensionsRound" [shape]="shapes[1]" *ngIf="selectedShape === shapes[1]"></mep-hvac-standards-dimensions>
+  <mep-hvac-standards-dimensions
+    id="dimensionsRectangular"
+    [shape]="shapes[0]"
+    *ngIf="selectedShape === shapes[0]"
+  ></mep-hvac-standards-dimensions>
+  <mep-hvac-standards-dimensions
+    id="dimensionsRound"
+    [shape]="shapes[1]"
+    *ngIf="selectedShape === shapes[1]"
+  ></mep-hvac-standards-dimensions>
 </div>
