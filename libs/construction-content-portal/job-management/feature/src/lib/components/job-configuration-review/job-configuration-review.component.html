@@ -51,7 +51,7 @@
             cellTemplate="approvalStatusTemplate"></dxi-column>
 
           <mep-property-group-template></mep-property-group-template>
-          <mep-approval-status-cell-template (emitApprovalStatusValue)="receiveApprovalStatusValue()"></mep-approval-status-cell-template>
+          <mep-approval-status-cell-template></mep-approval-status-cell-template>
           <mep-business-rules-cell-template></mep-business-rules-cell-template>
           <mep-imported-header-cell-template></mep-imported-header-cell-template>
           <mep-mapped-to-cell-template [isAddNewButtonVisible]="false"></mep-mapped-to-cell-template>
@@ -80,8 +80,7 @@
               class="approve-btn"
               stylingMode="contained"
               type="default"
-              text="{{t('approve')}}"
-              [disabled]="approveButtonStatus">
+              text="{{t('approve')}}">
             </dx-button>
           </div>
         </div>
