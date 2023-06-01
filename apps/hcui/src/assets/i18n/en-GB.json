@@ -1336,6 +1336,8 @@
       "finalTotalMarkup": "Final Total Markups and Taxes",
       "material": "Material",
       "labor": "Labour",
+      "directLabour":"Direct Labour",
+      "indirectLabour": "Indirect Labour",
       "equipment": "Prelims",
       "expenses": "Overheads",
       "tax": "Tax",
@@ -1349,8 +1351,18 @@
       "subContractors": "Sub-contractors",
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read Excel template",
-      "averageCrewRate": "Direct Labor Rate (Average Crew Rate)",
-      "directLabourSubTotal": "Direct Labor Sub-Total"
+      "averageCrewRate": "Direct Labour Rate (Average Crew Rate)",
+      "directLabourSubTotal": "Direct Labour Sub-Total",
+      "indirectLabourSubTotal": "Indirect Labour Sub-Total",
+      "labourSubTotal": "Labour Sub-Total",
+      "quantityAtRate": "({{quantity}} @ {{rate}})", 
+      "hrs": "hrs", 
+      "rateTypeList": {
+        "hours": "Hours",
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months"
+      }
     },
     "drawings": {
       "drawingsSheet": "Drawings",

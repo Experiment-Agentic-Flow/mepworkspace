@@ -1,22 +1,30 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SearchEditToolComponent } from './search-edit-tool.component';
+import { ContentToolsFacade } from '@hcworkspace/construction-content-portal/content-tools/data-access';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
 describe('SearchEditToolComponent', () => {
   let component: SearchEditToolComponent;
   let fixture: ComponentFixture<SearchEditToolComponent>;
 
   beforeEach(waitForAsync(() => {
+    const contentToolsFacadeStub = MockService(ContentToolsFacade, {
+      rowClicked:()=> {},
+      isRowClicked$: of({
+        flag: false,
+        productName: ""
+      })
+    });
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
         TranslocoLocaleModule.forRoot()
       ],
       declarations: [SearchEditToolComponent],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ],
+      providers: [{ provide: ContentToolsFacade, useFactory: () => contentToolsFacadeStub }],
     })
       .compileComponents();
 
@@ -29,32 +37,44 @@ describe('SearchEditToolComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('canDeactivate Confirmation', () => {
-    [true, false].forEach((flag) => {
-      it('should close popup with confrimation Yes / No', () => {
-        const confirmSpy = (component.dialogFns.custom = jasmine.createSpy('custom').and.callFake(() => {
-          return {
-            show: () => {
-              return Promise.resolve(flag);
-            },
-          };
-        }));
-        fixture.detectChanges();
-        component.canDeactivate();
+  describe('should get the class name', () => {
+    const status: any = [
+      {
+        flag: false,
+        expected: "dispaly-block"
+      },
+      {
+        flag: true,
+        expected: "dispaly-none"
+      }
+    ]
+    status.forEach((data) => {
+      it('should get the class name grid', () => {
+        component.displayEdit = data.flag;
+        spyOn(component, 'getDisplayClass').and.callThrough();
+        const result = component.getDisplayClass();
+        expect(result).toEqual(data.expected);
+      });
+    });
+  });
 
-        const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
-        expect(confirmSpy).toHaveBeenCalled();
-        expect(dialogButtons[0].onClick(null)).toBeFalsy();
-        expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
-        expect(dialogButtons[1].onClick(null)).toBeTruthy();
-
-        const showFunc = {
-          show: (): Promise<boolean> => {
-            return Promise.resolve(flag);
-          },
-        };
-        confirmSpy.and.returnValue(showFunc);
-        expect(component.canDeactivate).toBeTruthy();
+  describe('should get the class name', () => {
+    const status: any = [
+      {
+        flag: true,
+        expected: "dispaly-block"
+      },
+      {
+        flag: false,
+        expected: "dispaly-none"
+      }
+    ]
+    status.forEach((data) => {
+      it('should get the class name edit', () => {
+        component.displayEdit = data.flag;
+        spyOn(component, 'getDisplayEditClass').and.callThrough();
+        const result = component.getDisplayEditClass();
+        expect(result).toEqual(data.expected);
       });
     });
   });
