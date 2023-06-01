@@ -47,6 +47,11 @@
         "description": "If diameter (dia) value is not shown in the table, then the next greater diameter value is applied."
       },
       "gauge": "Gauge"
+    },
+    "shapes": {
+      "rectangular": "Rectangular",
+      "round": "Round",
+      "oval": "Oval"
     }
   },
   "dimensions": {
