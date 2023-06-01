@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import * as SharedTakeoffActions from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { act, Actions, createEffect, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { debounceTime, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import * as AssemblyTakeoffAction from './assembly-takeoff.actions';
@@ -11,7 +11,6 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { Assembly } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
