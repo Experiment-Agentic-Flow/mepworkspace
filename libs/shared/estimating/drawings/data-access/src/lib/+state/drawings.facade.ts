@@ -48,10 +48,7 @@ import {
   SetDrawingsListFilterText,
   SortDrawings,
   SwapDrawings,
-  //DownloadDrawingWithAnnotations,
   UpdateDrawingOverlay,  
-  //DownloadDrawingOverlay,
-  //DownloadMultipleDrawingOverlays,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
