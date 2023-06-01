@@ -1,7 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
-// import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -36,7 +33,6 @@ export class SharedDrawingsStateService extends StateService {
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
-   // private estimatesFacade: HcuiEstimatesFacade,
     private exportService: ExportService,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private projectsFacade: ProjectsFacade
