@@ -172,8 +172,6 @@ describe('DrawingCompareSidePanelComponent', () => {
       let result;
       component.ngOnInit();
       component.overlaysForDrawing$.subscribe((overlays) => (result = overlays));
-      
-
 
       expect(result).toEqual([
         { id: 'Overlay_1', name: 'Test1', initialDrawingId: '5678', revisedDrawingId: '9101112' },
@@ -181,6 +179,24 @@ describe('DrawingCompareSidePanelComponent', () => {
       ]);
       expect(component.activeDrawing).toEqual(<any>{ id: '5678' });
       expect(component.savedOverlaysComponent.deselectAll).toHaveBeenCalled();
+    });
+
+    it('should cover cases for initOverlaysForDrawing', () => {  
+      const savedOverlays = [
+        { id: 'Overlay_1', name: 'Test1', initialDrawingId: '5678', revisedDrawingId: '9101112' },
+        { id: 'Overlay_2', name: 'Test3', initialDrawingId: '9101112', revisedDrawingId: '1234' },
+        { id: 'Overlay_3', name: 'Test2', initialDrawingId: '1234', revisedDrawingId: '5678' },
+      ] as DrawingOverlay[];
+      const selectedDrawing = { id: '5678' } as Drawing;
+      const fixture = TestBed.createComponent(DrawingCompareSidePanelComponent);
+      const component = fixture.componentInstance;
+
+      component.currentOverlay = savedOverlays[1]; 
+      component.initOverlaysForDrawing(savedOverlays, undefined);
+      expect(component.overlaysForDrawing.length).toBe(2);
+
+      component.initOverlaysForDrawing(savedOverlays, selectedDrawing);
+      expect(component.overlaysForDrawing[0].id).toBe(savedOverlays[0].id);
     });
 
     it('should not show the saved overlays list if there are no overlays saved', () => {
