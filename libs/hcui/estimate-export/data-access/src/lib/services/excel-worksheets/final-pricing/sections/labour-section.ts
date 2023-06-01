@@ -20,7 +20,7 @@ export class LabourSection {
     const childRowsDirect = [];
     if (closeoutState.labor?.rateType === 0) {
       closeoutState.labor?.crewItemList.forEach((crewItem) => {
-        if (crewItem) {
+        if (crewItem.quantity > 0) {
           const total = crewItem.total; 
           const childRow = {
             cellValue: this.translocoLocaleService.localizeNumber(total, 'decimal', undefined, {
