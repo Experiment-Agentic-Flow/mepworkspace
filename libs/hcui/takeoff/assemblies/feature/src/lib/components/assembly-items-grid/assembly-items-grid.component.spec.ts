@@ -155,7 +155,7 @@ describe('AssemblyItemsGridComponent', () => {
           priceLaborUnitMeasure: 'M',
         },
       ]);
-    });
+    });    
   });
 
   it('should disable editing for `base` column when annotation has been started', async () => {
@@ -310,6 +310,50 @@ describe('AssemblyItemsGridComponent', () => {
       component.ngOnDestroy();
 
       expect(component.unsubscribe$.next).toHaveBeenCalled();
+    });
+  });
+
+  describe('onRowUpdating', () => {
+    it('should call itemsCountChanged if an items quantity is changed', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemsCountChanged');
+
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { newData: { quantity: 5 }, oldData: { itemId: '1' } } as any;
+      component.onRowUpdating(event);
+
+      expect(assemblyItemsFacade.itemsCountChanged).toHaveBeenCalledWith('1', 5);
+    });
+
+    it('should call itemsFrequencyChange if an items assemblyItemFrequency is changed', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemsFrequencyChanged');
+
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { newData: { assemblyItemFrequency: 10 }, oldData: { itemId: '1' } };
+      component.onRowUpdating(event);
+
+      expect(assemblyItemsFacade.itemsFrequencyChanged).toHaveBeenCalledWith('1', 10);
+    });
+
+    it('should call measureTypeChanged if an items measureType is changed', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'measureTypeChanged');
+
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = { newData: { measureType: ItemMeasureType.Count }, oldData: { itemId: '1' } };
+      component.onRowUpdating(event);
+
+      expect(assemblyItemsFacade.measureTypeChanged).toHaveBeenCalledWith('1', ItemMeasureType.Count);
     });
   });
 });
