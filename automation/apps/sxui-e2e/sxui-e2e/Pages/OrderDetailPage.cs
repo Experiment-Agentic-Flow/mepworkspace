@@ -44,28 +44,13 @@ namespace sxui_e2e.Pages
     private By _bySaveButton = By.Id("saveOrderButton");
     private By _bySendOrderButton = By.Id("sendOrderButton");
     private By _byTotalOrderCost = By.Id("totalCostValue");
+    private By _byTotalOrderQuantity = By.Id("totalQuantityValue");
 
     #endregion By Locators
 
     #region Methods
 
     public void CheckSameAddressAsBilling() => ActionsHelper.Click(_bySameAddressAsBilling);
-
-    public void ClearBillingAddress1() => ActionsHelper.Clear(_byBillingAddress1);
-
-    public void ClearBillingAddress2() => ActionsHelper.Clear(_byBillingAddress2);
-
-    public void ClearBillingCity() => ActionsHelper.Clear(_byBillingCity);
-
-    public void ClearBillingPostalCode() => ActionsHelper.Clear(_byBillingPostalCode);
-
-    public void ClickBillingCountry(string country) => ActionsHelper.ClickOnEqualText(_byBillingCountry, country);
-
-    public void ClickBillingCountryDropDownArrow() => ActionsHelper.Click(_byBillingCountryDropDownArrow);
-
-    public void ClickBillingState(string state) => ActionsHelper.ClickOnEqualText(_byBillingState, state);
-
-    public void ClickBillingStateDropDownArrow() => ActionsHelper.Click(_byBillingStateDropDownArrow);
 
     public void ClickBreadcrumbBom() => ActionsHelper.Click(_byBreadcrumbBom);
 
@@ -91,17 +76,45 @@ namespace sxui_e2e.Pages
 
     public void ClickSendOrderButton() => ActionsHelper.Click(_bySendOrderButton);
 
-    public void EnterBillingAddress1(string address1) => ActionsHelper.SendKeys(_byBillingAddress1, address1);
+    public void EnterBillingAddress1(string address1)
+    {
+      ActionsHelper.Clear(_byBillingAddress1);
+      ActionsHelper.SendKeys(_byBillingAddress1, address1);
+    }
 
-    public void EnterBillingAddress2(string address2) => ActionsHelper.SendKeys(_byBillingAddress2, address2);
+    public void EnterBillingAddress2(string address2)
+    {
+      ActionsHelper.Clear(_byBillingAddress2);
+      ActionsHelper.SendKeys(_byBillingAddress2, address2);
+    }
 
-    public void EnterBillingCity(string city) => ActionsHelper.SendKeys(_byBillingCity, city);
+    public void EnterBillingCity(string city)
+    {
+      ActionsHelper.Clear(_byBillingCity);
+      ActionsHelper.SendKeys(_byBillingCity, city);
+    }
 
-    public void EnterBillingPostalCode(string postalCode) => ActionsHelper.SendKeys(_byBillingPostalCode, postalCode);
+    public void EnterBillingCountry(string country)
+    {
+      ActionsHelper.Click(_byBillingCountryDropDownArrow);
+      ActionsHelper.ClickOnEqualText(_byBillingCountry, country);
+    }
+
+    public void EnterBillingPostalCode(string postalCode)
+    {
+      ActionsHelper.Clear(_byBillingPostalCode);
+      ActionsHelper.SendKeys(_byBillingPostalCode, postalCode);
+    }
+
+    public void EnterBillingState(string state)
+    {
+      ActionsHelper.Click(_byBillingStateDropDownArrow);
+      ActionsHelper.ClickOnEqualText(_byBillingState, state);
+    }
 
     public void EnterContactEmail(string email) => ActionsHelper.SendKeys(_byContactEmail, email + Keys.Enter);
 
-    public void EnterItemQuantity(string quantity) => ActionsHelper.SendKeys(_byItemInputQuantity, quantity + Keys.Enter, index: 0);
+    public void EnterItemQuantity(string quantity) => ActionsHelper.SendKeys(_byItemInputQuantity, quantity + Keys.Enter + Keys.Tab, index: 0);
 
     public void EnterRequiredDate(string date) => ActionsHelper.SendKeys(_byRequiredDateInput, date);
 
@@ -123,17 +136,21 @@ namespace sxui_e2e.Pages
 
     public int ReturnItemCount() => ActionsHelper.ReturnCount(_byItemRowSelector, Times.FIVE_SECONDS);
 
-    public string ReturnItemQuantity() => ActionsHelper.ReturnText(_byItemQuantity);
-
     public string ReturnOrderNumber() => ActionsHelper.ReturnText(_byOrderNumber);
 
     public string ReturnOrderStatus() => ActionsHelper.ReturnText(_byOrderStatus);
 
     public string ReturnRequiredByDate(string attributeValue) => ActionsHelper.ReturnAttributeValue(_byRequiredDateInput, attributeValue);
 
+    public string ReturnTotalCost() => ActionsHelper.ReturnText(_byTotalOrderCost);
+
+    public string ReturnTotalQuantity() => ActionsHelper.ReturnText(_byTotalOrderQuantity);
+
     public void WaitUntilConfirmationPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_byConfirmationPopUp);
 
     public void WaitUntilItemQuantityVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemQuantity);
+
+    public void WaitUntilPurchaseOrderNumberVisible() => WaitHelper.WaitUntilElementIsVisible(_byOrderNumber);
 
     public void WaitUntilTotalOrderCostVisible() => WaitHelper.WaitUntilElementIsVisible(_byTotalOrderCost);
 
