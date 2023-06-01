@@ -37,22 +37,26 @@ describe('AssemblyTakeoffReducer', () => {
     it('should set the assembly type', () => {
       const result = assemblyTakeoffReducer(
         state,
-        AssemblyTakeoffAction.assemblyDetailsLoaded({ details: { assemblyType: AssemblyType.LengthAndCount, assemblyItems: <any>[] } })
+        AssemblyTakeoffAction.assemblyDetailsLoaded({
+          details: { assemblyType: AssemblyType.LengthAndCount, assemblyItems: <any>[] },
+        })
       );
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
     });
 
     it('should hydrate the assembly items with default values for totalQuantity, priceQuantity, laborQuantity', () => {
-      const items = <any>[
-        {}
-      ];
+      const items = <any>[{}];
 
       const result = assemblyTakeoffReducer(
         state,
-        AssemblyTakeoffAction.assemblyDetailsLoaded({ details: { assemblyType: AssemblyType.LengthAndCount, assemblyItems: items } })
+        AssemblyTakeoffAction.assemblyDetailsLoaded({
+          details: { assemblyType: AssemblyType.LengthAndCount, assemblyItems: items },
+        })
       );
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
-      expect(result.assemblyItems[0]).toEqual(jasmine.objectContaining({ totalQuantity: 0, priceQuantity: 1, laborQuantity: 1 }));
+      expect(result.assemblyItems[0]).toEqual(
+        jasmine.objectContaining({ totalQuantity: 0, priceQuantity: 1, laborQuantity: 1 })
+      );
     });
   });
 
@@ -61,22 +65,19 @@ describe('AssemblyTakeoffReducer', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyItems: [
-          <any> { measureType: ItemMeasureType.Count, quantity: 1 },
-          <any> { measureType: ItemMeasureType.Count, quantity: 2 },
-          <any> { measureType: ItemMeasureType.Length, quantity: 3 },
-          <any> { measureType: ItemMeasureType.Length, quantity: 4 },
-        ]
-      }
+          <any>{ measureType: ItemMeasureType.Count, quantity: 1 },
+          <any>{ measureType: ItemMeasureType.Count, quantity: 2 },
+          <any>{ measureType: ItemMeasureType.Length, quantity: 3 },
+          <any>{ measureType: ItemMeasureType.Length, quantity: 4 },
+        ],
+      };
 
-      const result = assemblyTakeoffReducer(
-        testState,
-        AssemblyTakeoffAction.assemblyCountChanged({ count: 8 })
-      );
+      const result = assemblyTakeoffReducer(testState, AssemblyTakeoffAction.assemblyCountChanged({ count: 8 }));
       expect(result.assemblyItems).toEqual([
-        <any> { measureType: ItemMeasureType.Count, quantity: 1, totalQuantity: 8 },
-        <any> { measureType: ItemMeasureType.Count, quantity: 2, totalQuantity: 16 },
-        <any> { measureType: ItemMeasureType.Length, quantity: 3, totalQuantity: 0 },
-        <any> { measureType: ItemMeasureType.Length, quantity: 4, totalQuantity: 0 },
+        <any>{ measureType: ItemMeasureType.Count, quantity: 1, totalQuantity: 8 },
+        <any>{ measureType: ItemMeasureType.Count, quantity: 2, totalQuantity: 16 },
+        <any>{ measureType: ItemMeasureType.Length, quantity: 3, totalQuantity: 0 },
+        <any>{ measureType: ItemMeasureType.Length, quantity: 4, totalQuantity: 0 },
       ]);
     });
   });
@@ -86,25 +87,196 @@ describe('AssemblyTakeoffReducer', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyItems: [
-          <any> { measureType: ItemMeasureType.Count, quantity: 1 },
-          <any> { measureType: ItemMeasureType.Count, quantity: 2 },
-          <any> { measureType: ItemMeasureType.Length, quantity: 3, assemblyItemFrequency: 1 },
-          <any> { measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2 },
-        ]
-      }
+          <any>{ measureType: ItemMeasureType.Count, quantity: 1 },
+          <any>{ measureType: ItemMeasureType.Count, quantity: 2 },
+          <any>{ measureType: ItemMeasureType.Length, quantity: 3, assemblyItemFrequency: 1 },
+          <any>{ measureType: ItemMeasureType.Length, quantity: 4, assemblyItemFrequency: 2 },
+        ],
+      };
 
-      const result = assemblyTakeoffReducer(
-        testState,
-        AssemblyTakeoffAction.assemblyLengthChanged({ length: 1.5 })
-      );
+      const result = assemblyTakeoffReducer(testState, AssemblyTakeoffAction.assemblyLengthChanged({ length: 1.5 }));
       expect(result.assemblyItems).toEqual([
-        <any> { measureType: ItemMeasureType.Count, quantity: 1, totalQuantity: 0 },
-        <any> { measureType: ItemMeasureType.Count, quantity: 2, totalQuantity: 0 },
-        <any> { measureType: ItemMeasureType.Length, quantity: 3, totalQuantity: 4.5, assemblyItemFrequency: 1 },
-        <any> { measureType: ItemMeasureType.Length, quantity: 4, totalQuantity: 3, assemblyItemFrequency: 2 },
+        <any>{ measureType: ItemMeasureType.Count, quantity: 1, totalQuantity: 0 },
+        <any>{ measureType: ItemMeasureType.Count, quantity: 2, totalQuantity: 0 },
+        <any>{ measureType: ItemMeasureType.Length, quantity: 3, totalQuantity: 4.5, assemblyItemFrequency: 1 },
+        <any>{ measureType: ItemMeasureType.Length, quantity: 4, totalQuantity: 3, assemblyItemFrequency: 2 },
       ]);
     });
   });
+
+  describe('assemblyItemHowManyChanged', () => {
+    it('should set assemblyItems with AssemblyType count totalQuantity field based on count', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCount: 1,
+        assemblyItems: [<any>{ measureType: ItemMeasureType.Count, quantity: 1, itemId: '1' }],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyTakeoffAction.assemblyItemHowManyChanged({ itemId: '1', count: 8 })
+      );
+      expect(result.assemblyItems).toEqual([
+        <any>{
+          measureType: ItemMeasureType.Count,
+          quantity: 8,
+          itemId: '1',
+          totalQuantity: 8,
+          quantityManuallyChanged: true,
+        },
+      ]);
+    });
+
+    it('should not set assembly item details if the itemId is not found', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCount: 1,
+        assemblyItems: [<any>{ measureType: ItemMeasureType.Count, quantity: 1, itemId: '1' }],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyTakeoffAction.assemblyItemHowManyChanged({ itemId: '2', count: 8 })
+      );
+      expect(result.assemblyItems).toEqual([
+        <any>{
+          measureType: ItemMeasureType.Count,
+          quantity: 1,
+          itemId: '1',
+        },
+      ]);
+    });
+  });
+
+  describe('assemblyItemFrequencyChanged', () => {
+    it('should set assemblyItems with AssemblyType count totalQuantity field based on item frequency', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 2,
+        assemblyItems: [
+          <any>{ measureType: ItemMeasureType.Length, assemblyItemFrequency: 1, itemId: '1', quantity: 1 },
+        ],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyTakeoffAction.assemblyItemHowOftenChanged({ itemId: '1', frequency: 5 })
+      );
+      expect(result.assemblyItems).toEqual([
+        <any>{
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 5,
+          itemId: '1',
+          quantity: 1,
+          totalQuantity: 0.4,
+          assemblyItemFrequencyManuallyChanged: true,
+        },
+      ]);
+    });
+
+    it('should not set assembly item details if the itemId is not found', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 2,
+        assemblyItems: [
+          <any>{ measureType: ItemMeasureType.Length, assemblyItemFrequency: 1, itemId: '1', quantity: 1 },
+        ],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyTakeoffAction.assemblyItemHowOftenChanged({ itemId: '2', frequency: 5 })
+      );
+      expect(result.assemblyItems).toEqual([
+        <any>{
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 1,
+          itemId: '1',
+          quantity: 1,
+        },
+      ]);
+    });
+  });
+
+  describe('assemblyItemMeasureTypeChanged', () => {
+    it('should set assemblyItems details when the measure type is changed to count', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 2,
+        assemblyCount: 5,
+        assemblyItems: [
+          <any>{ measureType: ItemMeasureType.Length, assemblyItemFrequency: 1, itemId: '1', quantity: 1 },
+        ],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyTakeoffAction.assemblyItemMeasureTypeChanged({ itemId: '1', measureType: ItemMeasureType.Count })
+      );
+
+      console.log(result.assemblyItems);
+      expect(result.assemblyItems).toEqual([
+        <any>{
+          measureType: ItemMeasureType.Count,
+          assemblyItemFrequency: 1,
+          itemId: '1',
+          quantity: 1,
+          totalQuantity: 5,
+        },
+      ]);
+    });
+
+    it('should set assemblyItems details when the measure type is changed to length', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 2,
+        assemblyCount: 5,
+        assemblyItems: [
+          <any>{ measureType: ItemMeasureType.Count, assemblyItemFrequency: 1, itemId: '1', quantity: 1 },
+        ],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyTakeoffAction.assemblyItemMeasureTypeChanged({ itemId: '1', measureType: ItemMeasureType.Length })
+      );
+
+      console.log(result.assemblyItems);
+      expect(result.assemblyItems).toEqual([
+        <any>{
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 1,
+          itemId: '1',
+          quantity: 1,
+          totalQuantity: 2,
+        },
+      ]);
+    });
+
+    it('should not set assembly item details if the itemId is not found', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 2,
+        assemblyItems: [
+          <any>{ measureType: ItemMeasureType.Length, assemblyItemFrequency: 1, itemId: '1', quantity: 1 },
+        ],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyTakeoffAction.assemblyItemMeasureTypeChanged({ itemId: '2', measureType: ItemMeasureType.Count })
+      );
+      expect(result.assemblyItems).toEqual([
+        <any>{
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 1,
+          itemId: '1',
+          quantity: 1,
+        },
+      ]);
+    });
+  });
+
   // describe('assemblyQuantityChanged', () => {
   //   it('should set assemblyItems totalQuantity field based on assemblyType', () => {
   //     const testState: AssemblyTakeoffState = {
@@ -127,7 +299,7 @@ describe('AssemblyTakeoffReducer', () => {
   //       <any> { measureType: ItemMeasureType.Length, quantity: 3, totalQuantity: 4.5, assemblyItemFrequency: 1 },
   //       <any> { measureType: ItemMeasureType.Length, quantity: 4, totalQuantity: 3, assemblyItemFrequency: 2 },
   //     ]);
-  //   }); 
+  //   });
 
   //   it('should default pass through item if an assemblyItem has no measureType', () => {
   //     const testState: AssemblyTakeoffState = {
@@ -146,7 +318,7 @@ describe('AssemblyTakeoffReducer', () => {
   //       <any> { quantity: 2, totalQuantity: 0 },
   //       <any> { quantity: 1, totalQuantity: 8 },
   //     ]);
-  //   }); 
+  //   });
 
   //   it('should work with empty items assemblyItems totalQuantity field based on assemblyType', () => {
   //     const testState: AssemblyTakeoffState = {
@@ -156,9 +328,9 @@ describe('AssemblyTakeoffReducer', () => {
 
   //     const result = assemblyTakeoffReducer(
   //       testState,
-  //       AssemblyTakeoffAction.assemblyQuantityChanged({ count: 8, length: 1.5 }) 
+  //       AssemblyTakeoffAction.assemblyQuantityChanged({ count: 8, length: 1.5 })
   //     );
   //     expect(result.assemblyItems).toEqual([]);
-  //   }); 
+  //   });
   // });
 });

@@ -10,10 +10,10 @@ import {
   MEPGridComponent,
   addOrRemoveReadOnlyCSS,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, tap, take, takeUntil } from 'rxjs/operators';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { map, take, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
-import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
+
 
 @Component({
   selector: 'mep-assembly-items',
@@ -24,7 +24,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
-  assemblyItems: AssemblyContentItem[];
 
   unsubscribe$ = new Subject();
 
@@ -49,10 +48,19 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         load: (options) => {
           return this.assemblyItemsFacade.assemblyItems$
             .pipe(
-              map((assemblyItem) => {
-                return assemblyItem;
+              map((assemblyItems) => {
+                return assemblyItems;
               }),
               take(1)
+            )
+            .toPromise();
+        },
+        update: (key, value) => {
+          return this.assemblyItemsFacade.assemblyItems$
+            .pipe(
+              map((assemblyItems) => {
+                return assemblyItems;
+              })
             )
             .toPromise();
         },
@@ -66,11 +74,9 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       (this.gridOptions.dataSource as DataSource).reload();
     });
 
-    this.sharedTakeoffFacade.measureReadOnly$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((result) => {
-        this.handleIsMeasureReadonlyChanged(result);
-      });
+    this.sharedTakeoffFacade.measureReadOnly$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+      this.handleIsMeasureReadonlyChanged(result);
+    });
   }
 
   private setupGridOptions() {
@@ -82,6 +88,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
+    this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
       {
@@ -97,6 +104,16 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     ];
   }
 
+  onRowUpdating = (event) => {
+    if (event.newData.assemblyItemFrequency) {
+      this.assemblyItemsFacade.itemsFrequencyChanged(event.oldData.itemId, event.newData.assemblyItemFrequency);
+    } else if (event.newData.quantity) {
+      this.assemblyItemsFacade.itemsCountChanged(event.oldData.itemId, event.newData.quantity);
+    } else if (event.newData.measureType) {
+      this.assemblyItemsFacade.measureTypeChanged(event.oldData.itemId, event.newData.measureType);
+    }
+  };
+
   onToolbarPreparing = (event) => {
     event.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
   };
@@ -110,7 +127,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       .getVisibleColumns()
       .find((column) => column.name === 'measureType');
 
-    if (!measureTypeColumn) {      
+    if (!measureTypeColumn) {
       return;
     }
 
@@ -119,7 +136,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       'measureType',
       'cssClass',
       addOrRemoveReadOnlyCSS(!readonly, measureTypeColumn.cssClass)
-    );    
+    );
   }
 
   ngOnDestroy(): void {
