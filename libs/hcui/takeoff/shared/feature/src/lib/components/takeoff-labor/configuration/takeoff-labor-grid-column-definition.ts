@@ -13,7 +13,7 @@ export class TakeoffLaborGridColumnDefinition {
     allowSorting: false,
     dataField: 'labor',
     caption: `${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.labor')} (${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.hrs')})`,
-    cellTemplate: 'precisionTwoCell',
+    cellTemplate: 'precisionThreeCell',
     minWidth: 100,
     width: '33%'
   });
@@ -34,7 +34,7 @@ export class TakeoffLaborGridColumnDefinition {
     allowResizing: false,
     allowSorting: false,
     caption: `${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.totalLabor')} (${this.translocoService.translate('sharedTakeoffFeature.takeoffLabor.hrs')})`,
-    cellTemplate: 'precisionTwoCell',
+    cellTemplate: 'precisionThreeCell',
     dataField: 'laborTotal',
     minWidth: 100,
     width: '33%'

@@ -38,12 +38,12 @@
           </div>
         </div>
         <div *dxTemplate="let cell of 'beforeCellTemplate'">
-          <div class="showBordersRows" *ngFor="let col of cell.data.before; let i = index">
+          <div class="showBordersRows beforeDiv" *ngFor="let col of cell.data.before; let i = index">
            <span class="showBordersRowsText">{{col.name}}</span>
           </div>
         </div>
         <div *dxTemplate="let cell of 'afterCellTemplate'">
-          <div class="showBordersRows" *ngFor="let col of cell.data.after; let i = index">
+          <div class="showBordersRows afterDiv" *ngFor="let col of cell.data.after; let i = index">
            <span class="showBordersRowsText">{{col.name}}</span>
           </div>
         </div>

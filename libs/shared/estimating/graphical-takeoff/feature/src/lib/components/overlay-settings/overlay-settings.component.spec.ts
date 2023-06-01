@@ -10,6 +10,7 @@ import { Subject } from 'rxjs';
 import { OverlaySettingsComponent } from './overlay-settings.component';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 
 describe('OverlaySettingsComponent', () => {
   let component: OverlaySettingsComponent;

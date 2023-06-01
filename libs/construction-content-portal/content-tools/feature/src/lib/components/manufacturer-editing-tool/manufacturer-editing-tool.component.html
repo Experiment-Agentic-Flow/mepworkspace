@@ -28,7 +28,18 @@
         >
           <div *dxTemplate="let item of 'item'">
             <div class="row">
-              <div class="col-xl-10">{{ item.manufacturerName }}</div>
+              <div class="col-xl-10">
+                <div class="row">
+                  <div class="col-xl-7">{{ item.manufacturerName }}</div>
+                  <div class="col-xl-5" *ngIf = "item.pendingApproval">
+                    <mep-chip
+                      text="{{ t('pendingApproval') }}"
+                      class="property-header-pendingapproval"
+                      [showClearButton]="false"
+                  ></mep-chip>
+                  </div>
+                </div>
+              </div>
               <div class="col-xl-2"><i class="modus-icons" aria-hidden="true">chevron_right_bold</i></div>
             </div>
           </div>
@@ -39,7 +50,7 @@
         <div class="row manufacturer-editing-tool-header">
           <div
             class="col-xl-8 manufacturer-editing-tool-header-text"
-            *ngIf="this.isEditMode && !this.currentManufacturer.manufacturerName"
+            *ngIf="this.isEditMode && !this.currentManufacturer.id"
           >
             {{ t('addManufacturer') }}
           </div>
@@ -48,7 +59,7 @@
           </div>
           <div
             class="col-xl-8 manufacturer-editing-tool-header-text"
-            *ngIf="this.isEditMode && this.currentManufacturer.manufacturerName"
+            *ngIf="this.isEditMode && this.currentManufacturer.id"
           >
             {{ t('edit') }} {{ ' ' + currentManufacturer?.manufacturerName }}
           </div>
@@ -60,7 +71,7 @@
               stylingMode="contained"
               type="default"
               (onClick)="activeEditMode()"
-              *ngIf="!isEditMode"
+              *ngIf="!isEditMode && !currentManufacturer?.pendingApproval"
             >
             </dx-button>
             <dx-button
