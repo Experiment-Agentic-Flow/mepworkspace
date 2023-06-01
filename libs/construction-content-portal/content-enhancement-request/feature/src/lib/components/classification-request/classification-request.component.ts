@@ -6,7 +6,7 @@ import componentGroupRequestMock from '../../assets/json/classificaion-component
 import productClassRequestMock from '../../assets/json/classificaion-product-class-mock.json';
 import prductTypeRequestMock from '../../assets/json/classificaion-product-type-mock.json';
 
-import { ApprovalStatusEnum, ClassificaionTabs } from '@hcworkspace/construction-content-portal/content-enhancement-request/model';
+import { ApprovalStatusEnum, ClassificationTabs } from '@hcworkspace/construction-content-portal/content-enhancement-request/model';
 
 @Component({
   selector: 'mep-classification-request',
@@ -23,7 +23,7 @@ export class ClassificationRequestComponent implements OnInit {
   public approvalStatusEnum = ApprovalStatusEnum;
   public dialogFns: DialogFnsType = { alert, custom };
   public tabs: any[];
-  public activeTab = ClassificaionTabs.ComponentGroup;
+  public activeTab = ClassificationTabs.ComponentGroup;
   public parentBefore: string = '';
   public parentAfter: string = '';
 
@@ -105,16 +105,16 @@ export class ClassificationRequestComponent implements OnInit {
   private loadTabs() {
     this.tabs = [
       {
-        id: ClassificaionTabs.ComponentGroup,
+        id: ClassificationTabs.ComponentGroup,
         label: this.translocoService.translate(`contentEnhancementRequest.componentGroup`),
         active: true,
       },
       {
-        id: ClassificaionTabs.ProductClass,
+        id: ClassificationTabs.ProductClass,
         label: this.translocoService.translate(`contentEnhancementRequest.productClass`),
       },
       {
-        id: ClassificaionTabs.ProductType,
+        id: ClassificationTabs.ProductType,
         label: this.translocoService.translate(`contentEnhancementRequest.productType`),
       }
     ];

@@ -1,4 +1,4 @@
-export enum ClassificaionTabs {
+export enum ClassificationTabs {
     ComponentGroup = "Component Group", 
     ProductClass = "Product Class", 
     ProductType = "Product Type"
