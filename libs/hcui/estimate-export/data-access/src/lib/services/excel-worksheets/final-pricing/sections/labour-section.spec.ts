@@ -139,8 +139,8 @@ describe('LabourSection', () => {
             },
           ],
           crewItemList: [
-            { total: 100.00, description: 'Journeyman' },
-            { total: 200.00, description: 'Apprentice' },
+            { quantity: 1, total: 100.00, description: 'Journeyman' },
+            { quantity: 1, total: 200.00, description: 'Apprentice' },
           ],
           rateType: 0,
         },
