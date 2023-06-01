@@ -18,7 +18,6 @@ export class LabourSection {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
 
     const childRowsDirect = [];
-
     if (closeoutState.labor?.rateType === 0) {
       closeoutState.labor?.crewItemList.forEach((crewItem) => {
         if (crewItem) {
