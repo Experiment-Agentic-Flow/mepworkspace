@@ -20,7 +20,6 @@ import { CanvasStyleMapper } from '@hcworkspace/shared/canvas-framework/util';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { combineLatest, of } from 'rxjs';
 
 @Injectable({
@@ -91,7 +90,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing('5802c243-ecc3-4706-a0a0-74c26289364d');
   selectedDrawing$ = of(this.loadDrawing());
-  selectedEstimateId$ = of('676f2833-434f-49f4-81d9-3537c34a69e5');
+  selectedEstimateId$ = of('');
   selectedEstimate$ = of(this.loadEstimate());
   selectedSearchId$ = of(<string>{});
   selectedSubJob$ = of(<SubJob>{});
@@ -141,11 +140,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private drawingsFacade: DrawingsFacade,
     private layersFacade: LayersFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private canvasStyleMapper: CanvasStyleMapper,
-    private estimateFacade : EstimatesFacade
+    private canvasStyleMapper: CanvasStyleMapper
   ) {
     super();
-    this.estimateFacade.selectedEstimate$ = of(this.loadEstimate());
   }
   selectNextDrawing() {
     this.drawingsFacade.nextDrawing();
@@ -174,6 +171,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     };
     return polarSettings;
   }
+  ///// Mock Data for selected Drawing , Drawings list and Estimate /////
   private loadDrawing(): Drawing {
     let drawing: Drawing = {
       id: '5802c243-ecc3-4706-a0a0-74c26289364d',
@@ -292,235 +290,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     ];
     return drawing;
   }
-
-  private loadScales(): Scale[] {
-    let scales: Scale[] = [
-      {
-        id: '5f66116e-cbe4-41ad-8214-1c3b42954c72',
-        identifier: null,
-        drawingId: null,
-        name: '1/32" = 1\'',
-        screenLength: 0.03125,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 1.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 2,
-      },
-      {
-        id: 'e76d7953-fd33-4f88-a5ab-6b859babc948',
-        identifier: null,
-        drawingId: null,
-        name: '1/16" = 1\'',
-        screenLength: 0.0625,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 1.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 2,
-      },
-      {
-        id: 'f75af480-7be4-4f8f-a184-9a8dbaf043f0',
-        identifier: null,
-        drawingId: null,
-        name: '3/32" = 1\'',
-        screenLength: 0.09375,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 1.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 2,
-      },
-      {
-        id: 'ac270e4a-c6f6-4ae0-8ebc-275994cce5e8',
-        identifier: null,
-        drawingId: null,
-        name: '1/8" = 1\'',
-        screenLength: 0.125,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 1.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 2,
-      },
-      {
-        id: '30235b30-6138-441d-9614-078bb88945d6',
-        identifier: null,
-        drawingId: null,
-        name: '3/16" = 1\'',
-        screenLength: 0.1875,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 1.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 2,
-      },
-      {
-        id: '357ae91b-fb07-450c-9c95-5ae9fb67fdf2',
-        identifier: null,
-        drawingId: null,
-        name: '1/4" = 1\'',
-        screenLength: 0.25,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 1.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 2,
-      },
-      {
-        id: 'c3914ffa-6c0f-457e-add9-22e8c88a8adb',
-        identifier: null,
-        drawingId: null,
-        name: '5/16" = 1\'',
-        screenLength: 0.3125,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 1.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 2,
-      },
-      {
-        id: '1a54392f-5345-4980-9316-ec49dfacf2ec',
-        identifier: null,
-        drawingId: null,
-        name: '3/8" = 1\'',
-        screenLength: 0.375,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 1.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 2,
-      },
-      {
-        id: '2c9c22c1-2aae-4012-a979-6a6b393c747e',
-        identifier: null,
-        drawingId: null,
-        name: '1/2" = 1\'',
-        screenLength: 0.5,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 1.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 2,
-      },
-      {
-        id: '984890c4-83b9-4c5b-8251-794638f1d5ed',
-        identifier: null,
-        drawingId: null,
-        name: '5/8" = 1\'',
-        screenLength: 0.625,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 1.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 2,
-      },
-      {
-        id: '2e8e8595-5705-4c69-b355-32165c32cce2',
-        identifier: null,
-        drawingId: null,
-        name: '3/4" = 1\'',
-        screenLength: 0.75,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 1.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 2,
-      },
-      {
-        id: 'bd347c1a-b6ff-45c9-8b12-506a98de956f',
-        identifier: null,
-        drawingId: null,
-        name: '7/8" = 1\'',
-        screenLength: 0.875,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 1.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 2,
-      },
-      {
-        id: '73e57842-8fb9-47a1-ae76-4b201d462d7f',
-        identifier: null,
-        drawingId: null,
-        name: '1"=1\'',
-        screenLength: 1.0,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 1.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 1,
-      },
-      {
-        id: 'a732022d-83cf-4fe4-9e5a-9b39897c5480',
-        identifier: null,
-        drawingId: null,
-        name: '1"=10\'',
-        screenLength: 1.0,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 10.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 1,
-      },
-      {
-        id: '259f66f5-facc-4e37-a346-3fdaeda6e605',
-        identifier: null,
-        drawingId: null,
-        name: '1"=20\'',
-        screenLength: 1.0,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 20.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 1,
-      },
-      {
-        id: '031eb89b-383f-4562-9492-8cdf88061891',
-        identifier: null,
-        drawingId: null,
-        name: '1"=30\'',
-        screenLength: 1.0,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 30.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 1,
-      },
-      {
-        id: '4635f911-715a-401a-b3d9-1bcd84e985ab',
-        identifier: null,
-        drawingId: null,
-        name: '1"=40\'',
-        screenLength: 1.0,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 40.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 1,
-      },
-      {
-        id: '748c7393-257d-4147-8ec9-d1b868415daa',
-        identifier: null,
-        drawingId: null,
-        name: '1"=50\'',
-        screenLength: 1.0,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 50.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 1,
-      },
-      {
-        id: '971f57b8-7d96-46d5-aa2d-180783ea436e',
-        identifier: null,
-        drawingId: null,
-        name: '1"=60\'',
-        screenLength: 1.0,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 60.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 1,
-      },
-      {
-        id: '9ff89cb1-2b80-4695-93d2-4b717a65b5c8',
-        identifier: null,
-        drawingId: null,
-        name: '1"=80\'',
-        screenLength: 1.0,
-        screenUoM: { id: '5786b056abcf3357ba547080', name: 'Inches', abbreviation: 'In', isMetric: false },
-        drawingLength: 80.0,
-        drawingUoM: { id: '57868145abcf3357ba547073', name: 'Feet', abbreviation: 'ft', isMetric: false },
-        scaleType: 1,
-      },
-    ];
-    return scales;
-  }
-
-  private loadEstimate(): Estimate{
-    let estimate: Estimate= {
+  private loadEstimate(): Estimate {
+    let estimate: Estimate = {
       id: '676f2833-434f-49f4-81d9-3537c34a69e5',
       name: 'CanvasIntegration',
       createdDate: new Date(),
@@ -530,7 +301,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
       estimatorName: 'Gayathri Manivannan',
       dueDate: null,
       measurementSystem: MeasurementSystem.UsScale,
-      laborUnits:LaborUnits.MCAALabor,
+      laborUnits: LaborUnits.MCAALabor,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: null,
       physicalDrawings: [],
@@ -543,7 +314,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
       contentLanguage: 'en',
       version: 2,
       isModelBased: false,
-    }
+    };
     return estimate;
   }
 }

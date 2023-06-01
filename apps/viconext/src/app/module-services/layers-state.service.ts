@@ -13,6 +13,6 @@ export class LayersStateApiService extends LayersStateService {
     super();
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.customerId$ = of(<string>{});
-    this.estimateId$ = of('676f2833-434f-49f4-81d9-3537c34a69e5');
+    this.estimateId$ = of('');
   }
 }
