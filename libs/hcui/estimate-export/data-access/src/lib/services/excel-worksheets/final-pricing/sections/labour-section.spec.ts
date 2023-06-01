@@ -67,6 +67,7 @@ describe('LabourSection', () => {
         directLabourSubTotal: { cellValue: '1,427.15', translatedHeader: 'en.estimateExport.finalPricing.directLabourSubTotal ($):'}
       });
     });
+    
     it('should return all labour related data with calculated crew rate', () => {
       const labourSection = TestBed.inject(LabourSection);
       const closeOutState = <any>{
