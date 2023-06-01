@@ -1,10 +1,9 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingOverlay, Legend, Page } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
@@ -15,7 +14,6 @@ import { NEVER, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs'
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { DrawingsService, UploadDocument } from '../services/drawings.service';
-import { ExportService } from '../services/export.service';
 import { IsometricScalesService } from '../services/isometric-scales.service';
 import { ScalesService } from '../services/scales.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
@@ -33,12 +31,6 @@ import {
   DeleteDrawings,
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
-  DownloadDrawings,
-  DownloadDrawingsError,
-  DownloadDrawingsSuccess,
-  DownloadDrawingWithAnnotations,
-  DownloadDrawingWithAnnotationsError,
-  DownloadDrawingWithAnnotationsSuccess,
   DrawingCreated,
   DrawingScalesLoadError,
   DrawingsLoaded,
@@ -121,7 +113,6 @@ describe('DrawingsEffects', () => {
   let trimbleNotificationsService: TrimbleNotificationsService;
   let stateService: StateService;
   let isometricScaleServiceStub: IsometricScalesService;
-  let exportService: ExportService;
   let spyResult: any;
   let drawingsFacadeStub = {
     allDrawings$: of([
@@ -144,7 +135,6 @@ describe('DrawingsEffects', () => {
     stateService.isNoDrawingRequired$ = of(true);
 
     drawingsService = MockService(DrawingsService);
-    exportService = MockService(ExportService);
     const toastServiceStub = MockService(ToastService);
 
     trimbleConversionService = MockService(TrimbleConversionService);
@@ -194,7 +184,6 @@ describe('DrawingsEffects', () => {
         DrawingsEffects,
         { provide: DrawingsService, useFactory: () => drawingsService },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-        { provide: ExportService, useFactory: () => exportService },
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TrimbleConversionService, useFactory: () => trimbleConversionService },
@@ -1490,56 +1479,6 @@ describe('DrawingsEffects', () => {
     });
   });
 
-  describe('downloadDrawings$', () => {
-    it('should emit the DownloadDrawingsSuccess action', () => {
-      const exportServiceStub = TestBed.inject(ExportService);
-      actions$ = hot('-a', { a: new DownloadDrawings(['drawing-id']) });
-      spyOn(exportServiceStub, 'exportDrawings').and.returnValue(of({} as any));
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsSuccess() }));
-    });
-
-    it('should throw error and emit the error action', () => {
-      const exportServiceStub = TestBed.inject(ExportService);
-      actions$ = hot('-a', { a: new DownloadDrawings(['drawing-id']) });
-      spyOn(exportServiceStub, 'exportDrawings').and.returnValue(throwError(''));
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawings$).toBeObservable(hot('-a', { a: new DownloadDrawingsError() }));
-    });
-  });
-
-  describe('downloadActiveDrawing$', () => {
-    it('should emit the DownloadActiveDrawingSuccess action', () => {
-      const exportServiceStub = TestBed.inject(ExportService);
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'success');
-      actions$ = hot('-a', {
-        a: new DownloadDrawingWithAnnotations('drawing-id', [{ id: 'annotation-group-id' } as AnnotationGroup]),
-      });
-      spyOn(exportServiceStub, 'exportDrawingWithAnnotations').and.returnValue(of({} as any));
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawingWithAnnotations$).toBeObservable(
-        hot('-a', { a: new DownloadDrawingWithAnnotationsSuccess() })
-      );
-      expect(toastSpy).toHaveBeenCalled();
-    });
-
-    it('should throw error and emit the DownloadActiveDrawingError action', () => {
-      const exportServiceStub = TestBed.inject(ExportService);
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
-      actions$ = hot('-a', {
-        a: new DownloadDrawingWithAnnotations('drawing-id', [{ id: 'annotation-group-id' } as AnnotationGroup]),
-      });
-      spyOn(exportServiceStub, 'exportDrawingWithAnnotations').and.returnValue(throwError(''));
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawingWithAnnotations$).toBeObservable(
-        hot('-a', { a: new DownloadDrawingWithAnnotationsError() })
-      );
-      expect(toastSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('restoreDrawing$', () => {
     it('should dispatch RestoreDrawingSuccess on success', () => {
       spyOn(drawingsService, 'restoreDrawing').and.callFake(() => {
@@ -1773,94 +1712,6 @@ describe('DrawingsEffects', () => {
 
       expect(toastServiceStub.error).toHaveBeenCalledWith('en.drawings.deleteDrawingOverlayError');
       expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
-    });
-  });
-
-  describe('downloadDrawingOverlay$', () => {
-    it('should call the service to download the drawing overlay and emit a DownloadDrawingOverlaySuccess action on success', () => {
-      const mockOverlay = <any>{
-        name: 'test-overlay',
-        id: 'test-id'
-      };
-
-      actions$ = hot('a', { a: new DownloadDrawingOverlay(mockOverlay) });
-
-      const exportServiceStub = TestBed.inject(ExportService);
-      spyOn(exportServiceStub, 'exportOverlay').and.returnValue(cold('a|', {}));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawingOverlay$).toBeObservable(
-        hot('a', { a: new DownloadDrawingOverlaySuccess() })
-      );
-
-      expect(exportServiceStub.exportOverlay).toHaveBeenCalledWith(mockOverlay);
-    });
-
-    it('should emit a DownloadDrawingOverlayError action on failure', () => {
-      const mockOverlay = <any>{
-        name: 'test-overlay',
-        id: 'test-id'
-      };
-
-      actions$ = hot('a', { a: new DownloadDrawingOverlay(mockOverlay) });
-
-      const exportServiceStub = TestBed.inject(ExportService);
-      spyOn(exportServiceStub, 'exportOverlay').and.returnValue(throwError('error'));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadDrawingOverlay$).toBeObservable(hot('a', { a: new DownloadDrawingOverlayError('error') }));
-
-      expect(exportServiceStub.exportOverlay).toHaveBeenCalledWith(mockOverlay);
-    });
-  });
-
-  describe('downloadMultipleDrawingOverlays$', () => {
-    it('should call the service to download the drawing overlays and emit a DownloadMultipleDrawingOverlaysSuccess action on success', () => {
-      const mockOverlays = <any>[
-        {
-          name: 'test-overlay',
-          id: 'test-id'
-        },
-        {
-          name: 'test-overlay-2',
-          id: 'test-id-2'
-        }
-      ];
-
-      actions$ = hot('a', { a: new DownloadMultipleDrawingOverlays(mockOverlays) });
-
-      const exportServiceStub = TestBed.inject(ExportService);
-      spyOn(exportServiceStub, 'exportMultipleOverlays').and.returnValue(cold('a|', {}));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadMultipleDrawingOverlays$).toBeObservable(
-        hot('a', { a: new DownloadMultipleDrawingOverlaysSuccess() })
-      );
-
-      expect(exportServiceStub.exportMultipleOverlays).toHaveBeenCalledWith(mockOverlays);
-    });
-
-    it('should emit a DownloadMultipleDrawingOverlaysError action on failure', () => {
-      const mockOverlays = <any>[
-        {
-          name: 'test-overlay',
-          id: 'test-id'
-        },
-        {
-          name: 'test-overlay-2',
-          id: 'test-id-2'
-        }
-      ];
-
-      actions$ = hot('a', { a: new DownloadMultipleDrawingOverlays(mockOverlays) });
-
-      const exportServiceStub = TestBed.inject(ExportService);
-      spyOn(exportServiceStub, 'exportMultipleOverlays').and.returnValue(throwError('error'));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.downloadMultipleDrawingOverlays$).toBeObservable(hot('a', { a: new DownloadMultipleDrawingOverlaysError('error') }));
-
-      expect(exportServiceStub.exportMultipleOverlays).toHaveBeenCalledWith(mockOverlays);
     });
   });
 });

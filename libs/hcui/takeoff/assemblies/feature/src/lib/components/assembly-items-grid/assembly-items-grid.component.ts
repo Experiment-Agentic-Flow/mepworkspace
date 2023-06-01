@@ -10,10 +10,10 @@ import {
   MEPGridComponent,
   addOrRemoveReadOnlyCSS,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, take, takeUntil } from 'rxjs/operators';
-import { ContentItem } from '@hcworkspace/data-models/estimate-models';
+import { map, tap, take, takeUntil } from 'rxjs/operators';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { SharedTakeoffFacade } from '@hcworkspace/hcui/takeoff/shared/data-access';
+import { AssemblyContentItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 @Component({
   selector: 'mep-assembly-items',
@@ -24,7 +24,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   gridOptions: MEPGridOptions;
-  assemblyItems: ContentItem[];
+  assemblyItems: AssemblyContentItem[];
 
   unsubscribe$ = new Subject();
 
