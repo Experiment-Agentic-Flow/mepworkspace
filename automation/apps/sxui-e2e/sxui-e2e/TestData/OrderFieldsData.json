@@ -12,7 +12,9 @@
     "BillingCity": "Westminster",
     "BillingState": "Colorado",
     "BillingPostalCode": "80021",
-    "FileName": "TestData\\Eastern Order_SX2264.xlsx"
+    "FileName": "TestData\\Eastern Order_SX2264.xlsx",
+    "NewTotalCost": "$1,418.18",
+    "NewTotalQuantity": "100"
   },
   {
     "BOMName": "Edit BOM",
@@ -27,6 +29,8 @@
     "BillingCity": "Boulder",
     "BillingState": "Colorado",
     "BillingPostalCode": "80305",
-    "FileName": "Eastern Order_SX2264.xlsx"
+    "FileName": "Eastern Order_SX2264.xlsx",
+    "NewTotalCost": "$1,418.18",
+    "NewTotalQuantity": "100"
   }
 ]
