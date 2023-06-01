@@ -46,8 +46,6 @@ import {
   SaveAndSwapDrawingOverlay,
   ReplaceDrawingOverlay,
   UpdateDrawingOverlay,
-  DownloadDrawingOverlay,
-  DownloadMultipleDrawingOverlays,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';

@@ -48,16 +48,10 @@ import {
   SetDrawingsListFilterText,
   SortDrawings,
   SwapDrawings,
-  DownloadDrawingWithAnnotations,
-  SetDrawingsListFilterText,
-  SaveDrawingOverlay,
-  GetDrawingOverlays,
-  DeleteDrawingOverlay,
-  SaveAndSwapDrawingOverlay,
-  ReplaceDrawingOverlay,
+  //DownloadDrawingWithAnnotations,
   UpdateDrawingOverlay,  
-  DownloadDrawingOverlay,
-  DownloadMultipleDrawingOverlays,
+  //DownloadDrawingOverlay,
+  //DownloadMultipleDrawingOverlays,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
