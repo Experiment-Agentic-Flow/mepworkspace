@@ -453,15 +453,15 @@ describe('StandardsComponent', () => {
       });
     });
 
-      describe('pressureClass', () => {
-        beforeEach(() => {
-          component.pressureClasses = {
-            selectedShape: Shape.Rectangular
-          } as any;
-        });
+    describe('pressureClass', () => {
+      beforeEach(() => {
+        component.pressureClasses = {
+          selectedShape: Shape.Rectangular
+        } as any;
+      });
 
-        it('should not set selectedPressureClassItem when the selectedPressureClassItem is undefined and event.pressureClassId is undefined', () => {
-          const event = { itemData: 'testData', component: componentStub };
+      it('should not set selectedPressureClassItem when the selectedPressureClassItem is undefined and event.pressureClassId is undefined', () => {
+        const event = { itemData: 'testData', component: componentStub };
 
         component.onItemClick(event);
 
@@ -504,33 +504,32 @@ describe('StandardsComponent', () => {
 
         component.onItemClick(event);
 
-          expect(hvacFacade.setSelectedPressureClass).toHaveBeenCalledWith('pressureClassId');
-        });
-
-        it('should set selectedShape to rectangular when a pressureClass is selected', () => {
-          const event = { itemData: { pressureClassId: 'pressureClassId' }, node: { parent: { key: 'standardId' } }, component: componentStub };
-          component.pressureClasses.selectedShape = Shape.Round;
-
-          component.onItemClick(event);
-
-          expect(component.pressureClasses.selectedShape).toBe(Shape.Rectangular);
-        });
+        expect(hvacFacade.setSelectedPressureClass).toHaveBeenCalledWith('pressureClassId');
       });
 
-      it('should add the standard as the second-to-last breadcrumb and the pressure class as the last breadcrumb', () => {
-        const standardId = 'standardId';
-        const standardName = 'standard';
-        const pressureClassId = 'pressureClassId';
-        const pressureClassName = 'pressureClassName';
-        const event = { itemData: { pressureClassId: pressureClassId, name: pressureClassName }, node: { parent: { key: standardId, text: standardName } }, component: componentStub };
-        const expectedStandardBreadcrumb = { id: standardId, name: standardName };
-        const expectedPressureClassBreadcrumb = { id: pressureClassId, name: pressureClassName };
+      it('should set selectedShape to rectangular when a pressureClass is selected', () => {
+        const event = { itemData: { pressureClassId: 'pressureClassId' }, node: { parent: { key: 'standardId' } }, component: componentStub };
+        component.pressureClasses.selectedShape = Shape.Round;
+
         component.onItemClick(event);
 
-        expect(component.breadcrumbs[2]).toEqual(expectedStandardBreadcrumb);
-        expect(component.breadcrumbs[3]).toEqual(expectedPressureClassBreadcrumb);
-        expect(component.breadcrumbs.length).toEqual(4);
+        expect(component.pressureClasses.selectedShape).toBe(Shape.Rectangular);
       });
+    });
+
+    it('should add the standard as the second-to-last breadcrumb and the pressure class as the last breadcrumb', () => {
+      const standardId = 'standardId';
+      const standardName = 'standard';
+      const pressureClassId = 'pressureClassId';
+      const pressureClassName = 'pressureClassName';
+      const event = { itemData: { pressureClassId: pressureClassId, name: pressureClassName }, node: { parent: { key: standardId, text: standardName } }, component: componentStub };
+      const expectedStandardBreadcrumb = { id: standardId, name: standardName };
+      const expectedPressureClassBreadcrumb = { id: pressureClassId, name: pressureClassName };
+      component.onItemClick(event);
+
+      expect(component.breadcrumbs[2]).toEqual(expectedStandardBreadcrumb);
+      expect(component.breadcrumbs[3]).toEqual(expectedPressureClassBreadcrumb);
+      expect(component.breadcrumbs.length).toEqual(4);
     });
   });
 
