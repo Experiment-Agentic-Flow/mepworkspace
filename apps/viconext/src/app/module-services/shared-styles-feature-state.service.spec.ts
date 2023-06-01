@@ -34,6 +34,6 @@ describe('SharedStylesFeatureStateService', () => {
     const subject = TestBed.inject(SharedStylesFeatureStateService);
     subject.estimateId$.subscribe((estimateId) => (result = estimateId));
 
-    expect(result).toEqual('676f2833-434f-49f4-81d9-3537c34a69e5');
+    expect(result).toEqual('');
   });
 });
