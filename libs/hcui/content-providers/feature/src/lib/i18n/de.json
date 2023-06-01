@@ -3,11 +3,6 @@
     "providerName": "Trimble Baugruppen",
     "assemblyDescription": "Baugruppenname"
   },
-  "assemblyLibrary": {
-    "providerName": "Baugruppenbibliothek",
-    "assemblyDescription": "Baugruppenname",
-    "folderPath": "Ordnerpfad"
-  },
   "buildingData": {
     "providerName": "Trade Service",
     "catalogNumber": "Katalognummer",

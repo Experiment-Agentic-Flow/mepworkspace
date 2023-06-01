@@ -1,11 +1,11 @@
-<div id="filter-panel-view">
-  <div
-    class="panel-content"
-    data-test="busy-spinner"
-    [mepSpinner]="isLoadingFilters$ | async"
-    mepSpinnerSize="medium"
-    mepSpinnerPosition="centre"
-  >
+<div
+  id="filter-panel-view"
+  data-test="busy-spinner"
+  [mepSpinner]="isLoadingFilters$ | async"
+  mepSpinnerSize="medium"
+  mepSpinnerPosition="centre"
+>
+  <div class="panel-content">
     <ng-template mepContentHost></ng-template>
   </div>
 </div>

@@ -38,8 +38,15 @@ export class SearchFilterEffects extends ScopedEffects {
   beginFilterSearch$ = this.createScopedEffect(() =>
     this.scopeActions$.pipe(
       ofType(SearchFilterActions.filterCategoriesSelected, SearchFilterActions.filterCategoriesAutoSelected),
-      withLatestFrom(this.searchFilterFacade.selectedFilterCategories$),
-      filter(([, selectedFilters]) => {
+      withLatestFrom(
+        this.searchProviderFacade.selectedSearchProvider$,
+        this.searchFilterFacade.selectedFilterCategories$
+      ),
+      filter(([, selectedSearchProvider, selectedFilters]) => {
+        if (selectedSearchProvider.searchAdapter.categorySearchLevel === 'all' && selectedFilters.length > 0) {
+          return true;
+        }
+
         const lastSelectedFilter = [...selectedFilters].pop();
         return lastSelectedFilter && !lastSelectedFilter.hasChildren;
       }),
@@ -50,12 +57,19 @@ export class SearchFilterEffects extends ScopedEffects {
   autoSelectSingleSubCategory$ = this.createScopedEffect(() =>
     this.scopeActions$.pipe(
       ofType(SearchFilterActions.loadFilterSubCategoriesSuccess),
-      withLatestFrom(this.searchFilterFacade.selectedFilterCategories$),
-      filter(([, selectedFilters]) => {
+      withLatestFrom(
+        this.searchProviderFacade.selectedSearchProvider$,
+        this.searchFilterFacade.selectedFilterCategories$
+      ),
+      filter(([, selectedSearchProvider, selectedFilters]) => {
+        if (selectedSearchProvider.searchAdapter.categorySearchLevel == 'all') {
+          return false;
+        }
+
         const lastSelectedFilter = [...selectedFilters].pop();
         return lastSelectedFilter.children.length === 1;
       }),
-      switchMap(([, selectedFilters]) => {
+      switchMap(([, _, selectedFilters]) => {
         const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
         return of(
           SearchFilterActions.filterCategoriesAutoSelected({

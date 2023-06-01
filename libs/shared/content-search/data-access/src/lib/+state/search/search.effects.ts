@@ -34,7 +34,18 @@ export class SearchEffects extends ScopedEffects {
       SearchActions.clearState,
       SearchFilterActions.filterCategoriesSelected
     ),
-    filter((action) => action.type !== SearchActions.searchTermUpdated.type || !action.searchTerm),
+    withLatestFrom(this.searchProviderFacade.selectedSearchProvider$),
+    filter(([action, selectedSearchProvider]) => {
+      if (action.type !== SearchActions.searchTermUpdated.type) {
+        if (action.type === SearchFilterActions.filterCategoriesSelected.type) {
+          return !(selectedSearchProvider.searchAdapter.categorySearchLevel === 'all');
+        }
+
+        return true;
+      }
+
+      return !action.searchTerm;
+    }),
     mapTo(SearchActions.searchCancelled())
   );
 

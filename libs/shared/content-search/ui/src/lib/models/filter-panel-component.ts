@@ -5,7 +5,6 @@ export interface ISearchFilterPanelComponent {
   filters: FilterCategory[];
   itemExpanded: EventEmitter<string>;
   itemCollapsed: EventEmitter<string>;
-  itemSelected: EventEmitter<string>;
   selectionChanged: EventEmitter<string[]>;
   selectedFilterIds: string[];
 }
