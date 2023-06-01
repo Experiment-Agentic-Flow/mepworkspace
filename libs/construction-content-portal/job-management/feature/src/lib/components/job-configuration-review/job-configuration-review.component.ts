@@ -21,7 +21,6 @@ export class JobConfigurationReviewComponent implements OnInit, CanComponentDeac
   public importedHeadersCount: any;
   public primaryKey: string;
   public tabDisabled: boolean = true;
-  // public approveButtonStatus: boolean = true;
   public breadcrumbList: Breadcrumb[] = [];
   public tabs: any[];
   public activeTab = JobManagamentTabs.JobConfigurationReview;
@@ -32,7 +31,6 @@ export class JobConfigurationReviewComponent implements OnInit, CanComponentDeac
   ngOnInit(): void {
     this.assignDefaultData()
     this.onJobConfigReviewPopulateData();
-    // this.receiveApprovalStatusValue();
     this.loadTabs();
   }
 
@@ -60,16 +58,6 @@ export class JobConfigurationReviewComponent implements OnInit, CanComponentDeac
     link.click();
     link.remove();
   }
-
-  // public receiveApprovalStatusValue() {
-  //   this.approveButtonStatus = false;
-  //   this.jobConfigReviewData.filter(res=>{
-  //     if(res.approvalStatus === ApprovalStatusEnum.NotApproved){
-  //       this.approveButtonStatus = true;
-  //       return;
-  //     }
-  //   })
-  // }
 
   private loadTabs() {
     this.tabs = [
