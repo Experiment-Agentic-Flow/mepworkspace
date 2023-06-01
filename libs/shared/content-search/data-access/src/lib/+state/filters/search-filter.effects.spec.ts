@@ -59,6 +59,7 @@ describe('Search Filter Effects', () => {
         filterCategoriesSupported: true,
         loadFilterCategories: jasmine.createSpy('loadFilterCategories'),
         loadFilterSubCategories: jasmine.createSpy('loadFilterSubCategories'),
+        categorySearchLevel : 'leaf'
       },
     };
 
@@ -85,6 +86,25 @@ describe('Search Filter Effects', () => {
         ...SearchFilterActions.filterCategoriesAutoSelected({ selectedFilterIds: ['filter-id', 'sub-category-id'] }),
       });
     });
+
+    it('should Not dispatch a scoped action to select the single sub category if search category level is all', () => {
+      const { providerFacade, filterFacade } = getDependencies();
+      const mockProvider = getMockProvider();
+      mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(of([]));
+      mockProvider.searchAdapter.categorySearchLevel = 'all';
+      providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
+      filterFacade.selectedFilterCategories$ = of(<any>[
+        { id: 'filter-id', hasChildren: true, children: [{ id: 'sub-category-id' }] },
+      ]);
+
+      const subject = TestBed.inject(SearchFilterEffects);
+      const emits = [];
+      subject.autoSelectSingleSubCategory$.subscribe((action) => emits.push(action));
+      actions$.next(SearchFilterActions.loadFilterSubCategoriesSuccess(<any>{}));
+
+      expect(emits).toEqual([]);
+    });
+
 
     it('should NOT dispatch an action to select any sub categories when multiple categories were loaded for the currently selected filter', () => {
       const { providerFacade, filterFacade } = getDependencies();
@@ -138,6 +158,22 @@ describe('Search Filter Effects', () => {
 
         expect(emits).toEqual([]);
       });
+    });
+
+    it('should dispatch an action to start a filter search when every category is selected', () => {
+      const { providerFacade, filterFacade } = getDependencies();
+      const mockProvider = getMockProvider();
+      mockProvider.searchAdapter.loadFilterSubCategories.and.returnValue(of([]));
+      mockProvider.searchAdapter.categorySearchLevel = 'all';
+      providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
+      filterFacade.selectedFilterCategories$ = of(<any>[{ id: 'filter-id', hasChildren: true }]);
+
+      const subject = TestBed.inject(SearchFilterEffects);
+      const emits = [];
+      subject.beginFilterSearch$.subscribe((action) => emits.push(action));
+      actions$.next(SearchFilterActions.filterCategoriesSelected({ selectedFilterIds: ['filter-id'] }));
+
+      expect(emits[0]).toEqual({ scopeKey, ...SearchFilterActions.filterSearch() });
     });
   });
 

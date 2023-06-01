@@ -63,6 +63,7 @@ describe('Search Effects:', () => {
         searchAdapter: {
           paginationMode: 'client',
           runSearchQuery: jasmine.createSpy('runSearchQuery'),
+          categorySearchLevel: 'leaf',
         },
       };
 
@@ -278,6 +279,36 @@ describe('Search Effects:', () => {
         }));
       });
 
+      it(`should not cancel the current scoped search when filter categories selected with search category search level is all`, fakeAsync(() => {
+        const { providerFacade, filterFacade, searchFacade } = getDependencies();
+        const mockProvider = getMockProvider();
+        mockProvider.searchAdapter.categorySearchLevel = 'all';
+        mockProvider.searchAdapter.runSearchQuery.and.callFake(() => {
+          return of({}).pipe(delay(100));
+        });
+
+        providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
+        filterFacade.selectedFilterCategories$ = of([]);
+        searchFacade.searchTerm$ = of('');
+
+        const subject = <SearchEffects>TestBed.inject(SearchEffects);
+        const emits = [];
+        subject.search$.subscribe(
+          (action) => emits.push(action),
+          () => {}
+        );
+
+        // Act
+        actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'search-term' }));
+        tick(50);
+        actions$.next(SearchFilterActions.filterCategoriesSelected(<any>{}));
+        tick(51);
+
+        // Assert
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).not.toEqual({ scopeKey, ...SearchActions.searchCancelled() });
+      }));
+
       it(`should replace the previous running search when the search term is updated`, fakeAsync(() => {
         const { providerFacade, filterFacade, searchFacade } = getDependencies();
         const mockProvider = getMockProvider();
@@ -324,6 +355,7 @@ describe('Search Effects:', () => {
         searchAdapter: {
           paginationMode: 'server',
           runPagedSearchQuery: jasmine.createSpy('runPagedSearchQuery'),
+          categorySearchLevel: 'leaf',
         },
       };
 
@@ -542,6 +574,7 @@ describe('Search Effects:', () => {
         SearchProviderActions.searchProviderSelected(<any>{}),
         SearchActions.clearState(),
         SearchActions.searchTermUpdated({ searchTerm: '' }),
+        SearchFilterActions.filterCategoriesSelected(<any>{}),
       ].forEach((cancelAction) => {
         it(`should cancel the current scoped search when the cancellable action: ${cancelAction.type} is dispatched`, fakeAsync(() => {
           const { providerFacade, filterFacade, searchFacade } = getDependencies();
@@ -577,6 +610,41 @@ describe('Search Effects:', () => {
           });
         }));
       });
+
+      it(`should not cancel the current scoped search when filter categories selected with search category search level is all`, fakeAsync(() => {
+        const { providerFacade, filterFacade, searchFacade } = getDependencies();
+        const mockProvider = getMockPagedProvider();
+        mockProvider.searchAdapter.categorySearchLevel = 'all';
+        mockProvider.searchAdapter.runPagedSearchQuery.and.callFake(() => {
+          return of({}).pipe(delay(100));
+        });
+
+        providerFacade.selectedSearchProvider$ = of(<any>mockProvider);
+        filterFacade.selectedFilterCategories$ = of([]);
+        searchFacade.searchTerm$ = of('');
+        searchFacade.pageNumber$ = of(0);
+        searchFacade.pageSize$ = of(0);
+
+        const subject = <SearchEffects>TestBed.inject(SearchEffects);
+        const emits = [];
+        subject.pagedSearch$.subscribe(
+          (action) => emits.push(action),
+          () => {}
+        );
+
+        // Act
+        actions$.next(SearchActions.searchTermUpdated({ searchTerm: 'search-term' }));
+        tick(50);
+        actions$.next(SearchFilterActions.filterCategoriesSelected(<any>{}));
+        tick(51);
+
+        // Assert
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).not.toEqual({
+          scopeKey,
+          ...SearchActions.searchCancelled(),
+        });
+      }));
 
       it(`should replace the previous running search when the search term is updated`, fakeAsync(() => {
         const { providerFacade, filterFacade, searchFacade } = getDependencies();

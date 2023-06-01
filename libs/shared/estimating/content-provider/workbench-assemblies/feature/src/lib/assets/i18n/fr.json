@@ -1,0 +1,7 @@
+{
+  "columns": {
+    "name": "Nom de l'assemblage",
+    "path": "Chemin d'accès d'un dossier"
+  },
+  "providerName": "Bibliothèque des assemblages"
+}

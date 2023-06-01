@@ -20,7 +20,6 @@ describe('FilterPanelComponent', () => {
         selectedFilterIds: [],
         itemExpanded: new EventEmitter<string>(),
         itemCollapsed: new EventEmitter<string>(),
-        itemSelected: new EventEmitter<string>(),
         selectionChanged: new EventEmitter<string[]>(),
       };
 

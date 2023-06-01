@@ -7,6 +7,7 @@
   max-width: 100%;
   background-color: $col_neutral_gray_light;
   width: 100%;
+  position: relative;
 }
 
 .panel-content {
@@ -14,7 +15,6 @@
   width: 100%;
   max-width: 100%;
   overflow: auto;
-  position: relative;
 }
 
 .mep-spinner-background {

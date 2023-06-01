@@ -307,6 +307,12 @@
       "@hcworkspace/shared/estimating/content-provider/topaz-component/model": [
         "libs/shared/estimating/content-provider/topaz-component/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature": [
+        "libs/shared/estimating/content-provider/workbench-assemblies/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model": [
+        "libs/shared/estimating/content-provider/workbench-assemblies/model/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/custom-assemblies/data-access": [
         "libs/shared/estimating/custom-assemblies/data-access/src/index.ts"
       ],
