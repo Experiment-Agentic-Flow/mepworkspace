@@ -2323,10 +2323,6 @@ export class CanvasManager {
     const image = (isOverlayImage ? ActiveCanvas.backgroundCanvas.overlayImage: ActiveCanvas.backgroundCanvas.backgroundImage) as fabric.Image;
     if (image) {
       image.opacity = opacity;
-      //if (typeof opacity === "number") {
-        const name = isOverlayImage ? "isOverlayImage" : "notIsOverlayImage";
-        console.log("changeImageOpacity() is setting opacity of image <" + name + "> to " + opacity);
-      //}
     }
 
     ActiveCanvas.requestRenderAll();

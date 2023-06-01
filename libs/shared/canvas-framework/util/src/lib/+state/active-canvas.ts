@@ -290,13 +290,6 @@ export default class ActiveCanvas {
       delete imageOptions.left;
     }
 
-    //if (typeof opacity === "number") {
-      let name = image.name;
-      if ( ! name && imageName)
-        name = imageName;
-      console.log("applyImageOptions() is setting opacity of image <" + name + "> to " + opacity);
-    //}
-
     image.setOptions(imageOptions);
   }
 
