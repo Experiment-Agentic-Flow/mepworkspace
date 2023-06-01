@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { Metal, PressureClass, Standard } from '@hcworkspace/shared/hvac/standards/model';
+import { Metal, PressureClass, Shape, Standard } from '@hcworkspace/shared/hvac/standards/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createToolbarItem,
@@ -17,6 +17,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
 import { ManageDialogHandler } from './manage-dialog-handler';
+import { PressureClassesComponent } from '../pressure-classes/pressure-classes.component';
 
 @Component({
   selector: 'mep-hvac-standards',
@@ -27,6 +28,7 @@ export class StandardsComponent implements OnInit, OnDestroy {
   @ViewChild('manageDialog') dialog: DxPopupComponent;
   @ViewChild('mepTree') mepTree: MepTreeComponent;
   @ViewChild('selectStandard', { static: true }) selectStandard: TemplateRef<any>;
+  @ViewChild('pressureClasses') pressureClasses: PressureClassesComponent;
 
   private readonly unsubscribe$ = new Subject();
   standardsDataSource: Standard[];
@@ -208,6 +210,9 @@ export class StandardsComponent implements OnInit, OnDestroy {
       }
       this.selectedPressureClassItem = event.itemData;
       this.hvacStandardsFacade.setSelectedPressureClass(event.itemData.pressureClassId);
+      if(this.pressureClasses) {
+        this.pressureClasses.selectedShape = Shape.Rectangular;
+      }
     }
   }
 
