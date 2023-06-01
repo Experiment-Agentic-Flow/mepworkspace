@@ -38,6 +38,7 @@ export class SupplyVoltagedropsettingComponent implements OnInit {
   ngOnInit(): void {
     this.onUpdateSupplyType();
     this.onUpdateLimitPercent();
+    this.suppressLimitFieldErrorWhenDropModeChanged();
   }
 
   onUpdateVoltageDropMode(): void {
@@ -45,6 +46,7 @@ export class SupplyVoltagedropsettingComponent implements OnInit {
     console.log("Called the \"fetchVoltageDropSettingsOptions\" action");
     this.triggerSetVoltageDropSettingInState();
     this.triggerFetchVoltageDropSettingOption();
+    this.suppressLimitFieldErrorWhenDropModeChanged();
   }
 
   getVoltageDropModeOption(mode: VoltageDropMode): SelectionOption<VoltageDropMode>{
@@ -147,6 +149,13 @@ export class SupplyVoltagedropsettingComponent implements OnInit {
     var elementName =  isMinVolt ? "Minimum voltage at load terminals" : "Limit voltage";
 
     return numberValidationError(elementName, true, "V", numberOpt!)
+  }
+
+  suppressLimitFieldErrorWhenDropModeChanged(): void{
+      if(!this.isValidLimitPercent && this.voltageDropSettings!.voltageDropMode == VoltageDropMode.Standard) {
+        this.isValidLimitPercent = true;
+        this.changeIsValidVoltageLimitPercent.emit(this.isValidLimitPercent);
+      }
   }
 }
 
