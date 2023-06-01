@@ -118,13 +118,12 @@ describe('LabourSection', () => {
         laborPricing_markup: { cellValue: '19.87%', translatedHeader: 'en.estimateExport.finalPricing.markup (%):' },
         laborPricing_total: { cellValue: '20.15', translatedHeader: 'en.estimateExport.finalPricing.total ($):' },
         averageCrewRate: { cellValue: '37.45', translatedHeader: 'en.estimateExport.finalPricing.calculatedCrewRate ($):',
-        childRows: [] },
-        directLabourSubTotal: { cellValue: '1,427.15', translatedHeader: 'en.estimateExport.finalPricing.directLabourSubTotal ($):', 
           childRows: [
             { cellValue: '100.00', translatedHeader: 'Journeyman' },
             { cellValue: '200.00', translatedHeader: 'Apprentice' },
-          ],
-        }
+          ]
+        },
+        directLabourSubTotal: { cellValue: '1,427.15', translatedHeader: 'en.estimateExport.finalPricing.directLabourSubTotal ($):' }
       });
     });
   });
