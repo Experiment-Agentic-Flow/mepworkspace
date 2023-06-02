@@ -16,4 +16,5 @@ export const environment: IEnvironment = {
   aptrinsicKey: ' ',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   VicoNext_Access: 'VicoNext_Access',
+  applicationId: 'VicoNext',
 };

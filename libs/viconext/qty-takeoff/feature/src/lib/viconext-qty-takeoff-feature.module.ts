@@ -21,6 +21,9 @@ import { TakeoffContainerComponent } from './containers/takeoff-container/takeof
 import { CellValidationComponent } from './components/takeoff-item-grid/templates/cell-validation/cell-validation.component';
 import { AddTakeoffItemQuantitiesComponent } from './components/add-takeoff-item-quantities/add-takeoff-item-quantities.component';
 import { CellValidationEditTemplateComponent } from './components/takeoff-item-grid/templates/cell-validation-edit-template/cell-validation-edit-template.component';
+import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 
 export const takeoffRoutes: Route[] = [
   {
@@ -47,7 +50,10 @@ export const takeoffRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     AngularSplitModule,
-    DxNumberBoxModule
+    DxNumberBoxModule,
+    SharedEstimatingGraphicalTakeoffFeatureModule,
+    SharedLegacyUiModule,
+    SharedAnnotationsFeatureModule
   ],
   declarations: [
     TakeoffManagerOverviewComponent,

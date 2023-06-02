@@ -8,8 +8,8 @@
   "discontinued": "Discontinued",
   "disabled": "Disabled",
   "apply": "Apply",
-  "confirmation": "Confirmation",
-  "exitScreenConfirmMessage": "You have selected to exit the screen, Please note, Your inputs will not be saved. Do you wish to exit without saving? Please Confirm!",
+  "confirmation": "Confirm",
+  "exitScreenConfirmMessage": "You have selected to exit the screen, please note your inputs will not be saved. Do you wish to exit without saving?",
   "no": "No",
   "yes": "Yes",
   "add": "Add",
@@ -76,5 +76,6 @@
   "discard": "Discard",
   "discardChanges": "Discard changes",
   "back": "Back",
-  "pendingApproval": "Pending Approval"
+  "pendingApproval": "Pending Approval",
+  "duplicateMessage": "The value already exists in the list. Please add a differenct value."
 }

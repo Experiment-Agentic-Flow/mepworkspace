@@ -95,8 +95,10 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
     ];
     switch (data.status) {
       case JobManagementStatus.HeaderMapping:
+        const configExits: boolean = false;
         breadCrumbs.push({ name: this.translocoService.translate(`jobManagement.jobConfiguration`) + ' (' + this.manufacturerName + ')', path: '' });
         localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+        localStorage.setItem('configExists', JSON.stringify(configExits))
         this.router.navigate(['/jobManagement/jobConfiguration'], {
           state: {
             breadCrumbs: breadCrumbs
@@ -221,7 +223,9 @@ export class JobManagementSummaryGridComponent implements OnInit, OnDestroy {
         path: '',
       },
     ]
+    const configExits: boolean = true;
     localStorage.setItem('breadCrumbs', JSON.stringify(breadCrumbs))
+    localStorage.setItem('configExists', JSON.stringify(configExits))
     this.router.navigate(['/jobManagement/jobConfiguration'], {
       state: {
         breadCrumbs: breadCrumbs,
