@@ -1,5 +1,5 @@
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
-import { CreateStandardRequest, Metal, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
+import { CreatePressureClassRequest, CreateStandardRequest, Metal, PressureClass, Standard, UpdateStandardRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { Subject, BehaviorSubject, Observable } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
@@ -31,7 +31,7 @@ export class ManageDialogHandler {
       cancel: this.translocoService.translate('cancelButton'),
       submit: this.translocoService.translate('saveButton'),
       submitButtonIsEnabled: this.isSubmitButtonEnabled,
-      primaryCallback: this.manageDialogCallback.bind(this),
+      primaryCallback: this.manageStandardDialogCallback.bind(this),
       secondaryCallback: this.dialogHide.bind(this),
       inputField: {
         input: this.selectedStandardItem.name,
@@ -52,7 +52,7 @@ export class ManageDialogHandler {
       cancel: this.translocoService.translate('cancelButton'),
       submit: this.translocoService.translate('createButton'),
       submitButtonIsEnabled: this.isSubmitButtonEnabled,
-      primaryCallback: this.addDialogCallback.bind(this),
+      primaryCallback: this.addStandardDialogCallback.bind(this),
       secondaryCallback: this.dialogHide.bind(this),
       inputField: {
         input: '',
@@ -61,6 +61,27 @@ export class ManageDialogHandler {
         list$: this.getStandardsForUniqueNameCheck(),
         duplicateNameErrorMessage: this.translocoService.translate(
           'hvacStandards.standards.editStandardDialog.duplicateNameMessage'
+        ),
+      }
+    };
+  }
+
+  createAddPressureDialog(): any {
+    return {
+      action: 'add',
+      title: this.translocoService.translate('hvacStandards.standards.pressureClass.addPressureDialog.createPressure'),
+      cancel: this.translocoService.translate('cancelButton'),
+      submit: this.translocoService.translate('addButton'),
+      submitButtonIsEnabled: this.isSubmitButtonEnabled,
+      primaryCallback: this.addPressureDialogCallback.bind(this),
+      secondaryCallback: this.dialogHide.bind(this),
+      inputField: {
+        input: '',
+        label: this.translocoService.translate('hvacStandards.standards.pressureClass.addPressureDialog.pressureName'),
+        maxLength: 128,
+        list$: this.getPressuresForUniqueNameCheck(),
+        duplicateNameErrorMessage: this.translocoService.translate(
+          'hvacStandards.standards.pressureClass.addPressureDialog.duplicateNameMessage'
         ),
       }
     };
@@ -78,15 +99,22 @@ export class ManageDialogHandler {
     return true;
   }
 
-  manageDialogCallback(data: any): void {
+  manageStandardDialogCallback(data: any): void {
     this.editStandard(data.inputField.input.trim());
     this.dialogHide(data);
   }
 
-  addDialogCallback(data: any): void {
+  addStandardDialogCallback(data: any): void {
     this.isSpinnerVisible$.next(true);
 
     this.createStandard(data.inputField.input.trim());
+    this.dialogHide(data);
+  }
+
+  addPressureDialogCallback(data: any): void {
+    this.isSpinnerVisible$.next(true);
+
+    this.createPressure(data.inputField.input.trim());
     this.dialogHide(data);
   }
 
@@ -105,6 +133,14 @@ export class ManageDialogHandler {
     }
   }
 
+  getPressuresForUniqueNameCheck(): Observable<PressureClass[]> {
+    if (this.selectedStandardItem) {
+      return this.hvacStandardsFacade.standards$.pipe(
+        map((standards) => standards.find((standard) => standard.standardId === this.selectedStandardItem.standardId).pressureClasses)
+      );
+    }
+  }
+
   createStandard(standardName: string): void {
     const createStandardRequest: CreateStandardRequest = { name: standardName };
     this.hvacStandardsFacade.createStandard(createStandardRequest);
@@ -117,5 +153,10 @@ export class ManageDialogHandler {
       name: standardName
     };
     this.hvacStandardsFacade.editStandard(this.selectedStandardItem.standardId, standardReplaceRequest);
+  }
+
+  createPressure(pressureName: string): void {
+    const createPressureClassRequest: CreatePressureClassRequest = { name: pressureName };
+    this.hvacStandardsFacade.createPressureClass(this.selectedStandardItem.standardId, createPressureClassRequest);
   }
 }

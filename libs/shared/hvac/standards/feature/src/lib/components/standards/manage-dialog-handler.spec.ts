@@ -134,7 +134,7 @@ describe('ManageDialogHandler', () => {
       const hideSpy = spyOn(manageDialogHandler, 'dialogHide');
       const data = { inputField: { input : ' standardName  ' } };
 
-      manageDialogHandler.addDialogCallback(data);
+      manageDialogHandler.addStandardDialogCallback(data);
 
       expect(createSpy).toHaveBeenCalledWith('standardName');
       expect(hideSpy).toHaveBeenCalledTimes(1);
@@ -148,7 +148,7 @@ describe('ManageDialogHandler', () => {
       const hideSpy = spyOn(manageDialogHandler, 'dialogHide');
       const data = { inputField: { input : ' standardName  ' } };
 
-      manageDialogHandler.manageDialogCallback(data);
+      manageDialogHandler.manageStandardDialogCallback(data);
 
       expect(editSpy).toHaveBeenCalledWith('standardName');
       expect(hideSpy).toHaveBeenCalledTimes(1);
