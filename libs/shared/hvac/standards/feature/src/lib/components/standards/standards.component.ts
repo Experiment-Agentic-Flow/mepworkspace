@@ -191,9 +191,25 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   openAddPressureDialog(): void {
-    this.dialogParameters = this.manageDialogHandler.createAddPressureDialog();
+    console.log('openAddPressureDialog');
+    this.dialogParameters = this.manageDialogHandler.createAddPressureDialog(this.getSelectedStandard());
     this.isDialogVisible$.next(true);
     this.dialog.instance.show();
+  }
+
+  getSelectedStandard(): Standard {
+    if(this.selectedStandardItem) {
+      console.log('getSelectedStandard selectedStandardItem', this.selectedStandardItem);
+      return this.selectedStandardItem;
+    }
+    else if(this.selectedPressureClassItem) {
+      console.log('getSelectedStandard selectedPressureClassItem', this.selectedPressureClassItem);
+      return this.standardsDataSource.find(standard => standard.pressureClasses.find(pressureClass => pressureClass.pressureClassId === this.selectedPressureClassItem.pressureClassId));
+    }
+    else {
+      console.log('getSelectedStandard null');
+      return null;
+    }
   }
 
   private getEditItemTooltip(): string {

@@ -99,7 +99,7 @@ export const hvacStandardsReducer = createReducer(
   on(hvacStandardsActions.shopSelectedSuccess, (state, updatedValue) => ({
     ...state,
     selectedShopId: updatedValue.selectedShopId,
-  }))
+  })),
 );
 
 export function reducer(state: HvacStandardsState | undefined, action: Action) {

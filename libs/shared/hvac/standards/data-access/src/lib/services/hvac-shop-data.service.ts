@@ -144,6 +144,10 @@ export class HvacShopDataService {
     const standard = this.standards.find(standard => standard.standardId === standardId);
     standard.name = request.name;
     standard.pressureClasses = request.pressureClasses;
+    standard.pressureClasses.map(pressureClass => {
+      pressureClass.pressureClassId = pressureClass.pressureClassId ? pressureClass.pressureClassId : this.getUuid();
+      return pressureClass;
+    });
 
     return of(cloneDeep(standard)).pipe(
       delay(1500),
