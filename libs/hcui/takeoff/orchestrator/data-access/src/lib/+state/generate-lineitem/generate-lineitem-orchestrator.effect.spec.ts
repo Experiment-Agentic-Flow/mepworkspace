@@ -362,6 +362,103 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       }));
     });
 
+    it('should add wbs data to the line item and child line items if a wbs node was selected', () => {
+      const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
+      const autoFittings = TestBed.inject(AutomaticFittingsFacade);
+      const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface)
+      const takeoffWbsBuilderService = TestBed.inject(TakeoffWbsBuilderService)
+
+      const selectedNodes = [{
+        id: "ab1817b6-efdc-0301-cd37-5772ee3b75d9",
+        nodeName: "wire",
+        treeId: "f4c0e94c-5182-4514-9502-9678ddf3199c",
+        forestId: "MepWbsCustomerForest_1591863922332721_dev",
+        treeName: "Work Breakdown",
+        color: "#363545",
+        isSelected: true
+      }];
+      stateService.selectedNodesExtended$ = of(selectedNodes)
+      spyOn(takeoffWbsBuilderService, "setWbsPropertiesForLineItem");
+
+      stateService.currentAnnotation$ = of(<any>{
+        id: "ann_12345",
+        annotations: [
+          {id:"5678"}
+        ]
+      });
+      stateService.selectedDrawing$ = of(<any>{
+        id: "draw_123456",
+        name: "test drawing"
+      });
+      stateService.selectedEstimateId$ = of("est_1234");
+
+      sharedTakeoffFacade.activeTakeoff$ = of(<any>{
+        id: "123456",
+        catalogNumber: 'catalog-number-1',
+        description: 'description',
+        itemId: 'item-id',
+        itemType: 'item-type',
+        manufacturer: 'manufacturer',
+        pricing: {
+          price: 3.89,
+          priceQuantity: 2.5,
+          priceTotal: 7.54,
+        },
+        labor: {
+          labor: 3,
+          laborUnit: 5.4,
+          laborTotal: 22.5,
+        },
+        measureType: 'length',
+      });
+     
+      autoFittings.isFittingGenerationEnabled$ = of(false);
+
+      const effect = TestBed.inject(GenerateLineItemOrchestratorEffects);
+      const emits = [];
+      effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
+
+      const line: Partial<EstimateLineItem> = {
+        material: "copper",
+        sizeString: "1/4",
+        sizes: ["1/4","1/2"]
+      };
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+      expect(takeoffWbsBuilderService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(jasmine.objectContaining(<any>{
+        id: "123456",
+        material: "copper",
+        sizeString: "1/4",
+        sizes: ["1/4","1/2"],
+        catalogNumber: 'catalog-number-1',
+        itemDescription: 'description',
+        annotationGroupId: "ann_12345",
+        drawingId: "draw_123456",
+        drawingName: "test drawing",
+        estimateId: "est_1234"
+      }),selectedNodes)
+
+      expect(emits[0]).toEqual(TakeoffOrchestratorAction.saveTakeoff(<any>{
+        lineItems: [jasmine.objectContaining(<any>{
+          id: "123456",
+          material: "copper",
+          sizeString: "1/4",
+          sizes: ["1/4","1/2"],
+          catalogNumber: 'catalog-number-1',
+          itemDescription: 'description',
+          annotationGroupId: "ann_12345",
+          drawingId: "draw_123456",
+          drawingName: "test drawing",
+          estimateId: "est_1234",
+        })],
+        annotationGroup: <any>{
+          id: "ann_12345",
+          annotations: [
+            {id:"5678"}
+          ]
+        }
+      }));
+    });
+
 
     it('should set the annotationGroupId to undefined if no annotations in the group and dispatch a createLineItem action', () => {
       const sharedTakeoffFacade = TestBed.inject(SharedTakeoffFacade);
