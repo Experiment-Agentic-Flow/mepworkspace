@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FilterOptions, QuantityTakeoffFacade, QuantityTakeoffManagerFacade, QuantityTakeoffService, RequestOptions } from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { take } from 'rxjs/operators';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
@@ -10,7 +10,7 @@ import ArrayStore from 'devextreme/data/array_store';
   templateUrl: './takeoff-manager-overview.component.html',
   styleUrls: ['./takeoff-manager-overview.component.scss'],
 })
-export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
+export class TakeoffManagerOverviewComponent implements OnInit {
   newlyAddedTakeoffItem: QuantityTakeoffItem;
   takeoffItems: DataSource;
   filter: FilterOptions;
@@ -29,10 +29,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
     this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(this.takeoffItems, requestOptions);
   }
 
-  ngOnDestroy(): void {
-    this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
-  }
-
   onAddTakeoffButtonClick() {
     this.isAddTakeoffItemSliderOpened = true;
     this.quantityTakeoffFacade.onAddQuantityTakeoffButtonClick();
@@ -42,7 +38,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, OnDestroy {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
     this.quantityTakeoffFacade.quantityTakeoffItem$.pipe(take(1)).subscribe((newTakeoffItem) => {
       this.newlyAddedTakeoffItem = newTakeoffItem;
-
       this.quantityTakeoffFacade.commitSuccess();
     });
   }
