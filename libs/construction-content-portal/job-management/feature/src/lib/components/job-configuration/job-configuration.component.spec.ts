@@ -9,6 +9,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { custom } from 'devextreme/ui/dialog';
 import { MockService } from 'ng-mocks';
 import { JobConfigurationComponent } from './job-configuration.component';
+import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
+import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
+
 
 describe('JobConfigurationComponent', () => {
   let component: JobConfigurationComponent;
@@ -243,13 +246,13 @@ describe('JobConfigurationComponent', () => {
         }));
         fixture.detectChanges();
         component.canDeactivate();
-  
+
         const dialogButtons = confirmSpy.calls.all()[0].args[0].buttons;
         expect(confirmSpy).toHaveBeenCalled();
         expect(dialogButtons[0].onClick(null)).toBeFalsy();
         expect(dialogButtons[0].elementAttr).toEqual({ class: 'modal-blue-button' });
         expect(dialogButtons[1].onClick(null)).toBeTruthy();
-  
+
         const showFunc = {
           show: (): Promise<boolean> => {
             return Promise.resolve(flag);
@@ -257,6 +260,30 @@ describe('JobConfigurationComponent', () => {
         };
         confirmSpy.and.returnValue(showFunc);
         expect(component.canDeactivate).toBeTruthy();
+      });
+    });
+  });
+
+  describe('configuration exists', ()=>{
+    const cases = [
+      {
+        configExists: true,
+        primaryKey: "U.P.C",
+        sourceData: jobConfigMock2
+      },
+      {
+        configExists: false,
+        primaryKey: undefined,
+        sourceData: jobConfigMock1
+      }
+    ]
+    cases.forEach(data=>{
+      it('should assign the primary key and data source mock based on config exits', () => {
+        component.isConfigExists = data.configExists;
+        spyOn(component, 'onJobConfigPopulateData').and.callThrough();
+        component.onJobConfigPopulateData();
+        expect(component.primaryKey).toEqual(data.primaryKey);
+        expect(component.jobConfigurationData).toEqual(data.sourceData);
       });
     });
   });

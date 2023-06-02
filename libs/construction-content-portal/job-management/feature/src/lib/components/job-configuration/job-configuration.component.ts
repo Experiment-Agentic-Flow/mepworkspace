@@ -8,6 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import importedFileHeaders from './../../assets/json/jobConfigurationMock1.json';
 import jobConfigMock1 from './../../assets/json/jobConfigurationMock1.json';
+import jobConfigMock2 from './../../assets/json/jobConfigurationMock2.json';
 import { custom } from 'devextreme/ui/dialog';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 @Component({
@@ -44,6 +45,7 @@ export class JobConfigurationComponent implements OnInit, CanComponentDeactivate
     approvalStatus: null,
   };
   public dialogFns: DialogFnsType = { alert, custom };
+  public isConfigExists: boolean = false;
 
   constructor(private jobManagamentFacade: JobManagementFacade, private router: Router, private translocoService: TranslocoService ) { }
 
@@ -65,6 +67,7 @@ export class JobConfigurationComponent implements OnInit, CanComponentDeactivate
     if(!this.breadcrumbList) {
       this.breadcrumbList = JSON.parse(localStorage.getItem('breadCrumbs'));
     }
+    this.isConfigExists =  JSON.parse(localStorage.getItem('configExists'));
   }
 
   // Downloading some sample file until backend is ready
@@ -134,18 +137,24 @@ export class JobConfigurationComponent implements OnInit, CanComponentDeactivate
     ]
   }
 
-  private onJobConfigPopulateData() {
-    this.jobConfigurationData = jobConfigMock1;
+  public onJobConfigPopulateData() {
+    if(this.isConfigExists) {
+      this.jobConfigurationData = jobConfigMock2;
+      this.primaryKey = "U.P.C";
+    } else {
+      this.jobConfigurationData = jobConfigMock1;
+    }
+
     this.jobConfigurationData.forEach(el=> {
-        switch(el.mapStatus) {
-          case 'User Input':
-            this.userInputCount++;
-            break;
-          case 'Suggested Map':
-            this.suggestedMapCount++;
-            break;
-        }
-      })
+      switch(el.mapStatus) {
+        case 'User Input':
+          this.userInputCount++;
+          break;
+        case 'Suggested Map':
+          this.suggestedMapCount++;
+          break;
+      }
+    })
   }
 
   public canDeactivate() {
