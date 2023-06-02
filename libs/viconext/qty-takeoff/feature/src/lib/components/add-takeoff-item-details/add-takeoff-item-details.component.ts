@@ -4,9 +4,11 @@ import { Subject } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
-import { QuantityTakeoffItemDetailsFacade } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import {
+  QuantityTakeoffItemDetailsFacade,
+  QuantityTakeoffService,
+} from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { takeUntil } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-add-takeoff-item-details',
@@ -44,15 +46,9 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   constructor(
     private formBuilder: FormBuilder,
     private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,
-    private translocoService: TranslocoService,
+    private quantityTakeoffService: QuantityTakeoffService
   ) {
-    let itemTypeValues = Object.values(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
-    this.itemTypes = itemTypeValues
-      .filter((value) => Number.isNaN(Number(value)))
-      .map((value) => ({
-        id: QuantityTakeoffItemType[value],
-        name: this.translocoService.translate(`qtyTakeoffFeature.itemTypes.${value}`),
-      }));
+    this.itemTypes = this.quantityTakeoffService.getItemTypes();
   }
 
   ngOnInit() {

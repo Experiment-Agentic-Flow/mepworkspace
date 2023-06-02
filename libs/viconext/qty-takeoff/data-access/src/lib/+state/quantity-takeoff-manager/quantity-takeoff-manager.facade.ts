@@ -28,4 +28,8 @@ export class QuantityTakeoffManagerFacade {
   clearItemTypeSelection(){
     this.store.dispatch(quantityTakeoffManagerAction.clearItemType());
   }
+
+  resetIsTakeoffManagerLoaded() {
+    this.store.dispatch(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded());
+  }
 }
