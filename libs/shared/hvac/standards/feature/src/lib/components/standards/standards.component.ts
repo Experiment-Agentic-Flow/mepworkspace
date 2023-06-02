@@ -17,6 +17,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { MepTreeComponent } from '@hcworkspace/shared/user-interface/mep-tree';
 import dxTreeView from 'devextreme/ui/tree_view';
 import { ManageDialogHandler } from './manage-dialog-handler';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
 @Component({
   selector: 'mep-hvac-standards',
@@ -43,6 +44,8 @@ export class StandardsComponent implements OnInit, OnDestroy {
   isDialogVisible$ = new BehaviorSubject(false);
   manageDialogHandler: ManageDialogHandler;
   isAddTreeItemPopoverVisible = false;
+  defaultBreadcrumbs: Breadcrumb[] = [];
+  breadcrumbs: Breadcrumb[] = [];
 
   constructor(
     private readonly hvacStandardsFacade: HvacStandardsFacade,
@@ -102,7 +105,21 @@ export class StandardsComponent implements OnInit, OnDestroy {
         }
       });
 
+    this.setupBreadcrumbs();
     this.setToolbarItems();
+  }
+
+  setupBreadcrumbs() {
+    this.defaultBreadcrumbs = [{
+      id: 'landingPageBreadcrumb',
+      name: this.translocoService.translate('hvacStandards.navigation.landing'),
+      path: '/'
+    },
+    {
+      id: 'standardsPageBreadcrumb',
+      name: this.translocoService.translate('hvacStandards.navigation.standards'),
+    }];
+    this.breadcrumbs = this.defaultBreadcrumbs;
   }
 
   setToolbarItems(): void {
@@ -189,8 +206,14 @@ export class StandardsComponent implements OnInit, OnDestroy {
       event.component.unselectAll();
       event.component.selectItem(event.itemData);
     });
+
     // if it doesn't have a pressureClassId, it's a standard
     if (!event.itemData.pressureClassId) {
+      this.breadcrumbs = [...this.defaultBreadcrumbs,
+      {
+        id: event.itemData.standardId,
+        name: event.itemData.name
+      }];
       if (this.selectedStandardItem?.standardId === event.itemData.standardId) {
         // Same item selected, nothing to do
         return;
@@ -208,6 +231,15 @@ export class StandardsComponent implements OnInit, OnDestroy {
       }
       this.selectedPressureClassItem = event.itemData;
       this.hvacStandardsFacade.setSelectedPressureClass(event.itemData.pressureClassId);
+      this.breadcrumbs = [...this.defaultBreadcrumbs,
+      {
+        id: event.node.parent.key,
+        name: event.node.parent.text
+      },
+      {
+        id: event.itemData.pressureClassId,
+        name: event.itemData.name
+      }];
     }
   }
 
@@ -218,6 +250,30 @@ export class StandardsComponent implements OnInit, OnDestroy {
   onItemExpanded(event): void {
     if (!this.expandedStandards.includes(event.node.key)) {
       this.expandedStandards.push(event.node.key);
+    }
+  }
+
+  onBreadcrumbSelected(event) {
+    // the breadcrumb selected event only returns the index of the breadcrumb clicked,
+    // so we need to determine the properties of navigation from the breadcrumbs themselves
+    switch (event) {
+      // standards root
+      case 1:
+        this.hvacStandardsFacade.setSelectedStandard(null);
+        this.mepTree.treeView.instance.unselectAll();
+        this.isPressureClassSelected$.next(false);
+        this.selectedPressureClassItem = null;
+        this.selectedStandardItem = null;
+        this.breadcrumbs = this.defaultBreadcrumbs;
+        break;
+      // standard selected
+      case 2:
+        const standardElement = document.querySelector(`.dx-treeview-item span[title='${this.breadcrumbs[event].name}']`) as HTMLElement;
+        standardElement.click();
+        break;
+      // we don't need to account for pressure class as the final breadcrumb cannot be selected
+      default:
+        return;
     }
   }
 

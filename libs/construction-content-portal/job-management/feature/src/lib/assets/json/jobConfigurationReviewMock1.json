@@ -19,7 +19,7 @@
     "businessRule": "Rule 2",
     "notes": null,
     "mapStatus": "Suggested Map",
-    "approvalStatus": "Not Approved"
+    "approvalStatus": "Approved"
   },
   {
     "id": 3,
@@ -30,7 +30,7 @@
     "businessRule": "Rule 1",
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": "Not Approved"
+    "approvalStatus": "Approved"
   },
   {
     "id": 4,
@@ -52,7 +52,7 @@
     "businessRule": "Rule 3",
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": "Not Approved"
+    "approvalStatus": "Approved"
   },
   {
     "id": 6,
@@ -74,7 +74,7 @@
     "businessRule": "Rule 3",
     "notes": null,
     "mapStatus": "Suggested Map",
-    "approvalStatus": "Not Approved"
+    "approvalStatus": "Approved"
   },
   {
     "id": 8,
@@ -85,7 +85,7 @@
     "businessRule": "Rule 3",
     "notes": null,
     "mapStatus": "User Input",
-    "approvalStatus": "Not Approved"
+    "approvalStatus": "Approved"
   },
   {
     "id": 9,

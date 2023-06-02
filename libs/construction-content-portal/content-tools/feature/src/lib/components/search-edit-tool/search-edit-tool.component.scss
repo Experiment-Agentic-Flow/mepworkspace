@@ -82,6 +82,32 @@
     border: 1px solid #ddd !important;
     border-bottom: none !important
   }
+  
+  // To Display filter and column chooser side by side
+  .dx-toolbar .dx-toolbar-items-container {
+    height: 0px;
+  }
+
+  .dx-toolbar .dx-toolbar-item {
+    padding: 0;
+    position: fixed;
+    z-index: 1;
+    margin-top: -40px;
+    margin-left: 40px;
+  }
+
+  .content-search-view .main-panel .applied-result-filter-panel {
+    position: fixed;
+    margin-left: 90px;
+  }
+  .applied-result-filter .title {
+    min-width: 75px;
+    line-height: 23px;
+  }
+  .applied-result-filter .content{
+    max-height: 25px;
+    overflow: auto;
+  }
 }
 
 .dispaly-block{

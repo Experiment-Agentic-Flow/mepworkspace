@@ -2,7 +2,6 @@
 
 #contentLifeCycleGrid {
   max-height: calc(100vh - 50px) !important;
-  min-width: 100%;
 }
 
 .row {
@@ -57,11 +56,6 @@
         width: 35%;
       }
     }
-  }
-
-  .dx-column-indicators {
-    margin-top: -5px !important;
-    margin-right: -15px;
   }
 
   .before-cell {
@@ -163,7 +157,6 @@
       font-style: normal;
       font-weight: 400;
       font-size: 14px;
-      height: 38px !important;
       color: $col_trimble_gray;
     }
   }
@@ -199,6 +192,8 @@
   .dx-column-indicators {
     padding: 14px 17px 0px 0px !important;
     float: right;
+    margin-top: -5px !important;
+    margin-right: -15px;
   }
 
   .dx-datagrid-text-content {
