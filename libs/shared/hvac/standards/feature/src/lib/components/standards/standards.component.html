@@ -2,6 +2,13 @@
   [mepSpinner]="isSpinnerVisible$ | async"
   mepSpinnerSize="medium">
 
+  <div class="breadcrumb-container">
+    <mep-breadcrumb
+      [breadcrumbList]="breadcrumbs"
+      (itemSelected)="onBreadcrumbSelected($event)">
+    </mep-breadcrumb>
+  </div>
+
   <as-split direction="horizontal" unit="pixel" gutterSize="0" class="split-container">
     <as-split-area size="284" id="standardsTreeArea">
       <create-popover-menu

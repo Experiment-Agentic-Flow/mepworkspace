@@ -21,12 +21,6 @@ import { JobTransformationDerivedUomModel } from '@hcworkspace/construction-cont
         <dxo-scrolling mode="infinite"></dxo-scrolling>
         <dxo-sorting mode="none"></dxo-sorting>
         <dxi-column
-          [width]="30"
-          caption="#"
-          dataField="id"
-          alignment = "left"
-        ></dxi-column>
-        <dxi-column
           [width]="270"
           caption="{{ t('derivedUom') }}"
           dataField="derivedUomName"
