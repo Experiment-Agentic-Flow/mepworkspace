@@ -101,6 +101,10 @@
       width: 87px;
     }
   }
+  .duplicateMessage {
+    color: red;
+    font-style: italic;
+  }
 }
 
 :host ::ng-deep #propertyValueToolContentList {
