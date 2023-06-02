@@ -301,6 +301,17 @@ export class OrderDetailsComponent implements OnInit {
     return null;
   }
 
+  minDateValidator(control: AbstractControl) {
+    const value = control?.value;
+    const isFutureDate = value < new Date();
+
+    if (isFutureDate === true && this.isFormValidationEnabled()) {
+      return { futureDate: true };
+    }
+
+    return null;
+  }
+
   maxLenghtValidator(control: AbstractControl) {
     const value = control?.value;
     const validation = typeof value === 'string' && value.length > 50;
@@ -332,6 +343,18 @@ export class OrderDetailsComponent implements OnInit {
   addressesAreValid() {
     this.isBillingValid = this.addressIsValid(this.billingComponent?.civicAddressForm);
     this.isDeliveryValid = this.addressIsValid(this.shippingComponent?.civicAddressForm);
+  }
+
+  contactEmailHasValue(): boolean{
+    return ((this.order.contactEmails === null || this.order.contactEmails?.length === 0) && this.orderForm.get('isEmailToSupplier').value);
+  }
+
+  requiredByDateIsNotInFuture(): boolean{
+    return this.orderForm.get('requiredByDate').errors?.futureDate && !this.orderForm.get('requiredByDate').errors?.required && (this.isSendSubmitted || this.isSyncSubmitted)
+  }
+
+  isRequiredByDateMissing(): boolean{
+    return (this.order.isDigital || !this.isOrderDraft || this.orderForm.get('isEmailToSupplier').value) && this.orderForm.get('requiredByDate').errors?.required
   }
 
   ngOnDestroy() {
@@ -367,7 +390,7 @@ export class OrderDetailsComponent implements OnInit {
       status: null,
       isEmailToSupplier: false,
       contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
-      requiredByDate: [null, [this.requiredValidator.bind(this)]],
+      requiredByDate: [null, [this.requiredValidator.bind(this), this.minDateValidator.bind(this)]],
       glCode: [null, [ERPFieldRequiredValidator]],
       vendorCode: [null, [ERPFieldRequiredValidator]],
       erpJobCode: [null, [ERPFieldRequiredValidator, this.maxLenghtValidator.bind(this)]],
@@ -464,4 +487,6 @@ export class OrderDetailsComponent implements OnInit {
   private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
     return Object.values(obj).every((val) => val === '' || val === null || val === undefined);
   }
+
+
 }

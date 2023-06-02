@@ -25,7 +25,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDrawingRenameCanvas = By.Id("canvasRenameCurrentDrawing");
     private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
     private By _byDrawingRenameCanvasCommitButton = By.CssSelector("[class=\"btn btn-primary\"]");
+    private By _byFollowTakeoffLink = By.Id("btnFollowTakeoffLink");
+    private By _byNoteAnnotationButton = By.Id("canvasToolNote");
     private By _byLengthAnnotationButton = By.Id("canvasToolLength");
+    private By _byLinkedView = By.Id("canvasLinkedView");
     private By _byPolarModeButton = By.Id("canvasToolPolar");
     private By _byPolygonAnnotationButton = By.Id("canvasToolPolygon");
     private By _byPolygonWorkspaceAnnotationButton = By.Id("canvasPolygonWorkspace");
@@ -61,8 +64,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
           ActionsHelper.Click(_byDimensionToolButton);
           break;
 
+        case "LinkedView":
+          ActionsHelper.Click(_byLinkedView);
+          break;
+
         case "Polygon":
           ActionsHelper.Click(_byPolygonAnnotationButton);
+          break;
+
+        case "Note":
+          ActionsHelper.Click(_byNoteAnnotationButton);
           break;
 
         case "PolygonWorkspace":
@@ -111,6 +122,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickDrawingRenameCommitButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvasCommitButton);
     public void ClickDrawingRenameButtonCanvas() => ActionsHelper.Click(_byDrawingRenameCanvas);
     public void ClickDrawingRenameTextFieldCanvas() => ActionsHelper.Click(_byDrawingRenameCanvasTextField);
+    public void ClickFollowTakeoffLink() => ActionsHelper.Click(_byFollowTakeoffLink);
     public void ClickVerticalLengthCommitButton() => ActionsHelper.Click(_byVerticalLengthCommitButton);
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(_byVerticalLengthTextField);
     public void SendKeysDrawingRenameTextField(string updatedDrawingName)
