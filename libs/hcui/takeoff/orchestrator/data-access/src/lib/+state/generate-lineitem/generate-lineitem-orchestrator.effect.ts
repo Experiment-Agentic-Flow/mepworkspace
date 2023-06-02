@@ -43,11 +43,11 @@ export class GenerateLineItemOrchestratorEffects {
           this.stateService.selectedNodesExtended$,
           this.automaticFittingsFacade.isFittingGenerationEnabled$
         ).pipe(
-          map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended,isAutoFittingsEnabled]) => {
+          map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended,isAutoFittingsEnabled]) => {            
             const estimateLineItem: EstimateLineItem = {
               ...action.estimateLineItem,
-              ...estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff),
               ...this.mapWbs(action.estimateLineItem, selectedNodesExtended),
+              ...estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff, action.estimateLineItem),
               annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
               drawingId: drawing?.id,
               drawingName: drawing?.name,

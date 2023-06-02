@@ -80,10 +80,8 @@ export class AssemblyTakeoffEffects {
         const line: Partial<EstimateLineItem> = {
           assemblyType: state.assemblyType,
           catalog: <Catalog>state.contentCatalog,
-          labor: 0,
-          netPrice: 0,
-          unitPrice: 0,
-          isAssembly: false // Will need to change to true once we add grid with assembly component information
+          isAssembly: true,
+          children: <any>state.assemblyItems
         };
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })
