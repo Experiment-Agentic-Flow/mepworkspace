@@ -223,11 +223,20 @@ describe('NotificationSettingsComponent', () => {
   });
 
   describe('onCancelBtnClick', () => {
-    it(`should call the method onCancelBtnClick `, () => {
-      createComponent();
-      const onCancelIntergrationSettingsSpy = spyOn(component, 'onCancelBtnClick').and.callThrough();
-      component.onCancelBtnClick();
-      expect(onCancelIntergrationSettingsSpy).toHaveBeenCalled();
+    [true, false].forEach((dialogReturnValue) => {
+      it(`should call the method onCancelBtnClick `, () => {
+        createComponent();
+        spyOn(dialogServiceStub, 'cancelWarningConfirmation').and.returnValue({
+          afterClosed$: of(dialogReturnValue),
+        });
+        const onCancelBtnClickSpy = spyOn(component, 'onCancelBtnClick').and.callThrough();
+        const onConfirmResetSpy = spyOn(component, 'onConfirmReset')
+        component.onCancelBtnClick();
+        expect(onCancelBtnClickSpy).toHaveBeenCalled();
+        if(dialogReturnValue) {
+          expect(onConfirmResetSpy).toHaveBeenCalled();
+        }
+      });
     });
   });
 
