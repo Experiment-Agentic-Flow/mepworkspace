@@ -1680,6 +1680,24 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
+  disableAnnotationGroupSelection(annotationGroupId: string) {
+    this.clearSelection();
+    this.forEachObject((obj) => {
+      if (obj.groupId === annotationGroupId) {
+        obj.set({
+          selectable: false,
+          hasControls: false,
+          hasBorders: false,
+        });
+      }
+    });
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  resetAllAnnotationsSelectionBehavior() {
+    this.utilities.enableAll();
+  }
+
   resetTakeoffSelectionBehavior() {
     this.forEachObject((obj) => {
       if (this.annotationObjectInfo.isLinked(obj)) {
