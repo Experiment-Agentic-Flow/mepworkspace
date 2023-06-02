@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { ConfirmationPopupService } from '../../services/confirmation-popup.service';
 import { take } from 'rxjs/operators';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 @Component({
   selector: 'mep-settings',
   templateUrl: './settings.component.html',
@@ -10,7 +10,7 @@ export class SettingsComponent {
   readonly translationBaseSelector = 'settings.settings';
   isNotificationSettingsVisible: Boolean = false;
 
-  constructor(private confirmationPopupService: ConfirmationPopupService) {}
+  constructor(private dialogService: MepDialogService) {}
 
   ngOnInit(): void {}
 
@@ -23,7 +23,7 @@ export class SettingsComponent {
   }
 
   public canDeactivate() {
-    const result = this.confirmationPopupService.showConfirmationDialog();
+    const result = this.dialogService.cancelWarningConfirmation();
     return new Promise((resolve) => {
       result.afterClosed$.pipe(take(1)).subscribe((dialogResult) => {
         resolve(dialogResult);

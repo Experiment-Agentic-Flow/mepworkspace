@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from
 import { IntegrationSettingsComponent } from './integration-settings.component';
 import { FormBuilder } from '@angular/forms';
 import { TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MockService } from 'ng-mocks';
@@ -118,9 +118,8 @@ describe('IntegrationSettingsComponent', () => {
   };
 
   const dialogServiceStub = MockService(MepDialogService, {
-    customDialog: () => ({ afterClosed$: of(true) }),
+    customDialog: () => ({ afterClosed$: EMPTY }),
   });
-
   beforeEach(async () => {
     const formBuilder: FormBuilder = new FormBuilder();
 
@@ -251,13 +250,23 @@ describe('IntegrationSettingsComponent', () => {
   });
 
   describe('onCancelIntergrationSettings', () => {
-    it(`should call the method onCancelIntergrationSettings `, () => {
-      createComponent();
-      const onCancelIntergrationSettingsSpy = spyOn(component, 'onCancelIntergrationSettings').and.callThrough();
-      component.onCancelIntergrationSettings();
-      expect(onCancelIntergrationSettingsSpy).toHaveBeenCalled();
+    [true, false].forEach((dialogReturnValue) => {
+      it(`should call the method onCancelIntergrationSettings `, () => {
+        createComponent();
+        spyOn(dialogServiceStub, 'cancelWarningConfirmation').and.returnValue({
+          afterClosed$: of(dialogReturnValue),
+        });
+        const onCancelIntergrationSettingsSpy = spyOn(component, 'onCancelIntergrationSettings').and.callThrough();
+        const onCancelFormSpy = spyOn(component, 'onCancelForm')
+        component.onCancelIntergrationSettings();
+        expect(onCancelIntergrationSettingsSpy).toHaveBeenCalled();
+        if(dialogReturnValue) {
+          expect(onCancelFormSpy).toHaveBeenCalled();
+        }
+      });
     });
   });
+  
 
   it('should show saved toast message', () => {
     const message = 'Settings have been saved successfully';
