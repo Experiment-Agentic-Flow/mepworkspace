@@ -1,7 +1,7 @@
 [
     {
         "id": 1,
-        "manufacturer": "Manufacturer 1",
+        "manufacturer": "Spiro Tech",
         "requestSource": [
             {
                 "name": 32323
@@ -61,7 +61,7 @@
     },
     {
         "id": 2,
-        "manufacturer": "Manufacturer 3",
+        "manufacturer": "Signify",
         "requestSource": [
             {
                 "name": 48348
@@ -163,7 +163,7 @@
     },
     {
         "id": 3,
-        "manufacturer": "Manufacturer 4",
+        "manufacturer": "Crompton Lamps",
         "requestSource": [
             {
                 "name": 734734
@@ -184,7 +184,7 @@
         "header": [
             {
                 "name": "Manufacturer Name"
-            }, 
+            },
             {
                 "name": "URL"
             },
@@ -286,7 +286,7 @@
     },
     {
         "id": 4,
-        "manufacturer": "Manufacturer 6",
+        "manufacturer": "AlphaInnoTec",
         "requestSource": [
             {
                 "name": 237237
@@ -367,7 +367,7 @@
     },
     {
         "id": 5,
-        "manufacturer": "Manufacturer 7",
+        "manufacturer": "Marshall-Tufflex Ltd",
         "requestSource": [
             {
                 "name": 23562365
@@ -406,7 +406,7 @@
     },
     {
         "id": 6,
-        "manufacturer": "Manufacturer 8",
+        "manufacturer": "Rolec Services Ltd",
         "requestSource": [
             {
                 "name": 2367236
@@ -508,7 +508,7 @@
     },
     {
         "id": 7,
-        "manufacturer": "Manufacturer 9",
+        "manufacturer": "Thorn Lighting",
         "requestSource": [
             {
                 "name": 236236
@@ -529,7 +529,7 @@
         "header": [
             {
                 "name": "Manufacturer Name"
-            }, 
+            },
             {
                 "name": "URL"
             },
@@ -631,7 +631,7 @@
     },
     {
         "id": 8,
-        "manufacturer": "Manufacturer 10",
+        "manufacturer": "Wago Limited",
         "requestSource": [
             {
                 "name": 2367237
@@ -681,6 +681,1872 @@
             }
         ],
         "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 9,
+        "manufacturer": "Spiro Tech",
+        "requestSource": [
+            {
+                "name": 32323
+            },
+            {
+                "name": 483748
+            }
+        ],
+        "header": [
+            {
+                "name": "Manufacturer Name"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "Signify"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "Signify 2"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 10,
+        "manufacturer": "Signify",
+        "requestSource": [
+            {
+                "name": 48348
+            },
+            {
+                "name": 823923
+            },
+            {
+                "name": 2389392
+            },
+            {
+                "name": 734673
+            }
+        ],
+        "header": [
+            {
+                "name": "URL"
+            },
+            {
+                "name": "UCC(s)"
+            },
+            {
+                "name": "Address"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "UCC 1"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "UCC 2"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 11,
+        "manufacturer": "Spiro Tech",
+        "requestSource": [
+            {
+                "name": 32323
+            },
+            {
+                "name": 483748
+            }
+        ],
+        "header": [
+            {
+                "name": "Manufacturer Name"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "Signify"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "Signify 2"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 12,
+        "manufacturer": "Signify",
+        "requestSource": [
+            {
+                "name": 48348
+            },
+            {
+                "name": 823923
+            },
+            {
+                "name": 2389392
+            },
+            {
+                "name": 734673
+            }
+        ],
+        "header": [
+            {
+                "name": "URL"
+            },
+            {
+                "name": "UCC(s)"
+            },
+            {
+                "name": "Address"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "UCC 1"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "UCC 2"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 13,
+        "manufacturer": "Crompton Lamps",
+        "requestSource": [
+            {
+                "name": 734734
+            },
+            {
+                "name": 82737832
+            },
+            {
+                "name": 7382732
+            },
+            {
+                "name": 32872378
+            },
+            {
+                "name": 23783276
+            }
+        ],
+        "header": [
+            {
+                "name": "Manufacturer Name"
+            },
+            {
+                "name": "URL"
+            },
+            {
+                "name": "UCC(s)"
+            },
+            {
+                "name": "Address"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "Signify"
+            },
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "UCC 1"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "Signify 2"
+            },
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "UCC 2"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 14,
+        "manufacturer": "AlphaInnoTec",
+        "requestSource": [
+            {
+                "name": 237237
+            },
+            {
+                "name": 2367237
+            },
+            {
+                "name": 2762376
+            }
+        ],
+        "header": [
+            {
+                "name": "URL"
+            },
+            {
+                "name": "UCC(s)"
+            },
+            {
+                "name": "Address"
+            }
+        ],
+        "before": [
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "UCC 1"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            }
+        ],
+        "after": [
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "UCC 2"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 15,
+        "manufacturer": "Marshall-Tufflex Ltd",
+        "requestSource": [
+            {
+                "name": 23562365
+            }
+        ],
+        "header": [
+            {
+                "name": "Manufacturer Name"
+            }
+        ],
+        "before": [
+            {
+                "name": "Signify"
+            }
+        ],
+        "after": [
+            {
+                "name": "Signify 2"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 16,
+        "manufacturer": "Rolec Services Ltd",
+        "requestSource": [
+            {
+                "name": 2367236
+            },
+            {
+                "name": 26237
+            },
+            {
+                "name": 236523
+            },
+            {
+                "name": 23652356
+            }
+        ],
+        "header": [
+            {
+                "name": "URL"
+            },
+            {
+                "name": "UCC(s)"
+            },
+            {
+                "name": "Address"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "UCC 1"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "UCC 2"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 17,
+        "manufacturer": "Thorn Lighting",
+        "requestSource": [
+            {
+                "name": 236236
+            },
+            {
+                "name": 27237623
+            },
+            {
+                "name": 27237623
+            },
+            {
+                "name": 2376237
+            },
+            {
+                "name": 23762367
+            }
+        ],
+        "header": [
+            {
+                "name": "Manufacturer Name"
+            },
+            {
+                "name": "URL"
+            },
+            {
+                "name": "UCC(s)"
+            },
+            {
+                "name": "Address"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "Signify"
+            },
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "UCC 1"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "Signify 2"
+            },
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "UCC 2"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 18,
+        "manufacturer": "Wago Limited",
+        "requestSource": [
+            {
+                "name": 2367237
+            },
+            {
+                "name": 23652365
+            }
+        ],
+        "header": [
+            {
+                "name": "URL"
+            },
+            {
+                "name": "Address"
+            }
+        ],
+        "before": [
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            }
+        ],
+        "after": [
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 19,
+        "manufacturer": "Spiro Tech",
+        "requestSource": [
+            {
+                "name": 32323
+            },
+            {
+                "name": 483748
+            }
+        ],
+        "header": [
+            {
+                "name": "Manufacturer Name"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "Signify"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "Signify 2"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 20,
+        "manufacturer": "Signify",
+        "requestSource": [
+            {
+                "name": 48348
+            },
+            {
+                "name": 823923
+            },
+            {
+                "name": 2389392
+            },
+            {
+                "name": 734673
+            }
+        ],
+        "header": [
+            {
+                "name": "URL"
+            },
+            {
+                "name": "UCC(s)"
+            },
+            {
+                "name": "Address"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "UCC 1"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "UCC 2"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 21,
+        "manufacturer": "Spiro Tech",
+        "requestSource": [
+            {
+                "name": 32323
+            },
+            {
+                "name": 483748
+            }
+        ],
+        "header": [
+            {
+                "name": "Manufacturer Name"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "Signify"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "Signify 2"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 22,
+        "manufacturer": "Signify",
+        "requestSource": [
+            {
+                "name": 48348
+            },
+            {
+                "name": 823923
+            },
+            {
+                "name": 2389392
+            },
+            {
+                "name": 734673
+            }
+        ],
+        "header": [
+            {
+                "name": "URL"
+            },
+            {
+                "name": "UCC(s)"
+            },
+            {
+                "name": "Address"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "UCC 1"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "UCC 2"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 23,
+        "manufacturer": "Crompton Lamps",
+        "requestSource": [
+            {
+                "name": 734734
+            },
+            {
+                "name": 82737832
+            },
+            {
+                "name": 7382732
+            },
+            {
+                "name": 32872378
+            },
+            {
+                "name": 23783276
+            }
+        ],
+        "header": [
+            {
+                "name": "Manufacturer Name"
+            },
+            {
+                "name": "URL"
+            },
+            {
+                "name": "UCC(s)"
+            },
+            {
+                "name": "Address"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "Signify"
+            },
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "UCC 1"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "Signify 2"
+            },
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "UCC 2"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 24,
+        "manufacturer": "AlphaInnoTec",
+        "requestSource": [
+            {
+                "name": 237237
+            },
+            {
+                "name": 2367237
+            },
+            {
+                "name": 2762376
+            }
+        ],
+        "header": [
+            {
+                "name": "URL"
+            },
+            {
+                "name": "UCC(s)"
+            },
+            {
+                "name": "Address"
+            }
+        ],
+        "before": [
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "UCC 1"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            }
+        ],
+        "after": [
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "UCC 2"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 25,
+        "manufacturer": "Marshall-Tufflex Ltd",
+        "requestSource": [
+            {
+                "name": 23562365
+            }
+        ],
+        "header": [
+            {
+                "name": "Manufacturer Name"
+            }
+        ],
+        "before": [
+            {
+                "name": "Signify"
+            }
+        ],
+        "after": [
+            {
+                "name": "Signify 2"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 26,
+        "manufacturer": "Rolec Services Ltd",
+        "requestSource": [
+            {
+                "name": 2367236
+            },
+            {
+                "name": 26237
+            },
+            {
+                "name": 236523
+            },
+            {
+                "name": 23652356
+            }
+        ],
+        "header": [
+            {
+                "name": "URL"
+            },
+            {
+                "name": "UCC(s)"
+            },
+            {
+                "name": "Address"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "UCC 1"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "UCC 2"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 27,
+        "manufacturer": "Thorn Lighting",
+        "requestSource": [
+            {
+                "name": 236236
+            },
+            {
+                "name": 27237623
+            },
+            {
+                "name": 27237623
+            },
+            {
+                "name": 2376237
+            },
+            {
+                "name": 23762367
+            }
+        ],
+        "header": [
+            {
+                "name": "Manufacturer Name"
+            },
+            {
+                "name": "URL"
+            },
+            {
+                "name": "UCC(s)"
+            },
+            {
+                "name": "Address"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "Signify"
+            },
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "UCC 1"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "Signify 2"
+            },
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "UCC 2"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 28,
+        "manufacturer": "Wago Limited",
+        "requestSource": [
+            {
+                "name": 2367237
+            },
+            {
+                "name": 23652365
+            }
+        ],
+        "header": [
+            {
+                "name": "URL"
+            },
+            {
+                "name": "Address"
+            }
+        ],
+        "before": [
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            }
+        ],
+        "after": [
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 29,
+        "manufacturer": "Spiro Tech",
+        "requestSource": [
+            {
+                "name": 32323
+            },
+            {
+                "name": 483748
+            }
+        ],
+        "header": [
+            {
+                "name": "Manufacturer Name"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "Signify"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "Signify 2"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            }
+        ]
+    },
+    {
+        "id": 30,
+        "manufacturer": "Signify",
+        "requestSource": [
+            {
+                "name": 48348
+            },
+            {
+                "name": 823923
+            },
+            {
+                "name": 2389392
+            },
+            {
+                "name": 734673
+            }
+        ],
+        "header": [
+            {
+                "name": "URL"
+            },
+            {
+                "name": "UCC(s)"
+            },
+            {
+                "name": "Address"
+            },
+            {
+                "name": "Parent Manufacturer"
+            }
+        ],
+        "before": [
+            {
+                "name": "http//dwwd.com"
+            },
+            {
+                "name": "UCC 1"
+            },
+            {
+                "name": "San Diego, CA 92012"
+            },
+            {
+                "name": "Signify XYZ"
+            }
+        ],
+        "after": [
+            {
+                "name": "http//dsdsd.com"
+            },
+            {
+                "name": "UCC 2"
+            },
+            {
+                "name": "E2 403, San Diego, CA"
+            },
+            {
+                "name": "XYZ"
+            }
+        ],
+        "submitted": [
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            },
+            {
+                "date": "04/05/23"
+            }
+        ],
+        "submittedBy": [
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            },
+            {
+                "name": "Jane Trimble"
+            }
+        ],
+        "status": [
+            {
+                "state": "Approved"
+            },
+            {
+                "state": "Approved"
+            },
             {
                 "state": "Approved"
             },

@@ -330,5 +330,10 @@
     "jobConfigurationPreview": "Job Configuration Preview",
     "headerMappingAndBusinessReview": "Header Mapping And Business Rule Review",
     "headerMappingAndBusinessRework": "Header Mapping And Business Rule Rework"
+  },
+  "contentEnhancementRequest": {
+    "componentGroup": "Component Group",
+    "productClass": "Product Class",
+    "productType": "Product Type"
   }
 }

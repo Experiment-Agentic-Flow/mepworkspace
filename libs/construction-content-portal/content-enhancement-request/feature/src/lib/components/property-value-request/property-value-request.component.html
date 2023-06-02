@@ -1,5 +1,4 @@
-<div *transloco="let t; read: translationBaseSelector">
-  <div class="manufacture-grid">
+<div class="manufacture-grid" *transloco="let t; read: translationBaseSelector">
     <dx-data-grid 
       id="propertyValueRequest" 
       [dataSource]="propertyValueRequestData" 
@@ -44,14 +43,14 @@
         </dx-button>
       </dxi-item>
     </dxo-toolbar>
-
-      <dxi-column [minWidth]="270" caption="{{ t('property.valueType') }}" dataField="propertyValueType" [allowEditing]="false"></dxi-column>
-      <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" cellTemplate="requestSourceCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-      <dxi-column caption="{{ t('property.valueBefore') }}" dataField="propertyValueBefore" cellTemplate="beforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-      <dxi-column caption="{{ t('property.valueAfter') }}" dataField="propertyValueAfter" cellTemplate="afterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-      <dxi-column caption="{{ t('submittedOn') }}" dataField="submittedOn" cellTemplate="submittedCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-      <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy"  cellTemplate="submittedByCellTemplate" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
-      <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+    <dxo-scrolling mode="infinite"></dxo-scrolling>  
+    <dxi-column [minWidth]="270" caption="{{ t('property.valueType') }}" dataField="propertyValueType" [allowEditing]="false"></dxi-column>
+    <dxi-column caption="{{ t('requestSource') }}" dataField="requestSource" cellTemplate="requestSourceCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+    <dxi-column caption="{{ t('property.valueBefore') }}" dataField="propertyValueBefore" cellTemplate="beforeCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+    <dxi-column caption="{{ t('property.valueAfter') }}" dataField="propertyValueAfter" cellTemplate="afterCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+    <dxi-column caption="{{ t('submittedOn') }}" dataField="submittedOn" cellTemplate="submittedCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+    <dxi-column caption="{{ t('submittedBy') }}" dataField="submittedBy" cellTemplate="submittedByCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
+    <dxi-column caption="{{ t('status') }}" dataField="status" cellTemplate="statusCellTemplate" [allowSorting]="false" [allowHeaderFiltering]="false" [allowEditing]="false"></dxi-column>
 
       <div *dxTemplate="let cell of 'requestSourceCellTemplate'">
         <div class="showBordersRows" *ngFor="let col of cell.data.requestSource; let i = index">
@@ -93,5 +92,4 @@
       </div>
 
     </dx-data-grid>
-  </div>
 </div>
