@@ -26,7 +26,7 @@ namespace analyticsPortal_e2e.Pages
     private By _byAlertsRightPanelTitle = By.Id("alerts-default-header");
     private By _byAddNewButton = By.Id("alertsButtonAddNew");
     private By _byAlertSetupDescription = By.Id("alertSetupDescription");       // ~~~~~~~~~ Page 1
-    private By _byPageNumberText = By.CssSelector("#alertSetupStep > em");      // page number on all pages
+    private By _byPageNumberText = By.CssSelector("#alertSetupStep > em");    
     private By _byPage4NumberText = By.CssSelector("#alertSetupStep");
     private By _byItemSearchRadioButton = By.Id("alertSetupMonitorSearch");
     private By _byDailyRadioButton = By.Id("alertSetupTriggerDaily");
@@ -37,17 +37,18 @@ namespace analyticsPortal_e2e.Pages
     private By _byDateRange = By.Id("alertSetupDateRange");
     private By _byPage1NextButton = By.Id("alertSetupNext1");
     private By _byFiltersCatalogComboBox = By.CssSelector("div > div[role= 'combobox']:nth-child(2) > input");    //  ~~~~~~~~~ Page 2
-    private By _byFiltersSelectAllButton = By.Id("alertSetupClearAllCatalogs");
+    private By _byFiltersSelectAllButton = By.Id("alertSetupSelectAllCatalogs");
     private By _byAlertState = By.Id("alertSetupInputState");
-    private By _byFiltersStatePage2 =
-      By.CssSelector("#step-2 > div > form > div > div > div > div:nth-child(3) > ng-select > div > div > div.ng-value > span");
-    private By _byFiltersCountiesPage2 =
-      By.CssSelector("#step-2 > div > form > div > div > div > div:nth-child(5) > ng-select > div > div > div.ng-value > span");
-    private By _byFiltersCatalogPage2 = By.CssSelector("#step-2 > div > form > div > div > div > div:nth-child(7) > ng-select > div > div");
+    private By _byFiltersStatePage2 = By.CssSelector("#step-2 div:nth-child(3) > ng-select div.ng-value-container");  // updated
+    // By.CssSelector("#step-2 > div > form > div > div > div > div:nth-child(3) > ng-select > div > div > div.ng-value > span");
+    private By _byFiltersCountiesPage2 = By.CssSelector("#step-2 div:nth-child(5) > ng-select div.ng-value-container"); // updated
+    //By.CssSelector("#step-2 > div > form > div > div > div > div:nth-child(5) > ng-select > div > div > div.ng-value > span");
+    private By _byFiltersCatalogPage2 = By.CssSelector("#step-2 div:nth-child(7) > ng-select div.ng-value-container");  // updated
+      //By.CssSelector("#step-2 > div > form > div > div > div > div:nth-child(7) > ng-select > div > div");
 
     private By _byPage2NextButton = By.Id("alertSetupNext2");
-    private By _byAlertNameTextBox = By.Id("trigger-name");             // ~~~~~~~~~~~~  Page 3
-    private By _byNotificationEnddateTextBox = By.CssSelector("input#alertSetupInputEndDate");
+    private By _byAlertNameTextPg3 = By.Id("alertSetupInputName");                               // ~~~~~~~~~~~~  Page 3
+    private By _byNotificationEnddatePg3 = By.Id("alertSetupInputEndDate");               // By.CssSelector("input#alertSetupInputEndDate");
     private By _byNotificationEnddateTextBox2 = By.CssSelector("#step-3 > div > form > div > div > div:nth-child(2)");
     private By _byEmailNotificationTextBox = By.Id("alertSetupSelectEmailSharing");
     private By _byEmailNotificationAddEmail = By.CssSelector("#alertSetupSelectEmailSharing > div > div > div.ng-input > input");
@@ -56,9 +57,9 @@ namespace analyticsPortal_e2e.Pages
     private By _bySummaryDailyRadioButton = By.Id("alertSetupSummaryTriggerDaily");
     private By _bySummaryFiltersStatesID = By.Id("alertSetupSummaryStates");
     private By _bySummaryFiltersCatalogsID = By.Id("alertSetupSummaryCatalogs");
-    //private By _bySummaryFiltersCounties = By.Id("alertSetupSummaryCounties");
-    //private By _bySummaryAlertName = By.Id("alertSetupSummaryName");
-    //private By _bySummaryEndDate = By.Id("alertSetupSummaryEndDate");
+    private By _bySummaryFiltersCountiesID = By.Id("alertSetupSummaryCounties");
+    private By _bySummaryAlertNameID = By.Id("alertSetupSummaryName");
+    private By _bySummaryEndDateID = By.Id("alertSetupSummaryEndDate");
     private By _bySummaryFiltersStates = By.CssSelector("form.setup-form > div > div > div:nth-child(3) > div:nth-child(2)");
     private By _bySummaryFiltersCounties = By.CssSelector("form.setup-form > div > div > div:nth-child(3) > div:nth-child(4) > div");
     private By _bySummaryFiltersCatalogs = By.CssSelector("form.setup-form > div > div > div:nth-child(3) > div:nth-child(6) > div");
@@ -66,8 +67,8 @@ namespace analyticsPortal_e2e.Pages
     private By _bySummaryEndDate = By.CssSelector("div.form-group > input[id='alertSetupSummaryEndDate']");
     private By _bySummaryEmail = By.Id("alertSetupSummaryEmail");
     private By _byPage4CancelButton = By.Id("alertSetupCancel4");
-    private By _byPage4BackButton = By.Id("alertSetupSubmit");
-    private By _bySubmitButton = By.Id("alertSetupBack4");   // Id("alertSetupBack4");
+    private By _byPage4BackButton = By.Id("alertSetupBack4");
+    private By _bySubmitButton = By.Id("alertSetupSubmit"); 
     public string ReturnFilterStateText => WebDriver.FindElement(_bySummaryFiltersStatesID).Text;
 
     IWebElement filterState => WebDriver.FindElement(_bySummaryFiltersStatesID);
@@ -80,13 +81,16 @@ namespace analyticsPortal_e2e.Pages
     #endregion
 
     #region Methods
-    public string GetSummaryStatesText() => ActionsHelper.ReturnCssValue(_bySummaryFiltersStates, "Value");
-    public string GetSummaryCountiesText() => ActionsHelper.ReturnCssValue(_bySummaryFiltersCounties, "Text");
-    public string GetSummaryStatesAttribute1() => ActionsHelper.ReturnAttributeValue(_bySummaryFiltersStatesID, "Value");
+    public string GetSummaryStatesText() => ActionsHelper.ReturnAttributeValue(_bySummaryFiltersStates, "value");
+    public string GetSummaryCountiesText() => ActionsHelper.ReturnAttributeValue(_bySummaryFiltersCountiesID, "value");
+    public string GetSummaryStatesAttribute1() => ActionsHelper.ReturnAttributeValue(_bySummaryFiltersStatesID, "value");
     public string GetSummaryStatesAttribute2() => ActionsHelper.ReturnAttributeValue(_bySummaryFiltersStatesID, "value");
     public bool IsSummaryCountiesTextPresent() => ActionsHelper.IsElementTextPresent(_bySummaryFiltersCounties, "All");
-    public string GetTriggerCount2() => ActionsHelper.ReturnAttributeValue(_byTriggerCount, "Disabled");
-    public string GetDateRange() => ActionsHelper.ReturnAttributeValue(_byDateRange, "Disabled"); 
+    public string IsTriggerCountDisabled() => ActionsHelper.ReturnAttributeValue(_byTriggerCount, "Disabled");
+    public string GetTriggerCount() => ActionsHelper.ReturnAttributeValue(_byTriggerCount, "value");
+    public string IsDateRangeDisabled() => ActionsHelper.ReturnAttributeValue(_byDateRange, "Disabled");
+    public string GetDateRangeText() => ActionsHelper.ReturnAttributeValue(_byDateRange, "value");
+    //public string GetDateRange() => ActionsHelper.ReturnAttributeValue(_byDateRange, "value");
     public bool Rbutton(string elementId) => ActionsHelper.ReturnIsElementSelected(By.Id(elementId));
     public string Txt(string elementId) => ActionsHelper.ReturnText(By.Id(elementId));
     public void MoveToSubmitBtn() => ActionsHelper.MoveToElement(_bySubmitButton);
@@ -113,8 +117,7 @@ namespace analyticsPortal_e2e.Pages
     public void SelectDailyRadioButton() => ActionsHelper.Click(_byDailyRadioButton);
     public void SelectWeeklyRadioButton() => ActionsHelper.Click(_byWeeklyRadioButton);
     public void SelectMonthlyRadioButton() => ActionsHelper.Click(_byMonthlyRadioButton);
-    public void SelectCountRadioButton() => ActionsHelper.Click(_byTriggerCountRadioButton);
-    public string GetDateRangeText() => ActionsHelper.ReturnText(_byDateRange);                     
+    public void SelectCountRadioButton() => ActionsHelper.Click(_byTriggerCountRadioButton);                    
     public void ClickPage1NextButton() => ActionsHelper.Click(_byPage1NextButton);
     public void ClickFiltersCatalogComboxBox() => ActionsHelper.Click(_byFiltersCatalogComboBox);    // ~~~~~~~~~~~ Page 2
     public string ReturnFiltersStateText() => ActionsHelper.ReturnText(_byFiltersStatePage2);
@@ -123,7 +126,8 @@ namespace analyticsPortal_e2e.Pages
     public string ReturnFiltersCatalogText() => ActionsHelper.ReturnText(_byFiltersCatalogPage2);
     public void ClickFiltersSelectAllButton() => ActionsHelper.Click(_byFiltersSelectAllButton);
     public void ClickPage2NextButton() => ActionsHelper.Click(_byPage2NextButton);
-    public string ReturnNotificationEndDate() => ActionsHelper.ReturnText(_byNotificationEnddateTextBox);     //  ~~~~~~~~  Page 3
+    public string ReturnAlertNamePg3() => ActionsHelper.ReturnAttributeValue(_byAlertNameTextPg3, "value");             //  ~~~~~  Page 3
+    public string ReturnNotificationEndDatePg3() => ActionsHelper.ReturnAttributeValue(_byNotificationEnddatePg3, "value");     
     public string ReturnNotificationEndDate2() => ActionsHelper.ReturnText(_byNotificationEnddateTextBox2);
     public string ReturnNotificationEmailAddresses() => ActionsHelper.ReturnText(_byEmailNotificationTextBox);
     public void ClickPage3NextButton() => ActionsHelper.Click(_byPage3NextButton);
@@ -131,9 +135,9 @@ namespace analyticsPortal_e2e.Pages
     public bool SummaryTriggerDaily() => ActionsHelper.ReturnIsElementSelected(_bySummaryDailyRadioButton);
     public string SummaryFiltersStates() => ActionsHelper.ReturnText(_bySummaryFiltersStates);
     public string SummaryFiltersCounties() => ActionsHelper.ReturnText(_bySummaryFiltersCounties);
-    public string SummaryFiltersCatalogs() => ActionsHelper.ReturnText(_bySummaryFiltersCatalogsID);
-    public string SummaryAlertName() => ActionsHelper.ReturnText(_bySummaryAlertName);
-    public string SummaryNotificationEndDate() => ActionsHelper.ReturnText(_bySummaryEndDate);
+    public string SummaryFiltersCatalogs() => ActionsHelper.ReturnAttributeValue(_bySummaryFiltersCatalogsID, "value");
+    public string SummaryAlertName() => ActionsHelper.ReturnAttributeValue(_bySummaryAlertNameID, "value");
+    public string SummaryNotificationEndDate() => ActionsHelper.ReturnAttributeValue(_bySummaryEndDateID, "value");
     public string SummaryEmails() => ActionsHelper.ReturnText(_bySummaryEmail);
 
     public void AlertsPageClickableWait()
@@ -166,13 +170,13 @@ namespace analyticsPortal_e2e.Pages
     }
     public void EnterAlertName(string name)
     {
-      ActionsHelper.Click(_byAlertNameTextBox);
-      ActionsHelper.SendKeys(_byAlertNameTextBox, name);
+      ActionsHelper.Click(_byAlertNameTextPg3);
+      ActionsHelper.SendKeys(_byAlertNameTextPg3, name);
     }
     public void EnterNotificationEndDate(string endDate)
     {
-      ActionsHelper.Click(_byNotificationEnddateTextBox);
-      ActionsHelper.SendKeys(_byNotificationEnddateTextBox, endDate);
+      ActionsHelper.Click(_byNotificationEnddatePg3);
+      ActionsHelper.SendKeys(_byNotificationEnddatePg3, endDate);
     }
 
     public void AddEmailAddress(string addEmail)
