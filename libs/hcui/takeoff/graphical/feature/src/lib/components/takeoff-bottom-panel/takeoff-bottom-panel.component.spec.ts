@@ -21,6 +21,7 @@ import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
 import { CustomItemsTakeoffComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 
 describe('GraphicalPanelBottomComponent', () => {
@@ -547,8 +548,8 @@ describe('GraphicalPanelBottomComponent', () => {
     });
 
     [
-      { isOpen: false, lineItemId: "12384",  isAnnotationDetailsPanelVisible: false },
-      { isOpen: true, lineItemId: "987634",  isAnnotationDetailsPanelVisible: false },
+      { isOpen: false, lineItem: <EstimateLineItem>{ id: '12384' }, isAnnotationDetailsPanelVisible: false },
+      { isOpen: true, lineItem: <EstimateLineItem>{ id: '987634' }, isAnnotationDetailsPanelVisible: false },
     ].forEach((testCase) => {
       it('should emit an event when annotation link snackbar open status is changed from audit trail', () => {
         fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
