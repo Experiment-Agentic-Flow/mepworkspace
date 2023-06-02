@@ -14,5 +14,58 @@
   },
   "leftNavigation": {
     "takeoff": "Takeoff"
+  },
+  "takeoff": {
+    "footer": {
+      "rectangle": "Rectangle",
+      "circle": "Circle",
+      "note": "Note",
+      "pan": "Pan",
+      "select": "Select",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "actualSize": "Actual Size",
+      "fitToWindow": "Fit to Window",
+      "polygon": "Polygon",
+      "area": "Area",
+      "dimension": "Dimension",
+      "arrow": "Arrow",
+      "rectangleWorkspace": "Rectangular Workspace",
+      "polygonWorkspace": "Polygon Workspace",
+      "highlighter": "Highlighter",
+      "freeHandHighlighter": "Freehand Highlighter",
+      "linkedView": "Linked View",
+      "count": "Count",
+      "length": "Length",
+      "autoCount": "Auto Count",
+      "automateTakeoff": "Automate Takeoff",
+      "activatePolarMode": "Activate Polar Mode",
+      "deactivatePolarMode": "Deactivate Polar Mode",
+      "searchResults": "Search Results",
+      "activateCrosshair": "Show Crosshairs",
+      "deactivateCrosshair": "Hide Crosshairs",
+      "hideAnnotations": "Hide Annotations",
+      "showAnnotations": "Show Annotations",
+      "keyboardShortcuts": "Keyboard Shortcuts:",
+      "showOrHideHelpMenu": "Show / hide this help menu",
+      "autoCountSearch": "New Auto Count Search",
+      "disconnect": "Disconnected Length Measurement",
+      "uncount": "Uncounted Points",
+      "undo": "Undo",
+      "copy": "Copy",
+      "paste": "Paste",
+      "addToRun": "Add to Run",
+      "previousDrawing": "Previous Drawing",
+      "nextDrawing": "Next Drawing",
+      "previouslySelectedDrawing": "Previously Viewed Drawing",
+      "nextSelectedDrawing": "Subsequently Viewed Drawing",
+      "setActiveStyle": "Set Active Style",
+      "setActiveLayer": "Set Active Layer"
+    },
+    "drawingScale": {
+      "noScale": "No Scale",
+      "noScaleSet": "No Scale Set",
+      "calibrateDrawing": "Calibrate Drawing"
+    }
   }
 }

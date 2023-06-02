@@ -14,11 +14,11 @@ export class TakeoffContainerComponent implements OnInit {
   canvasSplitSize: number;
   splitSizeStorageKey = 'vicoNext_takeOffManager_splitSize';
 
-  constructor(private localStorageService: LocalStorageService) { }
+    constructor(private localStorageService: LocalStorageService) { }
 
   ngOnInit(): void {
     this.getLatestSplitSize();
-  }
+ }
 
   onDragEnd(e: { sizes: number[] }) {
     this.localStorageService.set(this.splitSizeStorageKey, e.sizes[1]);
