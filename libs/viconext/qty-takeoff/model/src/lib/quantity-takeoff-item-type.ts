@@ -1,5 +1,5 @@
 export enum QuantityTakeoffItemType {
-  manual,
+  manual = 1, // Start at 1 instead of storing value 0 in the store.
   beamProfiled,
   beamRectangular,
   cableTray,
