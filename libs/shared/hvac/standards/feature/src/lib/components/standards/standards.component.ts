@@ -174,7 +174,9 @@ export class StandardsComponent implements OnInit, OnDestroy {
   }
 
   openAddPressureDialog(): void {
-    //TODO - to implement
+    this.dialogParameters = this.manageDialogHandler.createAddPressureDialog();
+    this.isDialogVisible$.next(true);
+    this.dialog.instance.show();
   }
 
   private getEditItemTooltip(): string {

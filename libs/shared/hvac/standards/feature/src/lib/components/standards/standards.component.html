@@ -9,6 +9,7 @@
         (onOutsideClick)="isAddTreeItemPopoverVisible=false"
         (onAddStandardClick)="openAddStandardDialog()"
         (onAddPressureClick)="openAddPressureDialog()"
+        [isAddPressureDisabled]="!selectedStandardItem && !selectedPressureClassItem"
         >
       </create-popover-menu>
 
