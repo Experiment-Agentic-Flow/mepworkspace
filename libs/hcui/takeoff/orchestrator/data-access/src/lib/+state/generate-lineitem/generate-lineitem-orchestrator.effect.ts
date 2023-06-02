@@ -43,17 +43,19 @@ export class GenerateLineItemOrchestratorEffects {
           this.stateService.selectedNodesExtended$,
           this.automaticFittingsFacade.isFittingGenerationEnabled$
         ).pipe(
-          map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended,isAutoFittingsEnabled]) => {            
-            const estimateLineItem: EstimateLineItem = {
+          map(([activeTakeoff, annotationGroup, drawing, estimateId, selectedNodesExtended,isAutoFittingsEnabled]) => {  
+
+            const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
-              ...this.mapWbs(action.estimateLineItem, selectedNodesExtended),
               ...estimateLineItemMapper.mapToEstimateLineItem(activeTakeoff, action.estimateLineItem),
               annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
               drawingId: drawing?.id,
               drawingName: drawing?.name,
               estimateId: estimateId,
-            } as EstimateLineItem;
+            };
 
+            //cant map assembly children wbs data until the child assembly items have been mapped. 
+            const estimateLineItem: EstimateLineItem = {...this.mapWbs(partialEstimateLineItem, selectedNodesExtended)} as EstimateLineItem;
             //When auto fittings generation has been ENABLED and has a length based annotation that was drawing on the canvas.
             //Dispatch an action to request for automatic fittings to be generated
             if (isAutoFittingsEnabled && estimateLineItem.annotationGroupId && estimateLineItem.measureType === ItemMeasureType.Length){
