@@ -17,6 +17,7 @@ export class PropertyValueEditingToolComponent implements OnInit {
   public newPropertyValue: string;
   public newPropertyDescription: string;
   public maxLength: number = 100;
+  public duplicateIndicator:boolean = false;
   constructor() { }
 
   ngOnInit(): void {
@@ -34,6 +35,7 @@ export class PropertyValueEditingToolComponent implements OnInit {
   }
 
   public newPropertyChangeEvent(e){
+    this.duplicateIndicator = false;
     this.newPropertyValue = e.target.value;
   }
   public newPropertyDescriptionChangeEvent(e){
@@ -62,13 +64,17 @@ export class PropertyValueEditingToolComponent implements OnInit {
       description: this.newPropertyDescription,
       status: ApprovalStatusEnum.PendingApproval
     }
-    this.currentPropertyValue.productDetails.push(newValueValue);
-    this.newValuePopupFlag = false;
+    let existItem = this.currentPropertyValue.productDetails.find(x=>x.value==newValueValue.value);
+    if(existItem) {
+      this.duplicateIndicator = true;
+    }
+    else {
+      this.currentPropertyValue.productDetails.push(newValueValue);
+      this.newValuePopupFlag = false;
+    }
   }
 
   public onAddNewPropertyValueDialogClose(){
     this.newValuePopupFlag = false;
   }
-
-
 }

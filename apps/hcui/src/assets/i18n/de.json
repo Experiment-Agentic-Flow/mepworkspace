@@ -1331,6 +1331,8 @@
       "totalLaborHours": "Arbeitsstunden insgesamt",
       "totalDirectLabourHours": "[Total Direct Labour Hours]",
       "projectTotal": "Projekt insgesamt",
+      "globalFinalMarkupsAndTotal": "Globale endgültige Zuschläge und Projekt-Gesamtbetrag",
+      "projectSubTotal": "Projekt Zwischensumme",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
       "material": "Material",
       "labor": "Arbeit",
