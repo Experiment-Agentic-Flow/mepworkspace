@@ -1,9 +1,9 @@
 <div *transloco="let t; read: translationBaseSelector">
   <dx-popup
-    id="confirmOffPopUp"
+    id="disableConfirmationPopUp"
     [width]="400"
     [height]="225"
-    [wrapperAttr]="{ class: 'confirmation-Off-wrapper' }"
+    [wrapperAttr]="{ class: 'disable-confirmation-wrapper' }"
     [dragEnabled]="false"
     [hideOnOutsideClick]="false"
     [showCloseButton]="true"
@@ -16,26 +16,26 @@
     <div *dxTemplate="let data of 'popup-content'">
       <div class="content-text row">
         <div class="col-2">
-          <img id="warningIcon" class="" src="/assets/images/warning-icon.svg" alt="{{ t('warningIcon') }}" />
+          <img id="disableConfirmationWarningIcon" class="" src="/assets/images/warning-icon.svg" alt="{{ t('warningIcon') }}" />
         </div>
         <div id="ConfirmText" class="col-10">
-          <div>
+          <div id="disableConfirmationWarningPrimaryText">
             {{ popUpData.primaryText }}
           </div>
-          <div>
+          <div id="disableConfirmationWarningSecondaryText">
             {{ popUpData.secondaryText }}
           </div>
         </div>
       </div>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="popUpCancelBtn" class="theme-button-outline" (click)="OnCancelBtnClick()">
+      <button id="disableConfiramtionPopUpPrimaryBtn" class="theme-button-outline" (click)="OnCancelBtnClick()">
         {{ popUpData.primaryButtonText }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
-      <button id="popUpConfirmBtn" class="theme-button-primary" (click)="onConfirmBtnClick()">
+      <button id="disableConfiramtionPopUpSecondaryBtn" class="theme-button-primary" (click)="onConfirmBtnClick()">
         {{ popUpData.secondaryButtonText }}
       </button>
     </dxi-toolbar-item>
