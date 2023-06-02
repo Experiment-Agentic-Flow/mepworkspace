@@ -2,7 +2,7 @@
 
 
   <div class="modus-toolbar">
-    <h4 id="reports-title">Reports</h4>
+    <h4 id="reportsTitle">Reports</h4>
     </div>
 
   <div id="tab-wrapper" *ngIf="!showInvalidCustomerError && !showError">
@@ -18,7 +18,7 @@
         customClass="{{template.disabled? 'premium-only' : ''}}">
         <ng-template tabHeading>
           <span class="tab-title"
-            [id]="'reports-tab-' + template.name"
+            [id]="'reportsTab' + cap(template.name)"
             tooltip="{{template.tooltip}}">
               {{template.title}}
             </span>

@@ -111,6 +111,10 @@ export class ReportsComponent implements OnInit, OnDestroy, AfterViewInit {
     return environment.reportIds[this.stateService.effectiveRole.toLowerCase()][this.activeTab.name];
   }
 
+  public cap(str: string){
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
   @HostListener('window:resize', ['$event']) onResize() {
     clearTimeout(this.resizeTimer);
     this.resizeTimer = setTimeout(() => {

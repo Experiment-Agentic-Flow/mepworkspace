@@ -80,7 +80,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
-  @Output() linkAnnotationClicked = new EventEmitter<{ isOpen: boolean; lineItemId: string }>();
+  @Output() linkAnnotationClicked = new EventEmitter<{
+    isOpen: boolean;
+    lineItem: EstimateLineItem;
+    isAnnotationDetailsPanelVisible: boolean;
+  }>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -369,7 +373,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           this.selectedRows.next([linkedLineItem]);
           var linkSnackBarDetails = {
             isOpen: false,
-            lineItemId: linkedLineItem.id,
+            lineItem: linkedLineItem,
             isAnnotationDetailsPanelVisible: true,
           };
           this.linkAnnotationClicked.emit(linkSnackBarDetails);
@@ -490,7 +494,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   linkAnnotation() {
     var linkSnackBarDetails = {
       isOpen: true,
-      lineItemId: this.selectedRows.value[0].id,
+      lineItem: this.selectedRows.value[0],
       isAnnotationDetailsPanelVisible: false,
     };
     this.linkAnnotationClicked.emit(linkSnackBarDetails);
