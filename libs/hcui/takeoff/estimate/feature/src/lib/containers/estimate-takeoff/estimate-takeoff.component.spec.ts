@@ -10,6 +10,8 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('EstimateTakeoffComponent', () => {
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
@@ -174,6 +176,114 @@ describe('EstimateTakeoffComponent', () => {
           .injector.get(TakeoffToolbarComponent);
         expect(takeoffToolbar.activeToolbarItem).toEqual(toolbarOption);
       });
+    });
+  });
+
+  describe('showHvacTakeoff$', () => {
+    [null, undefined].forEach((testCase) => {
+      it('should not emit when selectedEstimate is not set', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimate$ = of(testCase);
+
+        fixture = TestBed.createComponent(EstimateTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const emits = [];
+        component.showHvacTakeoff$.subscribe((result) => emits.push(result));
+
+        expect(emits.length).toEqual(0);
+      });
+    });
+
+    [
+      { testSelectedEstimate: { industry: DiscriminatorIndustry.HVAC } as Estimate, isHvacEnabled: false },
+      { testSelectedEstimate: { industry: DiscriminatorIndustry.Mechanical } as Estimate, isHvacEnabled: false },
+      { testSelectedEstimate: { industry: DiscriminatorIndustry.Mechanical } as Estimate, isHvacEnabled: true },
+    ].forEach((testCase) => {
+      it('should emit false when the conditions for showing HVAC are not met', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimate$ = of(testCase.testSelectedEstimate);
+        stateService.hvacIndustryEnabled$ = of(testCase.isHvacEnabled);
+
+        fixture = TestBed.createComponent(EstimateTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const emits = [];
+        component.showHvacTakeoff$.subscribe((result) => emits.push(result));
+
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBeFalsy();
+      });
+    });
+
+    it('should emit true when the conditions for showing HVAC are met', () => {
+      const testSelectedEstimate = { industry: DiscriminatorIndustry.HVAC } as Estimate
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimate$ = of(testSelectedEstimate);
+      stateService.hvacIndustryEnabled$ = of(true);
+
+      fixture = TestBed.createComponent(EstimateTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const emits = [];
+      component.showHvacTakeoff$.subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBeTruthy();
+    });
+  });
+    
+  describe('showAssembliesTakeoff$', () => {
+    [null, undefined].forEach((testCase) => {
+      it('should not emit when selectedEstimate is not set', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimate$ = of(testCase);
+  
+        fixture = TestBed.createComponent(EstimateTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const emits = [];
+        component.showAssembliesTakeoff$.subscribe((result) => emits.push(result));
+  
+        expect(emits.length).toEqual(0);
+      });
+    });
+
+    [
+      { testSelectedEstimate: { industry: DiscriminatorIndustry.HVAC } as Estimate, isAssembliesTakeoffEnabled: true },
+      { testSelectedEstimate: { industry: DiscriminatorIndustry.HVAC } as Estimate, isAssembliesTakeoffEnabled: false },
+      { testSelectedEstimate: { industry: DiscriminatorIndustry.Mechanical } as Estimate, isAssembliesTakeoffEnabled: false },
+    ].forEach((testCase) => {
+      it('should emit false when the conditions for showing AssembliesTakeoff are not met', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimate$ = of(testCase.testSelectedEstimate);
+        stateService.isAssembliesTakeoffEnabled$ = of(testCase.isAssembliesTakeoffEnabled);
+
+        fixture = TestBed.createComponent(EstimateTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+        const emits = [];
+        component.showHvacTakeoff$.subscribe((result) => emits.push(result));
+
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBeFalsy();
+      });
+    });
+
+    it('should emit true when the conditions for showing AssembliesTakeoff are met', () => {
+      const testSelectedEstimate = { industry: DiscriminatorIndustry.HVAC } as Estimate
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimate$ = of(testSelectedEstimate);
+      stateService.hvacIndustryEnabled$ = of(true);
+
+      fixture = TestBed.createComponent(EstimateTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const emits = [];
+      component.showHvacTakeoff$.subscribe((result) => emits.push(result));
+
+      expect(emits.length).toEqual(1);
+      expect(emits[0]).toBeTruthy();
     });
   });
 });

@@ -21,6 +21,7 @@ namespace hcui_e2e.Pages.ItemLibrary
     private By _byAllFolderNames = By.CssSelector("[class=\"folder list-item\"]");
     private By _byAllItemListNames = By.CssSelector("[class=\"list list-item\"]");
     private By _byBreadcrumb = By.CssSelector("[class=\"ticons ticons-chevron_right\"]");
+    private By _byBreadcrumbFolder = By.CssSelector("[class=\"breadcrumb-active\"]");
     private By _byCancelButton = By.Id("modalCancel");
     private By _byDeleteButton = By.Id("deleteButton");
     private By _byEditNameButton = By.Id("editNameButton");
@@ -94,6 +95,8 @@ namespace hcui_e2e.Pages.ItemLibrary
       ActionsHelper.Clear(_byFolderTextbox);
       ActionsHelper.SendKeys(_byFolderTextbox, editedItemListName);
     }
+
+    public string BreadcrumbFolderDisplayedValue() => ActionsHelper.ReturnText(_byBreadcrumbFolder);
 
     public string FolderDisplayedValue() => ActionsHelper.ReturnText(_byFirstFolder);
 

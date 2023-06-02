@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
-import {
-  SizeCellTemplateComponent,
-  SizeEditCellTemplateComponent,
-} from '@hcworkspace/takeoff/estimate/ui';
+import { SizeCellTemplateComponent, SizeEditCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -153,6 +150,48 @@ describe('CustomItemGridColumnDefinition', () => {
             default:
               expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
           }
+        });
+      });
+    });
+  });
+
+  describe('configure custom item', () => {
+    const cases = [
+      {
+        propertyName: 'itemDescription',
+        expected: {
+          dataField: 'itemDescription',
+          alignment: 'left',
+          validationRules: [{ type: 'required', message: 'caption' }],
+          asyncValidationFunctions: ['customItemExists'],
+          asyncValidationRuleData: [
+            {
+              data: { itemId: 'item-id', estimateId: 'estimate-id', itemDescription: '', sizeString: '14' },
+              value: '',
+            },
+          ],
+          asyncValidationRuleParams: [['item-id', 'estimate-id', 'new-value', '14']],
+        },
+      },
+    ];
+
+    cases.forEach((testData) => {
+      it(`should entry in case where ItemDescription is empty`, () => {
+        const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+        const definitions = TestBed.inject(CustomItemGridColumnDefinition);
+        const asyncRules = definitions[testData.propertyName].validationRules.filter((rule) => rule.type === 'async');
+        let asyncRuleCount = 0;
+
+        asyncRules.forEach((asyncRule) => {
+          const functionName = testData.expected.asyncValidationFunctions[asyncRuleCount];
+          const functionSpy = jasmine.createSpy(functionName).and.returnValue(of({}));
+          estimateLineItemService [functionName] = functionSpy;
+
+          const ruleData = testData.expected.asyncValidationRuleData[asyncRuleCount];
+
+          asyncRule.validationCallback(ruleData);
+          expect(functionSpy).not.toHaveBeenCalled();
         });
       });
     });

@@ -1,0 +1,19 @@
+<div class="count-length-edit-template" *dxTemplate="let cell of 'cellValidationEditTemplate'"
+  [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField" [ngClass]="{        
+        'cell-value-manually-changed': isCellManuallyChanged(cell),
+        'read-only-cell': extensionMethods.readOnlyCellLookupData(cell)?.isReadOnly
+      }">
+  <ng-container *ngIf="extensionMethods.readOnlyCellLookupData(cell)?.isReadOnly; else unlinkedQuantity">
+    <div disabled="true" class="row">
+      <div class="cell-text">
+        {{ cell.data[cell.column.dataField] }}
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #unlinkedQuantity>
+    <dx-number-box [value]="cell.data[cell.column.dataField]" id="unlinkedCellText"
+      (onValueChanged)="onDataChange($event, cell)">
+    </dx-number-box>
+  </ng-template>
+</div>

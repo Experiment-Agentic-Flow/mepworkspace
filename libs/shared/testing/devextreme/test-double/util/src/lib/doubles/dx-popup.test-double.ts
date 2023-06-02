@@ -36,9 +36,11 @@ export class DxPopupTestDoubleComponent {
   @Input() title: any;
   @Input() width;
   @Input() height;
+  @Input() maxHeight;
   @Input() showTitle;
   @Input() visible;
   @Input() dragEnabled;
+  @Input() closeOnOutsideClick;
   @Input() hideOnOutsideClick;
   @Input() resizeEnabled;
   @Input() shading;

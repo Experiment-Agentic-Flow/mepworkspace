@@ -1333,9 +1333,13 @@
       "totalLaborHours": "Total Labour Hours",
       "totalDirectLabourHours": "Total Direct Labour Hours",
       "projectTotal": "Estimate Total",
+      "globalFinalMarkupsAndTotal": "Global Final Markups and Project Total",
+      "projectSubTotal": "Project Sub-Total",
       "finalTotalMarkup": "Final Total Markups and Taxes",
       "material": "Material",
       "labor": "Labour",
+      "directLabour":"Direct Labour",
+      "indirectLabour": "Indirect Labour",
       "equipment": "Prelims",
       "expenses": "Overheads",
       "tax": "Tax",
@@ -1351,7 +1355,16 @@
       "readExcelTemplateError": "Failed to read Excel template",
       "averageCrewRate": "Direct Labour Rate (Average Crew Rate)",
       "directLabourSubTotal": "Direct Labour Sub-Total",
-      "labourSubTotal": "Labour Sub-Total"
+      "indirectLabourSubTotal": "Indirect Labour Sub-Total",
+      "labourSubTotal": "Labour Sub-Total",
+      "quantityAtRate": "({{quantity}} @ {{rate}})", 
+      "hrs": "hrs", 
+      "rateTypeList": {
+        "hours": "Hours",
+        "days": "Days",
+        "weeks": "Weeks",
+        "months": "Months"
+      }
     },
     "drawings": {
       "drawingsSheet": "Drawings",
