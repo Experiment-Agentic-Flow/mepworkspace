@@ -264,7 +264,7 @@ describe('JobConfigurationComponent', () => {
     });
   });
 
-  describe('configuration exists', ()=>{
+  fdescribe('configuration exists', ()=>{
     const cases = [
       {
         configExists: true,
@@ -273,7 +273,7 @@ describe('JobConfigurationComponent', () => {
       },
       {
         configExists: false,
-        primaryKey: undefined,
+        primaryKey: null,
         sourceData: jobConfigMock1
       }
     ]

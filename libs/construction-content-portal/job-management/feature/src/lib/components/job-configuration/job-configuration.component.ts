@@ -143,6 +143,7 @@ export class JobConfigurationComponent implements OnInit, CanComponentDeactivate
       this.primaryKey = "U.P.C";
     } else {
       this.jobConfigurationData = jobConfigMock1;
+      this.primaryKey = null;
     }
 
     this.jobConfigurationData.forEach(el=> {
