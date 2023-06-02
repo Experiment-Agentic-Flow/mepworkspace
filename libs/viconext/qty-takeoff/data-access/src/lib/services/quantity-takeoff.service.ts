@@ -10,6 +10,8 @@ import { StateService } from '../application-services/state.service';
 import { Store } from '@ngrx/store';
 import { takeoffManagerLoadedSuccess } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
+import { QuantityTakeoffItemType } from '@hcworkspace/viconext/qty-takeoff/model';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +22,7 @@ export class QuantityTakeoffService {
     private mepToastService: MepToastService,
     private stateService: StateService,
     private store: Store<QuantityTakeoffPartialState>,
+    private translocoService: TranslocoService
   ) {}
 
   getDataSourceConfiguration(datasource: DataSource, requestOptions: RequestOptions) {
@@ -59,6 +62,16 @@ export class QuantityTakeoffService {
     });
 
     return datasource;
+  }
+
+  getItemTypes(): { id: string; name: QuantityTakeoffItemType }[] {
+    let itemTypeValues = Object.values(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
+    return itemTypeValues
+      .filter((value) => Number.isNaN(Number(value)))
+      .map((value) => ({
+        id: QuantityTakeoffItemType[value],
+        name: this.translocoService.translate(`qtyTakeoffFeature.itemTypes.${value}`),
+      }));
   }
 
   private buildFilter(filterOptions: FilterOptions) {

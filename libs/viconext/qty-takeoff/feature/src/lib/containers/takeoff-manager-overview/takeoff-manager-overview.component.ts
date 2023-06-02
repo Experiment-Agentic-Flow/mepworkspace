@@ -1,5 +1,11 @@
 import { Component, OnInit } from '@angular/core';
-import { FilterOptions, QuantityTakeoffFacade, QuantityTakeoffManagerFacade, QuantityTakeoffService, RequestOptions } from '@hcworkspace/viconext/qty-takeoff/data-access';
+import {
+  FilterOptions,
+  QuantityTakeoffFacade,
+  QuantityTakeoffManagerFacade,
+  QuantityTakeoffService,
+  RequestOptions,
+} from '@hcworkspace/viconext/qty-takeoff/data-access';
 import { take } from 'rxjs/operators';
 import { QuantityTakeoffItem } from '@hcworkspace/viconext/qty-takeoff/model';
 import DataSource from 'devextreme/data/data_source';
@@ -14,10 +20,16 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   newlyAddedTakeoffItem: QuantityTakeoffItem;
   takeoffItems: DataSource;
   filter: FilterOptions;
-  mockSelectedEstimateId = 'est-2'; // hardcode for now
+  mockSelectedEstimateId = '094c1af3-93f6-4f3b-9b00-e88e7e0f111a'; // hardcode for now
   isAddTakeoffItemSliderOpened = false;
 
-  constructor(private quantityTakeoffFacade: QuantityTakeoffFacade, private quantityTakeoffService: QuantityTakeoffService, private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade) { }
+  constructor(
+    private quantityTakeoffFacade: QuantityTakeoffFacade,
+    private quantityTakeoffService: QuantityTakeoffService,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
+  ) {
+    this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
+  }
 
   ngOnInit(): void {
     this.filter = {
@@ -42,7 +54,7 @@ export class TakeoffManagerOverviewComponent implements OnInit {
     });
   }
 
-  onTakeoffPanelClose(){
+  onTakeoffPanelClose() {
     this.isAddTakeoffItemSliderOpened = false;
   }
 }
