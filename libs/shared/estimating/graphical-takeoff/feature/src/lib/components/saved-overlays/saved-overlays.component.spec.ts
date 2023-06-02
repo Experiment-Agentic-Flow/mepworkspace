@@ -249,8 +249,12 @@ describe('SavedOverlaysComponent', () => {
 
       component.currentOverlayToggleComponent = {
         option(property, value) {
-          previousOverlayValue = value;
-          return value;
+          if (typeof value === "boolean") {
+            previousOverlayValue = value;
+            return value;
+          } else {
+            return previousOverlayValue;
+          }
         },
       };
 

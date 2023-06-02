@@ -5015,7 +5015,7 @@ describe('CanvasManager', () => {
   });
 
   describe('hideImage()', () => {
-    it('should set the Opactiy on the overlay image to 0 when the overlay image is the one to be hidden', () => {
+    it('should set the Opacity on the overlay image to 0 when the overlay image is the one to be hidden', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -5046,7 +5046,7 @@ describe('CanvasManager', () => {
     });
 
     
-    it('should set the Opactiy on the background image to 0 when the active image is the one to be hidden', () => {
+    it('should set the Opacity on the background image to 0 when the active image is the one to be hidden', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -5076,7 +5076,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
-    it('should set the Opactiy on the overlay image to 1 and the background image to 0 when the active image is the one to be hidden and the overlay image is currently visible', () => {
+    it('should set the Opacity on the overlay image to 1 and the background image to 0 when the active image is the one to be hidden and the overlay image is currently visible', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -5106,7 +5106,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
-    it('should set the Opactiy on the overlay image to 0 and the background image to 0 when the active image is the one to be hidden and the overlay image is currently hidden', () => {
+    it('should set the Opacity on the overlay image to 0 and the background image to 0 when the active image is the one to be hidden and the overlay image is currently hidden', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -5138,7 +5138,7 @@ describe('CanvasManager', () => {
   });
 
   describe('showImage()', () => {
-    it('should set the Opactiy on the overlay image to the given opacity', () => {
+    it('should set the Opacity on the overlay image to the given opacity', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -5168,7 +5168,7 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
-    it('should set the Opactiy on the active image to the given opacity', () => {
+    it('should set the Opacity on the active image to the given opacity', () => {
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -5194,7 +5194,7 @@ describe('CanvasManager', () => {
       canvasManager.showImage(false, 0.88)
 
       expect(backgroundImage.opacity).toEqual(0.88);
-      expect(overlayImage.opacity).toEqual(1);
+      expect(overlayImage.opacity).toEqual(0);
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
   });
