@@ -4,8 +4,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { distinctUntilChanged, take } from 'rxjs/operators';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast/util';
-import { ConfirmationPopupService } from '../../services/confirmation-popup.service';
 import { ConfirmationPopUp } from '@hcworkspace/sxui/settings/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-integration-settings',
@@ -37,7 +37,7 @@ export class IntegrationSettingsComponent implements OnInit {
     private formBuilder: FormBuilder,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private confirmationPopupService: ConfirmationPopupService
+    private dialogService: MepDialogService
   ) {}
 
   setupIntegrationSettingsForm() {
@@ -265,7 +265,7 @@ export class IntegrationSettingsComponent implements OnInit {
   }
 
   onCancelIntergrationSettings() {
-    const result = this.confirmationPopupService.showConfirmationDialog();
+    const result = this.dialogService.cancelWarningConfirmation();
     result.afterClosed$.pipe(take(1)).subscribe((dialogResult) => {
       if (dialogResult) {
         this.onCancelForm();

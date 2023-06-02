@@ -82,7 +82,7 @@ describe('SettingsComponent', () => {
         const fixture = TestBed.createComponent(SettingsComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        spyOn(dialogServiceStub, 'customDialog').and.returnValue({
+        spyOn(dialogServiceStub, 'cancelWarningConfirmation').and.returnValue({
           afterClosed$: of(dialogReturnValue),
         });
         const canDeactivateSpy = spyOn(component, 'canDeactivate').and.callThrough();
