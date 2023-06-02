@@ -26,8 +26,14 @@ export class SavedOverlaysComponent {
   currentToggledOnId : string;  
 
   constructor(private savedOverlaysService: SavedOverlaysService) {
+
+    // this gets invoked, at minimum, when the user clicks the Close Overlay button on the Alert that appears above the drawing window
     this.savedOverlaysService.notifyOverlayClosed$.subscribe(x => {
-      this.setCurrentOverlayToggleState(false);
+      if (this.getCurrentOverlayToggleState()) {
+        this.setCurrentOverlayToggleState(false);
+        this.showOverlayClicked.emit({ show: false, overlayId: this.currentToggledOnId });
+        this.currentToggledOnId = undefined;
+      }
     })
   }
 
