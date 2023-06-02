@@ -85,16 +85,30 @@ describe('PropertyHeaderEditingToolComponent', () => {
     expect(component.newHeaderPopupFlag).toBeTruthy();
   });
 
-  it('should submit new header property', () => {
-    spyOn(component, 'onSubmitNewPropertyHeaderValue').and.callThrough();
-    component.onSubmitNewPropertyHeaderValue();
-    expect(component.onSubmitNewPropertyHeaderValue).toHaveBeenCalled();
-  });
-
   it('should close the new property header popup', () => {
     spyOn(component, 'onAddNewPropertyHeaderValueDialogClose').and.callThrough();
     component.onAddNewPropertyHeaderValueDialogClose();
     expect(component.newHeaderPopupFlag).toBeFalsy();
+  });
+
+  describe('submit new header property', () => {
+    const cases = [
+      {
+        name: "Product"
+      },
+      {
+        name: "New Product Name"
+      }
+    ];
+
+    cases.forEach((testData) => {
+      it(`should submit new header property`, () => {
+        spyOn(component, 'onSubmitNewPropertyHeaderValue').and.callThrough();
+        component.newPropertyHeaderValue =  testData.name;
+        component.onSubmitNewPropertyHeaderValue();
+        expect(component.onSubmitNewPropertyHeaderValue).toHaveBeenCalled();
+      });
+    });
   });
 
 });

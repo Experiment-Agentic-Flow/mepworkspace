@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '../config/annotation-constants';
 import { AnnotationObjectInfo } from './annotation.object.info';
 const { GROUP_TYPE } = AnnotationsConstants;
@@ -711,6 +711,22 @@ describe('AnnotationObjectInfo', () => {
       const result = annotationObjectInfo.supportIncludeInCount(object);
 
       expect(result).toBe(false);
+    });
+  });
+
+  describe('canGroupBeLinkedWithEstimating()', () => {
+    [true, false].forEach((testcase) => {
+      it('should call canBeLinkedWithEstimating()', () => {
+        const groupType = 'connectedLine';
+        const annotationGroup: AnnotationGroup = <any>{ annotations: [{ groupType: groupType }] };
+        spyOn(annotationObjectInfo, 'canBeLinkedWithEstimating').and.returnValue(testcase);
+        const result = annotationObjectInfo.canGroupBeLinkedWithEstimating(annotationGroup, groupType);
+        expect(result).toBe(testcase);
+        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledOnceWith(
+          annotationGroup.annotations[0],
+          groupType
+        );
+      });
     });
   });
 });
