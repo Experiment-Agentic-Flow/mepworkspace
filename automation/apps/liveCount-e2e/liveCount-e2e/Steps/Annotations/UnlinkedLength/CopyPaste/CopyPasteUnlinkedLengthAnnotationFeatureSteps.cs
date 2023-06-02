@@ -32,6 +32,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
     }
 
     [When(@"the estimator copy and pastes the annotation on the same drawing by context menu")]
+    [When(@"the estimator copy and pastes the line highlighter annotation on same drawing")]
     public void WhenTheEstimatorCopyAndPastesTheAnnotationOnTheSameDrawingByContextMenu()
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord);
@@ -40,6 +41,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
     }
 
     [When(@"the estimator copy and pastes the unlinked length annotation on different drawing")]
+    [When(@"the estimator copy and pastes the line highlighter annotation on different drawing")]
     public void WhenTheEstimatorCopyAndPastesTheUnlinkedLengthAnnotationOnDifferentDrawing()
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord);
