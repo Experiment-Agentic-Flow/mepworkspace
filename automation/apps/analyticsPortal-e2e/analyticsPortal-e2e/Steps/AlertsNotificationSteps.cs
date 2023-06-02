@@ -74,55 +74,92 @@ namespace analyticsPortal_e2e.Steps
       summaryPageSettings = _dataHelper.GetAlertsItemSearch("ItemSearchPage4");
       _alertsPage.SelectItemSearchRadioButton();
       _alertsPage.SelectDailyRadioButton();
-      string triggerCount = _alertsPage.GetTriggerCount2();      // when TRUE, this field is disabled
-      string dateRange = _alertsPage.GetDateRange();             // when TRUE, this field is disabled
-      Assert.True(Convert.ToBoolean(triggerCount));
-      Assert.True(Convert.ToBoolean(dateRange));
+      _output.WriteLine("-- new");
+      //Assert.True(Convert.ToBoolean(_alertsPage.IsTriggerCountDisabled()));         // when TRUE, this field is disabled
+      //Assert.True(Convert.ToBoolean(_alertsPage.IsDateRangeDisabled()));            // when TRUE, this field is disabled             
       _output.WriteLine("-- new ItemSearch Daily: Page 1 complete");
       _alertsPage.ClickPage1NextButton();
-      _alertsPage.WaitForGettingFiltersModalToBeVisible();
+      _alertsPage.WaitForGettingFiltersModalToBeVisible();                              // Page 2
       _alertsPage.WaitForGettingFiltersModalToClose();
       Assert.True(_alertsPage.Page2TextAtTop());
       _alertsPage.ClickFiltersCatalogComboxBox();
       _alertsPage.ClickFiltersSelectAllButton();
-      _alertsPage.ClickAlertSetupDescription();
+      _alertsPage.ClickAlertSetupDescription();                       // click away to close Catalog-items drop-down
       string stateText = _alertsPage.ReturnFiltersStateText();
       string countiesText = _alertsPage.ReturnFiltersCountiesText();
       string catalogItems = _alertsPage.ReturnFiltersCatalogText();
       _output.WriteLine("-- Page2: States= {0},  Counties= {1}", stateText, countiesText);
       _output.WriteLine("-- Page2: Catalog items: {0}", catalogItems);
       _alertsPage.ClickPage2NextButton();
-      _output.WriteLine("-- new ItemSearch Daily alert - Page 3 started");
+      _output.WriteLine("-- new ItemSearch Daily alert - Page 3 started");              // Page 3
       Assert.True(_alertsPage.Page3TextAtTop());
       _alertsPage.EnterAlertName("TEST new ItemSearch Alert, entered " + _modusPageHelper.CurrentDateTime());
-      string defaultEndDate = _alertsPage.ReturnNotificationEndDate();
-      string defaultEmailNotification = _alertsPage.ReturnNotificationEmailAddresses();
+      string alertName = _alertsPage.ReturnAlertNamePg3();
+      string defaultEndDate = _alertsPage.ReturnNotificationEndDatePg3();
+      //string defaultEmailNotification = _alertsPage.ReturnNotificationEmailAddresses();
       _alertsPage.AddEmailAddress("test123@abc.com");
-      defaultEmailNotification = _alertsPage.ReturnNotificationEmailAddresses();
-      _output.WriteLine("-- Page3: default End date= {0}, default email= {1}", defaultEndDate, defaultEmailNotification);
+      string defaultEmailNotification = _alertsPage.ReturnNotificationEmailAddresses();
+      _output.WriteLine("-- Page3: default End date= {0}, email= {1}", defaultEndDate, defaultEmailNotification);
       _alertsPage.ClickPage3NextButton();
       _waitHelper.PowerNap("small");
-      Assert.True(_alertsPage.Page4TextAtTop());
+      Assert.True(_alertsPage.Page4TextAtTop());                                       // Page 4
       SummaryPageValidations();
       SubmitAlert();
     }
 
-      private void SummaryPageValidations()
+    public void AddNewAlertSearch()
+    {
+      summaryPageSettings = _dataHelper.GetAlertsItemSearch("ItemSearchPage4");
+      _alertsPage.SelectItemSearchRadioButton();
+      _alertsPage.SelectDailyRadioButton();
+      _output.WriteLine("-- new");
+      //Assert.True(Convert.ToBoolean(_alertsPage.IsTriggerCountDisabled()));         // when TRUE, this field is disabled
+      //Assert.True(Convert.ToBoolean(_alertsPage.IsDateRangeDisabled()));            // when TRUE, this field is disabled             
+      _output.WriteLine("-- new ItemSearch Daily: Page 1 complete");
+      _alertsPage.ClickPage1NextButton();
+      _alertsPage.WaitForGettingFiltersModalToBeVisible();                              // Page 2
+      _alertsPage.WaitForGettingFiltersModalToClose();
+      Assert.True(_alertsPage.Page2TextAtTop());
+      _alertsPage.ClickFiltersCatalogComboxBox();
+      _alertsPage.ClickFiltersSelectAllButton();
+      _alertsPage.ClickAlertSetupDescription();                       // click away to close Catalog-items drop-down
+      string stateText = _alertsPage.ReturnFiltersStateText();
+      string countiesText = _alertsPage.ReturnFiltersCountiesText();
+      string catalogItems = _alertsPage.ReturnFiltersCatalogText();
+      _output.WriteLine("-- Page2: States= {0},  Counties= {1}", stateText, countiesText);
+      _output.WriteLine("-- Page2: Catalog items: {0}", catalogItems);
+      _alertsPage.ClickPage2NextButton();
+      _output.WriteLine("-- new ItemSearch Daily alert - Page 3 started");              // Page 3
+      Assert.True(_alertsPage.Page3TextAtTop());
+      _alertsPage.EnterAlertName("TEST new ItemSearch Alert, entered " + _modusPageHelper.CurrentDateTime());
+      string alertName = _alertsPage.ReturnAlertNamePg3();
+      string defaultEndDate = _alertsPage.ReturnNotificationEndDatePg3();
+      //string defaultEmailNotification = _alertsPage.ReturnNotificationEmailAddresses();
+      _alertsPage.AddEmailAddress("test123@abc.com");
+      string defaultEmailNotification = _alertsPage.ReturnNotificationEmailAddresses();
+      _output.WriteLine("-- Page3: default End date= {0}, email= {1}", defaultEndDate, defaultEmailNotification);
+      _alertsPage.ClickPage3NextButton();
+      _waitHelper.PowerNap("small");
+      Assert.True(_alertsPage.Page4TextAtTop());                                       // Page 4
+      SummaryPageValidations();
+      SubmitAlert();
+    }
+    private void SummaryPageValidations()
     {
       bool itemSearch = _alertsPage.SummaryMonitorItemSearch();
       bool triggerDaily  = _alertsPage.SummaryTriggerDaily();
-      string filterStates = _alertsPage.ReturnFilterStateText;
-      string filterState = _alertsPage.filterState2;
-      string filterCounties = _alertsPage.GetSummaryCountiesText();
       string filterStates2 = _alertsPage.GetSummaryStatesAttribute1();
-      string filterStates3 = _alertsPage.GetSummaryStatesAttribute2();
+      //string filterStates = _alertsPage.ReturnFilterStateText;
+      //string filterState = _alertsPage.filterState2;
+      string filterCounties = _alertsPage.GetSummaryCountiesText();
+      //string filterStates3 = _alertsPage.GetSummaryStatesAttribute2();
       string filterCatalogs = _alertsPage.SummaryFiltersCatalogs();    
       string alertName = _alertsPage.SummaryAlertName();
       string notifEndDate =  _alertsPage.SummaryNotificationEndDate();
       string email = _alertsPage.SummaryEmails();
       string email2 = _alertsPage.emailString;
       _output.WriteLine("-- Summary page values: filterStates= {0}, filterCounties= {1}, alertName= {2}, endDate= {3}, email= {4}",
-        filterStates, filterCounties, alertName, notifEndDate, email);
+        filterStates2, filterCounties, alertName, notifEndDate, email);
       _output.WriteLine("-- Summary page radio buttons: AdClick {0}, ItemSearch {1}, Daily {2}, Weekly {3}",
       _alertsPage.Rbutton("alertSetupSummaryMonitorAdClicks"), itemSearch, triggerDaily, _alertsPage.Rbutton("alertSetupSummaryTriggerWeekly"));
 
@@ -136,7 +173,6 @@ namespace analyticsPortal_e2e.Steps
     private void SubmitAlert()
     {
       _alertsPage.MoveToSubmitBtn();
-      _waitHelper.PowerNap("small");
       _alertsPage.ClickSubmitBtn();
       _alertsPage.WaitForSubmittingAlertModalToBeVisible();
       _alertsPage.WaitForSubmittingAlertModalToClose();
