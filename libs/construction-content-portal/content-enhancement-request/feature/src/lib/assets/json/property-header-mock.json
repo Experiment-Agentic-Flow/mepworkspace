@@ -684,13 +684,13 @@
         ],
         "status": [
             {
-                "name": "Linda Miller"
+                "state": "Approved"
             },
             {
-                "name": "Danny Damaso"
+                "state": "Approved"
             },
             {
-                "name": "Ruben Ruiz"
+                "state": "Approved"
             }
         ]
     },
