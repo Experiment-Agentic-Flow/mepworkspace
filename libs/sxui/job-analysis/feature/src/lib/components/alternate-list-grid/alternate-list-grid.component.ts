@@ -2,20 +2,25 @@ import { Component, Input, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { PriceRequestDetails, AltItem } from '@hcworkspace/sxui/job-analysis/model';
 import { Router } from '@angular/router';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-alternate-list-grid',
   templateUrl: './alternate-list-grid.component.html',
-  styleUrls: ['./alternate-list-grid.component.scss']
+  styleUrls: ['./alternate-list-grid.component.scss'],
 })
 export class AlternateListGridComponent implements OnInit {
-
+  readonly translationBaseSelector = 'jobAnalysis.jobAnalysisListGrid';
   @Input() jobRequestDetailsData: PriceRequestDetails;
   disableDeleteIcon: boolean = true;
   selectedAlternateItems: AltItem[] = [];
-  showConfirmationPopUp: boolean = false;
 
-  constructor(private translocoService: TranslocoService, private router: Router) { };
+  constructor(
+    private translocoService: TranslocoService,
+    private router: Router,
+    private dialogService: MepDialogService
+  ) {}
 
   ngOnInit(): void { }
 
@@ -34,7 +39,7 @@ export class AlternateListGridComponent implements OnInit {
     if (altItemsLength) {
       translateText = this.translocoService.translate(
         `jobAnalysis.jobAnalysisListGrid.items`
-      );
+        );
       return `${altItemsLength} ${translateText}`
     } else {
       translateText = this.translocoService.translate(
@@ -48,22 +53,30 @@ export class AlternateListGridComponent implements OnInit {
     if (event.selectedRowsData.length) {
       this.disableDeleteIcon = false;
       this.selectedAlternateItems = event.selectedRowsData;
-    }
-    else {
-      this.disableDeleteIcon = true
+    } else {
+      this.disableDeleteIcon = true;
     }
   }
 
   onDeleteIconClick() {
-    this.showConfirmationPopUp = true;
-  }
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`jobAnalysis.jobAnalysisListGrid.deleteAlternatesTitle`),
+      message: this.translocoService.translate(`jobAnalysis.jobAnalysisListGrid.deleteAlternateConfirmationText`),
+      primaryButtonText: this.translocoService.translate(`jobAnalysis.jobAnalysisListGrid.yesDelete`),
+      secondaryButtonText: this.translocoService.translate(`jobAnalysis.jobAnalysisListGrid.cancel`),
+    });
 
-  onConfirmationPopUpClose() {
-    this.showConfirmationPopUp = false;
+    const result = this.dialogService.customDialog(dialogOptions);
+    result.afterClosed$.pipe(take(1)).subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.onConfirmDelete();
+      }
+    });
   }
 
   onConfirmDelete() {
-    this.showConfirmationPopUp = false;
-    this.jobRequestDetailsData.altItems = this.jobRequestDetailsData?.altItems.filter((item) => !this.selectedAlternateItems.some((duplicateItem) => duplicateItem.id === item.id));
+    this.jobRequestDetailsData.altItems = this.jobRequestDetailsData?.altItems.filter(
+      (item) => !this.selectedAlternateItems.some((duplicateItem) => duplicateItem.id === item.id)
+    );
   }
 }
