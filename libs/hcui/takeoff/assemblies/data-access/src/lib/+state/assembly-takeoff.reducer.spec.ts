@@ -105,7 +105,7 @@ describe('AssemblyTakeoffReducer', () => {
   });
 
   describe('assemblyItemHowManyChanged', () => {
-    it('should set assemblyItems with AssemblyType count totalQuantity field based on count', () => {
+    it('should update matching assembly count items when how many (count) grid column is changed', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyCount: 1,
@@ -127,11 +127,37 @@ describe('AssemblyTakeoffReducer', () => {
       ]);
     });
 
+    it('should update matching assembly length items when how many (count) grid column is changed ', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCount: 1,
+        assemblyLength: 2,
+        assemblyItems: [
+          <any>{ measureType: ItemMeasureType.Length, quantity: 1, itemId: '1', assemblyItemFrequency: 4 },
+        ],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyTakeoffAction.assemblyItemHowManyChanged({ itemId: '1', count: 8 })
+      );
+      expect(result.assemblyItems).toEqual([
+        <any>{
+          measureType: ItemMeasureType.Length,
+          quantity: 8,
+          itemId: '1',
+          assemblyItemFrequency: 4,
+          totalQuantity: 4,
+          quantityManuallyChanged: true,
+        },
+      ]);
+    });
+
     it('should not set assembly item details if the itemId is not found', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyCount: 1,
-        assemblyItems: [<any>{ measureType: ItemMeasureType.Count, quantity: 1, itemId: '1' }],
+        assemblyItems: [<any>{ measureType: ItemMeasureType.Count, quantity: 1, itemId: '1',  }],
       };
 
       const result = assemblyTakeoffReducer(
@@ -149,12 +175,38 @@ describe('AssemblyTakeoffReducer', () => {
   });
 
   describe('assemblyItemFrequencyChanged', () => {
-    it('should set assemblyItems with AssemblyType count totalQuantity field based on item frequency', () => {
+    it('should update matching assembly length items when how often (assemblyItemFrequency) grid column is changed', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyLength: 2,
         assemblyItems: [
-          <any>{ measureType: ItemMeasureType.Length, assemblyItemFrequency: 1, itemId: '1', quantity: 1 },
+          <any>{ itemId: '1', measureType: ItemMeasureType.Length, assemblyItemFrequency: 1, quantity: 1 },
+        ],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyTakeoffAction.assemblyItemHowOftenChanged({ itemId: '1', frequency: 5 })
+      );
+      console.log(result.assemblyItems);
+      expect(result.assemblyItems).toEqual([
+        <any>{
+          measureType: ItemMeasureType.Length,
+          assemblyItemFrequency: 5,
+          itemId: '1',
+          quantity: 1,
+          totalQuantity: 0.4,
+          assemblyItemFrequencyManuallyChanged: true,
+        },
+      ]);
+    });
+
+    it('should update matching assembly count items when how often (assemblyItemFrequency) grid column is changed', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 2,
+        assemblyItems: [
+          <any>{ itemId: '1', measureType: ItemMeasureType.Count, assemblyItemFrequency: 1, quantity: 1 },
         ],
       };
 
@@ -164,11 +216,10 @@ describe('AssemblyTakeoffReducer', () => {
       );
       expect(result.assemblyItems).toEqual([
         <any>{
-          measureType: ItemMeasureType.Length,
-          assemblyItemFrequency: 5,
           itemId: '1',
+          measureType: ItemMeasureType.Count,          
+          assemblyItemFrequency: 5,
           quantity: 1,
-          totalQuantity: 0.4,
           assemblyItemFrequencyManuallyChanged: true,
         },
       ]);
