@@ -17,6 +17,9 @@ describe('JobConfigurationComponent', () => {
   let component: JobConfigurationComponent;
   let fixture: ComponentFixture<JobConfigurationComponent>;
   let confirmDialog = custom;
+  let configExistsMock = jobConfigMock1;
+  let noConfigExistsMock = jobConfigMock2;
+
   beforeEach(waitForAsync(() => {
     const jobManagementFacadeStub = MockService(JobManagementFacade, {
       handleJobImportDialog: () => {},
@@ -264,17 +267,17 @@ describe('JobConfigurationComponent', () => {
     });
   });
 
-  fdescribe('configuration exists', ()=>{
+  describe('configuration exists', ()=>{
     const cases = [
       {
         configExists: true,
         primaryKey: "U.P.C",
-        sourceData: jobConfigMock2
+        sourceData: noConfigExistsMock
       },
       {
         configExists: false,
         primaryKey: null,
-        sourceData: jobConfigMock1
+        sourceData: configExistsMock
       }
     ]
     cases.forEach(data=>{
